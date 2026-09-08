@@ -1,0 +1,181 @@
+ID,Player,Team,Position,RkOv,Status,Opponent,FPts,FP/G,Ros,+/-,PlayerID,CurrentTeam,PrimaryPos_now,FPts_2425,FPG_2425,FPts_2526,FPG_2526,Bid,Pos,Games_2425,Games_2526,proj_FPG,proj_Games,proj_Points,confidence,v2_Points,teamRank
+*05gcr*,Bruno Fernandes,MUN,M,78,GGMU,@HUL Sat 1:30PM,0,0,100%,0%,05gcr,TrustTheProcessFC,M,490.5,13.62,625.5,17.87,476.0,M,36.0,35.0,16.38,35.0,573.4,high,588.0,4.0
+*06fup*,Jeremy Doku,MCI,"M,F",158,EmpUtd,BOU Sun 3:00PM,0,0,100%,0%,06fup,Emperors United,M,253.0,8.72,341.5,11.38,241.0,F,29.0,30.0,10.45,30.0,313.5,high,284.6,2.0
+*04qr9*,Morgan Gibbs-White,NOT,M,214,GW,LEE Sat 4:00PM,0,0,100%,0%,04qr9,Grey Wardens,M,350.5,10.31,396.5,10.72,202.0,M,34.0,37.0,10.58,36.0,380.8,high,398.9,6.0
+*061vq*,Erling Haaland,MCI,F,244,Sutta_Va,BOU Sun 3:00PM,0,0,100%,0%,061vq,Sutta_Vada_London,F,401.5,12.95,476.0,13.6,465.0,F,31.0,35.0,13.37,34.0,454.7,high,495.3,2.0
+*05g2o*,Joao Pedro,CHE,F,298,M11,@FUL Mon 9:00PM,0,0,100%,0%,05g2o,Masters xi,F,262.5,9.72,356.0,10.17,398.0,F,27.0,35.0,10.01,33.0,330.4,high,342.2,3.0
+*05trb*,Bryan Mbeumo,MUN,F,377,k14,@HUL Sat 1:30PM,0,0,100%,0%,05trb,Pontifex ⚜️,F,570.5,15.01,296.0,8.97,252.0,F,38.0,33.0,11.08,34.0,376.9,high,386.4,4.0
+*05r9b*,Martin Odegaard,ARS,M,449,GDXI,COV Fri 9:00PM,0,0,100%,0%,05r9b,Goal Digger’s XI,M,278.5,9.28,173.0,7.21,180.0,M,30.0,24.0,7.93,26.0,206.3,high,226.8,1.0
+*05l8q*,Cole Palmer,CHE,M,464,GDXI,@FUL Mon 9:00PM,0,0,100%,0%,05l8q,Goal Digger’s XI,M,552.0,14.92,223.5,8.6,288.0,M,37.0,26.0,10.81,29.0,313.5,high,324.7,3.0
+*04agz*,Declan Rice,ARS,M,497,fck11,COV Fri 9:00PM,0,0,100%,0%,04agz,Feviquick 11,M,301.5,8.61,379.0,10.53,121.0,M,35.0,36.0,9.86,36.0,354.9,high,390.5,1.0
+*05uht*,Morgan Rogers,CHE,"M,F",507,M11,@FUL Mon 9:00PM,0,0,100%,0%,05uht,Masters xi,M,318.0,8.59,333.0,9.0,220.0,F,37.0,37.0,8.86,37.0,327.7,high,339.6,3.0
+*04y92*,Bukayo Saka,ARS,"M,F",515,k14,COV Fri 9:00PM,0,0,100%,0%,04y92,Pontifex ⚜️,M,323.0,12.92,388.5,12.53,400.0,F,25.0,31.0,12.67,29.0,367.3,high,404.2,1.0
+*067yz*,Matheus Cunha,MUN,"M,F",523,fck11,@HUL Sat 1:30PM,0,0,100%,0%,067yz,Feviquick 11,M,462.0,14.0,323.0,9.79,237.0,F,33.0,33.0,11.26,33.0,371.7,high,381.1,4.0
+*068y0*,Antoine Semenyo,MCI,"M,F",540,GGMU,BOU Sun 3:00PM,0,0,100%,0%,068y0,TrustTheProcessFC,M,396.0,10.7,424.5,11.47,302.0,F,37.0,37.0,11.2,37.0,414.4,high,451.5,2.0
+*06cmm*,Dominik Szoboszlai,LIV,M,570,BuCo,@NEW Sun 5:30PM,0,0,100%,0%,06cmm,Building Contrect,M,329.5,9.15,383.0,10.64,252.0,M,36.0,36.0,10.12,36.0,364.3,high,377.7,7.0
+*05ocl*,Ollie Watkins,AVL,F,613,M11,@BHA Sun 3:00PM,0,0,100%,0%,05ocl,Masters xi,F,324.0,8.53,307.5,8.31,96.0,F,38.0,37.0,8.39,37.0,310.3,high,318.6,8.0
+*06v21*,Florian Wirtz,LIV,M,629,BuCo,@NEW Sun 5:30PM,0,0,100%,0%,06v21,Building Contrect,M,,,294.5,8.92,304.0,M,,33.0,8.92,33.0,294.4,medium,305.2,7.0
+*03vlj*,Virgil van Dijk,LIV,D,660,fck11,@NEW Sun 5:30PM,0,0,100%,0%,03vlj,Feviquick 11,D,335.25,9.06,357.5,9.41,100.0,D,37.0,38.0,9.29,38.0,352.9,high,366.0,7.0
+*06v07*,Rayan Cherki,MCI,M,115,GW,BOU Sun 3:00PM,0,0,100%,0%,06v07,Grey Wardens,M,,,335.5,10.17,273.0,M,,33.0,10.17,33.0,335.6,medium,365.6,2.0
+*05gcc*,Kiernan Dewsbury-Hall,EVE,M,148,EmpUtd,CRY Sat 4:00PM,0,0,100%,0%,05gcc,Emperors United,M,19.5,1.5,277.5,8.95,29.0,M,13.0,31.0,6.34,26.0,164.9,high,164.0,11.0
+*068ym*,Enzo Fernandez,CHE,M,189,EmpUtd,@FUL Mon 9:00PM,0,0,100%,0%,068ym,Emperors United,M,369.5,10.26,362.0,10.06,106.0,M,36.0,36.0,10.13,36.0,364.7,high,377.7,3.0
+*05ylj*,Bruno Guimaraes,ARS,M,237,fck11,COV Fri 9:00PM,0,0,100%,0%,05ylj,Feviquick 11,M,303.0,7.97,318.5,10.98,150.0,M,38.0,29.0,9.93,32.0,317.6,high,349.5,1.0
+*06ex4*,Josko Gvardiol,MCI,D,240,GDXI,BOU Sun 3:00PM,0,0,100%,0%,06ex4,Goal Digger’s XI,D,317.0,8.57,141.25,7.85,20.0,D,37.0,18.0,8.1,24.0,194.4,high,211.8,2.0
+*0646f*,Alexander Isak,LIV,F,278,RP1117,@NEW Sun 5:30PM,0,0,100%,0%,0646f,Red Pichu1117,F,438.0,12.88,51.5,3.68,250.0,F,34.0,14.0,6.9,20.0,138.0,high,143.1,7.0
+*06mn0*,Igor Thiago,BRF,F,424,M11,TOT Sat 6:30PM,0,0,100%,+1%,06mn0,Masters xi,F,14.5,1.81,400.0,10.53,140.0,F,8.0,38.0,7.48,29.0,216.9,high,220.3,9.0
+*05r94*,Iliman Ndiaye,EVE,"M,F",426,GW,CRY Sat 4:00PM,0,0,100%,+1%,05r94,Grey Wardens,M,246.0,7.45,282.5,8.83,50.0,F,33.0,32.0,8.35,32.0,267.1,high,265.8,11.0
+*05n07*,Pedro Porro,TOT,D,484,GW,@BRF Sat 6:30PM,0,0,100%,0%,05n07,Grey Wardens,D,297.0,9.0,300.0,8.82,93.0,D,33.0,34.0,8.88,34.0,302.0,high,306.6,5.0
+*0427d*,James Tarkowski,EVE,D,576,GDXI,CRY Sat 4:00PM,0,0,100%,0%,0427d,Goal Digger’s XI,D,270.25,8.19,341.0,9.22,33.0,D,33.0,37.0,8.86,36.0,318.9,high,317.3,11.0
+*04yo7*,Youri Tielemans,MUN,M,588,BuCo,@HUL Sat 1:30PM,0,0,100%,0%,04yo7,Building Contrect,M,320.5,8.9,180.5,7.22,105.0,M,36.0,25.0,7.81,28.0,218.6,high,224.3,4.0
+*05nzu*,Gabriel Magalhaes,ARS,D,658,Sutta_Va,COV Fri 9:00PM,0,0,100%,0%,05nzu,Sutta_Vada_London,D,209.25,7.47,359.25,11.23,200.0,D,28.0,32.0,9.91,31.0,307.3,high,337.9,1.0
+*05opj*,Elliot Anderson,MCI,M,29,GDXI,BOU Sun 3:00PM,0,0,100%,0%,05opj,Goal Digger’s XI,M,260.5,7.04,371.0,9.76,70.0,M,37.0,38.0,8.81,38.0,334.7,high,364.7,2.0
+*050jq*,Marc Guehi,MCI,D,235,Sutta_Va,BOU Sun 3:00PM,0,0,100%,0%,050jq,Sutta_Vada_London,D,224.5,6.6,361.75,10.34,30.0,D,34.0,35.0,9.03,35.0,316.1,high,344.3,2.0
+*04tsb*,Viktor Gyokeres,ARS,F,242,RP1117,COV Fri 9:00PM,0,0,100%,0%,04tsb,Red Pichu1117,F,,,213.5,5.93,86.0,F,,36.0,5.93,36.0,213.5,medium,234.8,1.0
+*051k7*,Reece James,CHE,D,287,GDXI,@FUL Mon 9:00PM,0,0,100%,0%,051k7,Goal Digger’s XI,D,108.25,5.7,277.75,9.58,42.0,D,19.0,29.0,8.22,26.0,213.8,high,221.4,3.0
+*06jgi*,Daniel Munoz,CRY,"D,M",420,GGMU,@EVE Sat 4:00PM,0,0,100%,0%,06jgi,TrustTheProcessFC,D,499.25,13.49,354.0,12.21,125.0,D,37.0,29.0,12.66,31.0,392.4,high,369.7,16.0
+*05748*,Ismaila Sarr,CRY,"M,F",526,Sutta_Va,@EVE Sat 4:00PM,0,0,100%,0%,05748,Sutta_Vada_London,M,278.5,7.33,179.5,6.41,40.0,F,38.0,28.0,6.73,31.0,208.7,high,196.6,16.0
+*072wq*,Rayan,BOU,"M,F",552,RP1117,@MCI Sun 3:00PM,0,0,100%,0%,072wq,Red Pichu1117,M,,,138.0,9.2,136.0,F,,15.0,9.2,15.0,138.0,medium,134.4,13.0
+*0639x*,Marcus Tavernier,BOU,M,577,M11,@MCI Sun 3:00PM,0,0,100%,0%,0639x,Masters xi,M,246.0,8.48,319.5,9.4,42.0,M,29.0,34.0,9.08,32.0,290.5,high,282.9,13.0
+*04abb*,Phil Foden,MCI,M,195,EmpUtd,BOU Sun 3:00PM,0,0,100%,0%,04abb,Emperors United,M,231.5,8.27,285.0,8.64,103.0,M,28.0,33.0,8.51,32.0,272.3,high,296.7,2.0
+*067yv*,Cody Gakpo,LIV,"M,F",206,EmpUtd,@NEW Sun 5:30PM,0,0,100%,0%,067yv,Emperors United,M,291.5,8.33,309.5,8.6,110.0,F,35.0,36.0,8.51,36.0,306.2,high,317.6,7.0
+*06do9*,Milos Kerkez,LIV,D,310,EmpUtd,@NEW Sun 5:30PM,0,0,100%,0%,06do9,Emperors United,D,274.25,7.22,161.25,4.74,17.0,D,38.0,34.0,5.61,35.0,196.3,high,203.6,7.0
+*06pia*,Maxence Lacroix,CHE,D,331,GDXI,@FUL Mon 9:00PM,0,0,100%,0%,06pia,Goal Digger’s XI,D,249.0,7.11,299.25,8.55,21.0,D,35.0,35.0,8.05,35.0,281.6,high,291.8,3.0
+*06v0p*,Enzo Le Fee,SUN,M,336,GGMU,@IPS Sat 4:00PM,0,0,100%,+1%,06v0p,TrustTheProcessFC,M,,,308.0,8.56,38.0,M,,36.0,8.56,36.0,308.2,medium,287.1,17.0
+*05r8o*,Jean-Philippe Mateta,CRY,F,372,k14,@EVE Sat 4:00PM,0,0,100%,+1%,05r8o,Pontifex ⚜️,F,287.5,7.77,209.0,6.53,41.0,F,37.0,32.0,6.96,34.0,236.8,high,222.9,16.0
+*067x8*,Nico O'Reilly,MCI,"D,M",446,GW,BOU Sun 3:00PM,0,0,100%,0%,067x8,Grey Wardens,D,42.5,4.72,212.5,6.25,42.0,M,9.0,34.0,5.71,26.0,148.6,high,161.7,2.0
+*05a6e*,Neco Williams,NOT,D,621,M11,LEE Sat 4:00PM,0,0,100%,0%,05a6e,Masters xi,D,258.75,7.39,318.75,8.61,19.0,D,35.0,37.0,8.18,36.0,294.6,high,308.4,6.0
+*03rxs*,Harry Wilson,LEE,"M,F",626,RP1117,@NOT Sat 4:00PM,0,0,100%,+1%,03rxs,Red Pichu1117,M,174.0,6.96,314.0,8.72,70.0,F,25.0,36.0,8.1,33.0,267.4,high,268.7,10.0
+*05oh0*,Jan-Paul van Hecke,TOT,D,662,M11,@BRF Sat 6:30PM,0,0,100%,0%,05oh0,Masters xi,D,175.75,5.17,304.25,8.45,30.0,D,34.0,36.0,7.3,35.0,255.6,high,259.5,5.0
+*063zi*,Matheus Nunes,MCI,"D,M",440,fck11,BOU Sun 3:00PM,0,0,99%,-1%,063zi,Feviquick 11,D,146.0,5.62,194.0,5.71,2.0,M,26.0,34.0,5.68,32.0,181.7,high,198.0,2.0
+*068lx*,Dango Ouattara,BRF,"M,F",459,Sutta_Va,TOT Sat 6:30PM,0,0,99%,+1%,068lx,Sutta_Vada_London,M,281.5,8.8,265.5,8.3,50.0,F,32.0,32.0,8.48,32.0,271.2,high,275.6,9.0
+*056iy*,Pedro Neto,CHE,"M,F",348,GDXI,@FUL Mon 9:00PM,0,0,99%,0%,056iy,Goal Digger’s XI,M,257.0,7.34,288.5,8.49,62.0,F,35.0,34.0,8.09,34.0,275.0,high,284.9,3.0
+*06fv8*,Mohammed Kudus,TOT,M,326,fck11,@BRF Sat 6:30PM,0,0,99%,0%,06fv8,Feviquick 11,M,270.0,8.44,186.0,9.79,148.0,M,32.0,19.0,9.32,23.0,214.3,high,217.7,5.0
+*06dmj*,Jurrien Timber,ARS,D,589,GDXI,COV Fri 9:00PM,0,0,99%,0%,06dmj,Goal Digger’s XI,D,203.0,6.77,304.0,10.13,2.0,D,30.0,30.0,8.95,30.0,268.6,high,295.4,1.0
+*06nu7*,Riccardo Calafiori,ARS,D,100,RP1117,COV Fri 9:00PM,0,0,99%,0%,06nu7,Red Pichu1117,D,89.25,4.7,228.25,8.78,52.0,D,19.0,26.0,7.35,24.0,176.4,high,194.0,1.0
+*049tq*,Dominic Calvert-Lewin,LEE,F,101,RP1117,@NOT Sat 4:00PM,0,0,99%,+2%,049tq,Red Pichu1117,F,124.0,4.77,280.5,8.01,27.0,F,26.0,35.0,6.88,32.0,220.0,high,221.3,10.0
+*05nt6*,Eberechi Eze,ARS,M,186,Sutta_Va,COV Fri 9:00PM,0,0,99%,-1%,05nt6,Sutta_Vada_London,M,394.0,11.59,211.5,6.41,35.0,M,34.0,33.0,8.22,33.0,271.4,high,298.4,1.0
+*06uyc*,Adrien Truffert,BOU,D,598,Sutta_Va,@MCI Sun 3:00PM,0,0,99%,0%,06uyc,Sutta_Vada_London,D,,,326.0,8.58,65.0,D,,38.0,8.58,38.0,326.0,medium,317.5,13.0
+*05r34*,Amad Diallo,MUN,"M,F",151,k14,@HUL Sat 1:30PM,0,0,99%,-1%,05r34,Pontifex ⚜️,M,321.5,12.37,246.5,7.7,71.0,F,26.0,32.0,9.33,30.0,280.0,high,287.1,4.0
+*05o6h*,Kai Havertz,ARS,F,253,EmpUtd,COV Fri 9:00PM,0,0,99%,+1%,05o6h,Emperors United,F,196.0,8.52,72.5,6.04,105.0,F,23.0,12.0,6.91,15.0,103.6,high,114.0,1.0
+*04fk1*,Pascal Gross,BHA,M,232,GDXI,AVL Sun 3:00PM,0,0,99%,+2%,04fk1,Goal Digger’s XI,M,,,204.5,10.76,39.0,M,,19.0,10.76,19.0,204.4,medium,201.2,12.0
+*06zbx*,Anton Stach,LEE,M,561,fck11,@NOT Sat 4:00PM,0,0,99%,+1%,06zbx,Feviquick 11,M,,,338.5,11.67,71.0,M,,29.0,11.67,29.0,338.4,medium,340.2,10.0
+*05y9n*,Lewis Hall,NEW,D,246,RP1117,LIV Sun 5:30PM,0,0,98%,0%,05y9n,Red Pichu1117,D,223.0,8.26,169.0,5.63,20.0,D,27.0,30.0,6.55,29.0,190.0,high,183.0,14.0
+*06rlj*,Patrick Dorgu,MUN,"D,M",162,GW,@HUL Sat 1:30PM,0,0,98%,0%,06rlj,Grey Wardens,D,73.0,6.08,268.0,10.31,139.0,D,12.0,26.0,8.83,22.0,194.2,high,199.2,4.0
+*06pe1*,Mateus Fernandes,TOT,M,184,fck11,@BRF Sat 6:30PM,0,0,98%,+1%,06pe1,Feviquick 11,M,248.5,6.9,265.5,7.38,70.0,M,36.0,36.0,7.21,36.0,259.6,high,263.6,5.0
+*04spw*,James Garner,EVE,M,210,GW,CRY Sat 4:00PM,0,0,98%,0%,04spw,Grey Wardens,M,104.0,4.95,361.0,9.5,50.0,M,21.0,38.0,7.91,33.0,260.9,high,259.7,11.0
+*05tqx*,David Raya,ARS,G,492,Sutta_Va,COV Fri 9:00PM,0,0,98%,+1%,05tqx,Sutta_Vada_London,G,273.0,7.18,280.0,7.57,18.0,G,38.0,37.0,7.43,37.0,275.0,high,302.4,1.0
+*0703c*,Nordi Mukiele,SUN,D,417,BuCo,@IPS Sat 4:00PM,0,0,98%,0%,0703c,Building Contrect,D,,,311.25,9.73,54.0,D,,32.0,9.73,32.0,311.4,medium,290.1,17.0
+*06zxy*,Benjamin Sesko,MUN,F,542,EmpUtd,@HUL Sat 1:30PM,0,0,98%,+1%,06zxy,Emperors United,F,,,213.5,7.12,86.0,F,,30.0,7.12,30.0,213.6,medium,219.1,4.0
+*03fgo*,Dominic Solanke,TOT,F,557,BuCo,@BRF Sat 6:30PM,0,0,98%,0%,03fgo,Building Contrect,F,202.5,7.5,89.5,5.97,2.0,F,27.0,15.0,6.51,19.0,123.6,high,125.6,5.0
+*06v05*,Jeremie Frimpong,LIV,D,202,EmpUtd,@NEW Sun 5:30PM,0,0,98%,+1%,06v05,Emperors United,D,,,127.75,6.08,23.0,D,,21.0,6.08,21.0,127.7,medium,132.4,7.0
+*03rzp*,Antonee Robinson,FUL,D,502,GDXI,CHE Mon 9:00PM,0,0,98%,-1%,03rzp,Goal Digger’s XI,D,372.25,10.34,154.25,7.01,19.0,D,36.0,22.0,8.18,26.0,212.6,high,202.6,15.0
+*063q8*,Mikkel Damsgaard,BRF,M,133,k14,TOT Sat 6:30PM,0,0,97%,-1%,063q8,Pontifex ⚜️,M,351.5,9.25,257.5,7.8,33.0,M,38.0,33.0,8.31,34.0,282.5,high,287.0,9.0
+*067zv*,Kevin Schade,BRF,"M,F",532,EmpUtd,TOT Sat 6:30PM,0,0,97%,+1%,067zv,Emperors United,M,318.5,8.38,278.5,7.96,76.0,M,38.0,35.0,8.11,36.0,291.9,high,296.6,9.0
+*063e7*,Marcos Senesi,TOT,D,541,BuCo,@BRF Sat 6:30PM,0,0,97%,-1%,063e7,Building Contrect,D,66.5,3.91,309.75,8.37,7.0,D,17.0,37.0,6.81,31.0,211.1,high,214.4,5.0
+*06fxe*,Ryan Gravenberch,LIV,M,226,EmpUtd,@NEW Sun 5:30PM,0,0,97%,-1%,06fxe,Emperors United,M,216.0,5.84,270.5,7.51,16.0,M,37.0,36.0,6.93,36.0,249.3,high,258.7,7.0
+*038ze*,Alex Iwobi,FUL,"M,F",281,k14,CHE Mon 9:00PM,0,0,97%,-2%,038ze,Pontifex ⚜️,M,377.0,9.92,227.5,7.84,21.0,F,38.0,29.0,8.57,32.0,274.2,high,261.2,15.0
+*06c6g*,Yankuba Minteh,BHA,"M,F",403,GGMU,AVL Sun 3:00PM,0,0,96%,-1%,06c6g,TrustTheProcessFC,M,255.0,7.97,317.0,9.32,3.0,F,32.0,34.0,8.85,33.0,292.0,high,287.4,12.0
+*0414o*,James Maddison,TOT,M,357,RP1117,@BRF Sat 6:30PM,0,0,96%,-2%,0414o,Red Pichu1117,M,298.5,9.63,0.5,0.17,3.0,M,31.0,3.0,3.48,11.0,38.3,high,38.9,5.0
+*06cms*,Sandro Tonali,TOT,M,592,BuCo,@BRF Sat 6:30PM,0,0,96%,-1%,06cms,Building Contrect,M,216.5,6.01,173.0,4.94,27.0,M,36.0,35.0,5.31,35.0,186.0,high,188.7,5.0
+*032f9*,Jordan Pickford,EVE,G,475,M11,CRY Sat 4:00PM,0,0,96%,+1%,032f9,Masters xi,G,318.5,8.38,224.25,5.9,1.0,G,38.0,38.0,6.77,38.0,257.2,high,255.9,11.0
+*070hs*,Gianluigi Donnarumma,MCI,G,161,k14,BOU Sun 3:00PM,0,0,96%,+5%,070hs,Pontifex ⚜️,G,,,257.0,7.56,2.0,G,,34.0,7.56,34.0,257.0,medium,280.0,2.0
+*04abn*,Harvey Barnes,NEW,"M,F",57,RP1117,LIV Sun 5:30PM,0,0,95%,0%,04abn,Red Pichu1117,M,257.0,7.79,187.5,5.07,7.0,M,33.0,37.0,6.02,36.0,216.8,high,208.7,14.0
+*05nns*,Danny Ballard,SUN,D,53,M11,@IPS Sat 4:00PM,0,0,95%,0%,05nns,Masters xi,D,,,230.25,7.94,18.0,D,,29.0,7.94,29.0,230.3,medium,214.5,17.0
+*070hc*,Brian Brobbey,SUN,F,87,EmpUtd,@IPS Sat 4:00PM,0,0,95%,0%,070hc,Emperors United,F,,,139.5,4.5,14.0,F,,31.0,4.5,31.0,139.5,medium,130.0,17.0
+*061vb*,James Hill,BOU,D,264,k14,@MCI Sun 3:00PM,0,0,95%,-2%,061vb,Pontifex ⚜️,D,40.25,4.03,255.5,8.81,12.0,D,10.0,29.0,7.14,23.0,164.2,high,159.9,13.0
+*06f8y*,Alex Scott,BOU,M,537,Sutta_Va,@MCI Sun 3:00PM,0,0,94%,-1%,06f8y,Sutta_Vada_London,M,66.5,3.33,235.5,6.36,2.0,M,20.0,37.0,5.3,32.0,169.6,high,165.1,13.0
+*0435m*,Granit Xhaka,SUN,M,638,Sutta_Va,@IPS Sat 4:00PM,0,0,94%,-1%,0435m,Sutta_Vada_London,M,,,222.0,6.53,2.0,M,,34.0,6.53,34.0,222.0,medium,206.8,17.0
+*070g7*,Nick Woltemade,NEW,F,631,EmpUtd,LIV Sun 5:30PM,0,0,94%,0%,070g7,Emperors United,F,,,182.5,5.53,13.0,F,,33.0,5.53,33.0,182.5,medium,175.8,14.0
+*06znb*,Robin Roefs,SUN,G,506,M11,@IPS Sat 4:00PM,0,0,93%,-1%,06znb,Masters xi,G,,,298.25,8.52,2.0,G,,35.0,8.52,35.0,298.2,medium,277.8,17.0
+*06yxe*,Estevao,CHE,"M,F",24,Sutta_Va,@FUL Mon 9:00PM,0,0,93%,-1%,06yxe,Sutta_Vada_London,M,,,119.0,5.41,14.0,F,,22.0,5.41,22.0,119.0,medium,123.3,3.0
+*062ci*,Kaoru Mitoma,BHA,M,405,GDXI,AVL Sun 3:00PM,0,0,93%,-3%,062ci,Goal Digger’s XI,M,354.5,9.85,163.5,6.54,10.0,M,36.0,25.0,7.7,28.0,215.6,high,212.2,12.0
+*06rm8*,Mathys Tel,TOT,F,581,fck11,@BRF Sat 6:30PM,0,0,93%,-2%,06rm8,Feviquick 11,F,90.5,6.96,169.5,5.47,53.0,F,13.0,31.0,5.99,26.0,155.8,high,158.2,5.0
+*06p6j*,Evanilson,BOU,F,655,GGMU,@MCI Sun 3:00PM,0,0,92%,+2%,06p6j,TrustTheProcessFC,F,234.5,7.56,220.5,6.12,6.0,F,31.0,36.0,6.62,34.0,225.2,high,219.2,13.0
+*06rgg*,Michael Kayode,BRF,D,306,k14,TOT Sat 6:30PM,0,0,92%,0%,06rgg,Pontifex ⚜️,D,66.75,5.56,245.5,6.64,6.0,D,12.0,37.0,6.26,30.0,187.9,high,190.8,9.0
+*0477b*,Oliver McBurnie,HUL,F,379,k14,MUN Sat 1:30PM,0,0,90%,-2%,0477b,Pontifex ⚜️,F,,,,,9.0,F,,,5.33,32.0,170.4,low,153.5,20.0
+*062a9*,Sven Botman,NEW,D,83,k14,LIV Sun 5:30PM,0,0,90%,-2%,062a9,Pontifex ⚜️,D,51.75,6.47,173.5,6.94,6.0,D,8.0,25.0,6.78,20.0,135.5,high,130.6,14.0
+*045ob*,Caoimhin Kelleher,BRF,G,308,GW,TOT Sat 6:30PM,0,0,90%,-4%,045ob,Grey Wardens,G,80.75,8.07,275.75,7.45,1.0,G,10.0,37.0,7.67,29.0,222.3,high,225.9,9.0
+*051k0*,John McGinn,AVL,M,382,k14,@BHA Sun 3:00PM,0,0,88%,-3%,051k0,Pontifex ⚜️,M,158.0,4.65,219.0,7.3,1.0,M,34.0,30.0,6.37,31.0,197.5,high,202.7,8.0
+*06y9o*,Igor Jesus,NOT,F,356,GGMU,LEE Sat 4:00PM,0,0,88%,+5%,06y9o,TrustTheProcessFC,F,,,204.0,5.51,6.0,F,,37.0,5.51,37.0,203.9,medium,213.5,6.0
+*06v0y*,Luka Vuskovic,BHA,D,609,fck11,AVL Sun 3:00PM,0,0,88%,+2%,06v0y,Feviquick 11,D,,,0.0,0.0,3.0,D,,,0.0,32.0,0.0,medium,0.0,12.0
+*06mpp*,Mats Wieffer,BHA,"D,M",620,k14,AVL Sun 3:00PM,0,0,88%,-4%,06mpp,Pontifex ⚜️,D,120.0,4.8,121.5,4.67,38.0,M,25.0,26.0,4.72,26.0,122.6,high,120.8,12.0
+*05t6x*,William Osula,NEW,F,457,k14,LIV Sun 5:30PM,0,0,87%,-1%,05t6x,Pontifex ⚜️,F,22.0,1.57,115.0,4.79,1.0,F,14.0,24.0,3.66,21.0,76.9,high,74.0,14.0
+*051kl*,Emiliano Buendia,AVL,M,90,k14,@BHA Sun 3:00PM,0,0,86%,+4%,051kl,Pontifex ⚜️,M,4.5,0.38,187.0,5.19,23.0,M,12.0,36.0,3.51,29.0,101.7,high,104.5,8.0
+*0522h*,Alexis Mac Allister,LIV,M,354,k14,@NEW Sun 5:30PM,0,0,86%,+1%,0522h,Pontifex ⚜️,M,299.5,8.56,189.0,5.11,10.0,M,35.0,37.0,6.32,36.0,227.4,high,235.9,7.0
+*076qg*,Victor Munoz,LIV,F,422,BuCo,@NEW Sun 5:30PM,0,0,84%,-9%,076qg,Building Contrect,F,,,,,22.0,F,,,5.33,32.0,170.4,low,176.8,7.0
+*070f9*,Yeremy Pino,CRY,"M,F",479,RP1117,@EVE Sat 4:00PM,0,0,84%,-4%,070f9,Red Pichu1117,M,,,194.5,5.72,21.0,M,,34.0,5.72,34.0,194.5,medium,183.2,16.0
+*02lm7*,Jack Grealish,MCI,M,228,GDXI,BOU Sun 3:00PM,0,0,83%,-7%,02lm7,Goal Digger’s XI,M,84.0,4.2,187.0,9.35,,M,20.0,20.0,7.55,20.0,150.9,high,164.5,2.0
+*07848*,Johan Manzambi,AVL,M,365,RP1117,@BHA Sun 3:00PM,0,0,83%,+22%,07848,Red Pichu1117,M,,,,,27.0,M,,,6.13,32.0,196.2,low,201.3,8.0
+*04qfz*,Diogo Dalot,MUN,"D,M",132,RP1117,@HUL Sat 1:30PM,0,0,82%,+2%,04qfz,Red Pichu1117,D,268.25,8.13,279.5,8.22,23.0,D,33.0,34.0,8.19,34.0,278.4,high,285.6,4.0
+*05o4b*,Matty Cash,AVL,D,104,fck11,@BHA Sun 3:00PM,0,0,82%,+1%,05o4b,Feviquick 11,D,152.25,5.64,218.75,6.25,,D,27.0,35.0,6.04,33.0,199.2,high,204.6,8.0
+*06clt*,Justin Kluivert,BOU,"M,F",320,GDXI,@MCI Sun 3:00PM,0,0,82%,+13%,06clt,Goal Digger’s XI,M,329.0,9.68,79.5,3.98,23.0,F,34.0,20.0,5.97,24.0,143.4,high,139.5,13.0
+*072zs*,Nilson Angulo,SUN,"M,F",31,k14,@IPS Sat 4:00PM,0,0,82%,-9%,072zs,Pontifex ⚜️,M,,,28.0,3.5,26.0,F,,8.0,3.5,8.0,28.0,medium,26.1,17.0
+*03gu4*,Harry Maguire,MUN,D,361,GW,@HUL Sat 1:30PM,0,0,82%,-4%,03gu4,Grey Wardens,D,132.25,4.9,153.75,6.68,5.0,D,27.0,23.0,6.06,24.0,145.4,high,149.2,4.0
+*06r5b*,Diego Gomez,BHA,M,243,Sutta_Va,AVL Sun 3:00PM,0,0,80%,-6%,06r5b,Sutta_Vada_London,M,68.0,4.25,216.5,6.77,4.0,M,16.0,32.0,5.89,27.0,159.0,high,156.5,12.0
+*070hq*,Piero Hincapie,ARS,D,265,EmpUtd,COV Fri 9:00PM,0,0,80%,-3%,070hq,Emperors United,D,,,158.5,6.34,26.0,D,,25.0,6.34,25.0,158.5,medium,174.4,1.0
+*061vk*,Jaidon Anthony,BRF,"M,F",33,Sutta_Va,TOT Sat 6:30PM,0,0,80%,-1%,061vk,Sutta_Vada_London,M,0.0,0.0,273.0,7.38,6.0,F,,37.0,4.8,37.0,177.5,high,180.4,9.0
+*05rb8*,Moises Caicedo,CHE,M,97,M11,@FUL Mon 9:00PM,0,0,79%,+3%,05rb8,Masters xi,M,236.5,6.22,181.0,5.48,1.0,M,38.0,33.0,5.74,34.0,195.1,high,202.1,3.0
+*05uor*,Yoane Wissa,NEW,F,630,GDXI,LIV Sun 5:30PM,0,0,78%,-1%,05uor,Goal Digger’s XI,F,374.5,10.7,32.5,1.71,1.0,F,35.0,19.0,4.86,24.0,116.6,high,112.3,14.0
+*05uox*,Christos Tzolis,ARS,F,602,RP1117,COV Fri 9:00PM,0,0,78%,+17%,05uox,Red Pichu1117,F,,,,,168.0,F,,,5.33,32.0,170.4,low,187.6,1.0
+*06jgs*,Adam Wharton,CRY,M,616,GGMU,@EVE Sat 4:00PM,0,0,77%,-8%,06jgs,TrustTheProcessFC,M,113.5,5.67,230.0,6.76,4.0,M,20.0,34.0,6.38,30.0,191.4,high,180.3,16.0
+*070cj*,Noah Okafor,LEE,F,452,GDXI,@NOT Sat 4:00PM,0,0,76%,-10%,070cj,Goal Digger’s XI,F,,,213.5,7.62,21.0,F,,28.0,7.62,28.0,213.4,medium,214.5,10.0
+*06fuw*,Djordje Petrovic,BOU,G,471,fck11,@MCI Sun 3:00PM,0,0,76%,-12%,06fuw,Feviquick 11,G,0.0,0.0,258.5,6.8,5.0,G,,38.0,4.42,38.0,168.0,high,163.5,13.0
+*05akv*,Tyrick Mitchell,CRY,"D,M",404,GDXI,@EVE Sat 4:00PM,0,0,75%,-2%,05akv,Goal Digger’s XI,D,343.75,9.29,335.25,8.82,28.0,D,37.0,38.0,8.98,38.0,341.4,high,321.5,16.0
+*070hl*,Senne Lammens,MUN,G,332,BuCo,@HUL Sat 1:30PM,0,0,75%,+5%,070hl,Building Contrect,G,,,189.5,5.92,7.0,G,,32.0,5.92,32.0,189.4,medium,194.3,4.0
+*05os4*,Rayan Ait-Nouri,MCI,D,13,GGMU,BOU Sun 3:00PM,0,0,75%,-5%,05os4,TrustTheProcessFC,D,364.75,9.86,128.5,7.56,7.0,D,37.0,17.0,8.36,23.0,192.4,high,209.5,2.0
+*0784x*,Daizen Maeda,IPS,F,360,fck11,SUN Sat 4:00PM,0,0,72%,+19%,0784x,Feviquick 11,F,,,,,5.0,F,,,5.33,32.0,170.4,low,155.3,19.0
+*03ybi*,Marcus Rashford,MUN,F,491,Sutta_Va,@HUL Sat 1:30PM,0,0,70%,+24%,03ybi,Sutta_Vada_London,F,202.0,8.08,,,24.0,F,25.0,,7.27,21.0,152.7,medium-low,156.6,4.0
+*06rf9*,Omar Marmoush,MCI,F,366,RP1117,BOU Sun 3:00PM,0,0,70%,-7%,06rf9,Red Pichu1117,F,162.0,10.12,94.5,4.5,,F,16.0,21.0,6.47,20.0,129.3,high,141.0,2.0
+*06phe*,Ferdi Kadioglu,BHA,D,300,M11,AVL Sun 3:00PM,0,0,69%,-2%,06phe,Masters xi,D,28.5,4.75,224.75,6.07,1.0,D,6.0,37.0,5.61,28.0,157.0,high,154.6,12.0
+*068n8*,Noni Madueke,ARS,"M,F",359,BuCo,COV Fri 9:00PM,0,0,68%,-9%,068n8,Building Contrect,M,278.5,8.7,134.5,5.17,17.0,F,32.0,26.0,6.41,28.0,179.4,high,197.4,1.0
+*0784b*,Marco Palestra,CHE,D,462,RP1117,@FUL Mon 9:00PM,0,0,67%,+27%,0784b,Red Pichu1117,D,,,,,10.0,D,,,6.43,32.0,205.6,low,213.1,3.0
+*076da*,Haji Wright,COV,F,635,M11,@ARS Fri 9:00PM,0,0,66%,+4%,076da,Masters xi,F,,,,,1.0,F,,,5.33,32.0,170.4,low,157.1,18.0
+*04lav*,Ethan Ampadu,LEE,"D,M",27,GW,@NOT Sat 4:00PM,0,0,66%,-7%,04lav,Grey Wardens,D,,,311.75,8.91,,D,,35.0,8.91,35.0,311.9,medium,313.5,10.0
+*04sjt*,Alisson Becker,LIV,G,489,EmpUtd,@NEW Sun 5:30PM,0,0,65%,+16%,04sjt,Emperors United,G,213.75,7.63,150.25,5.78,1.0,G,28.0,26.0,6.43,27.0,173.5,high,180.0,7.0
+*07898*,Gonzalo Garcia,FUL,F,208,fck11,CHE Mon 9:00PM,0,0,64%,+41%,07898,Feviquick 11,F,,,,,1.0,F,,,5.33,32.0,170.4,low,162.5,15.0
+*052cb*,Ian Maatsen,AVL,D,353,M11,@BHA Sun 3:00PM,0,0,63%,+1%,052cb,Masters xi,D,117.75,4.06,126.75,4.22,12.0,D,29.0,30.0,4.16,30.0,124.9,high,128.1,8.0
+*04io4*,Richarlison,TOT,F,652,GGMU,@BRF Sat 6:30PM,0,0,62%,-5%,04io4,TrustTheProcessFC,F,62.0,4.13,248.0,7.75,2.0,F,15.0,32.0,6.48,27.0,175.0,high,177.7,5.0
+*06v0g*,Trai Hume,SUN,"D,M",274,M11,@IPS Sat 4:00PM,0,0,61%,-10%,06v0g,Masters xi,D,,,251.75,6.62,2.0,D,,38.0,6.62,38.0,251.6,medium,234.3,17.0
+*02m5b*,Chris Wood,NOT,F,632,RP1117,LEE Sat 4:00PM,0,0,61%,-3%,02m5b,Red Pichu1117,F,343.5,9.54,66.0,4.4,1.0,F,36.0,15.0,6.2,21.0,130.2,high,136.4,6.0
+*05oz3*,James Trafford,LEE,G,596,GGMU,@NOT Sat 4:00PM,0,0,58%,+16%,05oz3,TrustTheProcessFC,G,,,29.5,7.38,10.0,G,,4.0,7.38,4.0,29.5,medium,29.7,10.0
+*03yww*,Dean Henderson,CRY,G,259,fck11,@EVE Sat 4:00PM,0,0,58%,+4%,03yww,Feviquick 11,G,255.75,6.73,252.0,6.81,,G,38.0,37.0,6.78,37.0,250.9,high,236.3,16.0
+*070hj*,Kevin,FUL,F,524,EmpUtd,CHE Mon 9:00PM,0,0,56%,+1%,070hj,Emperors United,F,,,138.5,5.33,8.0,F,,26.0,5.33,26.0,138.6,medium,132.0,15.0
+*060wh*,Alejandro Garnacho,AVL,"M,F",209,M11,@BHA Sun 3:00PM,0,0,56%,-3%,060wh,Masters xi,M,235.0,6.53,128.5,5.35,1.0,F,36.0,24.0,5.76,28.0,161.4,high,165.5,8.0
+*06y9m*,Maxim De Cuyper,BHA,D,141,BuCo,AVL Sun 3:00PM,0,0,55%,-18%,06y9m,Building Contrect,D,,,182.75,6.09,14.0,D,,30.0,6.09,30.0,182.7,medium,179.8,12.0
+*0666p*,Kobbie Mainoo,MUN,M,363,EmpUtd,@HUL Sat 1:30PM,0,0,55%,-13%,0666p,Emperors United,M,91.0,3.64,127.5,4.55,15.0,M,25.0,28.0,4.23,27.0,114.3,high,117.1,4.0
+*02lnx*,Danny Welbeck,CHE,F,615,BuCo,@FUL Mon 9:00PM,0,0,51%,-19%,02lnx,Building Contrect,F,222.0,7.4,220.5,5.96,21.0,F,30.0,37.0,6.46,35.0,226.2,high,234.2,3.0
+*06mgd*,Abdul Fatawu,IPS,F,187,GW,SUN Sat 4:00PM,0,0,51%,+9%,06mgd,Grey Wardens,F,89.0,8.09,,,5.0,F,11.0,,7.28,9.0,65.5,medium-low,59.7,19.0
+*068yc*,Yasin Ayari,BHA,M,44,GGMU,AVL Sun 3:00PM,0,0,51%,+2%,068yc,TrustTheProcessFC,M,182.0,5.35,171.0,5.9,1.0,M,34.0,29.0,5.71,30.0,171.2,high,168.6,12.0
+*03gu5*,Andrew Robertson,TOT,D,501,GGMU,@BRF Sat 6:30PM,0,0,50%,-3%,03gu5,TrustTheProcessFC,D,167.25,5.07,106.5,4.44,5.0,D,33.0,24.0,4.66,27.0,125.8,high,127.8,5.0
+*05ubv*,Omari Hutchinson,NOT,"M,F",276,fck11,LEE Sat 4:00PM,0,0,50%,-15%,05ubv,Feviquick 11,M,195.5,6.31,209.0,6.74,,M,31.0,31.0,6.59,31.0,204.3,high,214.0,6.0
+*06ezb*,Micky van de Ven,TOT,D,664,EmpUtd,@BRF Sat 6:30PM,0,0,48%,+16%,06ezb,Emperors United,D,39.0,3.0,150.25,4.29,10.0,D,13.0,35.0,3.84,28.0,107.5,high,109.2,5.0
+*05ogb*,Anthony Elanga,NEW,F,176,BuCo,LIV Sun 5:30PM,0,0,46%,-5%,05ogb,Building Contrect,F,317.5,8.36,79.5,2.48,1.0,F,38.0,32.0,4.54,34.0,154.3,high,148.7,14.0
+*03frx*,Ola Aina,NOT,D,12,RP1117,LEE Sat 4:00PM,0,0,45%,+7%,03frx,Red Pichu1117,D,208.5,5.96,136.0,7.56,17.0,D,35.0,18.0,7.0,23.0,161.0,high,168.6,6.0
+*0689w*,Georginio Rutter,BHA,"M,F",512,GW,AVL Sun 3:00PM,0,0,45%,+22%,0689w,Grey Wardens,M,180.0,6.43,163.5,5.11,25.0,F,28.0,32.0,5.57,31.0,172.7,high,169.9,12.0
+*076dq*,Mohamed Belloumi,HUL,"M,F",60,k14,MUN Sat 1:30PM,0,0,45%,-5%,076dq,Pontifex ⚜️,M,,,,,9.0,F,,,5.33,32.0,170.4,low,153.5,20.0
+*04mi4*,Callum Hudson-Odoi,NOT,"M,F",271,GW,LEE Sat 4:00PM,0,0,44%,-9%,04mi4,Grey Wardens,M,248.0,8.0,205.0,6.83,1.0,F,31.0,30.0,7.24,30.0,217.2,high,227.5,6.0
+*06zbm*,Cristhian Mosquera,ARS,D,413,BuCo,COV Fri 9:00PM,0,0,43%,+5%,06zbm,Building Contrect,D,,,67.75,3.39,21.0,D,,20.0,3.39,20.0,67.8,medium,74.6,1.0
+*07877*,Mamadou Sangare,BRF,M,521,Sutta_Va,TOT Sat 6:30PM,0,0,38%,+24%,07877,Sutta_Vada_London,M,,,,,3.0,M,,,6.13,32.0,196.2,low,199.3,9.0
+*06cmu*,Bart Verbruggen,BHA,G,607,RP1117,AVL Sun 3:00PM,0,0,37%,+11%,06cmu,Red Pichu1117,G,166.75,4.63,250.0,6.58,1.0,G,36.0,38.0,5.9,37.0,218.2,high,214.9,12.0
+*02oq6*,Luke Shaw,MUN,D,547,GGMU,@HUL Sat 1:30PM,0,0,35%,+8%,02oq6,TrustTheProcessFC,D,3.75,0.54,204.5,5.38,11.0,D,7.0,38.0,3.69,29.0,106.9,high,109.8,4.0
+*076d3*,Jack Rudoni,COV,M,509,fck11,@ARS Fri 9:00PM,0,0,34%,+6%,076d3,Feviquick 11,M,,,,,14.0,M,,,6.13,32.0,196.2,low,180.7,18.0
+*078i7*,Ronald Araujo,LIV,D,36,GW,@NEW Sun 5:30PM,0,0,32%,-,078i7,Grey Wardens,D,,,,,85.0,D,,,6.43,32.0,205.6,low,213.3,7.0
+*061va*,Boubacar Kamara,AVL,M,303,Sutta_Va,@BHA Sun 3:00PM,0,0,32%,+1%,061va,Sutta_Vada_London,M,90.0,3.46,117.5,6.53,1.0,M,26.0,18.0,5.46,20.0,109.1,high,112.1,8.0
+*062p3*,Keane Lewis-Potter,BRF,"D,M,F",342,fck11,TOT Sat 6:30PM,0,0,31%,-10%,062p3,Feviquick 11,D,146.5,3.86,129.0,3.58,15.0,F,38.0,36.0,3.68,37.0,136.1,high,138.3,9.0
+*04e1e*,Ben White,ARS,D,618,GW,COV Fri 9:00PM,0,0,28%,+12%,04e1e,Grey Wardens,D,100.5,5.91,88.75,7.4,,D,17.0,12.0,6.88,13.0,89.4,high,98.4,1.0
+*061vp*,Brenden Aaronson,LEE,"M,F",2,GW,@NOT Sat 4:00PM,0,0,28%,-9%,061vp,Grey Wardens,M,,,246.5,6.66,5.0,M,,37.0,6.66,37.0,246.4,medium,247.7,10.0
+*06ab3*,Lewis Miley,NEW,M,396,GGMU,LIV Sun 5:30PM,0,0,26%,-3%,06ab3,TrustTheProcessFC,M,31.5,2.25,126.0,5.48,1.0,M,14.0,23.0,4.35,20.0,87.0,high,83.8,14.0
+*04yme*,Robert Sanchez,CHE,G,519,GDXI,@FUL Mon 9:00PM,0,0,26%,+7%,04yme,Goal Digger’s XI,G,277.0,8.66,237.5,6.79,,G,32.0,35.0,7.44,34.0,253.1,high,262.0,3.0
+*068a0*,Andrey Santos,MUN,M,425,BuCo,@HUL Sat 1:30PM,0,0,26%,+4%,068a0,Building Contrect,M,,,68.5,2.54,21.0,M,,27.0,2.54,27.0,68.6,medium,70.3,4.0
+*06zqq*,Jorrel Hato,CHE,D,252,BuCo,@FUL Mon 9:00PM,0,0,25%,-13%,06zqq,Building Contrect,D,,,24.75,1.12,6.0,D,,22.0,1.12,22.0,24.6,medium,25.5,3.0
+*05ybq*,Vitalii Mykolenko,EVE,D,423,Sutta_Va,CRY Sat 4:00PM,0,0,24%,-4%,05ybq,Sutta_Vada_London,D,269.5,7.7,173.5,5.26,25.0,D,35.0,33.0,6.11,34.0,207.9,high,206.6,11.0
+*04p0d*,Dwight McNeil,CRY,"M,F",384,GW,@EVE Sat 4:00PM,0,0,23%,+11%,04p0d,Grey Wardens,M,217.5,10.36,90.0,4.09,20.0,F,21.0,22.0,6.28,22.0,138.3,high,130.2,16.0
+*076d0*,Milan van Ewijk,COV,D,661,GGMU,@ARS Fri 9:00PM,0,0,20%,-3%,076d0,TrustTheProcessFC,D,,,,,1.0,D,,,6.43,32.0,205.6,low,189.5,18.0
+*05s08*,Valentino Livramento,NEW,D,347,BuCo,LIV Sun 5:30PM,0,0,17%,-3%,05s08,Building Contrect,D,180.25,4.87,95.75,5.63,3.0,D,37.0,17.0,5.36,23.0,123.4,high,118.7,14.0
+*0784w*,Emersonn,IPS,F,124,GGMU,SUN Sat 4:00PM,0,0,14%,+4%,0784w,TrustTheProcessFC,F,,,,,,F,,,5.33,32.0,170.4,low,155.3,19.0
+*072mq*,Brian Madjo,AVL,F,358,GW,@BHA Sun 3:00PM,0,0,9%,+6%,072mq,Grey Wardens,F,,,0.0,0.0,,F,,,0.0,32.0,0.0,medium,0.0,8.0
+*078le*,Pep Chavarria,CHE,D,114,M11,@FUL Mon 9:00PM,0,0,4%,-,078le,Masters xi,D,,,,,1.0,D,,,6.43,32.0,205.6,low,213.1,3.0
+*06fg0*,Gustavo Hamer,COV,M,249,M11,@ARS Fri 9:00PM,0,0,3%,-,06fg0,Masters xi,M,,,,,7.0,M,,,6.13,32.0,196.2,low,180.7,18.0
+*06v0c*,Shea Lacey,MUN,F,330,BuCo,@HUL Sat 1:30PM,0,0,3%,-1%,06v0c,Building Contrect,F,,,3.5,1.17,1.0,F,,3.0,1.17,3.0,3.5,medium,3.6,4.0
+*04rzl*,Taiwo Awoniyi,COV,F,43,Sutta_Va,@ARS Fri 9:00PM,0,0,2%,-1%,04rzl,Sutta_Vada_London,F,20.5,0.79,75.0,4.41,7.0,F,26.0,17.0,3.14,20.0,62.9,high,57.8,18.0
+*06onv*,Harrison Armstrong,EVE,M,38,GGMU,CRY Sat 4:00PM,0,0,2%,-1%,06onv,TrustTheProcessFC,M,-0.5,-0.17,28.0,2.15,1.0,M,3.0,13.0,1.34,10.0,13.4,high,13.3,11.0

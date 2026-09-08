@@ -1,0 +1,41 @@
+manager,player,team,pos,prev_season,prev_bid,prev_fpts,cur_season,cur_bid,cur_fpts,gap_seasons,price_chg_pct,fpts_chg_pct,classification
+Building Contrect,Maxim De Cuyper,BHA,D,2025-26,34.0,182.75,2026-27,14.0,,1,-58.8,,ungraded
+Emperors United,Alisson Ramses Becker,LIV,G,2024-25,35.0,213.75,2026-27,1.0,,2,-97.1,,ungraded
+Emperors United,Kai Havertz,ARS,F,2025-26,41.0,72.5,2026-27,105.0,,1,156.1,,ungraded
+Emperors United,Lucas Tolentino Coelho de Lima,WHU,M,2024-25,75.0,183.0,2025-26,23.0,157.5,1,-69.3,-13.9,bargain_rebound
+Emperors United,Jeremy Doku,MCI,F,2024-25,126.0,253.0,2026-27,241.0,,2,91.3,,ungraded
+Emperors United,Ryan Gravenberch,LIV,M,2025-26,2.0,270.5,2026-27,16.0,,1,700.0,,ungraded
+Emperors United,Jeremie Frimpong,LIV,D,2025-26,117.0,127.75,2026-27,23.0,,1,-80.3,,ungraded
+Feviquick 11,Brennan Johnson,EVE,F,2024-25,60.0,238.0,2026-27,2.0,,2,-96.7,,ungraded
+Feviquick 11,Keane Lewis-Potter,BRF,F,2025-26,6.0,129.0,2026-27,15.0,,1,150.0,,ungraded
+Feviquick 11,Lucas Bergvall,TOT,M,2025-26,7.0,76.5,2026-27,2.0,,1,-71.4,,ungraded
+Goal Digger's XI,Chris Wood,NOT,F,2024-25,1.0,343.5,2025-26,67.0,66.0,1,6600.0,-80.8,sunk_cost_mistake
+Goal Digger's XI,Phil Foden,MCI,M,2024-25,252.0,231.5,2025-26,158.0,285.0,1,-37.3,23.1,bargain_rebound
+Goal Digger's XI,Martin Odegaard,ARS,M,2024-25,252.0,278.5,2026-27,180.0,,2,-28.6,,ungraded
+Grey Wardens,Morgan Gibbs-White,NOT,M,2024-25,110.0,350.5,2026-27,202.0,,2,83.6,,ungraded
+Grey Wardens,Mason Mount,MUN,M,2024-25,62.0,49.5,2026-27,1.0,,2,-98.4,,ungraded
+Grey Wardens,Iliman Ndiaye,EVE,F,2025-26,32.0,282.5,2026-27,50.0,,1,56.2,,ungraded
+Grey Wardens,Abdul Fatawu,IPS,F,2024-25,22.0,89.0,2026-27,5.0,,2,-77.3,,ungraded
+Masters xi,Ian Maatsen,AVL,D,2024-25,6.0,117.75,2026-27,12.0,,2,100.0,,ungraded
+Masters xi,Neco Williams,NOT,D,2025-26,3.0,318.75,2026-27,19.0,,1,533.3,,ungraded
+Masters xi,Tyrick Mitchell,CRY,D,2024-25,17.0,343.75,2025-26,3.0,335.25,1,-82.4,-2.5,bargain_rebound
+Masters xi,Joao Pedro Junqueira de Jesus,CHE,F,2025-26,169.0,356.0,2026-27,398.0,,1,135.5,,ungraded
+Masters xi,Rayan Ait-Nouri,MCI,D,2024-25,1.0,364.75,2025-26,120.0,128.5,1,11900.0,-64.8,sunk_cost_mistake
+Masters xi,Morgan Rogers,CHE,F,2024-25,16.0,318.0,2026-27,220.0,,2,1275.0,,ungraded
+Masters xi,Marcus Tavernier,BOU,M,2025-26,1.0,319.5,2026-27,42.0,,1,4100.0,,ungraded
+Masters xi,Nicolas Jackson,CHE,F,2024-25,20.0,237.5,2025-26,50.0,,1,150.0,,ungraded
+Pontifex ⚜️,Alex Iwobi,FUL,F,2025-26,9.0,227.5,2026-27,21.0,,1,133.3,,ungraded
+Pontifex ⚜️,Bukayo Saka,ARS,F,2024-25,351.0,323.0,2026-27,400.0,,2,14.0,,ungraded
+Pontifex ⚜️,Emiliano Buendia,AVL,M,2024-25,1.0,4.5,2026-27,23.0,,2,2200.0,,ungraded
+Pontifex ⚜️,Amad Diallo,MUN,F,2025-26,183.0,246.5,2026-27,71.0,,1,-61.2,,ungraded
+Pontifex ⚜️,Bryan Mbeumo,MUN,F,2024-25,36.0,570.5,2025-26,266.0,296.0,1,638.9,-48.1,sunk_cost_mistake
+Pontifex ⚜️,Bryan Mbeumo,MUN,F,2025-26,266.0,296.0,2026-27,252.0,,1,-5.3,,ungraded
+Pontifex ⚜️,Antoine Semenyo,BOU/MCI,F,2024-25,14.0,396.0,2025-26,125.0,424.5,1,792.9,7.2,conviction_pays_off
+Red Pichu1117,Harvey Barnes,NEW,M,2025-26,32.0,187.5,2026-27,7.0,,1,-78.1,,ungraded
+Red Pichu1117,Savio Moreira de Oliveira,MCI,F,2024-25,1.0,268.0,2025-26,41.0,79.5,1,4000.0,-70.3,sunk_cost_mistake
+Red Pichu1117,Riccardo Calafiori,ARS,D,2025-26,10.0,228.25,2026-27,52.0,,1,420.0,,ungraded
+Sutta_Vada_London,Gabriel dos Santos Magalhaes,ARS,D,2024-25,17.0,209.25,2025-26,10.0,359.25,1,-41.2,71.7,bargain_rebound
+Sutta_Vada_London,Gabriel dos Santos Magalhaes,ARS,D,2025-26,10.0,359.25,2026-27,200.0,,1,1900.0,,ungraded
+Sutta_Vada_London,Erling Haaland,MCI,F,2025-26,315.0,476.0,2026-27,465.0,,1,47.6,,ungraded
+TrustTheProcessFC,David Raya,ARS,G,2024-25,31.0,273.0,2025-26,5.0,280.0,1,-83.9,2.6,bargain_rebound
+TrustTheProcessFC,Mohammed Kudus,TOT,M,2024-25,111.0,270.0,2025-26,147.0,186.0,1,32.4,-31.1,sunk_cost_mistake

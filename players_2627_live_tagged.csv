@@ -1,0 +1,667 @@
+ID,Player,Team,Position,RkOv,Status,Opponent,FPts,FP/G,Ros,+/-,PlayerID,CurrentTeam
+*05gcr*,Bruno Fernandes,MUN,M,78,GGMU,@HUL Sat 1:30PM,0,0,100%,0%,05gcr,TrustTheProcessFC
+*06fup*,Jeremy Doku,MCI,"M,F",158,EmpUtd,BOU Sun 3:00PM,0,0,100%,0%,06fup,Emperors United
+*04qr9*,Morgan Gibbs-White,NOT,M,214,GW,LEE Sat 4:00PM,0,0,100%,0%,04qr9,Grey Wardens
+*061vq*,Erling Haaland,MCI,F,244,Sutta_Va,BOU Sun 3:00PM,0,0,100%,0%,061vq,Sutta_Vada_London
+*05g2o*,Joao Pedro,CHE,F,298,M11,@FUL Mon 9:00PM,0,0,100%,0%,05g2o,Masters xi
+*05trb*,Bryan Mbeumo,MUN,F,377,k14,@HUL Sat 1:30PM,0,0,100%,0%,05trb,Pontifex ⚜️
+*05r9b*,Martin Odegaard,ARS,M,449,GDXI,COV Fri 9:00PM,0,0,100%,0%,05r9b,Goal Digger’s XI
+*05l8q*,Cole Palmer,CHE,M,464,GDXI,@FUL Mon 9:00PM,0,0,100%,0%,05l8q,Goal Digger’s XI
+*04agz*,Declan Rice,ARS,M,497,fck11,COV Fri 9:00PM,0,0,100%,0%,04agz,Feviquick 11
+*05uht*,Morgan Rogers,CHE,"M,F",507,M11,@FUL Mon 9:00PM,0,0,100%,0%,05uht,Masters xi
+*04y92*,Bukayo Saka,ARS,"M,F",515,k14,COV Fri 9:00PM,0,0,100%,0%,04y92,Pontifex ⚜️
+*067yz*,Matheus Cunha,MUN,"M,F",523,fck11,@HUL Sat 1:30PM,0,0,100%,0%,067yz,Feviquick 11
+*068y0*,Antoine Semenyo,MCI,"M,F",540,GGMU,BOU Sun 3:00PM,0,0,100%,0%,068y0,TrustTheProcessFC
+*06cmm*,Dominik Szoboszlai,LIV,M,570,BuCo,@NEW Sun 5:30PM,0,0,100%,0%,06cmm,Building Contrect
+*05ocl*,Ollie Watkins,AVL,F,613,M11,@BHA Sun 3:00PM,0,0,100%,0%,05ocl,Masters xi
+*06v21*,Florian Wirtz,LIV,M,629,BuCo,@NEW Sun 5:30PM,0,0,100%,0%,06v21,Building Contrect
+*03vlj*,Virgil van Dijk,LIV,D,660,fck11,@NEW Sun 5:30PM,0,0,100%,0%,03vlj,Feviquick 11
+*06v07*,Rayan Cherki,MCI,M,115,GW,BOU Sun 3:00PM,0,0,100%,0%,06v07,Grey Wardens
+*05gcc*,Kiernan Dewsbury-Hall,EVE,M,148,EmpUtd,CRY Sat 4:00PM,0,0,100%,0%,05gcc,Emperors United
+*068ym*,Enzo Fernandez,CHE,M,189,EmpUtd,@FUL Mon 9:00PM,0,0,100%,0%,068ym,Emperors United
+*05ylj*,Bruno Guimaraes,ARS,M,237,fck11,COV Fri 9:00PM,0,0,100%,0%,05ylj,Feviquick 11
+*06ex4*,Josko Gvardiol,MCI,D,240,GDXI,BOU Sun 3:00PM,0,0,100%,0%,06ex4,Goal Digger’s XI
+*0646f*,Alexander Isak,LIV,F,278,RP1117,@NEW Sun 5:30PM,0,0,100%,0%,0646f,Red Pichu1117
+*06mn0*,Igor Thiago,BRF,F,424,M11,TOT Sat 6:30PM,0,0,100%,+1%,06mn0,Masters xi
+*05r94*,Iliman Ndiaye,EVE,"M,F",426,GW,CRY Sat 4:00PM,0,0,100%,+1%,05r94,Grey Wardens
+*05n07*,Pedro Porro,TOT,D,484,GW,@BRF Sat 6:30PM,0,0,100%,0%,05n07,Grey Wardens
+*0427d*,James Tarkowski,EVE,D,576,GDXI,CRY Sat 4:00PM,0,0,100%,0%,0427d,Goal Digger’s XI
+*04yo7*,Youri Tielemans,MUN,M,588,BuCo,@HUL Sat 1:30PM,0,0,100%,0%,04yo7,Building Contrect
+*05nzu*,Gabriel Magalhaes,ARS,D,658,Sutta_Va,COV Fri 9:00PM,0,0,100%,0%,05nzu,Sutta_Vada_London
+*05opj*,Elliot Anderson,MCI,M,29,GDXI,BOU Sun 3:00PM,0,0,100%,0%,05opj,Goal Digger’s XI
+*050jq*,Marc Guehi,MCI,D,235,Sutta_Va,BOU Sun 3:00PM,0,0,100%,0%,050jq,Sutta_Vada_London
+*04tsb*,Viktor Gyokeres,ARS,F,242,RP1117,COV Fri 9:00PM,0,0,100%,0%,04tsb,Red Pichu1117
+*051k7*,Reece James,CHE,D,287,GDXI,@FUL Mon 9:00PM,0,0,100%,0%,051k7,Goal Digger’s XI
+*06jgi*,Daniel Munoz,CRY,"D,M",420,GGMU,@EVE Sat 4:00PM,0,0,100%,0%,06jgi,TrustTheProcessFC
+*05748*,Ismaila Sarr,CRY,"M,F",526,Sutta_Va,@EVE Sat 4:00PM,0,0,100%,0%,05748,Sutta_Vada_London
+*072wq*,Rayan,BOU,"M,F",552,RP1117,@MCI Sun 3:00PM,0,0,100%,0%,072wq,Red Pichu1117
+*0639x*,Marcus Tavernier,BOU,M,577,M11,@MCI Sun 3:00PM,0,0,100%,0%,0639x,Masters xi
+*04abb*,Phil Foden,MCI,M,195,EmpUtd,BOU Sun 3:00PM,0,0,100%,0%,04abb,Emperors United
+*067yv*,Cody Gakpo,LIV,"M,F",206,EmpUtd,@NEW Sun 5:30PM,0,0,100%,0%,067yv,Emperors United
+*06do9*,Milos Kerkez,LIV,D,310,EmpUtd,@NEW Sun 5:30PM,0,0,100%,0%,06do9,Emperors United
+*06pia*,Maxence Lacroix,CHE,D,331,GDXI,@FUL Mon 9:00PM,0,0,100%,0%,06pia,Goal Digger’s XI
+*06v0p*,Enzo Le Fee,SUN,M,336,GGMU,@IPS Sat 4:00PM,0,0,100%,+1%,06v0p,TrustTheProcessFC
+*05r8o*,Jean-Philippe Mateta,CRY,F,372,k14,@EVE Sat 4:00PM,0,0,100%,+1%,05r8o,Pontifex ⚜️
+*067x8*,Nico O'Reilly,MCI,"D,M",446,GW,BOU Sun 3:00PM,0,0,100%,0%,067x8,Grey Wardens
+*05a6e*,Neco Williams,NOT,D,621,M11,LEE Sat 4:00PM,0,0,100%,0%,05a6e,Masters xi
+*03rxs*,Harry Wilson,LEE,"M,F",626,RP1117,@NOT Sat 4:00PM,0,0,100%,+1%,03rxs,Red Pichu1117
+*05oh0*,Jan-Paul van Hecke,TOT,D,662,M11,@BRF Sat 6:30PM,0,0,100%,0%,05oh0,Masters xi
+*063zi*,Matheus Nunes,MCI,"D,M",440,fck11,BOU Sun 3:00PM,0,0,99%,-1%,063zi,Feviquick 11
+*068lx*,Dango Ouattara,BRF,"M,F",459,Sutta_Va,TOT Sat 6:30PM,0,0,99%,+1%,068lx,Sutta_Vada_London
+*056iy*,Pedro Neto,CHE,"M,F",348,GDXI,@FUL Mon 9:00PM,0,0,99%,0%,056iy,Goal Digger’s XI
+*06fv8*,Mohammed Kudus,TOT,M,326,fck11,@BRF Sat 6:30PM,0,0,99%,0%,06fv8,Feviquick 11
+*06dmj*,Jurrien Timber,ARS,D,589,GDXI,COV Fri 9:00PM,0,0,99%,0%,06dmj,Goal Digger’s XI
+*06nu7*,Riccardo Calafiori,ARS,D,100,RP1117,COV Fri 9:00PM,0,0,99%,0%,06nu7,Red Pichu1117
+*049tq*,Dominic Calvert-Lewin,LEE,F,101,RP1117,@NOT Sat 4:00PM,0,0,99%,+2%,049tq,Red Pichu1117
+*05nt6*,Eberechi Eze,ARS,M,186,Sutta_Va,COV Fri 9:00PM,0,0,99%,-1%,05nt6,Sutta_Vada_London
+*06uyc*,Adrien Truffert,BOU,D,598,Sutta_Va,@MCI Sun 3:00PM,0,0,99%,0%,06uyc,Sutta_Vada_London
+*05r34*,Amad Diallo,MUN,"M,F",151,k14,@HUL Sat 1:30PM,0,0,99%,-1%,05r34,Pontifex ⚜️
+*05o6h*,Kai Havertz,ARS,F,253,EmpUtd,COV Fri 9:00PM,0,0,99%,+1%,05o6h,Emperors United
+*04fk1*,Pascal Gross,BHA,M,232,GDXI,AVL Sun 3:00PM,0,0,99%,+2%,04fk1,Goal Digger’s XI
+*06zbx*,Anton Stach,LEE,M,561,fck11,@NOT Sat 4:00PM,0,0,99%,+1%,06zbx,Feviquick 11
+*05y9n*,Lewis Hall,NEW,D,246,RP1117,LIV Sun 5:30PM,0,0,98%,0%,05y9n,Red Pichu1117
+*06rlj*,Patrick Dorgu,MUN,"D,M",162,GW,@HUL Sat 1:30PM,0,0,98%,0%,06rlj,Grey Wardens
+*06pe1*,Mateus Fernandes,TOT,M,184,fck11,@BRF Sat 6:30PM,0,0,98%,+1%,06pe1,Feviquick 11
+*04spw*,James Garner,EVE,M,210,GW,CRY Sat 4:00PM,0,0,98%,0%,04spw,Grey Wardens
+*05tqx*,David Raya,ARS,G,492,Sutta_Va,COV Fri 9:00PM,0,0,98%,+1%,05tqx,Sutta_Vada_London
+*0703c*,Nordi Mukiele,SUN,D,417,BuCo,@IPS Sat 4:00PM,0,0,98%,0%,0703c,Building Contrect
+*06zxy*,Benjamin Sesko,MUN,F,542,EmpUtd,@HUL Sat 1:30PM,0,0,98%,+1%,06zxy,Emperors United
+*03fgo*,Dominic Solanke,TOT,F,557,BuCo,@BRF Sat 6:30PM,0,0,98%,0%,03fgo,Building Contrect
+*06v05*,Jeremie Frimpong,LIV,D,202,EmpUtd,@NEW Sun 5:30PM,0,0,98%,+1%,06v05,Emperors United
+*03rzp*,Antonee Robinson,FUL,D,502,GDXI,CHE Mon 9:00PM,0,0,98%,-1%,03rzp,Goal Digger’s XI
+*063q8*,Mikkel Damsgaard,BRF,M,133,k14,TOT Sat 6:30PM,0,0,97%,-1%,063q8,Pontifex ⚜️
+*067zv*,Kevin Schade,BRF,"M,F",532,EmpUtd,TOT Sat 6:30PM,0,0,97%,+1%,067zv,Emperors United
+*063e7*,Marcos Senesi,TOT,D,541,BuCo,@BRF Sat 6:30PM,0,0,97%,-1%,063e7,Building Contrect
+*06fxe*,Ryan Gravenberch,LIV,M,226,EmpUtd,@NEW Sun 5:30PM,0,0,97%,-1%,06fxe,Emperors United
+*038ze*,Alex Iwobi,FUL,"M,F",281,k14,CHE Mon 9:00PM,0,0,97%,-2%,038ze,Pontifex ⚜️
+*06c6g*,Yankuba Minteh,BHA,"M,F",403,GGMU,AVL Sun 3:00PM,0,0,96%,-1%,06c6g,TrustTheProcessFC
+*0414o*,James Maddison,TOT,M,357,RP1117,@BRF Sat 6:30PM,0,0,96%,-2%,0414o,Red Pichu1117
+*06cms*,Sandro Tonali,TOT,M,592,BuCo,@BRF Sat 6:30PM,0,0,96%,-1%,06cms,Building Contrect
+*032f9*,Jordan Pickford,EVE,G,475,M11,CRY Sat 4:00PM,0,0,96%,+1%,032f9,Masters xi
+*070hs*,Gianluigi Donnarumma,MCI,G,161,k14,BOU Sun 3:00PM,0,0,96%,+5%,070hs,Pontifex ⚜️
+*04abn*,Harvey Barnes,NEW,"M,F",57,RP1117,LIV Sun 5:30PM,0,0,95%,0%,04abn,Red Pichu1117
+*05nns*,Danny Ballard,SUN,D,53,M11,@IPS Sat 4:00PM,0,0,95%,0%,05nns,Masters xi
+*070hc*,Brian Brobbey,SUN,F,87,EmpUtd,@IPS Sat 4:00PM,0,0,95%,0%,070hc,Emperors United
+*061vb*,James Hill,BOU,D,264,k14,@MCI Sun 3:00PM,0,0,95%,-2%,061vb,Pontifex ⚜️
+*06f8y*,Alex Scott,BOU,M,537,Sutta_Va,@MCI Sun 3:00PM,0,0,94%,-1%,06f8y,Sutta_Vada_London
+*0435m*,Granit Xhaka,SUN,M,638,Sutta_Va,@IPS Sat 4:00PM,0,0,94%,-1%,0435m,Sutta_Vada_London
+*070g7*,Nick Woltemade,NEW,F,631,EmpUtd,LIV Sun 5:30PM,0,0,94%,0%,070g7,Emperors United
+*06znb*,Robin Roefs,SUN,G,506,M11,@IPS Sat 4:00PM,0,0,93%,-1%,06znb,Masters xi
+*06yxe*,Estevao,CHE,"M,F",24,Sutta_Va,@FUL Mon 9:00PM,0,0,93%,-1%,06yxe,Sutta_Vada_London
+*062ci*,Kaoru Mitoma,BHA,M,405,GDXI,AVL Sun 3:00PM,0,0,93%,-3%,062ci,Goal Digger’s XI
+*06rm8*,Mathys Tel,TOT,F,581,fck11,@BRF Sat 6:30PM,0,0,93%,-2%,06rm8,Feviquick 11
+*0700p*,Malick Thiaw,NEW,D,583,W <small>(Thu)</small>,LIV Sun 5:30PM,0,0,92%,-3%,0700p,Dropped/Waivers
+*06p6j*,Evanilson,BOU,F,655,GGMU,@MCI Sun 3:00PM,0,0,92%,+2%,06p6j,TrustTheProcessFC
+*06rgg*,Michael Kayode,BRF,D,306,k14,TOT Sat 6:30PM,0,0,92%,0%,06rgg,Pontifex ⚜️
+*0635j*,Chris Richards,CRY,D,498,W <small>(Thu)</small>,@EVE Sat 4:00PM,0,0,91%,-2%,0635j,Dropped/Waivers
+*0477b*,Oliver McBurnie,HUL,F,379,k14,MUN Sat 1:30PM,0,0,90%,-2%,0477b,Pontifex ⚜️
+*062a9*,Sven Botman,NEW,D,83,k14,LIV Sun 5:30PM,0,0,90%,-2%,062a9,Pontifex ⚜️
+*045ob*,Caoimhin Kelleher,BRF,G,308,GW,TOT Sat 6:30PM,0,0,90%,-4%,045ob,Grey Wardens
+*051k0*,John McGinn,AVL,M,382,k14,@BHA Sun 3:00PM,0,0,88%,-3%,051k0,Pontifex ⚜️
+*06y9o*,Igor Jesus,NOT,F,356,GGMU,LEE Sat 4:00PM,0,0,88%,+5%,06y9o,TrustTheProcessFC
+*06v0y*,Luka Vuskovic,BHA,D,609,fck11,AVL Sun 3:00PM,0,0,88%,+2%,06v0y,Feviquick 11
+*06mpp*,Mats Wieffer,BHA,"D,M",620,k14,AVL Sun 3:00PM,0,0,88%,-4%,06mpp,Pontifex ⚜️
+*05t6x*,William Osula,NEW,F,457,k14,LIV Sun 5:30PM,0,0,87%,-1%,05t6x,Pontifex ⚜️
+*06r2g*,Rio Ngumoha,LIV,F,434,FA,@NEW Sun 5:30PM,0,0,87%,-3%,06r2g,Free Agent
+*051kl*,Emiliano Buendia,AVL,M,90,k14,@BHA Sun 3:00PM,0,0,86%,+4%,051kl,Pontifex ⚜️
+*0522h*,Alexis Mac Allister,LIV,M,354,k14,@NEW Sun 5:30PM,0,0,86%,+1%,0522h,Pontifex ⚜️
+*076qg*,Victor Munoz,LIV,F,422,BuCo,@NEW Sun 5:30PM,0,0,84%,-9%,076qg,Building Contrect
+*070f9*,Yeremy Pino,CRY,"M,F",479,RP1117,@EVE Sat 4:00PM,0,0,84%,-4%,070f9,Red Pichu1117
+*02lm7*,Jack Grealish,MCI,M,228,GDXI,BOU Sun 3:00PM,0,0,83%,-7%,02lm7,Goal Digger’s XI
+*07848*,Johan Manzambi,AVL,M,365,RP1117,@BHA Sun 3:00PM,0,0,83%,+22%,07848,Red Pichu1117
+*04qfz*,Diogo Dalot,MUN,"D,M",132,RP1117,@HUL Sat 1:30PM,0,0,82%,+2%,04qfz,Red Pichu1117
+*05o4b*,Matty Cash,AVL,D,104,fck11,@BHA Sun 3:00PM,0,0,82%,+1%,05o4b,Feviquick 11
+*06clt*,Justin Kluivert,BOU,"M,F",320,GDXI,@MCI Sun 3:00PM,0,0,82%,+13%,06clt,Goal Digger’s XI
+*072zs*,Nilson Angulo,SUN,"M,F",31,k14,@IPS Sat 4:00PM,0,0,82%,-9%,072zs,Pontifex ⚜️
+*03gu4*,Harry Maguire,MUN,D,361,GW,@HUL Sat 1:30PM,0,0,82%,-4%,03gu4,Grey Wardens
+*06mvz*,Savio,MCI,"M,F",409,FA,BOU Sun 3:00PM,0,0,80%,-9%,06mvz,Free Agent
+*06r5b*,Diego Gomez,BHA,M,243,Sutta_Va,AVL Sun 3:00PM,0,0,80%,-6%,06r5b,Sutta_Vada_London
+*070hq*,Piero Hincapie,ARS,D,265,EmpUtd,COV Fri 9:00PM,0,0,80%,-3%,070hq,Emperors United
+*061vk*,Jaidon Anthony,BRF,"M,F",33,Sutta_Va,TOT Sat 6:30PM,0,0,80%,-1%,061vk,Sutta_Vada_London
+*05rb8*,Moises Caicedo,CHE,M,97,M11,@FUL Mon 9:00PM,0,0,79%,+3%,05rb8,Masters xi
+*02lz0*,Emiliano Martinez,AVL,G,368,FA,@BHA Sun 3:00PM,0,0,79%,+1%,02lz0,Free Agent
+*05uor*,Yoane Wissa,NEW,F,630,GDXI,LIV Sun 5:30PM,0,0,78%,-1%,05uor,Goal Digger’s XI
+*05uox*,Christos Tzolis,ARS,F,602,RP1117,COV Fri 9:00PM,0,0,78%,+17%,05uox,Red Pichu1117
+*06jgs*,Adam Wharton,CRY,M,616,GGMU,@EVE Sat 4:00PM,0,0,77%,-8%,06jgs,TrustTheProcessFC
+*070cj*,Noah Okafor,LEE,F,452,GDXI,@NOT Sat 4:00PM,0,0,76%,-10%,070cj,Goal Digger’s XI
+*06fuw*,Djordje Petrovic,BOU,G,471,fck11,@MCI Sun 3:00PM,0,0,76%,-12%,06fuw,Feviquick 11
+*05akv*,Tyrick Mitchell,CRY,"D,M",404,GDXI,@EVE Sat 4:00PM,0,0,75%,-2%,05akv,Goal Digger’s XI
+*070hl*,Senne Lammens,MUN,G,332,BuCo,@HUL Sat 1:30PM,0,0,75%,+5%,070hl,Building Contrect
+*05os4*,Rayan Ait-Nouri,MCI,D,13,GGMU,BOU Sun 3:00PM,0,0,75%,-5%,05os4,TrustTheProcessFC
+*06xza*,Eli Kroupi,BOU,"M,F",325,FA,@MCI Sun 3:00PM,0,0,74%,-20%,06xza,Free Agent
+*06fvn*,Beto,EVE,F,219,FA,CRY Sat 4:00PM,0,0,73%,-12%,06fvn,Free Agent
+*0784x*,Daizen Maeda,IPS,F,360,fck11,SUN Sat 4:00PM,0,0,72%,+19%,0784x,Feviquick 11
+*05l27*,Jarrad Branthwaite,EVE,D,85,FA,CRY Sat 4:00PM,0,0,72%,-1%,05l27,Free Agent
+*03ybi*,Marcus Rashford,MUN,F,491,Sutta_Va,@HUL Sat 1:30PM,0,0,70%,+24%,03ybi,Sutta_Vada_London
+*06rf9*,Omar Marmoush,MCI,F,366,RP1117,BOU Sun 3:00PM,0,0,70%,-7%,06rf9,Red Pichu1117
+*06phe*,Ferdi Kadioglu,BHA,D,300,M11,AVL Sun 3:00PM,0,0,69%,-2%,06phe,Masters xi
+*068n8*,Noni Madueke,ARS,"M,F",359,BuCo,COV Fri 9:00PM,0,0,68%,-9%,068n8,Building Contrect
+*0784b*,Marco Palestra,CHE,D,462,RP1117,@FUL Mon 9:00PM,0,0,67%,+27%,0784b,Red Pichu1117
+*062p5*,Levi Colwill,CHE,D,122,FA,@FUL Mon 9:00PM,0,0,67%,-6%,062p5,Free Agent
+*05mzz*,Pascal Struijk,BHA,D,567,FA,AVL Sun 3:00PM,0,0,66%,-7%,05mzz,Free Agent
+*076da*,Haji Wright,COV,F,635,M11,@ARS Fri 9:00PM,0,0,66%,+4%,076da,Masters xi
+*04lav*,Ethan Ampadu,LEE,"D,M",27,GW,@NOT Sat 4:00PM,0,0,66%,-7%,04lav,Grey Wardens
+*04sjt*,Alisson Becker,LIV,G,489,EmpUtd,@NEW Sun 5:30PM,0,0,65%,+16%,04sjt,Emperors United
+*07898*,Gonzalo Garcia,FUL,F,208,fck11,CHE Mon 9:00PM,0,0,64%,+41%,07898,Feviquick 11
+*0700t*,Omar Alderete,SUN,D,22,FA,@IPS Sat 4:00PM,0,0,63%,-16%,0700t,Free Agent
+*052cb*,Ian Maatsen,AVL,D,353,M11,@BHA Sun 3:00PM,0,0,63%,+1%,052cb,Masters xi
+*05ye7*,Oscar Bobb,FUL,M,75,FA,CHE Mon 9:00PM,0,0,63%,-5%,05ye7,Free Agent
+*04io4*,Richarlison,TOT,F,652,GGMU,@BRF Sat 6:30PM,0,0,62%,-5%,04io4,TrustTheProcessFC
+*061vn*,Rodrigo Muniz,FUL,F,419,FA,CHE Mon 9:00PM,0,0,61%,-28%,061vn,Free Agent
+*06v0g*,Trai Hume,SUN,"D,M",274,M11,@IPS Sat 4:00PM,0,0,61%,-10%,06v0g,Masters xi
+*02m5b*,Chris Wood,NOT,F,632,RP1117,LEE Sat 4:00PM,0,0,61%,-3%,02m5b,Red Pichu1117
+*0784p*,Hayden Hackney,EVE,M,245,W <small>(Thu)</small>,CRY Sat 4:00PM,0,0,61%,+9%,0784p,Dropped/Waivers
+*0558w*,William Saliba,ARS,D,518,FA,COV Fri 9:00PM,0,0,60%,+5%,0558w,Free Agent
+*05u1m*,Nathan Collins,BRF,D,120,FA,TOT Sat 6:30PM,0,0,59%,-2%,05u1m,Free Agent
+*05oz3*,James Trafford,LEE,G,596,GGMU,@NOT Sat 4:00PM,0,0,58%,+16%,05oz3,TrustTheProcessFC
+*03yww*,Dean Henderson,CRY,G,259,fck11,@EVE Sat 4:00PM,0,0,58%,+4%,03yww,Feviquick 11
+*070hj*,Kevin,FUL,F,524,EmpUtd,CHE Mon 9:00PM,0,0,56%,+1%,070hj,Emperors United
+*060wh*,Alejandro Garnacho,AVL,"M,F",209,M11,@BHA Sun 3:00PM,0,0,56%,-3%,060wh,Masters xi
+*06y9m*,Maxim De Cuyper,BHA,D,141,BuCo,AVL Sun 3:00PM,0,0,55%,-18%,06y9m,Building Contrect
+*0666p*,Kobbie Mainoo,MUN,M,363,EmpUtd,@HUL Sat 1:30PM,0,0,55%,-13%,0666p,Emperors United
+*05ylx*,Dejan Kulusevski,TOT,M,327,FA,@BRF Sat 6:30PM,0,0,54%,-15%,05ylx,Free Agent
+*05l2z*,Bobby Thomas,COV,D,584,FA,@ARS Fri 9:00PM,0,0,53%,-12%,05l2z,Free Agent
+*067ys*,Jack Hinshelwood,BHA,M,266,FA,AVL Sun 3:00PM,0,0,51%,-7%,067ys,Free Agent
+*02lnx*,Danny Welbeck,CHE,F,615,BuCo,@FUL Mon 9:00PM,0,0,51%,-19%,02lnx,Building Contrect
+*06mgd*,Abdul Fatawu,IPS,F,187,GW,SUN Sat 4:00PM,0,0,51%,+9%,06mgd,Grey Wardens
+*068yc*,Yasin Ayari,BHA,M,44,GGMU,AVL Sun 3:00PM,0,0,51%,+2%,068yc,TrustTheProcessFC
+*03gu5*,Andrew Robertson,TOT,D,501,GGMU,@BRF Sat 6:30PM,0,0,50%,-3%,03gu5,TrustTheProcessFC
+*05ubv*,Omari Hutchinson,NOT,"M,F",276,fck11,LEE Sat 4:00PM,0,0,50%,-15%,05ubv,Feviquick 11
+*0784y*,Tarik Muharemovic,LEE,D,416,FA,@NOT Sat 4:00PM,0,0,49%,+10%,0784y,Free Agent
+*05nil*,Leif Davis,IPS,D,140,FA,SUN Sat 4:00PM,0,0,49%,-1%,05nil,Free Agent
+*06ezb*,Micky van de Ven,TOT,D,664,EmpUtd,@BRF Sat 6:30PM,0,0,48%,+16%,06ezb,Emperors United
+*0784z*,Jeremy Jacquet,LIV,D,285,FA,@NEW Sun 5:30PM,0,0,48%,+3%,0784z,Free Agent
+*06zbz*,Hugo Ekitike,LIV,F,175,FA,@NEW Sun 5:30PM,0,0,48%,-9%,06zbz,Free Agent
+*05ogb*,Anthony Elanga,NEW,F,176,BuCo,LIV Sun 5:30PM,0,0,46%,-5%,05ogb,Building Contrect
+*03frx*,Ola Aina,NOT,D,12,RP1117,LEE Sat 4:00PM,0,0,45%,+7%,03frx,Red Pichu1117
+*0689w*,Georginio Rutter,BHA,"M,F",512,GW,AVL Sun 3:00PM,0,0,45%,+22%,0689w,Grey Wardens
+*076dq*,Mohamed Belloumi,HUL,"M,F",60,k14,MUN Sat 1:30PM,0,0,45%,-5%,076dq,Pontifex ⚜️
+*06mw0*,Nikola Milenkovic,NOT,D,395,FA,LEE Sat 4:00PM,0,0,45%,+8%,06mw0,Free Agent
+*04mi4*,Callum Hudson-Odoi,NOT,"M,F",271,GW,LEE Sat 4:00PM,0,0,44%,-9%,04mi4,Grey Wardens
+*06zbm*,Cristhian Mosquera,ARS,D,413,BuCo,COV Fri 9:00PM,0,0,43%,+5%,06zbm,Building Contrect
+*052h5*,Gabriel Martinelli,ARS,"M,F",367,FA,COV Fri 9:00PM,0,0,43%,-6%,052h5,Free Agent
+*05omu*,Ruben Dias,MCI,D,211,FA,BOU Sun 3:00PM,0,0,42%,+7%,05omu,Free Agent
+*06v51*,Jaka Bijol,LEE,D,72,FA,@NOT Sat 4:00PM,0,0,40%,-21%,06v51,Free Agent
+*068yd*,Joao Gomes,AVL,M,220,FA,@BHA Sun 3:00PM,0,0,40%,+12%,068yd,Free Agent
+*044ei*,Nick Pope,NEW,G,483,FA,LIV Sun 5:30PM,0,0,39%,-18%,044ei,Free Agent
+*07877*,Mamadou Sangare,BRF,M,521,Sutta_Va,TOT Sat 6:30PM,0,0,38%,+24%,07877,Sutta_Vada_London
+*05tr9*,Mathias Jensen,BRF,M,293,FA,TOT Sat 6:30PM,0,0,38%,-13%,05tr9,Free Agent
+*0521z*,James Justin,LEE,"D,M",299,FA,@NOT Sat 4:00PM,0,0,38%,-10%,0521z,Free Agent
+*06cmu*,Bart Verbruggen,BHA,G,607,RP1117,AVL Sun 3:00PM,0,0,37%,+11%,06cmu,Red Pichu1117
+*02oq6*,Luke Shaw,MUN,D,547,GGMU,@HUL Sat 1:30PM,0,0,35%,+8%,02oq6,TrustTheProcessFC
+*05rff*,Jaden Philogene,IPS,"M,F",473,FA,SUN Sat 4:00PM,0,0,34%,-16%,05rff,Free Agent
+*04f6h*,Matz Sels,NOT,G,539,FA,LEE Sat 4:00PM,0,0,34%,+1%,04f6h,Free Agent
+*076d3*,Jack Rudoni,COV,M,509,fck11,@ARS Fri 9:00PM,0,0,34%,+6%,076d3,Feviquick 11
+*05220*,Sepp van den Berg,BRF,D,665,FA,TOT Sat 6:30PM,0,0,33%,-31%,05220,Free Agent
+*06v06*,Tijjani Reijnders,MCI,M,495,FA,BOU Sun 3:00PM,0,0,32%,-3%,06v06,Free Agent
+*078i7*,Ronald Araujo,LIV,D,36,GW,@NEW Sun 5:30PM,0,0,32%,-,078i7,Grey Wardens
+*061va*,Boubacar Kamara,AVL,M,303,Sutta_Va,@BHA Sun 3:00PM,0,0,32%,+1%,061va,Sutta_Vada_London
+*0785d*,Bazoumana Toure,NEW,F,595,FA,LIV Sun 5:30PM,0,0,32%,+13%,0785d,Free Agent
+*062p3*,Keane Lewis-Potter,BRF,"D,M,F",342,fck11,TOT Sat 6:30PM,0,0,31%,-10%,062p3,Feviquick 11
+*06mow*,Jorgen Strand Larsen,CRY,F,565,FA,@EVE Sat 4:00PM,0,0,31%,-10%,06mow,Free Agent
+*06fwz*,Murillo,NOT,D,522,FA,LEE Sat 4:00PM,0,0,31%,+4%,06fwz,Free Agent
+*06r9w*,Abdukodir Khusanov,MCI,D,312,FA,BOU Sun 3:00PM,0,0,30%,+1%,06r9w,Free Agent
+*0784o*,Oscar Mingueza,CRY,D,402,W <small>(Thu)</small>,@EVE Sat 4:00PM,0,0,29%,+7%,0784o,Dropped/Waivers
+*04e1e*,Ben White,ARS,D,618,GW,COV Fri 9:00PM,0,0,28%,+12%,04e1e,Grey Wardens
+*061vp*,Brenden Aaronson,LEE,"M,F",2,GW,@NOT Sat 4:00PM,0,0,28%,-9%,061vp,Grey Wardens
+*052ca*,Ezri Konsa,AVL,D,321,FA,@BHA Sun 3:00PM,0,0,27%,+5%,052ca,Free Agent
+*06ab3*,Lewis Miley,NEW,M,396,GGMU,LIV Sun 5:30PM,0,0,26%,-3%,06ab3,TrustTheProcessFC
+*04yme*,Robert Sanchez,CHE,G,519,GDXI,@FUL Mon 9:00PM,0,0,26%,+7%,04yme,Goal Digger’s XI
+*06r6s*,Antonin Kinsky,TOT,G,317,FA,@BRF Sat 6:30PM,0,0,26%,+1%,06r6s,Free Agent
+*05os8*,Joachim Andersen,FUL,D,28,FA,CHE Mon 9:00PM,0,0,26%,-10%,05os8,Free Agent
+*068a0*,Andrey Santos,MUN,M,425,BuCo,@HUL Sat 1:30PM,0,0,26%,+4%,068a0,Building Contrect
+*06zqq*,Jorrel Hato,CHE,D,252,BuCo,@FUL Mon 9:00PM,0,0,25%,-13%,06zqq,Building Contrect
+*062oh*,Jake O'Brien,EVE,D,444,FA,CRY Sat 4:00PM,0,0,25%,-5%,062oh,Free Agent
+*051k8*,Conor Gallagher,TOT,M,207,FA,@BRF Sat 6:30PM,0,0,25%,+1%,051k8,Free Agent
+*06zna*,Dan Ndoye,NOT,"M,F",428,FA,LEE Sat 4:00PM,0,0,24%,-4%,06zna,Free Agent
+*0787y*,Antonio Silva,BOU,D,469,FA,@MCI Sun 3:00PM,0,0,24%,+13%,0787y,Free Agent
+*05ybq*,Vitalii Mykolenko,EVE,D,423,Sutta_Va,CRY Sat 4:00PM,0,0,24%,-4%,05ybq,Sutta_Vada_London
+*06y9z*,Martin Zubimendi,ARS,M,648,W <small>(Thu)</small>,COV Fri 9:00PM,0,0,23%,-1%,06y9z,Dropped/Waivers
+*04p0d*,Dwight McNeil,CRY,"M,F",384,GW,@EVE Sat 4:00PM,0,0,23%,+11%,04p0d,Grey Wardens
+*076kf*,Geovany Quenda,CHE,M,580,FA,@FUL Mon 9:00PM,0,0,23%,-7%,076kf,Free Agent
+*04hk9*,Mikel Merino,ARS,M,390,FA,COV Fri 9:00PM,0,0,22%,-1%,04hk9,Free Agent
+*076d7*,Victor Torp,COV,M,593,FA,@ARS Fri 9:00PM,0,0,21%,+2%,076d7,Free Agent
+*076d0*,Milan van Ewijk,COV,D,661,GGMU,@ARS Fri 9:00PM,0,0,20%,-3%,076d0,TrustTheProcessFC
+*0554i*,Joelinton,NEW,M,34,FA,LIV Sun 5:30PM,0,0,18%,+3%,0554i,Free Agent
+*04qor*,Bernd Leno,FUL,G,338,FA,CHE Mon 9:00PM,0,0,18%,-1%,04qor,Free Agent
+*061ya*,Brennan Johnson,EVE,F,295,W <small>(Thu)</small>,CRY Sat 4:00PM,0,0,18%,+8%,061ya,Dropped/Waivers
+*076d9*,Ephron Mason-Clark,COV,"M,F",370,FA,@ARS Fri 9:00PM,0,0,18%,-12%,076d9,Free Agent
+*05oeh*,Kenny Tete,FUL,D,582,FA,CHE Mon 9:00PM,0,0,17%,-3%,05oeh,Free Agent
+*051k3*,Jacob Ramsey,NEW,M,490,FA,LIV Sun 5:30PM,0,0,17%,+1%,051k3,Free Agent
+*06clz*,Malo Gusto,CHE,D,239,FA,@FUL Mon 9:00PM,0,0,17%,-5%,06clz,Free Agent
+*05s08*,Valentino Livramento,NEW,D,347,BuCo,LIV Sun 5:30PM,0,0,17%,-3%,05s08,Building Contrect
+*062pl*,Lisandro Martinez,MUN,D,369,FA,@HUL Sat 1:30PM,0,0,16%,+2%,062pl,Free Agent
+*03am7*,Jacob Murphy,NEW,"M,F",421,FA,LIV Sun 5:30PM,0,0,16%,-3%,03am7,Free Agent
+*062h7*,Tyler Adams,BOU,M,7,FA,@MCI Sun 3:00PM,0,0,16%,-4%,062h7,Free Agent
+*02lsa*,Dan Burn,NEW,D,91,FA,LIV Sun 5:30PM,0,0,15%,0%,02lsa,Free Agent
+*070hb*,Jaydee Canvot,CRY,D,102,FA,@EVE Sat 4:00PM,0,0,15%,-1%,070hb,Free Agent
+*06ybp*,Thierno Barry,EVE,F,58,FA,CRY Sat 4:00PM,0,0,15%,+1%,06ybp,Free Agent
+*0784w*,Emersonn,IPS,F,124,GGMU,SUN Sat 4:00PM,0,0,14%,+4%,0784w,TrustTheProcessFC
+*05tr8*,Christian Norgaard,EVE,M,438,FA,CRY Sat 4:00PM,0,0,14%,+6%,05tr8,Free Agent
+*03mfe*,Matt Grimes,COV,M,231,FA,@ARS Fri 9:00PM,0,0,14%,+2%,03mfe,Free Agent
+*062ct*,Carl Rushworth,COV,G,511,FA,@ARS Fri 9:00PM,0,0,13%,+3%,062ct,Free Agent
+*068yt*,Sasa Lukic,IPS,M,351,FA,SUN Sat 4:00PM,0,0,13%,-6%,068yt,Free Agent
+*06xzd*,Charalampos Kostoulas,BHA,F,322,FA,AVL Sun 3:00PM,0,0,13%,0%,06xzd,Free Agent
+*066sd*,Myles Lewis-Skelly,ARS,"D,M",343,FA,COV Fri 9:00PM,0,0,13%,+1%,066sd,Free Agent
+*06zbp*,Max Dowman,ARS,M,166,FA,COV Fri 9:00PM,0,0,12%,0%,06zbp,Free Agent
+*04sat*,Emile Smith Rowe,FUL,M,555,FA,CHE Mon 9:00PM,0,0,11%,0%,04sat,Free Agent
+*0327r*,Michael Keane,EVE,D,307,FA,CRY Sat 4:00PM,0,0,11%,0%,0327r,Free Agent
+*0788g*,Lukas Hornicek,NEW,G,270,FA,LIV Sun 5:30PM,0,0,10%,+5%,0788g,Free Agent
+*05o8o*,Jayden Bogle,LEE,"D,M",77,FA,@NOT Sat 4:00PM,0,0,10%,+1%,05o8o,Free Agent
+*04e1c*,Lewis Dunk,BHA,D,170,FA,AVL Sun 3:00PM,0,0,10%,+1%,04e1c,Free Agent
+*06j20*,Valentin Barco,CHE,"D,M",55,FA,@FUL Mon 9:00PM,0,0,9%,+5%,06j20,Free Agent
+*05oig*,Liam Delap,CHE,F,144,FA,@FUL Mon 9:00PM,0,0,9%,-2%,05oig,Free Agent
+*072mq*,Brian Madjo,AVL,F,358,GW,@BHA Sun 3:00PM,0,0,9%,+6%,072mq,Grey Wardens
+*04qfm*,Ryan Sessegnon,FUL,"D,M",543,FA,CHE Mon 9:00PM,0,0,9%,0%,04qfm,Free Agent
+*063y7*,Destiny Udogie,TOT,D,604,FA,@BRF Sat 6:30PM,0,0,9%,0%,063y7,Free Agent
+*076cz*,Liam Kitching,COV,D,319,FA,@ARS Fri 9:00PM,0,0,8%,-2%,076cz,Free Agent
+*04gpx*,Dara O'Shea,IPS,D,448,FA,SUN Sat 4:00PM,0,0,8%,-2%,04gpx,Free Agent
+*078j4*,Ousmane Diomande,NOT,D,154,FA,LEE Sat 4:00PM,0,0,8%,-,078j4,Free Agent
+*03yqz*,Joe Rodon,LEE,D,503,FA,@NOT Sat 4:00PM,0,0,8%,-1%,03yqz,Free Agent
+*06mx0*,Leny Yoro,MUN,D,644,FA,@HUL Sat 1:30PM,0,0,8%,0%,06mx0,Free Agent
+*052cd*,Mason Mount,MUN,M,414,W <small>(Thu)</small>,@HUL Sat 1:30PM,0,0,8%,-2%,052cd,Dropped/Waivers
+*07849*,Alvaro Rodriguez,BOU,F,505,FA,@MCI Sun 3:00PM,0,0,8%,+2%,07849,Free Agent
+*0554g*,Calvin Bassey,FUL,D,59,FA,CHE Mon 9:00PM,0,0,8%,-1%,0554g,Free Agent
+*076d4*,Tatsuhiro Sakamoto,COV,M,516,FA,@ARS Fri 9:00PM,0,0,7%,0%,076d4,Free Agent
+*070fa*,Xavi Simons,TOT,M,551,FA,@BRF Sat 6:30PM,0,0,7%,-2%,070fa,Free Agent
+*05244*,Jack Clarke,IPS,"M,F",119,FA,SUN Sat 4:00PM,0,0,7%,+1%,05244,Free Agent
+*068a1*,Mykhailo Mudryk,CHE,M,415,FA,@FUL Mon 9:00PM,0,0,7%,+3%,068a1,Free Agent
+*070hi*,Merlin Rohl,EVE,M,513,FA,CRY Sat 4:00PM,0,0,7%,0%,070hi,Free Agent
+*04sjv*,Ryan Giles,HUL,D,215,FA,MUN Sat 1:30PM,0,0,7%,-1%,04sjv,Free Agent
+*06mnc*,Daichi Kamada,CRY,M,302,FA,@EVE Sat 4:00PM,0,0,6%,-1%,06mnc,Free Agent
+*05gcs*,Sander Berge,FUL,M,67,FA,CHE Mon 9:00PM,0,0,6%,-2%,05gcs,Free Agent
+*076kg*,Emmanuel Emegha,CHE,F,180,FA,@FUL Mon 9:00PM,0,0,6%,-6%,076kg,Free Agent
+*06y59*,Noah Sadiki,SUN,M,514,FA,@IPS Sat 4:00PM,0,0,6%,-2%,06y59,Free Agent
+*04ym7*,Lucas Perri,LEE,G,470,FA,@NOT Sat 4:00PM,0,0,6%,-6%,04ym7,Free Agent
+*05opl*,Wesley Fofana,CHE,D,197,FA,@FUL Mon 9:00PM,0,0,6%,-3%,05opl,Free Agent
+*04lnu*,Lukas Nmecha,LEE,F,437,FA,@NOT Sat 4:00PM,0,0,6%,-1%,04lnu,Free Agent
+*06y9n*,Jamie Gittens,CHE,F,217,FA,@FUL Mon 9:00PM,0,0,6%,-2%,06y9n,Free Agent
+*06y27*,Loum Tchaouna,COV,"M,F",579,W <small>(Thu)</small>,@ARS Fri 9:00PM,0,0,6%,+2%,06y27,Dropped/Waivers
+*06l4i*,Tyrique George,EVE,F,213,FA,CRY Sat 4:00PM,0,0,6%,+1%,06l4i,Free Agent
+*06fxu*,Ibrahim Sangare,NOT,M,520,FA,LEE Sat 4:00PM,0,0,6%,0%,06fxu,Free Agent
+*06p4k*,Matthijs de Ligt,MUN,D,654,FA,@HUL Sat 1:30PM,0,0,6%,-4%,06p4k,Free Agent
+*078ei*,Juanlu Sanchez,BOU,M,571,FA,@MCI Sun 3:00PM,0,0,6%,+6%,078ei,Free Agent
+*032aa*,Jack Butland,HUL,G,93,FA,MUN Sat 1:30PM,0,0,5%,-4%,032aa,Free Agent
+*06crm*,Pau Torres,AVL,D,594,FA,@BHA Sun 3:00PM,0,0,5%,-1%,06crm,Free Agent
+*07897*,Cesar Palacios,FUL,M,461,FA,CHE Mon 9:00PM,0,0,5%,+4%,07897,Free Agent
+*06msc*,Jacob Greaves,IPS,D,229,FA,SUN Sat 4:00PM,0,0,5%,-2%,06msc,Free Agent
+*05tre*,Vitaly Janelt,BRF,M,288,FA,TOT Sat 6:30PM,0,0,5%,-3%,05tre,Free Agent
+*06fwi*,Carlos Baleba,BHA,M,52,FA,AVL Sun 3:00PM,0,0,5%,-2%,06fwi,Free Agent
+*02lpf*,Ross Barkley,AVL,M,56,FA,@BHA Sun 3:00PM,0,0,5%,-2%,02lpf,Free Agent
+*07859*,Aladji Bamba,NEW,M,54,FA,LIV Sun 5:30PM,0,0,5%,+3%,07859,Free Agent
+*066r9*,Ehor Yarmolyuk,BRF,M,640,FA,TOT Sat 6:30PM,0,0,5%,-1%,066r9,Free Agent
+*052h1*,Liam Millar,HUL,"M,F",398,FA,MUN Sat 1:30PM,0,0,5%,0%,052h1,Free Agent
+*06mn7*,Lucas Bergvall,TOT,M,68,W <small>(Thu)</small>,@BRF Sat 6:30PM,0,0,4%,-3%,06mn7,Dropped/Waivers
+*06yb7*,Gabriel Gudmundsson,LEE,"D,M",234,FA,@NOT Sat 4:00PM,0,0,4%,+1%,06yb7,Free Agent
+*06jh3*,Joshua King,FUL,M,315,FA,CHE Mon 9:00PM,0,0,4%,0%,06jh3,Free Agent
+*06p4j*,Noussair Mazraoui,MUN,D,376,FA,@HUL Sat 1:30PM,0,0,4%,-2%,06p4j,Free Agent
+*078le*,Pep Chavarria,CHE,D,114,M11,@FUL Mon 9:00PM,0,0,4%,-,078le,Masters xi
+*06xzg*,Giorgi Mamardashvili,LIV,G,364,FA,@NEW Sun 5:30PM,0,0,4%,-2%,06xzg,Free Agent
+*06y26*,Olivier Boscagli,BHA,D,82,FA,AVL Sun 3:00PM,0,0,4%,0%,06y26,Free Agent
+*05uhj*,Conor Bradley,LIV,D,84,FA,@NEW Sun 5:30PM,0,0,4%,-2%,05uhj,Free Agent
+*066nn*,Ben Doak,BOU,"M,F",157,FA,@MCI Sun 3:00PM,0,0,4%,-1%,066nn,Free Agent
+*06rm7*,Nico Gonzalez,MCI,M,222,FA,BOU Sun 3:00PM,0,0,4%,-1%,06rm7,Free Agent
+*06yb9*,Reinildo,SUN,D,280,FA,@IPS Sat 4:00PM,0,0,4%,-1%,06yb9,Free Agent
+*076dv*,Marcelino Nunez,IPS,M,443,FA,SUN Sat 4:00PM,0,0,4%,-3%,076dv,Free Agent
+*04qfq*,Matt O'Riley,BHA,M,447,FA,AVL Sun 3:00PM,0,0,4%,-3%,04qfq,Free Agent
+*05w7t*,Pape Sarr,TOT,M,528,FA,@BRF Sat 6:30PM,0,0,4%,-1%,05w7t,Free Agent
+*04tig*,Fabian Schar,NEW,D,533,FA,LIV Sun 5:30PM,0,0,4%,-3%,04tig,Free Agent
+*0410j*,Tammy Abraham,AVL,F,5,FA,@BHA Sun 3:00PM,0,0,4%,-1%,0410j,Free Agent
+*0687c*,Carlos Alcaraz,EVE,M,21,FA,CRY Sat 4:00PM,0,0,4%,-2%,0687c,Free Agent
+*05uns*,Leon Bailey,AVL,"M,F",48,FA,@BHA Sun 3:00PM,0,0,4%,-2%,05uns,Free Agent
+*05m47*,George Hirst,IPS,F,267,FA,SUN Sat 4:00PM,0,0,4%,-3%,05m47,Free Agent
+*076dh*,Charlie Hughes,HUL,D,272,FA,MUN Sat 1:30PM,0,0,4%,-2%,076dh,Free Agent
+*06ybq*,Chemsdine Talbi,SUN,"M,F",573,FA,@IPS Sat 4:00PM,0,0,4%,-2%,06ybq,Free Agent
+*070ci*,Amine Adli,BOU,"M,F",11,FA,@MCI Sun 3:00PM,0,0,4%,-3%,070ci,Free Agent
+*04ge9*,Eddie Nketiah,CRY,F,436,FA,@EVE Sat 4:00PM,0,0,4%,-2%,04ge9,Free Agent
+*05o2p*,Regan Slater,HUL,M,553,FA,MUN Sat 1:30PM,0,0,4%,0%,05o2p,Free Agent
+*06xzc*,Stefanos Tzimas,BHA,F,600,FA,AVL Sun 3:00PM,0,0,4%,-1%,06xzc,Free Agent
+*05ylw*,Rodrigo Bentancur,TOT,M,64,FA,@BRF Sat 6:30PM,0,0,3%,0%,05ylw,Free Agent
+*0700u*,Bafode Diakite,BOU,D,150,FA,@MCI Sun 3:00PM,0,0,3%,-2%,0700u,Free Agent
+*05y7c*,Archie Gray,TOT,M,227,FA,@BRF Sat 6:30PM,0,0,3%,-2%,05y7c,Free Agent
+*04fjz*,Christian Walton,IPS,G,612,FA,SUN Sat 4:00PM,0,0,3%,-4%,04fjz,Free Agent
+*078g4*,Caleb Yirenkyi,COV,M,642,FA,@ARS Fri 9:00PM,0,0,3%,-,078g4,Free Agent
+*05uds*,Kjell Scherpen,IPS,G,534,FA,SUN Sat 4:00PM,0,0,3%,+1%,05uds,Free Agent
+*04qos*,Issa Diop,IPS,D,155,FA,SUN Sat 4:00PM,0,0,3%,0%,04qos,Free Agent
+*06195*,Tyler Dibling,EVE,M,153,FA,CRY Sat 4:00PM,0,0,3%,-2%,06195,Free Agent
+*04o82*,Curtis Jones,LIV,M,297,FA,@NEW Sun 5:30PM,0,0,3%,-1%,04o82,Free Agent
+*05o4c*,Timothy Castagne,FUL,D,107,FA,CHE Mon 9:00PM,0,0,3%,-1%,05o4c,Free Agent
+*06y29*,Habib Diarra,SUN,M,152,FA,@IPS Sat 4:00PM,0,0,3%,0%,06y29,Free Agent
+*076db*,Brandon Thomas-Asante,COV,F,585,FA,@ARS Fri 9:00PM,0,0,3%,-1%,076db,Free Agent
+*06fg0*,Gustavo Hamer,COV,M,249,M11,@ARS Fri 9:00PM,0,0,3%,-,06fg0,Masters xi
+*0785a*,Sean Steur,NEW,M,564,FA,LIV Sun 5:30PM,0,0,3%,+2%,0785a,Free Agent
+*06fy7*,Nicolas Dominguez,NOT,M,159,FA,LEE Sat 4:00PM,0,0,3%,-2%,06fy7,Free Agent
+*04xjr*,Harvey Elliott,LIV,M,179,FA,@NEW Sun 5:30PM,0,0,3%,-1%,04xjr,Free Agent
+*04ug0*,Sean Longstaff,LEE,M,349,FA,@NOT Sat 4:00PM,0,0,3%,0%,04ug0,Free Agent
+*03r8x*,Callum Wilson,BRF,F,625,W <small>(Thu)</small>,TOT Sat 6:30PM,0,0,3%,+1%,03r8x,Dropped/Waivers
+*076dn*,Matt Crooks,HUL,M,129,FA,MUN Sat 1:30PM,0,0,3%,-2%,076dn,Free Agent
+*06zwj*,Evann Guessand,CRY,F,236,FA,@EVE Sat 4:00PM,0,0,3%,-1%,06zwj,Free Agent
+*0701y*,Giovanni Leoni,LIV,D,339,FA,@NEW Sun 5:30PM,0,0,3%,-1%,0701y,Free Agent
+*05uhs*,James Mcatee,NOT,M,385,FA,LEE Sat 4:00PM,0,0,3%,-2%,05uhs,Free Agent
+*05ue7*,Frank Onyeka,COV,M,455,FA,@ARS Fri 9:00PM,0,0,3%,-1%,05ue7,Free Agent
+*06uzy*,Ao Tanaka,LEE,M,574,FA,@NOT Sat 4:00PM,0,0,3%,-1%,06uzy,Free Agent
+*065ao*,Ethan Nwaneri,ARS,M,441,FA,COV Fri 9:00PM,0,0,3%,-1%,065ao,Free Agent
+*04u40*,Kepa,ARS,G,39,FA,COV Fri 9:00PM,0,0,3%,0%,04u40,Free Agent
+*06v0c*,Shea Lacey,MUN,F,330,BuCo,@HUL Sat 1:30PM,0,0,3%,-1%,06v0c,Building Contrect
+*05unu*,Romeo Lavia,CHE,M,335,FA,@FUL Mon 9:00PM,0,0,3%,0%,05unu,Free Agent
+*062x7*,Rico Lewis,MCI,D,341,FA,BOU Sun 3:00PM,0,0,3%,-1%,062x7,Free Agent
+*0785g*,Xaver Schlager,NOT,M,535,FA,LEE Sat 4:00PM,0,0,3%,+1%,0785g,Free Agent
+*05uel*,Kristoffer Ajer,BRF,D,16,FA,TOT Sat 6:30PM,0,0,2%,-1%,05uel,Free Agent
+*06phw*,Federico Chiesa,LIV,F,116,FA,@NEW Sun 5:30PM,0,0,2%,-1%,06phw,Free Agent
+*03r93*,Joseph Gomez,LIV,D,221,FA,@NEW Sun 5:30PM,0,0,2%,-3%,03r93,Free Agent
+*06kqy*,Ayden Heaven,MUN,D,257,FA,@HUL Sat 1:30PM,0,0,2%,-1%,06kqy,Free Agent
+*06v0t*,Wilson Isidor,SUN,F,279,FA,@IPS Sat 4:00PM,0,0,2%,-2%,06v0t,Free Agent
+*06v0l*,Chris Rigg,SUN,M,500,FA,@IPS Sat 4:00PM,0,0,2%,-2%,06v0l,Free Agent
+*05m9r*,Ellis Simms,COV,F,550,FA,@ARS Fri 9:00PM,0,0,2%,-2%,05m9r,Free Agent
+*078az*,Konstantinos Tzolakis,HUL,G,601,FA,MUN Sat 1:30PM,0,0,2%,+2%,078az,Free Agent
+*06uzt*,Mike Penders,CHE,G,468,FA,@FUL Mon 9:00PM,0,0,2%,-1%,06uzt,Free Agent
+*043qy*,Lewis Cook,BOU,M,123,FA,@MCI Sun 3:00PM,0,0,2%,0%,043qy,Free Agent
+*05n3u*,Joe Gelhardt,HUL,F,212,FA,MUN Sat 1:30PM,0,0,2%,-1%,05n3u,Free Agent
+*04u41*,Mateo Kovacic,MCI,M,324,FA,BOU Sun 3:00PM,0,0,2%,0%,04u41,Free Agent
+*06fhy*,Wilson Odobert,TOT,F,450,FA,@BRF Sat 6:30PM,0,0,2%,0%,06fhy,Free Agent
+*06mve*,Joshua Zirkzee,MUN,F,647,FA,@HUL Sat 1:30PM,0,0,2%,-1%,06mve,Free Agent
+*070ha*,Florentino,IPS,M,411,FA,SUN Sat 4:00PM,0,0,2%,+1%,070ha,Free Agent
+*04mr4*,Martin Dubravka,TOT,G,169,FA,@BRF Sat 6:30PM,0,0,2%,-1%,04mr4,Free Agent
+*06do2*,Callum Scanlon,LIV,D,530,FA,@NEW Sun 5:30PM,0,0,2%,-3%,06do2,Free Agent
+*03pif*,Karl Darlow,MUN,G,135,FA,@HUL Sat 1:30PM,0,0,2%,-1%,03pif,Free Agent
+*076cx*,Ben Wilson,COV,G,624,FA,@ARS Fri 9:00PM,0,0,2%,-2%,076cx,Free Agent
+*061ve*,Ryan Christie,BOU,M,117,FA,@MCI Sun 3:00PM,0,0,2%,-1%,061ve,Free Agent
+*02m5l*,John Egan,HUL,D,173,FA,MUN Sat 1:30PM,0,0,2%,0%,02m5l,Free Agent
+*0785j*,Thomas Meunier,SUN,D,392,FA,@IPS Sat 4:00PM,0,0,2%,+1%,0785j,Free Agent
+*06kwp*,Josh Acheampong,CHE,D,6,FA,@FUL Mon 9:00PM,0,0,2%,-1%,06kwp,Free Agent
+*03yr0*,Daniel James,LEE,M,286,FA,@NOT Sat 4:00PM,0,0,2%,-1%,03yr0,Free Agent
+*076du*,Azor Matusiwa,IPS,M,374,FA,SUN Sat 4:00PM,0,0,2%,-2%,076du,Free Agent
+*06hze*,Treymaurice Nyoni,LIV,M,442,FA,@NEW Sun 5:30PM,0,0,2%,0%,06hze,Free Agent
+*045c8*,Gabriel Jesus,ARS,F,653,FA,COV Fri 9:00PM,0,0,2%,-1%,045c8,Free Agent
+*04rzl*,Taiwo Awoniyi,COV,F,43,Sutta_Va,@ARS Fri 9:00PM,0,0,2%,-1%,04rzl,Sutta_Vada_London
+*06r9h*,Romain Esse,CRY,M,185,FA,@EVE Sat 4:00PM,0,0,2%,-2%,06r9h,Free Agent
+*064a0*,Wilfried Gnonto,LEE,F,218,FA,@NOT Sat 4:00PM,0,0,2%,0%,064a0,Free Agent
+*04tzt*,Jefferson Lerma,CRY,M,340,FA,@EVE Sat 4:00PM,0,0,2%,0%,04tzt,Free Agent
+*063hu*,Amadou Onana,AVL,M,454,FA,@BHA Sun 3:00PM,0,0,2%,-1%,063hu,Free Agent
+*076ke*,Zadok Yohanna,BHA,F,643,FA,AVL Sun 3:00PM,0,0,2%,-1%,076ke,Free Agent
+*05uhq*,Shea Charles,FUL,M,112,FA,CHE Mon 9:00PM,0,0,2%,-,05uhq,Free Agent
+*06lox*,Mikey Moore,TOT,F,407,FA,@BRF Sat 6:30PM,0,0,2%,-2%,06lox,Free Agent
+*03yeg*,Tosin Adarabioyo,CHE,D,8,FA,@FUL Mon 9:00PM,0,0,2%,0%,03yeg,Free Agent
+*06onv*,Harrison Armstrong,EVE,M,38,GGMU,CRY Sat 4:00PM,0,0,2%,-1%,06onv,TrustTheProcessFC
+*03rec*,Tyrone Mings,AVL,D,401,FA,@BHA Sun 3:00PM,0,0,2%,-2%,03rec,Free Agent
+*03fgl*,Jay da Silva,COV,D,651,FA,@ARS Fri 9:00PM,0,0,2%,-1%,03fgl,Free Agent
+*0626q*,Simon Adingra,SUN,F,10,FA,@IPS Sat 4:00PM,0,0,2%,0%,0626q,Free Agent
+*05t6z*,Tim Iroegbunam,EVE,M,277,FA,CRY Sat 4:00PM,0,0,2%,-1%,05t6z,Free Agent
+*06rmv*,Jeremy Monga,MCI,"M,F",406,FA,BOU Sun 3:00PM,0,0,2%,-1%,06rmv,Free Agent
+*03ksl*,Semi Ajayi,HUL,D,15,FA,MUN Sat 1:30PM,0,0,1%,0%,03ksl,Free Agent
+*06ymt*,Marco Bizot,AVL,G,74,FA,@BHA Sun 3:00PM,0,0,1%,0%,06ymt,Free Agent
+*04rh9*,David Brooks,BOU,M,88,FA,@MCI Sun 3:00PM,0,0,1%,0%,04rh9,Free Agent
+*076d6*,Josh Eccles,COV,M,171,FA,@ARS Fri 9:00PM,0,0,1%,-2%,076d6,Free Agent
+*076dw*,Anis Mehmeti,IPS,M,388,FA,SUN Sat 4:00PM,0,0,1%,0%,076dw,Free Agent
+*05tr1*,Ethan Pinnock,BRF,D,478,FA,TOT Sat 6:30PM,0,0,1%,0%,05tr1,Free Agent
+*0372y*,Matt Targett,HUL,D,575,FA,MUN Sat 1:30PM,0,0,1%,-2%,0372y,Free Agent
+*06pib*,Manuel Ugarte,MUN,M,605,FA,@HUL Sat 1:30PM,0,0,1%,-1%,06pib,Free Agent
+*06qq9*,Luca Williams-Barnett,TOT,M,622,FA,@BRF Sat 6:30PM,0,0,1%,-1%,06qq9,Free Agent
+*04ge6*,Joe Willock,NEW,M,623,FA,LIV Sun 5:30PM,0,0,1%,-1%,04ge6,Free Agent
+*05w9r*,Takehiro Tomiyasu,CRY,D,591,FA,@EVE Sat 4:00PM,0,0,1%,-,05w9r,Free Agent
+*07856*,Joseph Gabriel,MUN,F,205,FA,@HUL Sat 1:30PM,0,0,1%,0%,07856,Free Agent
+*05vyj*,Evan Ferguson,BHA,F,188,FA,AVL Sun 3:00PM,0,0,1%,-1%,05vyj,Free Agent
+*06r9x*,Vitor Reis,MCI,D,656,FA,BOU Sun 3:00PM,0,0,1%,0%,06r9x,Free Agent
+*070hn*,Dilane Bakwa,NOT,F,50,FA,LEE Sat 4:00PM,0,0,1%,-1%,070hn,Free Agent
+*05r4h*,Lamare Bogarde,AVL,M,76,FA,@BHA Sun 3:00PM,0,0,1%,-1%,05r4h,Free Agent
+*076dg*,Lewie Coyle,HUL,D,125,FA,MUN Sat 1:30PM,0,0,1%,-1%,076dg,Free Agent
+*057cr*,Kevin Danso,TOT,D,134,FA,@BRF Sat 6:30PM,0,0,1%,-1%,057cr,Free Agent
+*06kx1*,Justin Devenny,CRY,M,147,FA,@EVE Sat 4:00PM,0,0,1%,-1%,06kx1,Free Agent
+*076dx*,Sindre Egeli,IPS,"M,F",174,FA,SUN Sat 4:00PM,0,0,1%,0%,076dx,Free Agent
+*03mga*,Darnell Furlong,IPS,D,203,FA,SUN Sat 4:00PM,0,0,1%,-1%,03mga,Free Agent
+*06mnm*,Marc Guiu,CHE,F,238,FA,@FUL Mon 9:00PM,0,0,1%,-1%,06mnm,Free Agent
+*05mzt*,Illan Meslier,ARS,G,391,FA,COV Fri 9:00PM,0,0,1%,0%,05mzt,Free Agent
+*070h9*,Veljko Milosavljevic,BOU,D,400,FA,@MCI Sun 3:00PM,0,0,1%,-1%,070h9,Free Agent
+*06v0m*,Luke O'Nien,SUN,"D,M",445,FA,@IPS Sat 4:00PM,0,0,1%,-1%,06v0m,Free Agent
+*06ygm*,Jair Cunha,NOT,D,467,FA,LEE Sat 4:00PM,0,0,1%,-1%,06ygm,Free Agent
+*06mnn*,Chadi Riad,CRY,D,496,FA,@EVE Sat 4:00PM,0,0,1%,-1%,06mnn,Free Agent
+*06mg2*,Jack Taylor,IPS,M,578,FA,SUN Sat 4:00PM,0,0,1%,-1%,06mg2,Free Agent
+*0784i*,Aurele Amenda,COV,D,26,FA,@ARS Fri 9:00PM,0,0,1%,0%,0784i,Free Agent
+*06jb3*,Ted Curd,CHE,G,131,FA,@FUL Mon 9:00PM,0,0,1%,-1%,06jb3,Free Agent
+*06ew2*,Axel Disasi,CHE,D,156,FA,@FUL Mon 9:00PM,0,0,1%,-1%,06ew2,Free Agent
+*0784a*,Michael Svoboda,BHA,D,569,FA,AVL Sun 3:00PM,0,0,1%,0%,0784a,Free Agent
+*061z3*,Fabio Vieira,ARS,M,608,FA,COV Fri 9:00PM,0,0,1%,0%,061z3,Free Agent
+*076cw*,Oliver Dovin,COV,G,164,FA,@ARS Fri 9:00PM,0,0,1%,-1%,076cw,Free Agent
+*062og*,Aaron Hickey,BRF,D,263,FA,TOT Sat 6:30PM,0,0,1%,0%,062og,Free Agent
+*04f6o*,Will Hughes,CRY,M,273,FA,@EVE Sat 4:00PM,0,0,1%,0%,04f6o,Free Agent
+*070hr*,Jonah Kusi-Asare,FUL,F,328,FA,CHE Mon 9:00PM,0,0,1%,-1%,070hr,Free Agent
+*06v02*,Joel Piroe,LEE,F,480,FA,@NOT Sat 4:00PM,0,0,1%,0%,06v02,Free Agent
+*06uzu*,Mamadou Sarr,CHE,D,527,FA,@FUL Mon 9:00PM,0,0,1%,-1%,06uzu,Free Agent
+*076kc*,Jannik Schuster,BRF,D,536,FA,TOT Sat 6:30PM,0,0,1%,0%,076kc,Free Agent
+*02lp5*,Adam Smith,BOU,D,556,FA,@MCI Sun 3:00PM,0,0,1%,-1%,02lp5,Free Agent
+*061y6*,Ryan Yates,NOT,M,641,FA,LEE Sat 4:00PM,0,0,1%,-1%,061y6,Free Agent
+*078fz*,Jens Hjerto-Dahl,HUL,M,268,FA,MUN Sat 1:30PM,0,0,1%,-,078fz,Free Agent
+*06l2r*,Harry Amass,MUN,D,25,FA,@HUL Sat 1:30PM,0,0,1%,0%,06l2r,Free Agent
+*06exa*,Matheus Franca,CRY,F,200,FA,@EVE Sat 4:00PM,0,0,1%,0%,06exa,Free Agent
+*0703h*,Arnaud Kalimuendo,NOT,F,301,FA,LEE Sat 4:00PM,0,0,1%,-1%,0703h,Free Agent
+*06mn1*,Ibrahim Osman,BHA,F,456,FA,AVL Sun 3:00PM,0,0,1%,0%,06mn1,Free Agent
+*0326x*,Chuba Akpom,IPS,F,19,FA,SUN Sat 4:00PM,0,0,1%,0%,0326x,Free Agent
+*062p0*,Stefan Bajcetic,LIV,M,49,FA,@NEW Sun 5:30PM,0,0,1%,-1%,062p0,Free Agent
+*05ojf*,Fabio Carvalho,BRF,M,103,FA,TOT Sat 6:30PM,0,0,1%,0%,05ojf,Free Agent
+*06uzv*,Dario Essugo,CHE,M,106,FA,@FUL Mon 9:00PM,0,0,1%,-1%,06uzv,Free Agent
+*06nyw*,Jorge Cuenca,FUL,D,130,FA,CHE Mon 9:00PM,0,0,1%,-1%,06nyw,Free Agent
+*06fso*,Wataru Endo,LIV,M,183,FA,@NEW Sun 5:30PM,0,0,1%,-1%,06fso,Free Agent
+*06v01*,Ilia Gruev,LEE,M,233,FA,@NOT Sat 4:00PM,0,0,1%,0%,06v01,Free Agent
+*02lk5*,Jordan Henderson,CHE,M,260,FA,@FUL Mon 9:00PM,0,0,1%,0%,02lk5,Free Agent
+*05tqz*,Rico Henry,BRF,D,261,FA,TOT Sat 6:30PM,0,0,1%,0%,05tqz,Free Agent
+*06y4g*,Antoni Milambo,BRF,M,394,FA,TOT Sat 6:30PM,0,0,1%,-1%,06y4g,Free Agent
+*06pig*,Morato,NOT,D,504,FA,LEE Sat 4:00PM,0,0,1%,-1%,06pig,Free Agent
+*06cm1*,Nicolas Jackson,CHE,F,283,FA,@FUL Mon 9:00PM,0,0,1%,+1%,06cm1,Free Agent
+*06kyw*,Claudio Echeverri,MCI,M,172,FA,BOU Sun 3:00PM,0,0,1%,-1%,06kyw,Free Agent
+*06zef*,Adam Aznou,EVE,D,45,FA,CRY Sat 4:00PM,0,0,1%,-1%,06zef,Free Agent
+*0328q*,Tom Cairney,FUL,M,98,FA,CHE Mon 9:00PM,0,0,1%,-1%,0328q,Free Agent
+*06yxd*,Rhys Chadwick,LEE,M,109,FA,@NOT Sat 4:00PM,0,0,1%,-1%,06yxd,Free Agent
+*02oo1*,Ben Davies,TOT,D,138,FA,@BRF Sat 6:30PM,0,0,1%,-1%,02oo1,Free Agent
+*062ot*,Cheick Doucoure,CRY,M,163,FA,@EVE Sat 4:00PM,0,0,1%,-1%,062ot,Free Agent
+*03dwz*,Tom Heaton,MUN,G,256,FA,@HUL Sat 1:30PM,0,0,1%,-1%,03dwz,Free Agent
+*076ki*,Ewen Jaouen,NEW,G,289,FA,LIV Sun 5:30PM,0,0,1%,-1%,076ki,Free Agent
+*06do4*,Louie Koumas,LIV,F,323,FA,@NEW Sun 5:30PM,0,0,1%,0%,06do4,Free Agent
+*070gt*,John Victor,NOT,G,355,FA,LEE Sat 4:00PM,0,0,1%,0%,070gt,Free Agent
+*03p9y*,Alex Palmer,IPS,G,463,FA,SUN Sat 4:00PM,0,0,1%,0%,03p9y,Free Agent
+*05yct*,Nathan Patterson,EVE,D,466,FA,CRY Sat 4:00PM,0,0,1%,-1%,05yct,Free Agent
+*06yey*,Borna Sosa,CRY,D,560,FA,@EVE Sat 4:00PM,0,0,1%,0%,06yey,Free Agent
+*06jfe*,Hakon Valdimarsson,BRF,G,606,FA,TOT Sat 6:30PM,0,0,1%,0%,06jfe,Free Agent
+*06zrt*,Will Wright,LIV,F,637,FA,@NEW Sun 5:30PM,0,0,1%,0%,06zrt,Free Agent
+*072py*,Souza,TOT,D,657,FA,@BRF Sat 6:30PM,0,0,1%,0%,072py,Free Agent
+*06eka*,Igor Julio,BHA,D,659,FA,AVL Sun 3:00PM,0,0,1%,-1%,06eka,Free Agent
+*07851*,Joshua Abe,LIV,F,4,FA,@NEW Sun 5:30PM,0,0,1%,+1%,07851,Free Agent
+*072zp*,Melker Ellborg,SUN,G,177,FA,@IPS Sat 4:00PM,0,0,1%,0%,072zp,Free Agent
+*06ews*,Dermot Mee,MUN,G,386,FA,@HUL Sat 1:30PM,0,0,1%,-1%,06ews,Free Agent
+*04rha*,Jason Steele,BHA,G,562,FA,AVL Sun 3:00PM,0,0,1%,0%,04rha,Free Agent
+*06zc8*,Tynan Thompson,MUN,F,586,FA,@HUL Sat 1:30PM,0,0,1%,+1%,06zc8,Free Agent
+*04vy4*,Mark Travers,EVE,G,597,FA,CRY Sat 4:00PM,0,0,1%,0%,04vy4,Free Agent
+*05n3v*,Konstantinos Tsimikas,LIV,D,599,FA,@NEW Sun 5:30PM,0,0,1%,-1%,05n3v,Free Agent
+*06msb*,Malick Yalcouye,BHA,M,639,FA,AVL Sun 3:00PM,0,0,1%,0%,06msb,Free Agent
+*06804*,Benoit Badiashile,CHE,D,47,FA,@FUL Mon 9:00PM,0,0,1%,0%,06804,Free Agent
+*04ge8*,Reiss Nelson,ARS,F,432,FA,COV Fri 9:00PM,0,0,1%,-1%,04ge8,Free Agent
+*070g8*,Nicolo Savona,NOT,D,529,FA,LEE Sat 4:00PM,0,0,1%,0%,070g8,Free Agent
+*072j3*,Alysson Edward,AVL,F,649,FA,@BHA Sun 3:00PM,0,0,1%,0%,072j3,Free Agent
+*06442*,Zach Abbott,NOT,D,3,FA,LEE Sat 4:00PM,0,0,1%,-1%,06442,Free Agent
+*06xze*,Walter Benitez,CRY,G,66,FA,@EVE Sat 4:00PM,0,0,1%,-1%,06xze,Free Agent
+*02ls8*,Marcus Bettinelli,MCI,G,69,FA,BOU Sun 3:00PM,0,0,1%,0%,02ls8,Free Agent
+*06y28*,Sebastiaan Bornauw,LEE,D,80,FA,@NOT Sat 4:00PM,0,0,1%,0%,06y28,Free Agent
+*06crn*,Toby Collyer,MUN,M,121,FA,@HUL Sat 1:30PM,0,0,1%,-1%,06crn,Free Agent
+*05rfp*,Harvey Davies,LIV,G,139,FA,@NEW Sun 5:30PM,0,0,1%,-1%,05rfp,Free Agent
+*072h9*,Joel Drakes-Thomas,CRY,F,167,FA,@EVE Sat 4:00PM,0,0,1%,0%,072h9,Free Agent
+*066j4*,Mateo Joseph,LEE,F,190,FA,@NOT Sat 4:00PM,0,0,1%,0%,066j4,Free Agent
+*06mul*,Jack Fletcher,MUN,M,193,FA,@HUL Sat 1:30PM,0,0,1%,-1%,06mul,Free Agent
+*06v0a*,Tyler Fletcher,MUN,M,194,FA,@HUL Sat 1:30PM,0,0,1%,0%,06v0a,Free Agent
+*072mp*,Kaye Furo,BRF,F,204,FA,TOT Sat 6:30PM,0,0,1%,-1%,072mp,Free Agent
+*06h1g*,Aidan Harris,NEW,G,251,FA,LIV Sun 5:30PM,0,0,1%,0%,06h1g,Free Agent
+*06yb8*,Diego Leon,MUN,D,344,FA,@HUL Sat 1:30PM,0,0,1%,-1%,06yb8,Free Agent
+*076kd*,Costinha,BHA,D,350,FA,AVL Sun 3:00PM,0,0,1%,-1%,076kd,Free Agent
+*06yxc*,Rory Mahady,LEE,G,362,FA,@NOT Sat 4:00PM,0,0,1%,+1%,06yxc,Free Agent
+*03jlw*,Paddy McNair,HUL,D,383,FA,MUN Sat 1:30PM,0,0,1%,0%,03jlw,Free Agent
+*0784r*,Hidemasa Morita,HUL,M,410,FA,MUN Sat 1:30PM,0,0,1%,0%,0784r,Free Agent
+*06rkq*,Kieran Morrison,LIV,M,412,FA,@NEW Sun 5:30PM,0,0,1%,-1%,06rkq,Free Agent
+*05udw*,Romaine Mundle,SUN,"M,F",418,FA,@IPS Sat 4:00PM,0,0,1%,-1%,05udw,Free Agent
+*06phr*,Gustavo Nunes,BRF,F,439,FA,TOT Sat 6:30PM,0,0,1%,0%,06phr,Free Agent
+*06zc0*,Park Seung-Soo,NEW,F,465,FA,LIV Sun 5:30PM,0,0,1%,-1%,06zc0,Free Agent
+*05rjn*,Jesurun Rak-Sakyi,CRY,"M,F",485,FA,@EVE Sat 4:00PM,0,0,1%,0%,05rjn,Free Agent
+*037mt*,Harrison Reed,FUL,M,493,FA,CHE Mon 9:00PM,0,0,1%,-1%,037mt,Free Agent
+*06r3w*,Remy Rees-Dottin,BOU,F,494,FA,@MCI Sun 3:00PM,0,0,1%,-1%,06r3w,Free Agent
+*06v0f*,Jenson Seelt,SUN,D,538,FA,@IPS Sat 4:00PM,0,0,1%,-1%,06v0f,Free Agent
+*063c2*,Gabriel Slonina,CHE,G,554,FA,@FUL Mon 9:00PM,0,0,1%,-1%,063c2,Free Agent
+*072pc*,Alex Toth,BOU,M,603,FA,@MCI Sun 3:00PM,0,0,1%,-1%,072pc,Free Agent
+*06rrq*,Reggie Walsh,CHE,M,611,FA,@FUL Mon 9:00PM,0,0,1%,-1%,06rrq,Free Agent
+*05wwd*,Joshua Wilson-Esbrand,MCI,D,627,FA,BOU Sun 3:00PM,0,0,1%,-1%,05wwd,Free Agent
+*03m5i*,Freddie Woodman,LIV,G,633,FA,@NEW Sun 5:30PM,0,0,1%,0%,03m5i,Free Agent
+*05ogg*,Ajibola Alese,SUN,D,23,FA,@IPS Sat 4:00PM,0,0,0%,0%,05ogg,Free Agent
+*06r5m*,Aaron Anselmino,CHE,D,32,FA,@FUL Mon 9:00PM,0,0,0%,0%,06r5m,Free Agent
+*0784l*,Lucca Benetton,CRY,G,63,FA,@EVE Sat 4:00PM,0,0,0%,0%,0784l,Free Agent
+*06xzi*,Tyler Bindon,NOT,D,73,FA,LEE Sat 4:00PM,0,0,0%,0%,06xzi,Free Agent
+*0784d*,Calvin Diakite,CHE,D,149,FA,@FUL Mon 9:00PM,0,0,0%,0%,0784d,Free Agent
+*072iu*,Braiden Graham,EVE,F,225,FA,CRY Sat 4:00PM,0,0,0%,0%,072iu,Free Agent
+*05nip*,Dane Scarlett,TOT,F,531,FA,@BRF Sat 6:30PM,0,0,0%,0%,05nip,Free Agent
+*078hi*,Elliot Stroud,HUL,M,566,FA,MUN Sat 1:30PM,0,0,0%,-,078hi,Free Agent
+*0784c*,Olutayo Subuloye,CHE,D,568,FA,@FUL Mon 9:00PM,0,0,0%,0%,0784c,Free Agent
+*0784t*,Oscar Zambrano,HUL,M,645,FA,MUN Sat 1:30PM,0,0,0%,0%,0784t,Free Agent
+*06r5r*,Matai Akinmboni,BOU,D,17,FA,@MCI Sun 3:00PM,0,0,0%,0%,06r5r,Free Agent
+*072o9*,Jocelin Ta Bi,SUN,"M,F",70,FA,@IPS Sat 4:00PM,0,0,0%,0%,072o9,Free Agent
+*06r7l*,Bradley Burrowes,AVL,M,92,FA,@BHA Sun 3:00PM,0,0,0%,0%,06r7l,Free Agent
+*02t13*,David Button,IPS,G,94,FA,SUN Sat 4:00PM,0,0,0%,0%,02t13,Free Agent
+*03ysd*,Sam Byram,LEE,D,95,FA,@NOT Sat 4:00PM,0,0,0%,-1%,03ysd,Free Agent
+*06v00*,Sam Chambers,LEE,M,111,FA,@NOT Sat 4:00PM,0,0,0%,0%,06v00,Free Agent
+*075zi*,Alfie Cresswell,LEE,M,128,FA,@NOT Sat 4:00PM,0,0,0%,0%,075zi,Free Agent
+*06shp*,Landon Emenalo,CHE,"D,M",181,FA,@FUL Mon 9:00PM,0,0,0%,-1%,06shp,Free Agent
+*06dpv*,Omari Kellyman,CHE,M,309,FA,@FUL Mon 9:00PM,0,0,0%,0%,06dpv,Free Agent
+*06dpw*,Kim Ji-Soo,BRF,D,313,FA,TOT Sat 6:30PM,0,0,0%,0%,06dpw,Free Agent
+*06cmt*,Tom King,EVE,G,316,FA,CRY Sat 4:00PM,0,0,0%,0%,06cmt,Free Agent
+*05o6g*,Cedric Kipre,IPS,D,318,FA,SUN Sat 4:00PM,0,0,0%,0%,05o6g,Free Agent
+*05y55*,Kasey McAteer,IPS,M,378,FA,SUN Sat 4:00PM,0,0,0%,0%,05y55,Free Agent
+*06mgk*,Jayden Meghoma,BRF,D,387,FA,TOT Sat 6:30PM,0,0,0%,0%,06mgk,Free Agent
+*075kd*,Talla Ndiaye,LIV,D,427,FA,@NEW Sun 5:30PM,0,0,0%,0%,075kd,Free Agent
+*06rnn*,Sean Neave,NEW,F,430,FA,LIV Sun 5:30PM,0,0,0%,-1%,06rnn,Free Agent
+*072zr*,Luca Netz,NOT,D,433,FA,LEE Sat 4:00PM,0,0,0%,0%,072zr,Free Agent
+*061z5*,Calvin Ramsay,LIV,D,488,FA,@NEW Sun 5:30PM,0,0,0%,0%,061z5,Free Agent
+*06on5*,Leo Shahar,NEW,D,545,FA,LIV Sun 5:30PM,0,0,0%,0%,06on5,Free Agent
+*06zqi*,Joshua Stephenson,BRF,D,563,FA,TOT Sat 6:30PM,0,0,0%,0%,06zqi,Free Agent
+*06v0b*,Jim Thwaites,MUN,M,587,FA,@HUL Sat 1:30PM,0,0,0%,0%,06v0b,Free Agent
+*06l4c*,Ethan Wheatley,MUN,F,617,FA,@HUL Sat 1:30PM,0,0,0%,0%,06l4c,Free Agent
+*06mnd*,Eric da Silva Moreira,NOT,F,650,FA,LEE Sat 4:00PM,0,0,0%,0%,06mnd,Free Agent
+*06q2h*,Damola Ajayi,TOT,F,14,FA,@BRF Sat 6:30PM,0,0,0%,0%,06q2h,Free Agent
+*06p4l*,Julian Araujo,BOU,D,35,FA,@MCI Sun 3:00PM,0,0,0%,0%,06p4l,Free Agent
+*06v0k*,Alan Browne,SUN,M,89,FA,@IPS Sat 4:00PM,0,0,0%,0%,06v0k,Free Agent
+*06rlf*,Eiran Cashin,BHA,D,105,FA,AVL Sun 3:00PM,0,0,0%,0%,06rlf,Free Agent
+*06mgh*,Dylan Charlton,NEW,D,113,FA,LIV Sun 5:30PM,0,0,0%,0%,06mgh,Free Agent
+*064oo*,Amario Cozier-Duberry,BHA,M,126,FA,AVL Sun 3:00PM,0,0,0%,0%,064oo,Free Agent
+*066t3*,Jamie Donley,TOT,"M,F",160,FA,@BRF Sat 6:30PM,0,0,0%,0%,066t3,Free Agent
+*06zvn*,George Hemmings,AVL,M,258,FA,@BHA Sun 3:00PM,0,0,0%,0%,06zvn,Free Agent
+*05s00*,Daniel Jebbison,BOU,F,291,FA,@MCI Sun 3:00PM,0,0,0%,0%,05s00,Free Agent
+*06nva*,Mofe Jemide,CRY,D,292,FA,@EVE Sat 4:00PM,0,0,0%,0%,06nva,Free Agent
+*06s7v*,Jaydan Kamason,MUN,D,304,FA,@HUL Sat 1:30PM,0,0,0%,0%,06s7v,Free Agent
+*0785c*,Mason Miley,NEW,M,397,FA,LIV Sun 5:30PM,0,0,0%,0%,0785c,Free Agent
+*07850*,Ifeanyi Ndukwe,LIV,D,429,FA,@NEW Sun 5:30PM,0,0,0%,0%,07850,Free Agent
+*06kyv*,Kosta Nedeljkovic,AVL,D,431,FA,@BHA Sun 3:00PM,0,0,0%,0%,06kyv,Free Agent
+*0784f*,Mahdi Nicoll-Jazuli,CHE,M,435,FA,@FUL Mon 9:00PM,0,0,0%,0%,0784f,Free Agent
+*0788a*,Darryl Ombang,LEE,G,453,FA,@NOT Sat 4:00PM,0,0,0%,0%,0788a,Free Agent
+*062ow*,David Ozoh,CRY,M,460,FA,@EVE Sat 4:00PM,0,0,0%,0%,062ow,Free Agent
+*05afj*,Largie Ramazani,LEE,F,486,FA,@NOT Sat 4:00PM,0,0,0%,0%,05afj,Free Agent
+*062op*,Omar Richards,NOT,D,499,FA,LEE Sat 4:00PM,0,0,0%,0%,062op,Free Agent
+*07852*,Joshua Sonni-Lambie,LIV,F,559,FA,@NEW Sun 5:30PM,0,0,0%,0%,07852,Free Agent
+*0784e*,Reggie Watson,CHE,M,614,FA,@FUL Mon 9:00PM,0,0,0%,0%,0784e,Free Agent
+*062pa*,Joseph Whitworth,CRY,G,619,FA,@EVE Sat 4:00PM,0,0,0%,0%,062pa,Free Agent
+*0784v*,Kayne van Oevelen,IPS,G,663,FA,SUN Sat 4:00PM,0,0,0%,0%,0784v,Free Agent
+*0784s*,Abdulkadir Omur,HUL,M,666,FA,MUN Sat 1:30PM,0,0,0%,0%,0784s,Free Agent
+*06xzn*,Abdoullah Ba,SUN,M,46,FA,@IPS Sat 4:00PM,0,0,0%,0%,06xzn,Free Agent
+*06zod*,Dean Benamar,CRY,D,61,FA,@EVE Sat 4:00PM,0,0,0%,0%,06zod,Free Agent
+*072zo*,Luka Bentt,BRF,M,65,FA,TOT Sat 6:30PM,0,0,0%,0%,072zo,Free Agent
+*03m5h*,Kieran Dowell,HUL,M,165,FA,MUN Sat 1:30PM,0,0,0%,0%,03m5h,Free Agent
+*02ltw*,Fraser Forster,BOU,G,198,FA,@MCI Sun 3:00PM,0,0,0%,0%,02ltw,Free Agent
+*05n09*,Mark Gillespie,NEW,G,216,FA,LIV Sun 5:30PM,0,0,0%,0%,05n09,Free Agent
+*062du*,Darko Gyabi,HUL,M,241,FA,MUN Sat 1:30PM,0,0,0%,0%,062du,Free Agent
+*072x9*,Tye Hall,TOT,M,247,FA,@BRF Sat 6:30PM,0,0,0%,0%,072x9,Free Agent
+*06qvv*,Malachi Hardy,TOT,D,250,FA,@BRF Sat 6:30PM,0,0,0%,0%,06qvv,Free Agent
+*04mcg*,Ben Johnson,IPS,D,294,FA,SUN Sat 4:00PM,0,0,0%,0%,04mcg,Free Agent
+*06ygl*,George King,CRY,D,314,FA,@EVE Sat 4:00PM,0,0,0%,0%,06ygl,Free Agent
+*04h87*,Joel Latibeaudiere,COV,D,334,FA,@ARS Fri 9:00PM,0,0,0%,0%,04h87,Free Agent
+*06zbw*,Benjamin Lecomte,FUL,G,337,FA,CHE Mon 9:00PM,0,0,0%,0%,06zbw,Free Agent
+*075sh*,Jayden Lienou,LEE,D,345,FA,@NOT Sat 4:00PM,0,0,0%,0%,075sh,Free Agent
+*04fk8*,Victor Lindelof,AVL,D,346,FA,@BHA Sun 3:00PM,0,0,0%,0%,04fk8,Free Agent
+*076de*,Dillon Phillips,HUL,G,472,FA,MUN Sat 1:30PM,0,0,0%,0%,076de,Free Agent
+*06nk0*,Tommy Setford,ARS,G,544,FA,COV Fri 9:00PM,0,0,0%,0%,06nk0,Free Agent
+*05xtr*,Teddy Sharman-Lowe,CHE,G,546,FA,@FUL Mon 9:00PM,0,0,0%,0%,05xtr,Free Agent
+*073b0*,Ollie Shield,BRF,D,548,FA,TOT Sat 6:30PM,0,0,0%,0%,073b0,Free Agent
+*06r7f*,Julio Soler,BOU,D,558,FA,@MCI Sun 3:00PM,0,0,0%,0%,06r7f,Free Agent
+*051kg*,Max Aarons,BOU,D,1,FA,@MCI Sun 3:00PM,0,0,0%,0%,051kg,Free Agent
+*076dr*,David Akintola,HUL,"M,F",18,FA,MUN Sat 1:30PM,0,0,0%,0%,076dr,Free Agent
+*02lkt*,Ali Al-Hamadi,IPS,F,20,FA,SUN Sat 4:00PM,0,0,0%,0%,02lkt,Free Agent
+*04gyd*,Brandon Austin,TOT,G,41,FA,@BRF Sat 6:30PM,0,0,0%,0%,04gyd,Free Agent
+*02lpi*,Jake Bidwell,COV,D,71,FA,@ARS Fri 9:00PM,0,0,0%,0%,02lpi,Free Agent
+*0785p*,Harry Byrne,TOT,M,96,FA,@BRF Sat 6:30PM,0,0,0%,0%,0785p,Free Agent
+*06uzw*,Alex Cairns,LEE,G,99,FA,@NOT Sat 4:00PM,0,0,0%,-1%,06uzw,Free Agent
+*078hj*,Max-Edgar Chabot,MCI,G,108,FA,BOU Sun 3:00PM,0,0,0%,-,078hj,Free Agent
+*062p1*,Luke Chambers,LIV,D,110,FA,@NEW Sun 5:30PM,0,0,0%,0%,062p1,Free Agent
+*06ewn*,Luc De Fougerolles,FUL,D,142,FA,CHE Mon 9:00PM,0,0,0%,-,06ewn,Free Agent
+*07854*,Jacob Devaney,MUN,M,146,FA,@HUL Sat 1:30PM,0,0,0%,0%,07854,Free Agent
+*05roa*,Cody Drameh,HUL,D,168,FA,MUN Sat 1:30PM,0,0,0%,0%,05roa,Free Agent
+*0785f*,Matheos Ferreira,NEW,F,191,FA,LIV Sun 5:30PM,0,0,0%,0%,0785f,Free Agent
+*0785b*,Rory Finneran,NEW,M,192,FA,LIV Sun 5:30PM,0,0,0%,0%,0785b,Free Agent
+*067z4*,David Datro Fofana,CHE,F,196,FA,@FUL Mon 9:00PM,0,0,0%,0%,067z4,Free Agent
+*06lvm*,Tyrese Hall,TOT,M,248,FA,@BRF Sat 6:30PM,0,0,0%,0%,06lvm,Free Agent
+*05rey*,Kaine Hayden,COV,D,254,FA,@ARS Fri 9:00PM,0,0,0%,0%,05rey,Free Agent
+*078ml*,Lucas Herrington,HUL,D,262,FA,MUN Sat 1:30PM,0,0,0%,-,078ml,Free Agent
+*06mg4*,Cameron Humphreys,IPS,M,275,FA,SUN Sat 4:00PM,0,0,0%,0%,06mg4,Free Agent
+*076di*,Matty Jacob,HUL,D,284,FA,MUN Sat 1:30PM,0,0,0%,0%,076di,Free Agent
+*07855*,Enzo Kana Biyik,MUN,F,305,FA,@HUL Sat 1:30PM,0,0,0%,0%,07855,Free Agent
+*05ubh*,Remi Matthews,CRY,G,373,FA,@EVE Sat 4:00PM,0,0,0%,0%,05ubh,Free Agent
+*06do3*,James McConnell,LIV,M,380,FA,@NEW Sun 5:30PM,0,0,0%,0%,06do3,Free Agent
+*0788b*,Callum Mills,LEE,M,399,FA,@NOT Sat 4:00PM,0,0,0%,0%,0788b,Free Agent
+*033l8*,Simon Moore,SUN,G,408,FA,@IPS Sat 4:00PM,0,0,0%,0%,033l8,Free Agent
+*06cm4*,Chiedozie Ogbene,IPS,F,451,FA,SUN Sat 4:00PM,0,0,0%,0%,06cm4,Free Agent
+*0788e*,Ollie Pickles,LEE,M,476,FA,@NOT Sat 4:00PM,0,0,0%,0%,0788e,Free Agent
+*06prt*,Triston Rowe,AVL,D,508,FA,@BHA Sun 3:00PM,0,0,0%,-,06prt,Free Agent
+*04ai5*,Geronimo Rulli,MCI,G,510,FA,BOU Sun 3:00PM,0,0,0%,-,04ai5,Free Agent
+*0785e*,Vakhtang Salia,NEW,F,517,FA,LIV Sun 5:30PM,0,0,0%,0%,0785e,Free Agent
+*06nv6*,Trevan Sanusi,NEW,F,525,FA,LIV Sun 5:30PM,0,0,0%,0%,06nv6,Free Agent
+*06ya6*,Kota Takai,TOT,D,572,FA,@BRF Sat 6:30PM,0,0,0%,0%,06ya6,Free Agent
+*06mfy*,Luke Woolfenden,COV,D,634,FA,@ARS Fri 9:00PM,0,0,0%,0%,06mfy,Free Agent
+*078g5*,Macauley Zepa,FUL,F,646,FA,CHE Mon 9:00PM,0,0,0%,-,078g5,Free Agent
+*02lzt*,Keith Andrews,COV,M,30,FA,@ARS Fri 9:00PM,0,0,0%,0%,02lzt,Free Agent
+*06v08*,Daniel Armer,MUN,D,37,FA,@HUL Sat 1:30PM,0,0,0%,0%,06v08,Free Agent
+*078fx*,Owen Asemota,AVL,G,40,FA,@BHA Sun 3:00PM,0,0,0%,-,078fx,Free Agent
+*078gc*,Caelan Avenell,BRF,D,42,FA,TOT Sat 6:30PM,0,0,0%,-,078gc,Free Agent
+*05u40*,Ellery Balcombe,BRF,G,51,FA,TOT Sat 6:30PM,0,0,0%,0%,05u40,Free Agent
+*0784j*,Raphael Borges Rodrigues,COV,F,79,FA,@ARS Fri 9:00PM,0,0,0%,0%,0784j,Free Agent
+*06ewm*,Alex Borto,FUL,G,81,FA,CHE Mon 9:00PM,0,0,0%,-,06ewm,Free Agent
+*076d1*,Miguel Angel Brau,COV,D,86,FA,@ARS Fri 9:00PM,0,0,0%,0%,076d1,Free Agent
+*07847*,Modou Cisse,AVL,"D,M",118,FA,@BHA Sun 3:00PM,0,0,0%,0%,07847,Free Agent
+*07857*,Luke Craggs,NEW,D,127,FA,LIV Sun 5:30PM,0,0,0%,0%,07857,Free Agent
+*048xg*,Josh Dasilva,BRF,M,136,FA,TOT Sat 6:30PM,0,0,0%,0%,048xg,Free Agent
+*0784k*,Aidan Dausch,COV,F,137,FA,@ARS Fri 9:00PM,0,0,0%,0%,0784k,Free Agent
+*056as*,William Dennis,BOU,G,145,FA,@MCI Sun 3:00PM,0,0,0%,0%,056as,Free Agent
+*061xs*,Julio Enciso,IPS,M,182,W <small>(Thu)</small>,SUN Sat 4:00PM,0,0,0%,0%,061xs,Dropped/Waivers
+*078lg*,Harvey Foster,EVE,M,199,FA,CRY Sat 4:00PM,0,0,0%,-,078lg,Free Agent
+*06igq*,Benjamin Fredrick,BRF,D,201,FA,TOT Sat 6:30PM,0,0,0%,0%,06igq,Free Agent
+*066rn*,Daniel Gore,MUN,M,223,FA,@HUL Sat 1:30PM,0,0,0%,0%,066rn,Free Agent
+*078gd*,Andre Grey,BRF,M,230,FA,TOT Sat 6:30PM,0,0,0%,-,078gd,Free Agent
+*078gh*,Fred Heath,MUN,G,255,FA,@HUL Sat 1:30PM,0,0,0%,-,078gh,Free Agent
+*078lh*,Solomon Honor,MUN,G,269,FA,@HUL Sat 1:30PM,0,0,0%,-,078lh,Free Agent
+*052ce*,Vitezslav Jaros,LIV,G,290,FA,@NEW Sun 5:30PM,0,0,0%,0%,052ce,Free Agent
+*078gi*,Henry Johnson,NEW,D,296,FA,LIV Sun 5:30PM,0,0,0%,-,078gi,Free Agent
+*06mgn*,Rio Kyerematen,TOT,M,329,FA,@BRF Sat 6:30PM,0,0,0%,0%,06mgn,Free Agent
+*0788c*,Freddie Lane,LEE,M,333,FA,@NOT Sat 4:00PM,0,0,0%,0%,0788c,Free Agent
+*078fy*,Luka Lynch,AVL,F,352,FA,@BHA Sun 3:00PM,0,0,0%,-,078fy,Free Agent
+*076dl*,Eliot Matazo,HUL,M,371,FA,MUN Sat 1:30PM,0,0,0%,0%,076dl,Free Agent
+*078gf*,Theo Mawene,BRF,F,375,FA,TOT Sat 6:30PM,0,0,0%,-,078gf,Free Agent
+*05rbn*,Thomas McGill,BHA,G,381,FA,AVL Sun 3:00PM,0,0,0%,0%,05rbn,Free Agent
+*078mm*,Nobel Mendy,HUL,D,389,FA,MUN Sat 1:30PM,0,0,0%,-,078mm,Free Agent
+*078gg*,Jesse Middleton,BHA,M,393,FA,AVL Sun 3:00PM,0,0,0%,-,078gg,Free Agent
+*078lf*,George Pickford,EVE,G,474,FA,CRY Sat 4:00PM,0,0,0%,-,078lf,Free Agent
+*078ge*,Luca Picotto,BRF,M,477,FA,TOT Sat 6:30PM,0,0,0%,-,078ge,Free Agent
+*07858*,Miodrag Pivas,NEW,D,482,FA,LIV Sun 5:30PM,0,0,0%,0%,07858,Free Agent
+*078g0*,Natalia Ramos,LIV,D,487,FA,@NEW Sun 5:30PM,0,0,0%,-,078g0,Free Agent
+*06xzp*,Luis Semedo,SUN,F,549,FA,@IPS Sat 4:00PM,0,0,0%,0%,06xzp,Free Agent
+*0785o*,Tyler Tingey,TOT,D,590,FA,@BRF Sat 6:30PM,0,0,0%,0%,0785o,Free Agent
+*0784m*,Charlie Walker-Smith,CRY,D,610,FA,@EVE Sat 4:00PM,0,0,0%,0%,0784m,Free Agent
+*06qwh*,Ben Winterburn,BOU,M,628,FA,@MCI Sun 3:00PM,0,0,0%,0%,06qwh,Free Agent
+*06avm*,James Wright,AVL,G,636,FA,@BHA Sun 3:00PM,0,0,0%,-,06avm,Free Agent
+*078qi*,Miracle Adewole,TOT,D,9,FA,@BRF Sat 6:30PM,0,0,-,-,078qi,Free Agent
+*06fwn*,Steven Benda,NOT,G,62,FA,LEE Sat 4:00PM,0,0,-,-,06fwn,Free Agent
+*078ud*,Amar Dedic,NEW,D,143,W <small>(Thu)</small>,LIV Sun 5:30PM,0,0,-,-,078ud,Dropped/Waivers
+*078qj*,Reiss Elliot-Parris,TOT,F,178,FA,@BRF Sat 6:30PM,0,0,-,-,078qj,Free Agent
+*078qh*,Lucas Gourna-Douath,HUL,M,224,FA,MUN Sat 1:30PM,0,0,-,-,078qh,Free Agent
+*078t9*,Mikel Jack,TOT,G,282,W <small>(Thu)</small>,@BRF Sat 6:30PM,0,0,-,-,078t9,Dropped/Waivers
+*078qg*,Anan Khalaili,CRY,"D,F",311,FA,@EVE Sat 4:00PM,0,0,-,-,078qg,Free Agent
+*078t8*,Abdoul Ouattara,IPS,D,458,W <small>(Thu)</small>,SUN Sat 4:00PM,0,0,-,-,078t8,Dropped/Waivers
+*078rd*,Lucas Pitt,LIV,D,481,FA,@NEW Sun 5:30PM,0,0,-,-,078rd,Free Agent

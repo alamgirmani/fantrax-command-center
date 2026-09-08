@@ -1,0 +1,452 @@
+{
+  "seasons": [
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "kpi": {
+    "2024-25": {
+      "totalSpend": 9626,
+      "teams": 10,
+      "avgBid": 53.5,
+      "topBid": {
+        "player": "Erling Haaland",
+        "bid": 400,
+        "team": "BlackMamba"
+      },
+      "picks": 180
+    },
+    "2025-26": {
+      "totalSpend": 9620,
+      "teams": 10,
+      "avgBid": 62.1,
+      "topBid": {
+        "player": "Cole Palmer",
+        "bid": 501,
+        "team": "Feviquick 11"
+      },
+      "picks": 155
+    },
+    "2026-27": {
+      "totalSpend": 9616,
+      "teams": 10,
+      "avgBid": 53.4,
+      "topBid": {
+        "player": "Bruno Miguel Borges Fernandes",
+        "bid": 476,
+        "team": "TrustTheProcessFC"
+      },
+      "picks": 180
+    }
+  },
+  "posTrend": {
+    "F": [
+      72.3,
+      95.8,
+      70.5
+    ],
+    "M": [
+      64.3,
+      62.4,
+      63.9
+    ],
+    "D": [
+      27.5,
+      26.7,
+      29.6
+    ],
+    "G": [
+      15.5,
+      11.4,
+      4.8
+    ]
+  },
+  "teamSpend": {
+    "2024-25": [
+      {
+        "team": "BlackMamba",
+        "spend": 1000
+      },
+      {
+        "team": "Masters xi",
+        "spend": 1000
+      },
+      {
+        "team": "LiverBird",
+        "spend": 1000
+      },
+      {
+        "team": "nasheelimuniya",
+        "spend": 999
+      },
+      {
+        "team": "Sutta_Vada_London",
+        "spend": 997
+      },
+      {
+        "team": "Pontifex \u269c\ufe0f",
+        "spend": 986
+      },
+      {
+        "team": "Grey Wardens",
+        "spend": 982
+      },
+      {
+        "team": "Red Pichu1117",
+        "spend": 968
+      },
+      {
+        "team": "Emperors United",
+        "spend": 850
+      },
+      {
+        "team": "Feviquick 11",
+        "spend": 844
+      }
+    ],
+    "2025-26": [
+      {
+        "team": "Pontifex \u269c\ufe0f",
+        "spend": 1000
+      },
+      {
+        "team": "Grey Wardens",
+        "spend": 1000
+      },
+      {
+        "team": "Masters xi",
+        "spend": 999
+      },
+      {
+        "team": "Feviquick 11",
+        "spend": 998
+      },
+      {
+        "team": "Emperors United",
+        "spend": 997
+      },
+      {
+        "team": "Sutta_Vada_London",
+        "spend": 995
+      },
+      {
+        "team": "LiverBird",
+        "spend": 991
+      },
+      {
+        "team": "BlackMamba",
+        "spend": 987
+      },
+      {
+        "team": "Building Contrect",
+        "spend": 854
+      },
+      {
+        "team": "Red Pichu1117",
+        "spend": 799
+      }
+    ],
+    "2026-27": [
+      {
+        "team": "TrustTheProcessFC",
+        "spend": 1000
+      },
+      {
+        "team": "Feviquick 11",
+        "spend": 1000
+      },
+      {
+        "team": "Grey Wardens",
+        "spend": 999
+      },
+      {
+        "team": "Emperors United",
+        "spend": 999
+      },
+      {
+        "team": "Masters xi",
+        "spend": 992
+      },
+      {
+        "team": "Sutta_Vada_London",
+        "spend": 991
+      },
+      {
+        "team": "Pontifex \u269c\ufe0f",
+        "spend": 961
+      },
+      {
+        "team": "Red Pichu1117",
+        "spend": 922
+      },
+      {
+        "team": "Building Contrect",
+        "spend": 885
+      },
+      {
+        "team": "Goal Digger\u2019s XI",
+        "spend": 867
+      }
+    ]
+  },
+  "posSplit": {
+    "2024-25": {
+      "F": {
+        "abs": 4554,
+        "pct": 47.3
+      },
+      "M": {
+        "abs": 3472,
+        "pct": 36.1
+      },
+      "D": {
+        "abs": 1429,
+        "pct": 14.8
+      },
+      "G": {
+        "abs": 171,
+        "pct": 1.8
+      }
+    },
+    "2025-26": {
+      "F": {
+        "abs": 5268,
+        "pct": 54.8
+      },
+      "M": {
+        "abs": 3181,
+        "pct": 33.1
+      },
+      "D": {
+        "abs": 1068,
+        "pct": 11.1
+      },
+      "G": {
+        "abs": 103,
+        "pct": 1.1
+      }
+    },
+    "2026-27": {
+      "F": {
+        "abs": 4513,
+        "pct": 46.9
+      },
+      "M": {
+        "abs": 3577,
+        "pct": 37.2
+      },
+      "D": {
+        "abs": 1478,
+        "pct": 15.4
+      },
+      "G": {
+        "abs": 48,
+        "pct": 0.5
+      }
+    }
+  },
+  "risers": [
+    {
+      "player": "Joao Pedro Junqueira de Jesus",
+      "pos": "F",
+      "prices": [
+        31.0,
+        169.0,
+        398.0
+      ],
+      "chg": 367.0,
+      "pct": 1183.9
+    },
+    {
+      "player": "Antoine Semenyo",
+      "pos": "F",
+      "prices": [
+        14.0,
+        125.0,
+        302.0
+      ],
+      "chg": 288.0,
+      "pct": 2057.1
+    },
+    {
+      "player": "Morgan Rogers",
+      "pos": "F",
+      "prices": [
+        16.0,
+        65.0,
+        220.0
+      ],
+      "chg": 204.0,
+      "pct": 1275.0
+    },
+    {
+      "player": "Matheus Santos Carneiro Da Cunha",
+      "pos": "F",
+      "prices": [
+        40.0,
+        275.0,
+        237.0
+      ],
+      "chg": 197.0,
+      "pct": 492.5
+    },
+    {
+      "player": "Gabriel dos Santos Magalhaes",
+      "pos": "D",
+      "prices": [
+        17.0,
+        10.0,
+        200.0
+      ],
+      "chg": 183.0,
+      "pct": 1076.5
+    }
+  ],
+  "fallers": [
+    {
+      "player": "Eberechi Eze",
+      "pos": "M",
+      "prices": [
+        201.0,
+        201.0,
+        35.0
+      ],
+      "chg": -166.0,
+      "pct": -82.6
+    },
+    {
+      "player": "Dominic Solanke",
+      "pos": "F",
+      "prices": [
+        155.0,
+        72.0,
+        2.0
+      ],
+      "chg": -153.0,
+      "pct": -98.7
+    },
+    {
+      "player": "Phil Foden",
+      "pos": "M",
+      "prices": [
+        252.0,
+        158.0,
+        103.0
+      ],
+      "chg": -149.0,
+      "pct": -59.1
+    },
+    {
+      "player": "Ollie Watkins",
+      "pos": "F",
+      "prices": [
+        235.0,
+        233.0,
+        96.0
+      ],
+      "chg": -139.0,
+      "pct": -59.1
+    },
+    {
+      "player": "Kai Havertz",
+      "pos": "F",
+      "prices": [
+        220.0,
+        41.0,
+        105.0
+      ],
+      "chg": -115.0,
+      "pct": -52.3
+    }
+  ],
+  "budgetUsage": [
+    {
+      "team": "TrustTheProcessFC",
+      "spend": 1000,
+      "pct": 100.0
+    },
+    {
+      "team": "Feviquick 11",
+      "spend": 1000,
+      "pct": 100.0
+    },
+    {
+      "team": "Grey Wardens",
+      "spend": 999,
+      "pct": 99.9
+    },
+    {
+      "team": "Emperors United",
+      "spend": 999,
+      "pct": 99.9
+    },
+    {
+      "team": "Masters xi",
+      "spend": 992,
+      "pct": 99.2
+    },
+    {
+      "team": "Sutta_Vada_London",
+      "spend": 991,
+      "pct": 99.1
+    },
+    {
+      "team": "Pontifex \u269c\ufe0f",
+      "spend": 961,
+      "pct": 96.1
+    },
+    {
+      "team": "Red Pichu1117",
+      "spend": 922,
+      "pct": 92.2
+    },
+    {
+      "team": "Building Contrect",
+      "spend": 885,
+      "pct": 88.5
+    },
+    {
+      "team": "Goal Digger\u2019s XI",
+      "spend": 867,
+      "pct": 86.7
+    }
+  ],
+  "teamSeasons": {
+    "2024-25": [
+      "BlackMamba",
+      "Emperors United",
+      "Feviquick 11",
+      "Grey Wardens",
+      "LiverBird",
+      "Masters xi",
+      "Pontifex \u269c\ufe0f",
+      "Red Pichu1117",
+      "Sutta_Vada_London",
+      "nasheelimuniya"
+    ],
+    "2025-26": [
+      "BlackMamba",
+      "Building Contrect",
+      "Emperors United",
+      "Feviquick 11",
+      "Grey Wardens",
+      "LiverBird",
+      "Masters xi",
+      "Pontifex \u269c\ufe0f",
+      "Red Pichu1117",
+      "Sutta_Vada_London"
+    ],
+    "2026-27": [
+      "Building Contrect",
+      "Emperors United",
+      "Feviquick 11",
+      "Goal Digger\u2019s XI",
+      "Grey Wardens",
+      "Masters xi",
+      "Pontifex \u269c\ufe0f",
+      "Red Pichu1117",
+      "Sutta_Vada_London",
+      "TrustTheProcessFC"
+    ]
+  }
+}

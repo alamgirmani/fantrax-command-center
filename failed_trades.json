@@ -1,0 +1,192 @@
+[
+  {
+    "season": "2024-25",
+    "date": "2024-08-27 20:57:00",
+    "teams": [
+      "Emperors United",
+      "Feviquick 11"
+    ],
+    "assets": [
+      {
+        "type": "player",
+        "player": "Danny Welbeck",
+        "team": "BHA",
+        "fpts": 222.0,
+        "from": "Emperors United",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "budget",
+        "amount": 40.0,
+        "from": "Emperors United",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "player",
+        "player": "Rodri",
+        "team": "MCI",
+        "fpts": 4.5,
+        "from": "Feviquick 11",
+        "to": "Emperors United"
+      }
+    ],
+    "renegotiated": false
+  },
+  {
+    "season": "2024-25",
+    "date": "2024-08-28 01:13:00",
+    "teams": [
+      "Emperors United",
+      "Feviquick 11"
+    ],
+    "assets": [
+      {
+        "type": "player",
+        "player": "Danny Welbeck",
+        "team": "BHA",
+        "fpts": 222.0,
+        "from": "Emperors United",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "budget",
+        "amount": 80.0,
+        "from": "Emperors United",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "player",
+        "player": "Bernardo Silva",
+        "team": "MCI",
+        "fpts": 265.0,
+        "from": "Feviquick 11",
+        "to": "Emperors United"
+      }
+    ],
+    "renegotiated": false
+  },
+  {
+    "season": "2025-26",
+    "date": "2025-08-12 20:50:00",
+    "teams": [
+      "Feviquick 11",
+      "TrustTheProcessFC"
+    ],
+    "assets": [
+      {
+        "type": "player",
+        "player": "Mohammed Kudus",
+        "team": "TOT",
+        "fpts": 186.0,
+        "from": "TrustTheProcessFC",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "player",
+        "player": "Pedro Porro",
+        "team": "TOT",
+        "fpts": 300.0,
+        "from": "TrustTheProcessFC",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "player",
+        "player": "Cole Palmer",
+        "team": "CHE",
+        "fpts": 223.5,
+        "from": "Feviquick 11",
+        "to": "TrustTheProcessFC"
+      }
+    ],
+    "renegotiated": true
+  },
+  {
+    "season": "2025-26",
+    "date": "2025-11-10 00:23:00",
+    "teams": [
+      "Emperors United",
+      "Feviquick 11"
+    ],
+    "assets": [
+      {
+        "type": "player",
+        "player": "Randal Kolo Muani",
+        "team": "TOT",
+        "fpts": 101.0,
+        "from": "Emperors United",
+        "to": "Feviquick 11"
+      },
+      {
+        "type": "player",
+        "player": "Florian Wirtz",
+        "team": "LIV",
+        "fpts": 294.5,
+        "from": "Feviquick 11",
+        "to": "Emperors United"
+      }
+    ],
+    "renegotiated": false
+  },
+  {
+    "season": "2025-26",
+    "date": "2025-12-03 22:04:00",
+    "teams": [
+      "Emperors United",
+      "Grey Wardens"
+    ],
+    "assets": [
+      {
+        "type": "player",
+        "player": "Kevin Schade",
+        "team": "BRF",
+        "fpts": 278.5,
+        "from": "Emperors United",
+        "to": "Grey Wardens"
+      },
+      {
+        "type": "player",
+        "player": "Diego Gomez",
+        "team": "BHA",
+        "fpts": 216.5,
+        "from": "Grey Wardens",
+        "to": "(Drop)"
+      }
+    ],
+    "renegotiated": true
+  },
+  {
+    "season": "2025-26",
+    "date": "2025-12-03 22:05:00",
+    "teams": [
+      "Emperors United",
+      "Grey Wardens"
+    ],
+    "assets": [
+      {
+        "type": "player",
+        "player": "Kevin Schade",
+        "team": "BRF",
+        "fpts": 278.5,
+        "from": "Emperors United",
+        "to": "Grey Wardens"
+      },
+      {
+        "type": "player",
+        "player": "Diego Gomez",
+        "team": "BHA",
+        "fpts": 216.5,
+        "from": "Grey Wardens",
+        "to": "(Drop)"
+      },
+      {
+        "type": "player",
+        "player": "Kevin Schade",
+        "team": "BRF",
+        "fpts": 278.5,
+        "from": "Emperors United",
+        "to": "Grey Wardens"
+      }
+    ],
+    "renegotiated": true
+  }
+]

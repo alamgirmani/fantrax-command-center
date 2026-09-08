@@ -1,0 +1,232 @@
+{
+  "Building Contrect": {
+    "top3Share": 71.4,
+    "posMix": {
+      "F": 37.3,
+      "M": 47.6,
+      "D": 12.7,
+      "G": 2.4
+    },
+    "favoriteClubs": [
+      {
+        "club": "AVL",
+        "index": 4.2,
+        "spend": 233
+      },
+      {
+        "club": "BHA",
+        "index": 3.4,
+        "spend": 97
+      }
+    ],
+    "avgPick": 87.4,
+    "roi": 402.9
+  },
+  "Emperors United": {
+    "top3Share": 55.9,
+    "posMix": {
+      "F": 50.8,
+      "M": 36.8,
+      "D": 11.1,
+      "G": 1.3
+    },
+    "favoriteClubs": [
+      {
+        "club": "NEW",
+        "index": 2.7,
+        "spend": 320
+      },
+      {
+        "club": "LEE",
+        "index": 2.2,
+        "spend": 62
+      }
+    ],
+    "avgPick": 76.6,
+    "roi": 298.4
+  },
+  "Feviquick 11": {
+    "top3Share": 64.3,
+    "posMix": {
+      "F": 26.3,
+      "M": 65.2,
+      "D": 7.0,
+      "G": 1.5
+    },
+    "favoriteClubs": [
+      {
+        "club": "LEE",
+        "index": 2.5,
+        "spend": 71
+      },
+      {
+        "club": "CRY",
+        "index": 2.4,
+        "spend": 265
+      }
+    ],
+    "avgPick": 77.0,
+    "roi": 286.3
+  },
+  "Goal Digger\u2019s XI": {
+    "top3Share": 69.0,
+    "posMix": {
+      "F": 28.1,
+      "M": 45.2,
+      "D": 26.5,
+      "G": 0.1
+    },
+    "favoriteClubs": [
+      {
+        "club": "EVE",
+        "index": 2.8,
+        "spend": 133
+      },
+      {
+        "club": "WHU",
+        "index": 2.7,
+        "spend": 143
+      }
+    ],
+    "avgPick": 95.7,
+    "roi": 270.2
+  },
+  "Grey Wardens": {
+    "top3Share": 61.7,
+    "posMix": {
+      "F": 48.0,
+      "M": 32.3,
+      "D": 19.0,
+      "G": 0.7
+    },
+    "favoriteClubs": [
+      {
+        "club": "NOT",
+        "index": 4.7,
+        "spend": 314
+      },
+      {
+        "club": "EVE",
+        "index": 2.9,
+        "spend": 145
+      }
+    ],
+    "avgPick": 78.5,
+    "roi": 295.0
+  },
+  "Masters xi": {
+    "top3Share": 70.5,
+    "posMix": {
+      "F": 59.1,
+      "M": 29.6,
+      "D": 10.8,
+      "G": 0.4
+    },
+    "favoriteClubs": [
+      {
+        "club": "CHE",
+        "index": 3.8,
+        "spend": 1207
+      },
+      {
+        "club": "NOT",
+        "index": 2.9,
+        "spend": 192
+      }
+    ],
+    "avgPick": 96.9,
+    "roi": 353.0
+  },
+  "Pontifex \u269c\ufe0f": {
+    "top3Share": 67.6,
+    "posMix": {
+      "F": 71.8,
+      "M": 13.5,
+      "D": 14.4,
+      "G": 0.2
+    },
+    "favoriteClubs": [
+      {
+        "club": "BOU",
+        "index": 3.6,
+        "spend": 193
+      },
+      {
+        "club": "MUN",
+        "index": 2.6,
+        "spend": 1027
+      }
+    ],
+    "avgPick": 92.1,
+    "roi": 391.4
+  },
+  "Red Pichu1117": {
+    "top3Share": 59.2,
+    "posMix": {
+      "F": 67.7,
+      "M": 21.5,
+      "D": 8.6,
+      "G": 2.2
+    },
+    "favoriteClubs": [
+      {
+        "club": "LEE",
+        "index": 3.9,
+        "spend": 103
+      },
+      {
+        "club": "BOU",
+        "index": 2.8,
+        "spend": 137
+      }
+    ],
+    "avgPick": 94.4,
+    "roi": 378.8
+  },
+  "Sutta_Vada_London": {
+    "top3Share": 71.0,
+    "posMix": {
+      "F": 69.3,
+      "M": 13.3,
+      "D": 15.8,
+      "G": 1.6
+    },
+    "favoriteClubs": [
+      {
+        "club": "AVL",
+        "index": 3.8,
+        "spend": 360
+      },
+      {
+        "club": "MCI",
+        "index": 1.9,
+        "spend": 810
+      }
+    ],
+    "avgPick": 80.1,
+    "roi": 357.6
+  },
+  "TrustTheProcessFC": {
+    "top3Share": 66.6,
+    "posMix": {
+      "F": 40.6,
+      "M": 43.5,
+      "D": 14.4,
+      "G": 1.5
+    },
+    "favoriteClubs": [
+      {
+        "club": "WHU",
+        "index": 4.3,
+        "spend": 234
+      },
+      {
+        "club": "FUL",
+        "index": 3.5,
+        "spend": 110
+      }
+    ],
+    "avgPick": 88.4,
+    "roi": 323.4
+  }
+}

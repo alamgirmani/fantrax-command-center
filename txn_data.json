@@ -1,0 +1,1638 @@
+{
+  "managers": {
+    "Building Contrect": {
+      "waiverMoves": 36,
+      "hitRate": 43.8,
+      "missRate": 37.5,
+      "netDelta": 626.8,
+      "totalBid": 62.0,
+      "posFocus": {
+        "D": 0.528,
+        "M": 0.361,
+        "G": 0.083,
+        "F": 0.028
+      },
+      "trades": 2,
+      "tradeNet": -147.5,
+      "budgetInTrades": 79.0,
+      "budgetOutTrades": 0.0,
+      "hits": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Ryan Gravenberch",
+          "DropPlayer": "Jakub Kiwior",
+          "Bid": 8.0,
+          "DeltaFPts": 270.5,
+          "GW": 3.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Casemiro",
+          "DropPlayer": "Manuel Ugarte",
+          "Bid": 0.0,
+          "DeltaFPts": 240.0,
+          "GW": 2.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Sepp van den Berg",
+          "DropPlayer": "Myles Lewis-Skelly",
+          "Bid": 5.0,
+          "DeltaFPts": 219.5,
+          "GW": 3.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Cristhian Mosquera",
+          "DropPlayer": "Bernd Leno",
+          "Bid": 2.0,
+          "DeltaFPts": -153.5,
+          "GW": 13.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Malo Gusto",
+          "DropPlayer": "Ollie Watkins",
+          "Bid": 0.0,
+          "DeltaFPts": -139.75,
+          "GW": 11.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Myles Lewis-Skelly",
+          "DropPlayer": "Micky van de Ven",
+          "Bid": 0.0,
+          "DeltaFPts": -124.0,
+          "GW": 35.0
+        }
+      ],
+      "topChurn": {
+        "Mikel Merino": 6,
+        "Malo Gusto": 4,
+        "Piero Hincapi\u00e9": 4
+      },
+      "movesBySeason": {
+        "2025-26": 36
+      },
+      "title": "Fast Start, Late Fade",
+      "blurb": "The newest franchise (joined 2025-26, replacing nasheelimuniya) came out of the gate hot: the first 6 post-draft moves added +1,006 FPts combined (Ryan Gravenberch and Casemiro were both outstanding value grabs). But in-season form reversed hard \u2014 the next 30 moves net -379.2 FPts, and both trades (with Emperors United) lost value on paper."
+    },
+    "Emperors United": {
+      "waiverMoves": 119,
+      "hitRate": 45.8,
+      "missRate": 38.3,
+      "netDelta": 1927.0,
+      "totalBid": 1078.0,
+      "posFocus": {
+        "M": 0.437,
+        "D": 0.378,
+        "F": 0.101,
+        "G": 0.084
+      },
+      "trades": 5,
+      "tradeNet": -177.0,
+      "budgetInTrades": 70.0,
+      "budgetOutTrades": 79.0,
+      "hits": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Kevin Schade",
+          "DropPlayer": "Willian",
+          "Bid": 1.0,
+          "DeltaFPts": 297.5,
+          "GW": 1.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Justin Kluivert",
+          "DropPlayer": "Raheem Sterling",
+          "Bid": 5.0,
+          "DeltaFPts": 294.5,
+          "GW": 14.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Kiernan Dewsbury-Hall",
+          "DropPlayer": "Jack Harrison",
+          "Bid": 0.0,
+          "DeltaFPts": 259.0,
+          "GW": 10.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Mykhailo Mudryk",
+          "DropPlayer": "Kevin Schade",
+          "Bid": 0.0,
+          "DeltaFPts": -309.0,
+          "GW": 2.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Jack Harrison",
+          "DropPlayer": "Mateus Fernandes",
+          "Bid": 0.0,
+          "DeltaFPts": -247.0,
+          "GW": 8.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Chido Obi-Martin",
+          "DropPlayer": "Mateus Fernandes",
+          "Bid": 1.0,
+          "DeltaFPts": -246.0,
+          "GW": 28.0
+        }
+      ],
+      "topChurn": {
+        "Sven Botman": 8,
+        "Ryan Gravenberch": 7,
+        "Emiliano Buendia": 7
+      },
+      "movesBySeason": {
+        "2024-25": 45,
+        "2025-26": 74
+      },
+      "title": "Solid Drafter, Break-Even Trader, Chases Bidding Wars It Loses",
+      "blurb": "Middle-of-the-pack waiver volume (119 moves) with a respectable net value (+1,927 FPts, driven by hits like Kevin Schade for Willian and Justin Kluivert for Raheem Sterling). Trading is a mixed bag once the log is corrected for unexecuted proposals: 5 real trades (not 8 \u2014 the Aug 2024 Welbeck-for-Rodri and Welbeck-for-Bernardo-Silva proposals with Feviquick 11 both went unexecuted, and so did the Nov 2025 Wirtz-for-Kolo-Muani swap), net \u2212177 FPts. Two clean wins against Building Contrect (+91.5, +56.0), a wash with Feviquick 11 (\u22129.0, not the loss it looked like before) and Masters xi (\u221237.0), and one real ouch \u2014 selling Kevin Schade to Grey Wardens for just $70 cash (\u2212278.5). The more consistent leak is the waiver wire: this manager repeatedly enters expensive bidding wars on recognizable names and loses them \u2014 $300 on Ilkay Gundogan (lost to Feviquick's $345), $201 on Nick Woltemade (lost to Masters xi's $243), and $75 on Xavi Simons (lost to a startling $707 blowout bid from Feviquick 11)."
+    },
+    "Goal Digger's XI": {
+      "waiverMoves": 94,
+      "hitRate": 48.9,
+      "missRate": 37.8,
+      "netDelta": 1571.0,
+      "totalBid": 868.0,
+      "posFocus": {
+        "D": 0.404,
+        "M": 0.33,
+        "F": 0.16,
+        "G": 0.106
+      },
+      "trades": 3,
+      "tradeNet": 365.8,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 141.0,
+      "hits": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Igor Thiago",
+          "DropPlayer": "Fabian Schar",
+          "Bid": 9.0,
+          "DeltaFPts": 294.5,
+          "GW": 6.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Robert Sanchez",
+          "DropPlayer": "Federico Chiesa",
+          "Bid": 3.0,
+          "DeltaFPts": 272.0,
+          "GW": 6.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Nicolas Jackson",
+          "DropPlayer": "Solly March",
+          "Bid": 0.0,
+          "DeltaFPts": 225.5,
+          "GW": 28.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "James Maddison",
+          "DropPlayer": "Konstantinos Mavropanos",
+          "Bid": 0.0,
+          "DeltaFPts": -201.25,
+          "GW": 35.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Richarlison",
+          "DropPlayer": "Harvey Barnes",
+          "Bid": 0.0,
+          "DeltaFPts": -195.0,
+          "GW": 23.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Conor Bradley",
+          "DropPlayer": "Nelson Semedo",
+          "Bid": 0.0,
+          "DeltaFPts": -164.75,
+          "GW": 33.0
+        }
+      ],
+      "topChurn": {
+        "Conor Bradley": 8,
+        "Matt O'Riley": 4,
+        "Reiss Nelson": 4
+      },
+      "movesBySeason": {
+        "2024-25": 41,
+        "2025-26": 53
+      },
+      "title": "Quietly Efficient",
+      "blurb": "Unflashy but consistently positive: 94 waiver moves for +1,571 FPts, and 3 trades for a combined +365.8 net FPts \u2014 solid value without excessive volume. Best waiver find: Robert Sanchez for $3, +272 FPts over Federico Chiesa."
+    },
+    "Feviquick 11": {
+      "waiverMoves": 78,
+      "hitRate": 48.0,
+      "missRate": 33.3,
+      "netDelta": 2176.5,
+      "totalBid": 1339.0,
+      "posFocus": {
+        "D": 0.462,
+        "M": 0.423,
+        "F": 0.077,
+        "G": 0.038
+      },
+      "trades": 10,
+      "tradeNet": -150.5,
+      "budgetInTrades": 551.0,
+      "budgetOutTrades": 0.0,
+      "hits": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Anton Stach",
+          "DropPlayer": "Rico Lewis",
+          "Bid": 47.0,
+          "DeltaFPts": 317.0,
+          "GW": 3.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Igor Thiago",
+          "DropPlayer": "Ian Maatsen",
+          "Bid": 3.0,
+          "DeltaFPts": 273.25,
+          "GW": 1.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Maxence Lacroix",
+          "DropPlayer": "Jhon Arias",
+          "Bid": 4.0,
+          "DeltaFPts": 222.75,
+          "GW": 1.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Michael Keane",
+          "DropPlayer": "Nathan Collins",
+          "Bid": 0.0,
+          "DeltaFPts": -199.25,
+          "GW": 10.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Lucas Bergvall",
+          "DropPlayer": "James Hill",
+          "Bid": 21.0,
+          "DeltaFPts": -179.0,
+          "GW": 5.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Mikey Moore",
+          "DropPlayer": "Omari Hutchinson",
+          "Bid": 0.0,
+          "DeltaFPts": -173.0,
+          "GW": 9.0
+        }
+      ],
+      "topChurn": {
+        "Lucas Bergvall": 7,
+        "Omari Hutchinson": 6,
+        "Neco Williams": 5
+      },
+      "movesBySeason": {
+        "2024-25": 31,
+        "2025-26": 47
+      },
+      "title": "Volume Trader, Thin Margins",
+      "blurb": "Involved in 10 of the league's 18 real completed trades (once the unexecuted/vetoed proposals in the log are filtered out) \u2014 still by far the most active trader in the league, more than any other manager. But the value hasn't followed the volume: net \u2212150.5 FPts across those 10 deals once every asset is priced correctly. One real home run (Morgan Gibbs-White + Florian Wirtz from Masters xi for Cole Palmer, +467.5 net) was mostly given back days later flipping Gibbs-White to Pontifex for just Rico Lewis and $400 cash (\u2212375.0, the single best trade anyone else in the league has made). The Wirtz-for-Kolo-Muani proposal to Emperors United in Nov 2025 never actually executed \u2014 both players stayed put \u2014 so that one isn't part of the record at all. Biggest waiver spender in the league by dollars ($1,339) and still nets a healthy +2,176.5 FPts there; the trading is the real mixed bag."
+    },
+    "Grey Wardens": {
+      "waiverMoves": 247,
+      "hitRate": 44.8,
+      "missRate": 40.9,
+      "netDelta": 874.8,
+      "totalBid": 661.0,
+      "posFocus": {
+        "M": 0.429,
+        "D": 0.356,
+        "F": 0.126,
+        "G": 0.089
+      },
+      "trades": 8,
+      "tradeNet": -4.0,
+      "budgetInTrades": 190.0,
+      "budgetOutTrades": 70.0,
+      "hits": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Kiernan Dewsbury-Hall",
+          "DropPlayer": "Ilkay Gundogan",
+          "Bid": 33.0,
+          "DeltaFPts": 277.5,
+          "GW": 1.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Raul Jimenez",
+          "DropPlayer": "Wilson Odobert",
+          "Bid": 0.0,
+          "DeltaFPts": 262.0,
+          "GW": 4.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Rayan Ait-Nouri",
+          "DropPlayer": "Ezri Konsa",
+          "Bid": 3.0,
+          "DeltaFPts": 252.25,
+          "GW": 7.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Taiwo Awoniyi",
+          "DropPlayer": "Jordan Pickford",
+          "Bid": 0.0,
+          "DeltaFPts": -298.0,
+          "GW": 30.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Joseph Gomez",
+          "DropPlayer": "Josko Gvardiol",
+          "Bid": 0.0,
+          "DeltaFPts": -289.25,
+          "GW": 13.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Jacob Greaves",
+          "DropPlayer": "Rayan Ait-Nouri",
+          "Bid": 0.0,
+          "DeltaFPts": -271.5,
+          "GW": 6.0
+        }
+      ],
+      "topChurn": {
+        "Caoimhin Kelleher": 10,
+        "Eli Kroupi": 10,
+        "Jacob Ramsey": 8
+      },
+      "movesBySeason": {
+        "2024-25": 75,
+        "2025-26": 172
+      },
+      "title": "The Compulsive Churner",
+      "blurb": "By far the busiest GM in the league \u2014 247 waiver moves across two seasons, nearly 60% more than the next-most-active team \u2014 but all that motion nets out to almost nothing: +875 total FPts across 247 moves is a lower average return per move than eight of the other nine managers. Caoimhin Kelleher and Eli Kroupi were each added or dropped 10 separate times. Trading tells the same story: 8 trades, net FPts basically dead even (-4)."
+    },
+    "Masters xi": {
+      "waiverMoves": 100,
+      "hitRate": 53.8,
+      "missRate": 30.8,
+      "netDelta": 2557.8,
+      "totalBid": 894.0,
+      "posFocus": {
+        "M": 0.35,
+        "D": 0.29,
+        "G": 0.21,
+        "F": 0.15
+      },
+      "trades": 4,
+      "tradeNet": -483.8,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 0.0,
+      "hits": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "James Garner",
+          "DropPlayer": "Carlos Alcaraz",
+          "Bid": 1.0,
+          "DeltaFPts": 306.5,
+          "GW": 3.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Youri Tielemans",
+          "DropPlayer": "Hwang Hee-Chan",
+          "Bid": 18.0,
+          "DeltaFPts": 277.0,
+          "GW": 2.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Mikkel Damsgaard",
+          "DropPlayer": "Orel Mangala",
+          "Bid": 7.0,
+          "DeltaFPts": 273.5,
+          "GW": 8.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Oleksandr Zinchenko",
+          "DropPlayer": "Neco Williams",
+          "Bid": 1.0,
+          "DeltaFPts": -300.5,
+          "GW": 4.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Neto",
+          "DropPlayer": "Bernd Leno",
+          "Bid": 1.0,
+          "DeltaFPts": -186.25,
+          "GW": 3.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Amadou Onana",
+          "DropPlayer": "Youri Tielemans",
+          "Bid": 7.0,
+          "DeltaFPts": -181.5,
+          "GW": 4.0
+        }
+      ],
+      "topChurn": {
+        "Kepa": 8,
+        "Adam Wharton": 8,
+        "Bernd Leno": 6
+      },
+      "movesBySeason": {
+        "2024-25": 56,
+        "2025-26": 44
+      },
+      "title": "Waiver Wizard, Trade Trainwreck",
+      "blurb": "The league's best value drafter on waivers by a wide margin: 100 moves, a 53.8% hit rate (best in the league) and +2,557.8 total FPts added \u2014 nobody else is close. Then it inverts completely in trading: Masters xi's lone trade of note sent Morgan Gibbs-White (396.5 season FPts) and Florian Wirtz (294.5) to Feviquick 11 for Cole Palmer (223.5) \u2014 a combined 691 points surrendered for 223.5 received, the single most lopsided trade in two seasons of league history."
+    },
+    "Pontifex \u269c\ufe0f": {
+      "waiverMoves": 53,
+      "hitRate": 52.8,
+      "missRate": 35.8,
+      "netDelta": 996.8,
+      "totalBid": 599.0,
+      "posFocus": {
+        "D": 0.415,
+        "M": 0.377,
+        "G": 0.113,
+        "F": 0.094
+      },
+      "trades": 1,
+      "tradeNet": 375.0,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 400.0,
+      "hits": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Milos Kerkez",
+          "DropPlayer": "Luke Shaw",
+          "Bid": 0.0,
+          "DeltaFPts": 270.5,
+          "GW": 29.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Adrien Truffert",
+          "DropPlayer": "Leny Yoro",
+          "Bid": 1.0,
+          "DeltaFPts": 235.25,
+          "GW": 6.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Youri Tielemans",
+          "DropPlayer": "Joel Veltman",
+          "Bid": 0.0,
+          "DeltaFPts": 229.5,
+          "GW": 4.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Rico Lewis",
+          "DropPlayer": "Jurrien Timber",
+          "Bid": 17.0,
+          "DeltaFPts": -282.5,
+          "GW": 2.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Luke Shaw",
+          "DropPlayer": "Joelinton",
+          "Bid": 0.0,
+          "DeltaFPts": -196.75,
+          "GW": 25.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Fabio Carvalho",
+          "DropPlayer": "Danny Welbeck",
+          "Bid": 16.0,
+          "DeltaFPts": -169.5,
+          "GW": 1.0
+        }
+      ],
+      "topChurn": {
+        "Rico Lewis": 5,
+        "Luke Shaw": 5,
+        "Sandro Tonali": 4
+      },
+      "movesBySeason": {
+        "2024-25": 35,
+        "2025-26": 18
+      },
+      "title": "Rare but Ruthless",
+      "blurb": "The league's most patient trader \u2014 one single trade in two seasons \u2014 and it's the best-value trade anyone made: Rico Lewis plus $400 cash for Morgan Gibbs-White, a +375.0 net-FPts heist. On waivers, low volume (53 moves) but the second-best hit rate in the league (52.8%) \u2014 this manager picks spots rather than churning."
+    },
+    "Red Pichu1117": {
+      "waiverMoves": 94,
+      "hitRate": 49.5,
+      "missRate": 41.8,
+      "netDelta": 796.2,
+      "totalBid": 896.0,
+      "posFocus": {
+        "M": 0.436,
+        "D": 0.415,
+        "F": 0.117,
+        "G": 0.032
+      },
+      "trades": 2,
+      "tradeNet": 3.5,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 100.0,
+      "hits": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Dango Ouattara",
+          "DropPlayer": "Callum Wilson",
+          "Bid": 0.0,
+          "DeltaFPts": 277.0,
+          "GW": 16.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Kevin Schade",
+          "DropPlayer": "Christopher Nkunku",
+          "Bid": 0.0,
+          "DeltaFPts": 213.0,
+          "GW": 10.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Ismaila Sarr",
+          "DropPlayer": "Yukinari Sugawara",
+          "Bid": 0.0,
+          "DeltaFPts": 209.0,
+          "GW": 13.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Andrey Santos",
+          "DropPlayer": "Elliot Anderson",
+          "Bid": 0.0,
+          "DeltaFPts": -302.5,
+          "GW": 8.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Joel Veltman",
+          "DropPlayer": "Ethan Ampadu",
+          "Bid": 0.0,
+          "DeltaFPts": -244.0,
+          "GW": 20.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Reiss Nelson",
+          "DropPlayer": "Kevin Schade",
+          "Bid": 0.0,
+          "DeltaFPts": -242.5,
+          "GW": 10.0
+        }
+      ],
+      "topChurn": {
+        "Elliot Anderson": 5,
+        "Jadon Sancho": 5,
+        "Yukinari Sugawara": 4
+      },
+      "movesBySeason": {
+        "2024-25": 56,
+        "2025-26": 38
+      },
+      "title": "Busy, Underpaid",
+      "blurb": "High spender (94 moves, $896 combined FAAB \u2014 2nd-most of any manager) for a modest return: +796 total FPts, a 49.5% hit rate but the second-highest miss rate in the league (41.8%). Barely trades (2 events, both years combined) and the one big swing (Ao Tanaka, Nico Gonz\u00e1lez auctions) mostly didn't pay off."
+    },
+    "Sutta_Vada_London": {
+      "waiverMoves": 5,
+      "hitRate": 40.0,
+      "missRate": 20.0,
+      "netDelta": 232.8,
+      "totalBid": 100.0,
+      "posFocus": {
+        "M": 0.4,
+        "G": 0.4,
+        "D": 0.2
+      },
+      "trades": 0,
+      "tradeNet": 0.0,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 0.0,
+      "hits": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Dean Henderson",
+          "DropPlayer": "Oscar Bobb",
+          "Bid": 15.0,
+          "DeltaFPts": 145.5,
+          "GW": 1.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Moises Caicedo",
+          "DropPlayer": "Simon Adingra",
+          "Bid": 15.0,
+          "DeltaFPts": 132.5,
+          "GW": 1.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Micky van de Ven",
+          "DropPlayer": "Djed Spence",
+          "Bid": 30.0,
+          "DeltaFPts": -1.5,
+          "GW": 1.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Oscar Bobb",
+          "DropPlayer": "Jose Sa",
+          "Bid": 15.0,
+          "DeltaFPts": -38.25,
+          "GW": 1.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Jose Sa",
+          "DropPlayer": "Micky van de Ven",
+          "Bid": 25.0,
+          "DeltaFPts": -5.5,
+          "GW": 1.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Micky van de Ven",
+          "DropPlayer": "Djed Spence",
+          "Bid": 30.0,
+          "DeltaFPts": -1.5,
+          "GW": 1.0
+        }
+      ],
+      "topChurn": {},
+      "movesBySeason": {
+        "2025-26": 5
+      },
+      "title": "Ghost Manager",
+      "blurb": "The most inactive roster in the league by a wide margin: zero waiver claims and zero trades in all of 2024-25, and just 5 total moves in 2025-26 (all in the opening bench-fill auction). No manager has touched their roster less in two full seasons \u2014 whatever was drafted is largely still there."
+    },
+    "TrustTheProcessFC": {
+      "waiverMoves": 155,
+      "hitRate": 48.1,
+      "missRate": 40.3,
+      "netDelta": 1134.2,
+      "totalBid": 913.0,
+      "posFocus": {
+        "M": 0.419,
+        "D": 0.335,
+        "F": 0.135,
+        "G": 0.11
+      },
+      "trades": 2,
+      "tradeNet": 2.0,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 100.0,
+      "hits": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Justin Kluivert",
+          "DropPlayer": "Ben Chilwell",
+          "Bid": 0.0,
+          "DeltaFPts": 288.25,
+          "GW": 4.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Marcus Tavernier",
+          "DropPlayer": "Yoane Wissa",
+          "Bid": 1.0,
+          "DeltaFPts": 287.0,
+          "GW": 27.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Jorgen Strand Larsen",
+          "DropPlayer": "Ivan Toney",
+          "Bid": 0.0,
+          "DeltaFPts": 278.0,
+          "GW": 3.0
+        }
+      ],
+      "misses": [
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Jarell Quansah",
+          "DropPlayer": "Youri Tielemans",
+          "Bid": 5.0,
+          "DeltaFPts": -316.75,
+          "GW": 1.0
+        },
+        {
+          "Season": "2025-26",
+          "AddPlayer": "Gabriel Martinelli",
+          "DropPlayer": "Igor Thiago",
+          "Bid": 72.0,
+          "DeltaFPts": -297.0,
+          "GW": 6.0
+        },
+        {
+          "Season": "2024-25",
+          "AddPlayer": "Timo Werner",
+          "DropPlayer": "Dango Ouattara",
+          "Bid": 1.0,
+          "DeltaFPts": -225.5,
+          "GW": 8.0
+        }
+      ],
+      "topChurn": {
+        "Trevoh Chalobah": 8,
+        "Mathys Tel": 6,
+        "Aaron Wan-Bissaka": 5
+      },
+      "movesBySeason": {
+        "2024-25": 86,
+        "2025-26": 69
+      },
+      "title": "Chases Big Names, Doesn't Always Win Them",
+      "blurb": "The proposed Kudus+Porro-for-Cole-Palmer trade with Feviquick 11 (Aug 2025) never actually executed \u2014 it was renegotiated down to just Kudus-for-Eberechi-Eze, a real trade that nets +2.0 FPts, roughly break-even. The real prestige-chasing tell shows up on the waiver wire instead: this manager repeatedly enters bidding wars on recognizable names and loses \u2014 $207 on Ilkay Gundogan (lost to Feviquick's $345), $206 on Randal Kolo Muani (lost to Emperors United's $306), $100 on Nick Woltemade (lost to Masters xi's $243), and $61 on Jack Grealish (lost badly to Red Pichu1117's $419). Also set the league's all-time record auction bid this draft ($476, Bruno Fernandes). 155 waiver moves (2nd-most in the league) for a below-average 7.3 pts/move \u2014 high effort, and a genuine taste for the marquee name, just not always the deepest pockets to land it."
+    }
+  },
+  "leagueKpi": {
+    "totalWaiverMoves": 984,
+    "totalTrades": 18,
+    "totalFAAB": 7410.0,
+    "seasons": [
+      "2024-25",
+      "2025-26"
+    ]
+  },
+  "trades": [
+    {
+      "season": "2024-25",
+      "date": "2024-08-12",
+      "teams": [
+        "Goal Digger's XI",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Cody Gakpo",
+          "team": "LIV",
+          "fpts": 291.5,
+          "from": "Grey Wardens",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "player",
+          "player": "Richarlison",
+          "team": "TOT",
+          "fpts": 62.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "budget",
+          "amount": 90.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-08-27",
+      "teams": [
+        "Grey Wardens",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Tomas Soucek",
+          "team": "WHU",
+          "fpts": 241.0,
+          "from": "Grey Wardens",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "Nicolas Jackson",
+          "team": "CHE",
+          "fpts": 237.5,
+          "from": "Masters xi",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-08-27",
+      "teams": [
+        "Grey Wardens",
+        "Red Pichu1117"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mason Mount",
+          "team": "MUN",
+          "fpts": 49.5,
+          "from": "Grey Wardens",
+          "to": "Red Pichu1117"
+        },
+        {
+          "type": "player",
+          "player": "Daichi Kamada",
+          "team": "CRY",
+          "fpts": 88.5,
+          "from": "Red Pichu1117",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "budget",
+          "amount": 100.0,
+          "from": "Red Pichu1117",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Dominik Szoboszlai",
+          "team": "LIV",
+          "fpts": 329.5,
+          "from": "Grey Wardens",
+          "to": "Red Pichu1117"
+        },
+        {
+          "type": "player",
+          "player": "Joelinton",
+          "team": "NEW",
+          "fpts": 200.5,
+          "from": "Red Pichu1117",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-08-30",
+      "teams": [
+        "Feviquick 11",
+        "Grey Wardens",
+        "TrustTheProcessFC"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Antonee Robinson",
+          "team": "FUL",
+          "fpts": 372.2,
+          "from": "Feviquick 11",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Adama Traore",
+          "team": "FUL",
+          "fpts": 250.5,
+          "from": "Grey Wardens",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "James Maddison",
+          "team": "TOT",
+          "fpts": 298.5,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "budget",
+          "amount": 100.0,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Kevin De Bruyne",
+          "team": "MCI",
+          "fpts": 275.0,
+          "from": "Feviquick 11",
+          "to": "TrustTheProcessFC"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-09-18",
+      "teams": [
+        "Feviquick 11",
+        "Red Pichu1117"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Darwin Nunez",
+          "team": "LIV",
+          "fpts": 116.5,
+          "from": "Feviquick 11",
+          "to": "Red Pichu1117"
+        },
+        {
+          "type": "player",
+          "player": "Jurrien Timber",
+          "team": "ARS",
+          "fpts": 203.0,
+          "from": "Red Pichu1117",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-18",
+      "teams": [
+        "Feviquick 11",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Sandro Tonali",
+          "team": "NEW",
+          "fpts": 173.0,
+          "from": "Feviquick 11",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Pape Sarr",
+          "team": "TOT",
+          "fpts": 130.5,
+          "from": "Grey Wardens",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-19",
+      "teams": [
+        "Goal Digger's XI",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mohamed Salah",
+          "team": "LIV",
+          "fpts": 252.0,
+          "from": "Grey Wardens",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "player",
+          "player": "Kyle Walker",
+          "team": "BUR",
+          "fpts": 115.2,
+          "from": "Grey Wardens",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "player",
+          "player": "Chris Wood",
+          "team": "NOT",
+          "fpts": 66.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Daniel Munoz",
+          "team": "CRY",
+          "fpts": 354.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-25",
+      "teams": [
+        "Building Contrect",
+        "Emperors United"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Building Contrect",
+          "to": "Emperors United"
+        },
+        {
+          "type": "player",
+          "player": "Emiliano Buendia",
+          "team": "AVL",
+          "fpts": 187.0,
+          "from": "Emperors United",
+          "to": "Building Contrect"
+        },
+        {
+          "type": "budget",
+          "amount": 79.0,
+          "from": "Emperors United",
+          "to": "Building Contrect"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-27",
+      "teams": [
+        "Feviquick 11",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Cole Palmer",
+          "team": "CHE",
+          "fpts": 223.5,
+          "from": "Feviquick 11",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "Morgan Gibbs-White",
+          "team": "NOT",
+          "fpts": 396.5,
+          "from": "Masters xi",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Florian Wirtz",
+          "team": "LIV",
+          "fpts": 294.5,
+          "from": "Masters xi",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-29",
+      "teams": [
+        "Feviquick 11",
+        "TrustTheProcessFC"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mohammed Kudus",
+          "team": "TOT",
+          "fpts": 186.0,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Eberechi Eze",
+          "team": "CRY/ARS",
+          "fpts": 211.5,
+          "from": "Feviquick 11",
+          "to": "TrustTheProcessFC"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-31",
+      "teams": [
+        "Feviquick 11",
+        "Pontifex \u269c\ufe0f"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Morgan Gibbs-White",
+          "team": "NOT",
+          "fpts": 396.5,
+          "from": "Feviquick 11",
+          "to": "Pontifex \u269c\ufe0f"
+        },
+        {
+          "type": "player",
+          "player": "Rico Lewis",
+          "team": "MCI",
+          "fpts": 21.5,
+          "from": "Pontifex \u269c\ufe0f",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "budget",
+          "amount": 400.0,
+          "from": "Pontifex \u269c\ufe0f",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-09-08",
+      "teams": [
+        "Building Contrect",
+        "Emperors United"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Benjamin Sesko",
+          "team": "MUN",
+          "fpts": 213.5,
+          "from": "Building Contrect",
+          "to": "Emperors United"
+        },
+        {
+          "type": "player",
+          "player": "Lucas Paqueta",
+          "team": "WHU",
+          "fpts": 157.5,
+          "from": "Emperors United",
+          "to": "Building Contrect"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-09-25",
+      "teams": [
+        "Feviquick 11",
+        "Goal Digger's XI"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Alexis Mac Allister",
+          "team": "LIV",
+          "fpts": 189.0,
+          "from": "Feviquick 11",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "budget",
+          "amount": 51.0,
+          "from": "Goal Digger's XI",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-10-24",
+      "teams": [
+        "Emperors United",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Bernardo Silva",
+          "team": "MCI",
+          "fpts": 208.0,
+          "from": "Emperors United",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "Yasin Ayari",
+          "team": "BHA",
+          "fpts": 171.0,
+          "from": "Masters xi",
+          "to": "Emperors United"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-12-05",
+      "teams": [
+        "Emperors United",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Emperors United",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "budget",
+          "amount": 70.0,
+          "from": "Grey Wardens",
+          "to": "Emperors United"
+        },
+        {
+          "type": "player",
+          "player": "Diego Gomez",
+          "team": "BHA",
+          "fpts": 216.5,
+          "from": "Grey Wardens",
+          "to": "(Drop)"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-12-06",
+      "teams": [
+        "Emperors United",
+        "Feviquick 11"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Bruno Guimaraes",
+          "team": "NEW",
+          "fpts": 318.5,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Cody Gakpo",
+          "team": "LIV",
+          "fpts": 309.5,
+          "from": "Feviquick 11",
+          "to": "Emperors United"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-12-09",
+      "teams": [
+        "Feviquick 11",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Jo\u00e3o Palhinha",
+          "team": "TOT",
+          "fpts": 188.0,
+          "from": "Feviquick 11",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "William Saliba",
+          "team": "ARS",
+          "fpts": 244.8,
+          "from": "Masters xi",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2026-01-29",
+      "teams": [
+        "Feviquick 11",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Bruno Guimaraes",
+          "team": "NEW",
+          "fpts": 318.5,
+          "from": "Feviquick 11",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Grey Wardens",
+          "to": "Feviquick 11"
+        }
+      ]
+    }
+  ],
+  "churn": [],
+  "failedTrades": [
+    {
+      "date": "2024-08-27",
+      "teams": [
+        "Emperors United",
+        "Feviquick 11"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Danny Welbeck",
+          "team": "BHA",
+          "fpts": 222.0,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "budget",
+          "amount": 40.0,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Rodri",
+          "team": "MCI",
+          "fpts": 4.5,
+          "from": "Feviquick 11",
+          "to": "Emperors United"
+        }
+      ],
+      "renegotiated": false
+    },
+    {
+      "date": "2024-08-28",
+      "teams": [
+        "Emperors United",
+        "Feviquick 11"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Danny Welbeck",
+          "team": "BHA",
+          "fpts": 222.0,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "budget",
+          "amount": 80.0,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Bernardo Silva",
+          "team": "MCI",
+          "fpts": 265.0,
+          "from": "Feviquick 11",
+          "to": "Emperors United"
+        }
+      ],
+      "renegotiated": false
+    },
+    {
+      "date": "2025-08-12",
+      "teams": [
+        "Feviquick 11",
+        "TrustTheProcessFC"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mohammed Kudus",
+          "team": "TOT",
+          "fpts": 186.0,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Pedro Porro",
+          "team": "TOT",
+          "fpts": 300.0,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Cole Palmer",
+          "team": "CHE",
+          "fpts": 223.5,
+          "from": "Feviquick 11",
+          "to": "TrustTheProcessFC"
+        }
+      ],
+      "renegotiated": true
+    },
+    {
+      "date": "2025-11-10",
+      "teams": [
+        "Emperors United",
+        "Feviquick 11"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Randal Kolo Muani",
+          "team": "TOT",
+          "fpts": 101.0,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Florian Wirtz",
+          "team": "LIV",
+          "fpts": 294.5,
+          "from": "Feviquick 11",
+          "to": "Emperors United"
+        }
+      ],
+      "renegotiated": false
+    },
+    {
+      "date": "2025-12-03",
+      "teams": [
+        "Emperors United",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Emperors United",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Diego Gomez",
+          "team": "BHA",
+          "fpts": 216.5,
+          "from": "Grey Wardens",
+          "to": "(Drop)"
+        }
+      ],
+      "renegotiated": true
+    }
+  ],
+  "failedBidStats": {
+    "Building Contrect": {
+      "n": 1,
+      "avgBid": 4.0,
+      "avgGap": 7.0
+    },
+    "Emperors United": {
+      "n": 20,
+      "avgBid": 56.6,
+      "avgGap": 76.8
+    },
+    "Feviquick 11": {
+      "n": 8,
+      "avgBid": 21.5,
+      "avgGap": 48.1
+    },
+    "Goal Digger's XI": {
+      "n": 17,
+      "avgBid": 44.1,
+      "avgGap": 51.6
+    },
+    "Grey Wardens": {
+      "n": 20,
+      "avgBid": 19.8,
+      "avgGap": 56.0
+    },
+    "Masters xi": {
+      "n": 21,
+      "avgBid": 35.4,
+      "avgGap": 75.2
+    },
+    "Pontifex \u269c\ufe0f": {
+      "n": 6,
+      "avgBid": 50.5,
+      "avgGap": 53.2
+    },
+    "Red Pichu1117": {
+      "n": 14,
+      "avgBid": 62.8,
+      "avgGap": 63.0
+    },
+    "Sutta_Vada_London": {
+      "n": 4,
+      "avgBid": 28.8,
+      "avgGap": -29.3
+    },
+    "TrustTheProcessFC": {
+      "n": 22,
+      "avgBid": 56.0,
+      "avgGap": 41.9
+    }
+  },
+  "failedBidHighlights": [
+    {
+      "manager": "Emperors United",
+      "player": "Ilkay Gundogan",
+      "bid": 300,
+      "wonBy": "Feviquick 11",
+      "winningBid": 345,
+      "season": "2024-25"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Nick Woltemade",
+      "bid": 201,
+      "wonBy": "Masters xi",
+      "winningBid": 243,
+      "season": "2025-26"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Xavi Simons",
+      "bid": 75,
+      "wonBy": "Feviquick 11",
+      "winningBid": 707,
+      "season": "2025-26"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Ilkay Gundogan",
+      "bid": 207,
+      "wonBy": "Feviquick 11",
+      "winningBid": 345,
+      "season": "2024-25"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Randal Kolo Muani",
+      "bid": 206,
+      "wonBy": "Emperors United",
+      "winningBid": 306,
+      "season": "2025-26"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Jack Grealish",
+      "bid": 61,
+      "wonBy": "Red Pichu1117",
+      "winningBid": 419,
+      "season": "2025-26"
+    },
+    {
+      "manager": "Red Pichu1117",
+      "player": "Marco Asensio",
+      "bid": 178,
+      "wonBy": "Emperors United",
+      "winningBid": 220,
+      "season": "2024-25"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Omar Marmoush",
+      "bid": 77,
+      "wonBy": "Pontifex \u269c\ufe0f",
+      "winningBid": 319,
+      "season": "2024-25"
+    }
+  ]
+}

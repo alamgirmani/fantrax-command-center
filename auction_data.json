@@ -1,0 +1,1785 @@
+{
+  "leagueKpi": {
+    "totalRepeatEvents": 92,
+    "gradedEvents": 27,
+    "smartCount": 18,
+    "mistakeCount": 9,
+    "ungradedCount": 65
+  },
+  "repeatSummary": {
+    "Emperors United": {
+      "total": 19,
+      "smart": 5,
+      "mistake": 0,
+      "ungraded": 14
+    },
+    "Feviquick 11": {
+      "total": 11,
+      "smart": 2,
+      "mistake": 0,
+      "ungraded": 9
+    },
+    "Goal Digger's XI": {
+      "total": 7,
+      "smart": 2,
+      "mistake": 1,
+      "ungraded": 4
+    },
+    "Grey Wardens": {
+      "total": 13,
+      "smart": 1,
+      "mistake": 1,
+      "ungraded": 11
+    },
+    "Masters xi": {
+      "total": 15,
+      "smart": 1,
+      "mistake": 2,
+      "ungraded": 12
+    },
+    "Pontifex \u269c\ufe0f": {
+      "total": 9,
+      "smart": 1,
+      "mistake": 2,
+      "ungraded": 6
+    },
+    "Red Pichu1117": {
+      "total": 5,
+      "smart": 1,
+      "mistake": 1,
+      "ungraded": 3
+    },
+    "Sutta_Vada_London": {
+      "total": 3,
+      "smart": 1,
+      "mistake": 0,
+      "ungraded": 2
+    },
+    "TrustTheProcessFC": {
+      "total": 7,
+      "smart": 4,
+      "mistake": 2,
+      "ungraded": 1
+    },
+    "Building Contrect": {
+      "total": 3,
+      "smart": 0,
+      "mistake": 0,
+      "ungraded": 3
+    }
+  },
+  "repeatLedger": [
+    {
+      "manager": "Building Contrect",
+      "player": "Maxim De Cuyper",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 34.0,
+      "prior_fpts": 182.8,
+      "new_season": "2026-27",
+      "new_bid": 14,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Building Contrect",
+      "player": "Cristhian Mosquera",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 21,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Building Contrect",
+      "player": "Maxim De Cuyper",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 14,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Lucas Tolentino Coelho de Lima",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 75.0,
+      "prior_fpts": 183.0,
+      "new_season": "2025-26",
+      "new_bid": 23,
+      "new_fpts": 157.5,
+      "classification": "bargain rebound (smart buy)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Joshua Zirkzee",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 7,
+      "new_fpts": 70.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Ryan Gravenberch",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 2,
+      "new_fpts": 270.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Danny Welbeck",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 1,
+      "new_fpts": 220.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Lucas Digne",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 5,
+      "new_fpts": 215.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Alisson Ramses Becker",
+      "pos": "G",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 35.0,
+      "prior_fpts": 213.8,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Kai Havertz",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 41.0,
+      "prior_fpts": 72.5,
+      "new_season": "2026-27",
+      "new_bid": 105,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Jeremy Doku",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 126.0,
+      "prior_fpts": 253.0,
+      "new_season": "2026-27",
+      "new_bid": 241,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Ryan Gravenberch",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 2.0,
+      "prior_fpts": 270.5,
+      "new_season": "2026-27",
+      "new_bid": 16,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Jeremie Frimpong",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 117.0,
+      "prior_fpts": 127.8,
+      "new_season": "2026-27",
+      "new_bid": 23,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Kevin Schade",
+      "pos": "M",
+      "channel": "traded away, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 76,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Ryan Gravenberch",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 16,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Kevin Schade",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 76,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Benjamin Sesko",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 86,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Brian Brobbey",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 14,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Jeremie Frimpong",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 23,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Kiernan Dewsbury-Hall",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 29,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Piero Hincapi\u00e9",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 26,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Emperors United",
+      "player": "Ryan Gravenberch",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 16,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Guglielmo Vicario",
+      "pos": "G",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 14,
+      "new_fpts": 168.2,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Lucas Bergvall",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 7,
+      "new_fpts": 76.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Brennan Johnson",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 60.0,
+      "prior_fpts": 238.0,
+      "new_season": "2026-27",
+      "new_bid": 2,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Keane Lewis-Potter",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 6.0,
+      "prior_fpts": 129.0,
+      "new_season": "2026-27",
+      "new_bid": 15,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Lucas Bergvall",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 7.0,
+      "prior_fpts": 76.5,
+      "new_season": "2026-27",
+      "new_bid": 2,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Lucas Bergvall",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 2,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Lucas Bergvall",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 2,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Mathys Tel",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 53,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Brennan Johnson",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 2,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Anton Stach",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 71,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Feviquick 11",
+      "player": "Keane Lewis-Potter",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 15,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Chris Wood",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 1.0,
+      "prior_fpts": 343.5,
+      "new_season": "2025-26",
+      "new_bid": 67,
+      "new_fpts": 66.0,
+      "classification": "sunk-cost mistake",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Phil Foden",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 252.0,
+      "prior_fpts": 231.5,
+      "new_season": "2025-26",
+      "new_bid": 158,
+      "new_fpts": 285.0,
+      "classification": "bargain rebound (smart buy)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Jarrad Branthwaite",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 2,
+      "new_fpts": 68.2,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Martin Odegaard",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 252.0,
+      "prior_fpts": 278.5,
+      "new_season": "2026-27",
+      "new_bid": 180,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Josko Gvardiol",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 20,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Malick Thiaw",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 7,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "player": "Antonee Robinson",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 19,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Iliman Ndiaye",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 32,
+      "new_fpts": 282.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Ismaila Sarr",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 53,
+      "new_fpts": 179.5,
+      "classification": "poor value redraft (mistake)",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Morgan Gibbs-White",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 110.0,
+      "prior_fpts": 350.5,
+      "new_season": "2026-27",
+      "new_bid": 202,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Mason Mount",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 62.0,
+      "prior_fpts": 49.5,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Iliman Ndiaye",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 32.0,
+      "prior_fpts": 282.5,
+      "new_season": "2026-27",
+      "new_bid": 50,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Abdul Fatawu",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 22.0,
+      "prior_fpts": 89.0,
+      "new_season": "2026-27",
+      "new_bid": 5,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Mason Mount",
+      "pos": "M",
+      "channel": "traded away, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Georginio Rutter",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 25,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Iliman Ndiaye",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 50,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Abdul Fatawu",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 5,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Caoimhin Kelleher",
+      "pos": "G",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Callum Wilson",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Grey Wardens",
+      "player": "Harry Maguire",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 5,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Tyrick Mitchell",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 17.0,
+      "prior_fpts": 343.8,
+      "new_season": "2025-26",
+      "new_bid": 3,
+      "new_fpts": 335.2,
+      "classification": "bargain rebound (smart buy)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Rayan Ait-Nouri",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 1.0,
+      "prior_fpts": 364.8,
+      "new_season": "2025-26",
+      "new_bid": 120,
+      "new_fpts": 128.5,
+      "classification": "sunk-cost mistake",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Nicolas Jackson",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 20.0,
+      "prior_fpts": 237.5,
+      "new_season": "2025-26",
+      "new_bid": 50,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Nicolas Jackson",
+      "pos": "F",
+      "channel": "traded away, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 50,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Rayan Ait-Nouri",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 120,
+      "new_fpts": 128.5,
+      "classification": "poor value redraft (mistake)",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Ian Maatsen",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 6.0,
+      "prior_fpts": 117.8,
+      "new_season": "2026-27",
+      "new_bid": 12,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Neco Williams",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 3.0,
+      "prior_fpts": 318.8,
+      "new_season": "2026-27",
+      "new_bid": 19,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Joao Pedro Junqueira de Jesus",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 169.0,
+      "prior_fpts": 356.0,
+      "new_season": "2026-27",
+      "new_bid": 398,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Morgan Rogers",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 16.0,
+      "prior_fpts": 318.0,
+      "new_season": "2026-27",
+      "new_bid": 220,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Marcus Tavernier",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 1.0,
+      "prior_fpts": 319.5,
+      "new_season": "2026-27",
+      "new_bid": 42,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Ferdi Kadioglu",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Jan-Paul van Hecke",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 30,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Ian Maatsen",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 12,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Marcus Tavernier",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 42,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Masters xi",
+      "player": "Neco Williams",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 19,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Bryan Mbeumo",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 36.0,
+      "prior_fpts": 570.5,
+      "new_season": "2025-26",
+      "new_bid": 266,
+      "new_fpts": 296.0,
+      "classification": "sunk-cost mistake",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Antoine Semenyo",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 14.0,
+      "prior_fpts": 396.0,
+      "new_season": "2025-26",
+      "new_bid": 125,
+      "new_fpts": 424.5,
+      "classification": "conviction paid off (smart buy)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Youri Tielemans",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 29,
+      "new_fpts": 180.5,
+      "classification": "poor value redraft (mistake)",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Alex Iwobi",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 9.0,
+      "prior_fpts": 227.5,
+      "new_season": "2026-27",
+      "new_bid": 21,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Bukayo Saka",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 351.0,
+      "prior_fpts": 323.0,
+      "new_season": "2026-27",
+      "new_bid": 400,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Emiliano Buendia",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 1.0,
+      "prior_fpts": 4.5,
+      "new_season": "2026-27",
+      "new_bid": 23,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Amad Diallo",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 183.0,
+      "prior_fpts": 246.5,
+      "new_season": "2026-27",
+      "new_bid": 71,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Bryan Mbeumo",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 266.0,
+      "prior_fpts": 296.0,
+      "new_season": "2026-27",
+      "new_bid": 252,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "player": "Emiliano Buendia",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 23,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Red Pichu1117",
+      "player": "Savio Moreira de Oliveira",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 1.0,
+      "prior_fpts": 268.0,
+      "new_season": "2025-26",
+      "new_bid": 41,
+      "new_fpts": 79.5,
+      "classification": "sunk-cost mistake",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "Red Pichu1117",
+      "player": "Elliot Anderson",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 1,
+      "new_fpts": 371.0,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Red Pichu1117",
+      "player": "Harvey Barnes",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 32.0,
+      "prior_fpts": 187.5,
+      "new_season": "2026-27",
+      "new_bid": 7,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Red Pichu1117",
+      "player": "Riccardo Calafiori",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 10.0,
+      "prior_fpts": 228.2,
+      "new_season": "2026-27",
+      "new_bid": 52,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Red Pichu1117",
+      "player": "Harvey Barnes",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 7,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Sutta_Vada_London",
+      "player": "Gabriel dos Santos Magalhaes",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 17.0,
+      "prior_fpts": 209.2,
+      "new_season": "2025-26",
+      "new_bid": 10,
+      "new_fpts": 359.2,
+      "classification": "bargain rebound (smart buy)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "Sutta_Vada_London",
+      "player": "Gabriel dos Santos Magalhaes",
+      "pos": "D",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 10.0,
+      "prior_fpts": 359.2,
+      "new_season": "2026-27",
+      "new_bid": 200,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "Sutta_Vada_London",
+      "player": "Erling Haaland",
+      "pos": "F",
+      "channel": "draft repeat",
+      "prior_season": "2025-26",
+      "prior_bid": 315.0,
+      "prior_fpts": 476.0,
+      "new_season": "2026-27",
+      "new_bid": 465,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "David Raya",
+      "pos": "G",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 31.0,
+      "prior_fpts": 273.0,
+      "new_season": "2025-26",
+      "new_bid": 5,
+      "new_fpts": 280.0,
+      "classification": "bargain rebound (smart buy)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Mohammed Kudus",
+      "pos": "M",
+      "channel": "draft repeat",
+      "prior_season": "2024-25",
+      "prior_bid": 111.0,
+      "prior_fpts": 270.0,
+      "new_season": "2025-26",
+      "new_bid": 147,
+      "new_fpts": 186.0,
+      "classification": "sunk-cost mistake",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Ibrahima Konate",
+      "pos": "D",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 16,
+      "new_fpts": 233.2,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "David Raya",
+      "pos": "G",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 5,
+      "new_fpts": 280.0,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Justin Kluivert",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 13,
+      "new_fpts": 79.5,
+      "classification": "poor value redraft (mistake)",
+      "bucket": "mistake"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Jorgen Strand Larsen",
+      "pos": "F",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2024-25",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2025-26",
+      "new_bid": 10,
+      "new_fpts": 114.5,
+      "classification": "good value redraft (smart buy/punt)",
+      "bucket": "smart"
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "player": "Yasin Ayari",
+      "pos": "M",
+      "channel": "dropped on waivers, later re-drafted",
+      "prior_season": "2025-26",
+      "prior_bid": null,
+      "prior_fpts": null,
+      "new_season": "2026-27",
+      "new_bid": 1,
+      "new_fpts": null,
+      "classification": "ungraded (2026-27, season not played)",
+      "bucket": "ungraded"
+    }
+  ],
+  "clubConcentration": [
+    {
+      "manager": "Masters xi",
+      "club": "CHE",
+      "pct": 40.4,
+      "spend": 1207,
+      "total": 2991
+    },
+    {
+      "manager": "Building Contrect",
+      "club": "LIV",
+      "pct": 35.5,
+      "spend": 618,
+      "total": 1739
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "club": "MUN",
+      "pct": 34.8,
+      "spend": 1027,
+      "total": 2947
+    },
+    {
+      "manager": "Emperors United",
+      "club": "MUN",
+      "pct": 28.5,
+      "spend": 811,
+      "total": 2846
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "club": "MCI",
+      "pct": 28.0,
+      "spend": 835,
+      "total": 2987
+    },
+    {
+      "manager": "Red Pichu1117",
+      "club": "LIV",
+      "pct": 27.6,
+      "spend": 742,
+      "total": 2689
+    },
+    {
+      "manager": "Sutta_Vada_London",
+      "club": "ARS",
+      "pct": 27.6,
+      "spend": 824,
+      "total": 2983
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "club": "ARS",
+      "pct": 27.4,
+      "spend": 784,
+      "total": 2858
+    },
+    {
+      "manager": "Grey Wardens",
+      "club": "LIV",
+      "pct": 24.4,
+      "spend": 726,
+      "total": 2981
+    },
+    {
+      "manager": "Feviquick 11",
+      "club": "CHE",
+      "pct": 18.0,
+      "spend": 511,
+      "total": 2842
+    }
+  ],
+  "marqueeTier": {
+    "2024-25": [
+      {
+        "player": "Mohamed Salah Ghaly",
+        "manager": "Red Pichu1117",
+        "bid": 277,
+        "fpts": 711.5,
+        "dpfpt": 0.389
+      },
+      {
+        "player": "Cole Palmer",
+        "manager": "Masters xi",
+        "bid": 320,
+        "fpts": 552.0,
+        "dpfpt": 0.58
+      },
+      {
+        "player": "Trent Alexander-Arnold",
+        "manager": "Goal Digger's XI",
+        "bid": 262,
+        "fpts": 356.5,
+        "dpfpt": 0.735
+      },
+      {
+        "player": "Bruno Miguel Borges Fernandes",
+        "manager": "nasheelimuniya",
+        "bid": 396,
+        "fpts": 490.5,
+        "dpfpt": 0.807
+      },
+      {
+        "player": "Heung-Min Son",
+        "manager": "Sutta_Vada_London",
+        "bid": 260,
+        "fpts": 303.5,
+        "dpfpt": 0.857
+      },
+      {
+        "player": "Martin Odegaard",
+        "manager": "Goal Digger's XI",
+        "bid": 252,
+        "fpts": 278.5,
+        "dpfpt": 0.905
+      },
+      {
+        "player": "Kevin De Bruyne",
+        "manager": "Feviquick 11",
+        "bid": 271,
+        "fpts": 275.0,
+        "dpfpt": 0.985
+      },
+      {
+        "player": "Erling Haaland",
+        "manager": "TrustTheProcessFC",
+        "bid": 400,
+        "fpts": 401.5,
+        "dpfpt": 0.996
+      },
+      {
+        "player": "Bukayo Saka",
+        "manager": "Pontifex \u269c\ufe0f",
+        "bid": 351,
+        "fpts": 323.0,
+        "dpfpt": 1.087
+      },
+      {
+        "player": "Phil Foden",
+        "manager": "Goal Digger's XI",
+        "bid": 252,
+        "fpts": 231.5,
+        "dpfpt": 1.089
+      }
+    ],
+    "2025-26": [
+      {
+        "player": "Bruno Miguel Borges Fernandes",
+        "manager": "Emperors United",
+        "bid": 406,
+        "fpts": 625.5,
+        "dpfpt": 0.649
+      },
+      {
+        "player": "Erling Haaland",
+        "manager": "Sutta_Vada_London",
+        "bid": 315,
+        "fpts": 476.0,
+        "dpfpt": 0.662
+      },
+      {
+        "player": "Matheus Santos Carneiro Da Cunha",
+        "manager": "Grey Wardens",
+        "bid": 275,
+        "fpts": 323.0,
+        "dpfpt": 0.851
+      },
+      {
+        "player": "Bryan Mbeumo",
+        "manager": "Pontifex \u269c\ufe0f",
+        "bid": 266,
+        "fpts": 296.0,
+        "dpfpt": 0.899
+      },
+      {
+        "player": "Bukayo Saka",
+        "manager": "Sutta_Vada_London",
+        "bid": 405,
+        "fpts": 388.5,
+        "dpfpt": 1.042
+      },
+      {
+        "player": "Florian Wirtz",
+        "manager": "Masters xi",
+        "bid": 310,
+        "fpts": 294.5,
+        "dpfpt": 1.053
+      },
+      {
+        "player": "Benjamin Sesko",
+        "manager": "Building Contrect",
+        "bid": 300,
+        "fpts": 213.5,
+        "dpfpt": 1.405
+      },
+      {
+        "player": "Viktor Gy\u00f6keres",
+        "manager": "Goal Digger's XI",
+        "bid": 348,
+        "fpts": 213.5,
+        "dpfpt": 1.63
+      },
+      {
+        "player": "Mohamed Salah Ghaly",
+        "manager": "Grey Wardens",
+        "bid": 455,
+        "fpts": 252.0,
+        "dpfpt": 1.806
+      },
+      {
+        "player": "Cole Palmer",
+        "manager": "Feviquick 11",
+        "bid": 501,
+        "fpts": 223.5,
+        "dpfpt": 2.242
+      }
+    ]
+  },
+  "budgetPacing": [
+    {
+      "manager": "TrustTheProcessFC",
+      "Q1": 88.6,
+      "Q2": 6.9,
+      "Q3": 3.7,
+      "Q4": 0.9
+    },
+    {
+      "manager": "Masters xi",
+      "Q1": 82.8,
+      "Q2": 12.3,
+      "Q3": 3.7,
+      "Q4": 1.2
+    },
+    {
+      "manager": "Goal Digger's XI",
+      "Q1": 78.7,
+      "Q2": 15.7,
+      "Q3": 3.6,
+      "Q4": 2.0
+    },
+    {
+      "manager": "Feviquick 11",
+      "Q1": 74.8,
+      "Q2": 16.9,
+      "Q3": 8.1,
+      "Q4": 0.3
+    },
+    {
+      "manager": "Sutta_Vada_London",
+      "Q1": 72.6,
+      "Q2": 21.9,
+      "Q3": 4.4,
+      "Q4": 1.0
+    },
+    {
+      "manager": "Building Contrect",
+      "Q1": 71.9,
+      "Q2": 15.5,
+      "Q3": 9.5,
+      "Q4": 3.0
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "Q1": 69.1,
+      "Q2": 19.0,
+      "Q3": 9.1,
+      "Q4": 2.8
+    },
+    {
+      "manager": "Grey Wardens",
+      "Q1": 68.3,
+      "Q2": 25.7,
+      "Q3": 5.6,
+      "Q4": 0.3
+    },
+    {
+      "manager": "Emperors United",
+      "Q1": 62.8,
+      "Q2": 29.1,
+      "Q3": 7.4,
+      "Q4": 0.6
+    },
+    {
+      "manager": "Red Pichu1117",
+      "Q1": 61.2,
+      "Q2": 20.9,
+      "Q3": 11.6,
+      "Q4": 6.4
+    }
+  ],
+  "caseStudies": [
+    {
+      "title": "Kevin Schade \u2014 churned five times, sold once, bought back",
+      "player": "Kevin Schade (BRF)",
+      "summary": "EU has touched Schade more than any manager in the league: claimed him three separate times in 2024-25 (GW1, GW3, GW14) and dropped him twice (GW2, GW4) before his production was obvious \u2014 he finished that season with 318.5 FPts, one of the bigger breakouts in the league that year, most of which happened after EU had already cut him loose twice. In 2025-26, Building Contrect drafted him for $41 and EU acquired him by trade four days later (Aug 25, 2025). He delivered 278.5 FPts and 7.96 FP/G all season \u2014 then EU sold him to Grey Wardens for just $70 cash, no player back, in Dec 2025. Eight months later, EU paid $76 to re-draft the same player in the 2026-27 auction.",
+      "verdict": "The 2024-25 waiver churn and the 2025-26 cash sale both happened before the payoff was visible in the rear-view mirror \u2014 the pattern is impatience with an asset that kept proving itself right after being let go, not one bad read. The 2026-27 re-buy is unproven; watch whether it's third time lucky or a third round-trip.",
+      "timeline": [
+        {
+          "when": "2024-25 GW1",
+          "what": "EU claims Schade"
+        },
+        {
+          "when": "2024-25 GW2",
+          "what": "EU drops Schade"
+        },
+        {
+          "when": "2024-25 GW3",
+          "what": "EU claims Schade again"
+        },
+        {
+          "when": "2024-25 GW4",
+          "what": "EU drops Schade again"
+        },
+        {
+          "when": "2024-25 GW6-10",
+          "what": "Feviquick 11, then Red Pichu1117, each claim and drop him"
+        },
+        {
+          "when": "2024-25 GW14",
+          "what": "EU claims Schade a third time, keeps him the rest of the season"
+        },
+        {
+          "when": "2024-25 final",
+          "what": "Schade finishes the season with 318.5 FPts"
+        },
+        {
+          "when": "2025-26 draft",
+          "what": "Building Contrect drafts Schade for $41"
+        },
+        {
+          "when": "Aug 25, 2025",
+          "what": "EU trades for Schade (Buendia + $79 to Building Contrect)"
+        },
+        {
+          "when": "2025-26 final",
+          "what": "Schade delivers 278.5 FPts, 7.96 FP/G for EU"
+        },
+        {
+          "when": "Dec 5, 2025",
+          "what": "EU sells Schade to Grey Wardens for $70 cash only, no player back"
+        },
+        {
+          "when": "2026-27 draft",
+          "what": "EU re-drafts Schade for $76"
+        }
+      ]
+    },
+    {
+      "title": "Ryan Gravenberch \u2014 dropped right before every breakout",
+      "player": "Ryan Gravenberch (LIV)",
+      "summary": "The starkest case in the league. EU claimed and dropped Gravenberch three separate times in 2024-25 (GW1-2, GW4-9, GW20-24) while he quietly built a 216.0-FPts season. EU then drafted him for $2 in the 2025-26 auction \u2014 a steal reflecting exactly how little the league trusted him \u2014 but dropped him again just 2 gameweeks later (Aug 21, 2025). Building Contrect picked him up 8 days after and got the benefit: Gravenberch went on to post 270.5 FPts / 7.51 FP/G, his best season yet (this is the same Gravenberch pickup credited in Building Contrect's 'fast start' waiver profile). EU paid $16 to re-draft him again for 2026-27.",
+      "verdict": "Five separate claim/drop or draft/drop cycles on one player across two seasons, and in every single instance the drop preceded a run of good form. The $2 buy-back in 2025-26 is graded a clear smart move on the numbers (270.5 FPts for $2). The Aug 2025 drop that gave Building Contrect the pickup for free is the actual mistake here, not the repeated re-drafting.",
+      "timeline": [
+        {
+          "when": "2024-25 GW1-2",
+          "what": "EU claims then drops Gravenberch"
+        },
+        {
+          "when": "2024-25 GW4-9",
+          "what": "EU claims then drops him again"
+        },
+        {
+          "when": "2024-25 GW13-16",
+          "what": "BlackMamba claims then drops him"
+        },
+        {
+          "when": "2024-25 GW20-24",
+          "what": "EU claims then drops him a third time"
+        },
+        {
+          "when": "2024-25 final",
+          "what": "Gravenberch finishes with 216.0 FPts"
+        },
+        {
+          "when": "2025-26 draft",
+          "what": "EU drafts Gravenberch for $2"
+        },
+        {
+          "when": "Aug 21, 2025",
+          "what": "EU drops him again, 2 gameweeks into the season"
+        },
+        {
+          "when": "Aug 29, 2025",
+          "what": "Building Contrect claims him off waivers"
+        },
+        {
+          "when": "2025-26 final",
+          "what": "Gravenberch delivers a career-best 270.5 FPts, 7.51 FP/G"
+        },
+        {
+          "when": "2026-27 draft",
+          "what": "EU re-drafts Gravenberch for $16"
+        }
+      ]
+    },
+    {
+      "title": "Kai Havertz \u2014 bought the dip, then chased the reputation",
+      "player": "Kai Havertz (ARS)",
+      "summary": "Masters xi paid $220 for Havertz in the 2024-25 draft; he returned 196.0 FPts, a mediocre return at that price. EU bought him for $41 in 2025-26 \u2014 a fair discount reflecting the down year \u2014 but his production kept falling, to just 72.5 FPts (6.04 FP/G), his worst season. Despite that continued decline, EU paid $105 for him again in the 2026-27 auction \u2014 2.56&times; the prior price for a player who has now delivered a worse season every single year EU has owned or watched him.",
+      "verdict": "The $41 buy was a reasonable discount play on name recognition, even though it didn't pay off (72.5 FPts is a poor return in absolute terms, though cheap enough that the downside was small). The $105 re-buy is the concerning one: paying up significantly for a player on a two-year decline is the closest thing in this dataset to pure reputation-chasing rather than a read on current form. Outcome unknown until the season plays out \u2014 flagged as a watch item, not yet a verdict.",
+      "timeline": [
+        {
+          "when": "2024-25 draft",
+          "what": "Masters xi drafts Havertz for $220"
+        },
+        {
+          "when": "2024-25 final",
+          "what": "Havertz delivers 196.0 FPts"
+        },
+        {
+          "when": "2025-26 draft",
+          "what": "EU drafts Havertz for $41 (an 81% discount)"
+        },
+        {
+          "when": "2025-26 final",
+          "what": "Havertz delivers just 72.5 FPts, 6.04 FP/G \u2014 his worst season"
+        },
+        {
+          "when": "2026-27 draft",
+          "what": "EU re-drafts Havertz for $105, 2.56&times; the 2025-26 price"
+        }
+      ]
+    }
+  ]
+}

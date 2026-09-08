@@ -1,0 +1,575 @@
+<style>
+#tab-intel .intel-subnav { margin-bottom: 14px; }
+#tab-intel .intel-kpi-row { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 980px) { #tab-intel .intel-kpi-row { grid-template-columns: repeat(2, 1fr); } }
+#tab-intel .intel-chart-wrap { position: relative; }
+#tab-intel svg text { font-family: inherit; }
+#tab-intel .intel-axis-label { fill: var(--text-muted); font-size: 11px; }
+#tab-intel .intel-gridline { stroke: var(--gridline); stroke-width: 1; }
+#tab-intel .intel-data-label { fill: var(--text-secondary); font-size: 11px; font-weight: 600; }
+#tab-intel .intel-mgr-name { font-size: 14px; font-weight: 700; margin-bottom: 1px; }
+#tab-intel .intel-mgr-title { font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+#tab-intel .intel-mgr-blurb { font-size: 12.5px; line-height: 1.55; color: var(--text-primary); margin-bottom: 10px; }
+#tab-intel .intel-mgr-stats { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px; }
+#tab-intel .intel-mgr-stats b { color: var(--text-primary); }
+#tab-intel .intel-hm-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--gridline); font-size: 11.5px; }
+#tab-intel .intel-hm-row:last-child { border-bottom: none; }
+#tab-intel .intel-hm-row .verdict-badge { padding: 2px 8px; font-size: 10px; border-radius: 8px; flex: 0 0 auto; }
+#tab-intel .intel-hm-text { flex: 1; color: var(--text-secondary); padding-top: 2px; }
+#tab-intel .intel-hm-delta { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 2px; }
+#tab-intel .intel-churn { margin-top: 8px; }
+#tab-intel .intel-pattern-list { margin: 0; padding-left: 18px; }
+#tab-intel .intel-pattern-list li { font-size: 13px; line-height: 1.55; margin-bottom: 10px; }
+#tab-intel .intel-pattern-list li:last-child { margin-bottom: 0; }
+#tab-intel .intel-case-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; background: var(--surface-2); }
+#tab-intel .intel-case-card:last-child { margin-bottom: 0; }
+#tab-intel .intel-case-title { font-size: 14.5px; margin: 0 0 8px; font-weight: 700; color: var(--text-primary); }
+#tab-intel .intel-case-summary { font-size: 13px; line-height: 1.6; margin-bottom: 10px; color: var(--text-primary); }
+#tab-intel .intel-case-verdict { font-size: 12.5px; line-height: 1.55; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+#tab-intel .intel-case-verdict b { color: var(--accent); }
+#tab-intel .intel-timeline { display: flex; flex-direction: column; font-size: 12px; }
+#tab-intel .intel-t-row { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--gridline); }
+#tab-intel .intel-t-row:last-child { border-bottom: none; }
+#tab-intel .intel-t-when { flex: 0 0 130px; color: var(--text-muted); font-weight: 600; }
+#tab-intel .intel-t-what { flex: 1; color: var(--text-secondary); }
+#tab-intel select.intel-select { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-family: inherit; }
+#tab-intel .intel-cls-tag.smart { color: var(--status-good); font-weight: 700; }
+#tab-intel .intel-cls-tag.mistake { color: var(--status-critical); font-weight: 700; }
+#tab-intel .intel-cls-tag.ungraded { color: var(--text-muted); font-weight: 600; }
+#tab-intel h3.intel-subhead { font-size: 12.5px; font-weight: 700; margin: 4px 0 6px; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+@media (max-width: 800px) { #tab-intel .intel-t-when { flex-basis: 100px; } }
+</style>
+<section id="tab-intel" class="main-tab-panel" hidden>
+
+  <div class="chip-row intel-subnav">
+    <button class="chip-btn on" id="intel-subtab-btn-txn" type="button">Transaction Analysis</button>
+    <button class="chip-btn" id="intel-subtab-btn-auction" type="button">Auction Behavior</button>
+  </div>
+
+  <div id="intel-sub-txn">
+    <div class="note">
+      <b>Kappa Beta Phi &middot; 2024-25 &amp; 2025-26 transaction history.</b> Every waiver claim, drop, and trade across the last two full seasons, paired with actual season-long Fantrax output to score each move as a hit or a miss &mdash; plus the proposed trades and lost bidding wars that never actually happened, which are just as revealing. Franchise names reflect who's who today (BlackMamba &rarr; TrustTheProcessFC, LiverBird &rarr; Goal Digger's XI); nasheelimuniya (departed after 2024-25, replaced by Building Contrect) is excluded from the manager cards below but included in league totals. See the methodology note at the bottom for how "hit" and "miss" are defined and what this analysis can't see.
+    </div>
+
+    <div class="kpi-row intel-kpi-row" id="intel-txn-kpi"></div>
+
+    <div class="card">
+      <h2>Waiver-wire activity, 2 seasons combined</h2>
+      <p class="card-sub">Total claim/drop pairs per manager. More moves isn't automatically better &mdash; see the value chart below.</p>
+      <div class="intel-chart-wrap"><svg id="intel-activity-chart" width="100%" height="360" viewBox="0 0 1000 360" preserveAspectRatio="xMinYMin meet"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>Net value added on waivers</h2>
+      <p class="card-sub">Sum of (added player's season FPts &minus; dropped player's season FPts) across every move. This compares full-season output, not rest-of-season performance after the swap &mdash; see methodology.</p>
+      <div class="intel-chart-wrap"><svg id="intel-value-chart" width="100%" height="360" viewBox="0 0 1000 360" preserveAspectRatio="xMinYMin meet"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>Net value from trades</h2>
+      <p class="card-sub">Sum of season FPts received minus season FPts given up, across all trades. Trade count shown per bar.</p>
+      <div class="intel-chart-wrap"><svg id="intel-trade-chart" width="100%" height="300" viewBox="0 0 1000 300" preserveAspectRatio="xMinYMin meet"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>Manager profiles</h2>
+      <p class="card-sub">Archetype, key stats, and each manager's biggest waiver hit and miss by FPts swing.</p>
+      <div class="mgr-grid" id="intel-mgr-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Notable trades</h2>
+      <p class="card-sub">The deals that moved the needle most, in the order they happened.</p>
+      <table class="data-table" id="intel-trade-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>What never happened: failed trades &amp; failed bids</h2>
+      <p class="card-sub">Fantrax logs proposed trades and outbid waiver claims alongside the ones that actually went through, flagged by a blank Gameweek field. These were filtered out of every chart above so only real, executed moves count &mdash; but a rejected proposal or a lost bidding war is its own behavioral signal, so it's broken out here instead of just discarded.</p>
+      <h3 class="intel-subhead">Trades proposed but never executed</h3>
+      <table class="data-table" id="intel-failed-trade-table" style="margin-bottom:16px;"></table>
+      <h3 class="intel-subhead">Notable lost bidding wars</h3>
+      <table class="data-table" id="intel-failed-bid-table" style="margin-bottom:16px;"></table>
+      <h3 class="intel-subhead">Failed-bid volume by manager</h3>
+      <table class="data-table" id="intel-failed-bid-stats-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>Other patterns worth knowing</h2>
+      <ul class="intel-pattern-list" id="intel-pattern-list"></ul>
+    </div>
+
+    <div class="note" id="intel-txn-method"></div>
+  </div>
+
+  <div id="intel-sub-auction" hidden>
+    <div class="note">
+      <b>Kappa Beta Phi &middot; 2024-25, 2025-26 &amp; 2026-27 auction drafts.</b> Every player any manager drafted, then drafted again, traded away and re-drafted, or dropped and bought back &mdash; across all three preseason auctions, matched by Fantrax's stable Player ID. Where the FPts are known (any repeat landing in a completed season), it's graded smart-buy or mistake. Repeats landing in the still-unplayed 2026-27 season are flagged as patterns to watch, not verdicts &mdash; see the methodology note for exactly where that line is drawn.
+    </div>
+
+    <div class="kpi-row intel-kpi-row" id="intel-auction-kpi"></div>
+
+    <div class="card">
+      <h2>Repeat &amp; boomerang acquisitions, by manager</h2>
+      <p class="card-sub">Every instance of a manager drafting, re-drafting, or buying back a player they'd previously owned or drafted. Green = graded smart (bargain rebound, conviction paid off, or good-value buy-back). Red = graded mistake (paid up into a decline, or a redraft that didn't return value). Gray = still unplayed, 2026-27 only &mdash; a pattern flagged for this season, not yet a verdict.</p>
+      <div class="intel-chart-wrap"><svg id="intel-repeat-chart" width="100%" height="360" viewBox="0 0 1000 360" preserveAspectRatio="xMinYMin meet"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>Case studies: Emperors United's repeat targets</h2>
+      <p class="card-sub">The three most concrete examples, reconstructed from waiver claims, trades, and draft records together.</p>
+      <div id="intel-case-studies"></div>
+    </div>
+
+    <div class="card">
+      <h2>Full repeat-acquisition ledger</h2>
+      <p class="card-sub">Every event behind the chart above. Filter by manager or by outcome.</p>
+      <div class="chip-row" id="intel-ledger-filters"></div>
+      <table class="data-table" id="intel-ledger-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>Club concentration at the auction table</h2>
+      <p class="card-sub">Each manager's single most-purchased club as a share of their total 3-draft spend. Separate from any single season's roster composition &mdash; this is cumulative auction dollars only.</p>
+      <div class="intel-chart-wrap"><svg id="intel-club-chart" width="100%" height="360" viewBox="0 0 1000 360" preserveAspectRatio="xMinYMin meet"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>The marquee tier: best and worst $250+ bids</h2>
+      <p class="card-sub">Every bid of $250 or more, ranked by $ paid per FPt delivered that season (lower is better). Only 2024-25 and 2025-26 shown &mdash; 2026-27's marquee bids have no result yet.</p>
+      <div class="chip-row" id="intel-marquee-filters"></div>
+      <table class="data-table" id="intel-marquee-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>Budget pacing: early vs. late spend</h2>
+      <p class="card-sub">Share of 3-draft total spend committed in each quarter of the draft's pick order (Q1 = first quarter of picks nominated, Q4 = last). Everyone front-loads &mdash; the question is by how much.</p>
+      <div class="intel-chart-wrap"><svg id="intel-pacing-chart" width="100%" height="360" viewBox="0 0 1000 360" preserveAspectRatio="xMinYMin meet"></svg></div>
+    </div>
+
+    <div class="note" id="intel-auction-method"></div>
+  </div>
+
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  function fmtSigned(n, digits) {
+    digits = digits === undefined ? 0 : digits;
+    const v = Number(n).toFixed(digits);
+    return (n > 0 ? '+' : '') + v;
+  }
+
+  // ================= horizontal bar chart helpers (shared by both sub-tabs) =================
+  function hbarChart(svgId, items, opts) {
+    opts = opts || {};
+    const svg = document.getElementById(svgId);
+    const W = 1000, rowH = opts.rowH || 30, padL = opts.padL || 175, padR = opts.padR || 70, padTop = 10;
+    const H = padTop + items.length * rowH + 10;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('height', H);
+
+    const maxAbs = Math.max(...items.map(d => Math.abs(d.value)), 1);
+    const plotW = W - padL - padR;
+    const zeroX = opts.diverging ? padL + plotW * (maxAbs / (maxAbs * 2)) : padL;
+    const scale = opts.diverging ? (plotW / 2) / maxAbs : plotW / maxAbs;
+
+    let svgContent = '';
+    if (opts.diverging) {
+      svgContent += `<line x1="${zeroX}" y1="${padTop - 4}" x2="${zeroX}" y2="${H - 8}" class="intel-gridline"/>`;
+    } else {
+      svgContent += `<line x1="${padL}" y1="${padTop - 4}" x2="${padL}" y2="${H - 8}" class="intel-gridline"/>`;
+    }
+
+    items.forEach((d, i) => {
+      const y = padTop + i * rowH;
+      const barH = rowH - 10;
+      const color = d.eu ? 'var(--accent)' : (d.color || (d.value < 0 ? 'var(--status-critical)' : 'var(--gray-mark)'));
+      let x, w;
+      if (opts.diverging) {
+        w = Math.abs(d.value) * scale;
+        x = d.value >= 0 ? zeroX : zeroX - w;
+      } else {
+        w = Math.max(d.value * scale, 1);
+        x = padL;
+      }
+      svgContent += `<text x="${padL - 10}" y="${y + barH / 2 + 4}" text-anchor="end" class="intel-axis-label" font-weight="${d.eu ? 700 : 400}" fill="${d.eu ? 'var(--accent)' : 'var(--text-secondary)'}">${d.name}</text>`;
+      svgContent += `<rect x="${x}" y="${y + 3}" width="${w}" height="${barH}" rx="4" fill="${color}"/>`;
+      const labelX = opts.diverging ? (d.value >= 0 ? x + w + 8 : zeroX + 8) : x + w + 8;
+      svgContent += `<text x="${labelX}" y="${y + barH / 2 + 4}" text-anchor="start" class="intel-data-label">${d.label !== undefined ? d.label : d.value}</text>`;
+    });
+
+    svg.innerHTML = svgContent;
+  }
+
+  function stackedHbar(svgId, items) {
+    const svg = document.getElementById(svgId);
+    const W = 1000, rowH = 32, padL = 175, padR = 40, padTop = 10;
+    const H = padTop + items.length * rowH + 30;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('height', H);
+    const maxTotal = Math.max(...items.map(d => d.total), 1);
+    const plotW = W - padL - padR;
+    const scale = plotW / maxTotal;
+    let s = '';
+    items.forEach((d, i) => {
+      const y = padTop + i * rowH;
+      const barH = rowH - 10;
+      let x = padL;
+      const segs = [
+        { v: d.smart, color: 'var(--status-good)' },
+        { v: d.mistake, color: 'var(--status-critical)' },
+        { v: d.ungraded, color: 'var(--gray-mark)' },
+      ];
+      s += `<text x="${padL - 10}" y="${y + barH / 2 + 4}" text-anchor="end" class="intel-axis-label" font-weight="${d.eu ? 700 : 400}" fill="${d.eu ? 'var(--accent)' : 'var(--text-secondary)'}">${d.name}</text>`;
+      segs.forEach(seg => {
+        if (seg.v <= 0) return;
+        const w = seg.v * scale;
+        s += `<rect x="${x}" y="${y + 3}" width="${Math.max(w, 1)}" height="${barH}" fill="${seg.color}"/>`;
+        x += w;
+      });
+      s += `<text x="${x + 8}" y="${y + barH / 2 + 4}" text-anchor="start" class="intel-data-label">${d.total} total</text>`;
+    });
+    const legendY = H - 16;
+    const legend = [
+      { label: 'Smart buy / good value', color: 'var(--status-good)' },
+      { label: 'Mistake', color: 'var(--status-critical)' },
+      { label: 'Ungraded (2026-27, to watch)', color: 'var(--gray-mark)' },
+    ];
+    let lx = padL;
+    legend.forEach(l => {
+      s += `<rect x="${lx}" y="${legendY - 9}" width="10" height="10" rx="2" fill="${l.color}"/>`;
+      s += `<text x="${lx + 14}" y="${legendY}" class="intel-axis-label">${l.label}</text>`;
+      lx += l.label.length * 6.2 + 34;
+    });
+    svg.innerHTML = s;
+  }
+
+  // ================= TRANSACTION ANALYSIS sub-tab =================
+  const TXN_DATA = {"managers": {"Building Contrect": {"waiverMoves": 36, "hitRate": 43.8, "missRate": 37.5, "netDelta": 626.8, "totalBid": 62.0, "posFocus": {"D": 0.528, "M": 0.361, "G": 0.083, "F": 0.028}, "trades": 2, "tradeNet": -147.5, "budgetInTrades": 79.0, "budgetOutTrades": 0.0, "hits": [{"Season": "2025-26", "AddPlayer": "Ryan Gravenberch", "DropPlayer": "Jakub Kiwior", "Bid": 8.0, "DeltaFPts": 270.5, "GW": 3.0}, {"Season": "2025-26", "AddPlayer": "Casemiro", "DropPlayer": "Manuel Ugarte", "Bid": 0.0, "DeltaFPts": 240.0, "GW": 2.0}, {"Season": "2025-26", "AddPlayer": "Sepp van den Berg", "DropPlayer": "Myles Lewis-Skelly", "Bid": 5.0, "DeltaFPts": 219.5, "GW": 3.0}], "misses": [{"Season": "2025-26", "AddPlayer": "Cristhian Mosquera", "DropPlayer": "Bernd Leno", "Bid": 2.0, "DeltaFPts": -153.5, "GW": 13.0}, {"Season": "2025-26", "AddPlayer": "Malo Gusto", "DropPlayer": "Ollie Watkins", "Bid": 0.0, "DeltaFPts": -139.75, "GW": 11.0}, {"Season": "2025-26", "AddPlayer": "Myles Lewis-Skelly", "DropPlayer": "Micky van de Ven", "Bid": 0.0, "DeltaFPts": -124.0, "GW": 35.0}], "topChurn": {"Mikel Merino": 6, "Malo Gusto": 4, "Piero Hincapi\u00e9": 4}, "movesBySeason": {"2025-26": 36}, "title": "Fast Start, Late Fade", "blurb": "The newest franchise (joined 2025-26, replacing nasheelimuniya) came out of the gate hot: the first 6 post-draft moves added +1,006 FPts combined (Ryan Gravenberch and Casemiro were both outstanding value grabs). But in-season form reversed hard \u2014 the next 30 moves net -379.2 FPts, and both trades (with Emperors United) lost value on paper."}, "Emperors United": {"waiverMoves": 119, "hitRate": 45.8, "missRate": 38.3, "netDelta": 1927.0, "totalBid": 1078.0, "posFocus": {"M": 0.437, "D": 0.378, "F": 0.101, "G": 0.084}, "trades": 5, "tradeNet": -177.0, "budgetInTrades": 70.0, "budgetOutTrades": 79.0, "hits": [{"Season": "2024-25", "AddPlayer": "Kevin Schade", "DropPlayer": "Willian", "Bid": 1.0, "DeltaFPts": 297.5, "GW": 1.0}, {"Season": "2024-25", "AddPlayer": "Justin Kluivert", "DropPlayer": "Raheem Sterling", "Bid": 5.0, "DeltaFPts": 294.5, "GW": 14.0}, {"Season": "2025-26", "AddPlayer": "Kiernan Dewsbury-Hall", "DropPlayer": "Jack Harrison", "Bid": 0.0, "DeltaFPts": 259.0, "GW": 10.0}], "misses": [{"Season": "2024-25", "AddPlayer": "Mykhailo Mudryk", "DropPlayer": "Kevin Schade", "Bid": 0.0, "DeltaFPts": -309.0, "GW": 2.0}, {"Season": "2025-26", "AddPlayer": "Jack Harrison", "DropPlayer": "Mateus Fernandes", "Bid": 0.0, "DeltaFPts": -247.0, "GW": 8.0}, {"Season": "2024-25", "AddPlayer": "Chido Obi-Martin", "DropPlayer": "Mateus Fernandes", "Bid": 1.0, "DeltaFPts": -246.0, "GW": 28.0}], "topChurn": {"Sven Botman": 8, "Ryan Gravenberch": 7, "Emiliano Buendia": 7}, "movesBySeason": {"2024-25": 45, "2025-26": 74}, "title": "Solid Drafter, Break-Even Trader, Chases Bidding Wars It Loses", "blurb": "Middle-of-the-pack waiver volume (119 moves) with a respectable net value (+1,927 FPts, driven by hits like Kevin Schade for Willian and Justin Kluivert for Raheem Sterling). Trading is a mixed bag once the log is corrected for unexecuted proposals: 5 real trades (not 8 \u2014 the Aug 2024 Welbeck-for-Rodri and Welbeck-for-Bernardo-Silva proposals with Feviquick 11 both went unexecuted, and so did the Nov 2025 Wirtz-for-Kolo-Muani swap), net \u2212177 FPts. Two clean wins against Building Contrect (+91.5, +56.0), a wash with Feviquick 11 (\u22129.0, not the loss it looked like before) and Masters xi (\u221237.0), and one real ouch \u2014 selling Kevin Schade to Grey Wardens for just $70 cash (\u2212278.5). The more consistent leak is the waiver wire: this manager repeatedly enters expensive bidding wars on recognizable names and loses them \u2014 $300 on Ilkay Gundogan (lost to Feviquick's $345), $201 on Nick Woltemade (lost to Masters xi's $243), and $75 on Xavi Simons (lost to a startling $707 blowout bid from Feviquick 11)."}, "Goal Digger's XI": {"waiverMoves": 94, "hitRate": 48.9, "missRate": 37.8, "netDelta": 1571.0, "totalBid": 868.0, "posFocus": {"D": 0.404, "M": 0.33, "F": 0.16, "G": 0.106}, "trades": 3, "tradeNet": 365.8, "budgetInTrades": 0.0, "budgetOutTrades": 141.0, "hits": [{"Season": "2025-26", "AddPlayer": "Igor Thiago", "DropPlayer": "Fabian Schar", "Bid": 9.0, "DeltaFPts": 294.5, "GW": 6.0}, {"Season": "2024-25", "AddPlayer": "Robert Sanchez", "DropPlayer": "Federico Chiesa", "Bid": 3.0, "DeltaFPts": 272.0, "GW": 6.0}, {"Season": "2024-25", "AddPlayer": "Nicolas Jackson", "DropPlayer": "Solly March", "Bid": 0.0, "DeltaFPts": 225.5, "GW": 28.0}], "misses": [{"Season": "2025-26", "AddPlayer": "James Maddison", "DropPlayer": "Konstantinos Mavropanos", "Bid": 0.0, "DeltaFPts": -201.25, "GW": 35.0}, {"Season": "2024-25", "AddPlayer": "Richarlison", "DropPlayer": "Harvey Barnes", "Bid": 0.0, "DeltaFPts": -195.0, "GW": 23.0}, {"Season": "2024-25", "AddPlayer": "Conor Bradley", "DropPlayer": "Nelson Semedo", "Bid": 0.0, "DeltaFPts": -164.75, "GW": 33.0}], "topChurn": {"Conor Bradley": 8, "Matt O'Riley": 4, "Reiss Nelson": 4}, "movesBySeason": {"2024-25": 41, "2025-26": 53}, "title": "Quietly Efficient", "blurb": "Unflashy but consistently positive: 94 waiver moves for +1,571 FPts, and 3 trades for a combined +365.8 net FPts \u2014 solid value without excessive volume. Best waiver find: Robert Sanchez for $3, +272 FPts over Federico Chiesa."}, "Feviquick 11": {"waiverMoves": 78, "hitRate": 48.0, "missRate": 33.3, "netDelta": 2176.5, "totalBid": 1339.0, "posFocus": {"D": 0.462, "M": 0.423, "F": 0.077, "G": 0.038}, "trades": 10, "tradeNet": -150.5, "budgetInTrades": 551.0, "budgetOutTrades": 0.0, "hits": [{"Season": "2025-26", "AddPlayer": "Anton Stach", "DropPlayer": "Rico Lewis", "Bid": 47.0, "DeltaFPts": 317.0, "GW": 3.0}, {"Season": "2025-26", "AddPlayer": "Igor Thiago", "DropPlayer": "Ian Maatsen", "Bid": 3.0, "DeltaFPts": 273.25, "GW": 1.0}, {"Season": "2025-26", "AddPlayer": "Maxence Lacroix", "DropPlayer": "Jhon Arias", "Bid": 4.0, "DeltaFPts": 222.75, "GW": 1.0}], "misses": [{"Season": "2024-25", "AddPlayer": "Michael Keane", "DropPlayer": "Nathan Collins", "Bid": 0.0, "DeltaFPts": -199.25, "GW": 10.0}, {"Season": "2025-26", "AddPlayer": "Lucas Bergvall", "DropPlayer": "James Hill", "Bid": 21.0, "DeltaFPts": -179.0, "GW": 5.0}, {"Season": "2024-25", "AddPlayer": "Mikey Moore", "DropPlayer": "Omari Hutchinson", "Bid": 0.0, "DeltaFPts": -173.0, "GW": 9.0}], "topChurn": {"Lucas Bergvall": 7, "Omari Hutchinson": 6, "Neco Williams": 5}, "movesBySeason": {"2024-25": 31, "2025-26": 47}, "title": "Volume Trader, Thin Margins", "blurb": "Involved in 10 of the league's 18 real completed trades (once the unexecuted/vetoed proposals in the log are filtered out) \u2014 still by far the most active trader in the league, more than any other manager. But the value hasn't followed the volume: net \u2212150.5 FPts across those 10 deals once every asset is priced correctly. One real home run (Morgan Gibbs-White + Florian Wirtz from Masters xi for Cole Palmer, +467.5 net) was mostly given back days later flipping Gibbs-White to Pontifex for just Rico Lewis and $400 cash (\u2212375.0, the single best trade anyone else in the league has made). The Wirtz-for-Kolo-Muani proposal to Emperors United in Nov 2025 never actually executed \u2014 both players stayed put \u2014 so that one isn't part of the record at all. Biggest waiver spender in the league by dollars ($1,339) and still nets a healthy +2,176.5 FPts there; the trading is the real mixed bag."}, "Grey Wardens": {"waiverMoves": 247, "hitRate": 44.8, "missRate": 40.9, "netDelta": 874.8, "totalBid": 661.0, "posFocus": {"M": 0.429, "D": 0.356, "F": 0.126, "G": 0.089}, "trades": 8, "tradeNet": -4.0, "budgetInTrades": 190.0, "budgetOutTrades": 70.0, "hits": [{"Season": "2025-26", "AddPlayer": "Kiernan Dewsbury-Hall", "DropPlayer": "Ilkay Gundogan", "Bid": 33.0, "DeltaFPts": 277.5, "GW": 1.0}, {"Season": "2024-25", "AddPlayer": "Raul Jimenez", "DropPlayer": "Wilson Odobert", "Bid": 0.0, "DeltaFPts": 262.0, "GW": 4.0}, {"Season": "2024-25", "AddPlayer": "Rayan Ait-Nouri", "DropPlayer": "Ezri Konsa", "Bid": 3.0, "DeltaFPts": 252.25, "GW": 7.0}], "misses": [{"Season": "2024-25", "AddPlayer": "Taiwo Awoniyi", "DropPlayer": "Jordan Pickford", "Bid": 0.0, "DeltaFPts": -298.0, "GW": 30.0}, {"Season": "2024-25", "AddPlayer": "Joseph Gomez", "DropPlayer": "Josko Gvardiol", "Bid": 0.0, "DeltaFPts": -289.25, "GW": 13.0}, {"Season": "2024-25", "AddPlayer": "Jacob Greaves", "DropPlayer": "Rayan Ait-Nouri", "Bid": 0.0, "DeltaFPts": -271.5, "GW": 6.0}], "topChurn": {"Caoimhin Kelleher": 10, "Eli Kroupi": 10, "Jacob Ramsey": 8}, "movesBySeason": {"2024-25": 75, "2025-26": 172}, "title": "The Compulsive Churner", "blurb": "By far the busiest GM in the league \u2014 247 waiver moves across two seasons, nearly 60% more than the next-most-active team \u2014 but all that motion nets out to almost nothing: +875 total FPts across 247 moves is a lower average return per move than eight of the other nine managers. Caoimhin Kelleher and Eli Kroupi were each added or dropped 10 separate times. Trading tells the same story: 8 trades, net FPts basically dead even (-4)."}, "Masters xi": {"waiverMoves": 100, "hitRate": 53.8, "missRate": 30.8, "netDelta": 2557.8, "totalBid": 894.0, "posFocus": {"M": 0.35, "D": 0.29, "G": 0.21, "F": 0.15}, "trades": 4, "tradeNet": -483.8, "budgetInTrades": 0.0, "budgetOutTrades": 0.0, "hits": [{"Season": "2025-26", "AddPlayer": "James Garner", "DropPlayer": "Carlos Alcaraz", "Bid": 1.0, "DeltaFPts": 306.5, "GW": 3.0}, {"Season": "2024-25", "AddPlayer": "Youri Tielemans", "DropPlayer": "Hwang Hee-Chan", "Bid": 18.0, "DeltaFPts": 277.0, "GW": 2.0}, {"Season": "2024-25", "AddPlayer": "Mikkel Damsgaard", "DropPlayer": "Orel Mangala", "Bid": 7.0, "DeltaFPts": 273.5, "GW": 8.0}], "misses": [{"Season": "2025-26", "AddPlayer": "Oleksandr Zinchenko", "DropPlayer": "Neco Williams", "Bid": 1.0, "DeltaFPts": -300.5, "GW": 4.0}, {"Season": "2024-25", "AddPlayer": "Neto", "DropPlayer": "Bernd Leno", "Bid": 1.0, "DeltaFPts": -186.25, "GW": 3.0}, {"Season": "2024-25", "AddPlayer": "Amadou Onana", "DropPlayer": "Youri Tielemans", "Bid": 7.0, "DeltaFPts": -181.5, "GW": 4.0}], "topChurn": {"Kepa": 8, "Adam Wharton": 8, "Bernd Leno": 6}, "movesBySeason": {"2024-25": 56, "2025-26": 44}, "title": "Waiver Wizard, Trade Trainwreck", "blurb": "The league's best value drafter on waivers by a wide margin: 100 moves, a 53.8% hit rate (best in the league) and +2,557.8 total FPts added \u2014 nobody else is close. Then it inverts completely in trading: Masters xi's lone trade of note sent Morgan Gibbs-White (396.5 season FPts) and Florian Wirtz (294.5) to Feviquick 11 for Cole Palmer (223.5) \u2014 a combined 691 points surrendered for 223.5 received, the single most lopsided trade in two seasons of league history."}, "Pontifex \u269c\ufe0f": {"waiverMoves": 53, "hitRate": 52.8, "missRate": 35.8, "netDelta": 996.8, "totalBid": 599.0, "posFocus": {"D": 0.415, "M": 0.377, "G": 0.113, "F": 0.094}, "trades": 1, "tradeNet": 375.0, "budgetInTrades": 0.0, "budgetOutTrades": 400.0, "hits": [{"Season": "2024-25", "AddPlayer": "Milos Kerkez", "DropPlayer": "Luke Shaw", "Bid": 0.0, "DeltaFPts": 270.5, "GW": 29.0}, {"Season": "2025-26", "AddPlayer": "Adrien Truffert", "DropPlayer": "Leny Yoro", "Bid": 1.0, "DeltaFPts": 235.25, "GW": 6.0}, {"Season": "2024-25", "AddPlayer": "Youri Tielemans", "DropPlayer": "Joel Veltman", "Bid": 0.0, "DeltaFPts": 229.5, "GW": 4.0}], "misses": [{"Season": "2025-26", "AddPlayer": "Rico Lewis", "DropPlayer": "Jurrien Timber", "Bid": 17.0, "DeltaFPts": -282.5, "GW": 2.0}, {"Season": "2024-25", "AddPlayer": "Luke Shaw", "DropPlayer": "Joelinton", "Bid": 0.0, "DeltaFPts": -196.75, "GW": 25.0}, {"Season": "2024-25", "AddPlayer": "Fabio Carvalho", "DropPlayer": "Danny Welbeck", "Bid": 16.0, "DeltaFPts": -169.5, "GW": 1.0}], "topChurn": {"Rico Lewis": 5, "Luke Shaw": 5, "Sandro Tonali": 4}, "movesBySeason": {"2024-25": 35, "2025-26": 18}, "title": "Rare but Ruthless", "blurb": "The league's most patient trader \u2014 one single trade in two seasons \u2014 and it's the best-value trade anyone made: Rico Lewis plus $400 cash for Morgan Gibbs-White, a +375.0 net-FPts heist. On waivers, low volume (53 moves) but the second-best hit rate in the league (52.8%) \u2014 this manager picks spots rather than churning."}, "Red Pichu1117": {"waiverMoves": 94, "hitRate": 49.5, "missRate": 41.8, "netDelta": 796.2, "totalBid": 896.0, "posFocus": {"M": 0.436, "D": 0.415, "F": 0.117, "G": 0.032}, "trades": 2, "tradeNet": 3.5, "budgetInTrades": 0.0, "budgetOutTrades": 100.0, "hits": [{"Season": "2024-25", "AddPlayer": "Dango Ouattara", "DropPlayer": "Callum Wilson", "Bid": 0.0, "DeltaFPts": 277.0, "GW": 16.0}, {"Season": "2024-25", "AddPlayer": "Kevin Schade", "DropPlayer": "Christopher Nkunku", "Bid": 0.0, "DeltaFPts": 213.0, "GW": 10.0}, {"Season": "2024-25", "AddPlayer": "Ismaila Sarr", "DropPlayer": "Yukinari Sugawara", "Bid": 0.0, "DeltaFPts": 209.0, "GW": 13.0}], "misses": [{"Season": "2025-26", "AddPlayer": "Andrey Santos", "DropPlayer": "Elliot Anderson", "Bid": 0.0, "DeltaFPts": -302.5, "GW": 8.0}, {"Season": "2025-26", "AddPlayer": "Joel Veltman", "DropPlayer": "Ethan Ampadu", "Bid": 0.0, "DeltaFPts": -244.0, "GW": 20.0}, {"Season": "2024-25", "AddPlayer": "Reiss Nelson", "DropPlayer": "Kevin Schade", "Bid": 0.0, "DeltaFPts": -242.5, "GW": 10.0}], "topChurn": {"Elliot Anderson": 5, "Jadon Sancho": 5, "Yukinari Sugawara": 4}, "movesBySeason": {"2024-25": 56, "2025-26": 38}, "title": "Busy, Underpaid", "blurb": "High spender (94 moves, $896 combined FAAB \u2014 2nd-most of any manager) for a modest return: +796 total FPts, a 49.5% hit rate but the second-highest miss rate in the league (41.8%). Barely trades (2 events, both years combined) and the one big swing (Ao Tanaka, Nico Gonz\u00e1lez auctions) mostly didn't pay off."}, "Sutta_Vada_London": {"waiverMoves": 5, "hitRate": 40.0, "missRate": 20.0, "netDelta": 232.8, "totalBid": 100.0, "posFocus": {"M": 0.4, "G": 0.4, "D": 0.2}, "trades": 0, "tradeNet": 0.0, "budgetInTrades": 0.0, "budgetOutTrades": 0.0, "hits": [{"Season": "2025-26", "AddPlayer": "Dean Henderson", "DropPlayer": "Oscar Bobb", "Bid": 15.0, "DeltaFPts": 145.5, "GW": 1.0}, {"Season": "2025-26", "AddPlayer": "Moises Caicedo", "DropPlayer": "Simon Adingra", "Bid": 15.0, "DeltaFPts": 132.5, "GW": 1.0}, {"Season": "2025-26", "AddPlayer": "Micky van de Ven", "DropPlayer": "Djed Spence", "Bid": 30.0, "DeltaFPts": -1.5, "GW": 1.0}], "misses": [{"Season": "2025-26", "AddPlayer": "Oscar Bobb", "DropPlayer": "Jose Sa", "Bid": 15.0, "DeltaFPts": -38.25, "GW": 1.0}, {"Season": "2025-26", "AddPlayer": "Jose Sa", "DropPlayer": "Micky van de Ven", "Bid": 25.0, "DeltaFPts": -5.5, "GW": 1.0}, {"Season": "2025-26", "AddPlayer": "Micky van de Ven", "DropPlayer": "Djed Spence", "Bid": 30.0, "DeltaFPts": -1.5, "GW": 1.0}], "topChurn": {}, "movesBySeason": {"2025-26": 5}, "title": "Ghost Manager", "blurb": "The most inactive roster in the league by a wide margin: zero waiver claims and zero trades in all of 2024-25, and just 5 total moves in 2025-26 (all in the opening bench-fill auction). No manager has touched their roster less in two full seasons \u2014 whatever was drafted is largely still there."}, "TrustTheProcessFC": {"waiverMoves": 155, "hitRate": 48.1, "missRate": 40.3, "netDelta": 1134.2, "totalBid": 913.0, "posFocus": {"M": 0.419, "D": 0.335, "F": 0.135, "G": 0.11}, "trades": 2, "tradeNet": 2.0, "budgetInTrades": 0.0, "budgetOutTrades": 100.0, "hits": [{"Season": "2024-25", "AddPlayer": "Justin Kluivert", "DropPlayer": "Ben Chilwell", "Bid": 0.0, "DeltaFPts": 288.25, "GW": 4.0}, {"Season": "2025-26", "AddPlayer": "Marcus Tavernier", "DropPlayer": "Yoane Wissa", "Bid": 1.0, "DeltaFPts": 287.0, "GW": 27.0}, {"Season": "2024-25", "AddPlayer": "Jorgen Strand Larsen", "DropPlayer": "Ivan Toney", "Bid": 0.0, "DeltaFPts": 278.0, "GW": 3.0}], "misses": [{"Season": "2024-25", "AddPlayer": "Jarell Quansah", "DropPlayer": "Youri Tielemans", "Bid": 5.0, "DeltaFPts": -316.75, "GW": 1.0}, {"Season": "2025-26", "AddPlayer": "Gabriel Martinelli", "DropPlayer": "Igor Thiago", "Bid": 72.0, "DeltaFPts": -297.0, "GW": 6.0}, {"Season": "2024-25", "AddPlayer": "Timo Werner", "DropPlayer": "Dango Ouattara", "Bid": 1.0, "DeltaFPts": -225.5, "GW": 8.0}], "topChurn": {"Trevoh Chalobah": 8, "Mathys Tel": 6, "Aaron Wan-Bissaka": 5}, "movesBySeason": {"2024-25": 86, "2025-26": 69}, "title": "Chases Big Names, Doesn't Always Win Them", "blurb": "The proposed Kudus+Porro-for-Cole-Palmer trade with Feviquick 11 (Aug 2025) never actually executed \u2014 it was renegotiated down to just Kudus-for-Eberechi-Eze, a real trade that nets +2.0 FPts, roughly break-even. The real prestige-chasing tell shows up on the waiver wire instead: this manager repeatedly enters bidding wars on recognizable names and loses \u2014 $207 on Ilkay Gundogan (lost to Feviquick's $345), $206 on Randal Kolo Muani (lost to Emperors United's $306), $100 on Nick Woltemade (lost to Masters xi's $243), and $61 on Jack Grealish (lost badly to Red Pichu1117's $419). Also set the league's all-time record auction bid this draft ($476, Bruno Fernandes). 155 waiver moves (2nd-most in the league) for a below-average 7.3 pts/move \u2014 high effort, and a genuine taste for the marquee name, just not always the deepest pockets to land it."}}, "leagueKpi": {"totalWaiverMoves": 984, "totalTrades": 18, "totalFAAB": 7410.0, "seasons": ["2024-25", "2025-26"]}, "trades": [{"season": "2024-25", "date": "2024-08-12", "teams": ["Goal Digger's XI", "Grey Wardens"], "assets": [{"type": "player", "player": "Cody Gakpo", "team": "LIV", "fpts": 291.5, "from": "Grey Wardens", "to": "Goal Digger's XI"}, {"type": "player", "player": "Richarlison", "team": "TOT", "fpts": 62.0, "from": "Goal Digger's XI", "to": "Grey Wardens"}, {"type": "budget", "amount": 90.0, "from": "Goal Digger's XI", "to": "Grey Wardens"}]}, {"season": "2024-25", "date": "2024-08-27", "teams": ["Grey Wardens", "Masters xi"], "assets": [{"type": "player", "player": "Tomas Soucek", "team": "WHU", "fpts": 241.0, "from": "Grey Wardens", "to": "Masters xi"}, {"type": "player", "player": "Nicolas Jackson", "team": "CHE", "fpts": 237.5, "from": "Masters xi", "to": "Grey Wardens"}]}, {"season": "2024-25", "date": "2024-08-27", "teams": ["Grey Wardens", "Red Pichu1117"], "assets": [{"type": "player", "player": "Mason Mount", "team": "MUN", "fpts": 49.5, "from": "Grey Wardens", "to": "Red Pichu1117"}, {"type": "player", "player": "Daichi Kamada", "team": "CRY", "fpts": 88.5, "from": "Red Pichu1117", "to": "Grey Wardens"}, {"type": "budget", "amount": 100.0, "from": "Red Pichu1117", "to": "Grey Wardens"}, {"type": "player", "player": "Dominik Szoboszlai", "team": "LIV", "fpts": 329.5, "from": "Grey Wardens", "to": "Red Pichu1117"}, {"type": "player", "player": "Joelinton", "team": "NEW", "fpts": 200.5, "from": "Red Pichu1117", "to": "Grey Wardens"}]}, {"season": "2024-25", "date": "2024-08-30", "teams": ["Feviquick 11", "Grey Wardens", "TrustTheProcessFC"], "assets": [{"type": "player", "player": "Antonee Robinson", "team": "FUL", "fpts": 372.2, "from": "Feviquick 11", "to": "Grey Wardens"}, {"type": "player", "player": "Adama Traore", "team": "FUL", "fpts": 250.5, "from": "Grey Wardens", "to": "Feviquick 11"}, {"type": "player", "player": "James Maddison", "team": "TOT", "fpts": 298.5, "from": "TrustTheProcessFC", "to": "Feviquick 11"}, {"type": "budget", "amount": 100.0, "from": "TrustTheProcessFC", "to": "Feviquick 11"}, {"type": "player", "player": "Kevin De Bruyne", "team": "MCI", "fpts": 275.0, "from": "Feviquick 11", "to": "TrustTheProcessFC"}]}, {"season": "2024-25", "date": "2024-09-18", "teams": ["Feviquick 11", "Red Pichu1117"], "assets": [{"type": "player", "player": "Darwin Nunez", "team": "LIV", "fpts": 116.5, "from": "Feviquick 11", "to": "Red Pichu1117"}, {"type": "player", "player": "Jurrien Timber", "team": "ARS", "fpts": 203.0, "from": "Red Pichu1117", "to": "Feviquick 11"}]}, {"season": "2025-26", "date": "2025-08-18", "teams": ["Feviquick 11", "Grey Wardens"], "assets": [{"type": "player", "player": "Sandro Tonali", "team": "NEW", "fpts": 173.0, "from": "Feviquick 11", "to": "Grey Wardens"}, {"type": "player", "player": "Pape Sarr", "team": "TOT", "fpts": 130.5, "from": "Grey Wardens", "to": "Feviquick 11"}]}, {"season": "2025-26", "date": "2025-08-19", "teams": ["Goal Digger's XI", "Grey Wardens"], "assets": [{"type": "player", "player": "Mohamed Salah", "team": "LIV", "fpts": 252.0, "from": "Grey Wardens", "to": "Goal Digger's XI"}, {"type": "player", "player": "Kyle Walker", "team": "BUR", "fpts": 115.2, "from": "Grey Wardens", "to": "Goal Digger's XI"}, {"type": "player", "player": "Chris Wood", "team": "NOT", "fpts": 66.0, "from": "Goal Digger's XI", "to": "Grey Wardens"}, {"type": "player", "player": "Daniel Munoz", "team": "CRY", "fpts": 354.0, "from": "Goal Digger's XI", "to": "Grey Wardens"}]}, {"season": "2025-26", "date": "2025-08-25", "teams": ["Building Contrect", "Emperors United"], "assets": [{"type": "player", "player": "Kevin Schade", "team": "BRF", "fpts": 278.5, "from": "Building Contrect", "to": "Emperors United"}, {"type": "player", "player": "Emiliano Buendia", "team": "AVL", "fpts": 187.0, "from": "Emperors United", "to": "Building Contrect"}, {"type": "budget", "amount": 79.0, "from": "Emperors United", "to": "Building Contrect"}]}, {"season": "2025-26", "date": "2025-08-27", "teams": ["Feviquick 11", "Masters xi"], "assets": [{"type": "player", "player": "Cole Palmer", "team": "CHE", "fpts": 223.5, "from": "Feviquick 11", "to": "Masters xi"}, {"type": "player", "player": "Morgan Gibbs-White", "team": "NOT", "fpts": 396.5, "from": "Masters xi", "to": "Feviquick 11"}, {"type": "player", "player": "Florian Wirtz", "team": "LIV", "fpts": 294.5, "from": "Masters xi", "to": "Feviquick 11"}]}, {"season": "2025-26", "date": "2025-08-29", "teams": ["Feviquick 11", "TrustTheProcessFC"], "assets": [{"type": "player", "player": "Mohammed Kudus", "team": "TOT", "fpts": 186.0, "from": "TrustTheProcessFC", "to": "Feviquick 11"}, {"type": "player", "player": "Eberechi Eze", "team": "CRY/ARS", "fpts": 211.5, "from": "Feviquick 11", "to": "TrustTheProcessFC"}]}, {"season": "2025-26", "date": "2025-08-31", "teams": ["Feviquick 11", "Pontifex \u269c\ufe0f"], "assets": [{"type": "player", "player": "Morgan Gibbs-White", "team": "NOT", "fpts": 396.5, "from": "Feviquick 11", "to": "Pontifex \u269c\ufe0f"}, {"type": "player", "player": "Rico Lewis", "team": "MCI", "fpts": 21.5, "from": "Pontifex \u269c\ufe0f", "to": "Feviquick 11"}, {"type": "budget", "amount": 400.0, "from": "Pontifex \u269c\ufe0f", "to": "Feviquick 11"}]}, {"season": "2025-26", "date": "2025-09-08", "teams": ["Building Contrect", "Emperors United"], "assets": [{"type": "player", "player": "Benjamin Sesko", "team": "MUN", "fpts": 213.5, "from": "Building Contrect", "to": "Emperors United"}, {"type": "player", "player": "Lucas Paqueta", "team": "WHU", "fpts": 157.5, "from": "Emperors United", "to": "Building Contrect"}]}, {"season": "2025-26", "date": "2025-09-25", "teams": ["Feviquick 11", "Goal Digger's XI"], "assets": [{"type": "player", "player": "Alexis Mac Allister", "team": "LIV", "fpts": 189.0, "from": "Feviquick 11", "to": "Goal Digger's XI"}, {"type": "budget", "amount": 51.0, "from": "Goal Digger's XI", "to": "Feviquick 11"}]}, {"season": "2025-26", "date": "2025-10-24", "teams": ["Emperors United", "Masters xi"], "assets": [{"type": "player", "player": "Bernardo Silva", "team": "MCI", "fpts": 208.0, "from": "Emperors United", "to": "Masters xi"}, {"type": "player", "player": "Yasin Ayari", "team": "BHA", "fpts": 171.0, "from": "Masters xi", "to": "Emperors United"}]}, {"season": "2025-26", "date": "2025-12-05", "teams": ["Emperors United", "Grey Wardens"], "assets": [{"type": "player", "player": "Kevin Schade", "team": "BRF", "fpts": 278.5, "from": "Emperors United", "to": "Grey Wardens"}, {"type": "budget", "amount": 70.0, "from": "Grey Wardens", "to": "Emperors United"}, {"type": "player", "player": "Diego Gomez", "team": "BHA", "fpts": 216.5, "from": "Grey Wardens", "to": "(Drop)"}]}, {"season": "2025-26", "date": "2025-12-06", "teams": ["Emperors United", "Feviquick 11"], "assets": [{"type": "player", "player": "Bruno Guimaraes", "team": "NEW", "fpts": 318.5, "from": "Emperors United", "to": "Feviquick 11"}, {"type": "player", "player": "Cody Gakpo", "team": "LIV", "fpts": 309.5, "from": "Feviquick 11", "to": "Emperors United"}]}, {"season": "2025-26", "date": "2025-12-09", "teams": ["Feviquick 11", "Masters xi"], "assets": [{"type": "player", "player": "Jo\u00e3o Palhinha", "team": "TOT", "fpts": 188.0, "from": "Feviquick 11", "to": "Masters xi"}, {"type": "player", "player": "William Saliba", "team": "ARS", "fpts": 244.8, "from": "Masters xi", "to": "Feviquick 11"}]}, {"season": "2025-26", "date": "2026-01-29", "teams": ["Feviquick 11", "Grey Wardens"], "assets": [{"type": "player", "player": "Bruno Guimaraes", "team": "NEW", "fpts": 318.5, "from": "Feviquick 11", "to": "Grey Wardens"}, {"type": "player", "player": "Kevin Schade", "team": "BRF", "fpts": 278.5, "from": "Grey Wardens", "to": "Feviquick 11"}]}], "churn": [], "failedTrades": [{"date": "2024-08-27", "teams": ["Emperors United", "Feviquick 11"], "assets": [{"type": "player", "player": "Danny Welbeck", "team": "BHA", "fpts": 222.0, "from": "Emperors United", "to": "Feviquick 11"}, {"type": "budget", "amount": 40.0, "from": "Emperors United", "to": "Feviquick 11"}, {"type": "player", "player": "Rodri", "team": "MCI", "fpts": 4.5, "from": "Feviquick 11", "to": "Emperors United"}], "renegotiated": false}, {"date": "2024-08-28", "teams": ["Emperors United", "Feviquick 11"], "assets": [{"type": "player", "player": "Danny Welbeck", "team": "BHA", "fpts": 222.0, "from": "Emperors United", "to": "Feviquick 11"}, {"type": "budget", "amount": 80.0, "from": "Emperors United", "to": "Feviquick 11"}, {"type": "player", "player": "Bernardo Silva", "team": "MCI", "fpts": 265.0, "from": "Feviquick 11", "to": "Emperors United"}], "renegotiated": false}, {"date": "2025-08-12", "teams": ["Feviquick 11", "TrustTheProcessFC"], "assets": [{"type": "player", "player": "Mohammed Kudus", "team": "TOT", "fpts": 186.0, "from": "TrustTheProcessFC", "to": "Feviquick 11"}, {"type": "player", "player": "Pedro Porro", "team": "TOT", "fpts": 300.0, "from": "TrustTheProcessFC", "to": "Feviquick 11"}, {"type": "player", "player": "Cole Palmer", "team": "CHE", "fpts": 223.5, "from": "Feviquick 11", "to": "TrustTheProcessFC"}], "renegotiated": true}, {"date": "2025-11-10", "teams": ["Emperors United", "Feviquick 11"], "assets": [{"type": "player", "player": "Randal Kolo Muani", "team": "TOT", "fpts": 101.0, "from": "Emperors United", "to": "Feviquick 11"}, {"type": "player", "player": "Florian Wirtz", "team": "LIV", "fpts": 294.5, "from": "Feviquick 11", "to": "Emperors United"}], "renegotiated": false}, {"date": "2025-12-03", "teams": ["Emperors United", "Grey Wardens"], "assets": [{"type": "player", "player": "Kevin Schade", "team": "BRF", "fpts": 278.5, "from": "Emperors United", "to": "Grey Wardens"}, {"type": "player", "player": "Diego Gomez", "team": "BHA", "fpts": 216.5, "from": "Grey Wardens", "to": "(Drop)"}], "renegotiated": true}], "failedBidStats": {"Building Contrect": {"n": 1, "avgBid": 4.0, "avgGap": 7.0}, "Emperors United": {"n": 20, "avgBid": 56.6, "avgGap": 76.8}, "Feviquick 11": {"n": 8, "avgBid": 21.5, "avgGap": 48.1}, "Goal Digger's XI": {"n": 17, "avgBid": 44.1, "avgGap": 51.6}, "Grey Wardens": {"n": 20, "avgBid": 19.8, "avgGap": 56.0}, "Masters xi": {"n": 21, "avgBid": 35.4, "avgGap": 75.2}, "Pontifex \u269c\ufe0f": {"n": 6, "avgBid": 50.5, "avgGap": 53.2}, "Red Pichu1117": {"n": 14, "avgBid": 62.8, "avgGap": 63.0}, "Sutta_Vada_London": {"n": 4, "avgBid": 28.8, "avgGap": -29.3}, "TrustTheProcessFC": {"n": 22, "avgBid": 56.0, "avgGap": 41.9}}, "failedBidHighlights": [{"manager": "Emperors United", "player": "Ilkay Gundogan", "bid": 300, "wonBy": "Feviquick 11", "winningBid": 345, "season": "2024-25"}, {"manager": "Emperors United", "player": "Nick Woltemade", "bid": 201, "wonBy": "Masters xi", "winningBid": 243, "season": "2025-26"}, {"manager": "Emperors United", "player": "Xavi Simons", "bid": 75, "wonBy": "Feviquick 11", "winningBid": 707, "season": "2025-26"}, {"manager": "TrustTheProcessFC", "player": "Ilkay Gundogan", "bid": 207, "wonBy": "Feviquick 11", "winningBid": 345, "season": "2024-25"}, {"manager": "TrustTheProcessFC", "player": "Randal Kolo Muani", "bid": 206, "wonBy": "Emperors United", "winningBid": 306, "season": "2025-26"}, {"manager": "TrustTheProcessFC", "player": "Jack Grealish", "bid": 61, "wonBy": "Red Pichu1117", "winningBid": 419, "season": "2025-26"}, {"manager": "Red Pichu1117", "player": "Marco Asensio", "bid": 178, "wonBy": "Emperors United", "winningBid": 220, "season": "2024-25"}, {"manager": "Masters xi", "player": "Omar Marmoush", "bid": 77, "wonBy": "Pontifex \u269c\ufe0f", "winningBid": 319, "season": "2024-25"}]};
+
+  function txnRenderKpi() {
+    const k = TXN_DATA.leagueKpi;
+    const tiles = [
+      { label: 'Waiver claims processed', value: k.totalWaiverMoves.toLocaleString(), sub: '2024-25 + 2025-26, executed only' },
+      { label: 'Trades completed', value: k.totalTrades, sub: '+ 5 more proposed but never executed' },
+      { label: 'Total FAAB / auction $ spent on waivers', value: '$' + Math.round(k.totalFAAB).toLocaleString(), sub: 'Sum of all winning bids' },
+      { label: 'Most active manager', value: 'Grey Wardens', sub: '247 moves — nearly 60% more than #2' },
+    ];
+    document.getElementById('intel-txn-kpi').innerHTML = tiles.map(t => `
+      <div class="stat-tile">
+        <div class="tile-label">${t.label}</div>
+        <div class="tile-value">${t.value}</div>
+        <div class="tile-sub">${t.sub}</div>
+      </div>`).join('');
+  }
+
+  function txnRenderActivityChart() {
+    const items = Object.entries(TXN_DATA.managers)
+      .map(([name, m]) => ({ name, value: m.waiverMoves, label: m.waiverMoves + ' moves', eu: name === 'Emperors United' }))
+      .sort((a, b) => b.value - a.value);
+    hbarChart('intel-activity-chart', items, { diverging: false });
+  }
+
+  function txnRenderValueChart() {
+    const items = Object.entries(TXN_DATA.managers)
+      .map(([name, m]) => ({ name, value: m.netDelta, label: fmtSigned(m.netDelta, 0) + ' pts', eu: name === 'Emperors United' }))
+      .sort((a, b) => b.value - a.value);
+    hbarChart('intel-value-chart', items, { diverging: true });
+  }
+
+  function txnRenderTradeChart() {
+    const items = Object.entries(TXN_DATA.managers)
+      .map(([name, m]) => ({ name, value: m.tradeNet, label: fmtSigned(m.tradeNet, 0) + ' pts (' + m.trades + (m.trades === 1 ? ' trade)' : ' trades)'), eu: name === 'Emperors United' }))
+      .sort((a, b) => b.value - a.value);
+    hbarChart('intel-trade-chart', items, { diverging: true, rowH: 28 });
+  }
+
+  function txnRenderMgrGrid() {
+    const grid = document.getElementById('intel-mgr-grid');
+    const order = Object.entries(TXN_DATA.managers).sort((a, b) => b[1].waiverMoves - a[1].waiverMoves);
+    grid.innerHTML = order.map(([name, m]) => {
+      const isEU = name === 'Emperors United';
+      const hit = m.hits && m.hits[0];
+      const miss = m.misses && m.misses[0];
+      const hmRows = [];
+      if (hit) hmRows.push(`<div class="intel-hm-row"><span class="verdict-badge v-under">Hit</span><div class="intel-hm-text">${hit.AddPlayer} <span style="color:var(--text-muted)">for</span> ${hit.DropPlayer} <span style="color:var(--text-muted)">(${hit.Season}, $${Math.round(hit.Bid)})</span></div><div class="intel-hm-delta" style="color:var(--status-good)">${fmtSigned(hit.DeltaFPts, 0)}</div></div>`);
+      if (miss) hmRows.push(`<div class="intel-hm-row"><span class="verdict-badge v-over">Miss</span><div class="intel-hm-text">${miss.AddPlayer} <span style="color:var(--text-muted)">for</span> ${miss.DropPlayer} <span style="color:var(--text-muted)">(${miss.Season}, $${Math.round(miss.Bid)})</span></div><div class="intel-hm-delta" style="color:var(--status-critical)">${fmtSigned(miss.DeltaFPts, 0)}</div></div>`);
+      const churnEntries = Object.entries(m.topChurn || {});
+      const churnText = churnEntries.length ? `<div class="intel-churn">Most-recycled: ${churnEntries.map(([p, c]) => `<span class="trait-chip" title="Added/dropped ${c} times">${p} &times;${c}</span>`).join('')}</div>` : '';
+      return `
+        <div class="mgr-card ${isEU ? 'is-eu' : ''}">
+          <div class="intel-mgr-name">${name}${isEU ? ' (you)' : ''}</div>
+          <div class="intel-mgr-title">${m.title || ''}</div>
+          <div class="intel-mgr-blurb">${m.blurb || ''}</div>
+          <div class="intel-mgr-stats">
+            <span><b>${m.waiverMoves}</b> waiver moves</span>
+            <span><b>${m.hitRate !== null ? m.hitRate + '%' : '—'}</b> hit rate</span>
+            <span><b>${fmtSigned(m.netDelta, 0)}</b> net pts</span>
+            <span><b>${m.trades}</b> trade${m.trades === 1 ? '' : 's'} (${fmtSigned(m.tradeNet, 0)} pts)</span>
+          </div>
+          <div>${hmRows.join('')}</div>
+          ${churnText}
+        </div>`;
+    }).join('');
+  }
+
+  function txnRenderTradeTable() {
+    const notable = TXN_DATA.trades.filter(t => t.assets.some(a => a.type === 'player'));
+    notable.sort((a, b) => a.date.localeCompare(b.date));
+    const rows = notable.map(t => {
+      const teams = t.teams.join(' &harr; ');
+      const assetLines = t.assets.map(a => {
+        if (a.type === 'budget') return `$${Math.round(a.amount)} budget: ${a.from} &rarr; ${a.to}`;
+        const fpts = a.fpts !== null ? a.fpts.toFixed(1) : 'n/a';
+        return `${a.player} (${fpts} pts season): ${a.from} &rarr; ${a.to}`;
+      }).join('<br>');
+      return `<tr><td class="num" style="text-align:left; white-space:nowrap;">${t.date}</td><td>${teams}</td><td>${assetLines}</td></tr>`;
+    }).join('');
+    document.getElementById('intel-trade-table').innerHTML = `<thead><tr><th>Date</th><th>Teams</th><th>Assets moved</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+
+  function txnRenderFailedTradeTable() {
+    const rows = (TXN_DATA.failedTrades || []).map(t => {
+      const teams = t.teams.join(' &harr; ');
+      const assetLines = t.assets.map(a => {
+        if (a.type === 'budget') return `$${Math.round(a.amount)} budget: ${a.from} &rarr; ${a.to}`;
+        const fpts = a.fpts !== null && a.fpts !== undefined ? a.fpts.toFixed(1) : 'n/a';
+        return `${a.player} (${fpts} pts season): ${a.from} &rarr; ${a.to}`;
+      }).join('<br>');
+      const status = t.renegotiated ? '<span style="color:var(--status-good);font-weight:700;">Renegotiated into a real trade</span>' : '<span style="color:var(--status-critical);font-weight:700;">Never redone</span>';
+      return `<tr><td style="white-space:nowrap;">${t.date}</td><td>${teams}</td><td>${assetLines}</td><td>${status}</td></tr>`;
+    }).join('');
+    document.getElementById('intel-failed-trade-table').innerHTML = `<thead><tr><th>Date</th><th>Teams</th><th>Assets proposed</th><th>Outcome</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+
+  function txnRenderFailedBidTable() {
+    const rows = (TXN_DATA.failedBidHighlights || []).map(h => {
+      return `<tr><td>${h.manager}</td><td>${h.player}</td><td class="num">$${h.bid}</td><td>${h.wonBy}</td><td class="num">$${h.winningBid}</td><td>${h.season}</td></tr>`;
+    }).join('');
+    document.getElementById('intel-failed-bid-table').innerHTML = `<thead><tr><th>Manager (lost)</th><th>Player</th><th class="num">Their bid</th><th>Won by</th><th class="num">Winning bid</th><th>Season</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+
+  function txnRenderFailedBidStatsTable() {
+    const stats = TXN_DATA.failedBidStats || {};
+    const rows = Object.entries(stats).sort((a, b) => b[1].n - a[1].n).map(([m, s]) => {
+      return `<tr><td>${m}${m === 'Emperors United' ? ' (you)' : ''}</td><td class="num">${s.n}</td><td class="num">$${s.avgBid}</td><td class="num">${s.avgGap !== null ? (s.avgGap >= 0 ? '+' : '') + s.avgGap : '—'}</td></tr>`;
+    }).join('');
+    document.getElementById('intel-failed-bid-stats-table').innerHTML = `<thead><tr><th>Manager</th><th class="num">Failed bids</th><th class="num">Avg bid</th><th class="num">Avg losing gap</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+
+  function txnRenderPatterns() {
+    const items = [
+      "<b>Everyone streams defenders hardest.</b> Across all 10 managers, defenders are the most-churned position on waivers (28–53% of adds), reflecting rotation and injury risk at the position &mdash; not a sign of any one manager's process.",
+      "<b>Early-season bench auctions outperform in-season streaming, for most managers.</b> Moves made in the first 4 gameweeks (often a leftover-budget bench-fill auction right after the live draft) net a noticeably higher average FPts swing than moves made from gameweek 5 onward for most teams &mdash; Building Contrect's +167.7/move early vs. -14.6/move late is the starkest example. Grey Wardens is the exception: even their early moves aren't much better than their late ones.",
+      "<b>One trade axis still dominates the league, but far less profitably than it first looked.</b> Feviquick 11 has been a party to 10 of the league's 18 real completed trades across two seasons &mdash; still the most of any manager, ahead of Grey Wardens' 8 &mdash; but the net value across those 10 is -150.5 FPts once every unexecuted proposal is stripped out, not the healthy profit it appeared to be before that correction. Feviquick 11 &harr; Grey Wardens is the single most common trading pair in the league (3 deals), not Emperors United &harr; Feviquick 11 (1 real deal, once the two failed 2024 proposals and the failed Nov 2025 Wirtz-for-Kolo-Muani swap are removed).",
+      "<b>Volume and trade value are still not related.</b> Pontifex ⚜️ made exactly one trade in two seasons and it was the best-value trade in the league (+375 net FPts). Masters xi's best-in-league waiver record didn't carry over to trading, where their one big deal is still the worst-value trade in two seasons (-483.8 net FPts, corrected for a name-matching gap that had understated it).",
+      "<b>Two teams sit at the extremes of activity.</b> Grey Wardens (247 waiver moves) and Sutta_Vada_London (5 waiver moves, zero trades, and zero transactions of any kind in 2024-25) anchor opposite ends of the engagement spectrum &mdash; neither extreme correlates cleanly with value added.",
+      "<b>Failed bids follow the same spenders as failed trades.</b> Emperors United and TrustTheProcessFC both lost the most expensive bidding wars in the league's history &mdash; $300 (Gundogan) and $201 (Woltemade) for EU, $207 (Gundogan) and $206 (Kolo Muani) for TrustTheProcessFC &mdash; both losing to a rival's even bigger bid. Chasing a recognizable name in a bidding war and still losing it is a real, repeatable pattern for both, not a one-off.",
+    ];
+    document.getElementById('intel-pattern-list').innerHTML = items.map(t => `<li>${t}</li>`).join('');
+  }
+
+  function txnRenderMethod() {
+    document.getElementById('intel-txn-method').innerHTML = `
+      <b>Methodology &amp; caveats:</b> "Hit" and "miss" compare the <i>added</i> player's total season FPts (and FP/G) against the <i>dropped</i> player's total season FPts for that same season &mdash; not rest-of-season performance after the swap, since Fantrax's export doesn't include a week-by-week breakdown. A big positive delta on an early-season move partly reflects the season the dropped player was already having, not just foresight; the same caveat applies to trade valuations, which use full-season totals for both sides. Claim/drop pairing was done chronologically per manager per season; waiver claims that were outbid and never executed (blank Gameweek field in Fantrax's export, ~250 rows league-wide) were filtered out before pairing so only real, processed moves are counted, and the same blank-Gameweek flag was applied to the trades log (a fix made after the first version of this report incorrectly counted several proposed-but-rejected trades &mdash; including a Wirtz-for-Kolo-Muani swap between Emperors United and Feviquick 11 that never actually happened &mdash; as real; see "What never happened" above for the corrected picture). A handful of player names differ by accent mark between the transaction log and the player-points export (e.g. "João Palhinha" vs. "Joao Palhinha"); these are now matched on a diacritic-insensitive basis so their FPts aren't silently dropped. "Hit" = delta &gt; +20 FPts, "miss" = delta &lt; -20 FPts, everything between is neutral. FAAB/auction-budget totals include a handful of unusually large early-gameweek bids that likely reflect a post-draft, leftover-budget bench-fill auction rather than the league's standard $1/increment in-season waiver system &mdash; both are included together as "waiver activity" since Fantrax logs them identically. The "won by" reconstruction for failed bids matches each losing claim to the nearest winning claim for the same player within 21 days &mdash; a best-effort read, not a guaranteed same-bidding-war match, so treat individual "lost to" pairings as directional.
+    `;
+  }
+
+  function renderTxnSubtab() {
+    txnRenderKpi();
+    txnRenderActivityChart();
+    txnRenderValueChart();
+    txnRenderTradeChart();
+    txnRenderMgrGrid();
+    txnRenderTradeTable();
+    txnRenderFailedTradeTable();
+    txnRenderFailedBidTable();
+    txnRenderFailedBidStatsTable();
+    txnRenderPatterns();
+    txnRenderMethod();
+  }
+
+  // ================= AUCTION BEHAVIOR sub-tab =================
+  const AUCTION_DATA = {"leagueKpi": {"totalRepeatEvents": 92, "gradedEvents": 27, "smartCount": 18, "mistakeCount": 9, "ungradedCount": 65}, "repeatSummary": {"Emperors United": {"total": 19, "smart": 5, "mistake": 0, "ungraded": 14}, "Feviquick 11": {"total": 11, "smart": 2, "mistake": 0, "ungraded": 9}, "Goal Digger's XI": {"total": 7, "smart": 2, "mistake": 1, "ungraded": 4}, "Grey Wardens": {"total": 13, "smart": 1, "mistake": 1, "ungraded": 11}, "Masters xi": {"total": 15, "smart": 1, "mistake": 2, "ungraded": 12}, "Pontifex \u269c\ufe0f": {"total": 9, "smart": 1, "mistake": 2, "ungraded": 6}, "Red Pichu1117": {"total": 5, "smart": 1, "mistake": 1, "ungraded": 3}, "Sutta_Vada_London": {"total": 3, "smart": 1, "mistake": 0, "ungraded": 2}, "TrustTheProcessFC": {"total": 7, "smart": 4, "mistake": 2, "ungraded": 1}, "Building Contrect": {"total": 3, "smart": 0, "mistake": 0, "ungraded": 3}}, "repeatLedger": [{"manager": "Building Contrect", "player": "Maxim De Cuyper", "pos": "D", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 34.0, "prior_fpts": 182.8, "new_season": "2026-27", "new_bid": 14, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Building Contrect", "player": "Cristhian Mosquera", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 21, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Building Contrect", "player": "Maxim De Cuyper", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 14, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Lucas Tolentino Coelho de Lima", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 75.0, "prior_fpts": 183.0, "new_season": "2025-26", "new_bid": 23, "new_fpts": 157.5, "classification": "bargain rebound (smart buy)", "bucket": "smart"}, {"manager": "Emperors United", "player": "Joshua Zirkzee", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 7, "new_fpts": 70.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Emperors United", "player": "Ryan Gravenberch", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 2, "new_fpts": 270.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Emperors United", "player": "Danny Welbeck", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 1, "new_fpts": 220.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Emperors United", "player": "Lucas Digne", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 5, "new_fpts": 215.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Emperors United", "player": "Alisson Ramses Becker", "pos": "G", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 35.0, "prior_fpts": 213.8, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Kai Havertz", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 41.0, "prior_fpts": 72.5, "new_season": "2026-27", "new_bid": 105, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Jeremy Doku", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 126.0, "prior_fpts": 253.0, "new_season": "2026-27", "new_bid": 241, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Ryan Gravenberch", "pos": "M", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 2.0, "prior_fpts": 270.5, "new_season": "2026-27", "new_bid": 16, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Jeremie Frimpong", "pos": "D", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 117.0, "prior_fpts": 127.8, "new_season": "2026-27", "new_bid": 23, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Kevin Schade", "pos": "M", "channel": "traded away, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 76, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Ryan Gravenberch", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 16, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Kevin Schade", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 76, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Benjamin Sesko", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 86, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Brian Brobbey", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 14, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Jeremie Frimpong", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 23, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Kiernan Dewsbury-Hall", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 29, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Piero Hincapi\u00e9", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 26, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Emperors United", "player": "Ryan Gravenberch", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 16, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Guglielmo Vicario", "pos": "G", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 14, "new_fpts": 168.2, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Feviquick 11", "player": "Lucas Bergvall", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 7, "new_fpts": 76.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Feviquick 11", "player": "Brennan Johnson", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 60.0, "prior_fpts": 238.0, "new_season": "2026-27", "new_bid": 2, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Keane Lewis-Potter", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 6.0, "prior_fpts": 129.0, "new_season": "2026-27", "new_bid": 15, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Lucas Bergvall", "pos": "M", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 7.0, "prior_fpts": 76.5, "new_season": "2026-27", "new_bid": 2, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Lucas Bergvall", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 2, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Lucas Bergvall", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 2, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Mathys Tel", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 53, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Brennan Johnson", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 2, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Anton Stach", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 71, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Feviquick 11", "player": "Keane Lewis-Potter", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 15, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Goal Digger's XI", "player": "Chris Wood", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 1.0, "prior_fpts": 343.5, "new_season": "2025-26", "new_bid": 67, "new_fpts": 66.0, "classification": "sunk-cost mistake", "bucket": "mistake"}, {"manager": "Goal Digger's XI", "player": "Phil Foden", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 252.0, "prior_fpts": 231.5, "new_season": "2025-26", "new_bid": 158, "new_fpts": 285.0, "classification": "bargain rebound (smart buy)", "bucket": "smart"}, {"manager": "Goal Digger's XI", "player": "Jarrad Branthwaite", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 2, "new_fpts": 68.2, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Goal Digger's XI", "player": "Martin Odegaard", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 252.0, "prior_fpts": 278.5, "new_season": "2026-27", "new_bid": 180, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Goal Digger's XI", "player": "Josko Gvardiol", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 20, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Goal Digger's XI", "player": "Malick Thiaw", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 7, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Goal Digger's XI", "player": "Antonee Robinson", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 19, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Iliman Ndiaye", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 32, "new_fpts": 282.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Grey Wardens", "player": "Ismaila Sarr", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 53, "new_fpts": 179.5, "classification": "poor value redraft (mistake)", "bucket": "mistake"}, {"manager": "Grey Wardens", "player": "Morgan Gibbs-White", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 110.0, "prior_fpts": 350.5, "new_season": "2026-27", "new_bid": 202, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Mason Mount", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 62.0, "prior_fpts": 49.5, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Iliman Ndiaye", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 32.0, "prior_fpts": 282.5, "new_season": "2026-27", "new_bid": 50, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Abdul Fatawu", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 22.0, "prior_fpts": 89.0, "new_season": "2026-27", "new_bid": 5, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Mason Mount", "pos": "M", "channel": "traded away, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Georginio Rutter", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 25, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Iliman Ndiaye", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 50, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Abdul Fatawu", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 5, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Caoimhin Kelleher", "pos": "G", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Callum Wilson", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Grey Wardens", "player": "Harry Maguire", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 5, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Tyrick Mitchell", "pos": "D", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 17.0, "prior_fpts": 343.8, "new_season": "2025-26", "new_bid": 3, "new_fpts": 335.2, "classification": "bargain rebound (smart buy)", "bucket": "smart"}, {"manager": "Masters xi", "player": "Rayan Ait-Nouri", "pos": "D", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 1.0, "prior_fpts": 364.8, "new_season": "2025-26", "new_bid": 120, "new_fpts": 128.5, "classification": "sunk-cost mistake", "bucket": "mistake"}, {"manager": "Masters xi", "player": "Nicolas Jackson", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 20.0, "prior_fpts": 237.5, "new_season": "2025-26", "new_bid": 50, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Nicolas Jackson", "pos": "F", "channel": "traded away, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 50, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Rayan Ait-Nouri", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 120, "new_fpts": 128.5, "classification": "poor value redraft (mistake)", "bucket": "mistake"}, {"manager": "Masters xi", "player": "Ian Maatsen", "pos": "D", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 6.0, "prior_fpts": 117.8, "new_season": "2026-27", "new_bid": 12, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Neco Williams", "pos": "D", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 3.0, "prior_fpts": 318.8, "new_season": "2026-27", "new_bid": 19, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Joao Pedro Junqueira de Jesus", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 169.0, "prior_fpts": 356.0, "new_season": "2026-27", "new_bid": 398, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Morgan Rogers", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 16.0, "prior_fpts": 318.0, "new_season": "2026-27", "new_bid": 220, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Marcus Tavernier", "pos": "M", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 1.0, "prior_fpts": 319.5, "new_season": "2026-27", "new_bid": 42, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Ferdi Kadioglu", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Jan-Paul van Hecke", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 30, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Ian Maatsen", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 12, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Marcus Tavernier", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 42, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Masters xi", "player": "Neco Williams", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 19, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Bryan Mbeumo", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 36.0, "prior_fpts": 570.5, "new_season": "2025-26", "new_bid": 266, "new_fpts": 296.0, "classification": "sunk-cost mistake", "bucket": "mistake"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Antoine Semenyo", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 14.0, "prior_fpts": 396.0, "new_season": "2025-26", "new_bid": 125, "new_fpts": 424.5, "classification": "conviction paid off (smart buy)", "bucket": "smart"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Youri Tielemans", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 29, "new_fpts": 180.5, "classification": "poor value redraft (mistake)", "bucket": "mistake"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Alex Iwobi", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 9.0, "prior_fpts": 227.5, "new_season": "2026-27", "new_bid": 21, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Bukayo Saka", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 351.0, "prior_fpts": 323.0, "new_season": "2026-27", "new_bid": 400, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Emiliano Buendia", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 1.0, "prior_fpts": 4.5, "new_season": "2026-27", "new_bid": 23, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Amad Diallo", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 183.0, "prior_fpts": 246.5, "new_season": "2026-27", "new_bid": 71, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Bryan Mbeumo", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 266.0, "prior_fpts": 296.0, "new_season": "2026-27", "new_bid": 252, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Pontifex \u269c\ufe0f", "player": "Emiliano Buendia", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 23, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Red Pichu1117", "player": "Savio Moreira de Oliveira", "pos": "F", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 1.0, "prior_fpts": 268.0, "new_season": "2025-26", "new_bid": 41, "new_fpts": 79.5, "classification": "sunk-cost mistake", "bucket": "mistake"}, {"manager": "Red Pichu1117", "player": "Elliot Anderson", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 1, "new_fpts": 371.0, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "Red Pichu1117", "player": "Harvey Barnes", "pos": "M", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 32.0, "prior_fpts": 187.5, "new_season": "2026-27", "new_bid": 7, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Red Pichu1117", "player": "Riccardo Calafiori", "pos": "D", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 10.0, "prior_fpts": 228.2, "new_season": "2026-27", "new_bid": 52, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Red Pichu1117", "player": "Harvey Barnes", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 7, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Sutta_Vada_London", "player": "Gabriel dos Santos Magalhaes", "pos": "D", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 17.0, "prior_fpts": 209.2, "new_season": "2025-26", "new_bid": 10, "new_fpts": 359.2, "classification": "bargain rebound (smart buy)", "bucket": "smart"}, {"manager": "Sutta_Vada_London", "player": "Gabriel dos Santos Magalhaes", "pos": "D", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 10.0, "prior_fpts": 359.2, "new_season": "2026-27", "new_bid": 200, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "Sutta_Vada_London", "player": "Erling Haaland", "pos": "F", "channel": "draft repeat", "prior_season": "2025-26", "prior_bid": 315.0, "prior_fpts": 476.0, "new_season": "2026-27", "new_bid": 465, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}, {"manager": "TrustTheProcessFC", "player": "David Raya", "pos": "G", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 31.0, "prior_fpts": 273.0, "new_season": "2025-26", "new_bid": 5, "new_fpts": 280.0, "classification": "bargain rebound (smart buy)", "bucket": "smart"}, {"manager": "TrustTheProcessFC", "player": "Mohammed Kudus", "pos": "M", "channel": "draft repeat", "prior_season": "2024-25", "prior_bid": 111.0, "prior_fpts": 270.0, "new_season": "2025-26", "new_bid": 147, "new_fpts": 186.0, "classification": "sunk-cost mistake", "bucket": "mistake"}, {"manager": "TrustTheProcessFC", "player": "Ibrahima Konate", "pos": "D", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 16, "new_fpts": 233.2, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "TrustTheProcessFC", "player": "David Raya", "pos": "G", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 5, "new_fpts": 280.0, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "TrustTheProcessFC", "player": "Justin Kluivert", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 13, "new_fpts": 79.5, "classification": "poor value redraft (mistake)", "bucket": "mistake"}, {"manager": "TrustTheProcessFC", "player": "Jorgen Strand Larsen", "pos": "F", "channel": "dropped on waivers, later re-drafted", "prior_season": "2024-25", "prior_bid": null, "prior_fpts": null, "new_season": "2025-26", "new_bid": 10, "new_fpts": 114.5, "classification": "good value redraft (smart buy/punt)", "bucket": "smart"}, {"manager": "TrustTheProcessFC", "player": "Yasin Ayari", "pos": "M", "channel": "dropped on waivers, later re-drafted", "prior_season": "2025-26", "prior_bid": null, "prior_fpts": null, "new_season": "2026-27", "new_bid": 1, "new_fpts": null, "classification": "ungraded (2026-27, season not played)", "bucket": "ungraded"}], "clubConcentration": [{"manager": "Masters xi", "club": "CHE", "pct": 40.4, "spend": 1207, "total": 2991}, {"manager": "Building Contrect", "club": "LIV", "pct": 35.5, "spend": 618, "total": 1739}, {"manager": "Pontifex \u269c\ufe0f", "club": "MUN", "pct": 34.8, "spend": 1027, "total": 2947}, {"manager": "Emperors United", "club": "MUN", "pct": 28.5, "spend": 811, "total": 2846}, {"manager": "TrustTheProcessFC", "club": "MCI", "pct": 28.0, "spend": 835, "total": 2987}, {"manager": "Red Pichu1117", "club": "LIV", "pct": 27.6, "spend": 742, "total": 2689}, {"manager": "Sutta_Vada_London", "club": "ARS", "pct": 27.6, "spend": 824, "total": 2983}, {"manager": "Goal Digger's XI", "club": "ARS", "pct": 27.4, "spend": 784, "total": 2858}, {"manager": "Grey Wardens", "club": "LIV", "pct": 24.4, "spend": 726, "total": 2981}, {"manager": "Feviquick 11", "club": "CHE", "pct": 18.0, "spend": 511, "total": 2842}], "marqueeTier": {"2024-25": [{"player": "Mohamed Salah Ghaly", "manager": "Red Pichu1117", "bid": 277, "fpts": 711.5, "dpfpt": 0.389}, {"player": "Cole Palmer", "manager": "Masters xi", "bid": 320, "fpts": 552.0, "dpfpt": 0.58}, {"player": "Trent Alexander-Arnold", "manager": "Goal Digger's XI", "bid": 262, "fpts": 356.5, "dpfpt": 0.735}, {"player": "Bruno Miguel Borges Fernandes", "manager": "nasheelimuniya", "bid": 396, "fpts": 490.5, "dpfpt": 0.807}, {"player": "Heung-Min Son", "manager": "Sutta_Vada_London", "bid": 260, "fpts": 303.5, "dpfpt": 0.857}, {"player": "Martin Odegaard", "manager": "Goal Digger's XI", "bid": 252, "fpts": 278.5, "dpfpt": 0.905}, {"player": "Kevin De Bruyne", "manager": "Feviquick 11", "bid": 271, "fpts": 275.0, "dpfpt": 0.985}, {"player": "Erling Haaland", "manager": "TrustTheProcessFC", "bid": 400, "fpts": 401.5, "dpfpt": 0.996}, {"player": "Bukayo Saka", "manager": "Pontifex \u269c\ufe0f", "bid": 351, "fpts": 323.0, "dpfpt": 1.087}, {"player": "Phil Foden", "manager": "Goal Digger's XI", "bid": 252, "fpts": 231.5, "dpfpt": 1.089}], "2025-26": [{"player": "Bruno Miguel Borges Fernandes", "manager": "Emperors United", "bid": 406, "fpts": 625.5, "dpfpt": 0.649}, {"player": "Erling Haaland", "manager": "Sutta_Vada_London", "bid": 315, "fpts": 476.0, "dpfpt": 0.662}, {"player": "Matheus Santos Carneiro Da Cunha", "manager": "Grey Wardens", "bid": 275, "fpts": 323.0, "dpfpt": 0.851}, {"player": "Bryan Mbeumo", "manager": "Pontifex \u269c\ufe0f", "bid": 266, "fpts": 296.0, "dpfpt": 0.899}, {"player": "Bukayo Saka", "manager": "Sutta_Vada_London", "bid": 405, "fpts": 388.5, "dpfpt": 1.042}, {"player": "Florian Wirtz", "manager": "Masters xi", "bid": 310, "fpts": 294.5, "dpfpt": 1.053}, {"player": "Benjamin Sesko", "manager": "Building Contrect", "bid": 300, "fpts": 213.5, "dpfpt": 1.405}, {"player": "Viktor Gy\u00f6keres", "manager": "Goal Digger's XI", "bid": 348, "fpts": 213.5, "dpfpt": 1.63}, {"player": "Mohamed Salah Ghaly", "manager": "Grey Wardens", "bid": 455, "fpts": 252.0, "dpfpt": 1.806}, {"player": "Cole Palmer", "manager": "Feviquick 11", "bid": 501, "fpts": 223.5, "dpfpt": 2.242}]}, "budgetPacing": [{"manager": "TrustTheProcessFC", "Q1": 88.6, "Q2": 6.9, "Q3": 3.7, "Q4": 0.9}, {"manager": "Masters xi", "Q1": 82.8, "Q2": 12.3, "Q3": 3.7, "Q4": 1.2}, {"manager": "Goal Digger's XI", "Q1": 78.7, "Q2": 15.7, "Q3": 3.6, "Q4": 2.0}, {"manager": "Feviquick 11", "Q1": 74.8, "Q2": 16.9, "Q3": 8.1, "Q4": 0.3}, {"manager": "Sutta_Vada_London", "Q1": 72.6, "Q2": 21.9, "Q3": 4.4, "Q4": 1.0}, {"manager": "Building Contrect", "Q1": 71.9, "Q2": 15.5, "Q3": 9.5, "Q4": 3.0}, {"manager": "Pontifex \u269c\ufe0f", "Q1": 69.1, "Q2": 19.0, "Q3": 9.1, "Q4": 2.8}, {"manager": "Grey Wardens", "Q1": 68.3, "Q2": 25.7, "Q3": 5.6, "Q4": 0.3}, {"manager": "Emperors United", "Q1": 62.8, "Q2": 29.1, "Q3": 7.4, "Q4": 0.6}, {"manager": "Red Pichu1117", "Q1": 61.2, "Q2": 20.9, "Q3": 11.6, "Q4": 6.4}], "caseStudies": [{"title": "Kevin Schade \u2014 churned five times, sold once, bought back", "player": "Kevin Schade (BRF)", "summary": "EU has touched Schade more than any manager in the league: claimed him three separate times in 2024-25 (GW1, GW3, GW14) and dropped him twice (GW2, GW4) before his production was obvious \u2014 he finished that season with 318.5 FPts, one of the bigger breakouts in the league that year, most of which happened after EU had already cut him loose twice. In 2025-26, Building Contrect drafted him for $41 and EU acquired him by trade four days later (Aug 25, 2025). He delivered 278.5 FPts and 7.96 FP/G all season \u2014 then EU sold him to Grey Wardens for just $70 cash, no player back, in Dec 2025. Eight months later, EU paid $76 to re-draft the same player in the 2026-27 auction.", "verdict": "The 2024-25 waiver churn and the 2025-26 cash sale both happened before the payoff was visible in the rear-view mirror \u2014 the pattern is impatience with an asset that kept proving itself right after being let go, not one bad read. The 2026-27 re-buy is unproven; watch whether it's third time lucky or a third round-trip.", "timeline": [{"when": "2024-25 GW1", "what": "EU claims Schade"}, {"when": "2024-25 GW2", "what": "EU drops Schade"}, {"when": "2024-25 GW3", "what": "EU claims Schade again"}, {"when": "2024-25 GW4", "what": "EU drops Schade again"}, {"when": "2024-25 GW6-10", "what": "Feviquick 11, then Red Pichu1117, each claim and drop him"}, {"when": "2024-25 GW14", "what": "EU claims Schade a third time, keeps him the rest of the season"}, {"when": "2024-25 final", "what": "Schade finishes the season with 318.5 FPts"}, {"when": "2025-26 draft", "what": "Building Contrect drafts Schade for $41"}, {"when": "Aug 25, 2025", "what": "EU trades for Schade (Buendia + $79 to Building Contrect)"}, {"when": "2025-26 final", "what": "Schade delivers 278.5 FPts, 7.96 FP/G for EU"}, {"when": "Dec 5, 2025", "what": "EU sells Schade to Grey Wardens for $70 cash only, no player back"}, {"when": "2026-27 draft", "what": "EU re-drafts Schade for $76"}]}, {"title": "Ryan Gravenberch \u2014 dropped right before every breakout", "player": "Ryan Gravenberch (LIV)", "summary": "The starkest case in the league. EU claimed and dropped Gravenberch three separate times in 2024-25 (GW1-2, GW4-9, GW20-24) while he quietly built a 216.0-FPts season. EU then drafted him for $2 in the 2025-26 auction \u2014 a steal reflecting exactly how little the league trusted him \u2014 but dropped him again just 2 gameweeks later (Aug 21, 2025). Building Contrect picked him up 8 days after and got the benefit: Gravenberch went on to post 270.5 FPts / 7.51 FP/G, his best season yet (this is the same Gravenberch pickup credited in Building Contrect's 'fast start' waiver profile). EU paid $16 to re-draft him again for 2026-27.", "verdict": "Five separate claim/drop or draft/drop cycles on one player across two seasons, and in every single instance the drop preceded a run of good form. The $2 buy-back in 2025-26 is graded a clear smart move on the numbers (270.5 FPts for $2). The Aug 2025 drop that gave Building Contrect the pickup for free is the actual mistake here, not the repeated re-drafting.", "timeline": [{"when": "2024-25 GW1-2", "what": "EU claims then drops Gravenberch"}, {"when": "2024-25 GW4-9", "what": "EU claims then drops him again"}, {"when": "2024-25 GW13-16", "what": "BlackMamba claims then drops him"}, {"when": "2024-25 GW20-24", "what": "EU claims then drops him a third time"}, {"when": "2024-25 final", "what": "Gravenberch finishes with 216.0 FPts"}, {"when": "2025-26 draft", "what": "EU drafts Gravenberch for $2"}, {"when": "Aug 21, 2025", "what": "EU drops him again, 2 gameweeks into the season"}, {"when": "Aug 29, 2025", "what": "Building Contrect claims him off waivers"}, {"when": "2025-26 final", "what": "Gravenberch delivers a career-best 270.5 FPts, 7.51 FP/G"}, {"when": "2026-27 draft", "what": "EU re-drafts Gravenberch for $16"}]}, {"title": "Kai Havertz \u2014 bought the dip, then chased the reputation", "player": "Kai Havertz (ARS)", "summary": "Masters xi paid $220 for Havertz in the 2024-25 draft; he returned 196.0 FPts, a mediocre return at that price. EU bought him for $41 in 2025-26 \u2014 a fair discount reflecting the down year \u2014 but his production kept falling, to just 72.5 FPts (6.04 FP/G), his worst season. Despite that continued decline, EU paid $105 for him again in the 2026-27 auction \u2014 2.56&times; the prior price for a player who has now delivered a worse season every single year EU has owned or watched him.", "verdict": "The $41 buy was a reasonable discount play on name recognition, even though it didn't pay off (72.5 FPts is a poor return in absolute terms, though cheap enough that the downside was small). The $105 re-buy is the concerning one: paying up significantly for a player on a two-year decline is the closest thing in this dataset to pure reputation-chasing rather than a read on current form. Outcome unknown until the season plays out \u2014 flagged as a watch item, not yet a verdict.", "timeline": [{"when": "2024-25 draft", "what": "Masters xi drafts Havertz for $220"}, {"when": "2024-25 final", "what": "Havertz delivers 196.0 FPts"}, {"when": "2025-26 draft", "what": "EU drafts Havertz for $41 (an 81% discount)"}, {"when": "2025-26 final", "what": "Havertz delivers just 72.5 FPts, 6.04 FP/G \u2014 his worst season"}, {"when": "2026-27 draft", "what": "EU re-drafts Havertz for $105, 2.56&times; the 2025-26 price"}]}]};
+
+  function aucRenderKpi() {
+    const k = AUCTION_DATA.leagueKpi;
+    const tiles = [
+      { label: 'Repeat / boomerang acquisitions found', value: k.totalRepeatEvents, sub: 'Same manager, same player, across 3 auctions' },
+      { label: 'Graded on actual results', value: k.gradedEvents, sub: 'Repeats landing in a completed season' },
+      { label: 'Smart buys / good value', value: k.smartCount, sub: 'of ' + k.gradedEvents + ' graded events' },
+      { label: 'Mistakes', value: k.mistakeCount, sub: 'of ' + k.gradedEvents + ' graded events' },
+    ];
+    document.getElementById('intel-auction-kpi').innerHTML = tiles.map(t => `
+      <div class="stat-tile">
+        <div class="tile-label">${t.label}</div>
+        <div class="tile-value">${t.value}</div>
+        <div class="tile-sub">${t.sub}</div>
+      </div>`).join('');
+  }
+
+  function aucRenderRepeatChart() {
+    const items = Object.entries(AUCTION_DATA.repeatSummary)
+      .map(([name, s]) => ({ name, ...s, eu: name === 'Emperors United' }))
+      .sort((a, b) => b.total - a.total);
+    stackedHbar('intel-repeat-chart', items);
+  }
+
+  function aucRenderCaseStudies() {
+    const el = document.getElementById('intel-case-studies');
+    el.innerHTML = AUCTION_DATA.caseStudies.map(c => `
+      <div class="intel-case-card">
+        <div class="intel-case-title">${c.title}</div>
+        <div class="intel-case-summary">${c.summary}</div>
+        <div class="intel-case-verdict"><b>Read:</b> ${c.verdict}</div>
+        <div class="intel-timeline">
+          ${c.timeline.map(t => `<div class="intel-t-row"><div class="intel-t-when">${t.when}</div><div class="intel-t-what">${t.what}</div></div>`).join('')}
+        </div>
+      </div>`).join('');
+  }
+
+  let ledgerFilter = { manager: 'all', bucket: 'all' };
+  function aucRenderLedgerFilters() {
+    const managers = ['all', ...Object.keys(AUCTION_DATA.repeatSummary)];
+    const el = document.getElementById('intel-ledger-filters');
+    el.innerHTML = `<select id="intel-mgr-filter" class="intel-select"></select>` +
+      ['all', 'smart', 'mistake', 'ungraded'].map(b => `<button class="chip-btn ${b === 'all' ? 'on' : ''}" data-bucket="${b}">${b === 'all' ? 'All outcomes' : b.charAt(0).toUpperCase() + b.slice(1)}</button>`).join('');
+    const sel = document.getElementById('intel-mgr-filter');
+    sel.innerHTML = managers.map(m => `<option value="${m}">${m === 'all' ? 'All managers' : m}</option>`).join('');
+    sel.addEventListener('change', () => { ledgerFilter.manager = sel.value; aucRenderLedgerTable(); });
+    el.querySelectorAll('button[data-bucket]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.querySelectorAll('button[data-bucket]').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        ledgerFilter.bucket = btn.dataset.bucket;
+        aucRenderLedgerTable();
+      });
+    });
+  }
+
+  function aucRenderLedgerTable() {
+    let rows = AUCTION_DATA.repeatLedger;
+    if (ledgerFilter.manager !== 'all') rows = rows.filter(r => r.manager === ledgerFilter.manager);
+    if (ledgerFilter.bucket !== 'all') rows = rows.filter(r => r.bucket === ledgerFilter.bucket);
+    const trs = rows.map(r => {
+      const rowClass = (r.manager === 'Emperors United' ? 'eu-row' : '');
+      const clsClass = r.bucket === 'smart' ? 'smart' : r.bucket === 'mistake' ? 'mistake' : 'ungraded';
+      const prior = r.prior_bid !== null ? `$${r.prior_bid} &rarr; ${r.prior_fpts !== null ? r.prior_fpts + ' pts' : '—'}` : (r.prior_fpts !== null ? r.prior_fpts + ' pts (no auction bid)' : '—');
+      const now = `$${r.new_bid}` + (r.new_fpts !== null ? ` &rarr; ${r.new_fpts} pts` : ' (season not played)');
+      return `<tr class="${rowClass}"><td>${r.manager}</td><td>${r.player} <span style="color:var(--text-muted)">(${r.pos})</span></td><td style="font-size:11.5px;color:var(--text-muted);">${r.channel}</td><td>${r.prior_season}<br><span style="color:var(--text-muted);font-size:11px;">${prior}</span></td><td>${r.new_season}<br><span style="color:var(--text-muted);font-size:11px;">${now}</span></td><td class="intel-cls-tag ${clsClass}">${r.classification}</td></tr>`;
+    }).join('');
+    document.getElementById('intel-ledger-table').innerHTML = `<thead><tr><th>Manager</th><th>Player</th><th>Channel</th><th>Prior</th><th>Repeat</th><th>Verdict</th></tr></thead><tbody>${trs}</tbody>`;
+  }
+
+  function aucRenderClubChart() {
+    const items = AUCTION_DATA.clubConcentration.map(c => ({
+      name: c.manager, value: c.pct, label: `${c.club} — ${c.pct}%`, eu: c.manager === 'Emperors United',
+    }));
+    hbarChart('intel-club-chart', items, { diverging: false, rowH: 32, padR: 110 });
+  }
+
+  let marqueeSeason = '2025-26';
+  function aucRenderMarqueeFilters() {
+    const el = document.getElementById('intel-marquee-filters');
+    el.innerHTML = ['2025-26', '2024-25'].map(s => `<button class="chip-btn ${s === marqueeSeason ? 'on' : ''}" data-season="${s}">${s}</button>`).join('');
+    el.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      el.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      marqueeSeason = btn.dataset.season;
+      aucRenderMarqueeTable();
+    }));
+  }
+  function aucRenderMarqueeTable() {
+    const rows = AUCTION_DATA.marqueeTier[marqueeSeason] || [];
+    const trs = rows.map((r, i) => {
+      const tag = i < 2 ? '<span style="color:var(--status-good);font-weight:700;">best value</span>' : (i >= rows.length - 2 ? '<span style="color:var(--status-critical);font-weight:700;">worst value</span>' : '');
+      const rowClass = r.manager === 'Emperors United' ? 'eu-row' : '';
+      return `<tr class="${rowClass}"><td>${r.player}</td><td>${r.manager}</td><td class="num">$${r.bid}</td><td class="num">${r.fpts}</td><td class="num">$${r.dpfpt}/pt</td><td>${tag}</td></tr>`;
+    }).join('');
+    document.getElementById('intel-marquee-table').innerHTML = `<thead><tr><th>Player</th><th>Manager</th><th class="num">Bid</th><th class="num">Season FPts</th><th class="num">$/FPt</th><th></th></tr></thead><tbody>${trs}</tbody>`;
+  }
+
+  function aucRenderPacingChart() {
+    const svg = document.getElementById('intel-pacing-chart');
+    const items = AUCTION_DATA.budgetPacing;
+    const W = 1000, rowH = 32, padL = 175, padR = 40, padTop = 10;
+    const H = padTop + items.length * rowH + 30;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('height', H);
+    const plotW = W - padL - padR;
+    const colors = ['var(--accent)', 'var(--status-warn)', 'var(--status-good)', 'var(--gray-mark)'];
+    let s = '';
+    items.forEach((d, i) => {
+      const y = padTop + i * rowH;
+      const barH = rowH - 10;
+      let x = padL;
+      ['Q1', 'Q2', 'Q3', 'Q4'].forEach((q, qi) => {
+        const w = (d[q] / 100) * plotW;
+        s += `<rect x="${x}" y="${y + 3}" width="${Math.max(w, 0.5)}" height="${barH}" fill="${colors[qi]}"/>`;
+        if (d[q] > 4) s += `<text x="${x + w / 2}" y="${y + barH / 2 + 4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">${d[q]}%</text>`;
+        x += w;
+      });
+      const nameColor = d.manager === 'Emperors United' ? 'var(--accent)' : 'var(--text-secondary)';
+      s += `<text x="${padL - 10}" y="${y + barH / 2 + 4}" text-anchor="end" class="intel-axis-label" font-weight="${d.manager === 'Emperors United' ? 700 : 400}" fill="${nameColor}">${d.manager}</text>`;
+    });
+    const legendY = H - 16;
+    const labels = ['Q1 (earliest picks)', 'Q2', 'Q3', 'Q4 (latest picks)'];
+    let lx = padL;
+    labels.forEach((l, i) => {
+      s += `<rect x="${lx}" y="${legendY - 9}" width="10" height="10" rx="2" fill="${colors[i]}"/>`;
+      s += `<text x="${lx + 14}" y="${legendY}" class="intel-axis-label">${l}</text>`;
+      lx += l.length * 6.2 + 30;
+    });
+    svg.innerHTML = s;
+  }
+
+  function aucRenderMethod() {
+    document.getElementById('intel-auction-method').innerHTML = `
+      <b>Methodology &amp; caveats:</b> A "repeat" is the same manager owning the same player (matched on Fantrax's stable Player ID for draft-to-draft repeats, and on diacritic-normalized name for trade/waiver boomerangs) across two or more of the three auctions. "Draft repeat" = drafted again directly. "Traded/dropped, later re-drafted" = the manager gave the player up via trade or waiver drop at some point, then bought them back at a later auction. Grading only applies when the repeat lands in a season with completed actual results (2024-25 or 2025-26) &mdash; every 2026-27 repeat is unproven by definition, since that season hasn't been played yet (all FPts are still 0 as of this report), and is shown as "ungraded / to watch" rather than judged. Draft-to-draft repeats are graded on price direction plus FPts trend (paid up + declined = sunk-cost mistake; paid up + held/improved = conviction paid off; discounted + held/improved = bargain rebound; discounted + declined = cheap punt that missed &mdash; a low-stakes swing, not treated the same as a full-price mistake). Boomerang buy-backs (no prior auction price to compare against, since the original acquisition wasn't a draft pick) are graded on $/FPt versus that season's league-wide median ($0.160/FPt in 2024-25, $0.129/FPt in 2025-26). Club concentration and budget pacing use draft-day spend only, not in-season waiver spend, and use each player's primary listed club (first team code for dual-eligible tags). The marquee tier includes every $250+ bid in a completed season, ranked by $/FPt within that group only &mdash; this is a relative comparison among big-ticket buys, not a comparison against the whole league's median, since expensive stars will always look worse on raw $/FPt than a $2 bench flier.
+    `;
+  }
+
+  function renderAuctionSubtab() {
+    aucRenderKpi();
+    aucRenderRepeatChart();
+    aucRenderCaseStudies();
+    aucRenderLedgerFilters();
+    aucRenderLedgerTable();
+    aucRenderClubChart();
+    aucRenderMarqueeFilters();
+    aucRenderMarqueeTable();
+    aucRenderPacingChart();
+    aucRenderMethod();
+  }
+
+  // ================= sub-tab switching =================
+  function showSubtab(which) {
+    const txnPanel = document.getElementById('intel-sub-txn');
+    const aucPanel = document.getElementById('intel-sub-auction');
+    const txnBtn = document.getElementById('intel-subtab-btn-txn');
+    const aucBtn = document.getElementById('intel-subtab-btn-auction');
+    if (which === 'auction') {
+      txnPanel.hidden = true;
+      aucPanel.hidden = false;
+      txnBtn.classList.remove('on');
+      aucBtn.classList.add('on');
+    } else {
+      txnPanel.hidden = false;
+      aucPanel.hidden = true;
+      aucBtn.classList.remove('on');
+      txnBtn.classList.add('on');
+    }
+  }
+
+  window.initTab_intel = function () {
+    renderTxnSubtab();
+    renderAuctionSubtab();
+    document.getElementById('intel-subtab-btn-txn').addEventListener('click', () => showSubtab('txn'));
+    document.getElementById('intel-subtab-btn-auction').addEventListener('click', () => showSubtab('auction'));
+  };
+})();
+
+</script>

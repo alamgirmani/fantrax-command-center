@@ -1,0 +1,619 @@
+{
+  "managerStats": {
+    "Goal Digger's XI": {
+      "trades": 3,
+      "tradeNet": 365.8,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 141.0
+    },
+    "Grey Wardens": {
+      "trades": 8,
+      "tradeNet": -4.0,
+      "budgetInTrades": 190.0,
+      "budgetOutTrades": 70.0
+    },
+    "Masters xi": {
+      "trades": 4,
+      "tradeNet": -483.8,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 0.0
+    },
+    "Red Pichu1117": {
+      "trades": 2,
+      "tradeNet": 3.5,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 100.0
+    },
+    "Feviquick 11": {
+      "trades": 10,
+      "tradeNet": -150.5,
+      "budgetInTrades": 551.0,
+      "budgetOutTrades": 0.0
+    },
+    "TrustTheProcessFC": {
+      "trades": 2,
+      "tradeNet": 2.0,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 100.0
+    },
+    "Building Contrect": {
+      "trades": 2,
+      "tradeNet": -147.5,
+      "budgetInTrades": 79.0,
+      "budgetOutTrades": 0.0
+    },
+    "Emperors United": {
+      "trades": 5,
+      "tradeNet": -177.0,
+      "budgetInTrades": 70.0,
+      "budgetOutTrades": 79.0
+    },
+    "Pontifex \u269c\ufe0f": {
+      "trades": 1,
+      "tradeNet": 375.0,
+      "budgetInTrades": 0.0,
+      "budgetOutTrades": 400.0
+    }
+  },
+  "trades": [
+    {
+      "season": "2024-25",
+      "date": "2024-08-12",
+      "teams": [
+        "Goal Digger's XI",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Cody Gakpo",
+          "team": "LIV",
+          "fpts": 291.5,
+          "from": "Grey Wardens",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "player",
+          "player": "Richarlison",
+          "team": "TOT",
+          "fpts": 62.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "budget",
+          "amount": 90.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-08-27",
+      "teams": [
+        "Grey Wardens",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Tomas Soucek",
+          "team": "WHU",
+          "fpts": 241.0,
+          "from": "Grey Wardens",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "Nicolas Jackson",
+          "team": "CHE",
+          "fpts": 237.5,
+          "from": "Masters xi",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-08-27",
+      "teams": [
+        "Grey Wardens",
+        "Red Pichu1117"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mason Mount",
+          "team": "MUN",
+          "fpts": 49.5,
+          "from": "Grey Wardens",
+          "to": "Red Pichu1117"
+        },
+        {
+          "type": "player",
+          "player": "Daichi Kamada",
+          "team": "CRY",
+          "fpts": 88.5,
+          "from": "Red Pichu1117",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "budget",
+          "amount": 100.0,
+          "from": "Red Pichu1117",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Dominik Szoboszlai",
+          "team": "LIV",
+          "fpts": 329.5,
+          "from": "Grey Wardens",
+          "to": "Red Pichu1117"
+        },
+        {
+          "type": "player",
+          "player": "Joelinton",
+          "team": "NEW",
+          "fpts": 200.5,
+          "from": "Red Pichu1117",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-08-30",
+      "teams": [
+        "Feviquick 11",
+        "Grey Wardens",
+        "TrustTheProcessFC"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Antonee Robinson",
+          "team": "FUL",
+          "fpts": 372.2,
+          "from": "Feviquick 11",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Adama Traore",
+          "team": "FUL",
+          "fpts": 250.5,
+          "from": "Grey Wardens",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "James Maddison",
+          "team": "TOT",
+          "fpts": 298.5,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "budget",
+          "amount": 100.0,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Kevin De Bruyne",
+          "team": "MCI",
+          "fpts": 275.0,
+          "from": "Feviquick 11",
+          "to": "TrustTheProcessFC"
+        }
+      ]
+    },
+    {
+      "season": "2024-25",
+      "date": "2024-09-18",
+      "teams": [
+        "Feviquick 11",
+        "Red Pichu1117"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Darwin Nunez",
+          "team": "LIV",
+          "fpts": 116.5,
+          "from": "Feviquick 11",
+          "to": "Red Pichu1117"
+        },
+        {
+          "type": "player",
+          "player": "Jurrien Timber",
+          "team": "ARS",
+          "fpts": 203.0,
+          "from": "Red Pichu1117",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-18",
+      "teams": [
+        "Feviquick 11",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Sandro Tonali",
+          "team": "NEW",
+          "fpts": 173.0,
+          "from": "Feviquick 11",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Pape Sarr",
+          "team": "TOT",
+          "fpts": 130.5,
+          "from": "Grey Wardens",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-19",
+      "teams": [
+        "Goal Digger's XI",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mohamed Salah",
+          "team": "LIV",
+          "fpts": 252.0,
+          "from": "Grey Wardens",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "player",
+          "player": "Kyle Walker",
+          "team": "BUR",
+          "fpts": 115.2,
+          "from": "Grey Wardens",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "player",
+          "player": "Chris Wood",
+          "team": "NOT",
+          "fpts": 66.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Daniel Munoz",
+          "team": "CRY",
+          "fpts": 354.0,
+          "from": "Goal Digger's XI",
+          "to": "Grey Wardens"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-25",
+      "teams": [
+        "Building Contrect",
+        "Emperors United"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Building Contrect",
+          "to": "Emperors United"
+        },
+        {
+          "type": "player",
+          "player": "Emiliano Buendia",
+          "team": "AVL",
+          "fpts": 187.0,
+          "from": "Emperors United",
+          "to": "Building Contrect"
+        },
+        {
+          "type": "budget",
+          "amount": 79.0,
+          "from": "Emperors United",
+          "to": "Building Contrect"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-27",
+      "teams": [
+        "Feviquick 11",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Cole Palmer",
+          "team": "CHE",
+          "fpts": 223.5,
+          "from": "Feviquick 11",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "Morgan Gibbs-White",
+          "team": "NOT",
+          "fpts": 396.5,
+          "from": "Masters xi",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Florian Wirtz",
+          "team": "LIV",
+          "fpts": 294.5,
+          "from": "Masters xi",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-29",
+      "teams": [
+        "Feviquick 11",
+        "TrustTheProcessFC"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Mohammed Kudus",
+          "team": "TOT",
+          "fpts": 186.0,
+          "from": "TrustTheProcessFC",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Eberechi Eze",
+          "team": "CRY/ARS",
+          "fpts": 211.5,
+          "from": "Feviquick 11",
+          "to": "TrustTheProcessFC"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-08-31",
+      "teams": [
+        "Feviquick 11",
+        "Pontifex \u269c\ufe0f"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Morgan Gibbs-White",
+          "team": "NOT",
+          "fpts": 396.5,
+          "from": "Feviquick 11",
+          "to": "Pontifex \u269c\ufe0f"
+        },
+        {
+          "type": "player",
+          "player": "Rico Lewis",
+          "team": "MCI",
+          "fpts": 21.5,
+          "from": "Pontifex \u269c\ufe0f",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "budget",
+          "amount": 400.0,
+          "from": "Pontifex \u269c\ufe0f",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-09-08",
+      "teams": [
+        "Building Contrect",
+        "Emperors United"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Benjamin Sesko",
+          "team": "MUN",
+          "fpts": 213.5,
+          "from": "Building Contrect",
+          "to": "Emperors United"
+        },
+        {
+          "type": "player",
+          "player": "Lucas Paqueta",
+          "team": "WHU",
+          "fpts": 157.5,
+          "from": "Emperors United",
+          "to": "Building Contrect"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-09-25",
+      "teams": [
+        "Feviquick 11",
+        "Goal Digger's XI"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Alexis Mac Allister",
+          "team": "LIV",
+          "fpts": 189.0,
+          "from": "Feviquick 11",
+          "to": "Goal Digger's XI"
+        },
+        {
+          "type": "budget",
+          "amount": 51.0,
+          "from": "Goal Digger's XI",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-10-24",
+      "teams": [
+        "Emperors United",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Bernardo Silva",
+          "team": "MCI",
+          "fpts": 208.0,
+          "from": "Emperors United",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "Yasin Ayari",
+          "team": "BHA",
+          "fpts": 171.0,
+          "from": "Masters xi",
+          "to": "Emperors United"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-12-05",
+      "teams": [
+        "Emperors United",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Emperors United",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "budget",
+          "amount": 70.0,
+          "from": "Grey Wardens",
+          "to": "Emperors United"
+        },
+        {
+          "type": "player",
+          "player": "Diego Gomez",
+          "team": "BHA",
+          "fpts": 216.5,
+          "from": "Grey Wardens",
+          "to": "(Drop)"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-12-06",
+      "teams": [
+        "Emperors United",
+        "Feviquick 11"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Bruno Guimaraes",
+          "team": "NEW",
+          "fpts": 318.5,
+          "from": "Emperors United",
+          "to": "Feviquick 11"
+        },
+        {
+          "type": "player",
+          "player": "Cody Gakpo",
+          "team": "LIV",
+          "fpts": 309.5,
+          "from": "Feviquick 11",
+          "to": "Emperors United"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2025-12-09",
+      "teams": [
+        "Feviquick 11",
+        "Masters xi"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Jo\u00e3o Palhinha",
+          "team": "TOT",
+          "fpts": 188.0,
+          "from": "Feviquick 11",
+          "to": "Masters xi"
+        },
+        {
+          "type": "player",
+          "player": "William Saliba",
+          "team": "ARS",
+          "fpts": 244.8,
+          "from": "Masters xi",
+          "to": "Feviquick 11"
+        }
+      ]
+    },
+    {
+      "season": "2025-26",
+      "date": "2026-01-29",
+      "teams": [
+        "Feviquick 11",
+        "Grey Wardens"
+      ],
+      "assets": [
+        {
+          "type": "player",
+          "player": "Bruno Guimaraes",
+          "team": "NEW",
+          "fpts": 318.5,
+          "from": "Feviquick 11",
+          "to": "Grey Wardens"
+        },
+        {
+          "type": "player",
+          "player": "Kevin Schade",
+          "team": "BRF",
+          "fpts": 278.5,
+          "from": "Grey Wardens",
+          "to": "Feviquick 11"
+        }
+      ]
+    }
+  ]
+}
