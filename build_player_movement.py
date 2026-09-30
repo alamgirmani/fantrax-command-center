@@ -390,6 +390,36 @@ def build_holding_watch(watch):
 """
 
 
+def build_budget_card(budget_rows):
+    """Added 2026-09-09 -- no live 'how much money does this manager have
+    left' view existed anywhere despite the $1,500 season budget rule
+    already being correctly modeled. Extended 2026-09-17 to also net
+    budget moved via trades (see live_pipeline.waiver_budget_remaining's
+    docstring for the specific bug this caught). Red-flags anyone at
+    <=$100 remaining -- effectively priced out of any further contested
+    waiver claim for the rest of the season."""
+    body = ''.join(
+        f'<tr{eu_row(r["manager"])}><td>{esc(r["manager"])}</td>'
+        f'<td class="num">{money(r["auctionSpend"])}</td><td class="num">{money(r["waiverSpend"])}</td>'
+        f'<td class="num">{("+$" + str(round(r["tradeBudgetNet"])) if r["tradeBudgetNet"] > 0 else ("-$" + str(round(abs(r["tradeBudgetNet"]))) if r["tradeBudgetNet"] < 0 else "&mdash;"))}</td>'
+        f'<td class="num" style="font-weight:700;{"color:var(--status-critical);" if r["budgetRemaining"] <= 100 else ""}">{money(r["budgetRemaining"])}</td></tr>'
+        for r in budget_rows
+    )
+    table = (
+        '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction spend</th>'
+        '<th class="num">Waiver/FA spend</th><th class="num">Trade $ net</th>'
+        '<th class="num">Budget remaining</th></tr></thead>'
+        f'<tbody>{body}</tbody></table>'
+    )
+    return f"""
+<div class="card">
+  <h2>Season budget remaining</h2>
+  <p class="card-sub">$1,500 season budget per manager (fixed auction spend + every waiver/FA bid since, netted against any budget moved via trade). Sorted tightest-first &mdash; a manager at $100 or less (flagged red) is effectively priced out of outbidding you on any further contested waiver claim for the rest of the season.</p>
+  <div style="overflow-x:auto;">{table}</div>
+</div>
+"""
+
+
 PAGE_SIZE_MOVEMENT_LOG = 25
 
 
@@ -503,6 +533,8 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
     for r in watch['rows']:
         cold_holds_by_mgr[r['owner']] = cold_holds_by_mgr.get(r['owner'], 0) + 1
 
+    budget_rows = lp.waiver_budget_remaining(state['claim_pairs'], trade_events=state.get('trade_events'))
+
     section = f"""
 <section id="tab-playermovement">
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Player Movement</div>
@@ -512,6 +544,7 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   {build_scorecard(summary, cold_holds_by_mgr)}
   {build_misses_card(misses)}
   {build_sniper_card(sniper_rows)}
+  {build_budget_card(budget_rows)}
   {build_regret_list(timeline)}
   {build_reactive_pickups(reactive)}
   {build_holding_watch(watch)}

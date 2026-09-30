@@ -58,6 +58,13 @@ def build_efficiency_card(state, players):
     # for the rest of the season draw from a SEPARATE $500 base PLUS whatever
     # of the $1,000 auction purse went unspent — evaluated separately here
     # rather than lumped into one $/pt number, per the user (2026-08-26).
+    # Trade-budget net per manager (added 2026-09-17) -- this card's own
+    # waiverRemaining calc predates any trade ever carrying a budget asset,
+    # so it never had a way to reflect $ moved via trade. Reuse
+    # lp.waiver_budget_remaining's already-correct netting instead of
+    # re-deriving it a second time here.
+    budget_by_mgr = {r['manager']: r for r in lp.waiver_budget_remaining(state['claim_pairs'], trade_events=state.get('trade_events'))}
+
     team_rows = []
     for m in lp.MGR_ORDER:
         auction_rows = lp.cost_points_list(players, latest_week, manager_filter=m, player_weeks=player_weeks, pool_filter='auction')
@@ -71,7 +78,8 @@ def build_efficiency_card(state, players):
         # gone whether or not the pickup is still on the roster, same logic
         # as the fixed auction spend above.
         waiver_spend_alltime = sum(p.get('bid') or 0 for p in state['claim_pairs'] if p['manager'] == m)
-        waiver_remaining = round(waiver_pool_total - waiver_spend_alltime, 2)
+        trade_net = (budget_by_mgr.get(m) or {}).get('tradeBudgetNet', 0.0)
+        waiver_remaining = round(waiver_pool_total - waiver_spend_alltime + trade_net, 2)
         waiver_spend_rostered = sum(r['bid'] for r in waiver_rows)
         waiver_pts = sum(r['fpts'] for r in waiver_rows)
         waiver_dpp = (waiver_spend_rostered / waiver_pts) if waiver_pts > 0 else None

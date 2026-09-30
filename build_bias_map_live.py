@@ -67,9 +67,6 @@ FANTRAX_DIR = os.path.dirname(os.path.abspath(__file__))
 BIAS_HOT_HINTS = ['Churn', 'Wizard', 'Volume', 'Compulsive', 'Explosive', 'Fast Start', 'Loss-Chaser', 'Action-Bias']
 BIAS_COLD_HINTS = ['Ghost', 'Passive', 'Rare', 'Quietly', 'Risk-Averse', 'Status-Quo']
 
-COPYCAT_MIN_DAYS = 3          # matches live_pipeline.copycat_watch's own default
-COPYCAT_DISPLAY_MAX_DAYS = 1.5  # tighter window actually SHOWN on the page (see build_copycat_card)
-COPYCAT_DISPLAY_N = 8
 
 
 def you_tag(name):
@@ -526,29 +523,61 @@ def build_engine_mismatch_card(engine_mismatches, profiles):
 """
 
 
-def build_copycat_card(claim_pairs, players):
-    all_rows = lp.copycat_watch(claim_pairs, players, min_days=COPYCAT_MIN_DAYS)
-    shown = [r for r in all_rows if r['gapDays'] <= COPYCAT_DISPLAY_MAX_DAYS][:COPYCAT_DISPLAY_N]
-    if not shown:
+# "Copycat watch" cut outright 2026-09-17 -- user's call, "doesn't hold up
+# for me". Different from this project's usual "never delete, just stop
+# calling" convention: that convention is for refactor-orphaned code whose
+# underlying analysis is still valid. Here the user judged the underlying
+# ANALYSIS invalid, not just misplaced -- the same "cut outright" precedent
+# already used for SWOT's build_behavior_table() (2026-09-10, a genuinely
+# diverging duplicate). Function removed entirely; do not silently bring
+# this back.
+
+
+def build_category_leak_card(state, players):
+    """Added 2026-09-17, direct answer to 'something deeper, not visible on
+    surface level' -- rolls up two category-level scoring leaks (discipline
+    cards, clean-sheet equity split by GK vs. outfield-defender) that sit
+    buried inside the per-category breakdown and are never surfaced as a
+    manager-level pattern anywhere else on the app. Diagnostic only; the
+    matching fix (cross-referencing a leaking manager's weak axis against
+    real available free agents) lives on Player Intelligence's
+    consolidated suggestions card instead -- this project's "one canonical
+    home per computation" split between diagnosis and fix."""
+    disc = {r['manager']: r for r in lp.discipline_leak_summary(state, players)}
+    cs = {r['manager']: r for r in lp.clean_sheet_equity_summary(state)}
+    if not disc or not cs:
         return (
-            '<div class="card"><h2>Copycat watch</h2>'
-            '<p class="card-sub">No same-position follow-claims within a day of a rival\'s move on record yet.</p></div>'
+            '<div class="card"><h2>Category leak scorecard &mdash; discipline &amp; clean sheets</h2>'
+            '<p class="card-sub">Not enough standings data loaded yet.</p></div>'
         )
-    body = ''.join(
-        f'<tr><td>{esc(r["leader"])}</td><td>{esc(r["leaderPlayer"])} ({esc(r["leaderPos"])}, {money(r["leaderBid"])})</td>'
-        f'<td>{esc(r["follower"])}</td><td>{esc(r["followerPlayer"])} ({money(r["followerBid"])})</td>'
-        f'<td class="num">{r["gapDays"]*24:.0f}h</td></tr>'
-        for r in shown
-    )
+    rows_html = []
+    for m in lp.MGR_ORDER:
+        d, c = disc.get(m), cs.get(m)
+        if not d or not c:
+            continue
+        d_color = 'var(--status-critical)' if d['leak'] else 'var(--text-secondary)'
+        c_color = 'var(--status-critical)' if c['leak'] else 'var(--text-secondary)'
+        rate_str = f"{d['cardsPer100Gp']:.1f}" if d['cardsPer100Gp'] is not None else '&mdash;'
+        rows_html.append(
+            f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>'
+            f'<td class="num" style="color:{d_color};">{d["ptsLost"]:.1f}</td>'
+            f'<td class="num">{d["ycCount"]:.0f}/{d["rcCount"]:.0f}/{d["sycCount"]:.0f}</td>'
+            f'<td class="num">{rate_str}</td>'
+            f'<td class="num">{c["gkCsPts"]:.1f}</td>'
+            f'<td class="num">{c["ofCsPts"]:.1f}</td>'
+            f'<td class="num" style="color:{c_color};">{c["totalCsPts"]:.1f}</td></tr>'
+        )
     table = (
-        '<table class="data-table"><thead><tr><th>Moved first</th><th>Claimed</th>'
-        '<th>Followed</th><th>Claimed</th><th class="num">Gap</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        '<table class="data-table"><thead><tr><th>Manager</th>'
+        '<th class="num">Pts lost to cards</th><th class="num">YC/RC/SYC</th>'
+        '<th class="num">Cards/100 GP</th><th class="num">GK-CS pts</th>'
+        '<th class="num">OF-CS pts</th><th class="num">Total CS pts</th></tr></thead>'
+        f'<tbody>{"".join(rows_html)}</tbody></table>'
     )
     return f"""
 <div class="card">
-  <h2>Copycat watch &mdash; possible followers</h2>
-  <p class="card-sub"><b>Speculative, correlation not proof:</b> flags a DIFFERENT manager claiming a player at the SAME position within {COPYCAT_DISPLAY_MAX_DAYS:.0f} day{'s' if COPYCAT_DISPLAY_MAX_DAYS != 1 else ''} of a rival's claim. Position is a coarse "type" signal &mdash; the only one every claim reliably carries, not a claim these are similar players. Two managers can easily and independently spot the same real opportunity (an injury, a fixture swing, a breakout everyone saw) without either one copying the other. Read this as "worth watching," never as confirmed intent. Tightest {len(shown)} gaps shown of {len(all_rows)} total pairs found within {COPYCAT_MIN_DAYS} days at any gap.</p>
+  <h2>Category leak scorecard &mdash; discipline &amp; clean sheets</h2>
+  <p class="card-sub">Two category-level leaks, buried inside the per-category breakdown, rolled up per manager. <b>Discipline:</b> real points lost to YC/RC/SYC this league's scoring rulebook (RC=-7, YC=-2 at every position) actually charges &mdash; a red pts-lost figure marks the 3 worst leakers. <b>Clean sheets:</b> GK-position CS (worth 8) and outfield-defender CS (worth 7) are scored as two SEPARATE categories in this league &mdash; easy to read as one number but a real gap can hide on just one axis while the total looks fine. Red total marks a manager in the bottom 3 on either the GK or the OF axis alone, not just the combined total.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -674,7 +703,7 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   {build_schedule_luck_card(schedule_luck)}
   {build_bid_timing_card(state, players)}
   {build_engine_mismatch_card(engine_mismatches, profiles)}
-  {build_copycat_card(state['claim_pairs'], players)}
+  {build_category_leak_card(state, players)}
   {build_trade_card(state)}
 
   <p style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:16px;">Computed by Claude from the files sent in chat &mdash; regenerated every Tuesday/Thursday (or ad hoc for trades/FA moves). No upload UI on this page by design.</p>

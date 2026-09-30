@@ -1293,6 +1293,59 @@ def auction_spend_by_manager(rosters_csv_path=f'{FANTRAX_DIR}/current_rosters_v2
     return spend
 
 
+def waiver_budget_remaining(claim_pairs, rosters_csv_path=f'{FANTRAX_DIR}/current_rosters_v2.csv', trade_events=None):
+    """Live 'how much money does this manager still have' read -- added
+    2026-09-09. Since SEASON_BUDGET == AUCTION_BUDGET + WAIVER_BASE_BUDGET,
+    the arithmetic collapses to one subtraction:
+
+        budgetRemaining = SEASON_BUDGET - auctionSpend - waiverSpend +/- tradeBudgetNet
+
+    auctionSpend comes from auction_spend_by_manager() (fixed at draft day).
+    waiverSpend sums EVERY claim_pairs 'bid' for that manager (free pickups
+    contribute 0 naturally, since their bid is 0/None).
+
+    `trade_events` (added 2026-09-17, the day this league's first-ever
+    in-season trade included a budget-only asset): season budget can also
+    move hands via a trade, not just be spent. Nets each manager's
+    {'type': 'budget', 'amount', 'from', 'to'} trade assets and folds the
+    total into budgetRemaining. Optional and defaults to None (treated as
+    no trades) for backward compatibility.
+
+    Returns a list of {manager, auctionSpend, waiverSpend, tradeBudgetNet,
+    totalSpend, budgetRemaining}, sorted ascending by budgetRemaining
+    (tightest budget first -- who's closest to being priced out of the
+    rest of the season)."""
+    auction_spend = auction_spend_by_manager(rosters_csv_path)
+    waiver_spend = {}
+    for p in claim_pairs:
+        mgr = p.get('manager')
+        if not mgr:
+            continue
+        waiver_spend[mgr] = waiver_spend.get(mgr, 0.0) + (p.get('bid') or 0.0)
+    trade_budget_net = {}
+    for e in (trade_events or []):
+        for a in e.get('assets', []):
+            if a.get('type') != 'budget':
+                continue
+            amt = a.get('amount') or 0.0
+            if a.get('from'):
+                trade_budget_net[a['from']] = trade_budget_net.get(a['from'], 0.0) - amt
+            if a.get('to'):
+                trade_budget_net[a['to']] = trade_budget_net.get(a['to'], 0.0) + amt
+    out = []
+    for mgr in MGR_ORDER:
+        a_spend = round(auction_spend.get(mgr, 0.0), 2)
+        w_spend = round(waiver_spend.get(mgr, 0.0), 2)
+        t_net = round(trade_budget_net.get(mgr, 0.0), 2)
+        total_spend = round(a_spend + w_spend, 2)
+        out.append({
+            'manager': mgr, 'auctionSpend': a_spend, 'waiverSpend': w_spend, 'tradeBudgetNet': t_net,
+            'totalSpend': total_spend, 'budgetRemaining': round(SEASON_BUDGET - total_spend + t_net, 2),
+        })
+    out.sort(key=lambda r: r['budgetRemaining'])
+    return out
+
+
 def waiver_summary(manager, claim_pairs, player_weeks=None):
     """$/pt efficiency for a manager's waiver-pool spend. `gained` is points
     the ADDED player has scored SINCE that specific acquisition (via
@@ -2323,6 +2376,131 @@ def undervalued_metrics(players_index, latest_week, top_n=6):
 
 PLAYER_TRAIT_MIN_WEEKS = 3
 
+DISCIPLINE_CATS = ('YC', 'RC', 'SYC')
+LEAK_FLAG_BOTTOM_N = 3
+
+
+def discipline_leak_summary(state, players_index=None):
+    """Added 2026-09-17 -- 'something deeper, not visible on surface level'
+    per the user's direct ask. Every YC/RC/SYC a manager's owned players
+    pick up costs real points in this league's scoring rulebook (RC=-7,
+    YC=-2 at every position; SYC only exists in the GK category schema).
+    Nobody was surfacing this as its own discipline signal -- it's buried
+    as one line item inside the category breakdown, never rolled up per
+    manager. Reads the latest standings_weeks snapshot's pointsGk/pointsOf
+    (FPts already lost to cards) and statsGk/statsOf (raw counts, for a
+    rate) for every manager.
+
+    Returns a list of {manager, ptsLost, ycCount, rcCount, sycCount,
+    totalGp, cardsPer100Gp, rank, leak}, sorted worst-leak-first (most
+    points lost to cards). `leak` is True for the bottom LEAK_FLAG_BOTTOM_N
+    managers by ptsLost."""
+    weeks = state.get('standings_weeks') or []
+    if not weeks:
+        return []
+    latest = weeks[-1]
+    pts_gk, pts_of = latest.get('pointsGk', {}), latest.get('pointsOf', {})
+    stats_gk, stats_of = latest.get('statsGk', {}), latest.get('statsOf', {})
+    standings = latest.get('standings', {})
+    out = []
+    for mgr in MGR_ORDER:
+        gk_cats = (pts_gk.get(mgr) or {}).get('cats', {})
+        of_cats = (pts_of.get(mgr) or {}).get('cats', {})
+        pts_lost = -(sum(gk_cats.get(c, 0.0) for c in DISCIPLINE_CATS) +
+                     sum(of_cats.get(c, 0.0) for c in DISCIPLINE_CATS))
+        gk_stat_cats = (stats_gk.get(mgr) or {}).get('cats', {})
+        of_stat_cats = (stats_of.get(mgr) or {}).get('cats', {})
+        yc = gk_stat_cats.get('YC', 0.0) + of_stat_cats.get('YC', 0.0)
+        rc = gk_stat_cats.get('RC', 0.0) + of_stat_cats.get('RC', 0.0)
+        syc = gk_stat_cats.get('SYC', 0.0) + of_stat_cats.get('SYC', 0.0)
+        total_gp = (standings.get(mgr) or {}).get('gp') or 0
+        rate = round((yc + rc + syc) / total_gp * 100, 2) if total_gp else None
+        out.append({
+            'manager': mgr, 'ptsLost': round(pts_lost, 2), 'ycCount': int(yc),
+            'rcCount': int(rc), 'sycCount': int(syc), 'totalGp': total_gp,
+            'cardsPer100Gp': rate,
+        })
+    out.sort(key=lambda r: -r['ptsLost'])
+    for i, r in enumerate(out):
+        r['rank'] = i + 1
+        r['leak'] = i < LEAK_FLAG_BOTTOM_N
+    return out
+
+
+def clean_sheet_equity_summary(state):
+    """Added 2026-09-17, alongside discipline_leak_summary -- the other
+    'deeper' find. This league scores GK-position clean sheets (CS=8) and
+    OUTFIELD-DEFENDER clean sheets (CS=7) as two SEPARATE categories
+    (pointsGk['cats']['CS'] vs pointsOf['cats']['CS']) -- easy to conflate
+    into one 'clean sheet points' number, and a manager can look strong on
+    total CS points while being a genuine outlier on just one of the two
+    axes (this is exactly what happened with Emperors United's own GK spot
+    at GW5 -- 0.0 GK-CS points, while total CS was merely 3rd-worst, not
+    worst; caught and self-corrected before being reported as a whole-squad
+    weakness, see the project's own notes on this).
+
+    Returns a list of {manager, gkCsPts, ofCsPts, totalCsPts, gkGaPts,
+    ofGadPts, rank, leak}, rank by totalCsPts descending (1 = best clean
+    sheet equity). `leak` is True if the manager is in the bottom
+    LEAK_FLAG_BOTTOM_N on EITHER the GK-CS or the OF-CS axis alone."""
+    weeks = state.get('standings_weeks') or []
+    if not weeks:
+        return []
+    latest = weeks[-1]
+    pts_gk, pts_of = latest.get('pointsGk', {}), latest.get('pointsOf', {})
+    rows = {}
+    for mgr in MGR_ORDER:
+        gk_cats = (pts_gk.get(mgr) or {}).get('cats', {})
+        of_cats = (pts_of.get(mgr) or {}).get('cats', {})
+        gk_cs = gk_cats.get('CS', 0.0)
+        of_cs = of_cats.get('CS', 0.0)
+        rows[mgr] = {
+            'manager': mgr, 'gkCsPts': round(gk_cs, 2), 'ofCsPts': round(of_cs, 2),
+            'totalCsPts': round(gk_cs + of_cs, 2),
+            'gkGaPts': round(gk_cats.get('GA', 0.0), 2),
+            'ofGadPts': round(of_cats.get('GAD', 0.0), 2),
+        }
+    out = list(rows.values())
+    out.sort(key=lambda r: -r['totalCsPts'])
+    for i, r in enumerate(out):
+        r['rank'] = i + 1
+    gk_bottom = {r['manager'] for r in sorted(out, key=lambda r: r['gkCsPts'])[:LEAK_FLAG_BOTTOM_N]}
+    of_bottom = {r['manager'] for r in sorted(out, key=lambda r: r['ofCsPts'])[:LEAK_FLAG_BOTTOM_N]}
+    for r in out:
+        r['leak'] = r['manager'] in gk_bottom or r['manager'] in of_bottom
+    return out
+
+
+def clean_sheet_fa_finder(players_index, latest_week, pos, min_gp=2, top_n=5):
+    """Added 2026-09-17 -- turns clean_sheet_equity_summary's diagnosis into
+    an actionable fix: given a leaking manager's weak axis (pos='G' for a
+    GK-CS gap, pos='D' for an outfield-defender gap), finds actual unowned
+    free agents at that position with real clean-sheet output right now.
+    Gated at min_gp so a single-game fluke doesn't surface. Returns
+    {name, team, gp, cs, fpts, fpg} rows, sorted by CS descending then
+    FPG descending, top_n only."""
+    if not latest_week:
+        return []
+    stats = latest_week.get('stats', {})
+    rows = []
+    for pid, s in stats.items():
+        p = (players_index or {}).get(pid)
+        if p and p.get('owned'):
+            continue
+        player_pos = (p.get('pos') if p else None) or s.get('pos') or ''
+        if player_pos != pos:
+            continue
+        gp = s.get('GP', 0)
+        if gp < min_gp:
+            continue
+        cs = s.get('raw', {}).get('CS', 0.0)
+        rows.append({
+            'name': s.get('name', pid), 'team': s.get('team'), 'gp': gp,
+            'cs': cs, 'fpts': s.get('FPts', 0.0), 'fpg': s.get('FPG', 0.0),
+        })
+    rows.sort(key=lambda r: (-r['cs'], -r['fpg']))
+    return rows[:top_n]
+
 
 def recent_window_avg(pid, player_weeks, n=3):
     """Average non-cumulative weekly FPts over just the most recent `n`
@@ -2914,8 +3092,15 @@ def build_asset_timeline(state, players_orig, players_current):
             post_drop_pts = stints[-1].get('gapPts')
 
         timeline[pid] = {
-            'name': p_orig.get('name') or p_cur.get('name'), 'pos': p_orig.get('pos') or p_cur.get('pos'),
-            'team': p_orig.get('team') or p_cur.get('team'),
+            # pos/team: prefer the PATCHED/current index (p_cur), which is
+            # kept live-refreshed by refresh_positions_from_live_stats() --
+            # fixed 2026-09-09 after this previously read p_orig FIRST
+            # (the deliberately-unpatched draft-day snapshot), silently
+            # making the live-refresh fix dead code for every player whose
+            # pos/team had actually changed since draft day (e.g. Jack
+            # Hinshelwood tagged 'D' here despite being a midfielder).
+            'name': p_orig.get('name') or p_cur.get('name'), 'pos': p_cur.get('pos') or p_orig.get('pos'),
+            'team': p_cur.get('team') or p_orig.get('team'),
             'currentOwner': p_cur.get('owner'), 'currentStatus': current_status,
             'stints': stints, 'totalPts': total_pts, 'postDropPts': post_drop_pts,
         }
