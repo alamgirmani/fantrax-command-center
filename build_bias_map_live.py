@@ -44,6 +44,7 @@ never delete, just stop calling):
     shell) — see that file's own updated NAV list.
 """
 import os
+from datetime import datetime
 import live_pipeline as lp
 import build_live_state as bls
 from render_utils import esc, fmt1, money, dpp, eu_row
@@ -540,6 +541,15 @@ def build_trade_card(state):
     # simple (count + teams involved) rather than over-building a feature
     # against zero real examples. Extend once real trade data exists to see
     # what's actually worth showing.
+    #
+    # Sort oldest-to-newest for display (found 2026-09-30: events were being
+    # rendered in raw state-list order, which is NOT chronological -- e.g.
+    # Sep 15 / Sep 14 / Sep 21 with 3 real trades on the board. `dt` is
+    # Fantrax's raw export string ("Tue Sep 15, 2026, 2:00AM"), which does not
+    # sort correctly as text since it leads with a weekday abbreviation, not
+    # the year. lp.parse_date() already knows this exact format -- reuse it
+    # here instead of adding a second date parser.
+    events = sorted(events, key=lambda e: lp.parse_date(e.get('dt')) or datetime.min)
     rows_html = ''.join(
         f"<tr><td>{esc(e.get('dt'))}</td><td>{esc(' &harr; '.join(e.get('teams', [])))}</td>"
         f"<td>{len(e.get('assets', []))} asset(s)</td></tr>"
