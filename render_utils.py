@@ -43,3 +43,27 @@ def eu_row(name):
 
 # Alias -- build_swot_behavior.py's existing name for the identical function.
 eu_attr = eu_row
+
+
+def pos_badge(pos, pos_eligible=None):
+    """Renders a player's displayed position with any additional eligibility
+    appended (e.g. 'F/M' for a player whose primary is F but who's also
+    eligible at M) -- plain `pos` when there's no additional eligibility to
+    show. Added 2026-09-09 alongside the posEligible data-layer threading
+    (see live_pipeline._parse_pos_eligible's docstring).
+
+    Deliberately filters the displayed `pos` OUT of `pos_eligible` when
+    building the suffix, rather than assuming `pos_eligible[0] == pos` --
+    the two are read from genuinely different source columns in this
+    project's CSVs and can disagree on which position is "primary" even
+    when they agree on the full eligible SET (e.g. Matheus Cunha: the
+    draft-day fair-value file's Pos column says 'F', the live/reconciled
+    players index says 'M', both agree the full set is {'M','F'}). Under
+    the naive pos_eligible[1:] approach this produced the nonsensical
+    self-referencing "F/F" for exactly this case -- caught by screenshotting
+    the rendered table, not by reasoning about it in the abstract."""
+    p = esc(pos)
+    if not pos_eligible:
+        return p
+    others = [esc(e) for e in pos_eligible if e != pos]
+    return p if not others else f'{p}/{"/".join(others)}'

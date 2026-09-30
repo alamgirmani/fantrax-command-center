@@ -25,7 +25,7 @@ by Claude every time new gameweek files come in.
 """
 import os
 import live_pipeline as lp
-from render_utils import esc, fmt1, money, eu_row
+from render_utils import esc, fmt1, money, eu_row, pos_badge
 
 FANTRAX_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -212,7 +212,7 @@ def build_traits_section(state, players):
         if not rows:
             return '<p style="color:var(--text-muted);font-size:12px;">None yet.</p>'
         items = ''.join(
-            f'<li><b>{esc(r["name"])}</b> ({esc(r["pos"])}, {esc(r["owner"] or "FA")}) &mdash; {metric_label} {fmt(r[metric_key])}</li>'
+            f'<li><b>{esc(r["name"])}</b> ({pos_badge(r["pos"], r.get("posEligible"))}, {esc(r["owner"] or "FA")}) &mdash; {metric_label} {fmt(r[metric_key])}</li>'
             for r in rows
         )
         return f'<ul class="pi-mini-list">{items}</ul>'
@@ -235,7 +235,7 @@ def build_traits_section(state, players):
 
     top_rows = traits[:40]
     table_rows = ''.join(
-        f'<tr><td>{esc(t["name"])}</td><td>{esc(t["pos"])}</td><td>{esc(t["owner"] or "FA")}</td>'
+        f'<tr><td>{esc(t["name"])}</td><td>{pos_badge(t["pos"], t.get("posEligible"))}</td><td>{esc(t["owner"] or "FA")}</td>'
         f'<td class="num">{fmt1(t["avg"])}</td><td class="num">{fmt1(t["ceiling"])}</td><td class="num">{fmt1(t["floor"])}</td>'
         f'<td class="num">{fmt1(t["coefVar"])}</td><td class="num">{t["trendPct"]:+.0f}%</td>'
         f'<td>{"".join(_trait_badge(tag) for tag in t["tags"])}</td></tr>'
@@ -255,6 +255,82 @@ def build_traits_section(state, players):
   {grid}
   <p style="font-size:12.5px;font-weight:700;margin:14px 0 4px;">Full list, sorted by season average (top 40 shown)</p>
   <div style="overflow-x:auto;">{table}</div>
+</div>
+"""
+
+
+def build_clean_sheet_fix_card(state, players):
+    """Added 2026-09-30 -- the actionable companion to Bias Map's diagnostic
+    'Category leak scorecard' (build_bias_map_live.build_category_leak_card,
+    which surfaces lp.clean_sheet_equity_summary()'s GK-CS vs. OF-CS split
+    per manager). That card diagnoses WHO is leaking; this one answers
+    'what can they actually do about it right now' by cross-referencing
+    each leaking manager's weak axis against real unowned free agents with
+    real clean-sheet output this week (lp.clean_sheet_fa_finder(), added
+    2026-09-17 alongside the diagnosis but never wired into any card until
+    now). Deliberately a standalone card, not nested inside a pre-existing
+    'consolidated suggestions card' -- this baseline has no such card to
+    nest inside, and inventing one's shape from scratch wasn't part of this
+    reconstruction's scope."""
+    latest_week = state['player_weeks'][-1] if state['player_weeks'] else None
+    if not latest_week:
+        return (
+            '<div class="card"><h2>Clean-sheet fix &mdash; who\'s leaking, and who\'s actually available</h2>'
+            '<p class="card-sub">No live gameweek data loaded yet.</p></div>'
+        )
+    cs = lp.clean_sheet_equity_summary(state)
+    if not cs:
+        return (
+            '<div class="card"><h2>Clean-sheet fix &mdash; who\'s leaking, and who\'s actually available</h2>'
+            '<p class="card-sub">Not enough standings data loaded yet.</p></div>'
+        )
+    n = lp.LEAK_FLAG_BOTTOM_N
+    gk_bottom = {r['manager'] for r in sorted(cs, key=lambda r: r['gkCsPts'])[:n]}
+    of_bottom = {r['manager'] for r in sorted(cs, key=lambda r: r['ofCsPts'])[:n]}
+    by_mgr = {r['manager']: r for r in cs}
+
+    sections = []
+    for mgr in lp.MGR_ORDER:
+        r = by_mgr.get(mgr)
+        if not r:
+            continue
+        axes = []
+        if mgr in gk_bottom:
+            axes.append(('G', 'goalkeeper', r['gkCsPts']))
+        if mgr in of_bottom:
+            axes.append(('D', 'outfield-defender', r['ofCsPts']))
+        if not axes:
+            continue
+        axis_blocks = []
+        for pos, label, pts in axes:
+            fa_rows = lp.clean_sheet_fa_finder(players, latest_week, pos)
+            if fa_rows:
+                items = ''.join(
+                    f'<li><b>{esc(f["name"])}</b> ({esc(f["team"])}) &mdash; {f["cs"]:.0f} clean sheet(s) in {f["gp"]} GP, {fmt1(f["fpg"])} FP/G</li>'
+                    for f in fa_rows
+                )
+                fa_html = f'<ul class="pi-mini-list">{items}</ul>'
+            else:
+                fa_html = '<p style="color:var(--text-muted);font-size:12px;">No qualifying free agent at this position right now.</p>'
+            axis_blocks.append(
+                f'<div style="margin-bottom:10px;"><p style="font-size:12px;margin:0 0 4px;">'
+                f'Weak axis: <b>{label}</b> clean sheets ({pts:.1f} pts so far, bottom {n} in the league) &mdash; real free agents available now:</p>{fa_html}</div>'
+            )
+        sections.append(
+            f'<div style="margin-bottom:14px;"><h3 style="font-size:13px;margin:0 0 6px;">{esc(mgr)}{" (you)" if mgr == lp.USER_MGR else ""}</h3>{"".join(axis_blocks)}</div>'
+        )
+
+    if not sections:
+        return (
+            '<div class="card"><h2>Clean-sheet fix &mdash; who\'s leaking, and who\'s actually available</h2>'
+            f'<p class="card-sub">Nobody is currently in the bottom {n} on either clean-sheet axis &mdash; no fix needed right now.</p></div>'
+        )
+
+    return f"""
+<div class="card">
+  <h2>Clean-sheet fix &mdash; who's leaking, and who's actually available</h2>
+  <p class="card-sub">Bias Map's category-leak scorecard diagnoses the gap (GK-position and outfield-defender clean sheets are scored as two SEPARATE categories in this league); this cross-references each leaking manager's specific weak axis against real unowned free agents with real clean-sheet output THIS week &mdash; not a hypothetical fix. Gated at 2+ games played so a single-game fluke doesn't surface. Only managers in the bottom {n} on either axis are shown.</p>
+  {"".join(sections)}
 </div>
 """
 
@@ -325,6 +401,7 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   {build_intro(state)}
   {build_engines_section(state, players, free_agent_rows)}
   {build_traits_section(state, players)}
+  {build_clean_sheet_fix_card(state, players)}
   {build_undervalued_section(state, players)}
 
   <p style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:16px;">Computed by Claude from the files sent in chat &mdash; regenerated every Tuesday/Thursday (or ad hoc for trades/FA moves). No upload UI on this page by design.</p>

@@ -200,6 +200,7 @@
     <div class="main-tab-group-btns">
       <button class="main-tab-btn" data-tab="dashboard" type="button">Draft Tracker</button>
       <button class="main-tab-btn" data-tab="intel" type="button">Transactions & Auction Behavior</button>
+      <button class="main-tab-btn" data-tab="reference" type="button">Draft-Day & Market Reference</button>
     </div>
   </nav>
 
@@ -1192,16 +1193,43 @@
 
 </script>
 
+<style>
+
+#tab-reference .swot-quadrant-grid { margin-top: 10px; }
+#tab-reference .swot-box { border-radius: 12px; padding: 16px 18px; }
+#tab-reference .swot-box h3 { margin: 0 0 10px; font-size: 13.5px; font-weight: 800; letter-spacing: .01em; display:flex; align-items:center; gap:7px; }
+#tab-reference .swot-box ul { margin: 0; padding-left: 18px; }
+#tab-reference .swot-box li { font-size: 13px; line-height: 1.55; margin-bottom: 10px; color: var(--text-primary); }
+#tab-reference .swot-s-box { background: var(--pos-band); } #tab-reference .swot-s-box h3 { color: var(--pos-ink); }
+#tab-reference .swot-w-box { background: var(--neg-band); } #tab-reference .swot-w-box h3 { color: var(--neg-ink); }
+#tab-reference .swot-t-box { background: var(--warn-band); } #tab-reference .swot-t-box h3 { color: var(--warn-ink); }
+
+</style>
+<section id="tab-reference" class="main-tab-panel" hidden>
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Draft-Day &amp; Market Reference</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">Permanently-static content, out of the live zone for good</h1>
+  <div class="card"><p class="card-sub" style="margin:0;">Everything on this tab is true because it's about something that already happened &mdash; the draft, and two closed seasons. It never needs to be recomputed, so it was moved here 2026-09-30 out of the live Command Center tabs it used to sit in (see each card for exactly where it came from), per this project's own rule that every card in the live zone must be a pure function of live state.</p></div>
+  <div class="card"><h2>Draft-day SWOT foundation &mdash; Emperors United</h2><p class="card-sub">Permanent draft-day facts (the budget-tier backtest, the 3-year position-spend comparison, the defensive-actions backtest) that can never go stale because they're about something that already happened. Moved off the live SWOT card 2026-09-30, per this project's own rule that a card in the live zone must be a pure function of live state &mdash; this content has zero live dependency, ever. The live SWOT card now renders 100% fresh-computed bullets instead.</p><div class="swot-quadrant-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;"><div class="swot-box swot-s-box"><h3>&#9650; Strengths</h3><ul><li><b>An empirically-validated budget strategy.</b> Across 335 drafted players over the last 2 completed seasons, the $75-149 bid tier delivered 215.8 points per $100 spent with only a 10.5% bust rate &mdash; a far better risk-adjusted return than the $150-249 tier (141.0 pts/$100) or $250+ stars (109.2 pts/$100, the least efficient tier by dollar). Emperors United put 58.7% of this year's budget into that exact tier (6 players, $76-$110 each) &mdash; the heaviest concentration of any manager in the league, more than double the next-closest team.</li></ul></div><div class="swot-box swot-w-box"><h3>&#9660; Weaknesses</h3><ul><li><b>This year's roster shape still echoes the losing season, not the winning one.</b> Position spend at the auction: 2024-25 (last place) = 68% forwards / 13% defenders. 2025-26 (winning record on points) = 29% forwards / 58% midfield / 13% defenders. 2026-27 (this year's draft) = 58% forwards / 35% midfield / <b>7.6% defenders &mdash; the lowest defensive investment of all three years</b>, a fixed fact about how the auction $ was allocated.</li></ul></div><div class="swot-box swot-t-box"><h3>&#9670; Threats</h3><ul><li><b>The scoring system rewards exactly what a thin defensive spend leaves exposed.</b> Clean sheets and defensive actions (interceptions, tackles) carry real point value in this league's actual scoring rulebook (see Player Intelligence for the exact per-category weights).</li></ul></div></div></div>
+  <div class="card"><h2>Season finishes &mdash; Emperors United</h2><p class="card-sub">Fixed past-season results, zero live dependency &mdash; moved off SWOT's KPI row 2026-09-30 (it never changed week to week, so it never belonged in the live zone).</p><table class="data-table"><thead><tr><th>Season</th><th class="num">Finish</th><th class="num">Record</th><th>Detail</th></tr></thead><tbody><tr><td>2024-25</td><td class="num">10th of 10</td><td class="num">12-26</td><td>Worst point differential in the league (-627.8)</td></tr><tr><td>2025-26</td><td class="num">8th of 10</td><td class="num">18-20</td><td>+57.3 point differential (3rd-best defense)</td></tr></tbody></table></div>
+  <div class="card"><h2>Auction $ vs waiver $: the 2-season pattern</h2><p class="card-sub">In theory a manager&rsquo;s pre-auction dollar and post-auction (waiver/FA) dollar are the same $1 out of the same $1,500 season budget. In practice they buy very different rates of points, and the gap follows a real, repeatable pattern rather than random noise. Figures below use each claimed/drafted player's SEASON-TOTAL FPts. The auction side is drawn from players good enough to be re-drafted in 2026-27 (a real limitation, not a hidden one) &mdash; if anything that biases every auction tier toward looking BETTER than the true historical market was, so a finding that still holds up against that bias is a conservative one. The live 2026-27 cross-check against this pattern is on the Fair Value &amp; Cost Efficiency tab.</p><div class="callout" style="margin:10px 0 14px;padding:10px 12px;border-radius:8px;background:var(--surface-secondary,rgba(127,127,127,.08));font-size:12.5px;line-height:1.55;"><strong>The two-year pattern, not a one-week guess:</strong> across 462 real waiver claims and 172 real auction picks over the league&rsquo;s last two full seasons, the cheapest dollar in the whole market &mdash; whether it&rsquo;s a $1-10 late-auction flier ($0.02/pt) or a late-season waiver claim ($0.02/pt) &mdash; buys the same, best-in-market rate of points. The two systematically <em>bad</em> places to spend, both real and repeatable: a waiver bid made in the first 9 gameweeks ($0.14/pt, 8.2&times; worse than the same $ spent late-season), and a $61+ premium auction bid ($0.65/pt, 38.3&times; worse than a cheap late-auction pick &mdash; the going rate for buying a name/safety premium at auction, not a $/pt-efficient purchase). Mid-season waiver spend ($0.05/pt) sits in between &mdash; the wire calms down once early-season overreactions to small samples fade.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;"><div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">Waiver $/pt by season stage (2 seasons, real claims)</p><div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Waiver claim made&hellip;</th><th class="num">Claims</th><th class="num">Total $</th><th class="num">Total FPts (season)</th><th class="num">$/pt</th></tr></thead><tbody><tr><td>early (GW1-9)</td><td class="num">236</td><td class="num">$5635</td><td class="num">40,326</td><td class="num" style="font-weight:700;">$0.14</td></tr><tr><td>mid (GW10-25)</td><td class="num">175</td><td class="num">$1649</td><td class="num">30,452</td><td class="num" style="font-weight:700;">$0.05</td></tr><tr><td>late (GW26-38)</td><td class="num">51</td><td class="num">$153</td><td class="num">9,087</td><td class="num" style="font-weight:700;">$0.02</td></tr><tr style="border-top:2px solid var(--border-default,#333);"><td><em>All waiver claims</em></td><td class="num">462</td><td class="num">$7437</td><td class="num">79,865</td><td class="num">$0.09</td></tr></tbody></table></div></div><div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">Auction $/pt by price tier (2 seasons, survivorship-limited)</p><div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Auction bid tier</th><th class="num">Picks</th><th class="num">Total $</th><th class="num">Total FPts (season)</th><th class="num">$/pt</th></tr></thead><tbody><tr><td>late/cheap ($1-10)</td><td class="num">49</td><td class="num">$185</td><td class="num">10,869</td><td class="num" style="font-weight:700;">$0.02</td></tr><tr><td>cheap ($11-20)</td><td class="num">13</td><td class="num">$216</td><td class="num">3,284</td><td class="num" style="font-weight:700;">$0.07</td></tr><tr><td>mid ($21-60)</td><td class="num">49</td><td class="num">$1941</td><td class="num">11,370</td><td class="num" style="font-weight:700;">$0.17</td></tr><tr><td>premium ($61+)</td><td class="num">61</td><td class="num">$11009</td><td class="num">16,917</td><td class="num" style="font-weight:700;">$0.65</td></tr><tr style="border-top:2px solid var(--border-default,#333);"><td><em>All auction picks</em></td><td class="num">172</td><td class="num">$13351</td><td class="num">42,440</td><td class="num">$0.32</td></tr></tbody></table></div></div></div><p style="font-size:12.5px;line-height:1.55;margin:10px 0 0;"><strong>How to use it:</strong> sit on FAAB in the opening gameweeks rather than chasing an early hot streak or a recognizable name on the wire &mdash; the data says that specific move is the single worst-value zone in the market, worse even than most auction spend. At auction, a cheap late pick is not a throwaway &mdash; dollar for dollar it&rsquo;s worth exactly as much as the best waiver-wire find of the season.</p></div>
+</section>
+<script>
+(function(){
+  window.initTab_reference = function(){ /* fully static — nothing to do on activate */ };
+})();
+</script>
+
 
   <footer class="cc-src">Kappa Beta Phi &middot; Emperors United &middot; Historical &amp; Draft Analysis &mdash; built once from the full 2024-25/2025-26/2026-27 draft, waiver, and trade history. Doesn't update on a weekly cadence; see the Season Command Center for that.</footer>
 </div>
 
 <script>
 (function(){
-  var TABS = ["dashboard","intel"];
+  var TABS = ["dashboard","intel","reference"];
   var INIT_FN = {
     dashboard: 'initTab_dashboard',
-    intel: 'initTab_intel'
+    intel: 'initTab_intel',
+    reference: 'initTab_reference'
   };
   var inited = {};
 

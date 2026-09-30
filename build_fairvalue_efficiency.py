@@ -167,105 +167,27 @@ def build_efficiency_card(state, players):
 
 def build_market_efficiency_card(state, players):
     """'Auction $ vs waiver $: are they really worth the same?' -- added
-    2026-08-29 per the user: pre- and post-auction budget are only EQUAL in
-    theory; the user's hypothesis was that late-auction $ likely buys better
-    points than waiver/FA $, especially early-season waiver $, and that this
-    kind of market-level pattern is "beyond the scope of human eyes." Uses
-    lp.market_efficiency_summary() -- see that module's docstrings for full
-    methodology and the survivorship-bias caveat on the historical auction
-    side. Historical (2 full prior seasons) is the headline evidence, since
-    it's a real, large, mostly-unbiased sample; the current 2026-27 numbers
-    are shown as a live cross-check with an explicit small-sample caveat."""
+    2026-08-29 per the user. Trimmed 2026-09-30 ("trim the fat"
+    reconstruction, per the 2026-09-10 original round documented in
+    fxea-api-integration-notes.md): the full 2-season historical evidence
+    (headline callout + both $/pt tables + tactical takeaway) had ZERO live
+    dependency -- it was being recomputed identically every single weekly
+    rebuild for no reason, the exact kind of card house-rules.md's live-zone
+    rule exists to catch. That whole block moved to
+    build_historical_page.build_market_efficiency_fragment() (same
+    lp.market_efficiency_summary() call, computed once instead of every
+    rebuild). This live card now shows ONLY the "Live 2026-27 cross-check"
+    table -- the one part that actually changes run to run -- with a
+    pointer back to the historical page for the full evidence."""
     latest_week = state['player_weeks'][-1] if state['player_weeks'] else None
     player_weeks = state['player_weeks']
     summary = lp.market_efficiency_summary(
         players if latest_week else None, latest_week, player_weeks,
     )
-    hw, ha = summary['historicalWaiver'], summary['historicalAuction']
-
-    def waiver_bucket_rows():
-        out = []
-        for label, _, _ in lp.WAIVER_GW_BUCKETS:
-            b = hw['byBucket'][label]
-            out.append(f'<tr><td>{esc(label)}</td><td class="num">{b["n"]}</td>'
-                        f'<td class="num">{money(b["totalBid"])}</td><td class="num">{fmt0(b["totalFpts"])}</td>'
-                        f'<td class="num" style="font-weight:700;">{dpp(b["dollarsPerPt"])}</td></tr>')
-        return ''.join(out)
-
-    def auction_tier_rows():
-        out = []
-        for label, _, _ in lp.AUCTION_PRICE_TIERS:
-            t = ha['byTier'][label]
-            out.append(f'<tr><td>{esc(label)}</td><td class="num">{t["n"]}</td>'
-                        f'<td class="num">{money(t["totalBid"])}</td><td class="num">{fmt0(t["totalFpts"])}</td>'
-                        f'<td class="num" style="font-weight:700;">{dpp(t["dollarsPerPt"])}</td></tr>')
-        return ''.join(out)
-
-    waiver_table = (
-        '<table class="data-table"><thead><tr><th>Waiver claim made&hellip;</th><th class="num">Claims</th>'
-        '<th class="num">Total $</th><th class="num">Total FPts (season)</th><th class="num">$/pt</th></tr></thead>'
-        f'<tbody>{waiver_bucket_rows()}'
-        f'<tr style="border-top:2px solid var(--border-default,#333);"><td><em>All waiver claims</em></td>'
-        f'<td class="num">{hw["overall"]["n"]}</td><td class="num">{money(hw["overall"]["totalBid"])}</td>'
-        f'<td class="num">{fmt0(hw["overall"]["totalFpts"])}</td><td class="num">{dpp(hw["overall"]["dollarsPerPt"])}</td></tr>'
-        '</tbody></table>'
-    )
-    auction_table = (
-        '<table class="data-table"><thead><tr><th>Auction bid tier</th><th class="num">Picks</th>'
-        '<th class="num">Total $</th><th class="num">Total FPts (season)</th><th class="num">$/pt</th></tr></thead>'
-        f'<tbody>{auction_tier_rows()}'
-        f'<tr style="border-top:2px solid var(--border-default,#333);"><td><em>All auction picks</em></td>'
-        f'<td class="num">{ha["overall"]["n"]}</td><td class="num">{money(ha["overall"]["totalBid"])}</td>'
-        f'<td class="num">{fmt0(ha["overall"]["totalFpts"])}</td><td class="num">{dpp(ha["overall"]["dollarsPerPt"])}</td></tr>'
-        '</tbody></table>'
-    )
-
-    # Headline numbers, pulled live from the computed summary rather than
-    # hardcoded, so this stays correct if the historical files ever change.
-    early_dpp = hw['byBucket']['early (GW1-9)']['dollarsPerPt']
-    late_w_dpp = hw['byBucket']['late (GW26-38)']['dollarsPerPt']
-    mid_w_dpp = hw['byBucket']['mid (GW10-25)']['dollarsPerPt']
-    cheap_a_dpp = ha['byTier']['late/cheap ($1-10)']['dollarsPerPt']
-    premium_a_dpp = ha['byTier']['premium ($61+)']['dollarsPerPt']
-    early_vs_late_x = round(early_dpp / late_w_dpp, 1) if (early_dpp and late_w_dpp) else None
-    premium_vs_cheap_x = round(premium_a_dpp / cheap_a_dpp, 1) if (premium_a_dpp and cheap_a_dpp) else None
-
-    headline = (
-        '<div class="callout" style="margin:10px 0 14px;padding:10px 12px;border-radius:8px;'
-        'background:var(--surface-secondary,rgba(127,127,127,.08));font-size:12.5px;line-height:1.55;">'
-        f'<strong>The two-year pattern, not a one-week guess:</strong> across {hw["overall"]["n"]} real waiver claims '
-        f'and {ha["overall"]["n"]} real auction picks over the league&rsquo;s last two full seasons, the cheapest dollar '
-        f'in the whole market &mdash; whether it&rsquo;s a $1-10 late-auction flier ({dpp(cheap_a_dpp)}/pt) or a late-season '
-        f'waiver claim ({dpp(late_w_dpp)}/pt) &mdash; buys the same, best-in-market rate of points. The two systematically '
-        f'<em>bad</em> places to spend, both real and repeatable: a waiver bid made in the first 9 gameweeks '
-        f'({dpp(early_dpp)}/pt{f", {early_vs_late_x}&times; worse than the same $ spent late-season" if early_vs_late_x else ""}), '
-        f'and a $61+ premium auction bid ({dpp(premium_a_dpp)}/pt{f", {premium_vs_cheap_x}&times; worse than a cheap late-auction pick" if premium_vs_cheap_x else ""} '
-        '&mdash; the going rate for buying a name/safety premium at auction, not a $/pt-efficient purchase, which lines up '
-        'with the prestige-bias pattern already flagged elsewhere in this project for specific managers). Mid-season '
-        f'waiver spend ({dpp(mid_w_dpp)}/pt) sits in between &mdash; the wire calms down once early-season overreactions to '
-        'small samples fade.</div>'
-    )
-
-    tactical = (
-        '<p style="font-size:12.5px;line-height:1.55;margin:10px 0 0;"><strong>How to use it:</strong> sit on FAAB in the '
-        'opening gameweeks rather than chasing an early hot streak or a recognizable name on the wire &mdash; the data says '
-        'that specific move is the single worst-value zone in the market, worse even than most auction spend. Let a '
-        'reactive rival overpay there instead (watch for exactly this pattern in-season: a big early FAAB bid on a name '
-        'already known before the draft). At auction, a cheap late pick is not a throwaway &mdash; dollar for dollar it&rsquo;s '
-        'worth exactly as much as the best waiver-wire find of the season, so don&rsquo;t burn those last few dollars on '
-        'a 20th roster spot without checking the fair-value board first.</p>'
-    )
-
     current = summary['current']
     if current and current['waiverClaimsWithPoints'] >= 3:
         c_auction_cheap = current['auctionByTier'].get('late/cheap ($1-10)', {})
         live_cross_check = (
-            '<p style="font-size:12.5px;font-weight:700;margin:16px 0 6px;">Live 2026-27 cross-check (small sample &mdash; '
-            'sharpens every gameweek)</p>'
-            '<p class="card-sub" style="margin-top:0;">Uses this season&rsquo;s own points-since-acquisition windowing '
-            '(the correct one, per the fix above), not season-total &mdash; a stricter, better standard than the historical '
-            f'tables use, but only {current["waiverClaimsWithPoints"]} of {current["waiverClaimsTotal"]} waiver claims so far '
-            'have a loaded gameweek to measure against, so treat this as a live sanity-check, not the headline evidence.</p>'
             '<table class="data-table"><thead><tr><th>Pool</th><th class="num">n</th><th class="num">$/pt so far</th></tr></thead><tbody>'
             f'<tr><td>Auction (cheap, $1-10)</td><td class="num">{c_auction_cheap.get("n", 0)}</td>'
             f'<td class="num">{dpp(c_auction_cheap.get("dollarsPerPt"))}</td></tr>'
@@ -274,33 +196,22 @@ def build_market_efficiency_card(state, players):
             f'<tr><td>Waiver (all)</td><td class="num">{current["waiverOverall"]["n"]}</td>'
             f'<td class="num">{dpp(current["waiverOverall"]["dollarsPerPt"])}</td></tr>'
             '</tbody></table>'
+            f'<p class="card-sub" style="margin-top:8px;">Uses this season&rsquo;s own points-since-acquisition windowing, '
+            f'not season-total &mdash; a stricter standard than the historical tables use. {current["waiverClaimsWithPoints"]} '
+            f'of {current["waiverClaimsTotal"]} waiver claims so far have a loaded gameweek to measure against, so treat '
+            'this as a live sanity-check against the historical pattern, not the headline evidence itself.</p>'
         )
     else:
         live_cross_check = (
-            '<p style="font-size:11.5px;color:var(--text-muted,#888);margin:16px 0 0;">Live 2026-27 cross-check: not '
-            'enough waiver claims have a loaded gameweek yet to show a meaningful reading &mdash; this fills in as more '
-            'weeks of stats arrive.</p>'
+            '<p style="font-size:11.5px;color:var(--text-muted,#888);margin:0;">Not enough waiver claims have a loaded '
+            'gameweek yet to show a meaningful reading &mdash; this fills in as more weeks of stats arrive.</p>'
         )
-
     return (
-        '<section class="card"><h2>Auction $ vs waiver $: are they really worth the same?</h2>'
-        '<p class="card-sub">In theory a manager&rsquo;s pre-auction dollar and post-auction (waiver/FA) dollar are the '
-        'same $1 out of the same $1,500 season budget. In practice they buy very different rates of points, and the gap '
-        'follows a real, repeatable pattern rather than random noise. Historical figures below use each claimed/drafted '
-        'player&rsquo;s SEASON-TOTAL FPts (not points-since-acquisition, which needs week-by-week history that doesn&rsquo;t '
-        'exist for prior seasons) &mdash; that\'s still a fair test here, since a fixed season-total number carries no '
-        '"credited before they were owned" bias the way a live manager-credit read would. The auction side is drawn from '
-        'players good enough to be re-drafted in 2026-27 (a real limitation, not a hidden one) &mdash; if anything that '
-        'biases every auction tier here toward looking BETTER than the true historical market was, so a finding that '
-        'still holds up against that bias (the premium tier still reading as by far the worst) is a conservative one.</p>'
-        f'{headline}'
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">'
-        '<div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">Waiver $/pt by season stage (2 seasons, real claims)</p>'
-        f'<div style="overflow-x:auto;">{waiver_table}</div></div>'
-        '<div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">Auction $/pt by price tier (2 seasons, survivorship-limited)</p>'
-        f'<div style="overflow-x:auto;">{auction_table}</div></div>'
-        '</div>'
-        f'{tactical}'
+        '<section class="card"><h2>Auction $ vs waiver $: live cross-check</h2>'
+        '<p class="card-sub">The full 2-season historical pattern (which $/pt zones are systematically good or bad, and '
+        'why) lives on the <b>Historical &amp; Draft Analysis</b> page&rsquo;s "Draft-Day &amp; Market Reference" tab &mdash; '
+        'it\'s fixed evidence with zero live dependency, so it\'s computed once there instead of on every weekly rebuild. '
+        'This card is just this season\'s own small-sample cross-check against that pattern.</p>'
         f'{live_cross_check}'
         '</section>'
     )

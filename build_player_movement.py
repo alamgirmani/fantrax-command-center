@@ -45,7 +45,7 @@ in this system, which rewards catching production BEFORE it shows up.
 import os
 import live_pipeline as lp
 import build_live_state as bls
-from render_utils import esc, fmt1, money, eu_row
+from render_utils import esc, fmt1, money, eu_row, pos_badge
 
 FANTRAX_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -184,7 +184,8 @@ def build_regret_list(timeline):
             post_pts = gap_pts + next_pts
             if post_pts > 0:
                 entries.append({
-                    'name': t['name'], 'pos': t['pos'], 'droppedBy': s['owner'], 'endGw': s['endGw'],
+                    'name': t['name'], 'pos': t['pos'], 'posEligible': t.get('posEligible') or [],
+                    'droppedBy': s['owner'], 'endGw': s['endGw'],
                     'heldPts': s['pts'] or 0.0, 'gapPts': gap_pts, 'claimedBy': s.get('gapClaimedBy'),
                     'nextPts': next_pts, 'postPts': post_pts, 'status': t['currentStatus'],
                 })
@@ -210,7 +211,7 @@ def build_regret_list(timeline):
         return ', then '.join(parts) if parts else '&mdash;'
 
     rows = ''.join(
-        f'<tr{eu_row(r["droppedBy"])}><td>{esc(r["name"])}</td><td>{esc(r["pos"])}</td>'
+        f'<tr{eu_row(r["droppedBy"])}><td>{esc(r["name"])}</td><td>{pos_badge(r["pos"], r.get("posEligible"))}</td>'
         f'<td>{esc(r["droppedBy"])}</td><td>{esc(lp.dropped_at_label(r["endGw"]) or "?")}</td>'
         f'<td class="num">{fmt1(r["heldPts"])}</td><td class="num">{fmt1(r["postPts"])}</td>'
         f'<td style="font-size:11.5px;color:var(--text-secondary);">{breakdown(r)}</td>'
@@ -239,7 +240,7 @@ def build_reactive_pickups(rows):
             '<p class="card-sub">No claim so far has followed a meaningful free-agent hot streak from the player it picked up.</p></div>'
         )
     body = ''.join(
-        f'<tr{eu_row(r["manager"])}><td>{esc(r["name"])}</td><td>{esc(r["pos"])}</td>'
+        f'<tr{eu_row(r["manager"])}><td>{esc(r["name"])}</td><td>{pos_badge(r["pos"], r.get("posEligible"))}</td>'
         f'<td>{esc(r["manager"])}</td><td class="num">{money(r["bid"])}</td>'
         f'<td class="num">{fmt1(r["gapPts"])}</td><td>{esc(r["droppedBy"]) if r["droppedBy"] else "Never drafted &mdash; day-1 free agent"}</td>'
         f'<td class="num">GW{esc(r["claimedGw"])}</td></tr>'
@@ -311,42 +312,13 @@ def build_sniper_card(rows):
 """
 
 
-def build_misses_card(summary):
-    """New 2026-08-28 per the user: failed waiver bids are a real
-    behavioral signal ('who's aggressive but keeps losing' vs. 'who never
-    even tries') and needed a home now that Player Movement's scorecard
-    correctly counts only SUCCESSFUL claims as 'adds' — this is where the
-    failures go instead of being silently dropped."""
-    if not summary:
-        return (
-            '<div class="card"><h2>Misses &mdash; bids that lost</h2>'
-            '<p class="card-sub">No failed waiver claims on record yet.</p></div>'
-        )
-    body = ''.join(
-        f'<tr{eu_row(mgr)}><td>{esc(mgr)}</td><td class="num">{d["numMisses"]}</td>'
-        f'<td class="num">{money(d["totalBidOnMisses"])}</td>'
-        f'<td style="font-size:11.5px;color:var(--text-secondary);">'
-        + ', '.join(
-            f'{esc(m["name"])} ({money(m["bid"])})'
-            + (f' &mdash; lost to {esc(m["wonBy"])} at {money(m["winningBid"])}' if m.get('wonBy') else '')
-            for m in d['misses'][:4]
-        )
-        + ('' if len(d['misses']) <= 4 else f', +{len(d["misses"]) - 4} more')
-        + '</td></tr>'
-        for mgr, d in sorted(summary.items(), key=lambda kv: -kv[1]['totalBidOnMisses'])
-    )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Misses</th>'
-        '<th class="num">$ bid on losses</th><th>Specific misses</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Misses &mdash; bids that lost</h2>
-  <p class="card-sub">Waiver claims submitted but outbid (Fantrax's export marks these with a blank Gameweek) &mdash; already correctly excluded from every "adds"/"moves" count elsewhere in this system (those only ever count executed claims), but a real signal in their own right: who's bidding aggressively and still losing vs. who never gets in the mix. Where the eventual winner is identifiable, shown alongside the losing bid.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
+# build_misses_card() cut outright 2026-09-30 ("trim the fat" reconstruction)
+# -- a genuine duplicate of Bias Map's canonical build_bidloss_card(), which
+# covers the same numMisses/totalBidOnMisses base plus a real repeat-rival
+# tell (most_lost_to()) this card never had. lp.failed_bid_summary() is no
+# longer called from this file's build_page() as a result -- Bias Map's own
+# build_page() still calls it independently for build_bidloss_card(). Do not
+# silently bring this card back.
 
 
 def build_holding_watch(watch):
@@ -364,7 +336,7 @@ def build_holding_watch(watch):
             '<p class="card-sub">Nobody currently clears all three bars: real money paid, trending down, AND already out-produced by the best free agent sitting at their position. No genuine sunk-cost hold right now.</p></div>'
         )
     body = ''.join(
-        f'<tr{eu_row(r["owner"])}><td>{esc(r["name"])}</td><td>{esc(r["pos"])}</td><td>{esc(r["owner"])}</td>'
+        f'<tr{eu_row(r["owner"])}><td>{esc(r["name"])}</td><td>{pos_badge(r["pos"], r.get("posEligible"))}</td><td>{esc(r["owner"])}</td>'
         f'<td class="num">GW{esc(r["startGw"]) if r["startGw"] else "0 (draft)"}</td>'
         f'<td class="num">{money(r["cost"])}</td>'
         f'<td class="num">{fmt1(r["recentAvg"])}</td><td class="num">{fmt1(r["replacementFpg"])}</td>'
@@ -434,7 +406,7 @@ def build_full_table(timeline):
     rows = sorted((t for t in timeline.values() if has_movement(t)), key=lambda t: -(t['totalPts'] or 0))
     body = ''.join(
         f'<tr{eu_row(t["currentOwner"])} data-name="{esc(t["name"]).lower()}" data-mgr="{esc(t["currentOwner"]).lower()}">'
-        f'<td>{esc(t["name"])}</td><td>{esc(t["pos"])}</td><td>{esc(t["team"])}</td>'
+        f'<td>{esc(t["name"])}</td><td>{pos_badge(t["pos"], t.get("posEligible"))}</td><td>{esc(t["team"])}</td>'
         f'<td>{esc(t["currentStatus"])}</td><td class="num">{fmt1(t["totalPts"])}</td>'
         f'<td class="num">{len(t["stints"])}</td>'
         f'<td style="font-size:11.5px;color:var(--text-secondary);">{timeline_str(t)}</td></tr>'
@@ -516,7 +488,6 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
     timeline = lp.build_asset_timeline(state, players_orig, players_current)
     summary = lp.drop_pattern_summary(timeline)
     reactive = lp.reactive_pickup_watch(timeline, state['player_weeks'])
-    misses = lp.failed_bid_summary(state.get('failed_bids'), state['claim_pairs'])
     sniper_rows = lp.free_agent_sniper_summary(state['claim_pairs'])
     traits_result = lp.player_traits(state['player_weeks'], players_current)
 
@@ -542,7 +513,6 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
 
   {build_intro(state)}
   {build_scorecard(summary, cold_holds_by_mgr)}
-  {build_misses_card(misses)}
   {build_sniper_card(sniper_rows)}
   {build_budget_card(budget_rows)}
   {build_regret_list(timeline)}

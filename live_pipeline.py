@@ -189,10 +189,25 @@ def parse_date(s):
 # Player stats (GK / Outfielder weekly exports) — CUMULATIVE season totals
 # ---------------------------------------------------------------------------
 
+def _parse_pos_eligible(pos_field):
+    """Fantrax's raw `Position` column carries a player's FULL eligibility as
+    a comma-joined string (e.g. 'M,F' for Cody Gakpo, Bukayo Saka, Matheus
+    Cunha, Jeremy Doku) -- distinct from the pre-collapsed PrimaryPos/Pos/
+    PrimaryPos_now columns every read site used before 2026-09-09, which
+    discard everything but the primary tag. Returns a list of position codes,
+    e.g. ['M', 'F'], or [] if the field is empty/missing."""
+    if not pos_field:
+        return []
+    return [p.strip() for p in pos_field.split(',') if p.strip()]
+
+
 def parse_player_stats(text):
     """Parses one FantraxPlayers...csv (GK or Outfielder export). Returns
-    {pid: {FPts, FPG, GP, pos, name, team, raw}} keyed by the bracketed player id
-    Fantrax embeds in the ID column (e.g. "*05gcr*" -> "05gcr")."""
+    {pid: {FPts, FPG, GP, pos, posEligible, name, team, raw}} keyed by the
+    bracketed player id Fantrax embeds in the ID column (e.g. "*05gcr*" ->
+    "05gcr"). `posEligible` (added 2026-09-09) is the FULL position
+    eligibility list parsed from the raw Position column -- see
+    _parse_pos_eligible's docstring."""
     rows = parse_csv(text)
     if not rows:
         return {}
@@ -208,6 +223,7 @@ def parse_player_stats(text):
         team = r[idx['Team']] if 'Team' in idx else None
         pos_field = r[idx['Position']] if 'Position' in idx else ''
         primary_pos = (pos_field.split(',')[0] or '').strip()
+        pos_eligible = _parse_pos_eligible(pos_field)
         raw = {}
         for h, i in idx.items():
             if i < len(r):
@@ -220,6 +236,7 @@ def parse_player_stats(text):
             'FPG': _f(r, idx, 'FP/G'),
             'GP': int(_f(r, idx, 'GP')),
             'pos': primary_pos,
+            'posEligible': pos_eligible,
             'name': name,
             'team': team,
             'raw': raw,
@@ -1267,6 +1284,7 @@ def cost_points_list(players_index, latest_week, manager_filter=None, player_wee
         dollars_per_pt = (p['bid'] / fpts) if fpts > 0 else None
         rows.append({
             'pid': pid, 'name': p.get('name'), 'pos': p.get('pos'), 'owner': p.get('owner'),
+            'posEligible': p.get('posEligible') or [],
             'bid': p.get('bid'), 'fpts': fpts, 'dollarsPerPt': dollars_per_pt,
             'acquisition': acquisition,
         })
@@ -1610,9 +1628,14 @@ def waiver_value_finder(free_agent_rows, latest_week, top_n=15, players_index=No
             'beating projection' if actual_fpg > proj_fpg else 'below projection')
         delta_pct = ((actual_fpg - proj_fpg) / proj_fpg * 100) if proj_fpg else None
         pos = (r.get('PrimaryPos') or r.get('Position') or '').split(',')[0].strip()
+        # posEligible (added 2026-09-09): prefer the live stats row's own
+        # eligibility list (freshest, same priority refresh_positions_from_
+        # live_stats already uses for pos/team) over the draft-day free-agent
+        # snapshot's Position column.
+        pos_eligible = live.get('posEligible') or _parse_pos_eligible(r.get('Position'))
         team = live.get('team') or r.get('Team')
         out.append({
-            'name': r.get('Player'), 'team': team, 'pos': pos,
+            'name': r.get('Player'), 'team': team, 'pos': pos, 'posEligible': pos_eligible,
             'actualFPG': round(actual_fpg, 2), 'projFPG': proj_fpg, 'deltaPct': round(delta_pct, 1) if delta_pct is not None else None,
             'signal': signal, 'gamesPlayed': live['GP'],
         })
@@ -1655,6 +1678,7 @@ def build_players_index(rosters_csv_path=f'{FANTRAX_DIR}/current_rosters_v2.csv'
             players[pid] = {
                 'id': pid, 'name': r.get('Player'), 'team': r.get('Team'),
                 'pos': r.get('PrimaryPos_now') or r.get('Pos') or r.get('Position'),
+                'posEligible': _parse_pos_eligible(r.get('Position')),
                 'owned': True, 'owner': canon_mgr(r.get('CurrentTeam')),
                 'bid': _to_float(r.get('Bid'), None),
                 'fairValue': fv.get('fairValue'), 'verdict': fv.get('verdict'),
@@ -1669,6 +1693,7 @@ def build_players_index(rosters_csv_path=f'{FANTRAX_DIR}/current_rosters_v2.csv'
             players[pid] = {
                 'id': pid, 'name': r.get('Player'), 'team': r.get('Team'),
                 'pos': r.get('PrimaryPos') or r.get('Position'),
+                'posEligible': _parse_pos_eligible(r.get('Position')),
                 'owned': False, 'owner': None, 'bid': 0, 'fairValue': None, 'verdict': None,
                 'acquisition': None, 'acquiredGw': None,
             }
@@ -1701,6 +1726,7 @@ def build_players_index(rosters_csv_path=f'{FANTRAX_DIR}/current_rosters_v2.csv'
                 players[pid] = {
                     'id': pid, 'name': r.get('Player'), 'team': r.get('Team'),
                     'pos': r.get('PrimaryPos') or r.get('Position'),
+                    'posEligible': _parse_pos_eligible(r.get('Position')),
                     'owned': False, 'owner': None, 'bid': 0, 'fairValue': None, 'verdict': None,
                     'acquisition': None, 'acquiredGw': None,
                 }
@@ -1773,6 +1799,13 @@ def refresh_positions_from_live_stats(players, player_weeks):
         team = row.get('team')
         if team:
             players[pid]['team'] = team
+        # posEligible (added 2026-09-09) -- same priority as pos/team above:
+        # the latest loaded week's stats row is the freshest eligibility
+        # truth available, so it overrides whatever the draft-day/free-agent
+        # snapshot said. See _parse_pos_eligible's docstring.
+        pos_eligible = row.get('posEligible')
+        if pos_eligible:
+            players[pid]['posEligible'] = pos_eligible
 
 
 def apply_ownership_updates(players, claim_pairs, trade_events=None):
@@ -1842,6 +1875,25 @@ def apply_ownership_updates(players, claim_pairs, trade_events=None):
                     # acquisition() works identically for both event types.
                     players[pid]['acquisition'] = 'trade'
                     players[pid]['acquiredGw'] = evt.get('gw')
+    return players
+
+
+def load_players_index_reconciled(state, **build_players_index_kwargs):
+    """One-call wrapper around the exact three-line pattern every production
+    builder already used correctly: build_players_index() -> apply_ownership_
+    updates() -> refresh_positions_from_live_stats(). Added 2026-09-09 as a
+    footgun-guard, not a replacement -- none of the 6 production files that
+    already hand-inline this pattern correctly were touched, since each of
+    them needs BOTH a players_orig (draft-day) and a players_current
+    (reconciled) index side by side, which a single wrapper call can't hand
+    back as cleanly as two explicit build_players_index() calls does. This
+    exists so the NEXT one-off analysis script reaches for a single correct
+    call instead of re-deriving the three-line pattern from memory and
+    risking a skipped step (e.g. calling cost_points_list against an index
+    that was never ownership-reconciled)."""
+    players = build_players_index(**build_players_index_kwargs)
+    apply_ownership_updates(players, state['claim_pairs'], state.get('trade_events'))
+    refresh_positions_from_live_stats(players, state.get('player_weeks'))
     return players
 
 
@@ -2592,6 +2644,7 @@ def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS)
 
         traits.append({
             'pid': pid, 'name': p.get('name', pid), 'pos': p.get('pos', ''),
+            'posEligible': p.get('posEligible') or [],
             'owner': p.get('owner'), 'avg': round(avg, 2), 'stdDev': round(std, 2),
             'ceiling': round(ceiling, 2), 'floor': round(floor, 2),
             'coefVar': round(cv, 2) if cv is not None else None,
@@ -2693,7 +2746,8 @@ def holding_too_long_watch(timeline, traits_result, player_weeks, replacement_fp
         tr = trending_down[pid]
         gap = repl - recent_avg
         rows.append({
-            'name': t['name'], 'pos': t['pos'], 'owner': last['owner'], 'startGw': last['startGw'],
+            'name': t['name'], 'pos': t['pos'], 'posEligible': t.get('posEligible') or [],
+            'owner': last['owner'], 'startGw': last['startGw'],
             'cost': cost, 'recentAvg': round(recent_avg, 2), 'replacementFpg': round(repl, 2),
             'gap': round(gap, 2), 'trendPct': tr['trendPct'], 'seasonAvg': tr['avg'],
             'severity': round(cost * gap, 1),
@@ -3100,6 +3154,7 @@ def build_asset_timeline(state, players_orig, players_current):
             # pos/team had actually changed since draft day (e.g. Jack
             # Hinshelwood tagged 'D' here despite being a midfielder).
             'name': p_orig.get('name') or p_cur.get('name'), 'pos': p_cur.get('pos') or p_orig.get('pos'),
+            'posEligible': p_cur.get('posEligible') or p_orig.get('posEligible') or [],
             'team': p_cur.get('team') or p_orig.get('team'),
             'currentOwner': p_cur.get('owner'), 'currentStatus': current_status,
             'stints': stints, 'totalPts': total_pts, 'postDropPts': post_drop_pts,
@@ -3240,7 +3295,8 @@ def reactive_pickup_watch(timeline, player_weeks, min_gap_pts=3.0):
                 dropped_by = prev['owner']
             if gap_pts and gap_pts >= min_gap_pts:
                 rows.append({
-                    'name': t['name'], 'pos': t['pos'], 'manager': s['owner'], 'bid': s['bid'],
+                    'name': t['name'], 'pos': t['pos'], 'posEligible': t.get('posEligible') or [],
+                    'manager': s['owner'], 'bid': s['bid'],
                     'gapPts': round(gap_pts, 1), 'droppedBy': dropped_by, 'claimedGw': s['startGw'],
                 })
     rows.sort(key=lambda r: -r['gapPts'])

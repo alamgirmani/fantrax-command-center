@@ -61,6 +61,101 @@ TAB_BUILDERS = [
 
 SHELL_PATH = os.path.join(FANTRAX_DIR, 'kappa_beta_phi_command_center.html')
 
+# ---------------------------------------------------------------------------
+# REGRESSION_GUARD / UNIQUE_CARD_TITLES -- reconstructed 2026-09-30 onto the
+# Sep 9-10 baseline, per house-rules.md rule #7: "If a bug is fixed, a card
+# is cut, or a methodology is reverted, add one entry to rebuild_all.py's
+# REGRESSION_GUARD (for a forbidden string) or UNIQUE_CARD_TITLES (for a
+# card that must never duplicate) list -- whichever fits." Both lists below
+# are populated from what this reconstruction round actually did, plus the
+# one entry (Copycat watch) documented in fxea-api-integration-notes.md as
+# already cut in a prior (lost) session. UNIQUE_CARD_TITLES was verified
+# directly against a real rebuilt shell (33 <h2> titles, all appearing
+# exactly once) before being written here, not just assumed.
+# ---------------------------------------------------------------------------
+
+REGRESSION_GUARD = [
+    ("Copycat watch", "cut outright 2026-09-15/17 -- user's call, \"doesn't hold up for me\" -- must not silently come back"),
+    ("Drop-pattern personality", "cut outright 2026-09-30 (\"trim the fat\" reconstruction) -- genuine duplicate of Player Movement's canonical build_scorecard(); its cold-hold count is now computed directly inside Bias Map's own build_scorecard() instead"),
+    ("Reactive-pickup tendency", "cut outright 2026-09-30 -- genuine duplicate of Player Movement's canonical build_reactive_pickups()"),
+    ("Live vs. projected trajectory", "cut outright 2026-09-30 -- genuine duplicate of SWOT's canonical build_proj_vs_live(); SWOT is the sole home for this table"),
+    ("Real schedule luck &mdash; who's winning despite their numbers", "cut outright 2026-09-30 -- genuine duplicate of SWOT's canonical build_schedule_luck_table()"),
+    ("Manager behavior &mdash; live pace vs. 2-season history", "cut outright 2026-09-30 -- the one duplicate pair with a genuine DIVERGENCE risk (two independent pace-vs-archetype implementations against two different profile sources); Bias Map's Archetype scorecard is now the sole home, with the raw counts this table used to show preserved in its tooltip instead"),
+    ("Misses &mdash; bids that lost", "cut outright 2026-09-30 -- genuine duplicate of Bias Map's canonical build_bidloss_card(), which also covers the repeat-rival tell this card never had"),
+]
+
+UNIQUE_CARD_TITLES = [
+    "Archetype scorecard &mdash; all 10 managers",
+    "Auction $ vs waiver $: live cross-check",
+    "Bias Map is now live &mdash; testing archetypes, not restating projections",
+    "Bid-loss pattern &mdash; who keeps losing, and to whom",
+    "Category leak scorecard &mdash; discipline &amp; clean sheets",
+    "Clean-sheet fix &mdash; who's leaking, and who's actually available",
+    "Cost vs. fair value &mdash; market-calibrated hybrid model (v3)",
+    "Early-season bid timing &mdash; who pays the panic tax",
+    "Engine vs. archetype &mdash; does the label match what's actually producing?",
+    "Full movement log &mdash; every player who's actually churned",
+    "Full player list: cost vs. fair value",
+    "Hidden gems &mdash; is the same type still in FA/waivers?",
+    "Holding-too-long watch",
+    "Live cost-points list &amp; auction/waiver efficiency",
+    "Manager drop-pattern scorecard",
+    "Manager engines &mdash; who's gaining points using what type of players",
+    "Manager verdicts",
+    "Net value by manager: bid minus fair value",
+    "Patient hunters &mdash; free-agent snipes vs. paid bids",
+    "Player movement, right from auction",
+    "Player traits &mdash; streamer / game-changer / workhorse",
+    "Points split: goalkeeper vs. outfield",
+    "Projected vs. live rank",
+    "Reactive pickups &mdash; paid a premium for proven production",
+    "Season budget remaining",
+    "Schedule luck &mdash; real head-to-head",
+    "Standings &amp; gap to the leader",
+    "SWOT &mdash; season read",
+    "The pre-gameweek decision brief",
+    "The regret list &mdash; biggest let-go's league-wide",
+    "This week's sharpest findings",
+    "Trade behavior",
+    "Undervalued on-pitch metrics",
+    "Waiver pool value finder",
+]
+
+
+def check_guards():
+    """Regression-string guard + unique-card-title guard. Reads the just-
+    rebuilt shell and fails loudly (returns False, printed reasons) rather
+    than silently, per house-rules.md rule #7 -- a cut card or reverted bug
+    fix is protected here so it can't come back unnoticed."""
+    import re
+    html = open(SHELL_PATH).read()
+    ok = True
+
+    for forbidden, note in REGRESSION_GUARD:
+        if forbidden in html:
+            print(f'FAIL (regression guard): found forbidden string {forbidden!r} -- {note}')
+            ok = False
+
+    titles = re.findall(r'<h2>(.*?)</h2>', html, re.S)
+    seen = {}
+    for t in titles:
+        seen[t] = seen.get(t, 0) + 1
+    dupes = {t: n for t, n in seen.items() if n > 1}
+    if dupes:
+        print(f'FAIL (unique-title guard): duplicate <h2> titles found: {dupes}')
+        ok = False
+    missing = [t for t in UNIQUE_CARD_TITLES if t not in seen]
+    if missing:
+        print(f'FAIL (unique-title guard): expected titles not found in rebuilt shell: {missing}')
+        ok = False
+    unexpected = [t for t in seen if t not in UNIQUE_CARD_TITLES]
+    if unexpected:
+        print(f'NOTE (unique-title guard): new <h2> titles not yet in UNIQUE_CARD_TITLES -- add them the same rebuild they were written, not after a future audit finds them missing: {unexpected}')
+
+    if ok:
+        print(f'  guards clean ({len(seen)} unique titles, {len(REGRESSION_GUARD)} regression strings checked)')
+    return ok
+
 
 def rebuild():
     import importlib
@@ -116,8 +211,9 @@ print("PASS: 5 tabs clicked, zero console/page errors")
 
 if __name__ == '__main__':
     rebuild()
-    ok = verify()
-    if not ok:
+    guards_ok = check_guards()
+    verify_ok = verify()
+    if not (guards_ok and verify_ok):
         print('=== rebuild_all: FAILED verification -- do not deliver this file ===')
         sys.exit(1)
     print('=== rebuild_all: all 5 tabs + shell rebuilt and verified clean ===')

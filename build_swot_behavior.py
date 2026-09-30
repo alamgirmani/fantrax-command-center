@@ -76,18 +76,20 @@ FANTRAX_DIR = os.path.dirname(os.path.abspath(__file__))
 #   the data after the auction to update this").
 # ---------------------------------------------------------------------------
 
-EVERGREEN_SWOT = {
-  's': [
-    "<b>An empirically-validated budget strategy.</b> Across 335 drafted players over the last 2 completed seasons, the $75-149 bid tier delivered 215.8 points per $100 spent with only a 10.5% bust rate &mdash; a far better risk-adjusted return than the $150-249 tier (141.0 pts/$100) or $250+ stars (109.2 pts/$100, the least efficient tier by dollar). Emperors United put 58.7% of this year's budget into that exact tier (6 players, $76-$110 each) &mdash; the heaviest concentration of any manager in the league, more than double the next-closest team.",
-  ],
-  'w': [
-    "<b>This year's roster shape still echoes the losing season, not the winning one.</b> Position spend at the auction: 2024-25 (last place) = 68% forwards / 13% defenders. 2025-26 (winning record on points) = 29% forwards / 58% midfield / 13% defenders. 2026-27 (this year's draft) = 58% forwards / 35% midfield / <b>7.6% defenders &mdash; the lowest defensive investment of all three years</b>, a fixed fact about how the auction $ was allocated. (Whether that hole is still open on the actual roster is tracked live below, not here &mdash; waiver moves change the roster, they can't change what was spent at the auction.)",
-  ],
-  'o': [],
-  't': [
-    "<b>The scoring system rewards exactly what a thin defensive spend leaves exposed.</b> Clean sheets and defensive actions (interceptions, tackles) carry real point value in this league's actual scoring rulebook (see Player Intelligence for the exact per-category weights). Whatever this roster's current live defensive investment is (tracked below, not here), that's the specific axis a defense-heavy rival can exploit on any given week.",
-  ],
-}
+# EVERGREEN_SWOT moved OUT of this live card 2026-09-30 ("trim the fat"
+# reconstruction, per the 2026-09-10 original round documented in
+# fxea-api-integration-notes.md) -- this hand-authored draft-day-facts prose
+# never changed week to week (by design, it's about things that literally
+# can't change once the auction is over), so per house-rules.md's "every
+# card in the live zone must be a pure function of live state" rule, it
+# belongs on the static historical page, not a tab that's supposed to
+# rebuild fresh every time. Moved verbatim to build_historical_page.py's new
+# "Draft-Day & Market Reference" tab (build_reference_fragment /
+# EVERGREEN_SWOT_ARCHIVE). build_swot_quadrants() below now renders 100%
+# build_dynamic_swot_bullets() output -- a quadrant with no current live
+# finding shows an explicit placeholder rather than falling back to old
+# prose that can't be checked against anything.
+
 # Retired this round, not replaced: the old "Manager uncertainty at three
 # clubs" threat bullet (real-world Premier League managerial changes at
 # Chelsea/Man United/Tottenham). Nothing in this project's data sources can
@@ -132,10 +134,6 @@ EVERGREEN_SWOT = {
 PROJECTED = lp.PROJECTED
 PROJ_RANK = lp.PROJ_RANK
 
-HOT_HINTS = ['Churn', 'Wizard', 'Busy', 'Volume']
-COLD_HINTS = ['Ghost', 'Passive', 'Rare', 'Quietly']
-
-
 def fmt0(n):
     return '&mdash;' if n is None else f'{round(n):,}'
 
@@ -145,6 +143,11 @@ def fmt0(n):
 # ---------------------------------------------------------------------------
 
 def build_kpi_row(state, players):
+    # The 2024-25/2025-26 finish tiles (fixed, zero live dependency, ever)
+    # moved OUT of this live card 2026-09-30 -- see the "Season finishes"
+    # table on build_historical_page.py's new "Draft-Day & Market Reference"
+    # tab. Same reasoning as EVERGREEN_SWOT's move: a pure past-season recap
+    # doesn't belong in a tab that's supposed to rebuild fresh every time.
     elapsed_gw = state['meta']['elapsed_gw']
     live_rank = None
     live_standings = {}
@@ -153,8 +156,6 @@ def build_kpi_row(state, players):
         row = live_standings.get(lp.USER_MGR)
         live_rank = row['rank'] if row else None
     tiles = [
-        {'label': '2024-25 finish', 'value': '10th of 10', 'sub': '12-26, worst point diff in the league (-627.8)'},
-        {'label': '2025-26 finish', 'value': '8th of 10', 'sub': '18-20, but +57.3 point diff (3rd-best defense)'},
         {'label': '2026-27 projected rank', 'value': f'{PROJ_RANK[lp.USER_MGR]} of 10', 'sub': f"{PROJECTED[[r['team'] for r in PROJECTED].index(lp.USER_MGR)]['projPts']:,.0f} proj. points"},
         {'label': '2026-27 live rank', 'value': (f'{live_rank} of 10' if live_rank else 'no data yet'),
          'sub': (f'real W-D-L record, through GW{elapsed_gw}' if elapsed_gw else 'awaiting first Standings upload')},
@@ -174,28 +175,25 @@ def build_kpi_row(state, players):
     return f'<div class="kpi-row">{cells}</div>'
 
 
-LIVE_TAG = '<span class="swot-live-tag">LIVE</span>'
+SWOT_EMPTY_PLACEHOLDER = '<li style="color:var(--text-muted);font-style:italic;">No live finding on this axis right now &mdash; recomputed every rebuild, so this fills in the moment a real one exists.</li>'
 
 
 def build_swot_quadrants(dynamic):
-    """Merges EVERGREEN_SWOT (hand-authored, permanent) with dynamic (computed
-    fresh this rebuild, see build_dynamic_swot_bullets) into one list per
-    quadrant — evergreen bullets first, then live ones tagged LIVE, so the
-    reader can tell a fixed draft-day fact from a number that moves, but it's
-    one merged card, not a separate strip below it."""
+    """Renders 100% build_dynamic_swot_bullets() output (2026-09-30 -- see
+    the comment above EVERGREEN_SWOT's old definition for why the hand-
+    authored draft-day prose was moved out of this live card entirely). A
+    quadrant with no current live finding shows an explicit placeholder
+    rather than silently falling back to old prose that can't be checked
+    against anything this week."""
     def box(cls, icon, title, items):
-        lis = ''.join(f'<li>{item}</li>' for item in items)
+        lis = ''.join(f'<li>{item}</li>' for item in items) or SWOT_EMPTY_PLACEHOLDER
         return f'<div class="swot-box swot-{cls}-box"><h3>{icon} {title}</h3><ul>{lis}</ul></div>'
-    merged = {
-        k: EVERGREEN_SWOT[k] + [f'{LIVE_TAG} {item}' for item in dynamic.get(k, [])]
-        for k in ('s', 'w', 'o', 't')
-    }
     return (
         '<div class="swot-quadrant-grid">'
-        + box('s', '&#9650;', 'Strengths', merged['s'])
-        + box('w', '&#9660;', 'Weaknesses', merged['w'])
-        + box('o', '&#9679;', 'Opportunities', merged['o'])
-        + box('t', '&#9670;', 'Threats', merged['t'])
+        + box('s', '&#9650;', 'Strengths', dynamic.get('s', []))
+        + box('w', '&#9660;', 'Weaknesses', dynamic.get('w', []))
+        + box('o', '&#9679;', 'Opportunities', dynamic.get('o', []))
+        + box('t', '&#9670;', 'Threats', dynamic.get('t', []))
         + '</div>'
     )
 
@@ -405,38 +403,23 @@ def build_proj_vs_live(state):
     return chart, table
 
 
-def build_behavior_table(computed, bias_profiles):
-    rows_html = []
-    for row in computed.get('wavierPace', []):
-        m = row['manager']
-        archetype = (bias_profiles.get(m, {}).get('archetype') if bias_profiles else '') or ('&mdash;' if m != lp.USER_MGR else 'you')
-        pace = row['pace']
-        verdict = '<span class="bias-verdict bias-verdict-early">too early to say</span>'
-        expects_hot = any(h in archetype for h in HOT_HINTS)
-        expects_cold = any(h in archetype for h in COLD_HINTS)
-        ratio = (row['liveWaiver'] / row['expected']) if row.get('expected') else None
-        if ratio is not None:
-            if expects_hot and ratio >= 1.0:
-                verdict = '<span class="bias-verdict bias-verdict-confirm">archetype holding</span>'
-            elif expects_cold and ratio <= 0.6:
-                verdict = '<span class="bias-verdict bias-verdict-quiet">archetype holding</span>'
-            elif expects_hot and ratio < 0.5:
-                verdict = '<span class="bias-verdict bias-verdict-quiet">quieter than usual</span>'
-            elif expects_cold and ratio > 1.5:
-                verdict = '<span class="bias-verdict bias-verdict-confirm">busier than usual</span>'
-        rows_html.append(
-            f'<tr{eu_attr(m)}>'
-            f'<td>{esc(m)}</td><td style="font-size:11.5px;color:var(--text-secondary);">{esc(archetype)}</td>'
-            f'<td class="num">{row["liveWaiver"]} <span style="color:var(--text-muted);font-size:11px;">(hist. avg/season {fmt1(row["histWaiverAvg"])}{", expected "+fmt1(row["expected"])+" by now" if row.get("expected") else ""})</span></td>'
-            f'<td class="pace-{pace["tag"]}">{esc(pace["label"])}</td>'
-            f'<td class="num">{row["liveTrades"]} <span style="color:var(--text-muted);font-size:11px;">(hist. avg/season {fmt1(row["histTradeAvg"])})</span></td>'
-            f'<td>{verdict}</td></tr>'
-        )
-    return (
-        '<table class="data-table"><thead><tr><th>Manager</th><th>Known archetype</th><th>Waiver moves (live)</th>'
-        '<th>Pace</th><th>Trades (live)</th><th>Read</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
-    )
+# build_behavior_table() cut outright 2026-09-30 ("trim the fat"
+# reconstruction, per the 2026-09-10 original round documented in
+# fxea-api-integration-notes.md) -- this was the one duplicate pair with a
+# genuine DIVERGENCE risk, not just redundancy: two independent pace-vs-
+# archetype implementations (this table's own HOT_HINTS/COLD_HINTS against
+# the OLD bias_data.json profiles, vs. Bias Map's pace_archetype_verdict()
+# against the newer manager_profiles_v2.json) that could give the same
+# manager a different verdict on two different tabs. Bias Map's Archetype
+# scorecard is now the sole home for this judgment. Before cutting, Bias
+# Map's pace_archetype_verdict() tooltip was extended (see
+# build_bias_map_live._pace_raw_counts_suffix) to include the raw live/
+# historical move-and-trade counts this table used to show in its own
+# columns, so cutting the duplicate loses zero information, just
+# consolidates where it lives. The "Manager behavior" card and its
+# `wavier_pace`-as-`computed` wrapper were removed from build_page() below;
+# `wavier_pace` itself is still computed and still feeds
+# build_dynamic_swot_bullets(). Do not silently bring this table back.
 
 
 def build_schedule_luck_table(schedule_luck):
@@ -545,19 +528,6 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
     from build_live_state import _load_mgr_txn, _load_free_agents
     mgr_txn = _load_mgr_txn()
     wavier_pace = lp.waiver_pace_table(state['claim_pairs'], state['trade_events'], state['standings_weeks'], mgr_txn)
-    computed = {'wavierPace': wavier_pace}
-
-    bias_profiles = {}
-    bias_json_path = os.path.join(FANTRAX_DIR, 'bias_data.json')
-    if os.path.exists(bias_json_path):
-        bias_profiles = json.load(open(bias_json_path)).get('biasProfiles', {})
-    if not bias_profiles:
-        # fall back to extracting DATA.biasProfiles out of the (retired but still
-        # on-disk) tab_bias.html fragment, same source the historical page uses.
-        import re
-        txt = open(os.path.join(FANTRAX_DIR, 'tab_bias.html')).read()
-        m = re.search(r'const DATA = (\{.*?\});\s*\n', txt, re.S)
-        bias_profiles = json.loads(m.group(1))['biasProfiles'] if m else {}
 
     # Inputs for the dynamic SWOT bullets (2026-08-29) — every one of these is
     # already computed elsewhere in this system (Player Intelligence, Player
@@ -580,7 +550,6 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
     kpi_html = build_kpi_row(state, players)
     swot_html = build_swot_quadrants(dynamic_swot)
     proj_chart, proj_table = build_proj_vs_live(state)
-    behavior_html = build_behavior_table(computed, bias_profiles)
     schedule_luck = lp.real_schedule_luck(state['matchups'], state['standings_weeks']) if state.get('matchups') else []
     schedule_luck_html = build_schedule_luck_table(schedule_luck)
     standings_html = build_standings_table(state)
@@ -600,7 +569,7 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
 
   <div class="card">
     <h2>SWOT &mdash; season read</h2>
-    <p class="card-sub">A short foundation of permanent draft-day facts (unlabeled) plus bullets tagged <span class="swot-live-tag">LIVE</span> that are recomputed from scratch every rebuild &mdash; rank vs. projection, this roster's real value engine, self-flagged reactive pickups and regret drops, waiver-market bait opportunities, roster concentration risk. Nothing here is hand-typed prose about a specific transaction anymore: a live bullet either computes true from whatever's on record right now, or it quietly stops appearing once its own condition no longer holds. (2026-08-29: merged in what used to be a separate "live pulse" strip below this card, per the user &mdash; "stale data is useless in an evolving league.")</p>
+    <p class="card-sub">100% recomputed from scratch every rebuild (2026-09-30: the hand-authored permanent draft-day-facts foundation that used to sit here unlabeled was moved to the static Historical &amp; Draft Analysis page's "Draft-Day &amp; Market Reference" tab, per this project's own rule that every card in the live zone must be a pure function of live state) &mdash; rank vs. projection, this roster's real value engine, self-flagged reactive pickups and regret drops, waiver-market bait opportunities, roster concentration risk. Nothing here is hand-typed prose about a specific transaction: a bullet either computes true from whatever's on record right now, or it quietly stops appearing (replaced by an explicit placeholder) once its own condition no longer holds. (2026-08-29: merged in what used to be a separate "live pulse" strip below this card, per the user &mdash; "stale data is useless in an evolving league.")</p>
     {swot_html}
   </div>
 
@@ -609,12 +578,6 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
     <p class="card-sub">Preseason Monte Carlo projection (stashed here for reference, and for the eventual end-of-season look-back) next to this season's actual standings so far (updates every time a new Standings export lands). Consolidates what used to be three separate near-duplicate charts into one. <strong>Blended rank</strong> (added 2026-08-28, sorted first) is the projection and the live standings shrunk into one number, same idea as the live-updating Fair Value prices on the other tab: <code>(K&middot;proj_rank + elapsed_GW&middot;live_rank) / (K+elapsed_GW)</code> with K={lp.TEAM_RANK_SHRINKAGE_GW} &mdash; deliberately the same K the Fair Value blend uses, so "how fast do we trust new evidence" means the same thing everywhere in this system (sped up 2026-09-03, per the user: "on live season matters more everywhere"). One gameweek of live standings already carries 50% of the weight against the preseason model; that reaches 80% by GW4 and keeps climbing (~97% by a full 32-GW season) &mdash; the projection fades to near-nothing fast but never fully disappears, matching how Fair Value treats a player's preseason number as a permanent (shrinking) prior rather than something live data erases outright.</p>
     <div class="chart-wrap">{proj_chart}</div>
     <div style="overflow-x:auto;margin-top:10px;">{proj_table}</div>
-  </div>
-
-  <div class="card">
-    <h2>Manager behavior &mdash; live pace vs. 2-season history</h2>
-    <p class="card-sub">Waiver/trade activity prorated by gameweeks elapsed ({elapsed_gw} so far) against each manager's known archetype. Early-season reads are noisy by construction (see the Live Season Tracker doc) &mdash; treat before ~GW4-5 as directional, not confirmed.</p>
-    <div style="overflow-x:auto;">{behavior_html}</div>
   </div>
 
   <div class="card">

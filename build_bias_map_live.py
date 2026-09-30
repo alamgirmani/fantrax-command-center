@@ -85,40 +85,66 @@ def short_archetype(label, n=60):
 # the actual computation lives there; this is presentation logic only)
 # ---------------------------------------------------------------------------
 
+def _pace_raw_counts_suffix(pace_row):
+    """Appends the raw live/historical waiver-move and trade counts to a
+    pace-verdict tooltip -- e.g. '(3 waiver moves this season vs. 2.5/season
+    historically; 1 trade vs. 0.5/season historically)'. Added 2026-09-10
+    when SWOT's build_behavior_table() was cut outright (a genuinely
+    diverging duplicate pace-vs-archetype implementation -- see house-
+    rules.md's duplicate-cards rule) in favor of this Bias Map scorecard
+    being the SOLE home for this judgment. SWOT's table used to show these
+    raw counts directly in its own columns; this tooltip extension is how
+    that detail survives the cut without losing information, per this
+    project's 'cutting a duplicate must never cause real information loss'
+    discipline."""
+    parts = [
+        f"{pace_row['liveWaiver']} waiver move(s) this season"
+        + (f" vs. {pace_row['histWaiverAvg']:.1f}/season historically" if pace_row.get('histWaiverAvg') is not None else ""),
+        f"{pace_row['liveTrades']} trade(s)"
+        + (f" vs. {pace_row['histTradeAvg']:.1f}/season historically" if pace_row.get('histTradeAvg') is not None else ""),
+    ]
+    return ' (' + '; '.join(parts) + ')'
+
+
 def pace_archetype_verdict(pace_row, archetype_label):
     """Tests the archetype label's IMPLIED churn frequency (if it makes one
     at all) against this manager's live waiver pace vs. their own 2-season
     historical average, prorated by elapsed gameweeks (waiver_pace_table,
     already computed). Returns {tag, label, detail} — detail always carries
     the real ratio, per the user's brief: 'labeled Churner, running at 0.4x
-    historical pace' rather than a bare adjective."""
+    historical pace' rather than a bare adjective. Also carries the raw
+    live/historical waiver-move and trade counts (added 2026-09-10, see
+    _pace_raw_counts_suffix) -- the detail SWOT's now-cut build_behavior_table()
+    used to show in its own columns, preserved here so this scorecard stays
+    the sole, complete home for this judgment."""
     label = archetype_label or ''
     expects_hot = any(h.lower() in label.lower() for h in BIAS_HOT_HINTS)
     expects_cold = any(h.lower() in label.lower() for h in BIAS_COLD_HINTS)
     expected = pace_row.get('expected')
     live = pace_row['liveWaiver']
     ratio = (live / expected) if expected else None
+    counts = _pace_raw_counts_suffix(pace_row)
 
     if not expects_hot and not expects_cold:
         return {'tag': 'no-signal', 'label': 'no clear pace signal in this label',
-                'detail': "This archetype doesn't make a churn-frequency claim to test against live waiver pace — see the other sections below for what it DOES imply."}
+                'detail': "This archetype doesn't make a churn-frequency claim to test against live waiver pace — see the other sections below for what it DOES imply." + counts}
     if ratio is None:
         return {'tag': 'early', 'label': 'too early to say',
-                'detail': 'No usable historical waiver baseline for this manager yet.'}
+                'detail': 'No usable historical waiver baseline for this manager yet.' + counts}
     if expects_hot and ratio >= 1.0:
         return {'tag': 'holding', 'label': 'archetype holding',
-                'detail': f'Labeled a high-churn archetype — running at {ratio:.1f}&times; their own historical waiver pace so far, which matches.'}
+                'detail': f'Labeled a high-churn archetype — running at {ratio:.1f}&times; their own historical waiver pace so far, which matches.' + counts}
     if expects_cold and ratio <= 0.6:
         return {'tag': 'holding', 'label': 'archetype holding',
-                'detail': f'Labeled a low-churn archetype — running at {ratio:.1f}&times; their own historical pace, quieter than the league, which matches.'}
+                'detail': f'Labeled a low-churn archetype — running at {ratio:.1f}&times; their own historical pace, quieter than the league, which matches.' + counts}
     if expects_hot and ratio < 0.5:
         return {'tag': 'diverging', 'label': 'diverging &mdash; quieter than usual',
-                'detail': f'Labeled a high-churn archetype, but only running at {ratio:.1f}&times; their own historical pace so far.'}
+                'detail': f'Labeled a high-churn archetype, but only running at {ratio:.1f}&times; their own historical pace so far.' + counts}
     if expects_cold and ratio > 1.5:
         return {'tag': 'diverging', 'label': 'diverging &mdash; busier than usual',
-                'detail': f'Labeled a low-churn archetype, but running at {ratio:.1f}&times; their own historical pace &mdash; well above their own history.'}
+                'detail': f'Labeled a low-churn archetype, but running at {ratio:.1f}&times; their own historical pace &mdash; well above their own history.' + counts}
     return {'tag': 'mixed', 'label': 'partial match',
-            'detail': f'Running at {ratio:.1f}&times; historical pace &mdash; not a clean confirm or diverge yet.'}
+            'detail': f'Running at {ratio:.1f}&times; historical pace &mdash; not a clean confirm or diverge yet.' + counts}
 
 
 PACE_VERDICT_COLOR = {
@@ -265,15 +291,27 @@ def build_headline_card(bullets):
 """
 
 
-def build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches):
+def build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches, watch):
     blended_by_team = blended_by_team or {}
+    # Real cold-hold count per manager -- this used to be hardcoded 0 here
+    # (a real, shipped bug: see house-rules.md's duplicate-cards rule for
+    # the 2026-09-10 incident where this was left pointing at a cut card's
+    # supply of the number). Reconstructed 2026-09-30: now that Bias Map's
+    # own build_drop_personality_card() has been cut outright (a genuine
+    # duplicate of Player Movement's canonical drop-pattern scorecard), this
+    # is the ONLY place Bias Map computes a drop-personality verdict, so it
+    # must compute the real count itself rather than depend on the cut
+    # card's side effect.
+    cold_by_mgr = {}
+    for r in (watch or {}).get('rows', []):
+        cold_by_mgr[r['owner']] = cold_by_mgr.get(r['owner'], 0) + 1
     rows_html = []
     for row in pace_rows:
         m = row['manager']
         arch = profiles.get(m, {}).get('archetype', '')
         pv = pace_archetype_verdict(row, arch)
         d = drop_summary.get(m, {'numDrops': 0, 'numAdds': 0, 'regretDrops': []})
-        dv, _ = lp.manager_verdict(d, 0)  # cold-hold count folded in separately below, on the dossier card
+        dv, _ = lp.manager_verdict(d, cold_by_mgr.get(m, 0))
         b = blended_by_team.get(m)
         traj = '&mdash;'
         if b and b.get('liveRank'):
@@ -303,65 +341,23 @@ def build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_m
 """
 
 
-def build_drop_personality_card(drop_summary, watch):
-    cold_by_mgr = {}
-    for r in watch.get('rows', []):
-        cold_by_mgr[r['owner']] = cold_by_mgr.get(r['owner'], 0) + 1
-
-    rows_html = []
-    for m in lp.MGR_ORDER:
-        d = drop_summary.get(m, {'numDrops': 0, 'totalHeldPts': 0.0, 'totalPostDropPts': 0.0,
-                                   'avgPostDropPts': None, 'regretDrops': [], 'numAdds': 0, 'totalAddedPts': 0.0})
-        cold = cold_by_mgr.get(m, 0)
-        verdict, note = lp.manager_verdict(d, cold)
-        color = lp.VERDICT_COLOR.get(verdict, 'var(--text-secondary)')
-        worst = d['regretDrops'][0] if d['regretDrops'] else None
-        worst_str = f"{esc(worst['name'])} &mdash; {worst['postPts']} pts after leaving" if worst else '&mdash;'
-        rows_html.append(
-            f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>'
-            f'<td><span style="color:{color};font-weight:700;" title="{esc(note)}">{esc(verdict)}</span></td>'
-            f'<td class="num">{d["numDrops"]}</td><td class="num">{fmt1(d["totalPostDropPts"])}</td>'
-            f'<td style="font-size:11.5px;color:var(--text-secondary);">{worst_str}</td></tr>'
-        )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th><th>Verdict</th>'
-        '<th class="num">Drops</th><th class="num">Regret (pts after drop)</th><th>Worst single cut</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Drop-pattern personality &mdash; a real bait signal</h2>
-  <p class="card-sub">Reuses Player Movement's drop-discipline verdicts (Impatient cutter / Clean cutter / Sunk-cost risk / Passive / Barely churns) &mdash; a manager who churns fast and regrets it is bait-able: their own history says they'll likely cut again after a quiet week, so a cheap buy-back is often one bad gameweek away. "Cold holds" = currently-rostered players who clear all of the holding-too-long watch's bars: real money paid, trending down, AND already out-produced by the best free agent sitting at their position right now &mdash; not just "trending down" on its own. Needs 3+ loaded gameweeks to activate; shows 0 for everyone until then.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
-
-
-def build_reactive_card(reactive_rows):
-    if not reactive_rows:
-        return (
-            '<div class="card"><h2>Reactive-pickup tendency</h2>'
-            '<p class="card-sub">No claim so far has followed a meaningful free-agent hot streak from the player it picked up.</p></div>'
-        )
-    body = ''.join(
-        f'<tr{eu_row(r["manager"])}><td>{esc(r["manager"])}{you_tag(r["manager"])}</td>'
-        f'<td>{esc(r["name"])}</td><td>{esc(r["pos"])}</td><td class="num">{money(r["bid"])}</td>'
-        f'<td class="num">{fmt1(r["gapPts"])}</td>'
-        f'<td>{esc(r["droppedBy"]) if r["droppedBy"] else "Never drafted"}</td></tr>'
-        for r in reactive_rows[:15]
-    )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th><th>Player</th><th>Pos</th>'
-        '<th class="num">Bid</th><th class="num">Pts already banked before claim</th><th>Originally dropped by</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Reactive-pickup tendency &mdash; who pays for proven production</h2>
-  <p class="card-sub">Who chases a result that was already visible before they claimed it, and what they paid for it in real dollars. The flip side of a hidden gem: fully knowable at claim time, not hindsight (production happened strictly BEFORE the claim's own gameweek). Not automatically a mistake &mdash; but a manager who does this repeatedly is one who can be out-scouted, not just outbid. Sorted worst first, league-wide.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
+# build_drop_personality_card() and build_reactive_card() cut outright
+# 2026-09-30 ("trim the fat" reconstruction, per the 2026-09-10 original
+# round documented in fxea-api-integration-notes.md) -- both were genuine
+# duplicates: build_drop_personality_card() restated Player Movement's
+# canonical build_scorecard() (same verdicts, fewer columns); build_reactive_
+# card() restated Player Movement's canonical build_reactive_pickups() (same
+# rows, less detail -- Player Movement's version also shows the claimed-at
+# gameweek). Per this project's duplicate-cards rule: keep exactly one
+# canonical copy, cut the other outright, and audit every OTHER card that
+# referenced the same underlying computation for a stale fallback left
+# behind. That audit caught a real one: build_scorecard()'s own "Drop
+# personality" column was calling lp.manager_verdict(d, 0) with the cold-hold
+# count hardcoded to 0 (a comment claimed it was "folded in separately below,
+# on the dossier card" -- true only while build_drop_personality_card existed
+# to be that dossier card). Fixed directly above rather than left dangling:
+# build_scorecard() now takes `watch` and computes the real cold-hold count
+# itself. Do not silently bring either cut function back.
 
 
 def build_bidloss_card(misses_summary):
@@ -399,66 +395,16 @@ def build_bidloss_card(misses_summary):
 """
 
 
-def build_trajectory_card(blended):
-    if not blended:
-        return (
-            '<div class="card"><h2>Live vs. projected trajectory</h2>'
-            '<p class="card-sub">No live standings loaded yet.</p></div>'
-        )
-    rows = sorted(blended, key=lambda r: r['blendedRank'])
-    rows_html = ''.join(
-        f'<tr{eu_row(r["team"])}><td>{esc(r["team"])}{you_tag(r["team"])}</td>'
-        f'<td class="num" style="font-weight:600;">{r["blendedPos"]}</td>'
-        f'<td class="num">{r["projRank"]}</td><td class="num">{r["liveRank"] if r["liveRank"] else "&mdash;"}</td>'
-        f'<td>{"&#9650; overperforming proj." if (r["liveRank"] and r["liveRank"] < r["projRank"]) else ("&#9660; underperforming proj." if (r["liveRank"] and r["liveRank"] > r["projRank"]) else "on pace")}</td></tr>'
-        for r in rows
-    )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th>'
-        f'<th class="num" title="(K&#183;proj_rank + elapsed_GW&#183;live_rank)/(K+elapsed_GW), K={lp.TEAM_RANK_SHRINKAGE_GW} &#8212; same blend SWOT uses">Blended rank</th>'
-        '<th class="num">Proj. rank</th><th class="num">Live rank</th><th>Read</th></tr></thead>'
-        f'<tbody>{rows_html}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Live vs. projected trajectory</h2>
-  <p class="card-sub">Replaces the old static "who's the clear preseason favorite" framing with an actual current answer, updated every rebuild. Same blended-rank model as the SWOT tab (K={lp.TEAM_RANK_SHRINKAGE_GW} shrinkage toward live standings as gameweeks accumulate &mdash; live output now dominates almost immediately, projections kept only as a reference column) &mdash; the single canonical copy of this table lives on SWOT; this is the same numbers, sorted for a league-wide read rather than an Emperors-United-centric one.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
-
-
-def build_schedule_luck_card(schedule_luck):
-    """Real head-to-head schedule luck (added 2026-09-03, real matchup data
-    for the first time — see live_pipeline.real_schedule_luck's docstring).
-    Exactly the kind of thing Bias Map exists to surface: a manager's real
-    W-D-L record can diverge from what their own FPts output "should" have
-    earned against the full field, and that gap is invisible on the raw
-    standings table or FPts totals alone."""
-    if not schedule_luck:
-        return ''
-    rows = sorted(schedule_luck, key=lambda r: r['luckPts'], reverse=True)
-    rows_html = ''.join(
-        f'<tr{eu_row(r["manager"])}><td>{esc(r["manager"])}{you_tag(r["manager"])}</td>'
-        f'<td class="num">{r["w"]}-{r["d"]}-{r["l"]}</td>'
-        f'<td class="num">{fmt1(r["expWins"])}</td>'
-        f'<td class="num" style="font-weight:700;color:{"var(--status-good)" if r["luckPts"] > 0 else ("var(--status-critical)" if r["luckPts"] < 0 else "var(--text-secondary)")};">'
-        f'{"+" if r["luckPts"] > 0 else ""}{fmt1(r["luckPts"])}</td></tr>'
-        for r in rows
-    )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Actual W-D-L</th>'
-        '<th class="num" title="All-play-all win-equivalent off the same real weekly FPts, summed across weeks">Expected wins</th>'
-        '<th class="num">Luck (league pts)</th></tr></thead>'
-        f'<tbody>{rows_html}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Real schedule luck &mdash; who's winning despite their numbers</h2>
-  <p class="card-sub">New as of this week: the plain Standings export now carries real Away/Home matchup pairs, so genuine head-to-head luck is finally computable instead of approximated. A manager consistently beating their expected record is either getting soft matchups or timing their peaks well &mdash; either way, their real W-D-L is winning them more of the league than their FPts output alone would. The reverse (outscoring the expectation but under .500) is the manager to trade with, not fear &mdash; their output is real even if the standings don't show it yet.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
+# build_trajectory_card() and build_schedule_luck_card() cut outright
+# 2026-09-30 ("trim the fat" reconstruction) -- both genuine duplicates:
+# build_trajectory_card() restated SWOT's canonical build_proj_vs_live()
+# (same blended-rank table, no chart); build_schedule_luck_card() restated
+# SWOT's canonical build_schedule_luck_table() (same real-matchup luck read).
+# SWOT was already self-documented as canonical for both. The underlying
+# `blended` and `schedule_luck` computations in build_page() below are left
+# in place -- they still feed build_headline_findings() and build_scorecard's
+# traj column, which are genuinely Bias-Map-specific reads, not duplicates.
+# Do not silently bring either cut card back.
 
 
 def build_bid_timing_card(state, players):
@@ -695,12 +641,8 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
 
   {build_headline_card(headline_bullets)}
   {build_intro(state)}
-  {build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches)}
-  {build_drop_personality_card(drop_summary, watch)}
-  {build_reactive_card(reactive_rows)}
+  {build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches, watch)}
   {build_bidloss_card(misses_summary)}
-  {build_trajectory_card(blended)}
-  {build_schedule_luck_card(schedule_luck)}
   {build_bid_timing_card(state, players)}
   {build_engine_mismatch_card(engine_mismatches, profiles)}
   {build_category_leak_card(state, players)}
