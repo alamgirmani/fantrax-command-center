@@ -103,6 +103,7 @@ UNIQUE_CARD_TITLES = [
     "Manager engines &mdash; who's gaining points using what type of players",
     "Manager verdicts",
     "Net value by manager: bid minus fair value",
+    "Outcome-flipping decisions &mdash; lineup calls that changed a result",
     "Patient hunters &mdash; free-agent snipes vs. paid bids",
     "Player movement, right from auction",
     "Player traits &mdash; streamer / game-changer / workhorse",

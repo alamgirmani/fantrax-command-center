@@ -103,8 +103,12 @@ DEPARTED_PLAYERS = {
 # week, Ros%=99%, i.e. still universally rostered/valued by the market, just
 # hasn't featured at all this season) despite a $241 auction price, this
 # roster's single most expensive pick.
+# 2026-10-13, per the user: Jeremy Doku pruned from this list -- he has
+# appeared in consecutive gameweeks (28.0 pts in GW6), so the "injured,
+# return date unknown" flag was stale and was suppressing him in
+# live_fair_value_list / waiver_value_finder. Add a name back here only on a
+# fresh injury report.
 INJURED_PLAYERS = {
-    'Jeremy Doku': 'injured, return date unknown (reported by user 2026-09-06; GP=0 through GW3)',
 }
 
 
@@ -3600,3 +3604,75 @@ def copycat_watch(claim_pairs, players_index, min_days=3):
             })
     rows.sort(key=lambda r: r['gapDays'])
     return rows
+
+
+def outcome_flipping_decisions(state, players, thin_margin=2.5):
+    """Lineup decisions that, on the final-snapshot lineup, flipped a real
+    L/T into a W: a bench player outscored the lowest-scoring SAME-POSITION
+    starter by enough to beat the opponent. Added 2026-10-13 (user: "yes" to
+    a card for this). Same logic as the scratch detector used in the GW1-6
+    investigations.
+
+    Caveats baked into the output, not hidden:
+      - starting_xi is the FINAL snapshot of the week; mid-week swaps and the
+        5-minute-before-own-kickoff lock mean the user could not always have
+        known (house-rules #5). The card shows the result, the reader judges.
+      - single best same-position swap only; positional/formation limits not
+        re-validated, so `margin` (new_score - opp_score) is reported and
+        cases under `thin_margin` pts are marked thin, not asserted.
+    Returns list of dicts sorted by margin desc."""
+    pw = state.get('player_weeks') or []
+    names = {pid: p.get('name') for pid, p in players.items()}
+    poss = {pid: p.get('pos') for pid, p in players.items()}
+    for w in pw:
+        for pid, row in (w.get('stats') or {}).items():
+            names.setdefault(pid, row.get('name') or row.get('Player') or pid)
+            poss.setdefault(pid, row.get('pos') or row.get('Pos'))
+
+    def delta(pid, i):
+        row = pw[i]['stats'].get(pid)
+        if row is None:
+            return 0.0
+        prev = pw[i - 1]['stats'].get(pid, {}).get('FPts', 0.0) if i > 0 else 0.0
+        return row['FPts'] - prev
+
+    labels = [f'GW{i + 1}' for i in range(len(pw))]
+    out = []
+    for i, gw in enumerate(labels):
+        rosters = (state.get('team_rosters') or {}).get(gw) or {}
+        xis = (state.get('starting_xi') or {}).get(gw) or {}
+        for m in (state.get('matchups') or {}).get(gw, []):
+            for side, opp_side, fk, ok in (('away', 'home', 'awayFPts', 'homeFPts'), ('home', 'away', 'homeFPts', 'awayFPts')):
+                mgr, own, opp = m[side], m[fk], m[ok]
+                if own > opp:
+                    continue
+                starters = set(xis.get(mgr, []))
+                roster = rosters.get(mgr, [])
+                starts = [(pid, delta(pid, i), poss.get(pid)) for pid in roster if pid in starters]
+                best = None
+                for pid in roster:
+                    if pid in starters:
+                        continue
+                    bd, bpos = delta(pid, i), poss.get(pid)
+                    same = [s for s in starts if s[2] == bpos]
+                    if not same:
+                        continue
+                    worst = min(same, key=lambda s: s[1])
+                    gain = bd - worst[1]
+                    if gain > 0 and (best is None or gain > best['gain']):
+                        best = {'gain': gain, 'bench': pid, 'bench_pts': bd, 'started': worst[0], 'started_pts': worst[1]}
+                if best and own + best['gain'] > opp:
+                    new = own + best['gain']
+                    out.append({
+                        'gw': gw, 'mgr': mgr, 'opp': m[opp_side],
+                        'own': own, 'opp_score': opp, 'old_result': 'T' if own == opp else 'L',
+                        'bench_player': names.get(best['bench']) or best['bench'],
+                        'bench_pts': best['bench_pts'],
+                        'started_player': names.get(best['started']) or best['started'],
+                        'started_pts': best['started_pts'],
+                        'pos': poss.get(best['bench']),
+                        'new_score': new, 'margin': new - opp,
+                        'thin': (new - opp) < thin_margin,
+                    })
+    out.sort(key=lambda r: -r['margin'])
+    return out

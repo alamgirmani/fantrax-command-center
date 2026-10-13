@@ -530,6 +530,43 @@ def build_category_leak_card(state, players):
 """
 
 
+def build_outcome_flip_card(state, players):
+    """Outcome-Flipping Decisions -- every L/T where a bench player outscored
+    the worst same-position starter by enough to win. Added 2026-10-13 at the
+    user's request. See lp.outcome_flipping_decisions for method + caveats."""
+    rows = lp.outcome_flipping_decisions(state, players)
+    if not rows:
+        return (
+            '<div class="card"><h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2>'
+            '<p class="card-sub">No loss so far would have been a win from a same-position bench swap.</p></div>'
+        )
+    by_mgr = {}
+    for r in rows:
+        by_mgr[r['mgr']] = by_mgr.get(r['mgr'], 0) + (0 if r['thin'] else 1)
+    tally = ', '.join(f'{esc(m)} {n}' for m, n in sorted(by_mgr.items(), key=lambda kv: -kv[1]) if n)
+    body = ''.join(
+        f'<tr{eu_row(r["mgr"])}><td>{esc(r["gw"])}</td><td>{esc(r["mgr"])}</td><td>{esc(r["opp"])}</td>'
+        f'<td class="num">{r["own"]:.2f}&ndash;{r["opp_score"]:.2f}</td>'
+        f'<td>{esc(r["bench_player"])} <span style="color:var(--text-muted);">({fmt1(r["bench_pts"])})</span></td>'
+        f'<td>{esc(r["started_player"])} <span style="color:var(--text-muted);">({fmt1(r["started_pts"])})</span></td>'
+        f'<td class="num">{r["margin"]:+.1f}</td>'
+        f'<td>{"thin &mdash; not asserted" if r["thin"] else "clear"}</td></tr>'
+        for r in rows
+    )
+    table = (
+        '<table class="data-table"><thead><tr><th>GW</th><th>Manager</th><th>Lost to</th><th class="num">Score</th>'
+        '<th>Benched (pts)</th><th>Started instead (pts)</th><th class="num">Margin after swap</th><th>Confidence</th></tr></thead>'
+        f'<tbody>{body}</tbody></table>'
+    )
+    return f"""
+<div class="card">
+  <h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2>
+  <p class="card-sub">Losses where benching one player instead of a same-position starter would have flipped the matchup. Sorted by margin (new score minus opponent), so a 31-point miss is never shown with the same weight as a 0.8-point one; margins under 2.5 are marked thin and not asserted. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or 'none'}.</p>
+  <div style="overflow-x:auto;">{table}</div>
+</div>
+"""
+
+
 def build_trade_card(state):
     events = state.get('trade_events') or []
     if not events:
@@ -656,6 +693,7 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   {build_bid_timing_card(state, players)}
   {build_engine_mismatch_card(engine_mismatches, profiles)}
   {build_category_leak_card(state, players)}
+  {build_outcome_flip_card(state, players)}
   {build_trade_card(state)}
 
   <p style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:16px;">Computed by Claude from the files sent in chat &mdash; regenerated every Tuesday/Thursday (or ad hoc for trades/FA moves). No upload UI on this page by design.</p>
