@@ -143746,6 +143746,138 @@
         "06r6s",
         "07848"
       ]
+    },
+    "GW7": {
+      "Masters xi": [
+        "078az",
+        "07898",
+        "06v0g",
+        "05o8o",
+        "06mnc",
+        "05oh0",
+        "05g2o",
+        "067yz",
+        "05a6e",
+        "0639x",
+        "05uht"
+      ],
+      "Goal Digger's XI": [
+        "06ex4",
+        "05r9b",
+        "05opj",
+        "06mvz",
+        "04fk1",
+        "05l8q",
+        "05akv",
+        "04agz",
+        "02lm7",
+        "06dmj",
+        "06cmu"
+      ],
+      "Emperors United": [
+        "06v05",
+        "067zv",
+        "02lz0",
+        "068ym",
+        "05o6h",
+        "06ezb",
+        "05gcc",
+        "06fup",
+        "04lav",
+        "06do9",
+        "05tr9"
+      ],
+      "Grey Wardens": [
+        "06ybp",
+        "061xs",
+        "06v07",
+        "072zs",
+        "04qr9",
+        "04f6h",
+        "05nil",
+        "0666p",
+        "04e1e",
+        "06xzd",
+        "05l27"
+      ],
+      "Feviquick 11": [
+        "076d3",
+        "062p3",
+        "056iy",
+        "06v0y",
+        "045ob",
+        "06mn0",
+        "03vlj",
+        "06zbx",
+        "04sjv",
+        "0784y",
+        "06fv8"
+      ],
+      "Sutta_Vada_London": [
+        "0435m",
+        "06l4i",
+        "03ybi",
+        "05tqx",
+        "061vk",
+        "061vq",
+        "06r5b",
+        "050jq",
+        "07877",
+        "05ybq",
+        "05nzu"
+      ],
+      "Pontifex \u269c\ufe0f": [
+        "06cm1",
+        "06fwz",
+        "05trb",
+        "0521z",
+        "051k0",
+        "06y26",
+        "06jh3",
+        "049tq",
+        "076dq",
+        "070hs",
+        "04y92"
+      ],
+      "TrustTheProcessFC": [
+        "05gcr",
+        "05oz3",
+        "06yb7",
+        "05omu",
+        "05tre",
+        "06v0p",
+        "05tr8",
+        "068y0",
+        "06jgi",
+        "04e1c",
+        "06p6j"
+      ],
+      "Building Contrect": [
+        "04qor",
+        "03ksl",
+        "068n8",
+        "06v21",
+        "05oig",
+        "076qg",
+        "06y9m",
+        "052ca",
+        "078le",
+        "0703c",
+        "06cmm"
+      ],
+      "Red Pichu1117": [
+        "072wq",
+        "0793q",
+        "06nu7",
+        "070f9",
+        "06rf9",
+        "04abn",
+        "04qfz",
+        "05y9n",
+        "04tsb",
+        "06r6s",
+        "07848"
+      ]
     }
   },
   "starting_xi_unmatched": {
@@ -143810,6 +143942,18 @@
       "Red Pichu1117": []
     },
     "GW6": {
+      "Masters xi": [],
+      "Goal Digger's XI": [],
+      "Emperors United": [],
+      "Grey Wardens": [],
+      "Feviquick 11": [],
+      "Sutta_Vada_London": [],
+      "Pontifex \u269c\ufe0f": [],
+      "TrustTheProcessFC": [],
+      "Building Contrect": [],
+      "Red Pichu1117": []
+    },
+    "GW7": {
       "Masters xi": [],
       "Goal Digger's XI": [],
       "Emperors United": [],
@@ -145034,6 +145178,208 @@
         "06r6s",
         "07848"
       ]
+    },
+    "GW7": {
+      "Masters xi": [
+        "078az",
+        "07898",
+        "078mm",
+        "06v0g",
+        "05o8o",
+        "06zna",
+        "06mnc",
+        "05oh0",
+        "03rzp",
+        "05g2o",
+        "067yz",
+        "072j3",
+        "032f9",
+        "06mgd",
+        "05a6e",
+        "06phe",
+        "0639x",
+        "05uht"
+      ],
+      "Goal Digger's XI": [
+        "06ex4",
+        "05uor",
+        "06xza",
+        "05r9b",
+        "05opj",
+        "051k7",
+        "0414o",
+        "06mvz",
+        "04fk1",
+        "05l8q",
+        "05akv",
+        "04agz",
+        "02lm7",
+        "0427d",
+        "062ci",
+        "04sjt",
+        "06dmj",
+        "06cmu"
+      ],
+      "Emperors United": [
+        "06zxy",
+        "06clt",
+        "067ys",
+        "05o4c",
+        "06v05",
+        "070hc",
+        "067zv",
+        "02lz0",
+        "068ym",
+        "05o6h",
+        "067yv",
+        "06ezb",
+        "05gcc",
+        "06fup",
+        "04lav",
+        "06do9",
+        "04abb",
+        "05tr9"
+      ],
+      "Grey Wardens": [
+        "06ybp",
+        "067x8",
+        "061xs",
+        "06v07",
+        "06ymu",
+        "072zs",
+        "04qr9",
+        "04f6h",
+        "078i7",
+        "05nil",
+        "05r94",
+        "0666p",
+        "05n07",
+        "04ge9",
+        "04e1e",
+        "0477b",
+        "06xzd",
+        "05l27"
+      ],
+      "Feviquick 11": [
+        "078wl",
+        "076d3",
+        "062p3",
+        "05ylj",
+        "063zi",
+        "05o2p",
+        "056iy",
+        "06v0y",
+        "045ob",
+        "04spw",
+        "070cj",
+        "06mn0",
+        "06mow",
+        "03vlj",
+        "06zbx",
+        "04sjv",
+        "0784y",
+        "06fv8"
+      ],
+      "Sutta_Vada_London": [
+        "06uyc",
+        "0435m",
+        "06l4i",
+        "05nt6",
+        "06f8y",
+        "03ybi",
+        "05tqx",
+        "05748",
+        "068lx",
+        "061va",
+        "061vk",
+        "06yxe",
+        "061vq",
+        "06r5b",
+        "050jq",
+        "07877",
+        "05ybq",
+        "05nzu"
+      ],
+      "Pontifex \u269c\ufe0f": [
+        "06cm1",
+        "06fwz",
+        "03gu5",
+        "063q8",
+        "05trb",
+        "0521z",
+        "051k0",
+        "05t6x",
+        "06y26",
+        "038ze",
+        "06jh3",
+        "049tq",
+        "05r34",
+        "076dq",
+        "06rgg",
+        "070hs",
+        "04y92",
+        "051kl"
+      ],
+      "TrustTheProcessFC": [
+        "05gcr",
+        "05uhs",
+        "0784w",
+        "02oq6",
+        "06c6g",
+        "05oz3",
+        "0689w",
+        "06yb7",
+        "05omu",
+        "05tre",
+        "06v0p",
+        "05tr8",
+        "068y0",
+        "06jgi",
+        "05r8o",
+        "06fwi",
+        "04e1c",
+        "06p6j"
+      ],
+      "Building Contrect": [
+        "078qg",
+        "05ogb",
+        "0784z",
+        "06msb",
+        "04qor",
+        "03ksl",
+        "068n8",
+        "06v21",
+        "06zqq",
+        "05oig",
+        "076qg",
+        "04yo7",
+        "06y9m",
+        "052ca",
+        "0558w",
+        "078le",
+        "0703c",
+        "06cmm"
+      ],
+      "Red Pichu1117": [
+        "03rxs",
+        "0793x",
+        "072wq",
+        "0784b",
+        "0793q",
+        "0646f",
+        "06nu7",
+        "070f9",
+        "06rf9",
+        "04abn",
+        "04qfz",
+        "068a1",
+        "05y9n",
+        "04tsb",
+        "05uox",
+        "07942",
+        "06r6s",
+        "07848"
+      ]
     }
   },
   "bench_watch": {
@@ -145106,9 +145452,18 @@
       "0784z": {
         "name": "Jeremy Jacquet",
         "pos": "D",
+        "weeksFlagged": 2,
+        "gws": [
+          "GW6",
+          "GW7"
+        ]
+      },
+      "04yo7": {
+        "name": "Youri Tielemans",
+        "pos": "M",
         "weeksFlagged": 1,
         "gws": [
-          "GW6"
+          "GW7"
         ]
       }
     },
@@ -145186,17 +145541,34 @@
         "gws": [
           "GW6"
         ]
+      },
+      "070hc": {
+        "name": "Brian Brobbey",
+        "pos": "F",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
+      },
+      "067yv": {
+        "name": "Cody Gakpo",
+        "pos": "M",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
       }
     },
     "Masters xi": {
       "032f9": {
         "name": "Jordan Pickford",
         "pos": "G",
-        "weeksFlagged": 3,
+        "weeksFlagged": 4,
         "gws": [
           "GW1",
           "GW5",
-          "GW6"
+          "GW6",
+          "GW7"
         ]
       },
       "06phe": {
@@ -145301,9 +145673,18 @@
       "03rzp": {
         "name": "Antonee Robinson",
         "pos": "D",
+        "weeksFlagged": 2,
+        "gws": [
+          "GW6",
+          "GW7"
+        ]
+      },
+      "06zna": {
+        "name": "Dan Ndoye",
+        "pos": "M",
         "weeksFlagged": 1,
         "gws": [
-          "GW6"
+          "GW7"
         ]
       }
     },
@@ -145319,12 +145700,13 @@
       "061va": {
         "name": "Boubacar Kamara",
         "pos": "M",
-        "weeksFlagged": 4,
+        "weeksFlagged": 5,
         "gws": [
           "GW1",
           "GW4",
           "GW5",
-          "GW6"
+          "GW6",
+          "GW7"
         ]
       },
       "06f8y": {
@@ -145346,11 +145728,12 @@
       "06uyc": {
         "name": "Adrien Truffert",
         "pos": "D",
-        "weeksFlagged": 3,
+        "weeksFlagged": 4,
         "gws": [
           "GW3",
           "GW5",
-          "GW6"
+          "GW6",
+          "GW7"
         ]
       }
     },
@@ -145385,9 +145768,10 @@
       "0427d": {
         "name": "James Tarkowski",
         "pos": "D",
-        "weeksFlagged": 1,
+        "weeksFlagged": 2,
         "gws": [
-          "GW3"
+          "GW3",
+          "GW7"
         ]
       },
       "06ex4": {
@@ -145414,15 +145798,32 @@
           "GW5",
           "GW6"
         ]
+      },
+      "0414o": {
+        "name": "James Maddison",
+        "pos": "M",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
+      },
+      "04sjt": {
+        "name": "Alisson Becker",
+        "pos": "G",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
       }
     },
     "TrustTheProcessFC": {
       "02oq6": {
         "name": "Luke Shaw",
         "pos": "D",
-        "weeksFlagged": 1,
+        "weeksFlagged": 2,
         "gws": [
-          "GW1"
+          "GW1",
+          "GW7"
         ]
       },
       "06onv": {
@@ -145490,6 +145891,14 @@
         "weeksFlagged": 1,
         "gws": [
           "GW5"
+        ]
+      },
+      "05uhs": {
+        "name": "James Mcatee",
+        "pos": "M",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
         ]
       }
     },
@@ -145591,6 +146000,22 @@
         "gws": [
           "GW6"
         ]
+      },
+      "05r94": {
+        "name": "Iliman Ndiaye",
+        "pos": "M",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
+      },
+      "078i7": {
+        "name": "Ronald Araujo",
+        "pos": "D",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
       }
     },
     "Pontifex \u269c\ufe0f": {
@@ -145664,9 +146089,10 @@
       "03gu5": {
         "name": "Andrew Robertson",
         "pos": "D",
-        "weeksFlagged": 1,
+        "weeksFlagged": 2,
         "gws": [
-          "GW5"
+          "GW5",
+          "GW7"
         ]
       },
       "06y26": {
@@ -145675,6 +146101,14 @@
         "weeksFlagged": 1,
         "gws": [
           "GW6"
+        ]
+      },
+      "051kl": {
+        "name": "Emiliano Buendia",
+        "pos": "M",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
         ]
       }
     },
@@ -145757,6 +146191,14 @@
         "gws": [
           "GW6"
         ]
+      },
+      "05o2p": {
+        "name": "Regan Slater",
+        "pos": "M",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
+        ]
       }
     },
     "Red Pichu1117": {
@@ -145833,6 +146275,14 @@
         "weeksFlagged": 1,
         "gws": [
           "GW6"
+        ]
+      },
+      "0646f": {
+        "name": "Alexander Isak",
+        "pos": "F",
+        "weeksFlagged": 1,
+        "gws": [
+          "GW7"
         ]
       }
     }
@@ -146069,6 +146519,53 @@
         "home": "Grey Wardens",
         "awayFPts": 119.75,
         "homeFPts": 85.75,
+        "awayResult": "W",
+        "homeResult": "L"
+      }
+    ],
+    "GW6": [
+      {
+        "gw": "GW6",
+        "away": "Feviquick 11",
+        "home": "Building Contrect",
+        "awayFPts": 71.75,
+        "homeFPts": 93.25,
+        "awayResult": "L",
+        "homeResult": "W"
+      },
+      {
+        "gw": "GW6",
+        "away": "Emperors United",
+        "home": "Pontifex \u269c\ufe0f",
+        "awayFPts": 89.75,
+        "homeFPts": 126.5,
+        "awayResult": "L",
+        "homeResult": "W"
+      },
+      {
+        "gw": "GW6",
+        "away": "TrustTheProcessFC",
+        "home": "Masters xi",
+        "awayFPts": 63.0,
+        "homeFPts": 93.5,
+        "awayResult": "L",
+        "homeResult": "W"
+      },
+      {
+        "gw": "GW6",
+        "away": "Sutta_Vada_London",
+        "home": "Goal Digger's XI",
+        "awayFPts": 65.75,
+        "homeFPts": 98.75,
+        "awayResult": "L",
+        "homeResult": "W"
+      },
+      {
+        "gw": "GW6",
+        "away": "Red Pichu1117",
+        "home": "Grey Wardens",
+        "awayFPts": 93.5,
+        "homeFPts": 76.25,
         "awayResult": "W",
         "homeResult": "L"
       }
