@@ -3606,28 +3606,48 @@ def copycat_watch(claim_pairs, players_index, min_days=3):
     return rows
 
 
-def outcome_flipping_decisions(state, players, thin_margin=2.5):
+def outcome_flipping_decisions(state, players, thin_margin=2.5, verify_tol=3.0):
     """Lineup decisions that, on the final-snapshot lineup, flipped a real
     L/T into a W: a bench player outscored the lowest-scoring SAME-POSITION
     starter by enough to beat the opponent. Added 2026-10-13 (user: "yes" to
-    a card for this). Same logic as the scratch detector used in the GW1-6
-    investigations.
+    a card for this).
+
+    AUTOSUB (user, 2026-10-25): a starter with 0 minutes is replaced at the end
+    of the gameweek by the highest-scoring bench player of the SAME position
+    (like for like). Here "0 minutes" = zero games played that week (raw GP
+    unchanged between weekly exports; the export has no minutes column). The
+    effective lineup is built with that rule first: non-playing starters are
+    swapped for their autosub, autosubbed bench players are not candidates, and
+    a non-playing starter is never the 'started instead' player. Tested over 80
+    team-weeks (autosub_test.py): in the 19 team-weeks with a non-playing
+    starter the plain snapshot matched the real score 0 times, the autosub
+    version 5 times, and moved closer in 14 of 19.
 
     Caveats baked into the output, not hidden:
       - starting_xi is the FINAL snapshot of the week; mid-week swaps and the
         5-minute-before-own-kickoff lock mean the user could not always have
-        known (house-rules #5). The card shows the result, the reader judges.
-      - single best same-position swap only; positional/formation limits not
+        known (house-rules #5). `snapshot_gap` = real score minus the snapshot
+        lineup's points (after autosub); a big gap means the snapshot is not
+        the lineup that scored, and the flip is marked unverified when
+        abs(gap) > verify_tol.
+      - single best same-position swap only; formation limits not
         re-validated, so `margin` (new_score - opp_score) is reported and
         cases under `thin_margin` pts are marked thin, not asserted.
     Returns list of dicts sorted by margin desc."""
     pw = state.get('player_weeks') or []
     names = {pid: p.get('name') for pid, p in players.items()}
     poss = {pid: p.get('pos') for pid, p in players.items()}
+    elig = {pid: set(p.get('posEligible') or []) for pid, p in players.items()}
     for w in pw:
         for pid, row in (w.get('stats') or {}).items():
             names.setdefault(pid, row.get('name') or row.get('Player') or pid)
             poss.setdefault(pid, row.get('pos') or row.get('Pos'))
+
+    def eligible(pid):
+        e = elig.get(pid)
+        if e:
+            return e
+        return set(str(poss.get(pid) or '').split(','))
 
     def delta(pid, i):
         row = pw[i]['stats'].get(pid)
@@ -3663,10 +3683,23 @@ def outcome_flipping_decisions(state, players, thin_margin=2.5):
                     continue
                 starters = set(xis.get(mgr, []))
                 roster = rosters.get(mgr, [])
-                starts = [(pid, delta(pid, i), poss.get(pid)) for pid in roster if pid in starters]
+                # --- autosub: like-for-like replacement of 0-game starters ---
+                dnp = [pid for pid in roster if pid in starters and gp_delta(pid, i) == 0]
+                bench_all = [pid for pid in roster if pid not in starters]
+                used, subs = set(), []
+                for d in dnp:
+                    cands = [b for b in bench_all if b not in used and (gp_delta(b, i) or 0) > 0 and (eligible(b) & eligible(d))]
+                    if cands:
+                        b = max(cands, key=lambda b: delta(b, i))
+                        used.add(b)
+                        subs.append((d, b))
+                effective = [pid for pid in roster if pid in starters and pid not in dnp] + [b for _, b in subs]
+                snap_pts = sum(delta(pid, i) for pid in effective)
+                gap = own - snap_pts
+                starts = [(pid, delta(pid, i), poss.get(pid)) for pid in effective]
                 best = None
-                for pid in roster:
-                    if pid in starters:
+                for pid in bench_all:
+                    if pid in used:
                         continue
                     bd, bpos = delta(pid, i), poss.get(pid)
                     same = [s for s in starts if s[2] == bpos]
@@ -3678,14 +3711,7 @@ def outcome_flipping_decisions(state, players, thin_margin=2.5):
                         best = {'gain': gain, 'bench': pid, 'bench_pts': bd, 'started': worst[0], 'started_pts': worst[1]}
                 if best and own + best['gain'] > opp:
                     new = own + best['gain']
-                    # AUTOSUB (user, 2026-10-25): a starter who does not play at all is
-                    # replaced at end of GW by the highest-scoring bench player. If any
-                    # starter in this team-week had zero games played, the benched player
-                    # may already be counted in the real score, so the flip is not asserted.
-                    dnp = [pid for pid in roster if pid in starters and gp_delta(pid, i) == 0]
                     out.append({
-                        'autosub_risk': bool(dnp),
-                        'dnp_starters': [names.get(p) or p for p in dnp],
                         'gw': gw, 'mgr': mgr, 'opp': m[opp_side],
                         'own': own, 'opp_score': opp, 'old_result': 'T' if own == opp else 'L',
                         'bench_player': names.get(best['bench']) or best['bench'],
@@ -3695,7 +3721,10 @@ def outcome_flipping_decisions(state, players, thin_margin=2.5):
                         'pos': poss.get(best['bench']),
                         'new_score': new, 'margin': new - opp,
                         'thin': (new - opp) < thin_margin,
+                        'autosubs': [(names.get(d) or d, names.get(b) or b) for d, b in subs],
+                        'snapshot_gap': gap,
+                        'unverified': abs(gap) > verify_tol,
                     })
-                    out[-1]['asserted'] = not (out[-1]['thin'] or out[-1]['autosub_risk'])
+                    out[-1]['asserted'] = not (out[-1]['thin'] or out[-1]['unverified'])
     out.sort(key=lambda r: -r['margin'])
     return out

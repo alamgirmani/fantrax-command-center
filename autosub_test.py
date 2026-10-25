@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Autosub test (rule from user 2026-10-25): if a starter does not play at all in the gameweek,
-the highest-scoring bench player replaces him at end of GW (batch job before GW closes).
+"""Autosub test (rule from user 2026-10-25, confirmed: 0 minutes, SAME position like for like):
+if a starter does not play at all in the gameweek, the highest-scoring same-position bench player
+replaces him at end of GW (batch job before GW closes). Use variant="samepos".
 Compare snapshot-starters-sum with/without autosub to the real score, per team-week."""
 import sys, json
 sys.path.insert(0, '/home/claude/fantrax')
@@ -12,6 +13,7 @@ raw = {}
 for w in pw:
     for pid, r in w['stats'].items(): raw[pid] = r['raw']
 POS = lambda p: (pl.get(p) or {}).get('pos') or raw.get(p, {}).get('Position', '?')
+ELIG = lambda p: set((pl.get(p) or {}).get('posEligible') or str(POS(p)).split(','))
 NAME = lambda p: (pl.get(p) or {}).get('name') or raw.get(p, {}).get('Player', p)
 def delta(pid, i):
     a = pw[i]['stats'].get(pid); b = pw[i-1]['stats'].get(pid, {}).get('FPts', 0.0) if i > 0 else 0.0
@@ -39,7 +41,7 @@ def run(variant='any', verbose=False):
                 used = set(); add = 0.0; subs = []
                 for p in dnp:
                     cands = [b for b in bench if b not in used and gpd(b, i) not in (0, None)]
-                    if variant == 'samepos': cands = [b for b in cands if POS(b) == POS(p)]
+                    if variant == 'samepos': cands = [b for b in cands if ELIG(b) & ELIG(p)]
                     if not cands: continue
                     best = max(cands, key=lambda b: delta(b, i))
                     used.add(best); add += delta(best, i) - delta(p, i); subs.append((NAME(p), NAME(best), delta(best, i)))

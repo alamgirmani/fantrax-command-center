@@ -530,6 +530,12 @@ def build_category_leak_card(state, players):
 """
 
 
+def unverified_label(r):
+    if r['unverified']:
+        return 'lineup unverified &mdash; stored lineup is %.1f pts off the real score' % abs(r['snapshot_gap'])
+    return 'thin &mdash; not asserted' if r['thin'] else 'clear'
+
+
 def build_outcome_flip_card(state, players):
     """Outcome-Flipping Decisions -- every L/T where a bench player outscored
     the worst same-position starter by enough to win. Added 2026-10-13 at the
@@ -550,7 +556,7 @@ def build_outcome_flip_card(state, players):
         f'<td>{esc(r["bench_player"])} <span style="color:var(--text-muted);">({fmt1(r["bench_pts"])})</span></td>'
         f'<td>{esc(r["started_player"])} <span style="color:var(--text-muted);">({fmt1(r["started_pts"])})</span></td>'
         f'<td class="num">{r["margin"]:+.1f}</td>'
-        f'<td>{"autosub may have counted this &mdash; not asserted" if r["autosub_risk"] else ("thin &mdash; not asserted" if r["thin"] else "clear")}</td></tr>'
+        f'<td>{unverified_label(r)}</td></tr>'
         for r in rows
     )
     table = (
@@ -561,7 +567,7 @@ def build_outcome_flip_card(state, players):
     return f"""
 <div class="card">
   <h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2>
-  <p class="card-sub">Losses where benching one player instead of a same-position starter would have flipped the matchup. Sorted by margin (new score minus opponent), so a 31-point miss is never shown with the same weight as a 0.8-point one; margins under 2.5 are marked thin and not asserted. If a starter that week played zero games, autosub (best bench player replaces a non-playing starter at end of gameweek) may already have counted the benched player, so those rows are shown but not asserted. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or 'none'}.</p>
+  <p class="card-sub">Losses where benching one player instead of a same-position starter would have flipped the matchup. Sorted by margin (new score minus opponent), so a 31-point miss is never shown with the same weight as a 0.8-point one; margins under 2.5 are marked thin and not asserted. Autosub is applied first: a starter with zero games played that week is replaced by the highest-scoring bench player of the same position, and that bench player is not treated as a missed call. A row is marked unverified when the stored lineup (after autosub) misses the real score by more than 3 points, because then the stored lineup is not the one that scored. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or 'none'}.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """

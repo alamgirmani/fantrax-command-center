@@ -15,6 +15,7 @@ def run(state=None, upto=None, verbose=True, exclude_dnp=True):
     state = state or lp.load_state(json_path='/home/claude/fantrax/live-season-state.json')
     pl = lp.load_players_index_reconciled(state)
     POS = {p: v.get('pos') for p, v in pl.items()}
+    elig = lambda p_: set((pl.get(p_) or {}).get('posEligible') or str(POS.get(p_) or '').split(','))
     draft = {}
     for r in csv.DictReader(open('/home/claude/fantrax/current_rosters_v2.csv')):
         pid = r.get('PlayerID') or (r.get('ID') or '').strip('*')
@@ -52,8 +53,14 @@ def run(state=None, upto=None, verbose=True, exclude_dnp=True):
         if g not in state['team_rosters'] or g not in state['starting_xi']: continue
         for mgr, ro in state['team_rosters'][g].items():
             xi = set(state['starting_xi'][g].get(mgr, []))
+            # autosub (user rule 2026-10-25): 0-game starter replaced by the best SAME-position bench player
+            dnp_s = [p_ for p_ in ro if p_ in xi and gp(p_, i) == 0]
+            used = set()
+            for d_ in dnp_s:
+                c_ = [b_ for b_ in ro if b_ not in xi and b_ not in used and (gp(b_, i) or 0) > 0 and (elig(b_) & elig(d_))]
+                if c_: used.add(max(c_, key=lambda b_: delta(b_, i)))
             for b in ro:
-                if b in xi: continue
+                if b in xi or b in used: continue
                 for s in ro:
                     if s not in xi or POS.get(s) != POS.get(b): continue
                     if exclude_dnp and gp(s, i) == 0: continue  # autosub: a non-playing starter is replaced at end of GW, not a lineup choice
