@@ -11,7 +11,7 @@ sys.path.insert(0, '/home/claude/fantrax')
 import live_pipeline as lp
 from collections import defaultdict
 
-def run(state=None, upto=None, verbose=True):
+def run(state=None, upto=None, verbose=True, exclude_dnp=True):
     state = state or lp.load_state(json_path='/home/claude/fantrax/live-season-state.json')
     pl = lp.load_players_index_reconciled(state)
     POS = {p: v.get('pos') for p, v in pl.items()}
@@ -31,6 +31,15 @@ def run(state=None, upto=None, verbose=True):
         if r is None: return 0.0
         prev = pw[i-1]['stats'].get(pid, {}).get('FPts', 0.0) if i > 0 else 0.0
         return r['FPts'] - prev
+    def gp(pid, i):
+        r = pw[i]['stats'].get(pid)
+        if r is None: return None
+        try:
+            cur = float(r['raw'].get('GP'))
+            prow = pw[i-1]['stats'].get(pid) if i > 0 else None
+            return cur - (float(prow['raw'].get('GP')) if prow else 0.0)
+        except Exception:
+            return None
     def price(mgr, pid):
         if (mgr, pid) in claim: return claim[(mgr, pid)]
         d = draft.get(pid)
@@ -47,6 +56,7 @@ def run(state=None, upto=None, verbose=True):
                 if b in xi: continue
                 for s in ro:
                     if s not in xi or POS.get(s) != POS.get(b): continue
+                    if exclude_dnp and gp(s, i) == 0: continue  # autosub: a non-playing starter is replaced at end of GW, not a lineup choice
                     pb, ps = price(mgr, b), price(mgr, s)
                     if pb is None or ps is None or pb == ps: continue
                     db, ds = delta(b, i), delta(s, i)

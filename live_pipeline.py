@@ -3636,6 +3636,21 @@ def outcome_flipping_decisions(state, players, thin_margin=2.5):
         prev = pw[i - 1]['stats'].get(pid, {}).get('FPts', 0.0) if i > 0 else 0.0
         return row['FPts'] - prev
 
+    def gp_delta(pid, i):
+        # games played that week (raw GP is cumulative); None if unreadable
+        row = pw[i]['stats'].get(pid)
+        if row is None:
+            return None
+        try:
+            cur = float((row.get('raw') or {}).get('GP'))
+            prev = 0.0
+            if i > 0:
+                prow = pw[i - 1]['stats'].get(pid)
+                prev = float((prow.get('raw') or {}).get('GP')) if prow else 0.0
+            return cur - prev
+        except Exception:
+            return None
+
     labels = [f'GW{i + 1}' for i in range(len(pw))]
     out = []
     for i, gw in enumerate(labels):
@@ -3663,7 +3678,14 @@ def outcome_flipping_decisions(state, players, thin_margin=2.5):
                         best = {'gain': gain, 'bench': pid, 'bench_pts': bd, 'started': worst[0], 'started_pts': worst[1]}
                 if best and own + best['gain'] > opp:
                     new = own + best['gain']
+                    # AUTOSUB (user, 2026-10-25): a starter who does not play at all is
+                    # replaced at end of GW by the highest-scoring bench player. If any
+                    # starter in this team-week had zero games played, the benched player
+                    # may already be counted in the real score, so the flip is not asserted.
+                    dnp = [pid for pid in roster if pid in starters and gp_delta(pid, i) == 0]
                     out.append({
+                        'autosub_risk': bool(dnp),
+                        'dnp_starters': [names.get(p) or p for p in dnp],
                         'gw': gw, 'mgr': mgr, 'opp': m[opp_side],
                         'own': own, 'opp_score': opp, 'old_result': 'T' if own == opp else 'L',
                         'bench_player': names.get(best['bench']) or best['bench'],
@@ -3674,5 +3696,6 @@ def outcome_flipping_decisions(state, players, thin_margin=2.5):
                         'new_score': new, 'margin': new - opp,
                         'thin': (new - opp) < thin_margin,
                     })
+                    out[-1]['asserted'] = not (out[-1]['thin'] or out[-1]['autosub_risk'])
     out.sort(key=lambda r: -r['margin'])
     return out
