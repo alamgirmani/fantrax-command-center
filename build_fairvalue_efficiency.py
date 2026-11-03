@@ -149,14 +149,7 @@ def build_efficiency_card(state, players):
 
     return (
         '<section class="card"><h2>Live cost-points list &amp; auction/waiver efficiency</h2>'
-        f'<p class="card-sub">Total season budget is ${lp.SEASON_BUDGET} per manager, split into two pools that are '
-        f'only partly linked (confirmed by the user 2026-08-27): the ${lp.AUCTION_BUDGET} auction purse is spent live '
-        f'on draft day and never changes after; waivers/FA for the rest of the season draw from a separate '
-        f'${lp.WAIVER_BASE_BUDGET} base <em>plus</em> whatever of the ${lp.AUCTION_BUDGET} auction purse went unspent. '
-        'Auction pts/$/pt covers players still on the roster from the draft; waiver pts/$/pt uses only points scored '
-        'SINCE that specific waiver acquisition (not the player\'s full-season total, which could include points '
-        'scored before this manager owned them). Recomputed every time new gameweek files come in. (No trades have '
-        'landed yet this season, so traded assets aren\'t reflected in either pool here.)</p>'
+        '<p class="card-sub">Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored since that acquisition. Recomputed every gameweek.</p>'
         '<p style="font-size:12.5px;font-weight:700;margin:0 0 6px;">Team efficiency board</p>'
         f'<div style="overflow-x:auto;">{team_table}</div>'
         f'{negative_note}'
@@ -196,10 +189,8 @@ def build_market_efficiency_card(state, players):
             f'<tr><td>Waiver (all)</td><td class="num">{current["waiverOverall"]["n"]}</td>'
             f'<td class="num">{dpp(current["waiverOverall"]["dollarsPerPt"])}</td></tr>'
             '</tbody></table>'
-            f'<p class="card-sub" style="margin-top:8px;">Uses this season&rsquo;s own points-since-acquisition windowing, '
-            f'not season-total &mdash; a stricter standard than the historical tables use. {current["waiverClaimsWithPoints"]} '
-            f'of {current["waiverClaimsTotal"]} waiver claims so far have a loaded gameweek to measure against, so treat '
-            'this as a live sanity-check against the historical pattern, not the headline evidence itself.</p>'
+            f'<p class="card-sub" style="margin-top:8px;">{current["waiverClaimsWithPoints"]} of {current["waiverClaimsTotal"]} '
+            'waiver claims have a gameweek of results to measure.</p>'
         )
     else:
         live_cross_check = (
@@ -208,10 +199,7 @@ def build_market_efficiency_card(state, players):
         )
     return (
         '<section class="card"><h2>Auction $ vs waiver $: live cross-check</h2>'
-        '<p class="card-sub">The full 2-season historical pattern (which $/pt zones are systematically good or bad, and '
-        'why) lives on the <b>Historical &amp; Draft Analysis</b> page&rsquo;s "Draft-Day &amp; Market Reference" tab &mdash; '
-        'it\'s fixed evidence with zero live dependency, so it\'s computed once there instead of on every weekly rebuild. '
-        'This card is just this season\'s own small-sample cross-check against that pattern.</p>'
+        '<p class="card-sub">This season&rsquo;s dollars per point by pool; the two-season pattern lives on the Historical page.</p>'
         f'{live_cross_check}'
         '</section>'
     )
@@ -408,36 +396,26 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
     from build_live_state import _load_free_agents
     free_agent_rows = _load_free_agents()
 
-    # Order matters: Waiver pool value finder goes FIRST (2026-08-27, per the
-    # user: "'Waiver pool value finder' needs to go top, that's one of the
-    # key finds of this system"), then the cost/efficiency board, then the
-    # auction-$-vs-waiver-$ market-efficiency card (2026-08-29 — placed right
-    # after the efficiency board since it extends the same $/pt read with two
-    # full seasons of historical evidence) — all inserted right after the
-    # page's KPI strip and BEFORE the static draft-day reference material
-    # (net-value chart, manager verdicts, full player list), so the
-    # actionable live reads are the first thing on the page, not buried
-    # under 180 rows of reference data. The "Starting XI vs. bench" card
-    # (build_starting_xi_card) was REMOVED 2026-08-29 per the user ("I see
-    # no value in it") — function deleted, not just unhooked. The underlying
-    # pipeline computation (starting_xi_report/update_bench_watch in
-    # live_pipeline.py, called from build_live_state.run_weekly_update) was
-    # deliberately left in place: bench_watch is cheap to keep computing and
-    # nothing else currently depends on removing it, so this is a display
-    # change, not a data-model change.
-    new_cards = (
-        build_waiver_finder_card(state, free_agent_rows, players)
+    # 2026-11-13 trim (user: only dynamic content): the static draft-day
+    # report-card material (intro, KPI tiles, net-value chart, manager
+    # verdicts, 180-row list, method note) is cut from this tab -- it lives in
+    # the stashed auction_fair_value_v3.html. The waiver finder (total FP/G
+    # chase) is replaced by wire_board's repeatable-points board with
+    # authoritative waiver/FA status. build_waiver_finder_card is kept defined
+    # but never called.
+    import wire_board
+    cards = (
+        wire_board.build_card(state)
         + build_efficiency_card(state, players)
         + build_market_efficiency_card(state, players)
     )
-
-    base_html = open(os.path.join(FANTRAX_DIR, 'tab_fairvalue.html')).read()
-    base_html = inject_live_fair_value(base_html, state)
-    lines = base_html.splitlines(keepends=True)
-    kpi_idx = next(i for i, l in enumerate(lines) if 'id="fv-kpi-row"' in l)
-    insert_at = kpi_idx + 1
-    new_lines = lines[:insert_at] + ['\n' + new_cards + '\n'] + lines[insert_at:]
-    return ''.join(new_lines)
+    return (
+        '<section id="tab-fairvalue" class="main-tab-panel" hidden>\n'
+        '  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Wire &amp; Spend</div>\n'
+        '  <h1 style="font-size:19px;margin:0 0 10px;">Who to add this week, and what the money has bought</h1>\n'
+        + cards +
+        '\n</section>\n<script>window.initTab_fairvalue = function(){};</script>\n'
+    )
 
 
 if __name__ == '__main__':

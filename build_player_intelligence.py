@@ -180,13 +180,8 @@ def build_engines_section(state, players, free_agent_rows):
     return f"""
 <div class="card">
   <h2>Manager engines &mdash; who's gaining points using what type of players</h2>
-  <p class="card-sub">Every rostered player bucketed by position &times; how they were acquired (Premium/Mid/Value = auction bid tier, split league-wide at the 70th/30th percentile per position; Waiver/Trade = picked up since). <b>A waiver/trade pickup's FPts here only counts points scored while on this manager's roster</b> (added 2026-08-28) &mdash; a player claimed for a future gameweek who hasn't kicked a ball for this manager yet shows 0, not their pre-pickup season total. "Value engine" is each manager's best-producing NON-Premium bucket &mdash; not who spent the most, but who's actually generating points from picks that weren't the marquee buy. Based on {len(state['meta']['weeks_loaded'])} gameweek(s) &mdash; directional now, sharpens every week.</p>
+  <p class="card-sub">Where each manager's live points come from: position &times; how acquired (Premium/Mid/Value = auction bid tier; Waiver/Trade counts only points scored while on that roster). Value engine = best non-Premium bucket. Based on {len(state['meta']['weeks_loaded'])} gameweeks.</p>
   <div style="overflow-x:auto;">{table}</div>
-</div>
-<div class="card">
-  <h2>Hidden gems &mdash; is the same type still in FA/waivers?</h2>
-  <p class="card-sub">Grouped by position (not repeated per manager &mdash; several managers can share the same value engine, and the free-agent pool at that position is the same list either way). Each group: the free agents there already beating their preseason projection, and which managers that position is currently working for. Ranked by live production, not price.</p>
-  {gems_html}
 </div>
 """
 
@@ -396,15 +391,11 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
 </style>
 <section id="tab-playerintel">
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Player Intelligence</div>
-  <h1 style="font-size:19px;margin:0 0 10px;">Manager engines, traits &amp; undervalued metrics</h1>
+  <h1 style="font-size:19px;margin:0 0 10px;">Where the points come from, and who plays every week</h1>
 
-  {build_intro(state)}
   {build_engines_section(state, players, free_agent_rows)}
   {build_traits_section(state, players)}
-  {build_clean_sheet_fix_card(state, players)}
-  {build_undervalued_section(state, players)}
 
-  <p style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:16px;">Computed by Claude from the files sent in chat &mdash; regenerated every Tuesday/Thursday (or ad hoc for trades/FA moves). No upload UI on this page by design.</p>
 </section>
 <script>
 (function(){{

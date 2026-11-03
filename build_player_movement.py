@@ -167,7 +167,7 @@ def build_scorecard(summary, cold_holds_by_mgr):
     return f"""
 <div class="card">
   <h2>Manager drop-pattern scorecard</h2>
-  <p class="card-sub">"Adds" counts every SUCCESSFUL claim/trade a manager has ever made this season — including any since dropped again, so it can run ahead of how many of that manager's players show up in the full movement log below (which lists current status, not history). Failed bids never count here or anywhere else in this system — see the Misses card for those. "Regret" = total points scored by a manager's dropped players AFTER leaving their roster &mdash; high means they walked away from something that kept working (for a rival, or as a free agent); near zero means their cuts have looked clean so far. "Cold holds" = currently-rostered picks trending down that haven't been cut yet (needs 3+ gameweeks loaded to activate &mdash; see the watch list below). Sorted by regret, worst first.</p>
+  <p class="card-sub">Adds = every successful claim. Regret = points scored by a manager&rsquo;s dropped players after leaving (high = walked away from something that kept working). Cold holds = rostered picks trending down. Sorted by regret.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -227,7 +227,7 @@ def build_regret_list(timeline):
     return f"""
 <div class="card">
   <h2>The regret list &mdash; biggest let-go's league-wide</h2>
-  <p class="card-sub">Dropped players sorted by how much they've produced SINCE leaving, worst cuts first — including production scored WHILE still a free agent (nobody's "gain" yet, but proof the cut was premature), not just what a new owner has banked. Top 20 shown.</p>
+  <p class="card-sub">Dropped players ranked by what they produced since leaving, including as a free agent. Top 20.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -255,7 +255,7 @@ def build_reactive_pickups(rows):
     return f"""
 <div class="card">
   <h2>Reactive pickups &mdash; paid a premium for proven production</h2>
-  <p class="card-sub">The flip side of a hidden gem: a claim made AFTER the player had already put up real points as a free agent (fully knowable at claim time, not hindsight) &mdash; a "chased the result" pickup rather than an early find. Not automatically a mistake (sometimes paying up for known production is the right call), but worth knowing which of your claims &mdash; and rivals' &mdash; are which. Sorted by points already banked before the claim.</p>
+  <p class="card-sub">Claims made after the player had already scored as a free agent: chased the result, not an early find. Sorted by points banked before the claim.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -306,7 +306,7 @@ def build_sniper_card(rows):
     return f"""
 <div class="card">
   <h2>Patient hunters &mdash; free-agent snipes vs. paid bids</h2>
-  <p class="card-sub">A $0 bid is a verified, no-exception signal for a genuinely free grab &mdash; Fantrax opens the FA pool with no bid required once Friday's clear leaves a player unclaimed, right up until 5 minutes before that player's own kickoff (paid Waiver claims, by contrast, only clear Tue/Thu). A manager high on "free share" is either well-timed or just quick on the draw the moment a player goes free &mdash; worth watching whether their free grabs are actually producing (right-hand column) before reading it as skill.</p>
+  <p class="card-sub">A $0 bid is a free grab (the FA pool opens with no bid once Friday&rsquo;s clear leaves a player unclaimed). High free share is good timing or quick reflexes; check the right-hand column for whether the grabs produced.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -356,7 +356,7 @@ def build_holding_watch(watch):
     return f"""
 <div class="card">
   <h2>Holding-too-long watch</h2>
-  <p class="card-sub">Every row here clears three bars at once: real money was paid for this stint (${lp.SUNK_COST_MIN_BID:.0f}+, not a $1 flier), the player is tagged "Trending down" by Player Intelligence's trait model, AND their recent (last-3-GW) output has actually fallen below the best free agent currently sitting unclaimed at the same position &mdash; a real, available upgrade, not a hypothetical one. A declining star still comfortably outproducing the waiver wire (Saka, Cherki, Palmer all currently qualify as "trending down" but clear this list easily) is correctly left off &mdash; this card is for players who are both getting worse AND have already been passed by what's freely available, which is the actual definition of a mistake still being paid for. Sorted by severity (cost paid weighted by how far underwater the pick now is), worst first.</p>
+  <p class="card-sub">Rows clear three bars: $5+ paid, tagged &ldquo;Trending down&rdquo;, and last-3 output below the best free agent at the position. Sorted by cost paid weighted by how far underwater the pick is.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -386,7 +386,7 @@ def build_budget_card(budget_rows):
     return f"""
 <div class="card">
   <h2>Season budget remaining</h2>
-  <p class="card-sub">$1,500 season budget per manager (fixed auction spend + every waiver/FA bid since, netted against any budget moved via trade). Sorted tightest-first &mdash; a manager at $100 or less (flagged red) is effectively priced out of outbidding you on any further contested waiver claim for the rest of the season.</p>
+  <p class="card-sub">$1,500 season budget (auction spend + every waiver/FA bid, net of budget moved by trade). Red = $100 or less: priced out of contested claims.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -511,16 +511,13 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Player Movement</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Auction to now &mdash; who held, who cut, who was right</h1>
 
-  {build_intro(state)}
   {build_scorecard(summary, cold_holds_by_mgr)}
   {build_sniper_card(sniper_rows)}
   {build_budget_card(budget_rows)}
   {build_regret_list(timeline)}
   {build_reactive_pickups(reactive)}
   {build_holding_watch(watch)}
-  {build_full_table(timeline)}
 
-  <p style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:16px;">Computed by Claude from the files sent in chat &mdash; regenerated every Tuesday/Thursday (or ad hoc for trades/FA moves). No upload UI on this page by design.</p>
 </section>
 <script>
 (function(){{

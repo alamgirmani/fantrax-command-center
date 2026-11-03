@@ -286,7 +286,7 @@ def build_headline_card(bullets):
     return f"""
 <div class="card bias-headline-card">
   <h2>This week's sharpest findings</h2>
-  <p class="card-sub">Auto-scanned across all 10 managers every rebuild &mdash; the biggest archetype breaks, trajectory swings, and repeat patterns on record right now. Nothing here is hand-picked; it's whatever scores highest on each check below.</p>
+  <p class="card-sub">Auto-scanned across all 10 managers each rebuild: the biggest archetype breaks, trajectory swings and repeat patterns right now.</p>
   <ul>{lis}</ul>
 </div>
 """
@@ -336,7 +336,7 @@ def build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_m
     return f"""
 <div class="card">
   <h2>Archetype scorecard &mdash; all 10 managers</h2>
-  <p class="card-sub">One row per manager, every column computed fresh this rebuild. Hover a pace verdict for the exact ratio; hover an archetype for the full label. Full detail on each axis is in the cards below.</p>
+  <p class="card-sub">Preseason archetype labels are hypotheses, tested against live behaviour. Hover a verdict for the ratio.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -390,7 +390,7 @@ def build_bidloss_card(misses_summary):
     return f"""
 <div class="card">
   <h2>Bid-loss pattern &mdash; who keeps losing, and to whom</h2>
-  <p class="card-sub">Failed waiver claims (Fantrax marks these with a blank Gameweek). "A real tell" fires only once a manager has lost 2+ contested bids to the SAME rival &mdash; consistently losing to one specific manager is knowable and actionable (they'll likely keep bidding that manager up, or that manager will keep beating them to the same type of player); a single loss to a different rival each time isn't a pattern yet.</p>
+  <p class="card-sub">Failed waiver claims. &ldquo;A real tell&rdquo; = 2+ contested losses to the same rival.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -464,7 +464,7 @@ def build_engine_mismatch_card(engine_mismatches, profiles):
     return f"""
 <div class="card">
   <h2>Engine vs. archetype &mdash; does the label match what's actually producing?</h2>
-  <p class="card-sub">Cross-checks each manager's real live value-tier composition (Player Intelligence's Manager Engines: Premium/Mid/Value/Waiver-Trade share of live points) against what their preseason archetype label implies. A "big-spender" label whose real engine is cheap waiver finds, or a "waiver wizard" label riding a Premium pick, is a genuine finding &mdash; either the label's wrong, or the manager is playing against type this season. Deliberately a simple keyword heuristic against a small (10-label) set, not a fitted model &mdash; a label with no clear spend-tier claim is honestly reported as untested, not stretched into a false read.</p>
+  <p class="card-sub">Live value-tier mix of each manager&rsquo;s points against what their label implies. Simple keyword heuristic; labels with no clear spend claim are untested.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -567,7 +567,7 @@ def build_outcome_flip_card(state, players):
     return f"""
 <div class="card">
   <h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2>
-  <p class="card-sub">Losses where benching one player instead of a same-position starter would have flipped the matchup. Sorted by margin (new score minus opponent), so a 31-point miss is never shown with the same weight as a 0.8-point one; margins under 2.5 are marked thin and not asserted. Autosub is applied first: a starter with zero games played that week is replaced by the highest-scoring bench player of the same position, and that bench player is not treated as a missed call. A row is marked unverified when the stored lineup (after autosub) misses the real score by more than 3 points, because then the stored lineup is not the one that scored. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or 'none'}.</p>
+  <p class="card-sub">Losses a same-position bench swap would have flipped, by margin (under 2.5 = thin, not asserted). Autosub applied first: a starter with 0 games is replaced by the best same-position bench player. Unverified = stored lineup misses the real score by more than 3. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or 'none'}.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
@@ -674,7 +674,6 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
         {'label': 'Archetypes holding', 'value': str(holding_count), 'sub': 'of 10 managers, on pace vs. their own label'},
         {'label': 'Archetypes diverging', 'value': str(diverging_count), 'sub': 'behaving against their preseason label'},
         {'label': 'Engine/archetype mismatches', 'value': str(mismatch_count), 'sub': 'value-tier composition contradicts the label'},
-        {'label': 'Trades this season', 'value': str(len(state.get('trade_events') or [])), 'sub': 'trade-behavior section activates once real data exists'},
     ]
     kpi_html = ''.join(
         f'<div class="stat-tile"><div class="tile-label">{esc(t["label"])}</div>'
@@ -693,16 +692,11 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   <div class="kpi-row">{kpi_html}</div>
 
   {build_headline_card(headline_bullets)}
-  {build_intro(state)}
   {build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches, watch)}
   {build_bidloss_card(misses_summary)}
-  {build_bid_timing_card(state, players)}
   {build_engine_mismatch_card(engine_mismatches, profiles)}
-  {build_category_leak_card(state, players)}
   {build_outcome_flip_card(state, players)}
-  {build_trade_card(state)}
 
-  <p style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:16px;">Computed by Claude from the files sent in chat &mdash; regenerated every Tuesday/Thursday (or ad hoc for trades/FA moves). No upload UI on this page by design.</p>
 </section>
 <script>
 (function(){{

@@ -46,7 +46,7 @@ FANTRAX_DIR = os.path.dirname(os.path.abspath(__file__))
 # card is ever added here again; for now every tab is live).
 NAV_TABS = [
     ('swot', 'Edge Lab', 'live'),
-    ('fairvalue', 'Fair Value & Cost Efficiency', 'live'),
+    ('fairvalue', 'Wire & Spend', 'live'),
     ('playerintel', 'Player Intelligence', 'live'),
     ('playermovement', 'Player Movement', 'live'),
     ('bias', 'Bias Map', 'live'),
@@ -118,7 +118,7 @@ def build():
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; Emperors United</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">The live, continuously-updated 2026-27 side only &mdash; Edge Lab (tested signals), fair-value/cost-efficiency, player intelligence, player movement, and bias map &mdash; all rebuilt by Claude from the files you send in chat every time new gameweek data comes in. No upload fields here by design. Draft Tracker and Transactions &amp; Auction Behavior (fixed, season-boundary content) live in the separate Historical &amp; Draft Analysis page instead.</div>
+      <div class="cc-sub">Live 2026-27 only: Edge Lab, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button">Dark mode</button>
   </header>
@@ -132,7 +132,7 @@ def build():
     init_fn_js = ',\n    '.join(f'{k}: \'initTab_{k}\'' for k in all_keys)
 
     tail = f"""
-  <footer class="cc-src">Kappa Beta Phi &middot; Emperors United Season Command Center &middot; rebuilt every time new gameweek files come in. Live Auction Assistant is a separate standalone tool (draft's over).</footer>
+  <footer class="cc-src">Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
 </div>
 
 <script>
