@@ -519,7 +519,8 @@ SHELL_EXTRA_CSS = """
 """
 
 
-def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
+def build_page_legacy_swot(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
+    """RETIRED 2026-11-03 -- the static-feeling SWOT page (quadrant prose, preseason projected-vs-live table, standings copy, GK/OF split). Kept defined, never called, per this project's never-delete convention; replaced by build_page() below (Edge Lab)."""
     state = lp.load_state(json_path=state_path) if os.path.exists(state_path) else lp.build_empty_state()
     players_orig = lp.build_players_index()
     players = lp.build_players_index()
@@ -599,6 +600,71 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
 <script>
 (function(){{
   window.initTab_swot = function(){{ /* fully static — nothing to do on activate */ }};
+}})();
+</script>
+"""
+    return section
+
+
+def _edge_kpi_row(state):
+    elapsed = state['meta']['elapsed_gw']
+    live = lp.live_standings_with_real_rank(state['standings_weeks'], state.get('matchups', {})) if state['standings_weeks'] else {}
+    row = live.get(lp.USER_MGR) or {}
+    rec = ''
+    gap6 = None
+    try:
+        sl = lp.real_schedule_luck(state['matchups'], state['standings_weeks'])
+        me = next(r for r in sl if r['manager'] == lp.USER_MGR)
+        rec = f"{me['w']}-{me['d']}-{me['l']}"
+    except Exception:
+        pass
+    tiles = [
+        {'label': 'Live rank', 'value': (f"{row['rank']} of 10" if row.get('rank') else 'no data yet'), 'sub': f'real W-D-L, through GW{elapsed}'},
+        {'label': 'Record', 'value': rec or '-', 'sub': f'{lp.USER_MGR}'},
+        {'label': 'Behind leader', 'value': (f"{row['pbl']:.1f} pts" if row.get('pbl') is not None else '-'), 'sub': 'season FPts gap to #1'},
+        {'label': 'Season stage', 'value': f'GW{elapsed} of 38', 'sub': f'{38 - elapsed} weeks left'},
+    ]
+    cells = ''.join(
+        f'<div class="stat-tile"><div class="tile-label">{esc(t["label"])}</div>'
+        f'<div class="tile-value">{esc(t["value"])}</div><div class="tile-sub">{esc(t["sub"])}</div></div>' for t in tiles)
+    return f'<div class="kpi-row">{cells}</div>'
+
+
+def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
+    """Edge Lab (replaced the SWOT page 2026-11-03). Every card is a measured test that
+    recomputes from state on every rebuild -- see edge_lab.py. Nothing static."""
+    import edge_lab
+    state = lp.load_state(json_path=state_path) if os.path.exists(state_path) else lp.build_empty_state()
+    cards = edge_lab.build_cards(state)
+    schedule_luck = lp.real_schedule_luck(state['matchups'], state['standings_weeks']) if state.get('matchups') else []
+    schedule_luck_html = build_schedule_luck_table(schedule_luck)
+    weeks_loaded = ', '.join(state['meta']['weeks_loaded']) or 'none yet'
+    section = f"""<style>
+{SHELL_EXTRA_CSS}
+</style>
+<section id="tab-swot">
+  <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {esc(weeks_loaded)}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">Emperors United &mdash; what the data can and cannot tell us</h1>
+
+  {_edge_kpi_row(state)}
+
+  {cards['signal']}
+  {cards['dna']}
+  {cards['recency']}
+  {cards['alpha']}
+  {cards['defense']}
+
+  <div class="card">
+    <h2>Schedule luck &mdash; real head-to-head</h2>
+    <p class="card-sub"><strong>Expected</strong> is an all-play-all read off the same week's real FPts (the fraction of the other 9 managers you outscored, summed over weeks). <strong>Luck</strong> is actual league points (3/1/0) minus expected. Read it next to the first card: while team skill is not separable from noise, a large luck figure mostly records noise.</p>
+    <div style="overflow-x:auto;">{schedule_luck_html}</div>
+  </div>
+
+  <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{esc(edge_lab.NEGATIVE_RESULT_NOTE)}</p>
+</section>
+<script>
+(function(){{
+  window.initTab_swot = function(){{ /* nothing to do on activate */ }};
 }})();
 </script>
 """

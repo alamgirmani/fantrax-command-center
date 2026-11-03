@@ -1,0 +1,6 @@
+{"source":"fxea getLeagueInfo scoringSystem, pulled 2026-11-03",
+"OF":{"default":{"TkW":1,"KP":2,"CoS":1,"G":9,"CLR":0,"ACNC":1,"YC":-2,"GAD":-2,"BCM":0,"AER":0.5,"Int":1,"DIS":-0.5,"CS":7,"RC":-7,"PKM":-6,"AT":6,"TLM":2,"OG":-5,"SOT":2},
+ "D":{"G":10,"CLR":0.25,"AER":1,"AT":7},
+ "M":{"CS":1},
+ "F":{"BCM":-1,"CS":0}},
+"GK":{"default":{"Sv":2,"KP":2,"G":10,"CLR":0.25,"YC":-2,"AER":1,"Int":1,"CS":8,"RC":-7,"AT":7,"OG":-5,"HCS":1,"PKS":8,"GA":-2,"Sm":1,"SYC":0}}}

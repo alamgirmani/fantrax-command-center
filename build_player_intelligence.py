@@ -79,7 +79,7 @@ def build_intro(state):
     return f"""
 <div class="card">
   <h2>The pre-gameweek decision brief</h2>
-  <p class="card-sub">Live through {esc(weeks_loaded)}. What's actually producing points, by manager and player type, and whether the same type is still free &mdash; not just who's cheapest. Manager behavior/pace lives on SWOT &amp; Manager Behavior; cost-$/pt tables live on Fair Value &amp; Cost Efficiency.</p>
+  <p class="card-sub">Live through {esc(weeks_loaded)}. What's actually producing points, by manager and player type, and whether the same type is still free &mdash; not just who's cheapest. Manager behavior/pace lives on Bias Map; tested signals live on Edge Lab; cost-$/pt tables live on Fair Value &amp; Cost Efficiency.</p>
 </div>
 """
 

@@ -13,7 +13,7 @@ standalone deliverable for that content now.
 
 This shell is now LIVE TABS ONLY, five of them, all rebuilt together whenever
 live-season-state.json changes:
-  1. SWOT & Manager Behavior          — tab_swot_behavior.html
+  1. Edge Lab (was SWOT & Manager Behavior)         — tab_swot_behavior.html
   2. Fair Value & Cost Efficiency     — tab_fairvalue_efficiency.html
   3. Player Intelligence              — tab_player_intelligence.html
   4. Player Movement                  — tab_player_movement.html
@@ -45,7 +45,7 @@ FANTRAX_DIR = os.path.dirname(os.path.abspath(__file__))
 # and the grouped-nav rendering below kept, in case a historical link-back
 # card is ever added here again; for now every tab is live).
 NAV_TABS = [
-    ('swot', 'SWOT & Manager Behavior', 'live'),
+    ('swot', 'Edge Lab', 'live'),
     ('fairvalue', 'Fair Value & Cost Efficiency', 'live'),
     ('playerintel', 'Player Intelligence', 'live'),
     ('playermovement', 'Player Movement', 'live'),
@@ -118,7 +118,7 @@ def build():
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; Emperors United</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">The live, continuously-updated 2026-27 side only &mdash; SWOT/manager behavior, fair-value/cost-efficiency, player intelligence, player movement, and bias map &mdash; all rebuilt by Claude from the files you send in chat every time new gameweek data comes in. No upload fields here by design. Draft Tracker and Transactions &amp; Auction Behavior (fixed, season-boundary content) live in the separate Historical &amp; Draft Analysis page instead.</div>
+      <div class="cc-sub">The live, continuously-updated 2026-27 side only &mdash; Edge Lab (tested signals), fair-value/cost-efficiency, player intelligence, player movement, and bias map &mdash; all rebuilt by Claude from the files you send in chat every time new gameweek data comes in. No upload fields here by design. Draft Tracker and Transactions &amp; Auction Behavior (fixed, season-boundary content) live in the separate Historical &amp; Draft Analysis page instead.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button">Dark mode</button>
   </header>
