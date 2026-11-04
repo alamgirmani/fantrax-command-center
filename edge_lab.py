@@ -534,12 +534,98 @@ def card_defense(d):
 </div>"""
 
 
+def form_windows(state):
+    """Out-of-sample (origins GW3-GW8, each scored on the next gameweek): which summary of a player's games predicts his next score?"""
+    import form_model as fm
+    from form_data import weekly_rows as _wr
+    df = fm.prepared(_wr(state))
+    cv = fm.nested_cv(df)
+    if cv.empty:
+        return None
+    rm = lambda y, p: float(np.sqrt(((y - p) ** 2).mean()))
+    cv['k4'] = (cv.n * cv.fp_s + 4 * cv.prior.fillna(cv.base_tot)) / (cv.n + 4)
+    cv['shr'] = cv.base_tot + cv.n / (cv.n + 6) * (cv.fp_s - cv.base_tot)
+    defs = [('Position average (ignore the player)', 'base_tot'), ('Last game only', 'fp_l1'), ('Last 3 games, raw', 'fp_l3'),
+            ('Season average, raw', 'fp_s'), ('Season average pulled toward the position (6 phantom games)', 'shr'),
+            ('Old blend: season plus pre-season at 4 phantom games', 'k4'), ('Current model (pre-season + games, repeatable vs event split)', 'pred')]
+    rows = []
+    for lab, col in defs:
+        if col is None:
+            continue
+        rows.append(dict(label=lab, all=rm(cv.y, cv[col]), pos={p: rm(cv[cv.pos == p].y, cv[cv.pos == p][col]) for p in 'DMFG'}))
+    ids = cv.index.unique(); rng = np.random.default_rng(1); gains = []
+    for _ in range(300):
+        x = cv.loc[rng.choice(ids, len(ids))]
+        gains.append((rm(x.y, x.base_tot) - rm(x.y, x.pred), rm(x.y, x.k4) - rm(x.y, x.pred)))
+    g = np.array(gains)
+    return dict(rows=rows, n=len(cv), vsBase=(g[:, 0].mean(), *np.percentile(g[:, 0], [2.5, 97.5])),
+                vsOld=(g[:, 1].mean(), *np.percentile(g[:, 1], [2.5, 97.5])),
+                r2=1 - (rm(cv.y, cv.pred) / rm(cv.y, cv.base_tot)) ** 2)
+
+
+def card_form_windows(fw):
+    if not fw:
+        return ''
+    pc = lambda v: f'{v:.2f}'
+    body = ''.join(
+        f'<tr><td>{esc(r["label"])}</td><td class="num"><b>{pc(r["all"])}</b></td>' +
+        ''.join(f'<td class="num">{pc(r["pos"][p])}</td>' for p in 'DMFG') + '</tr>' for r in fw['rows'])
+    b, o = fw['vsBase'], fw['vsOld']
+    read = (f'Error is the typical miss in points on a player-week ({fw["n"]} player-weeks, each scored only with data from before it). '
+            f'The raw season average is worse than ignoring the player: with a handful of games it is mostly noise. The fix is not a shorter window but shrinkage '
+            f'toward the position average, plus the pre-season model while games are few. The current model beats the position average by {b[0]:.2f} points '
+            f'(95% interval {b[1]:.2f} to {b[2]:.2f}) and the old pre-season blend by {o[0]:.2f} ({o[1]:.2f} to {o[2]:.2f}); it explains about {fw["r2"]*100:.0f}% of the variance in single scores. '
+            'Keepers: nothing beats the keeper average.')
+    return f"""<div class="card">
+  <h2>Which stretch of games predicts next week? &mdash; windows, shrinkage and the pre-season model</h2>
+  <p class="card-sub">{esc(read)}</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th><th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th><th class="num">G</th></tr></thead><tbody>{body}</tbody></table></div>
+</div>"""
+
+
+def club_link(state):
+    import form_model as fm
+    from form_data import weekly_rows as _wr, fixtures as _fx
+    df = fm.prepared(_wr(state))
+    return fm.club_tests(df, _fx(state))
+
+
+def card_club_link(ct):
+    if not ct:
+        return ''
+    co_dg, co_mf = ct['co_D+G'], ct['co_M+F']
+    sw = ct['swing']
+    swing = ''.join(f'<tr><td>{n}</td><td class="num">{sw[p][0]:+.1f}</td><td class="num">{sw[p][1]:+.1f}</td></tr>'
+                    for p, n in (('G', 'Goalkeeper'), ('D', 'Defender'), ('M', 'Midfielder'), ('F', 'Forward')))
+    pers = ''.join(f'<tr><td>{esc(k)}</td><td class="num">{v[0]:.2f}</td><td class="num">{v[1]:.2f}</td></tr>' for k, v in ct['persist'].items())
+    cf = ct['club_feat']
+    feat = ''.join(f'<tr><td>{n}</td><td class="num">{cf[p][0]:.2f}</td><td class="num">{cf[p][1]:.2f}</td></tr>' for p, n in (('D', 'Defender'), ('M', 'Midfielder'), ('F', 'Forward')) if p in cf)
+    rk = ct.get('pre_rank_r')
+    top = ct['table']
+    lead = (f'Club results are reconstructed from keeper and goal data (every club-match ties out to the summed player goals). Defenders and the keeper of one club move together in a match: '
+            f'after removing each player\'s own average, teammates\' same-week scores correlate at {co_dg[0]:.2f} (shuffled-club null {co_dg[1]:.2f}). '
+            f'Midfielders and forwards barely do: {co_mf[0]:.2f}. But a club\'s past results do not carry forward: goals against repeat across odd and even weeks at only {ct["persist"]["Goals against"][0]:.2f}, '
+            f'and adding own-club form, opponent form and venue to a player\'s prediction made it no better out of sample (last table). '
+            f'So the link is real inside a match and not usable in advance. What does repeat is club style (clearances, aerials, key passes, tackles), which a player\'s own repeatable numbers already carry.'
+            + (f' Pre-season club rank correlates {-rk:.2f} with live club points.' if rk is not None else ''))
+    t = lambda title, head, body: (f'<h3 style="font-size:13px;margin:12px 0 4px;">{title}</h3><div style="overflow-x:auto;"><table class="data-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+    return f"""<div class="card">
+  <h2>Club and player &mdash; do they move together, and can you use it?</h2>
+  <p class="card-sub">{lead}</p>
+  {t('Points a player scores above his own average when his club wins vs loses', '<th>Position</th><th class="num">Club wins</th><th class="num">Club loses</th>', swing)}
+  {t('Does it repeat? Club measure, odd vs even gameweeks', '<th>Club measure</th><th class="num">Split-half r</th><th class="num">Full-season r</th>', pers)}
+  {t('Does club and fixture form improve a player prediction? (typical miss in points, out of sample)', '<th>Position</th><th class="num">Without club form</th><th class="num">With own club, opponent and venue</th>', feat)}
+</div>"""
+
+
 def build_cards(state):
     rows = weekly_rows(state)
     return {
         'signal': card_league_signal(league_signal(state)),
         'dna': card_points_dna(points_dna(rows)),
         'recency': card_recency(recency_table(state)),
+        'form': card_form_windows(form_windows(state)),
+        'club': card_club_link(club_link(state)),
         'alpha': card_claim_alpha(claim_alpha(state)),
         'defense': card_defense(defense_reality(rows)),
     }

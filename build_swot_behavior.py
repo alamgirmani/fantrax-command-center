@@ -651,6 +651,8 @@ def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):
   {cards['signal']}
   {cards['dna']}
   {cards['recency']}
+  {cards['form']}
+  {cards['club']}
   {cards['alpha']}
   {cards['defense']}
 
