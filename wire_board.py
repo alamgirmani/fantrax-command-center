@@ -142,8 +142,10 @@ def build_card(state):
                 "<th class=\"num\">Played last 3</th><th class=\"num\">Expected if he plays</th><th class=\"num\">Plays next GW</th>"
                 f"<th class=\"num\">Expected points</th><th class=\"num\">Lifts your XI /wk</th></tr></thead><tbody>{out}</tbody></table></div>")
 
-    bench = sorted([r for r in me if r['pos'] in MAXPOS and r['exp'] is not None and r not in xi], key=lambda r: r['exp'])
-    drop = ', '.join(f"{esc(r['name'])} ({r['exp']:.1f})" for r in bench[:3])
+    bench = sorted([r for r in me if r['pos'] in MAXPOS and r['exp'] is not None and r not in xi and r['app3'] >= 2], key=lambda r: r['exp_play'])
+    # drop room = bench players whose HEALTHY value is lowest (what the pool can replicate);
+    # injured / returning stars are holds: the 7-slot bench is free storage and the pool can't replace them
+    drop = ', '.join(f"{esc(r['name'])} ({r['exp_play']:.1f} when fit)" for r in bench[:3])
     cur_active = [rows[p] for p, v in d['owned'].items() if v[0] == ME and v[1] == 'ACTIVE' and p in rows and rows[p]['exp'] is not None and rows[p]['pos'] in MAXPOS]
     cur_tot = sum(r['exp'] for r in cur_active)
     top = max(pool, key=lambda r: r['lift'], default=None)
@@ -151,7 +153,7 @@ def build_card(state):
     if top:
         lead = (f"Best single add for {ME}: <b>{esc(top['name'])}</b> ({top['pos']}, {'waivers' if top['owner']=='WW' else 'free agent'}), "
                 f"worth <b>{top['lift']:+.1f} expected points a week</b> on top of your best XI ({base:.1f}; your current lock scores {cur_tot:.1f} on the same basis). "
-                f"Lowest expected on your bench, the usual drop room: {drop}.")
+                f"Holds, not drops: injured or returning players are valued at what they score when fit, since the bench holds 7. Drop room is only healthy bench players (2+ of the last 3 games) with the lowest fit value: {drop}.")
     return f"""<div class="card">
   <h2>Wire board &mdash; best unowned players by expected points</h2>
   <p class="card-sub">{lead}</p>
