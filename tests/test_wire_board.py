@@ -62,3 +62,21 @@ def test_board_on_gw9_fixture_has_the_documented_shape(state):
     assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
     assert b["best_xi_total"] >= b["current_lock_total"]
     assert b["best_add"]["lift"] >= 0
+
+
+def test_the_prose_numbers_come_from_the_board_not_the_template(state):
+    b = wb.board(state)
+    assert [c["appearances"] for c in b["play_chance"]] == [0, 1, 2, 3]
+    assert all(0 <= c["p"] <= 1 for c in b["play_chance"])
+    assert b["max_per_position"] == wb.MAXPOS
+    assert b["holdout"]["first_gw"] < b["holdout"]["last_gw"]
+    assert b["holdout"]["vs_position_average"] > 0  # the model beats ignoring the player, or the page would say so
+
+
+def test_the_page_prints_the_board_numbers(board_data):
+    from kbp.render.jinja_env import ENV
+
+    html = ENV.get_template("wire_board.html.j2").render(board=board_data["wire_board"])
+    h = board_data["wire_board"]["holdout"]
+    assert f"{h['vs_position_average']:.2f} RMSE" in html
+    assert f"GW{h['first_gw']}&ndash;{h['last_gw']}" in html

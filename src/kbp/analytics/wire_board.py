@@ -22,8 +22,9 @@ import re
 import statistics as st
 from pathlib import Path
 
-from kbp.ingest import state_io as state_io
-from kbp.paths import API_DIR, SCORING_RULES, STATE_PATH
+from kbp.analytics import form_model
+from kbp.analytics.form_data import weekly_rows
+from kbp.paths import API_DIR, SCORING_RULES
 
 ME = "Emperors United"
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
@@ -99,8 +100,6 @@ def compute(state):
             if pos == "D":
                 r["net"] = (7 * float(r9.get("CS", 0) or 0) - 2 * float(r9.get("GAD", 0) or 0)) / g9
         rows[pid] = r
-    from kbp.analytics import form_model
-
     fx_, _prm, _last = form_model.current_expectations(state)
     for pid, r in rows.items():
         if pid in fx_.index and r["gp"]:
@@ -212,8 +211,12 @@ def board(state):
         pos: [_row(r) for r in sorted((r for r in pool if r["pos"] == pos), key=lambda r: -r["exp"])[:n]]
         for pos, n in TOP_N.items()
     }
+    df = form_model.prepared(weekly_rows(state))
     return {
         "team": ME,
+        "max_per_position": MAXPOS,
+        "play_chance": [{"appearances": k, "p": v} for k, v in sorted(form_model.p_play_table(df).items())],
+        "holdout": form_model.holdout_gains(df),
         "wire_date": re.search(r"\d{4}-\d{2}-\d{2}", d["wire_file"]).group(0),
         "lineup_gw": re.search(r"gw\d+", d["rosters_file"]).group(0).upper(),
         "best_xi_total": base,
@@ -222,9 +225,3 @@ def board(state):
         "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in _drop_room(d["me"], xi)],
         "tables": tables,
     }
-
-
-if __name__ == "__main__":
-    import json
-
-    print(json.dumps(board(state_io.load_state(json_path=STATE_PATH)), indent=2)[:3000])

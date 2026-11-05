@@ -226,6 +226,26 @@ if __name__ == "__main__":
     print("P(plays) by appearances in last 3", {k: round(v, 2) for k, v in p_play_table(df).items()})
 
 
+def holdout_gains(df, origins=range(3, 9)):
+    """How much better the current model's single-week miss (RMSE, points) is than two simpler predictors,
+    each origin scored only on the next gameweek and tuned without it. None until there is data."""
+    cv = nested_cv(df, origins)
+    if cv.empty:
+        return None
+
+    def rmse(pred):
+        return float(np.sqrt(((cv.y - pred) ** 2).mean()))
+
+    old_blend = (cv.n * cv.fp_s + 4 * cv.prior.fillna(cv.base_tot)) / (cv.n + 4)
+    return {
+        "vs_position_average": rmse(cv.base_tot) - rmse(cv.pred),
+        "vs_old_blend": rmse(old_blend) - rmse(cv.pred),
+        "first_gw": origins[0] + 1,
+        "last_gw": origins[-1] + 1,
+        "player_weeks": len(cv),
+    }
+
+
 _MEMO = {}
 
 

@@ -30,7 +30,37 @@
       "name": "Mathias Jensen"
     }
   ],
+  "holdout": {
+    "first_gw": 4,
+    "last_gw": 9,
+    "player_weeks": 1775,
+    "vs_old_blend": 0.06244913251809958,
+    "vs_position_average": 0.2661601257155386
+  },
   "lineup_gw": "GW10",
+  "max_per_position": {
+    "D": 5,
+    "F": 3,
+    "M": 5
+  },
+  "play_chance": [
+    {
+      "appearances": 0,
+      "p": 0.06355685131195335
+    },
+    {
+      "appearances": 1,
+      "p": 0.4462616822429907
+    },
+    {
+      "appearances": 2,
+      "p": 0.6155378486055777
+    },
+    {
+      "appearances": 3,
+      "p": 0.8906020558002937
+    }
+  ],
   "tables": {
     "D": [
       {

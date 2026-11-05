@@ -75,3 +75,15 @@ def test_predict_returns_the_position_average_for_a_player_with_no_games_and_no_
     one["n"], one["n3"], one["prior"] = 0, 0, np.nan
     pred = form_model.predict(one, base, {"M": {"K": 3, "lam": 0.0, "kappa": 0.25, "rho": 0.7}})
     assert pred.iloc[0] == pytest.approx(base["M"]["tot"])
+
+
+def test_holdout_gains_are_consistent_with_the_form_windows_table(state):
+    """The Wire page quotes these gains; the Edge Lab table shows the same comparison per predictor."""
+    df = form_model.prepared(weekly_rows(state))
+    g = form_model.holdout_gains(df)
+    windows = edge_lab.form_windows(state)
+    rows = {r["label"]: r["all"] for r in windows["rows"]}
+    base = rows["Position average (ignore the player)"]
+    current = rows["Current model (pre-season + games, repeatable vs event split)"]
+    assert g["vs_position_average"] == pytest.approx(base - current)
+    assert g["player_weeks"] == windows["n"]
