@@ -27,10 +27,30 @@ def canon_mgr(name):
     return RENAME.get(n, n)
 
 
+# Letters Unicode does not decompose into base + accent, so NFKD alone leaves "Jørgensen" and "Jorgensen" apart
+# (both spellings occur across the Fantrax exports).
+_FOLD = str.maketrans(
+    {
+        "ø": "o",
+        "Ø": "O",
+        "đ": "d",
+        "Đ": "D",
+        "ł": "l",
+        "Ł": "L",
+        "ı": "i",
+        "ß": "ss",
+        "æ": "ae",
+        "Æ": "AE",
+        "œ": "oe",
+        "Œ": "OE",
+    }
+)
+
+
 def norm_name(s):
     """Diacritic-insensitive, case-insensitive player-name key (mirrors JS normName)."""
     s = s or ""
-    s = unicodedata.normalize("NFKD", s)
+    s = unicodedata.normalize("NFKD", s.translate(_FOLD))
     s = "".join(ch for ch in s if not unicodedata.combining(ch))
     return s.lower().strip()
 

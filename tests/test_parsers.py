@@ -76,6 +76,13 @@ def test_norm_name_ignores_case_and_diacritics():
     assert c.norm_name(None) == ""
 
 
+def test_norm_name_folds_letters_unicode_does_not_decompose():
+    # Both spellings occur across the Fantrax exports; they must land on the same key.
+    assert c.norm_name("Filip Jørgensen") == c.norm_name("Filip Jorgensen")
+    assert c.norm_name("Jesper Lindstrøm") == c.norm_name("jesper lindstrom")
+    assert c.norm_name("Weiß") == "weiss"
+
+
 def test_canon_mgr_straightens_quotes_and_applies_renames():
     assert c.canon_mgr("Goal Digger’s XI") == "Goal Digger's XI"
     assert c.canon_mgr(None) == ""
