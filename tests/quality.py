@@ -48,6 +48,50 @@ def layering_violations():
     return sorted(set(out))
 
 
+def _import_graph():
+    """{module: {kbp modules it imports, anywhere in the file}}."""
+    graph = {name: set() for name, _ in modules()}
+    for name, f in modules():
+        for n in ast.walk(ast.parse(f.read_text())):
+            graph[name].update(t for t in _kbp_imports(n) if t in graph)
+    return graph
+
+
+def _cycles(graph):
+    """Groups of more than one node that can all reach each other (Tarjan's strongly connected components)."""
+    index, low, stack, on_stack, groups = {}, {}, [], set(), []
+
+    def visit(v):
+        index[v] = low[v] = len(index)
+        stack.append(v)
+        on_stack.add(v)
+        for w in graph[v]:
+            if w not in index:
+                visit(w)
+            if w in on_stack:
+                low[v] = min(low[v], low[w])
+        if low[v] != index[v]:
+            return
+        group = [stack.pop()]
+        while group[-1] != v:
+            group.append(stack.pop())
+        on_stack.difference_update(group)
+        if len(group) > 1:
+            groups.append(sorted(group))
+
+    for v in graph:
+        if v not in index:
+            visit(v)
+    return sorted(groups)
+
+
+def import_cycles():
+    """Groups of kbp modules that import each other in a loop (empty = the import graph is a DAG). Counts imports
+    anywhere in a file, including function-level ones, so a lazy import cannot hide a cycle. The layer rule
+    orders layers; this also catches cycles among modules of the SAME layer, which that rule cannot see."""
+    return _cycles(_import_graph())
+
+
 def ruff_counts():
     r = subprocess.run(
         [sys.executable, "-m", "ruff", "check", str(PKG), str(Path(__file__).parent), "--output-format", "json"],

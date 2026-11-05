@@ -28,6 +28,21 @@ def test_layering_has_no_new_violations(baseline):
     assert now == baseline["layering"], "layering changed: fix the new import, or lower the baseline if you removed one"
 
 
+def test_the_import_graph_is_acyclic():
+    assert q.import_cycles() == []
+
+
+def test_the_cycle_detector_finds_a_cycle(tmp_path, monkeypatch):
+    pkg = tmp_path / "kbp"
+    pkg.mkdir()
+    (pkg / "a.py").write_text("from kbp import b\n")
+    (pkg / "b.py").write_text("def f():\n    from kbp import a\n")
+    (pkg / "c.py").write_text("from kbp import a\n")
+    monkeypatch.setattr(q, "SRC", tmp_path)
+    monkeypatch.setattr(q, "PKG", pkg)
+    assert q.import_cycles() == [["kbp.a", "kbp.b"]]
+
+
 def test_lint_counts_match_baseline(baseline):
     now = q.ruff_counts()
     worse = {k: v for k, v in now.items() if v > baseline["ruff"].get(k, 0)}

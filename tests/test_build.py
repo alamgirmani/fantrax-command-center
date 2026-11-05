@@ -132,3 +132,10 @@ def test_the_footer_says_so_when_the_tree_was_dirty():
     m = {"built_at": "2026-11-05T00:00:00Z", "git_commit": "abc1234", "git_dirty": True, "through_gw": 9, "inputs": {}}
     assert "(uncommitted changes)" in build.footer_line(m)
     assert "(uncommitted changes)" not in build.footer_line({**m, "git_dirty": False})
+
+
+def test_the_target_graph_is_acyclic_and_listed_in_dependency_order():
+    seen = set()
+    for t in build.targets():
+        assert set(t.after) <= seen, f"{t.name} consumes {set(t.after) - seen}, which is not built before it"
+        seen.add(t.name)
