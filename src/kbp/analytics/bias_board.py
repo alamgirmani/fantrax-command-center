@@ -326,6 +326,7 @@ def outcome_flips(state, players):
             }
             for r in rows
         ],
+        "rules": {"thin_margin": movement.THIN_MARGIN, "verify_tol": movement.VERIFY_TOL},
         "tally": [{"manager": m, "clear_cases": n} for m, n in sorted(clear.items(), key=lambda kv: -kv[1]) if n],
     }
 

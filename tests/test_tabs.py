@@ -46,3 +46,20 @@ def test_every_tab_target_names_boards_that_exist():
 def test_every_registered_board_was_computed_and_is_json(board_data):
     assert set(board_data) == set(BOARDS)
     json.dumps(board_data)  # raises on a non-JSON value
+
+
+def test_thresholds_quoted_in_page_prose_are_the_ones_the_analytics_use(board_data):
+    from kbp.analytics import efficiency, movement, movement_board
+
+    assert board_data["efficiency"]["rules"]["top_n"] == efficiency.TOP_N
+    assert board_data["player_movement"]["rules"] == {
+        "season_budget": 1500,
+        "low_budget": movement_board.LOW_BUDGET,
+        "list_limit": movement_board.LIST_LIMIT,
+        "min_cost": movement.SUNK_COST_MIN_BID,
+    }
+    assert board_data["bias_map"]["outcome_flips"]["rules"] == {
+        "thin_margin": movement.THIN_MARGIN,
+        "verify_tol": movement.VERIFY_TOL,
+    }
+    assert board_data["player_intelligence"]["traits"]["table_size"] >= 1

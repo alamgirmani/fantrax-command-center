@@ -83,6 +83,7 @@ def traits_view(result):
         "weeks_loaded": result["weeksLoaded"],
         "groups": trait_groups(result["traits"]),
         "table": [_trait_row(t) for t in result["traits"][:TABLE_SIZE]],
+        "table_size": TABLE_SIZE,
     }
 
 

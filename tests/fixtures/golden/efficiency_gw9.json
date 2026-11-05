@@ -122,6 +122,11 @@
       "pool": "Auction"
     }
   ],
+  "rules": {
+    "big_bid": 50,
+    "top_n": 15,
+    "waiver_base_budget": 500
+  },
   "steals": [
     {
       "bid": 1.0,

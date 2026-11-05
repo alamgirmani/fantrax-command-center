@@ -62,7 +62,7 @@
   <div><h3 style="font-size:13px;margin:0 0 6px;">{{ badge("Trending up") }}</h3>{{ mini_list(g.trending_up, "trend", "trend_pct", "trend_up") }}</div>
   <div><h3 style="font-size:13px;margin:0 0 6px;">{{ badge("Trending down") }}</h3>{{ mini_list(g.trending_down, "trend", "trend_pct", "trend") }}</div>
 </div>
-  <p style="font-size:12.5px;font-weight:700;margin:14px 0 4px;">Full list, sorted by season average (top 40 shown)</p>
+  <p style="font-size:12.5px;font-weight:700;margin:14px 0 4px;">Full list, sorted by season average (top {{ t.table_size }} shown)</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Owner</th><th class="num">Avg FPts/GW</th><th class="num">Ceiling</th><th class="num">Floor</th><th class="num">Coef. var.</th><th class="num">Trend</th><th>Tags</th></tr></thead><tbody>
 {% for r in t.table %}
 <tr><td>{{ r.name }}</td><td>{{ r.pos | pos_badge(r.pos_eligible) }}</td><td>{{ r.owner or "FA" }}</td><td class="num">{{ r.avg | f1 }}</td><td class="num">{{ r.ceiling | f1 }}</td><td class="num">{{ r.floor | f1 }}</td><td class="num">{{ r.coef_var | f1 }}</td><td class="num">{{ "%+.0f" | format(r.trend_pct) }}%</td><td>{% for tag in r.tags %}{{ badge(tag) }}{% endfor %}</td></tr>

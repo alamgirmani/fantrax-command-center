@@ -7,6 +7,7 @@ from kbp.analytics.season import Season
 from kbp.domain import rules
 
 LIST_LIMIT = 20  # rows kept in the regret list and the reactive-pickups list
+LOW_BUDGET = 100  # budget remaining at or below this is priced out of contested claims
 
 _NO_DROPS = {
     "numDrops": 0,
@@ -119,6 +120,7 @@ def budget_list(rows):
             "waiver_spend": r["waiverSpend"],
             "trade_net": r["tradeBudgetNet"],
             "remaining": r["budgetRemaining"],
+            "low": r["budgetRemaining"] <= LOW_BUDGET,
         }
         for r in rows
     ]
@@ -160,4 +162,10 @@ def board(season: Season):
         "regret": regret_list(season.timeline),
         "reactive": reactive_list(season.reactive_pickups),
         "watch": watch_view(season.holding_watch),
+        "rules": {
+            "season_budget": league.SEASON_BUDGET,
+            "low_budget": LOW_BUDGET,
+            "list_limit": LIST_LIMIT,
+            "min_cost": movement.SUNK_COST_MIN_BID,
+        },
     }

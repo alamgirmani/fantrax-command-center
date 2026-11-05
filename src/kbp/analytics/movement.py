@@ -600,7 +600,11 @@ def _dt_diff_seconds(dt_a, dt_b):
     return abs((a - b).total_seconds())
 
 
-def outcome_flipping_decisions(state, players, thin_margin=2.5, verify_tol=3.0):
+THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not asserted
+VERIFY_TOL = 3.0  # a stored lineup this far from the real score is unverified
+
+
+def outcome_flipping_decisions(state, players, thin_margin=THIN_MARGIN, verify_tol=VERIFY_TOL):
     """Lineup decisions that, on the final-snapshot lineup, flipped a real
     L/T into a W: a bench player outscored the lowest-scoring SAME-POSITION
     starter by enough to beat the opponent. Added 2026-10-13 (user: "yes" to

@@ -5,6 +5,9 @@ without parsing markup."""
 from kbp import league
 from kbp.analytics import fair_value, waivers
 
+TOP_N = 15  # rows in each cost-points list
+BIG_BID = 50  # a bid at or above this counts as a big bid in the "least to show" list
+
 
 def efficiency_board(state, players):
     """{'teams': [...], 'steals': [...], 'concerns': [...], 'any_overspent': bool}, or None before any gameweek."""
@@ -64,11 +67,12 @@ def efficiency_board(state, players):
         }
 
     all_priced = fair_value.cost_points_list(players, latest_week, player_weeks=player_weeks)
-    steals = sorted([r for r in all_priced if r["fpts"] > 0], key=lambda r: r["dollarsPerPt"])[:15]
-    concerns = sorted([r for r in all_priced if r["bid"] >= 50], key=lambda r: r["fpts"])[:15]
+    steals = sorted([r for r in all_priced if r["fpts"] > 0], key=lambda r: r["dollarsPerPt"])[:TOP_N]
+    concerns = sorted([r for r in all_priced if r["bid"] >= BIG_BID], key=lambda r: r["fpts"])[:TOP_N]
     return {
         "teams": teams,
         "steals": [row(r) for r in steals],
         "concerns": [row(r) for r in concerns],
         "any_overspent": any(t["waiver_remaining"] < 0 for t in teams),
+        "rules": {"top_n": TOP_N, "big_bid": BIG_BID, "waiver_base_budget": league.WAIVER_BASE_BUDGET},
     }

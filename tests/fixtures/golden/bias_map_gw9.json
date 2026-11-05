@@ -485,6 +485,10 @@
         "unverified": false
       }
     ],
+    "rules": {
+      "thin_margin": 2.5,
+      "verify_tol": 3.0
+    },
     "tally": [
       {
         "clear_cases": 1,
