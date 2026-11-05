@@ -6,7 +6,6 @@ import json
 import pytest
 
 from kbp import build
-from kbp.analytics.season import Season
 from kbp.boards import BOARDS
 
 TAB_IDS = {
@@ -16,22 +15,24 @@ TAB_IDS = {
     "player_movement": "tab-playermovement",
     "bias_map_live": "tab-bias",
 }
-LEAKS = ("None<", ">None", "nan<", ">nan", "Traceback", "{{", "{%", "Undefined", "built-in method", "<bound", "object at 0x")
-
-
-@pytest.fixture(scope="module")
-def season():
-    return Season()
-
-
-@pytest.fixture(scope="module")
-def boards(season):
-    return {name: json.loads(json.dumps(b.compute(season))) for name, b in BOARDS.items()}
+LEAKS = (
+    "None<",
+    ">None",
+    "nan<",
+    ">nan",
+    "Traceback",
+    "{{",
+    "{%",
+    "Undefined",
+    "built-in method",
+    "<bound",
+    "object at 0x",
+)
 
 
 @pytest.mark.parametrize("module", [m for m, *_ in build.TABS])
-def test_tab_renders_a_section_without_leaked_values(module, season, boards):
-    html = importlib.import_module(f"kbp.render.tabs.{module}").build_page(season, boards)
+def test_tab_renders_a_section_without_leaked_values(module, season, board_data):
+    html = importlib.import_module(f"kbp.render.tabs.{module}").build_page(season, board_data)
     assert "<section" in html and len(html) > 1000
     for leak in LEAKS:
         assert leak not in html, f"{module}: {leak!r} leaked into the page"
@@ -42,6 +43,6 @@ def test_every_tab_target_names_boards_that_exist():
         assert set(needs) <= set(BOARDS)
 
 
-def test_boards_are_json_serialisable(season):
-    for b in BOARDS.values():
-        json.dumps(b.compute(season))  # raises on a non-JSON value
+def test_every_registered_board_was_computed_and_is_json(board_data):
+    assert set(board_data) == set(BOARDS)
+    json.dumps(board_data)  # raises on a non-JSON value

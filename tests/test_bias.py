@@ -4,7 +4,6 @@ import pytest
 
 from kbp import league
 from kbp.analytics import bias_board as bb
-from kbp.analytics.season import Season
 from kbp.render import jinja_env
 
 
@@ -92,8 +91,8 @@ def test_an_or_a():
 
 
 @pytest.fixture(scope="module")
-def board():
-    return bb.board(Season())
+def board(season):
+    return bb.board(season)
 
 
 def test_every_manager_has_a_scorecard_row_and_an_engine_row(board):

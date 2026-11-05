@@ -27,6 +27,24 @@ def state():
     return load_state(json_path=STATE_PATH)
 
 
+@pytest.fixture(scope="session")
+def season():
+    """One Season over the frozen inputs, shared by every test that needs derived data."""
+    from kbp.analytics.season import Season
+
+    return Season()
+
+
+@pytest.fixture(scope="session")
+def board_data(season):
+    """Every registered board computed once (the slow ones fit models), as the build would store them."""
+    import json
+
+    from kbp.boards import BOARDS, to_json
+
+    return {name: json.loads(to_json(b.compute(season))) for name, b in BOARDS.items()}
+
+
 @pytest.fixture
 def mutable_state(state):
     return copy.deepcopy(state)

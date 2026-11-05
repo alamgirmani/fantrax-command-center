@@ -46,12 +46,12 @@ def test_edge_board_matches_golden(state, golden):
     golden("edge_lab_gw9", edge_lab.board(state))
 
 
-def test_edge_form_board_matches_golden(state, golden):
-    golden("edge_form_gw9", json.loads(boards.to_json(edge_lab.form_board(state))))
+def test_edge_form_board_matches_golden(board_data, golden):
+    golden("edge_form_gw9", board_data["edge_form"])
 
 
-def test_club_board_keeps_the_repeat_tests_in_order(state):
-    club = edge_lab.form_board(state)["club"]
+def test_club_board_keeps_the_repeat_tests_in_order(board_data):
+    club = board_data["edge_form"]["club"]
     assert [r["measure"] for r in club["persist"]][:2] == ["Points", "Goals for"]
     assert "table" not in club
 

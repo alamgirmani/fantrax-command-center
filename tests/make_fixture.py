@@ -19,6 +19,17 @@ FILES = [
     "data/reference/projections_2627_v2.csv",
     "data/reference/stats_2627/outfield_2526.csv",
     "data/reference/stats_2627/gk_2526.csv",
+    *[
+        f"data/raw/2026-27/gw09/{n}.csv"
+        for n in (
+            "outfield",
+            "goalkeepers",
+            "claims_cumulative",
+            "standings",
+            "standings_detailed",
+            "trades_cumulative",
+        )
+    ],
     "data/raw/2026-27/api/rosters_gw10_2026-11-03.json",
     "data/raw/2026-27/api/wire_status_2026-11-03.json",
 ]

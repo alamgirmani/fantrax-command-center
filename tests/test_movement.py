@@ -3,12 +3,6 @@
 import pytest
 
 from kbp.analytics import movement, movement_board
-from kbp.analytics.season import Season
-
-
-@pytest.fixture(scope="module")
-def season():
-    return Season()
 
 
 def test_every_player_in_the_timeline_has_a_name_and_position(season):

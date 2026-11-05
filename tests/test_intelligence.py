@@ -3,7 +3,6 @@
 import pytest
 
 from kbp.analytics import intelligence_board as ib
-from kbp.analytics.season import Season
 
 
 def _t(name, tags, avg=5.0, ceiling=10.0, trend=0.0):
@@ -42,8 +41,8 @@ def test_traits_view_before_enough_weeks_reports_progress_only():
 
 
 @pytest.fixture(scope="module")
-def board():
-    return ib.board(Season())
+def board(season):
+    return ib.board(season)
 
 
 def test_engines_are_sorted_by_live_points_and_flag_the_user(board):
