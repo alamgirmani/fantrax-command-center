@@ -13,6 +13,7 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 
 ## Commands
 - `kbp ingest GW10` folds `data/raw/2026-27/gw10/` (+ API pulls) into the state through `weekly.run_weekly_update`. `kbp check` validates the state and runs the reconciliations (matchups tie to standings to 0.0 points, every claim has a pool consistent with its bid, GP never decreases, club goals = summed player goals). `kbp build` runs pytest, builds only out-of-date targets, then regression guards and the Playwright check. `kbp build --force` rebuilds all; `--no-tests`, `--no-verify` skip steps.
+- `kbp replay [--through N] [--strict]` rebuilds the state from `data/raw` alone (same driver as ingest, week by week) and lists every difference from the live state. It stops at the first week without both player-stats exports, because stats are cumulative and the analysis indexes weeks by position. Claim `addFPts`/`dropFPts` are ignored in the comparison: they are stamped when a pair is first stored. `kbp release` builds the publishable page and refuses unless the tree is committed.
 - Footer of the page: "Built <date> - commit <sha> - data through GW<n> - <k> input files"; full hashes in `build/manifest.json`.
 - Needs `pip install -e ".[dev]"`. `KBP_ROOT` points at another tree. CI: `.github/workflows/ci.yml`.
 

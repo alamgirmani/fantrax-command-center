@@ -2,7 +2,8 @@
 
 import pytest
 
-from kbp import cli
+from kbp import cli, replay
+from kbp.paths import API_DIR
 
 
 def _run(*argv):
@@ -37,5 +38,11 @@ def test_a_command_is_required():
 
 
 def test_latest_picks_the_highest_numbered_api_file():
-    assert "2026-11-03" in cli._latest("rosters_gw10*.json").name
-    assert cli._latest("nothing_matches_*.json") is None
+    assert "2026-11-03" in replay.latest_api(API_DIR, "rosters_gw10*.json").name
+    assert replay.latest_api(API_DIR, "nothing_matches_*.json") is None
+
+
+def test_replay_command_reports_gaps_without_failing(capsys):
+    assert _run("replay") == 0
+    out = capsys.readouterr().out
+    assert "replayed" in out and "difference(s) from the live state" in out
