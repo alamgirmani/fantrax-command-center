@@ -21,3 +21,6 @@ venv/
 # enough to hand-carry (git bundle) to a laptop for a GitHub push.
 *.png
 state_compact_push.json
+build/
+*.egg-info/
+.pytest_cache/

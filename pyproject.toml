@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kbp"
+version = "0.2.0"
+description = "Kappa Beta Phi fantasy-league analytics"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "pyyaml", "pydantic>=2", "jinja2"]
+
+[project.optional-dependencies]
+dev = ["pytest", "playwright"]
+
+[project.scripts]
+kbp = "kbp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

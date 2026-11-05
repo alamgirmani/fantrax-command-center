@@ -1,0 +1,49 @@
+# League settings for Kappa Beta Phi. The code knows nothing about the league;
+# this file chooses it. Change this file (not code) to run another league.
+league_id: kbp
+season: 2026-27
+season_gws: 38
+user_team: Emperors United
+
+# Display/canonical manager order (also the team set).
+managers:
+  - Emperors United
+  - Feviquick 11
+  - "Goal Digger's XI"
+  - Grey Wardens
+  - Masters xi
+  - "Pontifex ⚜️"
+  - Red Pichu1117
+  - Sutta_Vada_London
+  - TrustTheProcessFC
+  - Building Contrect
+
+# Confirmed 2026-08-27: $1,500 season purse = $1,000 live-auction purse plus a
+# separate $500 waiver base. Unspent auction money also funds waivers, so the
+# waiver pool is WAIVER_BASE + (AUCTION - auction_spend).
+budgets:
+  season: 1500
+  auction: 1000
+  waiver_base: 500
+
+# Fantrax team names that changed mid-stream -> current canonical name.
+renames:
+  BlackMamba: TrustTheProcessFC
+  LiverBird: "Goal Digger's XI"
+
+model:
+  fair_value_shrinkage_games: 1   # games of live evidence trusted as much as the preseason model
+  team_rank_shrinkage_gw: 1       # gameweeks of live standings trusted as much as the preseason rank
+
+# Preseason Monte-Carlo team-strength projections (fixed for the season).
+projected:
+  - {team: "Pontifex ⚜️",        projPts: 4288.0, winPct: 85.5, meanRank: 1.22}
+  - {team: Feviquick 11,         projPts: 4080.4, winPct: 79.9, meanRank: 1.79}
+  - {team: Emperors United,      projPts: 3539.4, winPct: 57.1, meanRank: 3.68}
+  - {team: "Goal Digger's XI",   projPts: 3397.4, winPct: 51.0, meanRank: 4.77}
+  - {team: Red Pichu1117,        projPts: 3300.2, winPct: 46.5, meanRank: 5.71}
+  - {team: TrustTheProcessFC,    projPts: 3265.8, winPct: 46.8, meanRank: 5.79}
+  - {team: Sutta_Vada_London,    projPts: 3208.0, winPct: 44.0, meanRank: 6.33}
+  - {team: Masters xi,           projPts: 3145.0, winPct: 39.2, meanRank: 7.37}
+  - {team: Grey Wardens,         projPts: 2986.4, winPct: 33.7, meanRank: 8.37}
+  - {team: Building Contrect,    projPts: 2503.6, winPct: 16.3, meanRank: 9.97}
