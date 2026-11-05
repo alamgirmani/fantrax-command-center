@@ -30,6 +30,15 @@ FILES = [
             "trades_cumulative",
         )
     ],
+    *[
+        f"data/raw/2026-27/api/{n}"
+        for n in (
+            "getStandings_2026-09-05.json",
+            "getMatchupScores_period2_2026-09-05.json",
+            "getDraftResults_2026-09-05.json",
+            "matchups_gw8_2026-10-25.json",
+        )
+    ],
     "data/raw/2026-27/api/rosters_gw10_2026-11-03.json",
     "data/raw/2026-27/api/wire_status_2026-11-03.json",
 ]

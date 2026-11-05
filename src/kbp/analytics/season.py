@@ -44,9 +44,14 @@ class Season:
     # ---- derivations several pages share: one computation, so two pages cannot disagree ----
 
     @cached_property
+    def draft_picks(self):
+        """Fantrax's record of the auction (who drafted whom, at what bid), including players cut before GW1."""
+        return loaders.load_draft_picks()
+
+    @cached_property
     def timeline(self):
         """Every player's ownership history this season, stint by stint, with points per stint."""
-        return movement.build_asset_timeline(self.state, self.players_orig, self.players)
+        return movement.build_asset_timeline(self.state, self.players_orig, self.players, self.draft_picks)
 
     @cached_property
     def drop_summary(self):

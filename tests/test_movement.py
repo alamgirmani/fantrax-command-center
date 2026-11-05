@@ -1,5 +1,7 @@
 """Player Movement: the asset timeline's identities and ownership, and the board built on it."""
 
+from datetime import datetime
+
 import pytest
 
 from kbp.analytics import movement, movement_board
@@ -73,3 +75,41 @@ def test_points_between_is_exclusive_at_the_start_boundary(state):
     weeks = state["player_weeks"]
     pid = next(iter(weeks[-1]["stats"]))
     assert movement.points_between(pid, "1", "1", weeks) == 0.0
+
+
+def test_failed_bids_carry_string_dates_so_the_state_validates():
+    rows = [
+        {
+            "gw": "",
+            "type": "Claim",
+            "player": "Lost Out",
+            "manager": "A",
+            "bid": 5.0,
+            "dt": datetime(2026, 11, 3, 18, 30),
+            "__i": 0,
+        },
+        {"gw": "", "type": "Claim", "player": "No Date", "manager": "A", "bid": 1.0, "dt": None, "__i": 1},
+    ]
+    failed = movement.pair_claims(rows, {}, lambda pid: None)["failedBids"]
+    assert [f["dt"] for f in failed] == ["2026-11-03 18:30:00", ""]
+
+
+def test_players_cut_before_gw1_still_have_their_auction_stint(season):
+    """Fantrax's draft record, not the post-cut roster index, defines the auction: Malick Thiaw cost Goal Digger's
+    $7 and was cut before GW1, so he starts with an auction stint that ends at the first gameweek."""
+    thiaw = season.timeline["0700p"]
+    first = thiaw["stints"][0]
+    assert (first["type"], first["owner"], first["bid"], first["endGw"]) == ("auction", "Goal Digger's XI", 7.0, "1")
+    assert not first["ongoing"]
+
+
+def test_every_draft_pick_has_an_auction_stint_for_its_drafter(season):
+    for pick in season.draft_picks:
+        first = season.timeline[pick["playerId"]]["stints"][0]
+        assert (first["type"], first["owner"], first["bid"]) == ("auction", pick["manager"], pick["bid"])
+
+
+def test_without_a_draft_record_the_timeline_falls_back_to_the_index(season):
+    fallback = movement.build_asset_timeline(season.state, season.players_orig, season.players, draft_picks=[])
+    assert fallback["05gcr"]["stints"][0]["type"] == "auction"  # an indexed pick is still found
+    assert all(s["type"] != "auction" for s in fallback["0700p"]["stints"])  # a pre-GW1 cut is invisible to it

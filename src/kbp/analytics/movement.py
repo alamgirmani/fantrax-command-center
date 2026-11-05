@@ -17,7 +17,8 @@ def pair_claims(rows, players_index, season_fpts_fn):
         return name_idx.get(norm_name(name))
 
     executed = [r for r in rows if r["gw"] != ""]
-    failed_bids = [r for r in rows if r["gw"] == "" and r["type"] == "Claim"]
+    # A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores.
+    failed_bids = [{**r, "dt": str(r["dt"]) if r["dt"] else ""} for r in rows if r["gw"] == "" and r["type"] == "Claim"]
     by_mgr = {}
     for r in executed:
         by_mgr.setdefault(r["manager"], []).append(r)
@@ -173,7 +174,7 @@ def _live_identities(player_weeks):
     return out
 
 
-def build_asset_timeline(state, players_orig, players_current):
+def build_asset_timeline(state, players_orig, players_current, draft_picks=None):
     """Reconstructs each player's full ownership history this season —
     auction origin through every waiver claim/drop and trade — to power the
     Player Movement tab. `players_orig` MUST be a fresh, UNPATCHED
@@ -195,9 +196,15 @@ def build_asset_timeline(state, players_orig, players_current):
     player_weeks = state.get("player_weeks") or []
     events = {}  # pid -> [(dt_sortkey, kind, manager_or_None, gw, bid), ...]
 
-    for pid, p in players_orig.items():
-        if p.get("owned"):
-            events.setdefault(pid, []).append(("", "auction", p.get("owner"), None, p.get("bid")))
+    # The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
+    # taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted.
+    picks = draft_picks or [
+        {"manager": p.get("owner"), "bid": p.get("bid"), "playerId": pid}
+        for pid, p in players_orig.items()
+        if p.get("owned")
+    ]
+    for pick in picks:
+        events.setdefault(pick["playerId"], []).append(("", "auction", pick["manager"], None, pick["bid"]))
 
     for pair in state.get("claim_pairs") or []:
         dt = pair.get("dt") or ""

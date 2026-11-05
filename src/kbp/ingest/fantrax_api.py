@@ -34,9 +34,6 @@ that the gameweek has actually finished — for an in-progress week it will be
 higher than any snapshot taken after that week's matches complete and lock.
 """
 
-import json
-from pathlib import Path
-
 # ---------------------------------------------------------------------------
 # Team ID -> canonical manager name. Fantrax's internal teamId is stable and
 # encoding-safe (unlike teamName, which comes back mangled for any manager
@@ -66,36 +63,6 @@ def _to_float(v, default=0.0):
         return float(v)
     except (TypeError, ValueError):
         return default
-
-
-def parse_api_standings(obj):
-    """getStandings's raw list -> same shape as
-    live_pipeline._parse_standings_section()'s output: {manager: {rank,
-    fpts, fpg, gp, gPts, ofPts, pbl}}. The detailed CSV export's section
-    carries FP/G, GP, and the G/OF/PBL split directly; this API response
-    doesn't (it's a slimmer view — team, rank, W-D-L record, total points,
-    win%) so those four fields come back as None here. Nothing downstream
-    that reads 'rank' cares about that gap: live_standings_with_real_rank()
-    only ever overwrote 'rank', and this response's own rank IS the real
-    W-D-L rank already (unlike the CSV's FPts-sorted Rk) — see this
-    endpoint's own 'points' field (e.g. "0-0-2") lining up with the real
-    record, confirmed 2026-09-05."""
-    out = {}
-    for row in obj:
-        mgr = TEAM_ID_TO_MGR.get(row.get("teamId"))
-        if not mgr:
-            continue
-        out[mgr] = {
-            "rank": row.get("rank"),
-            "fpts": _to_float(row.get("totalPointsFor")),
-            "fpg": None,
-            "gp": None,
-            "gPts": None,
-            "ofPts": None,
-            "pbl": None,
-            "record": row.get("points"),  # e.g. "0-0-2", kept as a bonus field the CSV path never had
-        }
-    return out
 
 
 def parse_api_matchups(obj, gw_label):
@@ -174,38 +141,3 @@ def parse_api_draft_results(obj):
         )
     out.sort(key=lambda r: r["pick"] or 0)
     return out
-
-
-if __name__ == "__main__":
-    # Self-test against the fixtures captured live from the real API,
-    # 2026-09-05 (see api_fixtures/) -- run this after any edit to the
-    # parsers above to catch a schema break before it hits the real pipeline.
-    from kbp.paths import API_DIR
-
-    FIX = str(API_DIR)
-
-    standings = parse_api_standings(json.loads(Path(f"{FIX}/getStandings_2026-09-05.json").read_text()))
-    assert standings["Emperors United"]["rank"] == 9, standings["Emperors United"]
-    assert standings["Emperors United"]["record"] == "0-0-2"
-    assert standings["Building Contrect"]["rank"] == 1
-    print("parse_api_standings OK —", {m: d["rank"] for m, d in standings.items()})
-
-    matchups = parse_api_matchups(
-        json.loads(Path(f"{FIX}/getMatchupScores_period2_2026-09-05.json").read_text()), "GW2"
-    )
-    eu_row = next(r for r in matchups if "Emperors United" in (r["away"], r["home"]))
-    assert (
-        eu_row["home"] == "Emperors United"
-        and eu_row["homeFPts"] == 83.25
-        and eu_row["away"] == "Masters xi"
-        and eu_row["awayFPts"] == 93.0
-    )
-    assert eu_row["homeResult"] == "L" and eu_row["awayResult"] == "W"
-    print("parse_api_matchups OK —", len(matchups), "matchups, EU row:", eu_row)
-
-    draft = parse_api_draft_results(json.loads(Path(f"{FIX}/getDraftResults_2026-09-05.json").read_text()))
-    assert len(draft) == 180
-    assert draft[0]["manager"] == "TrustTheProcessFC" and draft[0]["bid"] == 476.0 and draft[0]["playerId"] == "05gcr"
-    print("parse_api_draft_results OK —", len(draft), "picks, pick #1:", draft[0])
-
-    print("\nAll self-tests passed.")

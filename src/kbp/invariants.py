@@ -59,7 +59,32 @@ def club_goals_equal_player_goals(state, min_share=0.99):
     return [] if share >= min_share else [f"only {share:.1%} of club-matches tie goals for = player goals"]
 
 
-ALL = [matchups_tie_to_standings, every_claim_has_a_pool, games_played_never_decrease, club_goals_equal_player_goals]
+def auction_matches_fantrax_draft(state, picks=None):
+    """The draft-day player index and Fantrax's own draft record are the same auction, bid for bid. The one
+    legitimate difference: a player drafted and cut before the index was taken shows there as undrafted, so
+    a disagreement must be explained by a recorded drop by the manager who drafted him."""
+    from kbp.ingest import loaders, state_io
+
+    picks = loaders.load_draft_picks() if picks is None else picks
+    players = state_io.build_players_index()
+    dropped = {(c["dropPid"], c["manager"]) for c in state["claim_pairs"] if c.get("dropPid")}
+    problems = []
+    for pick in picks:
+        p = players.get(pick["playerId"])
+        if p is None:
+            problems.append(f"pick {pick['pick']}: {pick['playerId']} not in the draft-day index")
+        elif p.get("bid") != pick["bid"] and (pick["playerId"], pick["manager"]) not in dropped:
+            problems.append(f"pick {pick['pick']} {p.get('name')}: index bid {p.get('bid')} vs Fantrax {pick['bid']}")
+    return problems
+
+
+ALL = [
+    matchups_tie_to_standings,
+    every_claim_has_a_pool,
+    games_played_never_decrease,
+    club_goals_equal_player_goals,
+    auction_matches_fantrax_draft,
+]
 
 
 def run_all(state):

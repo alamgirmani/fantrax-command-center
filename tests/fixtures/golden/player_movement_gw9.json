@@ -406,21 +406,6 @@
       "status": "Rostered by Goal Digger's XI"
     },
     {
-      "claimed_by": "TrustTheProcessFC",
-      "dropped_at": "between GW3 and GW4",
-      "dropped_by": "Pontifex \u269c\ufe0f",
-      "gap_pts": 47.25,
-      "held_pts": 5.25,
-      "name": "James Hill",
-      "next_pts": 17.5,
-      "pos": "D",
-      "pos_eligible": [
-        "D"
-      ],
-      "post_pts": 64.75,
-      "status": "Rostered by TrustTheProcessFC"
-    },
-    {
       "claimed_by": "Red Pichu1117",
       "dropped_at": "before GW1",
       "dropped_by": "Red Pichu1117",
@@ -435,6 +420,21 @@
       ],
       "post_pts": 64.75,
       "status": "Rostered by Red Pichu1117"
+    },
+    {
+      "claimed_by": "TrustTheProcessFC",
+      "dropped_at": "between GW3 and GW4",
+      "dropped_by": "Pontifex \u269c\ufe0f",
+      "gap_pts": 47.25,
+      "held_pts": 5.25,
+      "name": "James Hill",
+      "next_pts": 17.5,
+      "pos": "D",
+      "pos_eligible": [
+        "D"
+      ],
+      "post_pts": 64.75,
+      "status": "Rostered by TrustTheProcessFC"
     },
     {
       "claimed_by": "Feviquick 11",
@@ -621,21 +621,21 @@
   ],
   "scorecard": [
     {
-      "added_pts": 634.5,
-      "adds": 56,
+      "added_pts": 701.75,
+      "adds": 59,
       "cold_holds": 0,
-      "drops": 55,
+      "drops": 58,
       "held_pts": 363.5,
       "manager": "Grey Wardens",
-      "regret_pts": 801.75,
+      "regret_pts": 834.25,
       "verdict": "Impatient cutter",
-      "verdict_note": "47 of 55 cuts kept producing for whoever/wherever they went next."
+      "verdict_note": "50 of 58 cuts kept producing for whoever/wherever they went next."
     },
     {
-      "added_pts": 335.0,
-      "adds": 31,
+      "added_pts": 399.5,
+      "adds": 32,
       "cold_holds": 2,
-      "drops": 30,
+      "drops": 31,
       "held_pts": 199.25,
       "manager": "TrustTheProcessFC",
       "regret_pts": 583.5,
@@ -643,26 +643,26 @@
       "verdict_note": "22 cut(s) that kept producing, AND 2 cold pick(s) still rostered."
     },
     {
-      "added_pts": 448.5,
-      "adds": 19,
+      "added_pts": 453.75,
+      "adds": 22,
       "cold_holds": 0,
-      "drops": 19,
+      "drops": 22,
       "held_pts": 242.25,
       "manager": "Feviquick 11",
-      "regret_pts": 407.75,
+      "regret_pts": 469.0,
       "verdict": "Impatient cutter",
-      "verdict_note": "16 of 19 cuts kept producing for whoever/wherever they went next."
+      "verdict_note": "19 of 22 cuts kept producing for whoever/wherever they went next."
     },
     {
-      "added_pts": 235.25,
-      "adds": 15,
+      "added_pts": 280.75,
+      "adds": 16,
       "cold_holds": 1,
-      "drops": 14,
+      "drops": 15,
       "held_pts": 63.75,
       "manager": "Red Pichu1117",
-      "regret_pts": 378.75,
+      "regret_pts": 399.25,
       "verdict": "Impatient + sunk cost",
-      "verdict_note": "14 cut(s) that kept producing, AND 1 cold pick(s) still rostered."
+      "verdict_note": "15 cut(s) that kept producing, AND 1 cold pick(s) still rostered."
     },
     {
       "added_pts": 254.75,
@@ -676,15 +676,15 @@
       "verdict_note": "14 cut(s) that kept producing, AND 2 cold pick(s) still rostered."
     },
     {
-      "added_pts": 265.25,
-      "adds": 14,
+      "added_pts": 299.5,
+      "adds": 16,
       "cold_holds": 0,
-      "drops": 15,
+      "drops": 17,
       "held_pts": 198.5,
       "manager": "Goal Digger's XI",
-      "regret_pts": 299.0,
+      "regret_pts": 322.5,
       "verdict": "Impatient cutter",
-      "verdict_note": "10 of 15 cuts kept producing for whoever/wherever they went next."
+      "verdict_note": "12 of 17 cuts kept producing for whoever/wherever they went next."
     },
     {
       "added_pts": 493.0,
