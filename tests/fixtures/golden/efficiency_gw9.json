@@ -1,0 +1,369 @@
+{
+  "any_overspent": false,
+  "concerns": [
+    {
+      "bid": 82.0,
+      "dollars_per_pt": null,
+      "fpts": 0.0,
+      "name": "Yasin Ayari",
+      "owner": "Goal Digger's XI",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 86.0,
+      "dollars_per_pt": 6.142857142857143,
+      "fpts": 14.0,
+      "name": "Benjamin Sesko",
+      "owner": "Emperors United",
+      "pool": "Auction"
+    },
+    {
+      "bid": 71.0,
+      "dollars_per_pt": 3.9444444444444446,
+      "fpts": 18.0,
+      "name": "Amad Diallo",
+      "owner": "Pontifex \u269c\ufe0f",
+      "pool": "Auction"
+    },
+    {
+      "bid": 86.0,
+      "dollars_per_pt": 4.3,
+      "fpts": 20.0,
+      "name": "Viktor Gyokeres",
+      "owner": "Red Pichu1117",
+      "pool": "Auction"
+    },
+    {
+      "bid": 237.0,
+      "dollars_per_pt": 9.875,
+      "fpts": 24.0,
+      "name": "Matheus Cunha",
+      "owner": "Masters xi",
+      "pool": "Trade"
+    },
+    {
+      "bid": 70.0,
+      "dollars_per_pt": 2.9166666666666665,
+      "fpts": 24.0,
+      "name": "Harry Wilson",
+      "owner": "Red Pichu1117",
+      "pool": "Auction"
+    },
+    {
+      "bid": 93.0,
+      "dollars_per_pt": 3.5428571428571427,
+      "fpts": 26.25,
+      "name": "Pedro Porro",
+      "owner": "Grey Wardens",
+      "pool": "Auction"
+    },
+    {
+      "bid": 71.0,
+      "dollars_per_pt": 2.6296296296296298,
+      "fpts": 27.0,
+      "name": "Jack Grealish",
+      "owner": "Goal Digger's XI",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 150.0,
+      "dollars_per_pt": 4.0,
+      "fpts": 37.5,
+      "name": "Bruno Guimaraes",
+      "owner": "Feviquick 11",
+      "pool": "Auction"
+    },
+    {
+      "bid": 140.0,
+      "dollars_per_pt": 3.076923076923077,
+      "fpts": 45.5,
+      "name": "Igor Thiago",
+      "owner": "Feviquick 11",
+      "pool": "Trade"
+    },
+    {
+      "bid": 103.0,
+      "dollars_per_pt": 2.2637362637362637,
+      "fpts": 45.5,
+      "name": "Phil Foden",
+      "owner": "Emperors United",
+      "pool": "Auction"
+    },
+    {
+      "bid": 168.0,
+      "dollars_per_pt": 3.574468085106383,
+      "fpts": 47.0,
+      "name": "Christos Tzolis",
+      "owner": "Red Pichu1117",
+      "pool": "Auction"
+    },
+    {
+      "bid": 54.0,
+      "dollars_per_pt": 1.0485436893203883,
+      "fpts": 51.5,
+      "name": "Nordi Mukiele",
+      "owner": "Building Contrect",
+      "pool": "Auction"
+    },
+    {
+      "bid": 106.0,
+      "dollars_per_pt": 1.9813084112149533,
+      "fpts": 53.5,
+      "name": "Enzo Fernandez",
+      "owner": "Emperors United",
+      "pool": "Auction"
+    },
+    {
+      "bid": 50.0,
+      "dollars_per_pt": 0.8771929824561403,
+      "fpts": 57.0,
+      "name": "Dango Ouattara",
+      "owner": "Sutta_Vada_London",
+      "pool": "Auction"
+    }
+  ],
+  "steals": [
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.012345679012345678,
+      "fpts": 81.0,
+      "name": "Tarik Muharemovic",
+      "owner": "Feviquick 11",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.014492753623188406,
+      "fpts": 69.0,
+      "name": "John McGinn",
+      "owner": "Pontifex \u269c\ufe0f",
+      "pool": "Auction"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.015503875968992248,
+      "fpts": 64.5,
+      "name": "Emersonn",
+      "owner": "TrustTheProcessFC",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.01646090534979424,
+      "fpts": 60.75,
+      "name": "Diogo Dalot",
+      "owner": "Red Pichu1117",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.017391304347826087,
+      "fpts": 57.5,
+      "name": "Daichi Kamada",
+      "owner": "Masters xi",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.0196078431372549,
+      "fpts": 51.0,
+      "name": "Boubacar Kamara",
+      "owner": "Sutta_Vada_London",
+      "pool": "Auction"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.019704433497536946,
+      "fpts": 50.75,
+      "name": "Ethan Ampadu",
+      "owner": "Emperors United",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.02197802197802198,
+      "fpts": 45.5,
+      "name": "Vitaly Janelt",
+      "owner": "TrustTheProcessFC",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.024539877300613498,
+      "fpts": 40.75,
+      "name": "Ferdi Kadioglu",
+      "owner": "Masters xi",
+      "pool": "Auction"
+    },
+    {
+      "bid": 2.0,
+      "dollars_per_pt": 0.024844720496894408,
+      "fpts": 80.5,
+      "name": "Granit Xhaka",
+      "owner": "Sutta_Vada_London",
+      "pool": "Auction"
+    },
+    {
+      "bid": 3.0,
+      "dollars_per_pt": 0.02569593147751606,
+      "fpts": 116.75,
+      "name": "Luka Vuskovic",
+      "owner": "Feviquick 11",
+      "pool": "Auction"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.02631578947368421,
+      "fpts": 38.0,
+      "name": "Anthony Elanga",
+      "owner": "Building Contrect",
+      "pool": "Auction"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.028169014084507043,
+      "fpts": 35.5,
+      "name": "Bernd Leno",
+      "owner": "Building Contrect",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 1.0,
+      "dollars_per_pt": 0.03225806451612903,
+      "fpts": 31.0,
+      "name": "Liam Delap",
+      "owner": "Building Contrect",
+      "pool": "Waiver"
+    },
+    {
+      "bid": 2.0,
+      "dollars_per_pt": 0.03292181069958848,
+      "fpts": 60.75,
+      "name": "Gianluigi Donnarumma",
+      "owner": "Pontifex \u269c\ufe0f",
+      "pool": "Auction"
+    }
+  ],
+  "teams": [
+    {
+      "auction_dpp": 0.9244402985074627,
+      "auction_pts": 1072.0,
+      "auction_spend": 991.0,
+      "manager": "Sutta_Vada_London",
+      "waiver_dpp": null,
+      "waiver_moves": 0,
+      "waiver_pool_total": 509.0,
+      "waiver_pts": 0,
+      "waiver_remaining": 509.0,
+      "waiver_spend": 0
+    },
+    {
+      "auction_dpp": 1.2167138810198301,
+      "auction_pts": 706.0,
+      "auction_spend": 859.0,
+      "manager": "Goal Digger's XI",
+      "waiver_dpp": 1.7040816326530612,
+      "waiver_moves": 4,
+      "waiver_pool_total": 641.0,
+      "waiver_pts": 98.0,
+      "waiver_remaining": 515.0,
+      "waiver_spend": 167.0
+    },
+    {
+      "auction_dpp": 1.4518167456556081,
+      "auction_pts": 633.0,
+      "auction_spend": 919.0,
+      "manager": "Red Pichu1117",
+      "waiver_dpp": 0.035164835164835165,
+      "waiver_moves": 3,
+      "waiver_pool_total": 581.0,
+      "waiver_pts": 113.75,
+      "waiver_remaining": 33.0,
+      "waiver_spend": 4.0
+    },
+    {
+      "auction_dpp": 1.4750830564784052,
+      "auction_pts": 677.25,
+      "auction_spend": 999.0,
+      "manager": "Emperors United",
+      "waiver_dpp": 0.9518987341772152,
+      "waiver_moves": 4,
+      "waiver_pool_total": 501.0,
+      "waiver_pts": 98.75,
+      "waiver_remaining": 383.0,
+      "waiver_spend": 94.0
+    },
+    {
+      "auction_dpp": 1.511600471883602,
+      "auction_pts": 635.75,
+      "auction_spend": 961.0,
+      "manager": "Pontifex \u269c\ufe0f",
+      "waiver_dpp": 0.5432432432432432,
+      "waiver_moves": 6,
+      "waiver_pool_total": 539.0,
+      "waiver_pts": 370.0,
+      "waiver_remaining": 319.0,
+      "waiver_spend": 201.0
+    },
+    {
+      "auction_dpp": 1.5859312549960032,
+      "auction_pts": 625.5,
+      "auction_spend": 992.0,
+      "manager": "Masters xi",
+      "waiver_dpp": 0.1989121989121989,
+      "waiver_moves": 9,
+      "waiver_pool_total": 508.0,
+      "waiver_pts": 321.75,
+      "waiver_remaining": 301.0,
+      "waiver_spend": 64.0
+    },
+    {
+      "auction_dpp": 1.6098226466575716,
+      "auction_pts": 549.75,
+      "auction_spend": 885.0,
+      "manager": "Building Contrect",
+      "waiver_dpp": 0.10457516339869281,
+      "waiver_moves": 5,
+      "waiver_pool_total": 615.0,
+      "waiver_pts": 114.75,
+      "waiver_remaining": 597.0,
+      "waiver_spend": 12.0
+    },
+    {
+      "auction_dpp": 1.7595772787318362,
+      "auction_pts": 567.75,
+      "auction_spend": 999.0,
+      "manager": "TrustTheProcessFC",
+      "waiver_dpp": 0.25236593059936907,
+      "waiver_moves": 6,
+      "waiver_pool_total": 501.0,
+      "waiver_pts": 158.5,
+      "waiver_remaining": 304.0,
+      "waiver_spend": 40.0
+    },
+    {
+      "auction_dpp": 1.8729411764705883,
+      "auction_pts": 531.25,
+      "auction_spend": 995.0,
+      "manager": "Feviquick 11",
+      "waiver_dpp": 0.14890016920473773,
+      "waiver_moves": 4,
+      "waiver_pool_total": 505.0,
+      "waiver_pts": 147.75,
+      "waiver_remaining": 296.0,
+      "waiver_spend": 22.0
+    },
+    {
+      "auction_dpp": 2.7362637362637363,
+      "auction_pts": 364.0,
+      "auction_spend": 996.0,
+      "manager": "Grey Wardens",
+      "waiver_dpp": 0.36885245901639346,
+      "waiver_moves": 6,
+      "waiver_pool_total": 504.0,
+      "waiver_pts": 122.0,
+      "waiver_remaining": 302.0,
+      "waiver_spend": 45.0
+    }
+  ]
+}

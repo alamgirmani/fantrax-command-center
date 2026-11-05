@@ -21,13 +21,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from kbp.paths import (API_DIR, BUILD, CONFIG, DATA, DESIGN_CSS, RAW, RAW_SEASON, REFERENCE, ROOT,
-                       SHELL_PATH, STATE_PATH, TABS_DIR)
+from kbp.paths import BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
 
 STAMPS = BUILD / '.stamps'
 CORE = BUILD / '.core' / 'shell.html'
 MANIFEST = BUILD / 'manifest.json'
-SRC = ROOT / 'src'
+SRC = Path(__file__).resolve().parents[1]      # where the code lives (ROOT is where the data lives)
 BUILD_STAMP_TOKEN = '<!--KBP-BUILD-STAMP-->'
 
 
@@ -61,7 +60,8 @@ def expand(patterns):
     """Files matching glob patterns relative to ROOT (a literal path counts as a pattern)."""
     out = set()
     for pat in patterns:
-        for p in ROOT.glob(pat):
+        base, pat2 = (SRC, pat[len('@code/'):]) if pat.startswith('@code/') else (ROOT, pat)
+        for p in base.glob(pat2):
             if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc':
                 out.add(p)
     return sorted(out)
@@ -93,7 +93,7 @@ def module_closure(module: str) -> list:
 def hash_inputs(files, extra='') -> str:
     h = hashlib.sha256(extra.encode())
     for p in sorted(set(files)):
-        h.update(str(p.relative_to(ROOT)).encode())
+        h.update(str(p.relative_to(SRC) if SRC in p.parents else p.relative_to(ROOT)).encode())
         h.update(sha256_file(p).encode())
     return h.hexdigest()
 
@@ -114,9 +114,11 @@ STATE_REL = str(STATE_PATH.relative_to(ROOT))
 COMMON_DATA = [STATE_REL, 'config/**/*', 'data/reference/**/*',
                'data/raw/2026-27/*.csv', 'data/raw/2026-27/*.json']
 
+DATA_OUT = BUILD / 'data'
+
 TABS = [
     ('swot_behavior', 'tab_swot_behavior.html', []),
-    ('fairvalue_efficiency', 'tab_fairvalue_efficiency.html', ['data/raw/2026-27/api/*']),   # Wire board reads the API pulls
+    ('fairvalue_efficiency', 'tab_fairvalue_efficiency.html', ['data/raw/2026-27/api/*', '@code/kbp/render/templates/*']),   # Wire board reads the API pulls
     ('player_intelligence', 'tab_player_intelligence.html', []),
     ('player_movement', 'tab_player_movement.html', []),
     ('bias_map_live', 'tab_bias.html', []),
@@ -129,6 +131,23 @@ def _tab_fn(modname):
     return run
 
 
+def _efficiency_json():
+    from kbp.analytics import efficiency
+    from kbp.domain import players as dplayers
+    from kbp.ingest import state_io
+    state = state_io.load_state(json_path=STATE_PATH)
+    players = state_io.build_players_index()
+    dplayers.apply_ownership_updates(players, state['claim_pairs'], state.get('trade_events'))
+    dplayers.refresh_positions_from_live_stats(players, state.get('player_weeks'))
+    return json.dumps(efficiency.efficiency_board(state, players), indent=2, sort_keys=True)
+
+
+def _fairvalue_fn():
+    # the page displays the numbers the data target wrote; it does not recompute them
+    from kbp.render.tabs import fairvalue_efficiency
+    return fairvalue_efficiency.build_page(board=json.loads((DATA_OUT / 'efficiency.json').read_text()))
+
+
 def _shell_fn():
     from kbp.render import command_center
     path = command_center.build(out_path=CORE)
@@ -136,9 +155,15 @@ def _shell_fn():
 
 
 def targets():
-    ts = [Target(f'tab:{m}', TABS_DIR / out, f'kbp.render.tabs.{m}', _tab_fn(m), COMMON_DATA + extra) for m, out, extra in TABS]
+    eff = Target('data:efficiency', DATA_OUT / 'efficiency.json', 'kbp.analytics.efficiency', _efficiency_json, COMMON_DATA)
+    ts = [eff]
+    for m, out, extra in TABS:
+        t = Target(f'tab:{m}', TABS_DIR / out, f'kbp.render.tabs.{m}', _tab_fn(m), COMMON_DATA + extra)
+        if m == 'fairvalue_efficiency':
+            t.fn, t.after = _fairvalue_fn, ['data:efficiency']
+        ts.append(t)
     ts.append(Target('shell', CORE, 'kbp.render.command_center', _shell_fn,
-                     data=[str(DESIGN_CSS.relative_to(ROOT))], after=[t.name for t in ts]))
+                     data=['@code/kbp/render/design_system.css'], after=[t.name for t in ts if t.name.startswith('tab:')]))
     return ts
 
 
@@ -208,10 +233,22 @@ def stamp_shell() -> dict:
     return m
 
 
-def run(force=False, verify_browser=True, log=print) -> bool:
+def run_tests(log=print) -> bool:
+    tests = ROOT / 'tests'
+    if not tests.is_dir():
+        return True
+    log('  pytest')
+    return subprocess.run(['python3', '-m', 'pytest', '-q', '-x', str(tests)], cwd=ROOT).returncode == 0
+
+
+def run(force=False, verify_browser=True, tests=True, log=print) -> bool:
+    """Order: tests, build, guards, browser check. Any failure stops delivery."""
     from kbp.guards import check_guards
     from kbp.verify import verify
     log('=== kbp build ===')
+    if tests and not run_tests(log):
+        log('=== tests FAILED; nothing built ===')
+        return False
     result = build_targets(force=force, log=log)
     before = SHELL_PATH.read_bytes() if SHELL_PATH.exists() else b''
     m = stamp_shell()

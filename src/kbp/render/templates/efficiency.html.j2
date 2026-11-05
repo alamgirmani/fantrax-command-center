@@ -1,0 +1,26 @@
+<section class="card"><h2>Live cost-points list &amp; auction/waiver efficiency</h2>
+{% if not board %}
+<p class="card-sub">No live gameweek data loaded yet &mdash; send this week's GK + Outfielder stats exports in chat to populate this section.</p></section>
+{% else %}
+<p class="card-sub">Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored since that acquisition. Recomputed every gameweek.</p>
+<p style="font-size:12.5px;font-weight:700;margin:0 0 6px;">Team efficiency board</p>
+<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction $ (fixed)</th><th class="num">Auction pts</th><th class="num">Auction $/pt</th><th class="num">Waiver moves</th><th class="num">Waiver $ (rostered)</th><th class="num">Waiver pts (since add)</th><th class="num">Waiver $/pt</th><th class="num">Waiver budget left / total</th></tr></thead><tbody>
+{% for r in board.teams %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}</td><td class="num">{{ r.auction_spend | money }}</td><td class="num">{{ r.auction_pts | fmt0 }}</td><td class="num">{{ r.auction_dpp | dpp }}</td><td class="num">{{ r.waiver_moves }}</td><td class="num">{{ r.waiver_spend | money }}</td><td class="num">{{ r.waiver_pts | fmt0 }}</td><td class="num">{{ r.waiver_dpp | dpp }}</td><td class="num">{% if r.waiver_remaining < 0 %}<span style="color:var(--status-critical);" title="Negative against the confirmed $500-base-plus-auction-rollover pool &mdash; this manager has genuinely overspent their season waiver/FA allowance.">{{ r.waiver_remaining | money }}</span>{% else %}{{ r.waiver_remaining | money }}{% endif %} / {{ r.waiver_pool_total | money }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if board.any_overspent %}
+<p style="font-size:11.5px;color:var(--status-critical);margin:6px 0 0;">One or more managers are already over their season waiver/FA allowance ($500 base + rollover from any unspent auction $) &mdash; a real overspend flag now that the budget rule is confirmed, not a modeling artifact.</p>
+{% endif %}
+<p style="font-size:12.5px;font-weight:700;margin:16px 0 6px;">League-wide cost-points list</p>
+<div class="mover-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+{% for title, rows in [('Best value so far ($/pt) &mdash; top 15', board.steals), ('Biggest bids, least to show ($50+, lowest FPts) &mdash; top 15', board.concerns)] %}
+<div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">{{ title | safe }}</p>
+<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th>Pool</th><th class="num">Bid</th><th class="num">FPts</th><th class="num">$/pt</th></tr></thead><tbody>
+{% for r in rows %}
+<tr><td>{{ r.name }}</td><td>{{ r.owner }}</td><td>{{ r.pool }}</td><td class="num">{{ r.bid | money }}</td><td class="num">{{ r.fpts | fmt0 }}</td><td class="num">{{ r.dollars_per_pt | dpp }}</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+{% endfor %}
+</div></section>
+{% endif %}

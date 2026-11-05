@@ -34,6 +34,8 @@ import os
 from kbp.render.render_utils import esc, fmt1, money, dpp, eu_attr
 
 from kbp.paths import STATE_PATH, TABS_DIR, REFERENCE
+from kbp.analytics import efficiency
+from kbp.render.jinja_env import ENV
 
 
 def fmt0(n):
@@ -44,122 +46,10 @@ def fmt0(n):
 # card builders
 # ---------------------------------------------------------------------------
 
-def build_efficiency_card(state, players):
-    latest_week = state['player_weeks'][-1] if state['player_weeks'] else None
-    if not latest_week:
-        return (
-            '<section class="card"><h2>Live cost-points list &amp; auction/waiver efficiency</h2>'
-            '<p class="card-sub">No live gameweek data loaded yet &mdash; send this week\'s GK + Outfielder stats exports in chat to populate this section.</p></section>'
-        )
-
-    player_weeks = state['player_weeks']
-    auction_spend_fixed = waivers.auction_spend_by_manager()
-
-    # Total season budget is $1,500 per manager, in two pools that are only
-    # PARTLY linked (confirmed by the user 2026-08-27, resolving the negative-
-    # balance flag from the 2026-08-26 round): $1,000 is the live-auction
-    # purse (spent/committed on draft day, fixed forever after); waivers/FA
-    # for the rest of the season draw from a SEPARATE $500 base PLUS whatever
-    # of the $1,000 auction purse went unspent — evaluated separately here
-    # rather than lumped into one $/pt number, per the user (2026-08-26).
-    # Trade-budget net per manager (added 2026-09-17) -- this card's own
-    # waiverRemaining calc predates any trade ever carrying a budget asset,
-    # so it never had a way to reflect $ moved via trade. Reuse
-    # waivers.waiver_budget_remaining's already-correct netting instead of
-    # re-deriving it a second time here.
-    budget_by_mgr = {r['manager']: r for r in waivers.waiver_budget_remaining(state['claim_pairs'], trade_events=state.get('trade_events'))}
-
-    team_rows = []
-    for m in league.MGR_ORDER:
-        auction_rows = fair_value.cost_points_list(players, latest_week, manager_filter=m, player_weeks=player_weeks, pool_filter='auction')
-        waiver_rows = fair_value.cost_points_list(players, latest_week, manager_filter=m, player_weeks=player_weeks, pool_filter='waiver')
-        auction_spend = auction_spend_fixed.get(m, 0.0)
-        auction_pts = sum(r['fpts'] for r in auction_rows)
-        auction_dpp = (auction_spend / auction_pts) if auction_pts > 0 else None
-
-        waiver_pool_total = round(league.WAIVER_BASE_BUDGET + (league.AUCTION_BUDGET - auction_spend), 2)
-        # all-time waiver spend (not just still-rostered claims) — that $ is
-        # gone whether or not the pickup is still on the roster, same logic
-        # as the fixed auction spend above.
-        waiver_spend_alltime = sum(p.get('bid') or 0 for p in state['claim_pairs'] if p['manager'] == m)
-        trade_net = (budget_by_mgr.get(m) or {}).get('tradeBudgetNet', 0.0)
-        waiver_remaining = round(waiver_pool_total - waiver_spend_alltime + trade_net, 2)
-        waiver_spend_rostered = sum(r['bid'] for r in waiver_rows)
-        waiver_pts = sum(r['fpts'] for r in waiver_rows)
-        waiver_dpp = (waiver_spend_rostered / waiver_pts) if waiver_pts > 0 else None
-
-        team_rows.append({
-            'mgr': m, 'auctionSpend': auction_spend, 'auctionPts': auction_pts, 'auctionDpp': auction_dpp,
-            'waiverSpend': waiver_spend_rostered, 'waiverPts': waiver_pts, 'waiverDpp': waiver_dpp,
-            'waiverPoolTotal': waiver_pool_total, 'waiverRemaining': waiver_remaining, 'waiverMoves': len(waiver_rows),
-        })
-    team_rows.sort(key=lambda r: r['auctionDpp'] if r['auctionDpp'] is not None else float('inf'))
-
-    def waiver_remaining_cell(r):
-        remaining_str = money(r['waiverRemaining'])
-        if r['waiverRemaining'] < 0:
-            note = ("Negative against the confirmed $500-base-plus-auction-rollover pool &mdash; this manager has "
-                    "genuinely overspent their season waiver/FA allowance.")
-            remaining_str = f'<span style="color:var(--status-critical);" title="{note}">{remaining_str}</span>'
-        return f'{remaining_str} / {money(r["waiverPoolTotal"])}'
-
-    team_rows_html = ''.join(
-        f'<tr{eu_attr(r["mgr"])}><td>{esc(r["mgr"])}</td>'
-        f'<td class="num">{money(r["auctionSpend"])}</td><td class="num">{fmt0(r["auctionPts"])}</td><td class="num">{dpp(r["auctionDpp"])}</td>'
-        f'<td class="num">{r["waiverMoves"]}</td><td class="num">{money(r["waiverSpend"])}</td>'
-        f'<td class="num">{fmt0(r["waiverPts"])}</td><td class="num">{dpp(r["waiverDpp"])}</td>'
-        f'<td class="num">{waiver_remaining_cell(r)}</td></tr>'
-        for r in team_rows
-    )
-    team_table = (
-        '<table class="data-table"><thead><tr><th>Manager</th>'
-        '<th class="num">Auction $ (fixed)</th><th class="num">Auction pts</th><th class="num">Auction $/pt</th>'
-        '<th class="num">Waiver moves</th><th class="num">Waiver $ (rostered)</th>'
-        '<th class="num">Waiver pts (since add)</th><th class="num">Waiver $/pt</th>'
-        '<th class="num">Waiver budget left / total</th></tr></thead>'
-        f'<tbody>{team_rows_html}</tbody></table>'
-    )
-
-    all_priced = fair_value.cost_points_list(players, latest_week, player_weeks=player_weeks)
-    priced = [r for r in all_priced if r['fpts'] > 0]
-    steals = sorted(priced, key=lambda r: r['dollarsPerPt'])[:15]
-    concerns = sorted([r for r in all_priced if r['bid'] >= 50], key=lambda r: r['fpts'])[:15]
-
-    def price_row(r):
-        pool_tag = 'Waiver' if r['acquisition'] == 'waiver' else ('Trade' if r['acquisition'] == 'trade' else 'Auction')
-        return (f'<tr><td>{esc(r["name"])}</td><td>{esc(r["owner"] or "")}</td><td>{pool_tag}</td>'
-                f'<td class="num">{money(r["bid"])}</td><td class="num">{fmt0(r["fpts"])}</td>'
-                f'<td class="num">{dpp(r["dollarsPerPt"])}</td></tr>')
-
-    price_list_html = (
-        '<div class="mover-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">'
-        '<div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">Best value so far ($/pt) &mdash; top 15</p>'
-        '<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th>Pool</th>'
-        '<th class="num">Bid</th><th class="num">FPts</th><th class="num">$/pt</th></tr></thead><tbody>'
-        + ''.join(price_row(r) for r in steals) + '</tbody></table></div></div>'
-        '<div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">Biggest bids, least to show ($50+, lowest FPts) &mdash; top 15</p>'
-        '<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th>Pool</th>'
-        '<th class="num">Bid</th><th class="num">FPts</th><th class="num">$/pt</th></tr></thead><tbody>'
-        + ''.join(price_row(r) for r in concerns) + '</tbody></table></div></div>'
-        '</div>'
-    )
-
-    any_negative = any(r['waiverRemaining'] < 0 for r in team_rows)
-    negative_note = (
-        '<p style="font-size:11.5px;color:var(--status-critical);margin:6px 0 0;">One or more managers are already '
-        'over their season waiver/FA allowance ($500 base + rollover from any unspent auction $) &mdash; a real '
-        'overspend flag now that the budget rule is confirmed, not a modeling artifact.</p>' if any_negative else ''
-    )
-
-    return (
-        '<section class="card"><h2>Live cost-points list &amp; auction/waiver efficiency</h2>'
-        '<p class="card-sub">Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored since that acquisition. Recomputed every gameweek.</p>'
-        '<p style="font-size:12.5px;font-weight:700;margin:0 0 6px;">Team efficiency board</p>'
-        f'<div style="overflow-x:auto;">{team_table}</div>'
-        f'{negative_note}'
-        '<p style="font-size:12.5px;font-weight:700;margin:16px 0 6px;">League-wide cost-points list</p>'
-        f'{price_list_html}</section>'
-    )
+def build_efficiency_card(state, players, board=None):
+    """Numbers come from kbp.analytics.efficiency (or the build's efficiency.json); the template formats them."""
+    board = board if board is not None else efficiency.efficiency_board(state, players)
+    return ENV.get_template('efficiency.html.j2').render(board=board)
 
 
 def build_market_efficiency_card(state, players):
@@ -222,7 +112,7 @@ POS_LABEL = {'G': 'Goalkeepers', 'D': 'Defenders', 'M': 'Midfielders', 'F': 'For
 
 
 
-def build_page(state_path=STATE_PATH):
+def build_page(state_path=STATE_PATH, board=None):
     state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
     players = state_io.build_players_index()
     dplayers.apply_ownership_updates(players, state['claim_pairs'], state.get('trade_events'))
@@ -240,7 +130,7 @@ def build_page(state_path=STATE_PATH):
     from kbp.analytics import wire_board
     cards = (
         wire_board.build_card(state)
-        + build_efficiency_card(state, players)
+        + build_efficiency_card(state, players, board)
         + build_market_efficiency_card(state, players)
     )
     return (

@@ -45,14 +45,21 @@ def cmd_ingest(args):
 
 def cmd_build(args):
     from kbp import build
-    return 0 if build.run(force=args.force, verify_browser=not args.no_verify) else 1
+    return 0 if build.run(force=args.force, verify_browser=not args.no_verify, tests=not args.no_tests) else 1
 
 
 def cmd_check(args):
     from kbp.ingest.state_io import load_state
     state = load_state(json_path=STATE_PATH)
     print(f"state OK: through GW{state['meta']['elapsed_gw']}, {len(state['claim_pairs'])} claim pairs")
-    return 0
+    from kbp import invariants
+    bad = 0
+    for name, problems in invariants.run_all(state).items():
+        print(f"  {'ok  ' if not problems else 'FAIL'} {name}")
+        for p in problems[:5]:
+            print(f'       {p}')
+        bad += bool(problems)
+    return 1 if bad else 0
 
 
 def main(argv=None):
@@ -65,6 +72,7 @@ def main(argv=None):
     p = sub.add_parser('build', help='build what is out of date, then guard and browser-check')
     p.add_argument('--force', action='store_true')
     p.add_argument('--no-verify', action='store_true')
+    p.add_argument('--no-tests', action='store_true', help='skip pytest')
     p.set_defaults(fn=cmd_build)
     p = sub.add_parser('check', help='validate the season state')
     p.set_defaults(fn=cmd_check)

@@ -1,0 +1,122 @@
+[
+  {
+    "actualPts": 21,
+    "d": 0,
+    "expPts": 13.5,
+    "expWins": 4.5,
+    "gp": 9,
+    "l": 2,
+    "luckPts": 7.5,
+    "luckWins": 2.5,
+    "manager": "Red Pichu1117",
+    "w": 7
+  },
+  {
+    "actualPts": 18,
+    "d": 0,
+    "expPts": 13.5,
+    "expWins": 4.5,
+    "gp": 9,
+    "l": 3,
+    "luckPts": 4.5,
+    "luckWins": 1.5,
+    "manager": "Sutta_Vada_London",
+    "w": 6
+  },
+  {
+    "actualPts": 12,
+    "d": 0,
+    "expPts": 11.5,
+    "expWins": 3.83,
+    "gp": 9,
+    "l": 5,
+    "luckPts": 0.5,
+    "luckWins": 0.17,
+    "manager": "Masters xi",
+    "w": 4
+  },
+  {
+    "actualPts": 15,
+    "d": 0,
+    "expPts": 15.0,
+    "expWins": 5.0,
+    "gp": 9,
+    "l": 4,
+    "luckPts": 0.0,
+    "luckWins": 0.0,
+    "manager": "Pontifex \u269c\ufe0f",
+    "w": 5
+  },
+  {
+    "actualPts": 15,
+    "d": 0,
+    "expPts": 15.0,
+    "expWins": 5.0,
+    "gp": 9,
+    "l": 4,
+    "luckPts": 0.0,
+    "luckWins": 0.0,
+    "manager": "Building Contrect",
+    "w": 5
+  },
+  {
+    "actualPts": 9,
+    "d": 0,
+    "expPts": 9.67,
+    "expWins": 3.22,
+    "gp": 9,
+    "l": 6,
+    "luckPts": -0.67,
+    "luckWins": -0.22,
+    "manager": "Feviquick 11",
+    "w": 3
+  },
+  {
+    "actualPts": 18,
+    "d": 0,
+    "expPts": 18.83,
+    "expWins": 6.28,
+    "gp": 9,
+    "l": 3,
+    "luckPts": -0.83,
+    "luckWins": -0.28,
+    "manager": "Goal Digger's XI",
+    "w": 6
+  },
+  {
+    "actualPts": 12,
+    "d": 0,
+    "expPts": 14.5,
+    "expWins": 4.83,
+    "gp": 9,
+    "l": 5,
+    "luckPts": -2.5,
+    "luckWins": -0.83,
+    "manager": "Grey Wardens",
+    "w": 4
+  },
+  {
+    "actualPts": 9,
+    "d": 0,
+    "expPts": 13.17,
+    "expWins": 4.39,
+    "gp": 9,
+    "l": 6,
+    "luckPts": -4.17,
+    "luckWins": -1.39,
+    "manager": "Emperors United",
+    "w": 3
+  },
+  {
+    "actualPts": 6,
+    "d": 0,
+    "expPts": 10.33,
+    "expWins": 3.44,
+    "gp": 9,
+    "l": 7,
+    "luckPts": -4.33,
+    "luckWins": -1.44,
+    "manager": "TrustTheProcessFC",
+    "w": 2
+  }
+]
