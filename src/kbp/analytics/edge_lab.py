@@ -27,8 +27,9 @@ from pathlib import Path
 
 import numpy as np
 
+from kbp import league
+from kbp.domain import standings
 from kbp.paths import SCORING_RULES
-from kbp.render.render_utils import esc, eu_row
 
 RULES = json.loads(Path(SCORING_RULES).read_text())
 # Categories that are outcomes of rare events rather than repeatable actions.
@@ -485,167 +486,6 @@ def defense_reality(rows):
     return out
 
 
-# --------------------------------------------------------------------------
-# HTML cards
-# --------------------------------------------------------------------------
-def _r(v):
-    return "&mdash;" if v is None else f"{v:.2f}"
-
-
-def card_league_signal(sig):
-    if not sig:
-        return '<div class="card"><h2>Is the table skill or noise?</h2><p class="card-sub">Needs 3+ weeks.</p></div>'
-    if sig["pSkill"] < 0.05:
-        read = (
-            f"Team-level skill is now visible in weekly scores (permutation p = {sig['pSkill']:.3f}). "
-            "The table is starting to mean something."
-        )
-    else:
-        read = (
-            f"Weekly scores of the 10 teams are statistically indistinguishable from 10 equal teams plus noise "
-            f"(p = {sig['pSkill']:.2f}, ICC {sig['icc']:+.2f}). Standings after {sig['weeks']} weeks are not yet "
-            'evidence of who is better. Treat "unlucky" and "lucky" labels, and any story built on rank, as unproven.'
-        )
-    worth_rows = "".join(
-        f'<tr><td class="num">+{w["edge"]} pts / week</td><td class="num">{w["winP"] * 100:.0f}%</td>'
-        f'<td class="num">{w["extraWins"]:+.1f}</td></tr>'
-        for w in sig["worth"]
-    )
-    return f"""<div class="card">
-  <h2>Is the table skill or noise? &mdash; and what a point is worth</h2>
-  <p class="card-sub">{esc(read)}</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Test</th><th class="num">Result</th><th>What it means</th></tr></thead><tbody>
-    <tr><td>Spread of wins vs a coin-flip league</td><td class="num">{sig["actualSd"]:.2f} vs {sig["luckSd"]:.2f}</td><td>Actual standard deviation of wins vs what identical teams would produce on the same pairings (p of a spread this wide by luck alone: {sig["pWins"]:.2f}).</td></tr>
-    <tr><td>Weekly score noise inside one team</td><td class="num">&plusmn;{sig["sigmaWeekly"]:.1f} pts</td><td>Typical swing of one team from week to week.</td></tr>
-    <tr><td>Differences between team averages</td><td class="num">&plusmn;{sig["between_sd"]:.1f} pts</td><td>Standard deviation of the 10 season averages. It is about the size noise alone would give with {sig["weeks"]} games each.</td></tr>
-  </tbody></table></div>
-  <h3 style="font-size:13px;margin:14px 0 6px;">What a real edge is worth (one head-to-head, {sig["remaining"]} weeks left)</h3>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Edge over opponent</th><th class="num">Win chance</th><th class="num">Extra wins to season end</th></tr></thead><tbody>{worth_rows}</tbody></table></div>
-  <p class="card-sub" style="margin-top:8px;">Recomputed every rebuild. As weeks accumulate, the p-value is the number to watch: until it falls under 0.05, spend effort on raising your average, not on explaining your record.</p>
-</div>"""
-
-
-def card_points_dna(dna):
-    if not dna:
-        return ""
-    rows = []
-    for d in dna:
-        col = {"repeats": "pace-cold", "partly": "pace-normal", "noise": "pace-hot"}[d["verdict"]]
-        label = {"repeats": "repeats", "partly": "partly repeats", "noise": "mostly luck"}[d["verdict"]]
-        rows.append(
-            f'<tr><td>{esc(CAT_NAMES.get(d["cat"], d["cat"]))}</td><td class="num">{d["share"] * 100:.0f}%</td>'
-            f'<td class="num">{_r(d["r"])}</td><td class="{col}">{label}</td></tr>'
-        )
-    luck_share = sum(d["share"] for d in dna if d["verdict"] == "noise") * 100
-    rep_share = sum(d["share"] for d in dna if d["verdict"] == "repeats") * 100
-    goals = next((d for d in dna if d["cat"] == "G"), None)
-    yc = next((d for d in dna if d["cat"] == "YC"), None)
-    extra = ""
-    if goals and yc:
-        extra = f" Goals repeat at r {goals['r']:.2f} and yellow cards at r {yc['r']:.2f}."
-    return f"""<div class="card">
-  <h2>Where outfield points come from &mdash; what repeats and what is luck</h2>
-  <p class="card-sub">Each category's per-game rate, odd gameweeks vs even gameweeks, for every outfielder with 3+ games in each half, measured inside each position so that role differences (defenders vs forwards) do not pose as skill (r = how well one half predicts the other). Share = portion of all category points (in absolute terms) this category carries. Categories that repeat are role and volume: buy them. Categories that do not are events: do not pay for last week's.{esc(extra)} About {rep_share:.0f}% of points sit in categories that repeat and {luck_share:.0f}% in ones that do not.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Category</th><th class="num">Share of points</th><th class="num">Repeat r</th><th>Read</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
-</div>"""
-
-
-def card_recency(rec):
-    if not rec:
-        return ""
-    rows = "".join(
-        f'<tr><td>{esc(r["bucket"])}</td><td class="num">{r["n"]}</td><td class="num">{r["prior"]:.1f}</td>'
-        f'<td class="num">{r["pPlay"] * 100:.0f}%</td><td class="num">{r["next"]:.1f}</td></tr>'
-        for r in rec["rows"]
-    )
-    lo, hi = rec["ciLast"]
-    sig = lo > 0
-    read = (
-        f"After allowing for his season average, each point of last week's FP/G adds {rec['wLast']:.2f} to next week's "
-        f"(95% interval {lo:.2f} to {hi:.2f}). "
-        + (
-            "That is distinguishable from zero: recency carries information here, so a slump is a warning, not a bargain, and a spike is not automatically a fluke."
-            if sig
-            else "That is not distinguishable from zero: last week adds nothing beyond the season average."
-        )
-    )
-    return f"""<div class="card">
-  <h2>Does last week's score predict next week?</h2>
-  <p class="card-sub">{esc(read)} Players with 2+ earlier games who played that week ({rec["n"]} player-weeks). Next-week FP/G counts only weeks the player played; availability is the separate column.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Last week's score</th><th class="num">Players</th><th class="num">Season avg before</th><th class="num">Plays next week</th><th class="num">Next-week FP/G if he plays</th></tr></thead><tbody>{rows}</tbody></table></div>
-</div>"""
-
-
-def card_claim_alpha(ca):
-    if not ca:
-        return ""
-    rows = []
-    for r in ca["managers"]:
-        sig = r["lo"] > 0
-        if r["n"] < 3:
-            tag = ("pace-normal", "too few claims to say")
-        else:
-            tag = (
-                ("pace-cold", "adds beat the pool")
-                if sig
-                else (
-                    ("pace-hot", "adds trail the pool") if r["hi"] < 0 else ("pace-normal", "not separable from zero")
-                )
-            )
-        rows.append(
-            f'<tr{eu_row(r["mgr"])}><td>{esc(r["mgr"])}</td><td class="num">{r["n"]}</td><td class="num">{r["alpha"]:+.1f}</td>'
-            f'<td class="num">{r["lo"]:+.1f} to {r["hi"]:+.1f}</td><td class="{tag[0]}">{tag[1]}</td></tr>'
-        )
-    return f"""<div class="card">
-  <h2>Who actually adds value on the wire? &mdash; claim alpha</h2>
-  <p class="card-sub">For each completed claim with a gameweek of results after it: points per week from the added player minus the average of free agents at the same position with a similar FP/G before the claim ({ca["n"]} claims). All managers together: {ca["alpha"]:+.1f} pts/week (95% interval {ca["lo"]:+.1f} to {ca["hi"]:+.1f}); paid bids {ca["paid"]:+.1f}, free pickups {ca["free"]:+.1f}. A positive number means the claimant is seeing something the pool average does not (role, minutes, news). It does not say the move was worth its cost or that the dropped player was worse. Small samples have wide intervals; trust the interval, not the rank.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Claims</th><th class="num">Alpha (pts/wk)</th><th class="num">95% interval</th><th>Read</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
-</div>"""
-
-
-def card_defense(d):
-    if not d:
-        return ""
-    dn = d["D"]["netShare"]
-    r_def, n_def = d["D_defense"]
-    r_tot, n_tot = d["D_total"]
-    r_act, _ = d["D_actions"]
-    r_gl, _ = d["D_goals"]
-    r_g, n_g = d["G_total"]
-    r_cs, n_cs = d["club_cs"]
-    rows = [
-        (
-            "Defender: clean sheets minus goals-against, as a share of his points",
-            f"{dn * 100:+.0f}%",
-            "Near zero means the league-average defender earns his points from actions, not from his team keeping clean sheets.",
-        ),
-        (
-            "Defender: clean sheets + goals-against, week-to-week repeat r",
-            _r(r_def),
-            f"{n_def} defenders. Low means a defender's defensive outcomes do not carry from one stretch to the next.",
-        ),
-        (
-            "Defender: actions (interceptions, tackles, clearances, aerials, key passes), repeat r",
-            _r(r_act),
-            "High means volume actions are a role and repeat.",
-        ),
-        ("Defender: goals scored, repeat r", _r(r_gl), "Near zero means a defender's goals are luck."),
-        ("Defender: total points, repeat r", _r(r_tot), f"{n_tot} defenders."),
-        ("Goalkeeper: total points, repeat r", _r(r_g), f"{n_g} keepers. Low means keeper points barely repeat."),
-        (
-            "Club clean-sheet rate, repeat r",
-            _r(r_cs),
-            f"{n_cs} clubs, odd vs even weeks. Low means a club's clean sheets this month tell you little about the next.",
-        ),
-    ]
-    body = "".join(f'<tr><td>{esc(a)}</td><td class="num">{b}</td><td>{esc(c)}</td></tr>' for a, b, c in rows)
-    return f"""<div class="card">
-  <h2>Defender and keeper reality check</h2>
-  <p class="card-sub">Clean sheets pay 7 (defender), 8 (keeper), 1 (midfielder), 0 (forward); each goal against costs a defender 2. Tests whether those outcomes repeat, so you know whether to pay for last month's clean sheets.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Measure</th><th class="num">Value</th><th>Reading</th></tr></thead><tbody>{body}</tbody></table></div>
-</div>"""
-
-
 def form_windows(state):
     """Out-of-sample (origins GW3-GW8, each scored on the next gameweek): which summary of a player's games predicts his next score?"""
     from kbp.analytics import form_model as fm
@@ -690,31 +530,6 @@ def form_windows(state):
     )
 
 
-def card_form_windows(fw):
-    if not fw:
-        return ""
-    pc = lambda v: f"{v:.2f}"
-    body = "".join(
-        f'<tr><td>{esc(r["label"])}</td><td class="num"><b>{pc(r["all"])}</b></td>'
-        + "".join(f'<td class="num">{pc(r["pos"][p])}</td>' for p in "DMFG")
-        + "</tr>"
-        for r in fw["rows"]
-    )
-    b, o = fw["vsBase"], fw["vsOld"]
-    read = (
-        f"Error is the typical miss in points on a player-week ({fw['n']} player-weeks, each scored only with data from before it). "
-        f"The raw season average is worse than ignoring the player: with a handful of games it is mostly noise. The fix is not a shorter window but shrinkage "
-        f"toward the position average, plus the pre-season model while games are few. The current model beats the position average by {b[0]:.2f} points "
-        f"(95% interval {b[1]:.2f} to {b[2]:.2f}) and the old pre-season blend by {o[0]:.2f} ({o[1]:.2f} to {o[2]:.2f}); it explains about {fw['r2'] * 100:.0f}% of the variance in single scores. "
-        "Keepers: nothing beats the keeper average."
-    )
-    return f"""<div class="card">
-  <h2>Which stretch of games predicts next week? &mdash; windows, shrinkage and the pre-season model</h2>
-  <p class="card-sub">{esc(read)}</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th><th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th><th class="num">G</th></tr></thead><tbody>{body}</tbody></table></div>
-</div>"""
-
-
 def club_link(state):
     from kbp.analytics import form_model as fm
     from kbp.analytics.form_data import fixtures as _fx
@@ -724,57 +539,112 @@ def club_link(state):
     return fm.club_tests(df, _fx(state))
 
 
-def card_club_link(ct):
-    if not ct:
-        return ""
-    co_dg, co_mf = ct["co_D+G"], ct["co_M+F"]
-    sw = ct["swing"]
-    swing = "".join(
-        f'<tr><td>{n}</td><td class="num">{sw[p][0]:+.1f}</td><td class="num">{sw[p][1]:+.1f}</td></tr>'
-        for p, n in (("G", "Goalkeeper"), ("D", "Defender"), ("M", "Midfielder"), ("F", "Forward"))
-    )
-    pers = "".join(
-        f'<tr><td>{esc(k)}</td><td class="num">{v[0]:.2f}</td><td class="num">{v[1]:.2f}</td></tr>'
-        for k, v in ct["persist"].items()
-    )
-    cf = ct["club_feat"]
-    feat = "".join(
-        f'<tr><td>{n}</td><td class="num">{cf[p][0]:.2f}</td><td class="num">{cf[p][1]:.2f}</td></tr>'
-        for p, n in (("D", "Defender"), ("M", "Midfielder"), ("F", "Forward"))
-        if p in cf
-    )
-    rk = ct.get("pre_rank_r")
-    lead = (
-        f"Club results are reconstructed from keeper and goal data (every club-match ties out to the summed player goals). Defenders and the keeper of one club move together in a match: "
-        f"after removing each player's own average, teammates' same-week scores correlate at {co_dg[0]:.2f} (shuffled-club null {co_dg[1]:.2f}). "
-        f"Midfielders and forwards barely do: {co_mf[0]:.2f}. But a club's past results do not carry forward: goals against repeat across odd and even weeks at only {ct['persist']['Goals against'][0]:.2f}, "
-        f"and adding own-club form, opponent form and venue to a player's prediction made it no better out of sample (last table). "
-        f"So the link is real inside a match and not usable in advance. What does repeat is club style (clearances, aerials, key passes, tackles), which a player's own repeatable numbers already carry."
-        + (f" Pre-season club rank correlates {-rk:.2f} with live club points." if rk is not None else "")
-    )
-    t = lambda title, head, body: (
-        f'<h3 style="font-size:13px;margin:12px 0 4px;">{title}</h3><div style="overflow-x:auto;"><table class="data-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
-    )
-    return f"""<div class="card">
-  <h2>Club and player &mdash; do they move together, and can you use it?</h2>
-  <p class="card-sub">{lead}</p>
-  {t("Points a player scores above his own average when his club wins vs loses", '<th>Position</th><th class="num">Club wins</th><th class="num">Club loses</th>', swing)}
-  {t("Does it repeat? Club measure, odd vs even gameweeks", '<th>Club measure</th><th class="num">Split-half r</th><th class="num">Full-season r</th>', pers)}
-  {t("Does club and fixture form improve a player prediction? (typical miss in points, out of sample)", '<th>Position</th><th class="num">Without club form</th><th class="num">With own club, opponent and venue</th>', feat)}
-</div>"""
+# --------------------------------------------------------------------------
+# Boards: the plain data the Edge Lab page shows. Wording thresholds live here, as flags, so a template
+# only chooses sentences; it never decides what the numbers mean.
+# --------------------------------------------------------------------------
+SKILL_P = 0.05  # permutation p under which team skill counts as visible
+LUCK_PTS = 1.5  # league points of luck (actual minus expected) that count as running lucky or unlucky
+MIN_CLAIMS = 3  # claims needed before a manager's claim alpha is read at all
 
 
-def build_cards(state):
-    rows = weekly_rows(state)
+def _dna_view(dna):
+    label = {"repeats": "repeats", "partly": "partly repeats", "noise": "mostly luck"}
+    rows = [{**d, "name": CAT_NAMES.get(d["cat"], d["cat"]), "read": label[d["verdict"]]} for d in dna]
+    by_cat = {d["cat"]: d for d in dna}
     return {
-        "signal": card_league_signal(league_signal(state)),
-        "dna": card_points_dna(points_dna(rows)),
-        "recency": card_recency(recency_table(state)),
-        "form": card_form_windows(form_windows(state)),
-        "club": card_club_link(club_link(state)),
-        "alpha": card_claim_alpha(claim_alpha(state)),
-        "defense": card_defense(defense_reality(rows)),
+        "rows": rows,
+        "luck_share": sum(d["share"] for d in dna if d["verdict"] == "noise"),
+        "repeat_share": sum(d["share"] for d in dna if d["verdict"] == "repeats"),
+        "goals_r": by_cat["G"]["r"] if "G" in by_cat else None,
+        "yellow_r": by_cat["YC"]["r"] if "YC" in by_cat else None,
     }
+
+
+def _alpha_read(m):
+    if m["n"] < MIN_CLAIMS:
+        return "few"
+    if m["lo"] > 0:
+        return "beats"
+    return "trails" if m["hi"] < 0 else "unclear"
+
+
+def _defense_view(d):
+    return {
+        "defender_net_share": d["D"]["netShare"],
+        "defender_defense": d["D_defense"],  # (repeat r, n)
+        "defender_total": d["D_total"],
+        "defender_actions": d["D_actions"],
+        "defender_goals": d["D_goals"],
+        "keeper_total": d["G_total"],
+        "club_clean_sheets": d["club_cs"],
+    }
+
+
+def _luck_view(rows):
+    def read(luck):
+        return "lucky" if luck >= LUCK_PTS else ("unlucky" if luck <= -LUCK_PTS else "even")
+
+    return [{**r, "read": read(r["luckPts"])} for r in rows]
+
+
+def _kpis(state):
+    live = (
+        standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
+        if state["standings_weeks"]
+        else {}
+    )
+    row = live.get(league.USER_MGR) or {}
+    record = None
+    if state.get("matchups"):
+        luck = standings.real_schedule_luck(state["matchups"], state["standings_weeks"])
+        me = next((r for r in luck if r["manager"] == league.USER_MGR), None)
+        record = f"{me['w']}-{me['d']}-{me['l']}" if me else None
+    return {
+        "manager": league.USER_MGR,
+        "rank": row.get("rank"),
+        "behind_leader": row.get("pbl"),
+        "record": record,
+        "elapsed_gw": state["meta"]["elapsed_gw"],
+        "season_weeks": SEASON_WEEKS,
+    }
+
+
+def board(state):
+    """The quick Edge Lab tests (the slow out-of-sample form tests are `form_board`)."""
+    rows = weekly_rows(state)
+    sig = league_signal(state)
+    rec = recency_table(state)
+    alpha = claim_alpha(state)
+    dna = points_dna(rows)
+    defense = defense_reality(rows)
+    schedule_luck = (
+        standings.real_schedule_luck(state["matchups"], state["standings_weeks"]) if state.get("matchups") else []
+    )
+    return {
+        "weeks_loaded": state["meta"]["weeks_loaded"],
+        "kpis": _kpis(state),
+        "signal": {**sig, "skill_visible": sig["pSkill"] < SKILL_P} if sig else None,
+        "dna": _dna_view(dna) if dna else None,
+        "recency": {**rec, "significant": rec["ciLast"][0] > 0} if rec else None,
+        "alpha": {**alpha, "managers": [{**m, "read": _alpha_read(m)} for m in alpha["managers"]]} if alpha else None,
+        "defense": _defense_view(defense) if defense else None,
+        "schedule_luck": _luck_view(schedule_luck),
+    }
+
+
+def _club_view(club):
+    """club_link's result without its raw table, with the repeat tests as an ordered list (a JSON object
+    would be re-sorted by key, and the order of these rows is deliberate)."""
+    view = {k: v for k, v in club.items() if k != "table"}
+    view["persist"] = [{"measure": k, "split_half_r": v[0], "full_season_r": v[1]} for k, v in club["persist"].items()]
+    return view
+
+
+def form_board(state):
+    """The out-of-sample tests that fit the form model many times: slow, so a board of their own."""
+    club = club_link(state)
+    return {"windows": form_windows(state), "club": _club_view(club) if club else None}
 
 
 NEGATIVE_RESULT_NOTE = (

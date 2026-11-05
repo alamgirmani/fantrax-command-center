@@ -130,7 +130,7 @@ COMMON_DATA = [STATE_REL, "config/**/*", "data/reference/**/*", "data/raw/2026-2
 DATA_OUT = BUILD / "data"
 
 TABS = [  # (module, output file, extra data patterns, boards the tab renders)
-    ("swot_behavior", "tab_swot_behavior.html", [], []),
+    ("swot_behavior", "tab_swot_behavior.html", ["@code/kbp/render/templates/*"], ["edge_lab", "edge_form"]),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
@@ -146,8 +146,9 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
 def _board_fn(board):
     def run():
         from kbp.analytics.season import Season
+        from kbp.boards import to_json
 
-        return json.dumps(board.compute(Season()), indent=2, sort_keys=True)
+        return to_json(board.compute(Season()))
 
     return run
 

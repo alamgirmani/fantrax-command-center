@@ -29,6 +29,10 @@ def f1(n):
     return Markup("&mdash;") if n is None else f"{n:.1f}"
 
 
+def f2(n):
+    return Markup("&mdash;") if n is None else f"{n:.2f}"
+
+
 def signed1(n):
     return Markup("&mdash;") if n is None else f"{n:+.1f}"
 
@@ -72,6 +76,7 @@ def make_env():
         dpp=dpp,
         fmt0=fmt0,
         f1=f1,
+        f2=f2,
         signed1=signed1,
         pct0=pct0,
         user_row=user_row,

@@ -93,19 +93,34 @@ def base_levels(f):
     return b
 
 
+def _arrays(x, b):
+    """The columns `_predict_array` needs, as plain numpy arrays (one position's rows, its base levels)."""
+    return {
+        "n": x.n.to_numpy(float),
+        "n3": x.n3.to_numpy(float),
+        "rep_s": x.rep_s.to_numpy(float),
+        "rep_l3": x.rep_l3.to_numpy(float),
+        "evt_s": x.evt_s.to_numpy(float),
+        "prior": x.prior.fillna(b["tot"]).to_numpy(float),
+    }
+
+
+def _predict_array(a, b, pp):
+    """Expected FP/G for one position's players: shrink repeatable and event parts toward the position average
+    by n/(n+K), and lean on the pre-season prior while few games are in."""
+    w = a["n"] / (a["n"] + pp["K"])
+    rep_obs = np.where(a["n3"] >= 2, (1 - pp["lam"]) * a["rep_s"] + pp["lam"] * a["rep_l3"], a["rep_s"])
+    rep_hat = b["rep"] + w * (rep_obs - b["rep"])
+    evt_hat = b["evt"] + pp["kappa"] * w * (a["evt_s"] - b["evt"])
+    return rep_hat + evt_hat + (1 - w) * pp["rho"] * (a["prior"] - b["tot"])
+
+
 def predict(f, base, prm):
     out = pd.Series(index=f.index, dtype=float)
     for p, x in f.groupby("pos"):
         if p not in base:
             continue
-        pp = prm.get(p) or prm["M"]
-        b = base[p]
-        w = x.n / (x.n + pp["K"])
-        rep_obs = np.where(x.n3 >= 2, (1 - pp["lam"]) * x.rep_s + pp["lam"] * x.rep_l3, x.rep_s)
-        rep_hat = b["rep"] + w * (rep_obs - b["rep"])
-        evt_hat = b["evt"] + pp["kappa"] * w * (x.evt_s - b["evt"])
-        prior = x.prior.fillna(b["tot"])
-        out[x.index] = rep_hat + evt_hat + (1 - w) * pp["rho"] * (prior - b["tot"])
+        out[x.index] = _predict_array(_arrays(x, base[p]), base[p], prm.get(p) or prm["M"])
     return out
 
 
@@ -129,22 +144,27 @@ def build_eval_frame(df, origins):
     return rows
 
 
+def _tuning_data(rows, positions):
+    """Per position, one (arrays, base, y) triple per origin: built once, scanned by every grid point."""
+    data = {p: [] for p in positions}
+    for f, base in rows:
+        for p in positions:
+            x = f[f.pos == p]
+            if not x.empty:
+                data[p].append((_arrays(x, base[p]), base[p], x.y.to_numpy(float)))
+    return data
+
+
 def tune(rows, positions=("D", "M", "F")):
     """for each position pick the grid point with the lowest pooled error over `rows`."""
     best = {}
-    for p in positions:
-        res = []
-        for prm in GRID:
-            se = n = 0
-            for f, base in rows:
-                x = f[f.pos == p]
-                if x.empty:
-                    continue
-                pr = predict(x, base, {p: prm})
-                se += ((x.y - pr) ** 2).sum()
-                n += len(x)
-            res.append((np.sqrt(se / n), prm))
-        best[p] = min(res, key=lambda r: r[0])[1]
+    for p, parts in _tuning_data(rows, positions).items():
+        n = sum(len(y) for _, _, y in parts)
+
+        def rmse(prm, parts=parts, n=n):
+            return np.sqrt(sum(((y - _predict_array(a, b, prm)) ** 2).sum() for a, b, y in parts) / n)
+
+        best[p] = min(GRID, key=rmse)
     return best
 
 

@@ -3,11 +3,28 @@
 A board is a pure function of a Season. The build writes each to build/data/<name>.json and the tabs render
 from those files, so tests check the numbers without parsing HTML and no page recomputes another's analysis."""
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from kbp.analytics import efficiency, movement_board, wire_board
+import numpy as np
+
+from kbp.analytics import edge_lab, efficiency, movement_board, wire_board
 from kbp.analytics.season import Season
+
+
+def _native(o):
+    """json default: numpy scalars and arrays become plain Python values."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"{type(o).__name__} is not JSON serialisable")
+
+
+def to_json(board) -> str:
+    """The one way a board becomes text, for the build and for tests."""
+    return json.dumps(board, indent=2, sort_keys=True, default=_native)
 
 
 @dataclass(frozen=True)
@@ -25,6 +42,8 @@ BOARDS = {
         Board(
             "wire_board", "kbp.analytics.wire_board", lambda s: wire_board.board(s.state), ("data/raw/2026-27/api/*",)
         ),
+        Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state)),
+        Board("edge_form", "kbp.analytics.edge_lab", lambda s: edge_lab.form_board(s.state)),
         Board("player_movement", "kbp.analytics.movement_board", movement_board.board),
     ]
 }

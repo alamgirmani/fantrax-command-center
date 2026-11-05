@@ -1,0 +1,488 @@
+{
+  "alpha": {
+    "alpha": 1.8930805348382396,
+    "free": 2.0592467494573095,
+    "hi": 2.6431677994252083,
+    "lo": 1.165232694853003,
+    "managers": [
+      {
+        "alpha": 3.6433516721528414,
+        "hi": 5.974835245164192,
+        "lo": 1.9701863514436613,
+        "mgr": "Emperors United",
+        "n": 9,
+        "read": "beats"
+      },
+      {
+        "alpha": 3.2307379254267046,
+        "hi": 5.785272630425974,
+        "lo": 0.6500428887132105,
+        "mgr": "Pontifex \u269c\ufe0f",
+        "n": 8,
+        "read": "beats"
+      },
+      {
+        "alpha": 2.914463141025641,
+        "hi": 5.194150641025641,
+        "lo": -0.5911458333333333,
+        "mgr": "Red Pichu1117",
+        "n": 5,
+        "read": "unclear"
+      },
+      {
+        "alpha": 2.7250606148150793,
+        "hi": 4.781226922507057,
+        "lo": 0.7350695675438979,
+        "mgr": "Feviquick 11",
+        "n": 12,
+        "read": "beats"
+      },
+      {
+        "alpha": 1.954323504718202,
+        "hi": 3.4523803099661405,
+        "lo": 0.17240395799124253,
+        "mgr": "Building Contrect",
+        "n": 8,
+        "read": "beats"
+      },
+      {
+        "alpha": 1.6776035926734576,
+        "hi": 3.051206795674314,
+        "lo": 0.3995682292826501,
+        "mgr": "Grey Wardens",
+        "n": 40,
+        "read": "beats"
+      },
+      {
+        "alpha": 1.375,
+        "hi": 1.375,
+        "lo": 1.375,
+        "mgr": "Sutta_Vada_London",
+        "n": 1,
+        "read": "few"
+      },
+      {
+        "alpha": 1.1547438572380477,
+        "hi": 3.405051107035768,
+        "lo": -1.1870325439958587,
+        "mgr": "Masters xi",
+        "n": 10,
+        "read": "unclear"
+      },
+      {
+        "alpha": 0.6984519819607138,
+        "hi": 3.196589853780054,
+        "lo": -1.4884193687576037,
+        "mgr": "TrustTheProcessFC",
+        "n": 16,
+        "read": "unclear"
+      },
+      {
+        "alpha": 0.2931467181467182,
+        "hi": 2.4873015873015873,
+        "lo": -1.8173852423852423,
+        "mgr": "Goal Digger's XI",
+        "n": 4,
+        "read": "unclear"
+      }
+    ],
+    "n": 113,
+    "paid": 1.7514306469662453
+  },
+  "defense": {
+    "club_clean_sheets": [
+      0.219825688948604,
+      20
+    ],
+    "defender_actions": [
+      0.5319871742736062,
+      88
+    ],
+    "defender_defense": [
+      0.32444107252140236,
+      88
+    ],
+    "defender_goals": [
+      -0.06205188977672233,
+      88
+    ],
+    "defender_net_share": -0.04311186019693072,
+    "defender_total": [
+      0.41568712048080525,
+      88
+    ],
+    "keeper_total": [
+      0.18830596402029914,
+      18
+    ]
+  },
+  "dna": {
+    "goals_r": 0.10784500099406084,
+    "luck_share": 0.28243221852881983,
+    "repeat_share": 0.21592836306899124,
+    "rows": [
+      {
+        "cat": "KP",
+        "n": 236,
+        "name": "Key passes",
+        "r": 0.4924977184012646,
+        "read": "partly repeats",
+        "share": 0.16371571354272663,
+        "verdict": "partly"
+      },
+      {
+        "cat": "G",
+        "n": 236,
+        "name": "Goals",
+        "r": 0.10784500099406084,
+        "read": "mostly luck",
+        "share": 0.09560635868213373,
+        "verdict": "noise"
+      },
+      {
+        "cat": "AER",
+        "n": 236,
+        "name": "Aerials won",
+        "r": 0.6613621984338665,
+        "read": "repeats",
+        "share": 0.09522194333265495,
+        "verdict": "repeats"
+      },
+      {
+        "cat": "GAD",
+        "n": 191,
+        "name": "Goals against while on field (mostly tracks minutes played)",
+        "r": 0.7452884468312886,
+        "read": "repeats",
+        "share": 0.08348596883974402,
+        "verdict": "repeats"
+      },
+      {
+        "cat": "CS",
+        "n": 191,
+        "name": "Clean sheets (on field)",
+        "r": 0.22283881214422868,
+        "read": "mostly luck",
+        "share": 0.08054632204961219,
+        "verdict": "noise"
+      },
+      {
+        "cat": "TkW",
+        "n": 236,
+        "name": "Tackles won",
+        "r": 0.24539964731380104,
+        "read": "mostly luck",
+        "share": 0.07489315514551252,
+        "verdict": "noise"
+      },
+      {
+        "cat": "Int",
+        "n": 236,
+        "name": "Interceptions",
+        "r": 0.36222202276513615,
+        "read": "partly repeats",
+        "share": 0.0716821563439839,
+        "verdict": "partly"
+      },
+      {
+        "cat": "SOT",
+        "n": 236,
+        "name": "Shots on target",
+        "r": 0.4073396380525288,
+        "read": "partly repeats",
+        "share": 0.06838070687198969,
+        "verdict": "partly"
+      },
+      {
+        "cat": "AT",
+        "n": 236,
+        "name": "Assists",
+        "r": 0.2844144042837637,
+        "read": "partly repeats",
+        "share": 0.06209438527463085,
+        "verdict": "partly"
+      },
+      {
+        "cat": "CoS",
+        "n": 236,
+        "name": "Dribbles won",
+        "r": 0.4288016787925871,
+        "read": "partly repeats",
+        "share": 0.05856680912647265,
+        "verdict": "partly"
+      },
+      {
+        "cat": "CLR",
+        "n": 88,
+        "name": "Clearances",
+        "r": 0.739650286875083,
+        "read": "repeats",
+        "share": 0.03722045089659227,
+        "verdict": "repeats"
+      },
+      {
+        "cat": "DIS",
+        "n": 236,
+        "name": "Dispossessed",
+        "r": 0.45579003376638655,
+        "read": "partly repeats",
+        "share": 0.033331072066571696,
+        "verdict": "partly"
+      },
+      {
+        "cat": "YC",
+        "n": 236,
+        "name": "Yellow cards",
+        "r": -0.007110915036155701,
+        "read": "mostly luck",
+        "share": 0.031386382651561406,
+        "verdict": "noise"
+      },
+      {
+        "cat": "ACNC",
+        "n": 236,
+        "name": "Accurate crosses",
+        "r": 0.4008019805336125,
+        "read": "partly repeats",
+        "share": 0.024738258372340186,
+        "verdict": "partly"
+      }
+    ],
+    "yellow_r": -0.007110915036155701
+  },
+  "kpis": {
+    "behind_leader": 146.0,
+    "elapsed_gw": 9,
+    "manager": "Emperors United",
+    "rank": 8,
+    "record": "3-0-6",
+    "season_weeks": 38
+  },
+  "recency": {
+    "ciLast": [
+      0.08974389940653016,
+      0.21335770038504576
+    ],
+    "n": 1178,
+    "rows": [
+      {
+        "bucket": "blank (0 or less)",
+        "n": 227,
+        "next": 5.090773809523809,
+        "pPlay": 0.7400881057268722,
+        "prior": 5.023864589888818
+      },
+      {
+        "bucket": "0-5",
+        "n": 523,
+        "next": 5.176238738738738,
+        "pPlay": 0.8489483747609943,
+        "prior": 5.28363607393244
+      },
+      {
+        "bucket": "5-10",
+        "n": 252,
+        "next": 6.5910087719298245,
+        "pPlay": 0.9047619047619048,
+        "prior": 6.714349489795918
+      },
+      {
+        "bucket": "10-15",
+        "n": 210,
+        "next": 7.940954773869347,
+        "pPlay": 0.9476190476190476,
+        "prior": 7.314784580498865
+      },
+      {
+        "bucket": "15-20",
+        "n": 104,
+        "next": 8.288659793814434,
+        "pPlay": 0.9326923076923077,
+        "prior": 7.488232600732601
+      },
+      {
+        "bucket": "20+",
+        "n": 46,
+        "next": 8.916666666666666,
+        "pPlay": 0.9130434782608695,
+        "prior": 8.719319358178051
+      }
+    ],
+    "significant": true,
+    "wLast": 0.14376777588581752,
+    "wSeason": 0.28173344739211736
+  },
+  "schedule_luck": [
+    {
+      "actualPts": 21,
+      "d": 0,
+      "expPts": 13.5,
+      "expWins": 4.5,
+      "gp": 9,
+      "l": 2,
+      "luckPts": 7.5,
+      "luckWins": 2.5,
+      "manager": "Red Pichu1117",
+      "read": "lucky",
+      "w": 7
+    },
+    {
+      "actualPts": 18,
+      "d": 0,
+      "expPts": 13.5,
+      "expWins": 4.5,
+      "gp": 9,
+      "l": 3,
+      "luckPts": 4.5,
+      "luckWins": 1.5,
+      "manager": "Sutta_Vada_London",
+      "read": "lucky",
+      "w": 6
+    },
+    {
+      "actualPts": 12,
+      "d": 0,
+      "expPts": 11.5,
+      "expWins": 3.83,
+      "gp": 9,
+      "l": 5,
+      "luckPts": 0.5,
+      "luckWins": 0.17,
+      "manager": "Masters xi",
+      "read": "even",
+      "w": 4
+    },
+    {
+      "actualPts": 15,
+      "d": 0,
+      "expPts": 15.0,
+      "expWins": 5.0,
+      "gp": 9,
+      "l": 4,
+      "luckPts": 0.0,
+      "luckWins": 0.0,
+      "manager": "Pontifex \u269c\ufe0f",
+      "read": "even",
+      "w": 5
+    },
+    {
+      "actualPts": 15,
+      "d": 0,
+      "expPts": 15.0,
+      "expWins": 5.0,
+      "gp": 9,
+      "l": 4,
+      "luckPts": 0.0,
+      "luckWins": 0.0,
+      "manager": "Building Contrect",
+      "read": "even",
+      "w": 5
+    },
+    {
+      "actualPts": 9,
+      "d": 0,
+      "expPts": 9.67,
+      "expWins": 3.22,
+      "gp": 9,
+      "l": 6,
+      "luckPts": -0.67,
+      "luckWins": -0.22,
+      "manager": "Feviquick 11",
+      "read": "even",
+      "w": 3
+    },
+    {
+      "actualPts": 18,
+      "d": 0,
+      "expPts": 18.83,
+      "expWins": 6.28,
+      "gp": 9,
+      "l": 3,
+      "luckPts": -0.83,
+      "luckWins": -0.28,
+      "manager": "Goal Digger's XI",
+      "read": "even",
+      "w": 6
+    },
+    {
+      "actualPts": 12,
+      "d": 0,
+      "expPts": 14.5,
+      "expWins": 4.83,
+      "gp": 9,
+      "l": 5,
+      "luckPts": -2.5,
+      "luckWins": -0.83,
+      "manager": "Grey Wardens",
+      "read": "unlucky",
+      "w": 4
+    },
+    {
+      "actualPts": 9,
+      "d": 0,
+      "expPts": 13.17,
+      "expWins": 4.39,
+      "gp": 9,
+      "l": 6,
+      "luckPts": -4.17,
+      "luckWins": -1.39,
+      "manager": "Emperors United",
+      "read": "unlucky",
+      "w": 3
+    },
+    {
+      "actualPts": 6,
+      "d": 0,
+      "expPts": 10.33,
+      "expWins": 3.44,
+      "gp": 9,
+      "l": 7,
+      "luckPts": -4.33,
+      "luckWins": -1.44,
+      "manager": "TrustTheProcessFC",
+      "read": "unlucky",
+      "w": 2
+    }
+  ],
+  "signal": {
+    "actualSd": 1.5811388300841898,
+    "between_sd": 5.88158249866603,
+    "icc": -0.025775908072571515,
+    "leagueMean": 91.71944444444445,
+    "luckSd": 1.545265315048535,
+    "pSkill": 0.6386666666666667,
+    "pWins": 0.514,
+    "remaining": 29,
+    "sigmaWeekly": 20.05802347080977,
+    "skill_visible": false,
+    "weeks": 9,
+    "worth": [
+      {
+        "edge": 5,
+        "extraWins": 2.028760151045453,
+        "winP": 0.5699572465877742
+      },
+      {
+        "edge": 10,
+        "extraWins": 3.9956149899701208,
+        "winP": 0.637779827240349
+      },
+      {
+        "edge": 15,
+        "extraWins": 5.844268461455321,
+        "winP": 0.7015264986708731
+      }
+    ]
+  },
+  "weeks_loaded": [
+    "GW1",
+    "GW2",
+    "GW3",
+    "GW4",
+    "GW5",
+    "GW6",
+    "GW7",
+    "GW8",
+    "GW9"
+  ]
+}

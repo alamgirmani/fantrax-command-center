@@ -1,10 +1,5 @@
 {
-  "layering": [
-    [
-      "kbp.analytics.edge_lab",
-      "kbp.render.render_utils"
-    ]
-  ],
+  "layering": [],
   "long_functions": [
     "kbp.analytics.edge_lab:claim_alpha",
     "kbp.analytics.edge_lab:league_signal",
@@ -39,17 +34,16 @@
     "B007": 9,
     "B023": 11,
     "B905": 1,
-    "BLE001": 4,
+    "BLE001": 3,
     "C401": 1,
     "C408": 9,
     "C416": 1,
     "C901": 15,
-    "E731": 6,
+    "E731": 4,
     "E741": 2,
     "PERF102": 5,
     "PERF401": 6,
     "PERF403": 1,
-    "S110": 1,
     "SIM108": 2,
     "UP031": 1
   }

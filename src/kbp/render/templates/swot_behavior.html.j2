@@ -1,0 +1,151 @@
+<style>
+#tab-swot .kpi-row { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 980px) { #tab-swot .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+#tab-swot .pace-hot { color: var(--status-critical); font-weight: 700; }
+#tab-swot .pace-cold { color: var(--status-good); font-weight: 700; }
+#tab-swot .pace-normal { color: var(--text-secondary); }
+</style>
+{% set k = edge.kpis %}
+<section id="tab-swot">
+  <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">Emperors United &mdash; what the data can and cannot tell us</h1>
+
+  <div class="kpi-row">
+    <div class="stat-tile"><div class="tile-label">Live rank</div><div class="tile-value">{{ (k.rank ~ " of 10") if k.rank else "no data yet" }}</div><div class="tile-sub">real W-D-L, through GW{{ k.elapsed_gw }}</div></div>
+    <div class="stat-tile"><div class="tile-label">Record</div><div class="tile-value">{{ k.record or "-" }}</div><div class="tile-sub">{{ k.manager }}</div></div>
+    <div class="stat-tile"><div class="tile-label">Behind leader</div><div class="tile-value">{{ ("%.1f pts" | format(k.behind_leader)) if k.behind_leader is not none else "-" }}</div><div class="tile-sub">season FPts gap to #1</div></div>
+    <div class="stat-tile"><div class="tile-label">Season stage</div><div class="tile-value">GW{{ k.elapsed_gw }} of {{ k.season_weeks }}</div><div class="tile-sub">{{ k.season_weeks - k.elapsed_gw }} weeks left</div></div>
+  </div>
+
+{% set s = edge.signal %}
+{% if not s %}
+  <div class="card"><h2>Is the table skill or noise?</h2><p class="card-sub">Needs 3+ weeks.</p></div>
+{% else %}
+  <div class="card">
+  <h2>Is the table skill or noise? &mdash; and what a point is worth</h2>
+  <p class="card-sub">{% if s.skill_visible %}Team-level skill is now visible in weekly scores (permutation p = {{ "%.3f" | format(s.pSkill) }}). The table is starting to mean something.{% else %}Weekly scores of the 10 teams are statistically indistinguishable from 10 equal teams plus noise (p = {{ "%.2f" | format(s.pSkill) }}, ICC {{ "%+.2f" | format(s.icc) }}). Standings after {{ s.weeks }} weeks are not yet evidence of who is better. Treat "unlucky" and "lucky" labels, and any story built on rank, as unproven.{% endif %}</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Test</th><th class="num">Result</th><th>What it means</th></tr></thead><tbody>
+    <tr><td>Spread of wins vs a coin-flip league</td><td class="num">{{ "%.2f" | format(s.actualSd) }} vs {{ "%.2f" | format(s.luckSd) }}</td><td>Actual standard deviation of wins vs what identical teams would produce on the same pairings (p of a spread this wide by luck alone: {{ "%.2f" | format(s.pWins) }}).</td></tr>
+    <tr><td>Weekly score noise inside one team</td><td class="num">&plusmn;{{ s.sigmaWeekly | f1 }} pts</td><td>Typical swing of one team from week to week.</td></tr>
+    <tr><td>Differences between team averages</td><td class="num">&plusmn;{{ s.between_sd | f1 }} pts</td><td>Standard deviation of the 10 season averages. It is about the size noise alone would give with {{ s.weeks }} games each.</td></tr>
+  </tbody></table></div>
+  <h3 style="font-size:13px;margin:14px 0 6px;">What a real edge is worth (one head-to-head, {{ s.remaining }} weeks left)</h3>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Edge over opponent</th><th class="num">Win chance</th><th class="num">Extra wins to season end</th></tr></thead><tbody>
+{% for w in s.worth %}
+<tr><td class="num">+{{ w.edge }} pts / week</td><td class="num">{{ w.winP | pct0 }}</td><td class="num">{{ w.extraWins | signed1 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  <p class="card-sub" style="margin-top:8px;">Recomputed every rebuild. As weeks accumulate, the p-value is the number to watch: until it falls under 0.05, spend effort on raising your average, not on explaining your record.</p>
+</div>
+{% endif %}
+
+{% set dna = edge.dna %}
+{% if dna %}
+<div class="card">
+  <h2>Where outfield points come from &mdash; what repeats and what is luck</h2>
+  <p class="card-sub">Each category's per-game rate, odd gameweeks vs even gameweeks, for every outfielder with 3+ games in each half, measured inside each position so that role differences (defenders vs forwards) do not pose as skill (r = how well one half predicts the other). Share = portion of all category points (in absolute terms) this category carries. Categories that repeat are role and volume: buy them. Categories that do not are events: do not pay for last week's.{% if dna.goals_r is not none and dna.yellow_r is not none %} Goals repeat at r {{ "%.2f" | format(dna.goals_r) }} and yellow cards at r {{ "%.2f" | format(dna.yellow_r) }}.{% endif %} About {{ dna.repeat_share | pct0 }} of points sit in categories that repeat and {{ dna.luck_share | pct0 }} in ones that do not.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Category</th><th class="num">Share of points</th><th class="num">Repeat r</th><th>Read</th></tr></thead><tbody>
+{% for d in dna.rows %}
+<tr><td>{{ d.name }}</td><td class="num">{{ d.share | pct0 }}</td><td class="num">{{ d.r | f2 }}</td><td class="{{ {'repeats': 'pace-cold', 'partly': 'pace-normal', 'noise': 'pace-hot'}[d.verdict] }}">{{ d.read }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+{% endif %}
+
+{% set rec = edge.recency %}
+{% if rec %}
+<div class="card">
+  <h2>Does last week's score predict next week?</h2>
+  <p class="card-sub">After allowing for his season average, each point of last week's FP/G adds {{ "%.2f" | format(rec.wLast) }} to next week's (95% interval {{ "%.2f" | format(rec.ciLast[0]) }} to {{ "%.2f" | format(rec.ciLast[1]) }}). {% if rec.significant %}That is distinguishable from zero: recency carries information here, so a slump is a warning, not a bargain, and a spike is not automatically a fluke.{% else %}That is not distinguishable from zero: last week adds nothing beyond the season average.{% endif %} Players with 2+ earlier games who played that week ({{ rec.n }} player-weeks). Next-week FP/G counts only weeks the player played; availability is the separate column.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Last week's score</th><th class="num">Players</th><th class="num">Season avg before</th><th class="num">Plays next week</th><th class="num">Next-week FP/G if he plays</th></tr></thead><tbody>
+{% for r in rec.rows %}
+<tr><td>{{ r.bucket }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.prior | f1 }}</td><td class="num">{{ r.pPlay | pct0 }}</td><td class="num">{{ r.next | f1 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+{% endif %}
+
+{% set fw = form.windows %}
+{% if fw %}
+<div class="card">
+  <h2>Which stretch of games predicts next week? &mdash; windows, shrinkage and the pre-season model</h2>
+  <p class="card-sub">Error is the typical miss in points on a player-week ({{ fw.n }} player-weeks, each scored only with data from before it). The raw season average is worse than ignoring the player: with a handful of games it is mostly noise. The fix is not a shorter window but shrinkage toward the position average, plus the pre-season model while games are few. The current model beats the position average by {{ "%.2f" | format(fw.vsBase[0]) }} points (95% interval {{ "%.2f" | format(fw.vsBase[1]) }} to {{ "%.2f" | format(fw.vsBase[2]) }}) and the old pre-season blend by {{ "%.2f" | format(fw.vsOld[0]) }} ({{ "%.2f" | format(fw.vsOld[1]) }} to {{ "%.2f" | format(fw.vsOld[2]) }}); it explains about {{ fw.r2 | pct0 }} of the variance in single scores. Keepers: nothing beats the keeper average.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th><th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th><th class="num">G</th></tr></thead><tbody>
+{% for r in fw.rows %}
+<tr><td>{{ r.label }}</td><td class="num"><b>{{ "%.2f" | format(r.all) }}</b></td>{% for p in "DMFG" %}<td class="num">{{ "%.2f" | format(r.pos[p]) }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+{% endif %}
+
+{% set ct = form.club %}
+{% if ct %}
+{% set co_dg = ct["co_D+G"] %}
+{% set co_mf = ct["co_M+F"] %}
+<div class="card">
+  <h2>Club and player &mdash; do they move together, and can you use it?</h2>
+  <p class="card-sub">Club results are reconstructed from keeper and goal data (every club-match ties out to the summed player goals). Defenders and the keeper of one club move together in a match: after removing each player's own average, teammates' same-week scores correlate at {{ "%.2f" | format(co_dg[0]) }} (shuffled-club null {{ "%.2f" | format(co_dg[1]) }}). Midfielders and forwards barely do: {{ "%.2f" | format(co_mf[0]) }}. But a club's past results do not carry forward: goals against repeat across odd and even weeks at only {{ "%.2f" | format((ct.persist | selectattr("measure", "equalto", "Goals against") | first).split_half_r) }}, and adding own-club form, opponent form and venue to a player's prediction made it no better out of sample (last table). So the link is real inside a match and not usable in advance. What does repeat is club style (clearances, aerials, key passes, tackles), which a player's own repeatable numbers already carry.{% if ct.pre_rank_r is not none %} Pre-season club rank correlates {{ "%.2f" | format(-ct.pre_rank_r) }} with live club points.{% endif %}</p>
+  <h3 style="font-size:13px;margin:12px 0 4px;">Points a player scores above his own average when his club wins vs loses</h3>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Position</th><th class="num">Club wins</th><th class="num">Club loses</th></tr></thead><tbody>{% for p, n in [("G", "Goalkeeper"), ("D", "Defender"), ("M", "Midfielder"), ("F", "Forward")] %}<tr><td>{{ n }}</td><td class="num">{{ ct.swing[p][0] | signed1 }}</td><td class="num">{{ ct.swing[p][1] | signed1 }}</td></tr>{% endfor %}</tbody></table></div>
+  <h3 style="font-size:13px;margin:12px 0 4px;">Does it repeat? Club measure, odd vs even gameweeks</h3>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Club measure</th><th class="num">Split-half r</th><th class="num">Full-season r</th></tr></thead><tbody>{% for r in ct.persist %}<tr><td>{{ r.measure }}</td><td class="num">{{ "%.2f" | format(r.split_half_r) }}</td><td class="num">{{ "%.2f" | format(r.full_season_r) }}</td></tr>{% endfor %}</tbody></table></div>
+  <h3 style="font-size:13px;margin:12px 0 4px;">Does club and fixture form improve a player prediction? (typical miss in points, out of sample)</h3>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Position</th><th class="num">Without club form</th><th class="num">With own club, opponent and venue</th></tr></thead><tbody>{% for p, n in [("D", "Defender"), ("M", "Midfielder"), ("F", "Forward")] if p in ct.club_feat %}<tr><td>{{ n }}</td><td class="num">{{ "%.2f" | format(ct.club_feat[p][0]) }}</td><td class="num">{{ "%.2f" | format(ct.club_feat[p][1]) }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endif %}
+
+{% set ca = edge.alpha %}
+{% if ca %}
+<div class="card">
+  <h2>Who actually adds value on the wire? &mdash; claim alpha</h2>
+  <p class="card-sub">For each completed claim with a gameweek of results after it: points per week from the added player minus the average of free agents at the same position with a similar FP/G before the claim ({{ ca.n }} claims). All managers together: {{ "%+.1f" | format(ca.alpha) }} pts/week (95% interval {{ "%+.1f" | format(ca.lo) }} to {{ "%+.1f" | format(ca.hi) }}); paid bids {{ "%+.1f" | format(ca.paid) }}, free pickups {{ "%+.1f" | format(ca.free) }}. A positive number means the claimant is seeing something the pool average does not (role, minutes, news). It does not say the move was worth its cost or that the dropped player was worse. Small samples have wide intervals; trust the interval, not the rank.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Claims</th><th class="num">Alpha (pts/wk)</th><th class="num">95% interval</th><th>Read</th></tr></thead><tbody>
+{% for r in ca.managers %}
+{% set tag = {'few': ('pace-normal', 'too few claims to say'), 'beats': ('pace-cold', 'adds beat the pool'), 'trails': ('pace-hot', 'adds trail the pool'), 'unclear': ('pace-normal', 'not separable from zero')}[r.read] %}
+<tr{{ r.mgr | user_row }}><td>{{ r.mgr }}</td><td class="num">{{ r.n }}</td><td class="num">{{ "%+.1f" | format(r.alpha) }}</td><td class="num">{{ "%+.1f" | format(r.lo) }} to {{ "%+.1f" | format(r.hi) }}</td><td class="{{ tag[0] }}">{{ tag[1] }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+{% endif %}
+
+{% set d = edge.defense %}
+{% if d %}
+<div class="card">
+  <h2>Defender and keeper reality check</h2>
+  <p class="card-sub">Clean sheets pay 7 (defender), 8 (keeper), 1 (midfielder), 0 (forward); each goal against costs a defender 2. Tests whether those outcomes repeat, so you know whether to pay for last month's clean sheets.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Measure</th><th class="num">Value</th><th>Reading</th></tr></thead><tbody>
+<tr><td>Defender: clean sheets minus goals-against, as a share of his points</td><td class="num">{{ "%+.0f" | format(d.defender_net_share * 100) }}%</td><td>Near zero means the league-average defender earns his points from actions, not from his team keeping clean sheets.</td></tr>
+<tr><td>Defender: clean sheets + goals-against, week-to-week repeat r</td><td class="num">{{ d.defender_defense[0] | f2 }}</td><td>{{ d.defender_defense[1] }} defenders. Low means a defender's defensive outcomes do not carry from one stretch to the next.</td></tr>
+<tr><td>Defender: actions (interceptions, tackles, clearances, aerials, key passes), repeat r</td><td class="num">{{ d.defender_actions[0] | f2 }}</td><td>High means volume actions are a role and repeat.</td></tr>
+<tr><td>Defender: goals scored, repeat r</td><td class="num">{{ d.defender_goals[0] | f2 }}</td><td>Near zero means a defender's goals are luck.</td></tr>
+<tr><td>Defender: total points, repeat r</td><td class="num">{{ d.defender_total[0] | f2 }}</td><td>{{ d.defender_total[1] }} defenders.</td></tr>
+<tr><td>Goalkeeper: total points, repeat r</td><td class="num">{{ d.keeper_total[0] | f2 }}</td><td>{{ d.keeper_total[1] }} keepers. Low means keeper points barely repeat.</td></tr>
+<tr><td>Club clean-sheet rate, repeat r</td><td class="num">{{ d.club_clean_sheets[0] | f2 }}</td><td>{{ d.club_clean_sheets[1] }} clubs, odd vs even weeks. Low means a club's clean sheets this month tell you little about the next.</td></tr>
+</tbody></table></div>
+</div>
+{% endif %}
+
+  <div class="card">
+    <h2>Schedule luck &mdash; real head-to-head</h2>
+    <p class="card-sub"><strong>Expected</strong> is an all-play-all read off the same week's real FPts (the fraction of the other 9 managers you outscored, summed over weeks). <strong>Luck</strong> is actual league points (3/1/0) minus expected. Read it next to the first card: while team skill is not separable from noise, a large luck figure mostly records noise.</p>
+    <div style="overflow-x:auto;">
+{% if not edge.schedule_luck %}
+<p style="color:var(--text-muted);font-size:12.5px;">No real matchup export loaded yet.</p>
+{% else %}
+<table class="data-table"><thead><tr><th>Manager</th><th class="num">Actual W-D-L</th><th class="num">Expected (all-play-all off same-week FPts)</th><th class="num" title="Actual league points (3/1/0) minus expected league points off the all-play-all read">Luck (pts)</th><th>Read</th></tr></thead><tbody>
+{% for r in edge.schedule_luck %}
+{% set tag, label = {'lucky': ('pace-cold', 'running lucky'), 'unlucky': ('pace-hot', 'running unlucky'), 'even': ('pace-normal', 'about right')}[r.read] %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }} <span style="color:var(--text-muted);font-size:11px;">({{ r.actualPts }} pts)</span></td><td class="num">{{ r.expWins | f1 }} <span style="color:var(--text-muted);font-size:11px;">({{ r.expPts | f1 }} pts)</span></td><td class="num {{ tag }}">{{ "+" if r.luckPts > 0 }}{{ r.luckPts | f1 }}</td><td class="{{ tag }}">{{ label }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+</div>
+  </div>
+
+  <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{{ negative_result_note }}</p>
+</section>
+<script>
+(function(){
+  window.initTab_swot = function(){ /* nothing to do on activate */ };
+})();
+</script>
