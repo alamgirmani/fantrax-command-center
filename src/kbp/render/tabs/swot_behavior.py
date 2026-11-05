@@ -30,14 +30,14 @@ Run standalone (uses whatever live-season-state.json / GW1 files are on disk)
 or import build_page(state, computed, players, ...) from build_live_state.py's
 weekly driver once that's wired up.
 """
+
+import os
+
+from kbp import league as league
 from kbp.domain import standings as standings
 from kbp.ingest import state_io as state_io
-from kbp import league as league
-import json
-import os
-from kbp.render.render_utils import esc, fmt1, money, dpp, eu_attr
-
-from kbp.paths import STATE_PATH, TABS_DIR, REFERENCE
+from kbp.paths import STATE_PATH, TABS_DIR
+from kbp.render.render_utils import esc, eu_attr, fmt1
 
 # ---------------------------------------------------------------------------
 # SWOT rebuild (2026-08-29) — the user's ask, verbatim: "I would like the live
@@ -136,8 +136,9 @@ from kbp.paths import STATE_PATH, TABS_DIR, REFERENCE
 PROJECTED = league.PROJECTED
 PROJ_RANK = league.PROJ_RANK
 
+
 def fmt0(n):
-    return '&mdash;' if n is None else f'{round(n):,}'
+    return "&mdash;" if n is None else f"{round(n):,}"
 
 
 # ---------------------------------------------------------------------------
@@ -145,18 +146,7 @@ def fmt0(n):
 # ---------------------------------------------------------------------------
 
 
-
 SWOT_EMPTY_PLACEHOLDER = '<li style="color:var(--text-muted);font-style:italic;">No live finding on this axis right now &mdash; recomputed every rebuild, so this fills in the moment a real one exists.</li>'
-
-
-
-
-
-
-
-
-
-
 
 
 # build_behavior_table() cut outright 2026-09-30 ("trim the fat"
@@ -187,17 +177,17 @@ def build_schedule_luck_table(schedule_luck):
         return '<p style="color:var(--text-muted);font-size:12.5px;">No real matchup export loaded yet.</p>'
     rows_html = []
     for row in schedule_luck:
-        m = row['manager']
-        luck = row['luckPts']
+        m = row["manager"]
+        luck = row["luckPts"]
         if luck >= 1.5:
-            tag, label = 'pace-cold', 'running lucky'  # reuse existing good/bad color classes
+            tag, label = "pace-cold", "running lucky"  # reuse existing good/bad color classes
         elif luck <= -1.5:
-            tag, label = 'pace-hot', 'running unlucky'
+            tag, label = "pace-hot", "running unlucky"
         else:
-            tag, label = 'pace-normal', 'about right'
+            tag, label = "pace-normal", "about right"
         rows_html.append(
-            f'<tr{eu_attr(m)}>'
-            f'<td>{esc(m)}</td>'
+            f"<tr{eu_attr(m)}>"
+            f"<td>{esc(m)}</td>"
             f'<td class="num">{row["w"]}-{row["d"]}-{row["l"]} <span style="color:var(--text-muted);font-size:11px;">({row["actualPts"]} pts)</span></td>'
             f'<td class="num">{fmt1(row["expWins"])} <span style="color:var(--text-muted);font-size:11px;">({fmt1(row["expPts"])} pts)</span></td>'
             f'<td class="num {tag}">{"+" if luck > 0 else ""}{fmt1(luck)}</td>'
@@ -207,12 +197,8 @@ def build_schedule_luck_table(schedule_luck):
         '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Actual W-D-L</th>'
         '<th class="num">Expected (all-play-all off same-week FPts)</th>'
         '<th class="num" title="Actual league points (3/1/0) minus expected league points off the all-play-all read">Luck (pts)</th><th>Read</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
+        f"<tbody>{''.join(rows_html)}</tbody></table>"
     )
-
-
-
-
 
 
 SHELL_EXTRA_CSS = """
@@ -242,29 +228,41 @@ SHELL_EXTRA_CSS = """
 """
 
 
-
-
 def _edge_kpi_row(state):
-    elapsed = state['meta']['elapsed_gw']
-    live = standings.live_standings_with_real_rank(state['standings_weeks'], state.get('matchups', {})) if state['standings_weeks'] else {}
+    elapsed = state["meta"]["elapsed_gw"]
+    live = (
+        standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
+        if state["standings_weeks"]
+        else {}
+    )
     row = live.get(league.USER_MGR) or {}
-    rec = ''
+    rec = ""
     gap6 = None
     try:
-        sl = standings.real_schedule_luck(state['matchups'], state['standings_weeks'])
-        me = next(r for r in sl if r['manager'] == league.USER_MGR)
+        sl = standings.real_schedule_luck(state["matchups"], state["standings_weeks"])
+        me = next(r for r in sl if r["manager"] == league.USER_MGR)
         rec = f"{me['w']}-{me['d']}-{me['l']}"
     except Exception:
         pass
     tiles = [
-        {'label': 'Live rank', 'value': (f"{row['rank']} of 10" if row.get('rank') else 'no data yet'), 'sub': f'real W-D-L, through GW{elapsed}'},
-        {'label': 'Record', 'value': rec or '-', 'sub': f'{league.USER_MGR}'},
-        {'label': 'Behind leader', 'value': (f"{row['pbl']:.1f} pts" if row.get('pbl') is not None else '-'), 'sub': 'season FPts gap to #1'},
-        {'label': 'Season stage', 'value': f'GW{elapsed} of 38', 'sub': f'{38 - elapsed} weeks left'},
+        {
+            "label": "Live rank",
+            "value": (f"{row['rank']} of 10" if row.get("rank") else "no data yet"),
+            "sub": f"real W-D-L, through GW{elapsed}",
+        },
+        {"label": "Record", "value": rec or "-", "sub": f"{league.USER_MGR}"},
+        {
+            "label": "Behind leader",
+            "value": (f"{row['pbl']:.1f} pts" if row.get("pbl") is not None else "-"),
+            "sub": "season FPts gap to #1",
+        },
+        {"label": "Season stage", "value": f"GW{elapsed} of 38", "sub": f"{38 - elapsed} weeks left"},
     ]
-    cells = ''.join(
+    cells = "".join(
         f'<div class="stat-tile"><div class="tile-label">{esc(t["label"])}</div>'
-        f'<div class="tile-value">{esc(t["value"])}</div><div class="tile-sub">{esc(t["sub"])}</div></div>' for t in tiles)
+        f'<div class="tile-value">{esc(t["value"])}</div><div class="tile-sub">{esc(t["sub"])}</div></div>'
+        for t in tiles
+    )
     return f'<div class="kpi-row">{cells}</div>'
 
 
@@ -272,11 +270,14 @@ def build_page(state_path=STATE_PATH):
     """Edge Lab (replaced the SWOT page 2026-11-03). Every card is a measured test that
     recomputes from state on every rebuild -- see edge_lab.py. Nothing static."""
     from kbp.analytics import edge_lab
+
     state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
     cards = edge_lab.build_cards(state)
-    schedule_luck = standings.real_schedule_luck(state['matchups'], state['standings_weeks']) if state.get('matchups') else []
+    schedule_luck = (
+        standings.real_schedule_luck(state["matchups"], state["standings_weeks"]) if state.get("matchups") else []
+    )
     schedule_luck_html = build_schedule_luck_table(schedule_luck)
-    weeks_loaded = ', '.join(state['meta']['weeks_loaded']) or 'none yet'
+    weeks_loaded = ", ".join(state["meta"]["weeks_loaded"]) or "none yet"
     section = f"""<style>
 {SHELL_EXTRA_CSS}
 </style>
@@ -286,13 +287,13 @@ def build_page(state_path=STATE_PATH):
 
   {_edge_kpi_row(state)}
 
-  {cards['signal']}
-  {cards['dna']}
-  {cards['recency']}
-  {cards['form']}
-  {cards['club']}
-  {cards['alpha']}
-  {cards['defense']}
+  {cards["signal"]}
+  {cards["dna"]}
+  {cards["recency"]}
+  {cards["form"]}
+  {cards["club"]}
+  {cards["alpha"]}
+  {cards["defense"]}
 
   <div class="card">
     <h2>Schedule luck &mdash; real head-to-head</h2>
@@ -311,9 +312,9 @@ def build_page(state_path=STATE_PATH):
     return section
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     section = build_page()
-    out_path = str(TABS_DIR / 'tab_swot_behavior.html')
-    with open(out_path, 'w') as f:
+    out_path = str(TABS_DIR / "tab_swot_behavior.html")
+    with open(out_path, "w") as f:
         f.write(section)
-    print(f'Wrote {out_path}, {os.path.getsize(out_path)/1024:.1f} KB')
+    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

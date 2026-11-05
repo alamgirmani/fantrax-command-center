@@ -1,4 +1,5 @@
 """kbp.domain.players -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+
 from kbp.ingest.state_io import build_players_index
 
 
@@ -58,23 +59,23 @@ def refresh_positions_from_live_stats(players, player_weeks):
     for that pid."""
     if not player_weeks:
         return
-    latest_stats = player_weeks[-1].get('stats', {})
+    latest_stats = player_weeks[-1].get("stats", {})
     for pid, row in latest_stats.items():
         if pid not in players:
             continue
-        pos = row.get('pos')
+        pos = row.get("pos")
         if pos:
-            players[pid]['pos'] = pos
-        team = row.get('team')
+            players[pid]["pos"] = pos
+        team = row.get("team")
         if team:
-            players[pid]['team'] = team
+            players[pid]["team"] = team
         # posEligible (added 2026-09-09) -- same priority as pos/team above:
         # the latest loaded week's stats row is the freshest eligibility
         # truth available, so it overrides whatever the draft-day/free-agent
         # snapshot said. See _parse_pos_eligible's docstring.
-        pos_eligible = row.get('posEligible')
+        pos_eligible = row.get("posEligible")
         if pos_eligible:
-            players[pid]['posEligible'] = pos_eligible
+            players[pid]["posEligible"] = pos_eligible
 
 
 def apply_ownership_updates(players, claim_pairs, trade_events=None):
@@ -108,32 +109,32 @@ def apply_ownership_updates(players, claim_pairs, trade_events=None):
     re-claimed by a different manager kept showing the ORIGINAL drafter's
     auction price against the NEW owner -- wrong money for that owner's
     value read; fixed here)."""
-    ordered = sorted(claim_pairs, key=lambda p: p.get('dt') or '')
+    ordered = sorted(claim_pairs, key=lambda p: p.get("dt") or "")
     for p in ordered:
-        add_pid, drop_pid = p.get('addPid'), p.get('dropPid')
+        add_pid, drop_pid = p.get("addPid"), p.get("dropPid")
         if add_pid and add_pid in players:
-            players[add_pid]['owner'] = p['manager']
-            players[add_pid]['owned'] = True
-            players[add_pid]['bid'] = p.get('bid') or 0
-            players[add_pid]['acquisition'] = 'waiver'
-            players[add_pid]['acquiredGw'] = p.get('gw')
-        if drop_pid and drop_pid in players and players[drop_pid].get('owner') == p['manager']:
-            players[drop_pid]['owner'] = None
-            players[drop_pid]['owned'] = False
+            players[add_pid]["owner"] = p["manager"]
+            players[add_pid]["owned"] = True
+            players[add_pid]["bid"] = p.get("bid") or 0
+            players[add_pid]["acquisition"] = "waiver"
+            players[add_pid]["acquiredGw"] = p.get("gw")
+        if drop_pid and drop_pid in players and players[drop_pid].get("owner") == p["manager"]:
+            players[drop_pid]["owner"] = None
+            players[drop_pid]["owned"] = False
     if trade_events:
-        ordered_trades = sorted(trade_events, key=lambda e: e.get('dt') or '')
+        ordered_trades = sorted(trade_events, key=lambda e: e.get("dt") or "")
         for evt in ordered_trades:
-            for asset in evt.get('assets', []):
-                if asset.get('type') != 'player':
+            for asset in evt.get("assets", []):
+                if asset.get("type") != "player":
                     continue
                 pid = None
                 for cand_pid, p in players.items():
-                    if p.get('name') == asset.get('player'):
+                    if p.get("name") == asset.get("player"):
                         pid = cand_pid
                         break
                 if pid:
-                    players[pid]['owner'] = asset['to']
-                    players[pid]['owned'] = True
+                    players[pid]["owner"] = asset["to"]
+                    players[pid]["owned"] = True
                     # A traded asset doesn't carry a clean new $ figure the way a
                     # waiver claim does (no bid), so 'bid' is deliberately left
                     # as whatever it was -- this keeps the player excluded from
@@ -142,8 +143,8 @@ def apply_ownership_updates(players, claim_pairs, trade_events=None):
                     # is just as real for a trade as for a waiver claim (see the
                     # docstring above) -- stamped the same way so points_since_
                     # acquisition() works identically for both event types.
-                    players[pid]['acquisition'] = 'trade'
-                    players[pid]['acquiredGw'] = evt.get('gw')
+                    players[pid]["acquisition"] = "trade"
+                    players[pid]["acquiredGw"] = evt.get("gw")
     return players
 
 
@@ -161,17 +162,19 @@ def load_players_index_reconciled(state, **build_players_index_kwargs):
     risking a skipped step (e.g. calling cost_points_list against an index
     that was never ownership-reconciled)."""
     players = build_players_index(**build_players_index_kwargs)
-    apply_ownership_updates(players, state['claim_pairs'], state.get('trade_events'))
-    refresh_positions_from_live_stats(players, state.get('player_weeks'))
+    apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
+    refresh_positions_from_live_stats(players, state.get("player_weeks"))
     return players
 
 
 def make_season_fpts_fn(latest_week):
     """Returns a pid -> float|None lookup against a single week snapshot's
     CUMULATIVE FPts (mirrors seasonFPts() in tab_manager.html)."""
+
     def fn(pid):
         if not pid or not latest_week:
             return None
-        row = latest_week['stats'].get(pid)
-        return row['FPts'] if row else None
+        row = latest_week["stats"].get(pid)
+        return row["FPts"] if row else None
+
     return fn

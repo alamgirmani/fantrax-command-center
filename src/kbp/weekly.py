@@ -60,6 +60,10 @@ This script is meant to be edited/invoked per-run (the exact set of files
 changes every week) — treat the __main__ block below as a template to
 copy/adjust each time, not a fixed CLI.
 """
+
+import json
+import os
+
 from kbp.analytics import fair_value as fair_value
 from kbp.analytics import movement as movement
 from kbp.analytics import waivers as waivers
@@ -67,21 +71,26 @@ from kbp.domain import players as dplayers
 from kbp.domain import rules as rules
 from kbp.domain import standings as standings
 from kbp.ingest import csv_parsers as csvp
+from kbp.ingest import loaders
 from kbp.ingest import state_io as state_io
-import json
-import os
-
-from kbp.paths import STATE_PATH, RAW_SEASON
+from kbp.paths import RAW_SEASON, STATE_PATH
 
 
-def run_weekly_update(gw_label, of_csv_path=None, gk_csv_path=None, claims_csv_path=None,
-                       standings_csv_path=None, trades_csv_path=None,
-                       starting_xi=None,  # {manager: [player name, ...]} — fallback only
-                       team_roster_paths=None,  # {manager: path-to-FantraxTeamRoster<mgr>.csv} — CSV fallback for rosters/starting-XI
-                       matchups_csv_path=None,  # path to the PLAIN Standings export (FantraxStandingsKappaBetaPhi<gw>.csv) carrying real Away/Home matchup blocks — added 2026-09-03, see live_pipeline.parse_gameweek_matchups
-                       api_matchup_rows=None,  # list from fantrax_api.parse_api_matchups(obj, gw_label) — PREFERRED source for real matchups/rank, added 2026-09-06 once the fxea API was validated (see fantrax_api.py). Supersedes matchups_csv_path when the API/browser-bridge channel is available that week.
-                       api_rosters=None,  # dict from fantrax_api.parse_api_team_rosters(obj) — PREFERRED source for team_rosters/starting_xi, added 2026-09-06. Supersedes team_roster_paths when available; Fantrax's own lineup lock, not a recollection.
-                       state_path=STATE_PATH, players=None):
+def run_weekly_update(
+    gw_label,
+    of_csv_path=None,
+    gk_csv_path=None,
+    claims_csv_path=None,
+    standings_csv_path=None,
+    trades_csv_path=None,
+    starting_xi=None,  # {manager: [player name, ...]} — fallback only
+    team_roster_paths=None,  # {manager: path-to-FantraxTeamRoster<mgr>.csv} — CSV fallback for rosters/starting-XI
+    matchups_csv_path=None,  # path to the PLAIN Standings export (FantraxStandingsKappaBetaPhi<gw>.csv) carrying real Away/Home matchup blocks — added 2026-09-03, see live_pipeline.parse_gameweek_matchups
+    api_matchup_rows=None,  # list from fantrax_api.parse_api_matchups(obj, gw_label) — PREFERRED source for real matchups/rank, added 2026-09-06 once the fxea API was validated (see fantrax_api.py). Supersedes matchups_csv_path when the API/browser-bridge channel is available that week.
+    api_rosters=None,  # dict from fantrax_api.parse_api_team_rosters(obj) — PREFERRED source for team_rosters/starting_xi, added 2026-09-06. Supersedes team_roster_paths when available; Fantrax's own lineup lock, not a recollection.
+    state_path=STATE_PATH,
+    players=None,
+):
     """Runs one gameweek's update against the running state and returns the
     updated state dict plus a `computed` dict of everything the two dynamic
     pages need to render (so build_swot_behavior.py / build_fairvalue_efficiency.py
@@ -97,46 +106,51 @@ def run_weekly_update(gw_label, of_csv_path=None, gk_csv_path=None, claims_csv_p
         gk_text = open(gk_csv_path).read() if gk_csv_path else None
         week = csvp.load_week(of_text, gk_text, gw_label)
         # replace-if-exists (re-running the same GW label overwrites, doesn't duplicate)
-        state['player_weeks'] = [w for w in state['player_weeks'] if w['label'] != gw_label]
-        state['player_weeks'].append(week)
+        state["player_weeks"] = [w for w in state["player_weeks"] if w["label"] != gw_label]
+        state["player_weeks"].append(week)
 
-    latest_week = state['player_weeks'][-1] if state['player_weeks'] else None
-    prior_week = state['player_weeks'][-2] if len(state['player_weeks']) > 1 else None
+    latest_week = state["player_weeks"][-1] if state["player_weeks"] else None
+    prior_week = state["player_weeks"][-2] if len(state["player_weeks"]) > 1 else None
     season_fpts_fn = dplayers.make_season_fpts_fn(latest_week)
 
     # ---- claims & drops ----
     if claims_csv_path:
         cf = csvp.parse_claims_file(open(claims_csv_path).read())
-        if cf['ok']:
-            pc = movement.pair_claims(cf['rows'], players, season_fpts_fn)
+        if cf["ok"]:
+            pc = movement.pair_claims(cf["rows"], players, season_fpts_fn)
             # de-dupe against previously stored pairs by (manager, addPlayer, dropPlayer, gw)
-            existing_keys = {(p['manager'], p['addPlayer'], p['dropPlayer'], p['gw']) for p in state['claim_pairs']}
-            new_pairs = [p for p in pc['pairs'] if (p['manager'], p['addPlayer'], p['dropPlayer'], p['gw']) not in existing_keys]
-            state['claim_pairs'].extend(new_pairs)
-            state['unmatched_claims'] = pc['unmatched']
-            state['failed_bids'] = pc['failedBids']
+            existing_keys = {(p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"]) for p in state["claim_pairs"]}
+            new_pairs = [
+                p for p in pc["pairs"] if (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"]) not in existing_keys
+            ]
+            state["claim_pairs"].extend(new_pairs)
+            state["unmatched_claims"] = pc["unmatched"]
+            state["failed_bids"] = pc["failedBids"]
         else:
             print(f"WARNING: claims file did not parse: {cf.get('error')}")
 
     # ---- trades ----
     if trades_csv_path:
         tf = csvp.parse_trades_file(open(trades_csv_path).read())
-        if tf['ok']:
-            gt = rules.group_trades(tf['rows'], players, season_fpts_fn)
-            existing_keys = {(e['dt'], tuple(e['teams'])) for e in state['trade_events']}
-            new_events = [e for e in gt['events'] if (e['dt'], tuple(e['teams'])) not in existing_keys]
-            state['trade_events'].extend(new_events)
-            state['failed_trade_events'] = gt['failedEvents']
+        if tf["ok"]:
+            gt = rules.group_trades(tf["rows"], players, season_fpts_fn)
+            existing_keys = {(e["dt"], tuple(e["teams"])) for e in state["trade_events"]}
+            new_events = [e for e in gt["events"] if (e["dt"], tuple(e["teams"])) not in existing_keys]
+            state["trade_events"].extend(new_events)
+            state["failed_trade_events"] = gt["failedEvents"]
         else:
             print(f"WARNING: trades file did not parse: {tf.get('error')}")
 
     # ---- standings ----
     if standings_csv_path:
         sf = csvp.parse_standings_file(open(standings_csv_path).read())
-        if sf['ok']:
-            snap = {'label': gw_label, **{k: sf[k] for k in ['standings', 'pointsGk', 'pointsOf', 'statsGk', 'statsOf']}}
-            state['standings_weeks'] = [w for w in state['standings_weeks'] if w['label'] != gw_label]
-            state['standings_weeks'].append(snap)
+        if sf["ok"]:
+            snap = {
+                "label": gw_label,
+                **{k: sf[k] for k in ["standings", "pointsGk", "pointsOf", "statsGk", "statsOf"]},
+            }
+            state["standings_weeks"] = [w for w in state["standings_weeks"] if w["label"] != gw_label]
+            state["standings_weeks"].append(snap)
         else:
             print(f"WARNING: standings file did not parse: {sf.get('error')}")
 
@@ -161,28 +175,28 @@ def run_weekly_update(gw_label, of_csv_path=None, gk_csv_path=None, claims_csv_p
     if api_rosters:
         state_io.ingest_team_rosters_from_api(state, gw_label, api_rosters)
         for mgr, items in api_rosters.items():
-            starting_xi_matched[mgr] = {it['playerId'] for it in items if it.get('status') == 'ACTIVE'}
+            starting_xi_matched[mgr] = {it["playerId"] for it in items if it.get("status") == "ACTIVE"}
     elif team_roster_paths:
         roster_by_manager = {}
         for mgr, path in team_roster_paths.items():
             roster_by_manager[mgr] = csvp.parse_team_roster_file(open(path).read())
         state_io.ingest_team_rosters(state, gw_label, roster_by_manager)
         for mgr, roster in roster_by_manager.items():
-            starting_xi_matched[mgr] = {pid for pid, p in roster.items() if p.get('status') == 'Act'}
+            starting_xi_matched[mgr] = {pid for pid, p in roster.items() if p.get("status") == "Act"}
 
     # Fallback: plain-text names typed in chat (matched against players_index).
     if starting_xi:
-        state['starting_xi'].setdefault(gw_label, {})
-        state['starting_xi_unmatched'].setdefault(gw_label, {})
+        state["starting_xi"].setdefault(gw_label, {})
+        state["starting_xi_unmatched"].setdefault(gw_label, {})
         for mgr, names in starting_xi.items():
             matched, unmatched = rules.match_starters_to_pids(names, players)
-            state['starting_xi'][gw_label][mgr] = list(matched.keys())
-            state['starting_xi_unmatched'][gw_label][mgr] = unmatched
+            state["starting_xi"][gw_label][mgr] = list(matched.keys())
+            state["starting_xi_unmatched"][gw_label][mgr] = unmatched
             starting_xi_matched[mgr] = set(matched.keys())
             if unmatched:
                 print(f"WARNING: {mgr} starting XI — couldn't match: {unmatched}")
 
-    state['meta']['elapsed_gw'] = len(state['standings_weeks'])
+    state["meta"]["elapsed_gw"] = len(state["standings_weeks"])
     # weeks_loaded tracks actual DATA weeks (player stats and/or a standings
     # snapshot landed under this label) -- not every run of this script. A
     # claims/trades-only refresh (new waiver activity with no new OF/GK/
@@ -191,8 +205,8 @@ def run_weekly_update(gw_label, of_csv_path=None, gk_csv_path=None, claims_csv_p
     # readers downstream (weeks_loaded is display-only right now, but
     # treat it as trustworthy) would show a week that has no actual player
     # or standings data behind it.
-    if (of_csv_path or gk_csv_path or standings_csv_path) and gw_label not in state['meta']['weeks_loaded']:
-        state['meta']['weeks_loaded'].append(gw_label)
+    if (of_csv_path or gk_csv_path or standings_csv_path) and gw_label not in state["meta"]["weeks_loaded"]:
+        state["meta"]["weeks_loaded"].append(gw_label)
 
     state_io.save_state(state, state_path)
 
@@ -200,35 +214,46 @@ def run_weekly_update(gw_label, of_csv_path=None, gk_csv_path=None, claims_csv_p
     # waivers/trades this season, now that this run's new claims/trades are folded
     # into state (see apply_ownership_updates docstring) — must run before any
     # roster-dependent computation below (cost-points list, starting-XI rosters).
-    dplayers.apply_ownership_updates(players, state['claim_pairs'], state.get('trade_events'))
-    dplayers.refresh_positions_from_live_stats(players, state.get('player_weeks'))
+    dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
+    dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
 
     # ---- derived / computed (for the page builders) ----
     computed = {}
-    if state['standings_weeks']:
-        computed['weeklyDeltas'] = standings.weekly_deltas(state['standings_weeks'])
+    if state["standings_weeks"]:
+        computed["weeklyDeltas"] = standings.weekly_deltas(state["standings_weeks"])
     # Real schedule luck (added 2026-09-03) supersedes the old implied_strength()
     # all-play-all approximation — see that function's docstring in live_pipeline.py.
     # No longer called; this is the real head-to-head read instead.
-    if state.get('matchups'):
-        computed['scheduleLuck'] = standings.real_schedule_luck(state['matchups'], state['standings_weeks'])
+    if state.get("matchups"):
+        computed["scheduleLuck"] = standings.real_schedule_luck(state["matchups"], state["standings_weeks"])
 
-    mgr_txn = _load_mgr_txn()
-    computed['wavierPace'] = waivers.waiver_pace_table(state['claim_pairs'], state['trade_events'], state['standings_weeks'], mgr_txn)
-    computed['costPointsList'] = fair_value.cost_points_list(players, latest_week, player_weeks=state['player_weeks'])
-    computed['waiverValueFinder'] = waivers.waiver_value_finder(_load_free_agents(), latest_week, players_index=players) if latest_week else []
+    mgr_txn = loaders.load_mgr_txn()
+    computed["wavierPace"] = waivers.waiver_pace_table(
+        state["claim_pairs"], state["trade_events"], state["standings_weeks"], mgr_txn
+    )
+    computed["costPointsList"] = fair_value.cost_points_list(players, latest_week, player_weeks=state["player_weeks"])
+    computed["waiverValueFinder"] = (
+        waivers.waiver_value_finder(loaders.load_free_agents(), latest_week, players_index=players)
+        if latest_week
+        else []
+    )
 
-    computed['startingXiReports'] = {}
-    team_rosters_this_gw = state.get('team_rosters', {}).get(gw_label, {})
+    computed["startingXiReports"] = {}
+    team_rosters_this_gw = state.get("team_rosters", {}).get(gw_label, {})
     for mgr, starter_pids in starting_xi_matched.items():
         # Prefer the real Team Roster export's own player list for this GW (it's a
         # ground-truth snapshot of what that manager actually had that week);
         # fall back to the current ownership-patched index only when no Team
         # Roster file was sent for this manager/GW (e.g. the chat-typed path).
-        roster_pids = team_rosters_this_gw.get(mgr) or [pid for pid, p in players.items() if p.get('owner') == mgr]
-        computed['startingXiReports'][mgr] = rules.starting_xi_report(
-            mgr, roster_pids, starter_pids, latest_week['stats'] if latest_week else {},
-            players, prior_week_stats=prior_week['stats'] if prior_week else None)
+        roster_pids = team_rosters_this_gw.get(mgr) or [pid for pid, p in players.items() if p.get("owner") == mgr]
+        computed["startingXiReports"][mgr] = rules.starting_xi_report(
+            mgr,
+            roster_pids,
+            starter_pids,
+            latest_week["stats"] if latest_week else {},
+            players,
+            prior_week_stats=prior_week["stats"] if prior_week else None,
+        )
 
     # Multi-week bench-watch tracker: a single week of a bench player
     # outscoring a starter is never a fair critique (see starting_xi_report's
@@ -237,27 +262,33 @@ def run_weekly_update(gw_label, of_csv_path=None, gk_csv_path=None, claims_csv_p
     # who keeps doing it repeatedly across gameweeks is a fairer, more
     # knowable signal. Auto-subs (a real, automatic league rule, not a
     # manager decision) are handled separately and excluded from this.
-    if computed['startingXiReports']:
-        rules.update_bench_watch(state, gw_label, computed['startingXiReports'])
+    if computed["startingXiReports"]:
+        rules.update_bench_watch(state, gw_label, computed["startingXiReports"])
         state_io.save_state(state, state_path)  # persist the updated bench_watch counters
 
     return state, computed
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # Example / GW1 run — matches the real files already on disk from the
     # Tuesday 2026-08-25 upload, used as the stand-in for "the user just sent
     # this week's files in chat."
     state, computed = run_weekly_update(
-        'GW1',
-        of_csv_path=RAW_SEASON / 'gw01' / 'outfield.csv',
-        gk_csv_path=RAW_SEASON / 'gw01' / 'goalkeepers.csv',
-        claims_csv_path=RAW_SEASON / 'gw01' / 'claims.csv',
-        standings_csv_path=RAW_SEASON / 'gw01' / 'standings.csv',
+        "GW1",
+        of_csv_path=RAW_SEASON / "gw01" / "outfield.csv",
+        gk_csv_path=RAW_SEASON / "gw01" / "goalkeepers.csv",
+        claims_csv_path=RAW_SEASON / "gw01" / "claims.csv",
+        standings_csv_path=RAW_SEASON / "gw01" / "standings.csv",
     )
-    print(json.dumps({
-        'weeks_loaded': state['meta']['weeks_loaded'],
-        'claim_pairs': len(state['claim_pairs']),
-        'standings_weeks': len(state['standings_weeks']),
-        'waiverValueFinder_top3': computed['waiverValueFinder'][:3],
-    }, indent=2, default=str))
+    print(
+        json.dumps(
+            {
+                "weeks_loaded": state["meta"]["weeks_loaded"],
+                "claim_pairs": len(state["claim_pairs"]),
+                "standings_weeks": len(state["standings_weeks"]),
+                "waiverValueFinder_top3": computed["waiverValueFinder"][:3],
+            },
+            indent=2,
+            default=str,
+        )
+    )

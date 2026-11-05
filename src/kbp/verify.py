@@ -1,4 +1,5 @@
 """Browser check: load the built shell, click every tab, fail on any console or page error."""
+
 import subprocess
 import sys
 
@@ -33,4 +34,4 @@ print("PASS: 5 tabs clicked, zero console/page errors")
 
 
 def verify(path) -> bool:
-    return subprocess.run([sys.executable, '-c', SCRIPT, str(path)]).returncode == 0
+    return subprocess.run([sys.executable, "-c", SCRIPT, str(path)]).returncode == 0

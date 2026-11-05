@@ -1,5 +1,6 @@
 """League configuration. config/league.yaml chooses the league; config/overrides.yaml
 holds the weekly facts the data cannot detect (injured / departed players)."""
+
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,14 +21,19 @@ class League:
     model: dict
     projected: tuple
     departed: frozenset = field(default_factory=frozenset)
-    injured: dict = field(default_factory=dict)      # name -> note
+    injured: dict = field(default_factory=dict)  # name -> note
 
     @property
-    def season_budget(self): return self.budgets['season']
+    def season_budget(self):
+        return self.budgets["season"]
+
     @property
-    def auction_budget(self): return self.budgets['auction']
+    def auction_budget(self):
+        return self.budgets["auction"]
+
     @property
-    def waiver_base_budget(self): return self.budgets['waiver_base']
+    def waiver_base_budget(self):
+        return self.budgets["waiver_base"]
 
 
 def load_league(league_path=None, overrides_path=None):
@@ -37,12 +43,17 @@ def load_league(league_path=None, overrides_path=None):
     ov = yaml.safe_load(overrides_path.read_text(encoding="utf-8")) if overrides_path.exists() else {}
     ov = ov or {}
     return League(
-        league_id=cfg['league_id'], season=str(cfg['season']), season_gws=int(cfg['season_gws']),
-        user_team=cfg['user_team'], managers=tuple(cfg['managers']),
-        budgets=dict(cfg['budgets']), renames=dict(cfg['renames']), model=dict(cfg['model']),
-        projected=tuple(dict(p) for p in cfg['projected']),
-        departed=frozenset(d['player'] for d in (ov.get('departed') or [])),
-        injured={d['player']: d.get('note', '') for d in (ov.get('injured') or [])},
+        league_id=cfg["league_id"],
+        season=str(cfg["season"]),
+        season_gws=int(cfg["season_gws"]),
+        user_team=cfg["user_team"],
+        managers=tuple(cfg["managers"]),
+        budgets=dict(cfg["budgets"]),
+        renames=dict(cfg["renames"]),
+        model=dict(cfg["model"]),
+        projected=tuple(dict(p) for p in cfg["projected"]),
+        departed=frozenset(d["player"] for d in (ov.get("departed") or [])),
+        injured={d["player"]: d.get("note", "") for d in (ov.get("injured") or [])},
     )
 
 
@@ -52,19 +63,19 @@ LEAGUE = load_league()
 
 def _publish(lg):
     g = globals()
-    g['LEAGUE'] = lg
-    g['SEASON_GWS'] = lg.season_gws
-    g['SEASON_BUDGET'] = lg.season_budget
-    g['AUCTION_BUDGET'] = lg.auction_budget
-    g['WAIVER_BASE_BUDGET'] = lg.waiver_base_budget
-    g['MGR_ORDER'] = list(lg.managers)
-    g['USER_MGR'] = lg.user_team
-    g['RENAME'] = dict(lg.renames)
-    g['DEPARTED_PLAYERS'] = set(lg.departed)
-    g['INJURED_PLAYERS'] = dict(lg.injured)
-    g['PROJECTED'] = [dict(p) for p in lg.projected]
-    g['PROJ_RANK'] = {row['team']: i + 1 for i, row in enumerate(sorted(g['PROJECTED'], key=lambda r: -r['winPct']))}
-    g['TEAM_RANK_SHRINKAGE_GW'] = lg.model['team_rank_shrinkage_gw']
+    g["LEAGUE"] = lg
+    g["SEASON_GWS"] = lg.season_gws
+    g["SEASON_BUDGET"] = lg.season_budget
+    g["AUCTION_BUDGET"] = lg.auction_budget
+    g["WAIVER_BASE_BUDGET"] = lg.waiver_base_budget
+    g["MGR_ORDER"] = list(lg.managers)
+    g["USER_MGR"] = lg.user_team
+    g["RENAME"] = dict(lg.renames)
+    g["DEPARTED_PLAYERS"] = set(lg.departed)
+    g["INJURED_PLAYERS"] = dict(lg.injured)
+    g["PROJECTED"] = [dict(p) for p in lg.projected]
+    g["PROJ_RANK"] = {row["team"]: i + 1 for i, row in enumerate(sorted(g["PROJECTED"], key=lambda r: -r["winPct"]))}
+    g["TEAM_RANK_SHRINKAGE_GW"] = lg.model["team_rank_shrinkage_gw"]
 
 
 _publish(LEAGUE)

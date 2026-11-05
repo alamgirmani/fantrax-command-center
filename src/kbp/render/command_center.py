@@ -36,31 +36,32 @@ here, live, instead — build_historical_page.py's own NAV_TABS reflects this).
 live_auction_app.html remains completely separate — the draft is over, it's
 not part of this shell, and it is not rebuilt or touched by this script.
 """
-import os
-from kbp.render.shared_css import extract_shared_css
 
-from kbp.paths import TABS_DIR, SHELL_PATH
+import os
+
+from kbp.paths import SHELL_PATH, TABS_DIR
+from kbp.render.shared_css import extract_shared_css
 
 # (key, label, group) — group is currently always 'live' (kept as a 3-tuple,
 # and the grouped-nav rendering below kept, in case a historical link-back
 # card is ever added here again; for now every tab is live).
 NAV_TABS = [
-    ('swot', 'Edge Lab', 'live'),
-    ('fairvalue', 'Wire & Spend', 'live'),
-    ('playerintel', 'Player Intelligence', 'live'),
-    ('playermovement', 'Player Movement', 'live'),
-    ('bias', 'Bias Map', 'live'),
+    ("swot", "Edge Lab", "live"),
+    ("fairvalue", "Wire & Spend", "live"),
+    ("playerintel", "Player Intelligence", "live"),
+    ("playermovement", "Player Movement", "live"),
+    ("bias", "Bias Map", "live"),
 ]
 
 LIVE_TAB_FILES = {
-    'swot': 'tab_swot_behavior.html',
-    'fairvalue': 'tab_fairvalue_efficiency.html',
-    'playerintel': 'tab_player_intelligence.html',
-    'playermovement': 'tab_player_movement.html',
-    'bias': 'tab_bias.html',
+    "swot": "tab_swot_behavior.html",
+    "fairvalue": "tab_fairvalue_efficiency.html",
+    "playerintel": "tab_player_intelligence.html",
+    "playermovement": "tab_player_movement.html",
+    "bias": "tab_bias.html",
 }
 
-DEFAULT_TAB = 'swot'
+DEFAULT_TAB = "swot"
 
 SHELL_CSS = """
   .cc-shell { max-width: 1400px; margin: 0 auto; padding: 14px 16px 40px; }
@@ -88,7 +89,7 @@ SHELL_CSS = """
 """
 
 
-BUILD_STAMP_TOKEN = '<!--KBP-BUILD-STAMP-->'
+BUILD_STAMP_TOKEN = "<!--KBP-BUILD-STAMP-->"
 
 
 def build(out_path=None):
@@ -98,11 +99,12 @@ def build(out_path=None):
 
     all_keys = [k for k, _, _ in NAV_TABS]
 
-    groups_html = ''
-    for group_key, group_label in [('live', 'Live 2026-27 Season &mdash; updated weekly')]:
-        buttons = ''.join(
+    groups_html = ""
+    for group_key, group_label in [("live", "Live 2026-27 Season &mdash; updated weekly")]:
+        buttons = "".join(
             f'      <button class="main-tab-btn" data-tab="{key}" type="button">{label}</button>\n'
-            for key, label, grp in NAV_TABS if grp == group_key
+            for key, label, grp in NAV_TABS
+            if grp == group_key
         )
         groups_html += f'    <div class="main-tab-group">\n      <div class="main-tab-group-label">{group_label}</div>\n      <div class="main-tab-group-btns">\n{buttons}      </div>\n    </div>\n'
 
@@ -133,8 +135,8 @@ def build(out_path=None):
 
 """
 
-    tab_keys_js = ','.join(f'"{k}"' for k in all_keys)
-    init_fn_js = ',\n    '.join(f'{k}: \'initTab_{k}\'' for k in all_keys)
+    tab_keys_js = ",".join(f'"{k}"' for k in all_keys)
+    init_fn_js = ",\n    ".join(f"{k}: 'initTab_{k}'" for k in all_keys)
 
     tail = f"""
   <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
@@ -183,18 +185,18 @@ def build(out_path=None):
 </html>
 """
 
-    body_fragments = ''
+    body_fragments = ""
     for key, _, _grp in NAV_TABS:
         with open(TABS_DIR / LIVE_TAB_FILES[key]) as f:
-            body_fragments += f.read() + '\n'
+            body_fragments += f.read() + "\n"
 
     out = head + body_fragments + tail
     out_path = str(out_path or SHELL_PATH)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, 'w') as f:
+    with open(out_path, "w") as f:
         f.write(out)
     return out_path
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     build()

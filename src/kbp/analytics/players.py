@@ -1,8 +1,9 @@
 """kbp.analytics.players -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+
 import numpy as np
+
 from kbp.analytics.waivers import waiver_value_finder
 from kbp.domain.rules import POS_ORDER, points_since_acquisition
-
 
 PLAYER_TRAIT_MIN_WEEKS = 3
 
@@ -25,12 +26,12 @@ def recent_window_avg(pid, player_weeks, n=3):
     start = max(0, len(player_weeks) - n)
     deltas = []
     for i in range(start, len(player_weeks)):
-        row = player_weeks[i]['stats'].get(pid)
+        row = player_weeks[i]["stats"].get(pid)
         if row is None:
             continue
-        prior = player_weeks[i - 1]['stats'] if i > 0 else {}
-        prior_fpts = prior.get(pid, {}).get('FPts', 0.0)
-        deltas.append(row['FPts'] - prior_fpts)
+        prior = player_weeks[i - 1]["stats"] if i > 0 else {}
+        prior_fpts = prior.get(pid, {}).get("FPts", 0.0)
+        deltas.append(row["FPts"] - prior_fpts)
     return (sum(deltas) / len(deltas)) if deltas else None
 
 
@@ -55,21 +56,21 @@ def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS)
         players at different scoring levels).
     A player can carry more than one tag (e.g. Workhorse + Trending down)."""
     if len(player_weeks) < min_weeks:
-        return {'ready': False, 'weeksLoaded': len(player_weeks), 'weeksNeeded': min_weeks, 'traits': []}
+        return {"ready": False, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": []}
 
     # build each player's non-cumulative weekly FPts series from the
     # cumulative snapshots already stored per gameweek.
     series = {}
     for i, wk in enumerate(player_weeks):
-        prior = player_weeks[i - 1]['stats'] if i > 0 else {}
-        for pid, row in wk['stats'].items():
-            prior_fpts = prior.get(pid, {}).get('FPts', 0.0)
-            series.setdefault(pid, []).append(row['FPts'] - prior_fpts)
+        prior = player_weeks[i - 1]["stats"] if i > 0 else {}
+        for pid, row in wk["stats"].items():
+            prior_fpts = prior.get(pid, {}).get("FPts", 0.0)
+            series.setdefault(pid, []).append(row["FPts"] - prior_fpts)
 
     traits = []
     for pid, pts in series.items():
         p = players_index.get(pid)
-        if not p or not p.get('owned') or len(pts) < min_weeks:
+        if not p or not p.get("owned") or len(pts) < min_weeks:
             continue
         arr = np.array(pts)
         avg = float(arr.mean())
@@ -83,29 +84,37 @@ def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS)
 
         tags = []
         if avg >= 4.0 and cv is not None and cv <= 0.4:
-            tags.append('Workhorse')
+            tags.append("Workhorse")
         if ceiling >= max(avg * 2.2, avg + 8):
-            tags.append('Game-changer')
+            tags.append("Game-changer")
         if avg < 4.0 and ceiling >= 8 and (cv is None or cv > 0.7):
-            tags.append('Streamer')
+            tags.append("Streamer")
         if trend_pct >= 25:
-            tags.append('Trending up')
+            tags.append("Trending up")
         elif trend_pct <= -25:
-            tags.append('Trending down')
+            tags.append("Trending down")
         if not tags:
-            tags.append('Steady, unremarkable')
+            tags.append("Steady, unremarkable")
 
-        traits.append({
-            'pid': pid, 'name': p.get('name', pid), 'pos': p.get('pos', ''),
-            'posEligible': p.get('posEligible') or [],
-            'owner': p.get('owner'), 'avg': round(avg, 2), 'stdDev': round(std, 2),
-            'ceiling': round(ceiling, 2), 'floor': round(floor, 2),
-            'coefVar': round(cv, 2) if cv is not None else None,
-            'trendPct': round(trend_pct, 1), 'tags': tags,
-        })
+        traits.append(
+            {
+                "pid": pid,
+                "name": p.get("name", pid),
+                "pos": p.get("pos", ""),
+                "posEligible": p.get("posEligible") or [],
+                "owner": p.get("owner"),
+                "avg": round(avg, 2),
+                "stdDev": round(std, 2),
+                "ceiling": round(ceiling, 2),
+                "floor": round(floor, 2),
+                "coefVar": round(cv, 2) if cv is not None else None,
+                "trendPct": round(trend_pct, 1),
+                "tags": tags,
+            }
+        )
 
-    traits.sort(key=lambda t: -t['avg'])
-    return {'ready': True, 'weeksLoaded': len(player_weeks), 'weeksNeeded': min_weeks, 'traits': traits}
+    traits.sort(key=lambda t: -t["avg"])
+    return {"ready": True, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": traits}
 
 
 # ---------------------------------------------------------------------------
@@ -121,7 +130,7 @@ def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS)
 # standings table.
 # ---------------------------------------------------------------------------
 
-POS_LABEL_SHORT = {'G': 'GK', 'D': 'DEF', 'M': 'MID', 'F': 'FWD'}
+POS_LABEL_SHORT = {"G": "GK", "D": "DEF", "M": "MID", "F": "FWD"}
 
 
 def manager_engines(players_index, latest_week, player_weeks=None):
@@ -165,63 +174,69 @@ def manager_engines(players_index, latest_week, player_weeks=None):
     sorted by fpts desc}}. Empty dict if no live week loaded yet."""
     if not latest_week:
         return {}
-    stats = latest_week['stats']
+    stats = latest_week["stats"]
 
     bids_by_pos = {}
     for p in players_index.values():
-        if p.get('owned') and (p.get('acquisition') or 'auction') == 'auction' and (p.get('bid') or 0) > 0:
-            pos = (p.get('pos') or '')[:1]
+        if p.get("owned") and (p.get("acquisition") or "auction") == "auction" and (p.get("bid") or 0) > 0:
+            pos = (p.get("pos") or "")[:1]
             if pos:
-                bids_by_pos.setdefault(pos, []).append(p['bid'])
+                bids_by_pos.setdefault(pos, []).append(p["bid"])
     cutoffs = {pos: (float(np.percentile(b, 70)), float(np.percentile(b, 30))) for pos, b in bids_by_pos.items()}
 
     def tier_for(p, pos):
-        if (p.get('acquisition') or 'auction') != 'auction':
-            return 'Waiver/Trade'
+        if (p.get("acquisition") or "auction") != "auction":
+            return "Waiver/Trade"
         hi, lo = cutoffs.get(pos, (None, None))
-        bid = p.get('bid') or 0
+        bid = p.get("bid") or 0
         if hi is not None and bid >= hi:
-            return 'Premium'
+            return "Premium"
         if lo is not None and bid <= lo:
-            return 'Value'
-        return 'Mid'
+            return "Value"
+        return "Mid"
 
     raw = {}
     for pid, p in players_index.items():
-        if not p.get('owned') or not p.get('owner'):
+        if not p.get("owned") or not p.get("owner"):
             continue
-        pos = (p.get('pos') or '')[:1]
+        pos = (p.get("pos") or "")[:1]
         if pos not in POS_ORDER:
             continue
-        mgr = p['owner']
-        if player_weeks and p.get('acquiredGw'):
-            fpts = points_since_acquisition(pid, p['acquiredGw'], player_weeks)
+        mgr = p["owner"]
+        if player_weeks and p.get("acquiredGw"):
+            fpts = points_since_acquisition(pid, p["acquiredGw"], player_weeks)
         else:
-            fpts = stats.get(pid, {}).get('FPts', 0.0)
-        bid = p.get('bid') or 0.0
+            fpts = stats.get(pid, {}).get("FPts", 0.0)
+        bid = p.get("bid") or 0.0
         tier = tier_for(p, pos)
-        d = raw.setdefault(mgr, {'totalFpts': 0.0, 'buckets': {}})
-        d['totalFpts'] += fpts
-        b = d['buckets'].setdefault((pos, tier), {'n': 0, 'fpts': 0.0, 'bid': 0.0, 'players': []})
-        b['n'] += 1
-        b['fpts'] += fpts
-        b['bid'] += bid
-        b['players'].append({'name': p.get('name'), 'fpts': round(fpts, 1), 'bid': bid})
+        d = raw.setdefault(mgr, {"totalFpts": 0.0, "buckets": {}})
+        d["totalFpts"] += fpts
+        b = d["buckets"].setdefault((pos, tier), {"n": 0, "fpts": 0.0, "bid": 0.0, "players": []})
+        b["n"] += 1
+        b["fpts"] += fpts
+        b["bid"] += bid
+        b["players"].append({"name": p.get("name"), "fpts": round(fpts, 1), "bid": bid})
 
     out = {}
     for mgr, d in raw.items():
         buckets = []
-        for (pos, tier), b in d['buckets'].items():
-            b['players'].sort(key=lambda x: -x['fpts'])
-            buckets.append({
-                'label': f'{POS_LABEL_SHORT[pos]} · {tier}', 'pos': pos, 'tier': tier,
-                'n': b['n'], 'fpts': round(b['fpts'], 1), 'bid': round(b['bid'], 1),
-                'dollarsPerPt': round(b['bid'] / b['fpts'], 2) if b['fpts'] > 0 else None,
-                'share': round(100 * b['fpts'] / d['totalFpts'], 1) if d['totalFpts'] > 0 else 0.0,
-                'players': b['players'][:5],
-            })
-        buckets.sort(key=lambda x: -x['fpts'])
-        out[mgr] = {'totalFpts': round(d['totalFpts'], 1), 'buckets': buckets}
+        for (pos, tier), b in d["buckets"].items():
+            b["players"].sort(key=lambda x: -x["fpts"])
+            buckets.append(
+                {
+                    "label": f"{POS_LABEL_SHORT[pos]} · {tier}",
+                    "pos": pos,
+                    "tier": tier,
+                    "n": b["n"],
+                    "fpts": round(b["fpts"], 1),
+                    "bid": round(b["bid"], 1),
+                    "dollarsPerPt": round(b["bid"] / b["fpts"], 2) if b["fpts"] > 0 else None,
+                    "share": round(100 * b["fpts"] / d["totalFpts"], 1) if d["totalFpts"] > 0 else 0.0,
+                    "players": b["players"][:5],
+                }
+            )
+        buckets.sort(key=lambda x: -x["fpts"])
+        out[mgr] = {"totalFpts": round(d["totalFpts"], 1), "buckets": buckets}
     return out
 
 
@@ -237,25 +252,26 @@ def engine_gems(engines, free_agent_rows, latest_week, players_index, per_mgr_n=
     {manager: {'engineBucket': bucket, 'gems': [fa rows]}}."""
     if not latest_week:
         return {}
-    fa_by_pos = waiver_value_finder(free_agent_rows, latest_week, players_index=players_index,
-                                     by_position=True, per_pos_n=max(per_mgr_n * 3, 10))
+    fa_by_pos = waiver_value_finder(
+        free_agent_rows, latest_week, players_index=players_index, by_position=True, per_pos_n=max(per_mgr_n * 3, 10)
+    )
     out = {}
     for mgr, d in engines.items():
-        non_premium = [b for b in d['buckets'] if b['tier'] != 'Premium' and b['fpts'] > 0]
+        non_premium = [b for b in d["buckets"] if b["tier"] != "Premium" and b["fpts"] > 0]
         if not non_premium:
             continue
         top = non_premium[0]
-        candidates = fa_by_pos.get(top['pos'], [])
-        beating = [r for r in candidates if r['signal'] == 'beating projection'][:per_mgr_n]
+        candidates = fa_by_pos.get(top["pos"], [])
+        beating = [r for r in candidates if r["signal"] == "beating projection"][:per_mgr_n]
         if not beating:
             beating = candidates[:per_mgr_n]
         if not beating:
             continue
-        out[mgr] = {'engineBucket': top, 'gems': beating}
+        out[mgr] = {"engineBucket": top, "gems": beating}
     return out
 
 
-ENGINE_MISMATCH_BIG_SPENDER_HINTS = ['Explosive Bidder', 'Chases Big Names', 'Prestige Bias', 'Ruthless']
+ENGINE_MISMATCH_BIG_SPENDER_HINTS = ["Explosive Bidder", "Chases Big Names", "Prestige Bias", "Ruthless"]
 
 
 # NOTE: keep this list to whole, distinctive words/phrases only — a naive
@@ -266,7 +282,7 @@ ENGINE_MISMATCH_BIG_SPENDER_HINTS = ['Explosive Bidder', 'Chases Big Names', 'Pr
 # alone). Verify any new hint against every real label in
 # manager_profiles_v2.json before adding it, the same way this one was
 # caught.
-ENGINE_MISMATCH_WAIVER_HINTS = ['Waiver Wizard', 'Quietly Efficient', 'Value Hunter', 'Risk-Averse']
+ENGINE_MISMATCH_WAIVER_HINTS = ["Waiver Wizard", "Quietly Efficient", "Value Hunter", "Risk-Averse"]
 
 
 def engine_archetype_mismatch(manager, engines_row, archetype_label):
@@ -285,39 +301,51 @@ def engine_archetype_mismatch(manager, engines_row, archetype_label):
     labels. A label with neither hint is honestly reported as untested on
     this axis, not stretched into a false positive. Returns None if there's
     no live engine data yet for this manager."""
-    if not engines_row or not engines_row.get('buckets'):
+    if not engines_row or not engines_row.get("buckets"):
         return None
-    buckets = engines_row['buckets']
-    premium_share = round(sum(b['share'] for b in buckets if b['tier'] == 'Premium'), 1)
-    non_premium = [b for b in buckets if b['tier'] != 'Premium' and b['fpts'] > 0]
-    top_non_premium = max(non_premium, key=lambda b: b['share']) if non_premium else None
-    label = archetype_label or ''
+    buckets = engines_row["buckets"]
+    premium_share = round(sum(b["share"] for b in buckets if b["tier"] == "Premium"), 1)
+    non_premium = [b for b in buckets if b["tier"] != "Premium" and b["fpts"] > 0]
+    top_non_premium = max(non_premium, key=lambda b: b["share"]) if non_premium else None
+    label = archetype_label or ""
     implies_big = any(h.lower() in label.lower() for h in ENGINE_MISMATCH_BIG_SPENDER_HINTS)
     implies_value = any(h.lower() in label.lower() for h in ENGINE_MISMATCH_WAIVER_HINTS)
 
-    if implies_big and premium_share < 30 and top_non_premium and top_non_premium['share'] >= 35:
+    if implies_big and premium_share < 30 and top_non_premium and top_non_premium["share"] >= 35:
         return {
-            'flag': 'mismatch', 'premiumShare': premium_share,
-            'note': (f"Archetype leans on big-money/marquee buys, but only {premium_share:.0f}% of this "
-                     f"season's live points are Premium-tier so far — the real engine right now is "
-                     f"{top_non_premium['label']} ({top_non_premium['share']:.0f}%). Small early sample; "
-                     f"worth re-checking as the season fills in."),
+            "flag": "mismatch",
+            "premiumShare": premium_share,
+            "note": (
+                f"Archetype leans on big-money/marquee buys, but only {premium_share:.0f}% of this "
+                f"season's live points are Premium-tier so far — the real engine right now is "
+                f"{top_non_premium['label']} ({top_non_premium['share']:.0f}%). Small early sample; "
+                f"worth re-checking as the season fills in."
+            ),
         }
     if implies_value and premium_share >= 45:
         return {
-            'flag': 'mismatch', 'premiumShare': premium_share,
-            'note': (f"Archetype leans value/waiver, but {premium_share:.0f}% of live points are coming "
-                     f"from Premium-tier picks so far — playing against type this season, or the label "
-                     f"needs revisiting. Small early sample."),
+            "flag": "mismatch",
+            "premiumShare": premium_share,
+            "note": (
+                f"Archetype leans value/waiver, but {premium_share:.0f}% of live points are coming "
+                f"from Premium-tier picks so far — playing against type this season, or the label "
+                f"needs revisiting. Small early sample."
+            ),
         }
     if not implies_big and not implies_value:
         return {
-            'flag': 'untested on this axis', 'premiumShare': premium_share,
-            'note': (f"This archetype label doesn't make a clear spend-tier claim to test — Premium-tier "
-                     f"share of live points is {premium_share:.0f}% for reference."),
+            "flag": "untested on this axis",
+            "premiumShare": premium_share,
+            "note": (
+                f"This archetype label doesn't make a clear spend-tier claim to test — Premium-tier "
+                f"share of live points is {premium_share:.0f}% for reference."
+            ),
         }
     return {
-        'flag': 'no contradiction yet', 'premiumShare': premium_share,
-        'note': (f"Premium-tier share of live points: {premium_share:.0f}%. Nothing here yet contradicts "
-                 f"the preseason label — not the same as confirming it, just no mismatch detected so far."),
+        "flag": "no contradiction yet",
+        "premiumShare": premium_share,
+        "note": (
+            f"Premium-tier share of live points: {premium_share:.0f}%. Nothing here yet contradicts "
+            f"the preseason label — not the same as confirming it, just no mismatch detected so far."
+        ),
     }

@@ -1,21 +1,22 @@
 """Shape of the season state. Checked on every load and save, so a corrupt or
 misshapen state fails loudly at the boundary instead of three tabs later."""
+
 import re
-from typing import Literal, Optional, Union
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 SCHEMA_VERSION = 1
-GW_LABEL = re.compile(r'^GW\d+$')
+GW_LABEL = re.compile(r"^GW\d+$")
 
 
 class _Loose(BaseModel):
-    model_config = ConfigDict(extra='allow')
+    model_config = ConfigDict(extra="allow")
 
 
 class Meta(_Loose):
     season: str
-    last_updated: Optional[str] = None
+    last_updated: str | None = None
     elapsed_gw: int = Field(ge=0)
     weeks_loaded: list[str]
     pipeline_version: int = 1
@@ -47,20 +48,20 @@ class Matchup(_Loose):
     home: str
     awayFPts: float
     homeFPts: float
-    awayResult: Literal['W', 'L', 'D']
-    homeResult: Literal['W', 'L', 'D']
+    awayResult: Literal["W", "L", "D"]
+    homeResult: Literal["W", "L", "D"]
 
 
 class ClaimPair(_Loose):
     manager: str
     dt: str
-    gw: Union[str, int]
+    gw: str | int
     bid: float = Field(ge=0)
-    pool: Literal['free_pickup', 'paid_bid']
+    pool: Literal["free_pickup", "paid_bid"]
     addPlayer: str
-    addPid: Optional[str] = None
-    dropPlayer: Optional[str] = None
-    dropPid: Optional[str] = None
+    addPid: str | None = None
+    dropPlayer: str | None = None
+    dropPid: str | None = None
 
 
 class FailedBid(_Loose):
@@ -91,21 +92,21 @@ class SeasonState(_Loose):
     bench_watch: dict = Field(default_factory=dict)
     matchups: dict[str, list[Matchup]] = Field(default_factory=dict)
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def _consistent(self):
         # elapsed_gw gates every "through GW N" label downstream (house rule): it must
         # equal the number of standings snapshots, and every loaded week needs one.
         if self.meta.elapsed_gw != len(self.standings_weeks):
-            raise ValueError(f'meta.elapsed_gw={self.meta.elapsed_gw} but {len(self.standings_weeks)} standings_weeks')
-        for name, seq in (('player_weeks', self.player_weeks), ('standings_weeks', self.standings_weeks)):
+            raise ValueError(f"meta.elapsed_gw={self.meta.elapsed_gw} but {len(self.standings_weeks)} standings_weeks")
+        for name, seq in (("player_weeks", self.player_weeks), ("standings_weeks", self.standings_weeks)):
             labels = [w.label for w in seq]
             bad = [x for x in labels if not GW_LABEL.match(x)]
             if bad:
-                raise ValueError(f'{name} has malformed labels {bad}')
+                raise ValueError(f"{name} has malformed labels {bad}")
             if len(set(labels)) != len(labels):
-                raise ValueError(f'{name} has duplicate labels')
+                raise ValueError(f"{name} has duplicate labels")
         if [w.label for w in self.standings_weeks] != self.meta.weeks_loaded:
-            raise ValueError('meta.weeks_loaded does not match standings_weeks labels')
+            raise ValueError("meta.weeks_loaded does not match standings_weeks labels")
         return self
 
 
@@ -118,6 +119,8 @@ def validate_state(state: dict) -> dict:
         SeasonState.model_validate(state)
     except ValidationError as e:
         first = e.errors()[0]
-        raise StateError(f"season state invalid: {len(e.errors())} problem(s); first at "
-                         f"{'.'.join(str(p) for p in first['loc'])}: {first['msg']}") from e
+        raise StateError(
+            f"season state invalid: {len(e.errors())} problem(s); first at "
+            f"{'.'.join(str(p) for p in first['loc'])}: {first['msg']}"
+        ) from e
     return state

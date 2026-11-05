@@ -13,7 +13,7 @@ an architecture review the user asked for directly. Fixed at the root:
 design_system.css is now the actual canonical source (plain CSS file, no
 HTML wrapper), and both build_live_auction_app.py and this function read
 it directly. Neither tool reads the other's output anymore."""
-import os
+
 
 from kbp.paths import DESIGN_CSS
 

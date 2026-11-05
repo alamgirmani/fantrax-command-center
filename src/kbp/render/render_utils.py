@@ -15,30 +15,31 @@ of which file it was typed into. Consolidated here as the one shared
 source; every original call site's signature is preserved exactly (both
 names kept as aliases) so no call site needed to change, only the
 definitions -- delete the local def, add one import line."""
+
 from kbp import league as league
 
 
 def esc(s):
-    return '' if s is None else str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return "" if s is None else str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def fmt1(n):
-    return '&mdash;' if n is None else f'{n:.1f}'
+    return "&mdash;" if n is None else f"{n:.1f}"
 
 
 def money(n):
-    return '&mdash;' if n is None else f'${round(n)}'
+    return "&mdash;" if n is None else f"${round(n)}"
 
 
 def dpp(n):
     """Like money() but keeps cents — needed for $/pt figures, which are
     routinely well under $1 (e.g. a $0.02/pt waiver rate) and would silently
     round to "$0" under money()'s whole-dollar formatting."""
-    return '&mdash;' if n is None else f'${n:.2f}'
+    return "&mdash;" if n is None else f"${n:.2f}"
 
 
 def eu_row(name):
-    return " style='font-weight:700;'" if name == league.USER_MGR else ''
+    return " style='font-weight:700;'" if name == league.USER_MGR else ""
 
 
 # Alias -- build_swot_behavior.py's existing name for the identical function.
@@ -66,4 +67,4 @@ def pos_badge(pos, pos_eligible=None):
     if not pos_eligible:
         return p
     others = [esc(e) for e in pos_eligible if e != pos]
-    return p if not others else f'{p}/{"/".join(others)}'
+    return p if not others else f"{p}/{'/'.join(others)}"

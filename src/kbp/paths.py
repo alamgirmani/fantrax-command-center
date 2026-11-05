@@ -8,6 +8,7 @@ Code, inputs and outputs live apart:
     data/state/       the running season-state JSON
     build/            generated pages and JSON (gitignored, never hand-edited)
 """
+
 import os
 from pathlib import Path
 

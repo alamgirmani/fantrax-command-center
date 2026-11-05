@@ -42,29 +42,22 @@ made AFTER the player had already produced meaningfully as a free agent —
 the mirror image of the undervalued-metrics "hidden gems" read elsewhere
 in this system, which rewards catching production BEFORE it shows up.
 """
+
+import os
+
+from kbp import league as league
 from kbp.analytics import movement as movement
 from kbp.analytics import players as aplayers
 from kbp.analytics import waivers as waivers
 from kbp.domain import players as dplayers
 from kbp.domain import rules as rules
-from kbp.ingest import state_io as state_io
-from kbp import league as league
-import os
 from kbp.ingest import loaders
-from kbp.render.render_utils import esc, fmt1, money, eu_row, pos_badge
+from kbp.ingest import state_io as state_io
+from kbp.paths import STATE_PATH, TABS_DIR
+from kbp.render.render_utils import esc, eu_row, fmt1, money, pos_badge
 
-from kbp.paths import STATE_PATH, TABS_DIR, REFERENCE
-
-TYPE_LABEL = {'auction': 'Auction', 'waiver_add': 'Waiver', 'trade_in': 'Trade'}
-POS_LABEL = {'G': 'Goalkeepers', 'D': 'Defenders', 'M': 'Midfielders', 'F': 'Forwards'}
-
-
-
-
-
-
-
-
+TYPE_LABEL = {"auction": "Auction", "waiver_add": "Waiver", "trade_in": "Trade"}
+POS_LABEL = {"G": "Goalkeepers", "D": "Defenders", "M": "Midfielders", "F": "Forwards"}
 
 
 # ---------------------------------------------------------------------------
@@ -88,22 +81,41 @@ POS_LABEL = {'G': 'Goalkeepers', 'D': 'Defenders', 'M': 'Midfielders', 'F': 'For
 # ---------------------------------------------------------------------------
 
 
-
 def build_scorecard(summary, cold_holds_by_mgr):
     rows = []
     for mgr in league.MGR_ORDER:
-        d = summary.get(mgr, {'numDrops': 0, 'totalHeldPts': 0.0, 'totalPostDropPts': 0.0,
-                                'avgPostDropPts': None, 'regretDrops': [], 'numAdds': 0, 'totalAddedPts': 0.0})
+        d = summary.get(
+            mgr,
+            {
+                "numDrops": 0,
+                "totalHeldPts": 0.0,
+                "totalPostDropPts": 0.0,
+                "avgPostDropPts": None,
+                "regretDrops": [],
+                "numAdds": 0,
+                "totalAddedPts": 0.0,
+            },
+        )
         cold = cold_holds_by_mgr.get(mgr, 0)
         verdict, verdict_note = movement.manager_verdict(d, cold)
-        color = movement.VERDICT_COLOR.get(verdict, 'var(--text-secondary)')
-        rows.append((d['numAdds'], {
-            'mgr': mgr, 'd': d, 'cold': cold, 'verdict': verdict, 'note': verdict_note, 'color': color,
-        }))
-    rows.sort(key=lambda r: -r[1]['d']['totalPostDropPts'])
+        color = movement.VERDICT_COLOR.get(verdict, "var(--text-secondary)")
+        rows.append(
+            (
+                d["numAdds"],
+                {
+                    "mgr": mgr,
+                    "d": d,
+                    "cold": cold,
+                    "verdict": verdict,
+                    "note": verdict_note,
+                    "color": color,
+                },
+            )
+        )
+    rows.sort(key=lambda r: -r[1]["d"]["totalPostDropPts"])
 
-    body = ''.join(
-        f'<tr{eu_row(r["mgr"])}><td>{esc(r["mgr"])}</td>'
+    body = "".join(
+        f"<tr{eu_row(r['mgr'])}><td>{esc(r['mgr'])}</td>"
         f'<td class="num">{r["d"]["numAdds"]}</td><td class="num">{fmt1(r["d"]["totalAddedPts"])}</td>'
         f'<td class="num">{r["d"]["numDrops"]}</td><td class="num">{fmt1(r["d"]["totalHeldPts"])}</td>'
         f'<td class="num">{fmt1(r["d"]["totalPostDropPts"])}</td>'
@@ -117,7 +129,7 @@ def build_scorecard(summary, cold_holds_by_mgr):
         '<th class="num">Pts gained from adds</th>'
         '<th class="num">Drops</th><th class="num">Pts held before drop</th>'
         '<th class="num">Regret (pts after drop)</th><th class="num">Cold holds</th><th>Verdict</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        f"<tbody>{body}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -131,20 +143,29 @@ def build_scorecard(summary, cold_holds_by_mgr):
 def build_regret_list(timeline):
     entries = []
     for pid, t in timeline.items():
-        for i, s in enumerate(t['stints']):
-            if s['owner'] is None or s['ongoing']:
+        for i, s in enumerate(t["stints"]):
+            if s["owner"] is None or s["ongoing"]:
                 continue
-            gap_pts = s.get('gapPts') or 0.0
-            next_pts = (t['stints'][i + 1]['pts'] if i + 1 < len(t['stints']) else None) or 0.0
+            gap_pts = s.get("gapPts") or 0.0
+            next_pts = (t["stints"][i + 1]["pts"] if i + 1 < len(t["stints"]) else None) or 0.0
             post_pts = gap_pts + next_pts
             if post_pts > 0:
-                entries.append({
-                    'name': t['name'], 'pos': t['pos'], 'posEligible': t.get('posEligible') or [],
-                    'droppedBy': s['owner'], 'endGw': s['endGw'],
-                    'heldPts': s['pts'] or 0.0, 'gapPts': gap_pts, 'claimedBy': s.get('gapClaimedBy'),
-                    'nextPts': next_pts, 'postPts': post_pts, 'status': t['currentStatus'],
-                })
-    entries.sort(key=lambda r: -r['postPts'])
+                entries.append(
+                    {
+                        "name": t["name"],
+                        "pos": t["pos"],
+                        "posEligible": t.get("posEligible") or [],
+                        "droppedBy": s["owner"],
+                        "endGw": s["endGw"],
+                        "heldPts": s["pts"] or 0.0,
+                        "gapPts": gap_pts,
+                        "claimedBy": s.get("gapClaimedBy"),
+                        "nextPts": next_pts,
+                        "postPts": post_pts,
+                        "status": t["currentStatus"],
+                    }
+                )
+    entries.sort(key=lambda r: -r["postPts"])
     entries = entries[:20]
     if not entries:
         return (
@@ -158,26 +179,26 @@ def build_regret_list(timeline):
         # points actually came from — the free-agent window vs. whoever
         # claimed them next — rather than one opaque total.
         parts = []
-        if r['gapPts'] > 0:
-            parts.append(f'{r["gapPts"]:.1f}pt as FA')
-        if r['nextPts'] > 0:
-            who = f' for {esc(r["claimedBy"])}' if r['claimedBy'] else ''
-            parts.append(f'{r["nextPts"]:.1f}pt{who}')
-        return ', then '.join(parts) if parts else '&mdash;'
+        if r["gapPts"] > 0:
+            parts.append(f"{r['gapPts']:.1f}pt as FA")
+        if r["nextPts"] > 0:
+            who = f" for {esc(r['claimedBy'])}" if r["claimedBy"] else ""
+            parts.append(f"{r['nextPts']:.1f}pt{who}")
+        return ", then ".join(parts) if parts else "&mdash;"
 
-    rows = ''.join(
-        f'<tr{eu_row(r["droppedBy"])}><td>{esc(r["name"])}</td><td>{pos_badge(r["pos"], r.get("posEligible"))}</td>'
-        f'<td>{esc(r["droppedBy"])}</td><td>{esc(rules.dropped_at_label(r["endGw"]) or "?")}</td>'
+    rows = "".join(
+        f"<tr{eu_row(r['droppedBy'])}><td>{esc(r['name'])}</td><td>{pos_badge(r['pos'], r.get('posEligible'))}</td>"
+        f"<td>{esc(r['droppedBy'])}</td><td>{esc(rules.dropped_at_label(r['endGw']) or '?')}</td>"
         f'<td class="num">{fmt1(r["heldPts"])}</td><td class="num">{fmt1(r["postPts"])}</td>'
         f'<td style="font-size:11.5px;color:var(--text-secondary);">{breakdown(r)}</td>'
-        f'<td>{esc(r["status"])}</td></tr>'
+        f"<td>{esc(r['status'])}</td></tr>"
         for r in entries
     )
     table = (
         '<table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Dropped by</th>'
         '<th>Dropped at</th><th class="num">Pts held</th><th class="num">Pts since leaving</th>'
-        '<th>Where those points came from</th><th>Now</th></tr></thead>'
-        f'<tbody>{rows}</tbody></table>'
+        "<th>Where those points came from</th><th>Now</th></tr></thead>"
+        f"<tbody>{rows}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -194,8 +215,8 @@ def build_reactive_pickups(rows):
             '<div class="card"><h2>Reactive pickups &mdash; paid a premium for proven production</h2>'
             '<p class="card-sub">No claim so far has followed a meaningful free-agent hot streak from the player it picked up.</p></div>'
         )
-    body = ''.join(
-        f'<tr{eu_row(r["manager"])}><td>{esc(r["name"])}</td><td>{pos_badge(r["pos"], r.get("posEligible"))}</td>'
+    body = "".join(
+        f"<tr{eu_row(r['manager'])}><td>{esc(r['name'])}</td><td>{pos_badge(r['pos'], r.get('posEligible'))}</td>"
         f'<td>{esc(r["manager"])}</td><td class="num">{money(r["bid"])}</td>'
         f'<td class="num">{fmt1(r["gapPts"])}</td><td>{esc(r["droppedBy"]) if r["droppedBy"] else "Never drafted &mdash; day-1 free agent"}</td>'
         f'<td class="num">GW{esc(r["claimedGw"])}</td></tr>'
@@ -205,7 +226,7 @@ def build_reactive_pickups(rows):
         '<table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Manager</th>'
         '<th class="num">Bid</th><th class="num">Pts already scored as FA</th><th>Originally dropped by</th>'
         '<th class="num">Claimed at</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        f"<tbody>{body}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -229,34 +250,35 @@ def build_sniper_card(rows):
     that unlocks: who's patiently waiting out the free window vs. who's
     paying every time, and which of the free grabs actually turned out to
     be worth watching for."""
-    if not rows or not any(r['freeCount'] for r in rows):
+    if not rows or not any(r["freeCount"] for r in rows):
         return (
             '<div class="card"><h2>Patient hunters &mdash; free-agent snipes vs. paid bids</h2>'
             '<p class="card-sub">No $0 free-agent grabs on record yet this season.</p></div>'
         )
 
     def pick_str(p):
-        pts = fmt1(p['fPts']) if p['fPts'] is not None else '&mdash;'
-        return f'{esc(p["player"])} ({pts}pt)'
+        pts = fmt1(p["fPts"]) if p["fPts"] is not None else "&mdash;"
+        return f"{esc(p['player'])} ({pts}pt)"
 
     def best_picks(picks):
         if not picks:
-            return '&mdash;'
-        return ', '.join(pick_str(p) for p in picks[:3])
+            return "&mdash;"
+        return ", ".join(pick_str(p) for p in picks[:3])
 
-    body = ''.join(
-        f'<tr{eu_row(r["manager"])}><td>{esc(r["manager"])}</td>'
+    body = "".join(
+        f"<tr{eu_row(r['manager'])}><td>{esc(r['manager'])}</td>"
         f'<td class="num">{r["freeCount"]}</td><td class="num">{r["paidCount"]}</td>'
         f'<td class="num">{fmt1(r["freeSharePct"])}%</td><td class="num">{money(r["paidSpend"])}</td>'
-        f'<td>{best_picks(r["picks"])}</td></tr>'
-        for r in rows if r['freeCount'] or r['paidCount']
+        f"<td>{best_picks(r['picks'])}</td></tr>"
+        for r in rows
+        if r["freeCount"] or r["paidCount"]
     )
     table = (
         '<table class="data-table"><thead><tr><th>Manager</th>'
         '<th class="num">Free grabs</th><th class="num">Paid claims</th>'
         '<th class="num">Free share</th><th class="num">$ spent on paid claims</th>'
-        '<th>Best free grabs so far</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        "<th>Best free grabs so far</th></tr></thead>"
+        f"<tbody>{body}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -277,21 +299,21 @@ def build_sniper_card(rows):
 
 
 def build_holding_watch(watch):
-    if not watch['ready']:
+    if not watch["ready"]:
         return f"""
 <div class="card">
   <h2>Holding-too-long watch</h2>
-  <p class="card-sub">Not enough data yet: {watch['weeksLoaded']}/{watch['weeksNeeded']} gameweeks loaded. This flags currently-rostered players on a clear downward trend who haven't been cut &mdash; needs a real week-to-week trend to mean anything, so it activates automatically (no rebuild logic needed) once {watch['weeksNeeded']} gameweeks are in.</p>
+  <p class="card-sub">Not enough data yet: {watch["weeksLoaded"]}/{watch["weeksNeeded"]} gameweeks loaded. This flags currently-rostered players on a clear downward trend who haven't been cut &mdash; needs a real week-to-week trend to mean anything, so it activates automatically (no rebuild logic needed) once {watch["weeksNeeded"]} gameweeks are in.</p>
 </div>
 """
-    rows = watch['rows']
+    rows = watch["rows"]
     if not rows:
         return (
             '<div class="card"><h2>Holding-too-long watch</h2>'
             '<p class="card-sub">Nobody currently clears all three bars: real money paid, trending down, AND already out-produced by the best free agent sitting at their position. No genuine sunk-cost hold right now.</p></div>'
         )
-    body = ''.join(
-        f'<tr{eu_row(r["owner"])}><td>{esc(r["name"])}</td><td>{pos_badge(r["pos"], r.get("posEligible"))}</td><td>{esc(r["owner"])}</td>'
+    body = "".join(
+        f"<tr{eu_row(r['owner'])}><td>{esc(r['name'])}</td><td>{pos_badge(r['pos'], r.get('posEligible'))}</td><td>{esc(r['owner'])}</td>"
         f'<td class="num">GW{esc(r["startGw"]) if r["startGw"] else "0 (draft)"}</td>'
         f'<td class="num">{money(r["cost"])}</td>'
         f'<td class="num">{fmt1(r["recentAvg"])}</td><td class="num">{fmt1(r["replacementFpg"])}</td>'
@@ -306,7 +328,7 @@ def build_holding_watch(watch):
         '<th class="num" title="The best available free agent at the same position, right now.">Best FA FPG</th>'
         '<th class="num">Trend</th>'
         '<th class="num" title="Cost paid x (replacement FPG - recent FPG) -- both axes multiplied, not read separately. Higher = worse mistake, still uncorrected.">Severity</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        f"<tbody>{body}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -325,8 +347,8 @@ def build_budget_card(budget_rows):
     docstring for the specific bug this caught). Red-flags anyone at
     <=$100 remaining -- effectively priced out of any further contested
     waiver claim for the rest of the season."""
-    body = ''.join(
-        f'<tr{eu_row(r["manager"])}><td>{esc(r["manager"])}</td>'
+    body = "".join(
+        f"<tr{eu_row(r['manager'])}><td>{esc(r['manager'])}</td>"
         f'<td class="num">{money(r["auctionSpend"])}</td><td class="num">{money(r["waiverSpend"])}</td>'
         f'<td class="num">{("+$" + str(round(r["tradeBudgetNet"])) if r["tradeBudgetNet"] > 0 else ("-$" + str(round(abs(r["tradeBudgetNet"]))) if r["tradeBudgetNet"] < 0 else "&mdash;"))}</td>'
         f'<td class="num" style="font-weight:700;{"color:var(--status-critical);" if r["budgetRemaining"] <= 100 else ""}">{money(r["budgetRemaining"])}</td></tr>'
@@ -336,7 +358,7 @@ def build_budget_card(budget_rows):
         '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction spend</th>'
         '<th class="num">Waiver/FA spend</th><th class="num">Trade $ net</th>'
         '<th class="num">Budget remaining</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        f"<tbody>{body}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -350,36 +372,36 @@ def build_budget_card(budget_rows):
 PAGE_SIZE_MOVEMENT_LOG = 25
 
 
-
-
 def build_page(state_path=STATE_PATH):
     state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
 
     players_orig = state_io.build_players_index()
     players_current = state_io.build_players_index()
-    dplayers.apply_ownership_updates(players_current, state['claim_pairs'], state.get('trade_events'))
-    dplayers.refresh_positions_from_live_stats(players_current, state.get('player_weeks'))
+    dplayers.apply_ownership_updates(players_current, state["claim_pairs"], state.get("trade_events"))
+    dplayers.refresh_positions_from_live_stats(players_current, state.get("player_weeks"))
 
     timeline = movement.build_asset_timeline(state, players_orig, players_current)
     summary = movement.drop_pattern_summary(timeline)
-    reactive = movement.reactive_pickup_watch(timeline, state['player_weeks'])
-    sniper_rows = waivers.free_agent_sniper_summary(state['claim_pairs'])
-    traits_result = aplayers.player_traits(state['player_weeks'], players_current)
+    reactive = movement.reactive_pickup_watch(timeline, state["player_weeks"])
+    sniper_rows = waivers.free_agent_sniper_summary(state["claim_pairs"])
+    traits_result = aplayers.player_traits(state["player_weeks"], players_current)
 
     # Best-available-free-agent FPts/GW per position, right now -- the
     # "replacement level" the holding-too-long watch measures a cold hold
     # against instead of just its own trend direction (see
     # movement.holding_too_long_watch's docstring for the full reasoning).
-    latest_week = state['player_weeks'][-1] if state['player_weeks'] else None
-    replacement_fpg_by_pos = waivers.replacement_fpg_by_position(loaders.load_free_agents(), latest_week, players_current)
+    latest_week = state["player_weeks"][-1] if state["player_weeks"] else None
+    replacement_fpg_by_pos = waivers.replacement_fpg_by_position(
+        loaders.load_free_agents(), latest_week, players_current
+    )
 
-    watch = movement.holding_too_long_watch(timeline, traits_result, state['player_weeks'], replacement_fpg_by_pos)
+    watch = movement.holding_too_long_watch(timeline, traits_result, state["player_weeks"], replacement_fpg_by_pos)
 
     cold_holds_by_mgr = {}
-    for r in watch['rows']:
-        cold_holds_by_mgr[r['owner']] = cold_holds_by_mgr.get(r['owner'], 0) + 1
+    for r in watch["rows"]:
+        cold_holds_by_mgr[r["owner"]] = cold_holds_by_mgr.get(r["owner"], 0) + 1
 
-    budget_rows = waivers.waiver_budget_remaining(state['claim_pairs'], trade_events=state.get('trade_events'))
+    budget_rows = waivers.waiver_budget_remaining(state["claim_pairs"], trade_events=state.get("trade_events"))
 
     section = f"""
 <section id="tab-playermovement">
@@ -403,9 +425,9 @@ def build_page(state_path=STATE_PATH):
     return section
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     section = build_page()
-    out_path = str(TABS_DIR / 'tab_player_movement.html')
-    with open(out_path, 'w') as f:
+    out_path = str(TABS_DIR / "tab_player_movement.html")
+    with open(out_path, "w") as f:
         f.write(section)
-    print(f'Wrote {out_path}, {os.path.getsize(out_path)/1024:.1f} KB')
+    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

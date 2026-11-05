@@ -1,15 +1,19 @@
 """kbp.ingest.csv_parsers -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+
 import csv
 import io
 import re
 import unicodedata
 from datetime import datetime
+
 from kbp.league import RENAME
 
-
 STANDINGS_REQUIRED_SECTIONS = [
-    'Standings', 'Standings - Points - Goalkeeper', 'Standings - Points - Outfielder',
-    'Standings - Statistics - Goalkeeper', 'Standings - Statistics - Outfielder',
+    "Standings",
+    "Standings - Points - Goalkeeper",
+    "Standings - Points - Outfielder",
+    "Standings - Statistics - Goalkeeper",
+    "Standings - Statistics - Outfielder",
 ]
 
 
@@ -17,22 +21,24 @@ STANDINGS_REQUIRED_SECTIONS = [
 # name / team canonicalization
 # ---------------------------------------------------------------------------
 
+
 def canon_mgr(name):
-    n = (name or '').replace('’', "'").strip()
+    n = (name or "").replace("’", "'").strip()
     return RENAME.get(n, n)
 
 
 def norm_name(s):
     """Diacritic-insensitive, case-insensitive player-name key (mirrors JS normName)."""
-    s = s or ''
-    s = unicodedata.normalize('NFKD', s)
-    s = ''.join(ch for ch in s if not unicodedata.combining(ch))
+    s = s or ""
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
     return s.lower().strip()
 
 
 # ---------------------------------------------------------------------------
 # CSV parsing
 # ---------------------------------------------------------------------------
+
 
 def _read_rows(text):
     """Quote-aware CSV row reader; mirrors the hand-rolled JS parser's tokenizing
@@ -49,9 +55,9 @@ def parse_csv(text):
 def parse_date(s):
     if not s:
         return None
-    s = s.replace(',', '')
+    s = s.replace(",", "")
     # Fantrax date format: "Tue Aug 25 2026 6:30PM"
-    for fmt in ('%a %b %d %Y %I:%M%p', '%a %b %d %Y'):
+    for fmt in ("%a %b %d %Y %I:%M%p", "%a %b %d %Y"):
         try:
             return datetime.strptime(s.strip(), fmt)
         except ValueError:
@@ -63,6 +69,7 @@ def parse_date(s):
 # Player stats (GK / Outfielder weekly exports) — CUMULATIVE season totals
 # ---------------------------------------------------------------------------
 
+
 def _parse_pos_eligible(pos_field):
     """Fantrax's raw `Position` column carries a player's FULL eligibility as
     a comma-joined string (e.g. 'M,F' for Cody Gakpo, Bukayo Saka, Matheus
@@ -72,7 +79,7 @@ def _parse_pos_eligible(pos_field):
     e.g. ['M', 'F'], or [] if the field is empty/missing."""
     if not pos_field:
         return []
-    return [p.strip() for p in pos_field.split(',') if p.strip()]
+    return [p.strip() for p in pos_field.split(",") if p.strip()]
 
 
 def parse_player_stats(text):
@@ -89,14 +96,14 @@ def parse_player_stats(text):
     idx = {h: i for i, h in enumerate(header)}
     out = {}
     for r in rows[1:]:
-        raw_id = r[idx['ID']] if 'ID' in idx else ''
-        pid = raw_id.strip('*')
+        raw_id = r[idx["ID"]] if "ID" in idx else ""
+        pid = raw_id.strip("*")
         if not pid:
             continue
-        name = r[idx['Player']] if 'Player' in idx else pid
-        team = r[idx['Team']] if 'Team' in idx else None
-        pos_field = r[idx['Position']] if 'Position' in idx else ''
-        primary_pos = (pos_field.split(',')[0] or '').strip()
+        name = r[idx["Player"]] if "Player" in idx else pid
+        team = r[idx["Team"]] if "Team" in idx else None
+        pos_field = r[idx["Position"]] if "Position" in idx else ""
+        primary_pos = (pos_field.split(",")[0] or "").strip()
         pos_eligible = _parse_pos_eligible(pos_field)
         raw = {}
         for h, i in idx.items():
@@ -106,14 +113,14 @@ def parse_player_stats(text):
                 except (ValueError, TypeError):
                     raw[h] = r[i]
         out[pid] = {
-            'FPts': _f(r, idx, 'FPts'),
-            'FPG': _f(r, idx, 'FP/G'),
-            'GP': int(_f(r, idx, 'GP')),
-            'pos': primary_pos,
-            'posEligible': pos_eligible,
-            'name': name,
-            'team': team,
-            'raw': raw,
+            "FPts": _f(r, idx, "FPts"),
+            "FPG": _f(r, idx, "FP/G"),
+            "GP": int(_f(r, idx, "GP")),
+            "pos": primary_pos,
+            "posEligible": pos_eligible,
+            "name": name,
+            "team": team,
+            "raw": raw,
         }
     return out
 
@@ -132,30 +139,39 @@ def load_week(outfield_text, gk_text, label):
     a = parse_player_stats(outfield_text) if outfield_text else {}
     b = parse_player_stats(gk_text) if gk_text else {}
     merged = {**a, **b}
-    return {'label': label, 'stats': merged}
+    return {"label": label, "stats": merged}
 
 
 # ---------------------------------------------------------------------------
 # Claims & Drops (waiver moves)
 # ---------------------------------------------------------------------------
 
+
 def parse_claims_file(text):
     rows = parse_csv(text)
     if not rows:
-        return {'ok': False, 'error': 'Empty file.'}
+        return {"ok": False, "error": "Empty file."}
     header = rows[0]
     if len(header) < 9:
-        return {'ok': False, 'error': f'Expected 10 columns, got {len(header)}: {header}'}
+        return {"ok": False, "error": f"Expected 10 columns, got {len(header)}: {header}"}
     body = [r for r in rows[1:] if len(r) >= 9]
     parsed = []
     for i, r in enumerate(body):
-        parsed.append({
-            'player': r[0], 'playerTeam': r[1], 'pos': r[2], 'type': (r[3] or '').strip(),
-            'manager': canon_mgr(r[4]), 'bid': _to_float(r[5]),
-            'dateRaw': r[8], 'gw': (r[9].strip() if len(r) > 9 else ''),
-            'dt': parse_date(r[8]), '__i': i,
-        })
-    return {'ok': True, 'rows': parsed}
+        parsed.append(
+            {
+                "player": r[0],
+                "playerTeam": r[1],
+                "pos": r[2],
+                "type": (r[3] or "").strip(),
+                "manager": canon_mgr(r[4]),
+                "bid": _to_float(r[5]),
+                "dateRaw": r[8],
+                "gw": (r[9].strip() if len(r) > 9 else ""),
+                "dt": parse_date(r[8]),
+                "__i": i,
+            }
+        )
+    return {"ok": True, "rows": parsed}
 
 
 def _to_float(s, default=0.0):
@@ -169,27 +185,35 @@ def _to_float(s, default=0.0):
 # Trades (unverified against a real 2026-27 export as of GW1 — no trades yet)
 # ---------------------------------------------------------------------------
 
+
 def parse_trades_file(text):
     rows = parse_csv(text)
     if not rows:
-        return {'ok': False, 'error': 'Empty file.'}
+        return {"ok": False, "error": "Empty file."}
     header = rows[0]
     if len(header) < 7:
-        return {'ok': False, 'error': f'Expected 8 columns, got {len(header)}: {header}'}
+        return {"ok": False, "error": f"Expected 8 columns, got {len(header)}: {header}"}
     body = [r for r in rows[1:] if len(r) >= 7]
     parsed = []
     for r in body:
-        parsed.append({
-            'player': r[0], 'playerTeam': r[1], 'pos': r[2],
-            'from': canon_mgr(r[3]), 'to': canon_mgr(r[4]),
-            'dateRaw': r[6], 'gw': (r[7].strip() if len(r) > 7 else ''),
-        })
-    return {'ok': True, 'rows': parsed}
+        parsed.append(
+            {
+                "player": r[0],
+                "playerTeam": r[1],
+                "pos": r[2],
+                "from": canon_mgr(r[3]),
+                "to": canon_mgr(r[4]),
+                "dateRaw": r[6],
+                "gw": (r[7].strip() if len(r) > 7 else ""),
+            }
+        )
+    return {"ok": True, "rows": parsed}
 
 
 # ---------------------------------------------------------------------------
 # Team Standings export — multi-section CSV
 # ---------------------------------------------------------------------------
+
 
 def _parse_csv_raw(text):
     """Like parse_csv but keeps single-field rows (section titles / blank separators)."""
@@ -201,36 +225,36 @@ def _col_idx(header, name):
 
 
 def _parse_standings_section(section):
-    h = section['header']
-    i_rk, i_team, i_fpts, i_fpg = _col_idx(h, 'Rk'), _col_idx(h, 'Team'), _col_idx(h, 'FPts'), _col_idx(h, 'FP/G')
-    i_gp, i_g, i_of, i_pbl = _col_idx(h, 'GP'), _col_idx(h, 'G'), _col_idx(h, 'OF'), _col_idx(h, 'PBL')
+    h = section["header"]
+    i_rk, i_team, i_fpts, i_fpg = _col_idx(h, "Rk"), _col_idx(h, "Team"), _col_idx(h, "FPts"), _col_idx(h, "FP/G")
+    i_gp, i_g, i_of, i_pbl = _col_idx(h, "GP"), _col_idx(h, "G"), _col_idx(h, "OF"), _col_idx(h, "PBL")
     out = {}
-    for r in section['rows']:
+    for r in section["rows"]:
         team = canon_mgr(r[i_team])
         out[team] = {
-            'rank': int(_to_float(r[i_rk])) if i_rk != -1 else None,
-            'fpts': _to_float(r[i_fpts]) if i_fpts != -1 else 0.0,
-            'fpg': _to_float(r[i_fpg]) if i_fpg != -1 else 0.0,
-            'gp': int(_to_float(r[i_gp])) if i_gp != -1 else 0,
-            'gPts': _to_float(r[i_g]) if i_g != -1 else None,
-            'ofPts': _to_float(r[i_of]) if i_of != -1 else None,
-            'pbl': _to_float(r[i_pbl]) if i_pbl != -1 else None,
+            "rank": int(_to_float(r[i_rk])) if i_rk != -1 else None,
+            "fpts": _to_float(r[i_fpts]) if i_fpts != -1 else 0.0,
+            "fpg": _to_float(r[i_fpg]) if i_fpg != -1 else 0.0,
+            "gp": int(_to_float(r[i_gp])) if i_gp != -1 else 0,
+            "gPts": _to_float(r[i_g]) if i_g != -1 else None,
+            "ofPts": _to_float(r[i_of]) if i_of != -1 else None,
+            "pbl": _to_float(r[i_pbl]) if i_pbl != -1 else None,
         }
     return out
 
 
 def _parse_category_section(section):
-    h = section['header']
-    i_team, i_fpts = _col_idx(h, 'Team'), _col_idx(h, 'FPts')
+    h = section["header"]
+    i_team, i_fpts = _col_idx(h, "Team"), _col_idx(h, "FPts")
     cat_cols = h[4:]
     out = {}
-    for r in section['rows']:
+    for r in section["rows"]:
         team = canon_mgr(r[i_team])
         cats = {}
         for j, c in enumerate(cat_cols):
             idx = 4 + j
             cats[c] = _to_float(r[idx]) if idx < len(r) else 0.0
-        out[team] = {'fpts': _to_float(r[i_fpts]) if i_fpts != -1 else 0.0, 'cats': cats}
+        out[team] = {"fpts": _to_float(r[i_fpts]) if i_fpts != -1 else 0.0, "cats": cats}
     return out
 
 
@@ -240,33 +264,37 @@ def parse_standings_file(text):
     cur = None
     cur_header = None
     for r in raw_rows:
-        if len(r) == 0 or (len(r) == 1 and (r[0] or '').strip() == ''):
+        if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             cur = None
             cur_header = None
             continue
         if len(r) == 1:
             cur = r[0].strip()
             cur_header = None
-            sections.setdefault(cur, {'header': None, 'rows': []})
+            sections.setdefault(cur, {"header": None, "rows": []})
             continue
         if cur and not cur_header:
             cur_header = r
-            sections[cur]['header'] = r
+            sections[cur]["header"] = r
             continue
         if cur and cur_header:
-            sections[cur]['rows'].append(r)
+            sections[cur]["rows"].append(r)
 
-    missing = [s for s in STANDINGS_REQUIRED_SECTIONS if s not in sections or not sections[s]['header']]
+    missing = [s for s in STANDINGS_REQUIRED_SECTIONS if s not in sections or not sections[s]["header"]]
     if missing:
-        return {'ok': False, 'error': f'Missing expected section(s): {"; ".join(missing)}.', 'header': list(sections.keys())}
+        return {
+            "ok": False,
+            "error": f"Missing expected section(s): {'; '.join(missing)}.",
+            "header": list(sections.keys()),
+        }
 
     return {
-        'ok': True,
-        'standings': _parse_standings_section(sections['Standings']),
-        'pointsGk': _parse_category_section(sections['Standings - Points - Goalkeeper']),
-        'pointsOf': _parse_category_section(sections['Standings - Points - Outfielder']),
-        'statsGk': _parse_category_section(sections['Standings - Statistics - Goalkeeper']),
-        'statsOf': _parse_category_section(sections['Standings - Statistics - Outfielder']),
+        "ok": True,
+        "standings": _parse_standings_section(sections["Standings"]),
+        "pointsGk": _parse_category_section(sections["Standings - Points - Goalkeeper"]),
+        "pointsOf": _parse_category_section(sections["Standings - Points - Outfielder"]),
+        "statsGk": _parse_category_section(sections["Standings - Statistics - Goalkeeper"]),
+        "statsOf": _parse_category_section(sections["Standings - Statistics - Outfielder"]),
     }
 
 
@@ -289,7 +317,7 @@ def parse_standings_file(text):
 # teams each, both weeks).
 # ---------------------------------------------------------------------------
 
-_GAMEWEEK_TITLE_RE = re.compile(r'^Gameweek\s+0*(\d+)\s*$', re.I)
+_GAMEWEEK_TITLE_RE = re.compile(r"^Gameweek\s+0*(\d+)\s*$", re.I)
 
 
 def parse_gameweek_matchups(text):
@@ -313,12 +341,12 @@ def parse_gameweek_matchups(text):
     cur_gw = None
     cur_header = None
     for r in raw_rows:
-        if len(r) == 0 or (len(r) == 1 and (r[0] or '').strip() == ''):
+        if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             continue
         if len(r) == 1:
             m = _GAMEWEEK_TITLE_RE.match(r[0].strip())
             if m:
-                cur_gw = f'GW{m.group(1)}'
+                cur_gw = f"GW{m.group(1)}"
                 cur_header = None
                 by_gw.setdefault(cur_gw, [])
             else:
@@ -337,16 +365,22 @@ def parse_gameweek_matchups(text):
         away, away_fpts_s, home, home_fpts_s = r[0], r[1], r[2], r[3]
         away_fpts, home_fpts = _to_float(away_fpts_s), _to_float(home_fpts_s)
         if away_fpts > home_fpts:
-            away_result, home_result = 'W', 'L'
+            away_result, home_result = "W", "L"
         elif away_fpts < home_fpts:
-            away_result, home_result = 'L', 'W'
+            away_result, home_result = "L", "W"
         else:
-            away_result, home_result = 'D', 'D'
-        by_gw[cur_gw].append({
-            'gw': cur_gw, 'away': canon_mgr(away), 'home': canon_mgr(home),
-            'awayFPts': away_fpts, 'homeFPts': home_fpts,
-            'awayResult': away_result, 'homeResult': home_result,
-        })
+            away_result, home_result = "D", "D"
+        by_gw[cur_gw].append(
+            {
+                "gw": cur_gw,
+                "away": canon_mgr(away),
+                "home": canon_mgr(home),
+                "awayFPts": away_fpts,
+                "homeFPts": home_fpts,
+                "awayResult": away_result,
+                "homeResult": home_result,
+            }
+        )
     out = []
     for gw in sorted(by_gw.keys(), key=lambda g: int(g[2:])):
         out.extend(by_gw[gw])
@@ -363,6 +397,7 @@ def parse_gameweek_matchups(text):
 # roster and the starting XI directly, no name-matching needed.
 # ---------------------------------------------------------------------------
 
+
 def parse_team_roster_file(text):
     """Parses one FantraxTeamRoster<manager>.csv export. Returns
     {pid: {name, pos, team, status, FPts, FPG, GP}} for every player on that
@@ -372,31 +407,31 @@ def parse_team_roster_file(text):
     out = {}
     header = None
     for r in raw_rows:
-        if len(r) == 0 or (len(r) == 1 and (r[0] or '').strip() == ''):
+        if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             header = None
             continue
-        if len(r) >= 2 and r[0] == '' and r[1] in ('Goalkeeper', 'Outfielder'):
+        if len(r) >= 2 and r[0] == "" and r[1] in ("Goalkeeper", "Outfielder"):
             header = None
             continue
-        if r[0] == 'ID':
+        if r[0] == "ID":
             header = r
             continue
-        if r[0] == '' and len(r) >= 2 and r[1] == 'Totals':
+        if r[0] == "" and len(r) >= 2 and r[1] == "Totals":
             continue
         if header is None:
             continue
         idx = {h: i for i, h in enumerate(header)}
-        raw_id = r[idx['ID']] if 'ID' in idx and idx['ID'] < len(r) else ''
-        pid = raw_id.strip('*')
+        raw_id = r[idx["ID"]] if "ID" in idx and idx["ID"] < len(r) else ""
+        pid = raw_id.strip("*")
         if not pid:
             continue
         out[pid] = {
-            'name': r[idx['Player']] if 'Player' in idx and idx['Player'] < len(r) else pid,
-            'pos': (r[idx['Pos']] if 'Pos' in idx and idx['Pos'] < len(r) else '').split(',')[0].strip(),
-            'team': r[idx['Team']] if 'Team' in idx and idx['Team'] < len(r) else None,
-            'status': r[idx['Status']] if 'Status' in idx and idx['Status'] < len(r) else None,
-            'FPts': _f(r, idx, 'Fantasy Points'),
-            'FPG': _f(r, idx, 'Average Fantasy Points per Game'),
-            'GP': int(_f(r, idx, 'GP')),
+            "name": r[idx["Player"]] if "Player" in idx and idx["Player"] < len(r) else pid,
+            "pos": (r[idx["Pos"]] if "Pos" in idx and idx["Pos"] < len(r) else "").split(",")[0].strip(),
+            "team": r[idx["Team"]] if "Team" in idx and idx["Team"] < len(r) else None,
+            "status": r[idx["Status"]] if "Status" in idx and idx["Status"] < len(r) else None,
+            "FPts": _f(r, idx, "Fantasy Points"),
+            "FPG": _f(r, idx, "Average Fantasy Points per Game"),
+            "GP": int(_f(r, idx, "GP")),
         }
     return out

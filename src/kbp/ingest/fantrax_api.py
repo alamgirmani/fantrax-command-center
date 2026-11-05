@@ -33,6 +33,7 @@ treat totalPointsFor as "through gameweek N" without checking games_played /
 that the gameweek has actually finished — for an in-progress week it will be
 higher than any snapshot taken after that week's matches complete and lock.
 """
+
 import json
 
 # ---------------------------------------------------------------------------
@@ -46,16 +47,16 @@ import json
 # cross-checked against known real bids/records from the CSV-based pipeline).
 # ---------------------------------------------------------------------------
 TEAM_ID_TO_MGR = {
-    'f4joh944ms4ko7z2': 'Building Contrect',
-    'zhus7e23ms4ko7z3': 'Sutta_Vada_London',
-    'koguszkrms4ko7z3': "Goal Digger's XI",
-    'h1h1ieabms4ko7z2': 'Grey Wardens',
-    'hi9y8jrcms4ko7z2': 'TrustTheProcessFC',
-    '06uwgjr7ms4ko7z2': 'Pontifex ⚜️',
-    '8w95t9w3ms4ko7z2': 'Masters xi',
-    'nvf6xy8sms4ko7z2': 'Red Pichu1117',
-    '254ny96bms4ko7z3': 'Emperors United',
-    'c1p2t8xtms4ko7z3': 'Feviquick 11',
+    "f4joh944ms4ko7z2": "Building Contrect",
+    "zhus7e23ms4ko7z3": "Sutta_Vada_London",
+    "koguszkrms4ko7z3": "Goal Digger's XI",
+    "h1h1ieabms4ko7z2": "Grey Wardens",
+    "hi9y8jrcms4ko7z2": "TrustTheProcessFC",
+    "06uwgjr7ms4ko7z2": "Pontifex ⚜️",
+    "8w95t9w3ms4ko7z2": "Masters xi",
+    "nvf6xy8sms4ko7z2": "Red Pichu1117",
+    "254ny96bms4ko7z3": "Emperors United",
+    "c1p2t8xtms4ko7z3": "Feviquick 11",
 }
 
 
@@ -80,14 +81,18 @@ def parse_api_standings(obj):
     record, confirmed 2026-09-05."""
     out = {}
     for row in obj:
-        mgr = TEAM_ID_TO_MGR.get(row.get('teamId'))
+        mgr = TEAM_ID_TO_MGR.get(row.get("teamId"))
         if not mgr:
             continue
         out[mgr] = {
-            'rank': row.get('rank'),
-            'fpts': _to_float(row.get('totalPointsFor')),
-            'fpg': None, 'gp': None, 'gPts': None, 'ofPts': None, 'pbl': None,
-            'record': row.get('points'),  # e.g. "0-0-2", kept as a bonus field the CSV path never had
+            "rank": row.get("rank"),
+            "fpts": _to_float(row.get("totalPointsFor")),
+            "fpg": None,
+            "gp": None,
+            "gPts": None,
+            "ofPts": None,
+            "pbl": None,
+            "record": row.get("points"),  # e.g. "0-0-2", kept as a bonus field the CSV path never had
         }
     return out
 
@@ -104,24 +109,30 @@ def parse_api_matchups(obj, gw_label):
     scores when checked 2026-09-05, so period N = GWN so far, but this
     hasn't been confirmed for every week of the season)."""
     out = []
-    for m in obj.get('matchups', []):
-        away, home = m['away'], m['home']
-        away_mgr = TEAM_ID_TO_MGR.get(away.get('teamId'))
-        home_mgr = TEAM_ID_TO_MGR.get(home.get('teamId'))
+    for m in obj.get("matchups", []):
+        away, home = m["away"], m["home"]
+        away_mgr = TEAM_ID_TO_MGR.get(away.get("teamId"))
+        home_mgr = TEAM_ID_TO_MGR.get(home.get("teamId"))
         if not away_mgr or not home_mgr:
             continue
-        away_fpts, home_fpts = _to_float(away.get('score')), _to_float(home.get('score'))
+        away_fpts, home_fpts = _to_float(away.get("score")), _to_float(home.get("score"))
         if away_fpts > home_fpts:
-            away_result, home_result = 'W', 'L'
+            away_result, home_result = "W", "L"
         elif away_fpts < home_fpts:
-            away_result, home_result = 'L', 'W'
+            away_result, home_result = "L", "W"
         else:
-            away_result, home_result = 'D', 'D'
-        out.append({
-            'gw': gw_label, 'away': away_mgr, 'home': home_mgr,
-            'awayFPts': away_fpts, 'homeFPts': home_fpts,
-            'awayResult': away_result, 'homeResult': home_result,
-        })
+            away_result, home_result = "D", "D"
+        out.append(
+            {
+                "gw": gw_label,
+                "away": away_mgr,
+                "home": home_mgr,
+                "awayFPts": away_fpts,
+                "homeFPts": home_fpts,
+                "awayResult": away_result,
+                "homeResult": home_result,
+            }
+        )
     return out
 
 
@@ -136,13 +147,13 @@ def parse_api_team_rosters(obj):
     time, since that index is already the single source of truth for names
     and stays a one-line lookup rather than a duplicated mapping here."""
     out = {}
-    for team_id, team in obj.get('rosters', {}).items():
+    for team_id, team in obj.get("rosters", {}).items():
         mgr = TEAM_ID_TO_MGR.get(team_id)
         if not mgr:
             continue
         out[mgr] = [
-            {'playerId': item['id'], 'pos': item.get('position'), 'status': item.get('status')}
-            for item in team.get('rosterItems', [])
+            {"playerId": item["id"], "pos": item.get("position"), "status": item.get("status")}
+            for item in team.get("rosterItems", [])
         ]
     return out
 
@@ -155,36 +166,43 @@ def parse_api_draft_results(obj):
     (both must agree exactly, since it's the same real auction) rather than
     a live-updating input — the draft doesn't change after the fact."""
     out = []
-    for p in obj.get('draftPicks', []):
-        mgr = TEAM_ID_TO_MGR.get(p.get('teamId'))
-        out.append({'pick': p.get('pick'), 'manager': mgr, 'bid': _to_float(p.get('bid'), None), 'playerId': p.get('playerId')})
-    out.sort(key=lambda r: r['pick'] or 0)
+    for p in obj.get("draftPicks", []):
+        mgr = TEAM_ID_TO_MGR.get(p.get("teamId"))
+        out.append(
+            {"pick": p.get("pick"), "manager": mgr, "bid": _to_float(p.get("bid"), None), "playerId": p.get("playerId")}
+        )
+    out.sort(key=lambda r: r["pick"] or 0)
     return out
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     # Self-test against the fixtures captured live from the real API,
     # 2026-09-05 (see api_fixtures/) -- run this after any edit to the
     # parsers above to catch a schema break before it hits the real pipeline.
-    import os
     from kbp.paths import API_DIR
+
     FIX = str(API_DIR)
 
-    standings = parse_api_standings(json.load(open(f'{FIX}/getStandings_2026-09-05.json')))
-    assert standings['Emperors United']['rank'] == 9, standings['Emperors United']
-    assert standings['Emperors United']['record'] == '0-0-2'
-    assert standings['Building Contrect']['rank'] == 1
-    print('parse_api_standings OK —', {m: d['rank'] for m, d in standings.items()})
+    standings = parse_api_standings(json.load(open(f"{FIX}/getStandings_2026-09-05.json")))
+    assert standings["Emperors United"]["rank"] == 9, standings["Emperors United"]
+    assert standings["Emperors United"]["record"] == "0-0-2"
+    assert standings["Building Contrect"]["rank"] == 1
+    print("parse_api_standings OK —", {m: d["rank"] for m, d in standings.items()})
 
-    matchups = parse_api_matchups(json.load(open(f'{FIX}/getMatchupScores_period2_2026-09-05.json')), 'GW2')
-    eu_row = next(r for r in matchups if 'Emperors United' in (r['away'], r['home']))
-    assert eu_row['home'] == 'Emperors United' and eu_row['homeFPts'] == 83.25 and eu_row['away'] == 'Masters xi' and eu_row['awayFPts'] == 93.0
-    assert eu_row['homeResult'] == 'L' and eu_row['awayResult'] == 'W'
-    print('parse_api_matchups OK —', len(matchups), 'matchups, EU row:', eu_row)
+    matchups = parse_api_matchups(json.load(open(f"{FIX}/getMatchupScores_period2_2026-09-05.json")), "GW2")
+    eu_row = next(r for r in matchups if "Emperors United" in (r["away"], r["home"]))
+    assert (
+        eu_row["home"] == "Emperors United"
+        and eu_row["homeFPts"] == 83.25
+        and eu_row["away"] == "Masters xi"
+        and eu_row["awayFPts"] == 93.0
+    )
+    assert eu_row["homeResult"] == "L" and eu_row["awayResult"] == "W"
+    print("parse_api_matchups OK —", len(matchups), "matchups, EU row:", eu_row)
 
-    draft = parse_api_draft_results(json.load(open(f'{FIX}/getDraftResults_2026-09-05.json')))
+    draft = parse_api_draft_results(json.load(open(f"{FIX}/getDraftResults_2026-09-05.json")))
     assert len(draft) == 180
-    assert draft[0]['manager'] == 'TrustTheProcessFC' and draft[0]['bid'] == 476.0 and draft[0]['playerId'] == '05gcr'
-    print('parse_api_draft_results OK —', len(draft), 'picks, pick #1:', draft[0])
+    assert draft[0]["manager"] == "TrustTheProcessFC" and draft[0]["bid"] == 476.0 and draft[0]["playerId"] == "05gcr"
+    print("parse_api_draft_results OK —", len(draft), "picks, pick #1:", draft[0])
 
-    print('\nAll self-tests passed.')
+    print("\nAll self-tests passed.")

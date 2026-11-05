@@ -1,23 +1,25 @@
 """Freeze the inputs the tests run on: `python tests/make_fixture.py gw9`.
 Writes tests/fixtures/<name>.tar.gz from the live tree. Re-freeze deliberately (and re-approve the
 golden files with KBP_UPDATE_GOLDEN=1) when you want the tests to track a newer gameweek."""
+
 import sys
 import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [
-    *[f'config/{p.name}' for p in (ROOT / 'config').iterdir() if p.is_file()],
-    'data/state/live-season-state.json',
-    'data/raw/2026-27/current_rosters_v2.csv', 'data/raw/2026-27/free_agent_pool_2627.csv',
-    'data/raw/2026-27/players_2627_live.csv',
-    'data/reference/fair_value_v3_full.csv',
+    *[f"config/{p.name}" for p in (ROOT / "config").iterdir() if p.is_file()],
+    "data/state/live-season-state.json",
+    "data/raw/2026-27/current_rosters_v2.csv",
+    "data/raw/2026-27/free_agent_pool_2627.csv",
+    "data/raw/2026-27/players_2627_live.csv",
+    "data/reference/fair_value_v3_full.csv",
 ]
 
-if __name__ == '__main__':
-    name = sys.argv[1] if len(sys.argv) > 1 else 'gw9'
-    out = ROOT / 'tests' / 'fixtures' / f'{name}.tar.gz'
-    with tarfile.open(out, 'w:gz') as tar:
+if __name__ == "__main__":
+    name = sys.argv[1] if len(sys.argv) > 1 else "gw9"
+    out = ROOT / "tests" / "fixtures" / f"{name}.tar.gz"
+    with tarfile.open(out, "w:gz") as tar:
         for f in FILES:
             tar.add(ROOT / f, arcname=f)
-    print(f'wrote {out} ({out.stat().st_size / 1024:.0f} KB, {len(FILES)} files)')
+    print(f"wrote {out} ({out.stat().st_size / 1024:.0f} KB, {len(FILES)} files)")

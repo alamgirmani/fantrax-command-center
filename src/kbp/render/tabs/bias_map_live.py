@@ -43,19 +43,19 @@ never delete, just stop calling):
     no longer includes a Bias Map fragment at all (it moved to the live
     shell) — see that file's own updated NAV list.
 """
+
+import os
+
+from kbp import league as league
 from kbp.analytics import movement as movement
 from kbp.analytics import players as aplayers
 from kbp.analytics import waivers as waivers
 from kbp.domain import players as dplayers
 from kbp.domain import standings as standings
-from kbp.ingest import state_io as state_io
-from kbp import league as league
-import os
-from datetime import datetime
 from kbp.ingest import loaders
-from kbp.render.render_utils import esc, fmt1, money, dpp, eu_row
-
-from kbp.paths import STATE_PATH, TABS_DIR, REFERENCE
+from kbp.ingest import state_io as state_io
+from kbp.paths import REFERENCE, STATE_PATH, TABS_DIR
+from kbp.render.render_utils import esc, eu_row, fmt1, money
 
 # Keyword hints for "does this manager's ARCHETYPE LABEL make a churn-
 # frequency claim at all" — same idea as build_swot_behavior.py's HOT_HINTS/
@@ -71,26 +71,26 @@ from kbp.paths import STATE_PATH, TABS_DIR, REFERENCE
 # inside Building Contrect's "Fast Start" in engine_archetype_mismatch()
 # (live_pipeline.py) before being caught by inspecting real output. Verify
 # any new hint against every real label below before adding it.
-BIAS_HOT_HINTS = ['Churn', 'Wizard', 'Volume', 'Compulsive', 'Explosive', 'Fast Start', 'Loss-Chaser', 'Action-Bias']
-BIAS_COLD_HINTS = ['Ghost', 'Passive', 'Rare', 'Quietly', 'Risk-Averse', 'Status-Quo']
-
+BIAS_HOT_HINTS = ["Churn", "Wizard", "Volume", "Compulsive", "Explosive", "Fast Start", "Loss-Chaser", "Action-Bias"]
+BIAS_COLD_HINTS = ["Ghost", "Passive", "Rare", "Quietly", "Risk-Averse", "Status-Quo"]
 
 
 def you_tag(name):
-    return ' (you)' if name == league.USER_MGR else ''
+    return " (you)" if name == league.USER_MGR else ""
 
 
 def short_archetype(label, n=60):
     if not label:
-        return '&mdash;'
+        return "&mdash;"
     label = esc(label)
-    return label if len(label) <= n else label[:n].rsplit(' ', 1)[0] + '&hellip;'
+    return label if len(label) <= n else label[:n].rsplit(" ", 1)[0] + "&hellip;"
 
 
 # ---------------------------------------------------------------------------
 # per-manager verdict helpers (thin wrappers around live_pipeline output —
 # the actual computation lives there; this is presentation logic only)
 # ---------------------------------------------------------------------------
+
 
 def _pace_raw_counts_suffix(pace_row):
     """Appends the raw live/historical waiver-move and trade counts to a
@@ -106,11 +106,19 @@ def _pace_raw_counts_suffix(pace_row):
     discipline."""
     parts = [
         f"{pace_row['liveWaiver']} waiver move(s) this season"
-        + (f" vs. {pace_row['histWaiverAvg']:.1f}/season historically" if pace_row.get('histWaiverAvg') is not None else ""),
+        + (
+            f" vs. {pace_row['histWaiverAvg']:.1f}/season historically"
+            if pace_row.get("histWaiverAvg") is not None
+            else ""
+        ),
         f"{pace_row['liveTrades']} trade(s)"
-        + (f" vs. {pace_row['histTradeAvg']:.1f}/season historically" if pace_row.get('histTradeAvg') is not None else ""),
+        + (
+            f" vs. {pace_row['histTradeAvg']:.1f}/season historically"
+            if pace_row.get("histTradeAvg") is not None
+            else ""
+        ),
     ]
-    return ' (' + '; '.join(parts) + ')'
+    return " (" + "; ".join(parts) + ")"
 
 
 def pace_archetype_verdict(pace_row, archetype_label):
@@ -124,39 +132,68 @@ def pace_archetype_verdict(pace_row, archetype_label):
     _pace_raw_counts_suffix) -- the detail SWOT's now-cut build_behavior_table()
     used to show in its own columns, preserved here so this scorecard stays
     the sole, complete home for this judgment."""
-    label = archetype_label or ''
+    label = archetype_label or ""
     expects_hot = any(h.lower() in label.lower() for h in BIAS_HOT_HINTS)
     expects_cold = any(h.lower() in label.lower() for h in BIAS_COLD_HINTS)
-    expected = pace_row.get('expected')
-    live = pace_row['liveWaiver']
+    expected = pace_row.get("expected")
+    live = pace_row["liveWaiver"]
     ratio = (live / expected) if expected else None
     counts = _pace_raw_counts_suffix(pace_row)
 
     if not expects_hot and not expects_cold:
-        return {'tag': 'no-signal', 'label': 'no clear pace signal in this label',
-                'detail': "This archetype doesn't make a churn-frequency claim to test against live waiver pace — see the other sections below for what it DOES imply." + counts}
+        return {
+            "tag": "no-signal",
+            "label": "no clear pace signal in this label",
+            "detail": "This archetype doesn't make a churn-frequency claim to test against live waiver pace — see the other sections below for what it DOES imply."
+            + counts,
+        }
     if ratio is None:
-        return {'tag': 'early', 'label': 'too early to say',
-                'detail': 'No usable historical waiver baseline for this manager yet.' + counts}
+        return {
+            "tag": "early",
+            "label": "too early to say",
+            "detail": "No usable historical waiver baseline for this manager yet." + counts,
+        }
     if expects_hot and ratio >= 1.0:
-        return {'tag': 'holding', 'label': 'archetype holding',
-                'detail': f'Labeled a high-churn archetype — running at {ratio:.1f}&times; their own historical waiver pace so far, which matches.' + counts}
+        return {
+            "tag": "holding",
+            "label": "archetype holding",
+            "detail": f"Labeled a high-churn archetype — running at {ratio:.1f}&times; their own historical waiver pace so far, which matches."
+            + counts,
+        }
     if expects_cold and ratio <= 0.6:
-        return {'tag': 'holding', 'label': 'archetype holding',
-                'detail': f'Labeled a low-churn archetype — running at {ratio:.1f}&times; their own historical pace, quieter than the league, which matches.' + counts}
+        return {
+            "tag": "holding",
+            "label": "archetype holding",
+            "detail": f"Labeled a low-churn archetype — running at {ratio:.1f}&times; their own historical pace, quieter than the league, which matches."
+            + counts,
+        }
     if expects_hot and ratio < 0.5:
-        return {'tag': 'diverging', 'label': 'diverging &mdash; quieter than usual',
-                'detail': f'Labeled a high-churn archetype, but only running at {ratio:.1f}&times; their own historical pace so far.' + counts}
+        return {
+            "tag": "diverging",
+            "label": "diverging &mdash; quieter than usual",
+            "detail": f"Labeled a high-churn archetype, but only running at {ratio:.1f}&times; their own historical pace so far."
+            + counts,
+        }
     if expects_cold and ratio > 1.5:
-        return {'tag': 'diverging', 'label': 'diverging &mdash; busier than usual',
-                'detail': f'Labeled a low-churn archetype, but running at {ratio:.1f}&times; their own historical pace &mdash; well above their own history.' + counts}
-    return {'tag': 'mixed', 'label': 'partial match',
-            'detail': f'Running at {ratio:.1f}&times; historical pace &mdash; not a clean confirm or diverge yet.' + counts}
+        return {
+            "tag": "diverging",
+            "label": "diverging &mdash; busier than usual",
+            "detail": f"Labeled a low-churn archetype, but running at {ratio:.1f}&times; their own historical pace &mdash; well above their own history."
+            + counts,
+        }
+    return {
+        "tag": "mixed",
+        "label": "partial match",
+        "detail": f"Running at {ratio:.1f}&times; historical pace &mdash; not a clean confirm or diverge yet." + counts,
+    }
 
 
 PACE_VERDICT_COLOR = {
-    'holding': 'var(--status-good)', 'diverging': 'var(--status-critical)',
-    'mixed': 'var(--text-secondary)', 'no-signal': 'var(--text-muted)', 'early': 'var(--text-muted)',
+    "holding": "var(--status-good)",
+    "diverging": "var(--status-critical)",
+    "mixed": "var(--text-secondary)",
+    "no-signal": "var(--text-muted)",
+    "early": "var(--text-muted)",
 }
 
 
@@ -166,7 +203,8 @@ def most_lost_to(misses):
     if any rival shows up 2+ times (a real 'consistently losing to the same
     rival' tell), else None."""
     from collections import Counter
-    winners = [m['wonBy'] for m in misses if m.get('wonBy')]
+
+    winners = [m["wonBy"] for m in misses if m.get("wonBy")]
     if not winners:
         return None
     c = Counter(winners)
@@ -183,7 +221,10 @@ def most_lost_to(misses):
 # is judging EVERY manager, not just the user's own team.
 # ---------------------------------------------------------------------------
 
-def build_headline_findings(pace_rows, profiles, blended, drop_summary, reactive_rows, misses_summary, engine_mismatches, schedule_luck=None):
+
+def build_headline_findings(
+    pace_rows, profiles, blended, drop_summary, reactive_rows, misses_summary, engine_mismatches, schedule_luck=None
+):
     bullets = []
 
     # --- real schedule luck outlier (added 2026-09-03) — a manager whose
@@ -191,75 +232,96 @@ def build_headline_findings(pace_rows, profiles, blended, drop_summary, reactive
     # own real FPts would predict, in either direction. This is exactly the
     # "what a manager's raw stats don't show" pattern Bias Map exists for. ---
     if schedule_luck:
-        candidates = [r for r in schedule_luck if r['manager'] != league.USER_MGR]
+        candidates = [r for r in schedule_luck if r["manager"] != league.USER_MGR]
         if candidates:
-            top_luck = max(candidates, key=lambda r: abs(r['luckPts']))
-            if abs(top_luck['luckPts']) >= 1.5:
-                if top_luck['luckPts'] > 0:
-                    bullets.append(f"<b>{esc(top_luck['manager'])}</b> is {top_luck['w']}-{top_luck['d']}-{top_luck['l']} in real head-to-head but their own FPts output only supports an expected {fmt1(top_luck['expWins'])} wins against the full field &mdash; winning matchups their scoring doesn't back up yet.")
+            top_luck = max(candidates, key=lambda r: abs(r["luckPts"]))
+            if abs(top_luck["luckPts"]) >= 1.5:
+                if top_luck["luckPts"] > 0:
+                    bullets.append(
+                        f"<b>{esc(top_luck['manager'])}</b> is {top_luck['w']}-{top_luck['d']}-{top_luck['l']} in real head-to-head but their own FPts output only supports an expected {fmt1(top_luck['expWins'])} wins against the full field &mdash; winning matchups their scoring doesn't back up yet."
+                    )
                 else:
-                    bullets.append(f"<b>{esc(top_luck['manager'])}</b> is only {top_luck['w']}-{top_luck['d']}-{top_luck['l']} despite FPts output that would predict {fmt1(top_luck['expWins'])} wins against the full field &mdash; the unluckiest schedule in the league so far, real production not yet showing in the record.")
+                    bullets.append(
+                        f"<b>{esc(top_luck['manager'])}</b> is only {top_luck['w']}-{top_luck['d']}-{top_luck['l']} despite FPts output that would predict {fmt1(top_luck['expWins'])} wins against the full field &mdash; the unluckiest schedule in the league so far, real production not yet showing in the record."
+                    )
 
     # --- biggest archetype divergence (busier-than-labeled is the more
     # interesting/exploitable case -- a manager acting against a passive
     # label is a real behavior change worth watching) ---
     diverging = []
     for row in pace_rows:
-        m = row['manager']
+        m = row["manager"]
         if m == league.USER_MGR:
             continue
-        v = pace_archetype_verdict(row, profiles.get(m, {}).get('archetype'))
-        if v['tag'] == 'diverging' and row.get('expected'):
-            ratio = row['liveWaiver'] / row['expected']
-            diverging.append((ratio if 'busier' in v['label'] else -ratio, m, v, ratio))
+        v = pace_archetype_verdict(row, profiles.get(m, {}).get("archetype"))
+        if v["tag"] == "diverging" and row.get("expected"):
+            ratio = row["liveWaiver"] / row["expected"]
+            diverging.append((ratio if "busier" in v["label"] else -ratio, m, v, ratio))
     if diverging:
         diverging.sort(key=lambda t: -abs(t[0]))
         _, m, v, ratio = diverging[0]
-        arch = profiles.get(m, {}).get('archetype', '')
-        bullets.append(f"<b>{esc(m)}</b> is behaving against type: labeled &ldquo;{short_archetype(arch, 45)}&rdquo;, but running waiver activity at {ratio:.1f}&times; their own historical early-season pace &mdash; {v['label'].split('&mdash;')[-1].strip() if '&mdash;' in v['label'] else v['label']}.")
+        arch = profiles.get(m, {}).get("archetype", "")
+        bullets.append(
+            f"<b>{esc(m)}</b> is behaving against type: labeled &ldquo;{short_archetype(arch, 45)}&rdquo;, but running waiver activity at {ratio:.1f}&times; their own historical early-season pace &mdash; {v['label'].split('&mdash;')[-1].strip() if '&mdash;' in v['label'] else v['label']}."
+        )
 
     # --- cleanest archetype confirmation (a manager doing EXACTLY what
     # their label says, in the most extreme way -- useful because it means
     # the label is safe to bank on for baiting them) ---
-    holding = [(row, profiles.get(row['manager'], {}).get('archetype', '')) for row in pace_rows
-               if row['manager'] != league.USER_MGR]
-    zero_ghost = next((row for row, arch in holding if row['liveWaiver'] == 0 and 'ghost' in arch.lower()), None)
+    holding = [
+        (row, profiles.get(row["manager"], {}).get("archetype", ""))
+        for row in pace_rows
+        if row["manager"] != league.USER_MGR
+    ]
+    zero_ghost = next((row for row, arch in holding if row["liveWaiver"] == 0 and "ghost" in arch.lower()), None)
     if zero_ghost:
-        bullets.append(f"<b>{esc(zero_ghost['manager'])}</b> has made zero waiver claims all season &mdash; the cleanest archetype confirmation on the board for a manager labeled &ldquo;Ghost Manager.&rdquo;")
+        bullets.append(
+            f"<b>{esc(zero_ghost['manager'])}</b> has made zero waiver claims all season &mdash; the cleanest archetype confirmation on the board for a manager labeled &ldquo;Ghost Manager.&rdquo;"
+        )
 
     # --- live vs. projected trajectory outlier (biggest overperform) ---
     if blended:
-        rivals = [r for r in blended if r['team'] != league.USER_MGR and r.get('liveRank')]
+        rivals = [r for r in blended if r["team"] != league.USER_MGR and r.get("liveRank")]
         if rivals:
-            best = min(rivals, key=lambda r: r['liveRank'] - r['projRank'])
-            gap = best['projRank'] - best['liveRank']
+            best = min(rivals, key=lambda r: r["liveRank"] - r["projRank"])
+            gap = best["projRank"] - best["liveRank"]
             if gap >= 3:
-                article = 'an' if str(gap).startswith(('8', '11', '18')) else 'a'
-                bullets.append(f"<b>{esc(best['team'])}</b> projected {best['projRank']}{_ord(best['projRank'])} of 10 preseason, sits {best['liveRank']}{_ord(best['liveRank'])} live &mdash; {article} {gap}-spot jump this early is worth tracking as a real trajectory change, not just small-sample noise.")
-            worst = max(rivals, key=lambda r: r['liveRank'] - r['projRank'])
-            wgap = worst['liveRank'] - worst['projRank']
+                article = "an" if str(gap).startswith(("8", "11", "18")) else "a"
+                bullets.append(
+                    f"<b>{esc(best['team'])}</b> projected {best['projRank']}{_ord(best['projRank'])} of 10 preseason, sits {best['liveRank']}{_ord(best['liveRank'])} live &mdash; {article} {gap}-spot jump this early is worth tracking as a real trajectory change, not just small-sample noise."
+                )
+            worst = max(rivals, key=lambda r: r["liveRank"] - r["projRank"])
+            wgap = worst["liveRank"] - worst["projRank"]
             if wgap >= 3:
-                bullets.append(f"<b>{esc(worst['team'])}</b> projected {worst['projRank']}{_ord(worst['projRank'])} preseason, sits {worst['liveRank']}{_ord(worst['liveRank'])} live &mdash; the earliest sign a preseason &ldquo;favorite&rdquo; or &ldquo;safe mid-table&rdquo; tag might not hold this year.")
+                bullets.append(
+                    f"<b>{esc(worst['team'])}</b> projected {worst['projRank']}{_ord(worst['projRank'])} preseason, sits {worst['liveRank']}{_ord(worst['liveRank'])} live &mdash; the earliest sign a preseason &ldquo;favorite&rdquo; or &ldquo;safe mid-table&rdquo; tag might not hold this year."
+                )
 
     # --- biggest reactive-pickup premium paid league-wide ---
     if reactive_rows:
         top = reactive_rows[0]
-        bullets.append(f"<b>{esc(top['manager'])}</b> paid {money(top['bid'])} for {esc(top['name'])} after {top['gapPts']} pts were ALREADY on the board before the claim &mdash; the single biggest known-production premium paid by anyone this season so far.")
+        bullets.append(
+            f"<b>{esc(top['manager'])}</b> paid {money(top['bid'])} for {esc(top['name'])} after {top['gapPts']} pts were ALREADY on the board before the claim &mdash; the single biggest known-production premium paid by anyone this season so far."
+        )
 
     # --- repeat bid-loss rival (a real, actionable tell) ---
     for m, d in (misses_summary or {}).items():
-        mlt = most_lost_to(d['misses'])
+        mlt = most_lost_to(d["misses"])
         if mlt:
             rival, count, total = mlt
-            bullets.append(f"<b>{esc(m)}</b> has lost {count} of {total} contested bid(s) specifically to <b>{esc(rival)}</b> so far &mdash; a repeat pattern, not a coincidence yet, but worth watching.")
+            bullets.append(
+                f"<b>{esc(m)}</b> has lost {count} of {total} contested bid(s) specifically to <b>{esc(rival)}</b> so far &mdash; a repeat pattern, not a coincidence yet, but worth watching."
+            )
             break  # one is enough for the headline strip; the full pattern is in the bid-loss card
 
     # --- engine/archetype mismatch ---
     for m, res in (engine_mismatches or {}).items():
-        if m == league.USER_MGR or not res or res.get('flag') != 'mismatch':
+        if m == league.USER_MGR or not res or res.get("flag") != "mismatch":
             continue
-        arch = profiles.get(m, {}).get('archetype', '')
-        bullets.append(f"<b>{esc(m)}</b>'s live points don't match their label: &ldquo;{short_archetype(arch, 40)}&rdquo;, but {res['premiumShare']:.0f}% of their production is Premium-tier this season. {res['note'].split('. ')[-1] if '. ' in res['note'] else ''}")
+        arch = profiles.get(m, {}).get("archetype", "")
+        bullets.append(
+            f"<b>{esc(m)}</b>'s live points don't match their label: &ldquo;{short_archetype(arch, 40)}&rdquo;, but {res['premiumShare']:.0f}% of their production is Premium-tier this season. {res['note'].split('. ')[-1] if '. ' in res['note'] else ''}"
+        )
         break
 
     return bullets[:6]
@@ -267,8 +329,8 @@ def build_headline_findings(pace_rows, profiles, blended, drop_summary, reactive
 
 def _ord(n):
     if 10 <= n % 100 <= 20:
-        return 'th'
-    return {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+        return "th"
+    return {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
 
 
 # ---------------------------------------------------------------------------
@@ -276,11 +338,10 @@ def _ord(n):
 # ---------------------------------------------------------------------------
 
 
-
 def build_headline_card(bullets):
     if not bullets:
-        return ''
-    lis = ''.join(f'<li>{b}</li>' for b in bullets)
+        return ""
+    lis = "".join(f"<li>{b}</li>" for b in bullets)
     return f"""
 <div class="card bias-headline-card">
   <h2>This week's sharpest findings</h2>
@@ -302,34 +363,34 @@ def build_scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_m
     # must compute the real count itself rather than depend on the cut
     # card's side effect.
     cold_by_mgr = {}
-    for r in (watch or {}).get('rows', []):
-        cold_by_mgr[r['owner']] = cold_by_mgr.get(r['owner'], 0) + 1
+    for r in (watch or {}).get("rows", []):
+        cold_by_mgr[r["owner"]] = cold_by_mgr.get(r["owner"], 0) + 1
     rows_html = []
     for row in pace_rows:
-        m = row['manager']
-        arch = profiles.get(m, {}).get('archetype', '')
+        m = row["manager"]
+        arch = profiles.get(m, {}).get("archetype", "")
         pv = pace_archetype_verdict(row, arch)
-        d = drop_summary.get(m, {'numDrops': 0, 'numAdds': 0, 'regretDrops': []})
+        d = drop_summary.get(m, {"numDrops": 0, "numAdds": 0, "regretDrops": []})
         dv, _ = movement.manager_verdict(d, cold_by_mgr.get(m, 0))
         b = blended_by_team.get(m)
-        traj = '&mdash;'
-        if b and b.get('liveRank'):
-            delta = b['projRank'] - b['liveRank']
+        traj = "&mdash;"
+        if b and b.get("liveRank"):
+            delta = b["projRank"] - b["liveRank"]
             traj = f"{'&#9650;' if delta > 0 else ('&#9660;' if delta < 0 else '&#9679;')} live {b['liveRank']} vs. proj {b['projRank']}"
         em = engine_mismatches.get(m)
-        em_flag = em['flag'] if em else 'no live data yet'
+        em_flag = em["flag"] if em else "no live data yet"
         rows_html.append(
-            f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>'
+            f"<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>"
             f'<td style="font-size:11.5px;color:var(--text-secondary);" title="{esc(arch)}">{short_archetype(arch)}</td>'
-            f'<td><span style="color:{PACE_VERDICT_COLOR.get(pv["tag"], "var(--text-secondary)")};font-weight:700;" title="{esc(pv["detail"].replace("&times;","x"))}">{pv["label"]}</span></td>'
+            f'<td><span style="color:{PACE_VERDICT_COLOR.get(pv["tag"], "var(--text-secondary)")};font-weight:700;" title="{esc(pv["detail"].replace("&times;", "x"))}">{pv["label"]}</span></td>'
             f'<td><span style="color:{movement.VERDICT_COLOR.get(dv, "var(--text-secondary)")};font-weight:600;">{esc(dv)}</span></td>'
             f'<td style="font-size:12px;">{traj}</td>'
             f'<td style="font-size:11.5px;color:var(--text-secondary);">{esc(em_flag)}</td></tr>'
         )
     table = (
         '<table class="data-table"><thead><tr><th>Manager</th><th>Archetype (preseason)</th>'
-        '<th>Pace vs. archetype</th><th>Drop personality</th><th>Live vs. proj.</th><th>Engine vs. archetype</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
+        "<th>Pace vs. archetype</th><th>Drop personality</th><th>Live vs. proj.</th><th>Engine vs. archetype</th></tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -366,24 +427,26 @@ def build_bidloss_card(misses_summary):
             '<p class="card-sub">No failed waiver claims on record yet.</p></div>'
         )
     rows_html = []
-    for m, d in sorted(misses_summary.items(), key=lambda kv: -kv[1]['totalBidOnMisses']):
-        mlt = most_lost_to(d['misses'])
+    for m, d in sorted(misses_summary.items(), key=lambda kv: -kv[1]["totalBidOnMisses"]):
+        mlt = most_lost_to(d["misses"])
         if mlt:
             rival, count, total = mlt
-            tell = f'{count} of {total} losses to <b>{esc(rival)}</b> &mdash; a real tell'
+            tell = f"{count} of {total} losses to <b>{esc(rival)}</b> &mdash; a real tell"
         else:
-            tell = 'no repeat rival yet' if d['misses'] else '&mdash;'
+            tell = "no repeat rival yet" if d["misses"] else "&mdash;"
         rows_html.append(
             f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td><td class="num">{d["numMisses"]}</td>'
             f'<td class="num">{money(d["totalBidOnMisses"])}</td><td style="font-size:12px;">{tell}</td></tr>'
         )
     for m in league.MGR_ORDER:
         if m not in misses_summary:
-            rows_html.append(f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td><td class="num">0</td><td class="num">$0</td><td style="font-size:12px;color:var(--text-muted);">no misses on record</td></tr>')
+            rows_html.append(
+                f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td><td class="num">0</td><td class="num">$0</td><td style="font-size:12px;color:var(--text-muted);">no misses on record</td></tr>'
+            )
     table = (
         '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Misses</th>'
         '<th class="num">$ bid on losses</th><th>Pattern</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
+        f"<tbody>{''.join(rows_html)}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -406,26 +469,30 @@ def build_bidloss_card(misses_summary):
 # Do not silently bring either cut card back.
 
 
-
-
 def build_engine_mismatch_card(engine_mismatches, profiles):
     rows_html = []
     for m in league.MGR_ORDER:
         res = engine_mismatches.get(m)
         if not res:
-            rows_html.append(f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td><td colspan="3" style="color:var(--text-muted);font-size:12px;">No live engine data yet.</td></tr>')
+            rows_html.append(
+                f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td><td colspan="3" style="color:var(--text-muted);font-size:12px;">No live engine data yet.</td></tr>'
+            )
             continue
-        color = 'var(--status-critical)' if res['flag'] == 'mismatch' else ('var(--text-muted)' if 'untested' in res['flag'] else 'var(--status-good)')
+        color = (
+            "var(--status-critical)"
+            if res["flag"] == "mismatch"
+            else ("var(--text-muted)" if "untested" in res["flag"] else "var(--status-good)")
+        )
         rows_html.append(
-            f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>'
+            f"<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>"
             f'<td class="num">{res["premiumShare"]:.0f}%</td>'
             f'<td><span style="color:{color};font-weight:700;">{esc(res["flag"])}</span></td>'
             f'<td style="font-size:11.5px;color:var(--text-secondary);">{res["note"]}</td></tr>'
         )
     table = (
         '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Premium-tier share of live pts</th>'
-        '<th>Flag</th><th>Note</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
+        "<th>Flag</th><th>Note</th></tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody></table>"
     )
     return f"""
 <div class="card">
@@ -446,12 +513,10 @@ def build_engine_mismatch_card(engine_mismatches, profiles):
 # this back.
 
 
-
-
 def unverified_label(r):
-    if r['unverified']:
-        return 'lineup unverified &mdash; stored lineup is %.1f pts off the real score' % abs(r['snapshot_gap'])
-    return 'thin &mdash; not asserted' if r['thin'] else 'clear'
+    if r["unverified"]:
+        return "lineup unverified &mdash; stored lineup is %.1f pts off the real score" % abs(r["snapshot_gap"])
+    return "thin &mdash; not asserted" if r["thin"] else "clear"
 
 
 def build_outcome_flip_card(state, players):
@@ -466,31 +531,29 @@ def build_outcome_flip_card(state, players):
         )
     by_mgr = {}
     for r in rows:
-        by_mgr[r['mgr']] = by_mgr.get(r['mgr'], 0) + (1 if r['asserted'] else 0)
-    tally = ', '.join(f'{esc(m)} {n}' for m, n in sorted(by_mgr.items(), key=lambda kv: -kv[1]) if n)
-    body = ''.join(
-        f'<tr{eu_row(r["mgr"])}><td>{esc(r["gw"])}</td><td>{esc(r["mgr"])}</td><td>{esc(r["opp"])}</td>'
+        by_mgr[r["mgr"]] = by_mgr.get(r["mgr"], 0) + (1 if r["asserted"] else 0)
+    tally = ", ".join(f"{esc(m)} {n}" for m, n in sorted(by_mgr.items(), key=lambda kv: -kv[1]) if n)
+    body = "".join(
+        f"<tr{eu_row(r['mgr'])}><td>{esc(r['gw'])}</td><td>{esc(r['mgr'])}</td><td>{esc(r['opp'])}</td>"
         f'<td class="num">{r["own"]:.2f}&ndash;{r["opp_score"]:.2f}</td>'
         f'<td>{esc(r["bench_player"])} <span style="color:var(--text-muted);">({fmt1(r["bench_pts"])})</span></td>'
         f'<td>{esc(r["started_player"])} <span style="color:var(--text-muted);">({fmt1(r["started_pts"])})</span></td>'
         f'<td class="num">{r["margin"]:+.1f}</td>'
-        f'<td>{unverified_label(r)}</td></tr>'
+        f"<td>{unverified_label(r)}</td></tr>"
         for r in rows
     )
     table = (
         '<table class="data-table"><thead><tr><th>GW</th><th>Manager</th><th>Lost to</th><th class="num">Score</th>'
         '<th>Benched (pts)</th><th>Started instead (pts)</th><th class="num">Margin after swap</th><th>Confidence</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
+        f"<tbody>{body}</tbody></table>"
     )
     return f"""
 <div class="card">
   <h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2>
-  <p class="card-sub">Losses a same-position bench swap would have flipped, by margin (under 2.5 = thin, not asserted). Autosub applied first: a starter with 0 games is replaced by the best same-position bench player. Unverified = stored lineup misses the real score by more than 3. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or 'none'}.</p>
+  <p class="card-sub">Losses a same-position bench swap would have flipped, by margin (under 2.5 = thin, not asserted). Autosub applied first: a starter with 0 games is replaced by the best same-position bench player. Unverified = stored lineup misses the real score by more than 3. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {tally or "none"}.</p>
   <div style="overflow-x:auto;">{table}</div>
 </div>
 """
-
-
 
 
 SHELL_EXTRA_CSS = """
@@ -502,31 +565,39 @@ SHELL_EXTRA_CSS = """
 
 def build_page(state_path=STATE_PATH):
     import json as _json
+
     state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
 
     players_orig = state_io.build_players_index()
     players = state_io.build_players_index()
-    dplayers.apply_ownership_updates(players, state['claim_pairs'], state.get('trade_events'))
-    dplayers.refresh_positions_from_live_stats(players, state.get('player_weeks'))
+    dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
+    dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
 
-    with open(REFERENCE / 'manager_profiles_v2.json') as f:
+    with open(REFERENCE / "manager_profiles_v2.json") as f:
         profiles = _json.load(f)
 
     from kbp.ingest.loaders import load_mgr_txn as _load_mgr_txn
-    mgr_txn = _load_mgr_txn()
-    pace_rows = waivers.waiver_pace_table(state['claim_pairs'], state['trade_events'], state['standings_weeks'], mgr_txn)
 
-    latest_week = state['player_weeks'][-1] if state['player_weeks'] else None
-    elapsed_gw = state['meta']['elapsed_gw']
-    live_standings = standings.live_standings_with_real_rank(state['standings_weeks'], state.get('matchups', {})) if state['standings_weeks'] else {}
+    mgr_txn = _load_mgr_txn()
+    pace_rows = waivers.waiver_pace_table(
+        state["claim_pairs"], state["trade_events"], state["standings_weeks"], mgr_txn
+    )
+
+    latest_week = state["player_weeks"][-1] if state["player_weeks"] else None
+    elapsed_gw = state["meta"]["elapsed_gw"]
+    live_standings = (
+        standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
+        if state["standings_weeks"]
+        else {}
+    )
     blended = standings.blended_team_ranks(league.PROJECTED, live_standings, elapsed_gw) if elapsed_gw else []
-    blended_by_team = {r['team']: r for r in blended}
+    blended_by_team = {r["team"]: r for r in blended}
 
     timeline = movement.build_asset_timeline(state, players_orig, players)
     drop_summary = movement.drop_pattern_summary(timeline)
-    reactive_rows = movement.reactive_pickup_watch(timeline, state['player_weeks'])
-    misses_summary = movement.failed_bid_summary(state.get('failed_bids'), state['claim_pairs'])
-    traits_result = aplayers.player_traits(state['player_weeks'], players)
+    reactive_rows = movement.reactive_pickup_watch(timeline, state["player_weeks"])
+    misses_summary = movement.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"])
+    traits_result = aplayers.player_traits(state["player_weeks"], players)
     # Same shared replacement-level gate Player Movement uses (see
     # movement.holding_too_long_watch's docstring) -- this call site was found
     # 2026-09-09 still on the pre-fix 2-arg signature (silently stale since
@@ -536,34 +607,60 @@ def build_page(state_path=STATE_PATH):
     # moving the shared implementation to live_pipeline.py so both builders
     # can only ever call the same, current version.
     replacement_fpg_by_pos = waivers.replacement_fpg_by_position(loaders.load_free_agents(), latest_week, players)
-    watch = movement.holding_too_long_watch(timeline, traits_result, state['player_weeks'], replacement_fpg_by_pos)
+    watch = movement.holding_too_long_watch(timeline, traits_result, state["player_weeks"], replacement_fpg_by_pos)
 
-    engines = aplayers.manager_engines(players, latest_week, player_weeks=state['player_weeks']) if latest_week else {}
+    engines = aplayers.manager_engines(players, latest_week, player_weeks=state["player_weeks"]) if latest_week else {}
     engine_mismatches = {
-        m: aplayers.engine_archetype_mismatch(m, engines.get(m), profiles.get(m, {}).get('archetype'))
+        m: aplayers.engine_archetype_mismatch(m, engines.get(m), profiles.get(m, {}).get("archetype"))
         for m in league.MGR_ORDER
     }
 
-    schedule_luck = standings.real_schedule_luck(state['matchups'], state['standings_weeks']) if state.get('matchups') else []
+    schedule_luck = (
+        standings.real_schedule_luck(state["matchups"], state["standings_weeks"]) if state.get("matchups") else []
+    )
 
-    headline_bullets = build_headline_findings(pace_rows, profiles, blended, drop_summary, reactive_rows, misses_summary, engine_mismatches, schedule_luck)
+    headline_bullets = build_headline_findings(
+        pace_rows, profiles, blended, drop_summary, reactive_rows, misses_summary, engine_mismatches, schedule_luck
+    )
 
-    holding_count = sum(1 for row in pace_rows for _ in [pace_archetype_verdict(row, profiles.get(row['manager'], {}).get('archetype'))] if _['tag'] == 'holding')
-    diverging_count = sum(1 for row in pace_rows for _ in [pace_archetype_verdict(row, profiles.get(row['manager'], {}).get('archetype'))] if _['tag'] == 'diverging')
-    mismatch_count = sum(1 for res in engine_mismatches.values() if res and res.get('flag') == 'mismatch')
+    holding_count = sum(
+        1
+        for row in pace_rows
+        for _ in [pace_archetype_verdict(row, profiles.get(row["manager"], {}).get("archetype"))]
+        if _["tag"] == "holding"
+    )
+    diverging_count = sum(
+        1
+        for row in pace_rows
+        for _ in [pace_archetype_verdict(row, profiles.get(row["manager"], {}).get("archetype"))]
+        if _["tag"] == "diverging"
+    )
+    mismatch_count = sum(1 for res in engine_mismatches.values() if res and res.get("flag") == "mismatch")
 
     kpi_tiles = [
-        {'label': 'Archetypes holding', 'value': str(holding_count), 'sub': 'of 10 managers, on pace vs. their own label'},
-        {'label': 'Archetypes diverging', 'value': str(diverging_count), 'sub': 'behaving against their preseason label'},
-        {'label': 'Engine/archetype mismatches', 'value': str(mismatch_count), 'sub': 'value-tier composition contradicts the label'},
+        {
+            "label": "Archetypes holding",
+            "value": str(holding_count),
+            "sub": "of 10 managers, on pace vs. their own label",
+        },
+        {
+            "label": "Archetypes diverging",
+            "value": str(diverging_count),
+            "sub": "behaving against their preseason label",
+        },
+        {
+            "label": "Engine/archetype mismatches",
+            "value": str(mismatch_count),
+            "sub": "value-tier composition contradicts the label",
+        },
     ]
-    kpi_html = ''.join(
+    kpi_html = "".join(
         f'<div class="stat-tile"><div class="tile-label">{esc(t["label"])}</div>'
         f'<div class="tile-value">{esc(t["value"])}</div><div class="tile-sub">{esc(t["sub"])}</div></div>'
         for t in kpi_tiles
     )
 
-    weeks_loaded = ', '.join(state['meta']['weeks_loaded']) or 'none yet'
+    weeks_loaded = ", ".join(state["meta"]["weeks_loaded"]) or "none yet"
     section = f"""<style>
 {SHELL_EXTRA_CSS}
 </style>
@@ -589,9 +686,9 @@ def build_page(state_path=STATE_PATH):
     return section
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     section = build_page()
-    out_path = str(TABS_DIR / 'tab_bias.html')
-    with open(out_path, 'w') as f:
+    out_path = str(TABS_DIR / "tab_bias.html")
+    with open(out_path, "w") as f:
         f.write(section)
-    print(f'Wrote {out_path}, {os.path.getsize(out_path)/1024:.1f} KB')
+    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

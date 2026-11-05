@@ -1,5 +1,7 @@
 """kbp.domain.rules -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+
 import re
+
 from kbp.ingest.csv_parsers import norm_name
 
 
@@ -30,42 +32,48 @@ def classify_claim_pool(bid):
     Returns 'free_pickup' for a $0 bid (the post-Friday-clear free-agent
     grab), 'paid_bid' otherwise (a competitive bid -- FA pool Mon-Fri or
     Waiver pool Tue/Thu, indistinguishable from bid amount alone)."""
-    return 'free_pickup' if not bid else 'paid_bid'
+    return "free_pickup" if not bid else "paid_bid"
 
 
 def _build_trade_event(rows, players_index, season_fpts_fn):
-    name_idx = {norm_name(p.get('name')): pid for pid, p in players_index.items()}
-    teams = [t for t in dict.fromkeys([r['from'] for r in rows] + [r['to'] for r in rows]) if t != '(Drop)']
+    name_idx = {norm_name(p.get("name")): pid for pid, p in players_index.items()}
+    teams = [t for t in dict.fromkeys([r["from"] for r in rows] + [r["to"] for r in rows]) if t != "(Drop)"]
     assets = []
     for r in rows:
-        bm = re.search(r'Budget Amount:?\s*\$?([\d.]+)', r['player'] or '', re.I)
+        bm = re.search(r"Budget Amount:?\s*\$?([\d.]+)", r["player"] or "", re.I)
         if bm:
-            assets.append({'type': 'budget', 'amount': float(bm.group(1)), 'from': r['from'], 'to': r['to']})
+            assets.append({"type": "budget", "amount": float(bm.group(1)), "from": r["from"], "to": r["to"]})
             continue
-        pid = name_idx.get(norm_name(r['player']))
+        pid = name_idx.get(norm_name(r["player"]))
         pl = players_index.get(pid) if pid else None
-        assets.append({
-            'type': 'player', 'player': r['player'], 'team': r['playerTeam'], 'pos': r['pos'],
-            'from': r['from'], 'to': r['to'],
-            'fairValue': pl.get('fairValue') if pl else None,
-            'fpts': season_fpts_fn(pid) if pid else None,
-        })
-    return {'dt': rows[0]['dateRaw'], 'gw': rows[0]['gw'], 'teams': teams, 'assets': assets}
+        assets.append(
+            {
+                "type": "player",
+                "player": r["player"],
+                "team": r["playerTeam"],
+                "pos": r["pos"],
+                "from": r["from"],
+                "to": r["to"],
+                "fairValue": pl.get("fairValue") if pl else None,
+                "fpts": season_fpts_fn(pid) if pid else None,
+            }
+        )
+    return {"dt": rows[0]["dateRaw"], "gw": rows[0]["gw"], "teams": teams, "assets": assets}
 
 
 def group_trades(rows, players_index, season_fpts_fn):
-    executed = [r for r in rows if r['gw'] != '']
-    failed_raw = [r for r in rows if r['gw'] == '']
+    executed = [r for r in rows if r["gw"] != ""]
+    failed_raw = [r for r in rows if r["gw"] == ""]
 
     def by_dt(lst):
         g = {}
         for r in lst:
-            g.setdefault(r['dateRaw'], []).append(r)
+            g.setdefault(r["dateRaw"], []).append(r)
         return list(g.values())
 
     return {
-        'events': [_build_trade_event(g, players_index, season_fpts_fn) for g in by_dt(executed)],
-        'failedEvents': [_build_trade_event(g, players_index, season_fpts_fn) for g in by_dt(failed_raw)],
+        "events": [_build_trade_event(g, players_index, season_fpts_fn) for g in by_dt(executed)],
+        "failedEvents": [_build_trade_event(g, players_index, season_fpts_fn) for g in by_dt(failed_raw)],
     }
 
 
@@ -76,13 +84,13 @@ def group_trades(rows, players_index, season_fpts_fn):
 # Fantrax active-roster legal shape for this league (per SWOT prose: "3-5 active
 # defenders", "3-max active forwards" mentioned for EU's roster) — used only to
 # label a position group, not to enforce a hard formation rule here.
-POS_ORDER = ['G', 'D', 'M', 'F']
+POS_ORDER = ["G", "D", "M", "F"]
 
 
 def match_starters_to_pids(starter_names, players_index):
     """starter_names: list[str] of plain-text player names as the user typed them.
     Returns (matched: {pid: name}, unmatched: [name])."""
-    name_idx = {norm_name(p.get('name')): pid for pid, p in players_index.items()}
+    name_idx = {norm_name(p.get("name")): pid for pid, p in players_index.items()}
     matched, unmatched = {}, []
     for nm in starter_names:
         pid = name_idx.get(norm_name(nm))
@@ -139,9 +147,9 @@ def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_i
             return 0.0
         if prior_week_stats is not None:
             prior = prior_week_stats.get(pid)
-            prior_fpts = prior['FPts'] if prior else 0.0
-            return cur['FPts'] - prior_fpts
-        return cur['FPts']
+            prior_fpts = prior["FPts"] if prior else 0.0
+            return cur["FPts"] - prior_fpts
+        return cur["FPts"]
 
     def featured(pid):
         """True if this player recorded at least one real-world appearance
@@ -152,9 +160,9 @@ def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_i
         cur = week_stats.get(pid)
         if not cur:
             return False
-        cur_gp = cur.get('GP', 0)
+        cur_gp = cur.get("GP", 0)
         if prior_week_stats is not None:
-            prior_gp = (prior_week_stats.get(pid) or {}).get('GP', 0)
+            prior_gp = (prior_week_stats.get(pid) or {}).get("GP", 0)
             return (cur_gp - prior_gp) >= 1
         return cur_gp >= 1
 
@@ -164,8 +172,11 @@ def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_i
     def row(pid):
         p = players_index.get(pid, {})
         return {
-            'pid': pid, 'name': p.get('name', pid), 'pos': p.get('pos', ''),
-            'pts': round(week_pts(pid), 2), 'featured': featured(pid),
+            "pid": pid,
+            "name": p.get("name", pid),
+            "pos": p.get("pos", ""),
+            "pts": round(week_pts(pid), 2),
+            "featured": featured(pid),
         }
 
     starter_rows = [row(pid) for pid in starters]
@@ -176,21 +187,21 @@ def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_i
     subbed_in_pids = set()
     effective_starter_rows = []
     for s in starter_rows:
-        if s['featured']:
+        if s["featured"]:
             effective_starter_rows.append(s)
             continue
-        pos = (s['pos'] or '')[:1]
-        candidates = [b for b in bench_rows if (b['pos'] or '')[:1] == pos and b['pid'] not in subbed_in_pids]
+        pos = (s["pos"] or "")[:1]
+        candidates = [b for b in bench_rows if (b["pos"] or "")[:1] == pos and b["pid"] not in subbed_in_pids]
         if not candidates:
             effective_starter_rows.append(s)  # no like-for-like bench cover available — stays as-is
             continue
-        best = max(candidates, key=lambda b: b['pts'])
-        auto_subs.append({'starterOut': s, 'benchIn': best})
-        subbed_in_pids.add(best['pid'])
+        best = max(candidates, key=lambda b: b["pts"])
+        auto_subs.append({"starterOut": s, "benchIn": best})
+        subbed_in_pids.add(best["pid"])
         effective_starter_rows.append(best)
 
-    team_pts_from_xi = round(sum(r['pts'] for r in effective_starter_rows), 2)
-    auto_subbed_out_pids = {a['starterOut']['pid'] for a in auto_subs}
+    team_pts_from_xi = round(sum(r["pts"] for r in effective_starter_rows), 2)
+    auto_subbed_out_pids = {a["starterOut"]["pid"] for a in auto_subs}
 
     # ---- purely descriptive: bench players who scored more than a same-
     # position starter this week (excluding starters already handled by an
@@ -199,25 +210,28 @@ def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_i
     # knowable/actionable at selection time.
     bench_outscored = []
     for s in starter_rows:
-        if s['pid'] in auto_subbed_out_pids:
+        if s["pid"] in auto_subbed_out_pids:
             continue
-        pos = (s['pos'] or '')[:1]
-        same_pos_bench = [b for b in bench_rows if (b['pos'] or '')[:1] == pos]
-        beaters = [b for b in same_pos_bench if b['pts'] > s['pts']]
+        pos = (s["pos"] or "")[:1]
+        same_pos_bench = [b for b in bench_rows if (b["pos"] or "")[:1] == pos]
+        beaters = [b for b in same_pos_bench if b["pts"] > s["pts"]]
         if beaters:
-            best = max(beaters, key=lambda b: b['pts'])
-            bench_outscored.append({'started': s, 'benchBeat': best, 'ptsDiff': round(best['pts'] - s['pts'], 2)})
+            best = max(beaters, key=lambda b: b["pts"])
+            bench_outscored.append({"started": s, "benchBeat": best, "ptsDiff": round(best["pts"] - s["pts"], 2)})
 
     undervalued_bench_map = {}
     for entry in bench_outscored:
-        undervalued_bench_map[entry['benchBeat']['pid']] = entry['benchBeat']
+        undervalued_bench_map[entry["benchBeat"]["pid"]] = entry["benchBeat"]
     undervalued_bench = list(undervalued_bench_map.values())
 
     return {
-        'manager': manager, 'teamPtsFromXI': team_pts_from_xi,
-        'starters': starter_rows, 'bench': bench_rows,
-        'autoSubs': auto_subs, 'benchOutscored': bench_outscored,
-        'undervaluedBench': undervalued_bench,
+        "manager": manager,
+        "teamPtsFromXI": team_pts_from_xi,
+        "starters": starter_rows,
+        "bench": bench_rows,
+        "autoSubs": auto_subs,
+        "benchOutscored": bench_outscored,
+        "undervaluedBench": undervalued_bench,
     }
 
 
@@ -229,24 +243,24 @@ def update_bench_watch(state, gw_label, starting_xi_reports):
     fairly-knowable signal that they've become selection-worthy, which the
     per-gameweek check alone can't distinguish from one-off luck.
     state['bench_watch'][mgr][pid] = {name, pos, weeksFlagged, gws: [gwLabel,...]}"""
-    state.setdefault('bench_watch', {})
+    state.setdefault("bench_watch", {})
     for mgr, rep in starting_xi_reports.items():
-        state['bench_watch'].setdefault(mgr, {})
-        for b in rep.get('undervaluedBench', []):
-            pid = b['pid']
-            entry = state['bench_watch'][mgr].setdefault(
-                pid, {'name': b['name'], 'pos': b['pos'], 'weeksFlagged': 0, 'gws': []})
-            if gw_label not in entry['gws']:
-                entry['gws'].append(gw_label)
-                entry['weeksFlagged'] = len(entry['gws'])
-            entry['name'] = b['name']  # keep name current in case of a data refresh
+        state["bench_watch"].setdefault(mgr, {})
+        for b in rep.get("undervaluedBench", []):
+            pid = b["pid"]
+            entry = state["bench_watch"][mgr].setdefault(
+                pid, {"name": b["name"], "pos": b["pos"], "weeksFlagged": 0, "gws": []}
+            )
+            if gw_label not in entry["gws"]:
+                entry["gws"].append(gw_label)
+                entry["weeksFlagged"] = len(entry["gws"])
+            entry["name"] = b["name"]  # keep name current in case of a data refresh
     return state
 
 
 # ---------------------------------------------------------------------------
 # Player live metrics (mirrors metricsFor) — cost-points / fair-value use
 # ---------------------------------------------------------------------------
-
 
 
 def _canon_gw_label(v):
@@ -260,8 +274,8 @@ def _canon_gw_label(v):
     s = str(v).strip()
     if not s:
         return None
-    m = re.search(r'(\d+)', s)
-    return f'GW{m.group(1)}' if m else s
+    m = re.search(r"(\d+)", s)
+    return f"GW{m.group(1)}" if m else s
 
 
 def points_since_acquisition(pid, acquired_gw, player_weeks):
@@ -277,14 +291,14 @@ def points_since_acquisition(pid, acquired_gw, player_weeks):
     if not player_weeks:
         return 0.0
     acquired_gw = _canon_gw_label(acquired_gw)
-    labels = [w['label'] for w in player_weeks]
-    latest_row = player_weeks[-1]['stats'].get(pid)
-    latest_fpts = latest_row['FPts'] if latest_row else 0.0
+    labels = [w["label"] for w in player_weeks]
+    latest_row = player_weeks[-1]["stats"].get(pid)
+    latest_fpts = latest_row["FPts"] if latest_row else 0.0
 
     if acquired_gw in labels:
         idx = labels.index(acquired_gw)
         baseline_week = player_weeks[idx - 1] if idx > 0 else None
-        baseline_fpts = baseline_week['stats'].get(pid, {}).get('FPts', 0.0) if baseline_week else 0.0
+        baseline_fpts = baseline_week["stats"].get(pid, {}).get("FPts", 0.0) if baseline_week else 0.0
         return round(max(latest_fpts - baseline_fpts, 0.0), 2)
 
     # acquired_gw hasn't been loaded yet. Common case: a claim processed
@@ -295,8 +309,9 @@ def points_since_acquisition(pid, acquired_gw, player_weeks):
     # effect). Only fall back to the full-season total when the acquisition
     # can't be placed at all (e.g. predates every week we have loaded).
     def _gw_num(label):
-        m = re.search(r'(\d+)', label or '')
+        m = re.search(r"(\d+)", label or "")
         return int(m.group(1)) if m else None
+
     acquired_num, latest_num = _gw_num(acquired_gw), _gw_num(labels[-1])
     if acquired_num is not None and latest_num is not None and acquired_num > latest_num:
         return 0.0
@@ -311,6 +326,7 @@ def points_since_acquisition(pid, acquired_gw, player_weeks):
 # into drop patterns... who's holding it too long or who's getting value by
 # holding it too long or cutting off the loss early."
 # ---------------------------------------------------------------------------
+
 
 def points_between(pid, start_gw, end_gw, player_weeks, start_inclusive=False, end_inclusive=False):
     """Cumulative FPts scored by pid within a gameweek window, using the
@@ -369,12 +385,12 @@ def points_between(pid, start_gw, end_gw, player_weeks, start_inclusive=False, e
     all (player_weeks is empty)."""
     if not player_weeks:
         return None
-    labels = [w['label'] for w in player_weeks]
+    labels = [w["label"] for w in player_weeks]
 
     def gw_num(label):
         if label is None:
             return None
-        m = re.search(r'(\d+)', str(label))
+        m = re.search(r"(\d+)", str(label))
         return int(m.group(1)) if m else None
 
     nums = [gw_num(l) for l in labels]
@@ -400,14 +416,14 @@ def points_between(pid, start_gw, end_gw, player_weeks, start_inclusive=False, e
         end_idx = len(labels) - 1
     else:
         end_idx = idx_through(end_num) if end_inclusive else idx_before(end_num)
-    end_val = player_weeks[end_idx]['stats'].get(pid, {}).get('FPts', 0.0) if end_idx is not None else 0.0
+    end_val = player_weeks[end_idx]["stats"].get(pid, {}).get("FPts", 0.0) if end_idx is not None else 0.0
 
     start_num = gw_num(start_gw) if start_gw else None
     if start_num is None:
         start_idx = None
     else:
         start_idx = idx_through(start_num) if start_inclusive else idx_before(start_num)
-    start_val = player_weeks[start_idx]['stats'].get(pid, {}).get('FPts', 0.0) if start_idx is not None else 0.0
+    start_val = player_weeks[start_idx]["stats"].get(pid, {}).get("FPts", 0.0) if start_idx is not None else 0.0
 
     return round(max(end_val - start_val, 0.0), 2)
 
@@ -428,8 +444,8 @@ def dropped_at_label(gw):
     -- so only drop-side callers should use this."""
     if gw is None:
         return None
-    m = re.search(r'(\d+)', str(gw))
+    m = re.search(r"(\d+)", str(gw))
     if not m:
         return str(gw)
     n = int(m.group(1))
-    return 'before GW1' if n <= 1 else f'between GW{n - 1} and GW{n}'
+    return "before GW1" if n <= 1 else f"between GW{n - 1} and GW{n}"

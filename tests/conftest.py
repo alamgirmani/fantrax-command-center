@@ -1,5 +1,6 @@
 """Tests run against a frozen copy of the GW9 inputs, extracted to a temp dir and selected with
 KBP_ROOT before kbp is imported, so no test depends on the live repo data moving week to week."""
+
 import copy
 import json
 import os
@@ -10,18 +11,19 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-_root = Path(tempfile.mkdtemp(prefix='kbp-fixture-'))
-with tarfile.open(HERE / 'fixtures' / 'gw9.tar.gz') as _t:
-    _t.extractall(_root, filter='data')
-os.environ['KBP_ROOT'] = str(_root)          # must happen before the first `import kbp`
+_root = Path(tempfile.mkdtemp(prefix="kbp-fixture-"))
+with tarfile.open(HERE / "fixtures" / "gw9.tar.gz") as _t:
+    _t.extractall(_root, filter="data")
+os.environ["KBP_ROOT"] = str(_root)  # must happen before the first `import kbp`
 
-GOLDEN = HERE / 'fixtures' / 'golden'
+GOLDEN = HERE / "fixtures" / "golden"
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def state():
     from kbp.ingest.state_io import load_state
     from kbp.paths import STATE_PATH
+
     return load_state(json_path=STATE_PATH)
 
 
@@ -30,13 +32,14 @@ def mutable_state(state):
     return copy.deepcopy(state)
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def players(state):
     from kbp.domain import players as dplayers
     from kbp.ingest import state_io
+
     pl = state_io.build_players_index()
-    dplayers.apply_ownership_updates(pl, state['claim_pairs'], state.get('trade_events'))
-    dplayers.refresh_positions_from_live_stats(pl, state.get('player_weeks'))
+    dplayers.apply_ownership_updates(pl, state["claim_pairs"], state.get("trade_events"))
+    dplayers.refresh_positions_from_live_stats(pl, state.get("player_weeks"))
     return pl
 
 
@@ -44,12 +47,14 @@ def players(state):
 def golden():
     """golden(name, obj): compare obj with tests/fixtures/golden/<name>.json. A changed number fails with a
     diff you review; KBP_UPDATE_GOLDEN=1 rewrites the file to approve it."""
+
     def check(name, obj):
-        path = GOLDEN / f'{name}.json'
+        path = GOLDEN / f"{name}.json"
         actual = json.loads(json.dumps(obj, sort_keys=True, default=str))
-        if os.environ.get('KBP_UPDATE_GOLDEN') or not path.exists():
-            path.write_text(json.dumps(actual, indent=2, sort_keys=True) + '\n')
+        if os.environ.get("KBP_UPDATE_GOLDEN") or not path.exists():
+            path.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
             return
         expected = json.loads(path.read_text())
-        assert actual == expected, f'{name} differs from golden; review the change, then rerun with KBP_UPDATE_GOLDEN=1'
+        assert actual == expected, f"{name} differs from golden; review the change, then rerun with KBP_UPDATE_GOLDEN=1"
+
     return check
