@@ -9,7 +9,15 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from kbp.analytics import edge_lab, efficiency, intelligence_board, movement_board, wire_board
+from kbp.analytics import (
+    bias_board,
+    edge_lab,
+    efficiency,
+    intelligence_board,
+    market_board,
+    movement_board,
+    wire_board,
+)
 from kbp.analytics.season import Season
 
 
@@ -45,6 +53,8 @@ BOARDS = {
         Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state)),
         Board("edge_form", "kbp.analytics.edge_lab", lambda s: edge_lab.form_board(s.state)),
         Board("player_intelligence", "kbp.analytics.intelligence_board", intelligence_board.board),
+        Board("bias_map", "kbp.analytics.bias_board", bias_board.board),
+        Board("market_efficiency", "kbp.analytics.market_board", market_board.board),
         Board("player_movement", "kbp.analytics.movement_board", movement_board.board),
     ]
 }

@@ -63,6 +63,31 @@ def verdict_color(verdict):
     return movement.VERDICT_COLOR.get(verdict, "var(--text-secondary)")
 
 
+PACE_COLOR = {
+    "holding": "var(--status-good)",
+    "diverging": "var(--status-critical)",
+    "mixed": "var(--text-secondary)",
+    "no-signal": "var(--text-muted)",
+    "early": "var(--text-muted)",
+}
+
+
+def pace_color(tag):
+    return PACE_COLOR.get(tag, "var(--text-secondary)")
+
+
+def ordinal(n):
+    """The suffix for a rank: 1 -> st, 2 -> nd, 11 -> th."""
+    if 10 <= n % 100 <= 20:
+        return "th"
+    return {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+
+
+def an_or_a(n):
+    """Article for a number read aloud: an 8-spot, an 11-spot, an 18-spot jump; a 3-spot jump."""
+    return "an" if str(n).startswith(("8", "11", "18")) else "a"
+
+
 def make_env():
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES)),
@@ -83,6 +108,9 @@ def make_env():
         signed_money=signed_money,
         pos_badge=pos_badge,
         verdict_color=verdict_color,
+        pace_color=pace_color,
+        ordinal=ordinal,
+        an_or_a=an_or_a,
     )
     return env
 

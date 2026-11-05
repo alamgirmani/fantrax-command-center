@@ -23,9 +23,6 @@
     "kbp.ingest.csv_parsers:parse_gameweek_matchups",
     "kbp.ingest.state_io:build_players_index",
     "kbp.render.command_center:build",
-    "kbp.render.tabs.bias_map_live:build_headline_findings",
-    "kbp.render.tabs.bias_map_live:build_page",
-    "kbp.render.tabs.bias_map_live:pace_archetype_verdict",
     "kbp.weekly:run_weekly_update"
   ],
   "ruff": {
@@ -36,13 +33,12 @@
     "C401": 1,
     "C408": 9,
     "C416": 1,
-    "C901": 15,
+    "C901": 14,
     "E731": 4,
     "E741": 2,
     "PERF102": 5,
-    "PERF401": 6,
+    "PERF401": 5,
     "PERF403": 1,
-    "SIM108": 2,
-    "UP031": 1
+    "SIM108": 2
   }
 }

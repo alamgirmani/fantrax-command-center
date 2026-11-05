@@ -16,7 +16,7 @@ TAB_IDS = {
     "player_movement": "tab-playermovement",
     "bias_map_live": "tab-bias",
 }
-LEAKS = ("None<", ">None", "nan<", ">nan", "Traceback", "{{", "{%", "Undefined")
+LEAKS = ("None<", ">None", "nan<", ">nan", "Traceback", "{{", "{%", "Undefined", "built-in method", "<bound", "object at 0x")
 
 
 @pytest.fixture(scope="module")

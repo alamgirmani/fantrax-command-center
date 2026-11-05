@@ -1,0 +1,105 @@
+<style>
+#tab-bias .bias-headline-card ul { margin: 0; padding-left: 18px; }
+#tab-bias .bias-headline-card li { font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
+#tab-bias .bias-headline-card li:last-child { margin-bottom: 0; }
+</style>
+{% macro you(b) %}{{ " (you)" if b.is_user }}{% endmacro %}
+<section id="tab-bias">
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Bias Map &middot; live through {{ board.weeks_loaded | join(", ") or "none yet" }}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">Testing every manager's preseason archetype against what they're actually doing</h1>
+
+  <div class="kpi-row"><div class="stat-tile"><div class="tile-label">Archetypes holding</div><div class="tile-value">{{ board.kpis.holding }}</div><div class="tile-sub">of 10 managers, on pace vs. their own label</div></div><div class="stat-tile"><div class="tile-label">Archetypes diverging</div><div class="tile-value">{{ board.kpis.diverging }}</div><div class="tile-sub">behaving against their preseason label</div></div><div class="stat-tile"><div class="tile-label">Engine/archetype mismatches</div><div class="tile-value">{{ board.kpis.mismatches }}</div><div class="tile-sub">value-tier composition contradicts the label</div></div></div>
+
+{% if board.headlines %}
+<div class="card bias-headline-card">
+  <h2>This week's sharpest findings</h2>
+  <p class="card-sub">Auto-scanned across all 10 managers each rebuild: the biggest archetype breaks, trajectory swings and repeat patterns right now.</p>
+  <ul>
+{% for h in board.headlines %}
+{% if h.kind == "luck_ahead" %}
+<li><b>{{ h.manager }}</b> is {{ h.w }}-{{ h.d }}-{{ h.l }} in real head-to-head but their own FPts output only supports an expected {{ h.exp_wins | f1 }} wins against the full field &mdash; winning matchups their scoring doesn't back up yet.</li>
+{% elif h.kind == "luck_behind" %}
+<li><b>{{ h.manager }}</b> is only {{ h.w }}-{{ h.d }}-{{ h.l }} despite FPts output that would predict {{ h.exp_wins | f1 }} wins against the full field &mdash; the unluckiest schedule in the league so far, real production not yet showing in the record.</li>
+{% elif h.kind == "against_type" %}
+<li><b>{{ h.manager }}</b> is behaving against type: labeled &ldquo;{{ h.archetype or "—" }}&rdquo;, but running waiver activity at {{ "%.1f" | format(h.ratio) }}&times; their own historical early-season pace &mdash; {{ h.direction }} than usual.</li>
+{% elif h.kind == "ghost" %}
+<li><b>{{ h.manager }}</b> has made zero waiver claims all season &mdash; the cleanest archetype confirmation on the board for a manager labeled &ldquo;Ghost Manager.&rdquo;</li>
+{% elif h.kind == "climber" %}
+<li><b>{{ h.team }}</b> projected {{ h.proj_rank }}{{ h.proj_rank | ordinal }} of 10 preseason, sits {{ h.live_rank }}{{ h.live_rank | ordinal }} live &mdash; {{ h.gap | an_or_a }} {{ h.gap }}-spot jump this early is worth tracking as a real trajectory change, not just small-sample noise.</li>
+{% elif h.kind == "faller" %}
+<li><b>{{ h.team }}</b> projected {{ h.proj_rank }}{{ h.proj_rank | ordinal }} preseason, sits {{ h.live_rank }}{{ h.live_rank | ordinal }} live &mdash; the earliest sign a preseason &ldquo;favorite&rdquo; or &ldquo;safe mid-table&rdquo; tag might not hold this year.</li>
+{% elif h.kind == "reactive" %}
+<li><b>{{ h.manager }}</b> paid {{ h.bid | money }} for {{ h.name }} after {{ h.gap_pts }} pts were ALREADY on the board before the claim &mdash; the single biggest known-production premium paid by anyone this season so far.</li>
+{% elif h.kind == "bid_rival" %}
+<li><b>{{ h.manager }}</b> has lost {{ h.count }} of {{ h.total }} contested bid(s) specifically to <b>{{ h.rival }}</b> so far &mdash; a repeat pattern, not a coincidence yet, but worth watching.</li>
+{% elif h.kind == "engine_mismatch" %}
+<li><b>{{ h.manager }}</b>'s live points don't match their label: &ldquo;{{ h.archetype or "—" }}&rdquo;, but {{ "%.0f" | format(h.premium_share) }}% of their production is Premium-tier this season. {{ h.tail }}</li>
+{% endif %}
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Archetype scorecard &mdash; all 10 managers</h2>
+  <p class="card-sub">Preseason archetype labels are hypotheses, tested against live behaviour. Hover a verdict for the ratio.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th>Archetype (preseason)</th><th>Pace vs. archetype</th><th>Drop personality</th><th>Live vs. proj.</th><th>Engine vs. archetype</th></tr></thead><tbody>
+{% for r in board.scorecard %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}{{ you(r) }}</td><td style="font-size:11.5px;color:var(--text-secondary);" title="{{ r.archetype }}">{{ r.archetype_short or "—" }}</td><td><span style="color:{{ r.pace.tag | pace_color }};font-weight:700;" title="{{ r.pace.detail }}">{{ r.pace.label }}</span></td><td><span style="color:{{ r.drop_verdict | verdict_color }};font-weight:600;">{{ r.drop_verdict }}</span></td><td style="font-size:12px;">{% if r.trajectory %}{{ "▲" if r.trajectory.delta > 0 else ("▼" if r.trajectory.delta < 0 else "●") }} live {{ r.trajectory.live_rank }} vs. proj {{ r.trajectory.proj_rank }}{% else %}&mdash;{% endif %}</td><td style="font-size:11.5px;color:var(--text-secondary);">{{ r.engine_flag }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+
+{% if board.bid_loss is none %}
+<div class="card"><h2>Bid-loss pattern</h2><p class="card-sub">No failed waiver claims on record yet.</p></div>
+{% else %}
+<div class="card">
+  <h2>Bid-loss pattern &mdash; who keeps losing, and to whom</h2>
+  <p class="card-sub">Failed waiver claims. &ldquo;A real tell&rdquo; = 2+ contested losses to the same rival.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Misses</th><th class="num">$ bid on losses</th><th>Pattern</th></tr></thead><tbody>
+{% for r in board.bid_loss %}
+{% if r.tell.kind == "no_record" %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}{{ you(r) }}</td><td class="num">0</td><td class="num">$0</td><td style="font-size:12px;color:var(--text-muted);">no misses on record</td></tr>
+{% else %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}{{ you(r) }}</td><td class="num">{{ r.misses }}</td><td class="num">{{ r.total_bid | money }}</td><td style="font-size:12px;">{% if r.tell.kind == "rival" %}{{ r.tell.count }} of {{ r.tell.total }} losses to <b>{{ r.tell.rival }}</b> &mdash; a real tell{% elif r.tell.kind == "no_repeat" %}no repeat rival yet{% else %}&mdash;{% endif %}</td></tr>
+{% endif %}
+{% endfor %}
+</tbody></table></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Engine vs. archetype &mdash; does the label match what's actually producing?</h2>
+  <p class="card-sub">Live value-tier mix of each manager&rsquo;s points against what their label implies. Simple keyword heuristic; labels with no clear spend claim are untested.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Premium-tier share of live pts</th><th>Flag</th><th>Note</th></tr></thead><tbody>
+{% for r in board.engines %}
+{% if not r.has_data %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}{{ you(r) }}</td><td colspan="3" style="color:var(--text-muted);font-size:12px;">No live engine data yet.</td></tr>
+{% else %}
+<tr{{ r.manager | user_row }}><td>{{ r.manager }}{{ you(r) }}</td><td class="num">{{ "%.0f" | format(r.premium_share) }}%</td><td><span style="color:{{ {'bad': 'var(--status-critical)', 'muted': 'var(--text-muted)', 'good': 'var(--status-good)'}[r.tone] }};font-weight:700;">{{ r.flag }}</span></td><td style="font-size:11.5px;color:var(--text-secondary);">{{ r.note }}</td></tr>
+{% endif %}
+{% endfor %}
+</tbody></table></div>
+</div>
+
+{% set flips = board.outcome_flips %}
+{% if not flips.rows %}
+<div class="card"><h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2><p class="card-sub">No loss so far would have been a win from a same-position bench swap.</p></div>
+{% else %}
+<div class="card">
+  <h2>Outcome-flipping decisions &mdash; lineup calls that changed a result</h2>
+  <p class="card-sub">Losses a same-position bench swap would have flipped, by margin (under 2.5 = thin, not asserted). Autosub applied first: a starter with 0 games is replaced by the best same-position bench player. Unverified = stored lineup misses the real score by more than 3. Judged against the final lineup of the week: Fantrax locks each slot 5 minutes before that player's own kickoff, so some of these were not knowable at the deadline. Clear cases so far: {% for t in flips.tally %}{{ t.manager }} {{ t.clear_cases }}{{ ", " if not loop.last }}{% else %}none{% endfor %}.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>GW</th><th>Manager</th><th>Lost to</th><th class="num">Score</th><th>Benched (pts)</th><th>Started instead (pts)</th><th class="num">Margin after swap</th><th>Confidence</th></tr></thead><tbody>
+{% for r in flips.rows %}
+<tr{{ r.mgr | user_row }}><td>{{ r.gw }}</td><td>{{ r.mgr }}</td><td>{{ r.opp }}</td><td class="num">{{ "%.2f" | format(r.own) }}&ndash;{{ "%.2f" | format(r.opp_score) }}</td><td>{{ r.bench_player }} <span style="color:var(--text-muted);">({{ r.bench_pts | f1 }})</span></td><td>{{ r.started_player }} <span style="color:var(--text-muted);">({{ r.started_pts | f1 }})</span></td><td class="num">{{ "%+.1f" | format(r.margin) }}</td><td>{% if r.confidence == "unverified" %}lineup unverified &mdash; stored lineup is {{ "%.1f" | format(r.snapshot_gap | abs) }} pts off the real score{% elif r.confidence == "thin" %}thin &mdash; not asserted{% else %}clear{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+{% endif %}
+
+</section>
+<script>
+(function(){
+  window.initTab_bias = function(){ /* fully static — nothing to do on activate */ };
+})();
+</script>
