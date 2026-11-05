@@ -94,8 +94,8 @@ def test_parse_date_accepts_both_fantrax_formats_and_rejects_junk():
     assert c.parse_date("not a date") is None and c.parse_date("") is None
 
 
-def test_to_float_and_f_fall_back_to_the_default():
-    assert c._to_float("3.5") == 3.5 and c._to_float("x", 7) == 7 and c._to_float(None) == 0.0
+def testto_float_and_f_fall_back_to_the_default():
+    assert c.to_float("3.5") == 3.5 and c.to_float("x", 7) == 7 and c.to_float(None) == 0.0
     assert c._f(["a"], {"k": 5}, "k", 9.0) == 9.0  # column index past the end of the row
 
 
@@ -213,3 +213,12 @@ def test_no_name_shared_by_two_players_matters_to_any_logged_move(players, state
     named |= {a["player"] for e in state["trade_events"] for a in e["assets"] if a["type"] == "player"}
     clashes = [n for n in c.PlayerNameIndex(players).ambiguous() if n in {c.norm_name(x) for x in named if x}]
     assert clashes == []
+
+
+def test_gameweek_helpers_accept_every_spelling_the_exports_use():
+    from kbp import gameweek as gw
+
+    assert [gw.number(x) for x in ("GW10", "gw2", "10", 7, None, "Gameweek 3", "")] == [10, 2, 10, 7, None, 3, None]
+    assert gw.label(4) == "GW4"
+    assert [gw.canonical(x) for x in ("2", 2, "GW2", " ", None, "n/a")] == ["GW2", "GW2", "GW2", None, None, "n/a"]
+    assert sorted(["GW10", "GW2", "x", "GW1"], key=gw.sort_key) == ["GW1", "GW2", "GW10", "x"]

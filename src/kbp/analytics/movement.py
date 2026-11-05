@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from kbp import gameweek
 from kbp.analytics.players import recent_window_avg
 from kbp.domain.rules import classify_claim_pool, points_between
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
@@ -618,7 +619,7 @@ class _FlipContext:
 
     def __init__(self, state, players):
         self.pw = state.get("player_weeks") or []
-        self.labels = [f"GW{i + 1}" for i in range(len(self.pw))]
+        self.labels = [gameweek.label(i + 1) for i in range(len(self.pw))]
         self.names = {pid: p.get("name") for pid, p in players.items()}
         self.poss = {pid: p.get("pos") for pid, p in players.items()}
         self.elig = {pid: set(p.get("posEligible") or []) for pid, p in players.items()}

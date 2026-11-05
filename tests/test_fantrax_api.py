@@ -51,5 +51,5 @@ def test_rosters_map_every_manager_with_a_status_per_player():
 
 
 @pytest.mark.parametrize("bad", [None, "x"])
-def test_to_float_defaults(bad):
-    assert fx._to_float(bad) == 0.0 and fx._to_float(bad, None) is None
+def testto_float_defaults(bad):
+    assert fx.to_float(bad) == 0.0 and fx.to_float(bad, None) is None

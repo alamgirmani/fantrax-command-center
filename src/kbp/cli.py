@@ -6,6 +6,7 @@ import re
 import sys
 from pathlib import Path
 
+from kbp import gameweek
 from kbp.paths import API_DIR, RAW_SEASON, STATE_PATH
 
 
@@ -19,8 +20,8 @@ def cmd_ingest(args):
     from kbp import weekly
     from kbp.ingest import fantrax_api as fx
 
-    n = int(re.sub(r"\D", "", args.gw))
-    label, d = f"GW{n}", RAW_SEASON / f"gw{n:02d}"
+    n = gameweek.number(args.gw)
+    label, d = gameweek.label(n), RAW_SEASON / f"gw{n:02d}"
     if not d.is_dir():
         sys.exit(
             f"No raw exports for {label}: put them in {d} first (outfield.csv, goalkeepers.csv, claims_cumulative.csv, "

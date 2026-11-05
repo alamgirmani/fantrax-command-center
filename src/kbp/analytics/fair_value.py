@@ -5,7 +5,7 @@ import os
 import re
 
 from kbp.domain.rules import points_since_acquisition
-from kbp.ingest.csv_parsers import _to_float, norm_name
+from kbp.ingest.csv_parsers import norm_name, to_float
 from kbp.paths import REFERENCE
 
 
@@ -128,7 +128,7 @@ def _load_historical_season_fpts(fname):
         return out
     with open(path) as f:
         for r in csv.DictReader(f):
-            fp = _to_float(r.get("FPts"), None)
+            fp = to_float(r.get("FPts"), None)
             if fp is None:
                 continue
             out[_player_key(r.get("Player"))] = fp
@@ -165,13 +165,13 @@ def historical_waiver_market_efficiency():
             for r in csv.DictReader(f):
                 if r.get("Type") != "Claim":
                     continue
-                bid = _to_float(r.get("Bid"), None)
+                bid = to_float(r.get("Bid"), None)
                 if not bid or bid <= 0:
                     continue
                 fpts = season_fpts.get(_player_key(r.get("Player")))
                 if not fpts or fpts <= 0:
                     continue
-                gw = _to_float(r.get("Gameweek"), None)
+                gw = to_float(r.get("Gameweek"), None)
                 if gw is None:
                     continue
                 gw = int(gw)
@@ -209,8 +209,8 @@ def historical_auction_market_efficiency():
         with open(path) as f:
             for r in csv.DictReader(f):
                 fpts_hist[r["PlayerID"]] = {
-                    "2024-25": _to_float(r.get("FPts_2425"), None),
-                    "2025-26": _to_float(r.get("FPts_2526"), None),
+                    "2024-25": to_float(r.get("FPts_2425"), None),
+                    "2025-26": to_float(r.get("FPts_2526"), None),
                 }
     bid_hist = {}
     path = REFERENCE / "fair_value_with_history.csv"
@@ -218,8 +218,8 @@ def historical_auction_market_efficiency():
         with open(path) as f:
             for r in csv.DictReader(f):
                 bid_hist[r["PlayerID"]] = {
-                    "2024-25": _to_float(r.get("bid_2425"), None),
-                    "2025-26": _to_float(r.get("bid_2526"), None),
+                    "2024-25": to_float(r.get("bid_2425"), None),
+                    "2025-26": to_float(r.get("bid_2526"), None),
                 }
     rows = []
     for pid, fpts_by_season in fpts_hist.items():

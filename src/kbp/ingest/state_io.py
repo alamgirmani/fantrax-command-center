@@ -6,7 +6,7 @@ import os
 import shutil
 import tempfile
 
-from kbp.ingest.csv_parsers import _parse_pos_eligible, _to_float, canon_mgr
+from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, to_float
 from kbp.ingest.schema import validate_state
 from kbp.paths import RAW_SEASON, REFERENCE
 
@@ -91,7 +91,7 @@ def build_players_index(
     with open(fair_value_csv_path) as f:
         for r in csv.DictReader(f):
             fv_by_pid[r["PlayerID"]] = {
-                "fairValue": _to_float(r.get("fair_value"), None),
+                "fairValue": to_float(r.get("fair_value"), None),
                 "verdict": r.get("verdict"),
             }
 
@@ -110,7 +110,7 @@ def build_players_index(
                 "posEligible": _parse_pos_eligible(r.get("Position")),
                 "owned": True,
                 "owner": canon_mgr(r.get("CurrentTeam")),
-                "bid": _to_float(r.get("Bid"), None),
+                "bid": to_float(r.get("Bid"), None),
                 "fairValue": fv.get("fairValue"),
                 "verdict": fv.get("verdict"),
                 "acquisition": "auction",

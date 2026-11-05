@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from kbp import league
+from kbp import gameweek, league
 from kbp.domain import standings
 from kbp.paths import SCORING_RULES
 
@@ -42,10 +42,6 @@ def _f(x):
         return float(x or 0)
     except (TypeError, ValueError):
         return 0.0
-
-
-def _gw_int(g):
-    return int(str(g).replace("GW", ""))
 
 
 def _weight(pos, cat, gk):
@@ -164,7 +160,7 @@ def league_signal(state):
 
 def _weekly_scores(state):
     """(weeks, {team: {gw: score}}, [[(away, home), ...] per week]) from the real matchups."""
-    weeks = sorted(state["matchups"].keys(), key=_gw_int)
+    weeks = sorted(state["matchups"].keys(), key=gameweek.number)
     sc = collections.defaultdict(dict)
     pairs = []
     for g in weeks:
@@ -404,10 +400,13 @@ def claim_alpha(state, ctrl_band=2.0, min_ctrl=5):
     def per_week_after(pid, g):
         return sum(wk(pid, i)[1] for i in range(g - 1, nW)) / (nW - (g - 1))
 
-    owned = {g: {p for ids in state["team_rosters"].get(f"GW{g}", {}).values() for p in ids} for g in range(1, nW + 1)}
+    owned = {
+        g: {p for ids in state["team_rosters"].get(gameweek.label(g), {}).values() for p in ids}
+        for g in range(1, nW + 1)
+    }
     out = []
     for c in state["claim_pairs"]:
-        g = _gw_int(c["gw"])
+        g = gameweek.number(c["gw"])
         pid = c.get("addPid")
         if not pid or g > nW or g < 2:
             continue

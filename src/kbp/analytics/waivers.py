@@ -3,7 +3,7 @@
 import csv
 
 from kbp.domain.rules import POS_ORDER
-from kbp.ingest.csv_parsers import _parse_pos_eligible, _to_float, canon_mgr
+from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, to_float
 from kbp.league import DEPARTED_PLAYERS, INJURED_PLAYERS, MGR_ORDER, SEASON_BUDGET, SEASON_GWS
 from kbp.paths import RAW_SEASON
 
@@ -121,7 +121,7 @@ def auction_spend_by_manager(rosters_csv_path=RAW_SEASON / "current_rosters_v2.c
             mgr = canon_mgr(r.get("CurrentTeam"))
             if not mgr:
                 continue
-            spend[mgr] = spend.get(mgr, 0.0) + _to_float(r.get("Bid"), 0.0)
+            spend[mgr] = spend.get(mgr, 0.0) + to_float(r.get("Bid"), 0.0)
     return spend
 
 
@@ -217,7 +217,7 @@ def waiver_value_finder(free_agent_rows, latest_week, top_n=15, players_index=No
         live = latest_week["stats"].get(pid) if latest_week else None
         if not live or live["GP"] < 1 or live["FPts"] <= 0:
             continue
-        proj_fpg = _to_float(r.get("proj_FPG")) if r.get("proj_FPG") not in (None, "") else None
+        proj_fpg = to_float(r.get("proj_FPG")) if r.get("proj_FPG") not in (None, "") else None
         actual_fpg = live["FPG"] or (live["FPts"] / live["GP"])
         signal = (
             "no preseason projection"

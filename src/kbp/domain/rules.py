@@ -2,6 +2,7 @@
 
 import re
 
+from kbp import gameweek
 from kbp.ingest.csv_parsers import PlayerNameIndex
 
 
@@ -262,21 +263,6 @@ def update_bench_watch(state, gw_label, starting_xi_reports):
 # ---------------------------------------------------------------------------
 
 
-def _canon_gw_label(v):
-    """Normalizes a gameweek reference to 'GW<n>' form. The claims/trades
-    files store the raw 'Gameweek' column as a bare number ('2'), while
-    player_weeks snapshots are labeled 'GW2' by the weekly driver -- without
-    this the two never match and points_since_acquisition always falls back
-    to the full-season baseline."""
-    if v is None:
-        return None
-    s = str(v).strip()
-    if not s:
-        return None
-    m = re.search(r"(\d+)", s)
-    return f"GW{m.group(1)}" if m else s
-
-
 def points_since_acquisition(pid, acquired_gw, player_weeks):
     """Cumulative live FPts a player has put up SINCE a given manager acquired
     them off waivers -- not their season-cumulative total, which could include
@@ -289,7 +275,7 @@ def points_since_acquisition(pid, acquired_gw, player_weeks):
     on points gained AFTER acquiring the player, full stop."""
     if not player_weeks:
         return 0.0
-    acquired_gw = _canon_gw_label(acquired_gw)
+    acquired_gw = gameweek.canonical(acquired_gw)
     labels = [w["label"] for w in player_weeks]
     latest_row = player_weeks[-1]["stats"].get(pid)
     latest_fpts = latest_row["FPts"] if latest_row else 0.0
@@ -307,11 +293,7 @@ def points_since_acquisition(pid, acquired_gw, player_weeks):
     # (which would wrongly credit points scored before the claim took
     # effect). Only fall back to the full-season total when the acquisition
     # can't be placed at all (e.g. predates every week we have loaded).
-    def _gw_num(label):
-        m = re.search(r"(\d+)", label or "")
-        return int(m.group(1)) if m else None
-
-    acquired_num, latest_num = _gw_num(acquired_gw), _gw_num(labels[-1])
+    acquired_num, latest_num = gameweek.number(acquired_gw), gameweek.number(labels[-1])
     if acquired_num is not None and latest_num is not None and acquired_num > latest_num:
         return 0.0
     return round(max(latest_fpts, 0.0), 2)
@@ -384,28 +366,20 @@ def points_between(pid, start_gw, end_gw, player_weeks, start_inclusive=False, e
     all (player_weeks is empty)."""
     if not player_weeks:
         return None
-    nums = [_gw_num(w["label"]) for w in player_weeks]
+    nums = [gameweek.number(w["label"]) for w in player_weeks]
 
     if end_gw is None:
         # No explicit end event (through the latest loaded week): always inclusive, there is no
         # transaction boundary to be exclusive of.
         end_idx = len(nums) - 1
     else:
-        end_idx = _boundary_index(nums, _gw_num(end_gw) if end_gw else None, end_inclusive)
-    start_num = _gw_num(start_gw) if start_gw else None
+        end_idx = _boundary_index(nums, gameweek.number(end_gw) if end_gw else None, end_inclusive)
+    start_num = gameweek.number(start_gw) if start_gw else None
     start_idx = None if start_num is None else _boundary_index(nums, start_num, start_inclusive)
 
     end_val = _cumulative_fpts(player_weeks, end_idx, pid)
     start_val = _cumulative_fpts(player_weeks, start_idx, pid)
     return round(max(end_val - start_val, 0.0), 2)
-
-
-def _gw_num(label):
-    """'GW10' -> 10; None when there is no number in the label."""
-    if label is None:
-        return None
-    m = re.search(r"(\d+)", str(label))
-    return int(m.group(1)) if m else None
 
 
 def _boundary_index(nums, target_num, inclusive):
@@ -443,8 +417,7 @@ def dropped_at_label(gw):
     -- so only drop-side callers should use this."""
     if gw is None:
         return None
-    m = re.search(r"(\d+)", str(gw))
-    if not m:
+    n = gameweek.number(gw)
+    if n is None:
         return str(gw)
-    n = int(m.group(1))
     return "before GW1" if n <= 1 else f"between GW{n - 1} and GW{n}"

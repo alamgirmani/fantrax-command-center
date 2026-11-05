@@ -4,6 +4,7 @@ deliberately corrupted copies, so a check that cannot fail is caught."""
 
 import collections
 
+from kbp import gameweek
 from kbp.domain.rules import classify_claim_pool
 
 
@@ -11,10 +12,10 @@ def matchups_tie_to_standings(state, tol=0.01):
     """Each manager's summed matchup scores equal their standings FPts at the latest snapshot."""
     if not state["standings_weeks"] or not state.get("matchups"):
         return []
-    last_gw = int(state["standings_weeks"][-1]["label"][2:])
+    last_gw = gameweek.number(state["standings_weeks"][-1]["label"])
     tot = collections.Counter()
     for gw, rows in state["matchups"].items():
-        if int(gw[2:]) <= last_gw:
+        if gameweek.number(gw) <= last_gw:
             for r in rows:
                 tot[r["away"]] += r["awayFPts"]
                 tot[r["home"]] += r["homeFPts"]

@@ -8,6 +8,7 @@ import re
 
 import pandas as pd
 
+from kbp import gameweek
 from kbp.paths import RAW_SEASON, STATE_PATH
 
 CATS = ["G", "KP", "AT", "SOT", "TkW", "Int", "CLR", "AER", "CoS", "ACNC", "DIS", "YC", "RC", "CS", "GAD", "OG"]
@@ -21,7 +22,7 @@ def weekly_rows(state):
     """one row per player per GW with that week's appearance and points (diff of cumulative)."""
     prev, rows, weeks = {}, [], []
     for wk in state["player_weeks"]:
-        g = int(re.sub(r"\D", "", wk["label"]))
+        g = gameweek.number(wk["label"])
         weeks.append(g)
         for pid, d in wk["stats"].items():
             raw = d.get("raw") or {}
@@ -55,7 +56,7 @@ def fixtures(state):
         if o:
             fx[1][r["Team"]] = (o, ha)
     for wk in state["player_weeks"]:
-        g = int(re.sub(r"\D", "", wk["label"]))
+        g = gameweek.number(wk["label"])
         fx[g + 1] = {}
         for d in wk["stats"].values():
             o, ha = _opp((d.get("raw") or {}).get("Opponent"))

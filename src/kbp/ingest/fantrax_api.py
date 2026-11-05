@@ -34,6 +34,8 @@ that the gameweek has actually finished — for an in-progress week it will be
 higher than any snapshot taken after that week's matches complete and lock.
 """
 
+from kbp.ingest.csv_parsers import to_float
+
 # ---------------------------------------------------------------------------
 # Team ID -> canonical manager name. Fantrax's internal teamId is stable and
 # encoding-safe (unlike teamName, which comes back mangled for any manager
@@ -58,13 +60,6 @@ TEAM_ID_TO_MGR = {
 }
 
 
-def _to_float(v, default=0.0):
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return default
-
-
 def parse_api_matchups(obj, gw_label):
     """getMatchupScores's raw {'matchups': [...], 'period': N} -> the same
     flat-row shape parse_gameweek_matchups() produces from the CSV matchup
@@ -83,7 +78,7 @@ def parse_api_matchups(obj, gw_label):
         home_mgr = TEAM_ID_TO_MGR.get(home.get("teamId"))
         if not away_mgr or not home_mgr:
             continue
-        away_fpts, home_fpts = _to_float(away.get("score")), _to_float(home.get("score"))
+        away_fpts, home_fpts = to_float(away.get("score")), to_float(home.get("score"))
         if away_fpts > home_fpts:
             away_result, home_result = "W", "L"
         elif away_fpts < home_fpts:
@@ -137,7 +132,7 @@ def parse_api_draft_results(obj):
     for p in obj.get("draftPicks", []):
         mgr = TEAM_ID_TO_MGR.get(p.get("teamId"))
         out.append(
-            {"pick": p.get("pick"), "manager": mgr, "bid": _to_float(p.get("bid"), None), "playerId": p.get("playerId")}
+            {"pick": p.get("pick"), "manager": mgr, "bid": to_float(p.get("bid"), None), "playerId": p.get("playerId")}
         )
     out.sort(key=lambda r: r["pick"] or 0)
     return out

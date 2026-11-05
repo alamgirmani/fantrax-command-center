@@ -6,6 +6,7 @@ import re
 import unicodedata
 from datetime import datetime
 
+from kbp import gameweek
 from kbp.league import RENAME
 
 STANDINGS_REQUIRED_SECTIONS = [
@@ -208,7 +209,7 @@ def parse_claims_file(text):
                 "pos": r[2],
                 "type": (r[3] or "").strip(),
                 "manager": canon_mgr(r[4]),
-                "bid": _to_float(r[5]),
+                "bid": to_float(r[5]),
                 "dateRaw": r[8],
                 "gw": (r[9].strip() if len(r) > 9 else ""),
                 "dt": parse_date(r[8]),
@@ -218,7 +219,7 @@ def parse_claims_file(text):
     return {"ok": True, "rows": parsed}
 
 
-def _to_float(s, default=0.0):
+def to_float(s, default=0.0):
     try:
         return float(s)
     except (ValueError, TypeError):
@@ -275,13 +276,13 @@ def _parse_standings_section(section):
     for r in section["rows"]:
         team = canon_mgr(r[i_team])
         out[team] = {
-            "rank": int(_to_float(r[i_rk])) if i_rk != -1 else None,
-            "fpts": _to_float(r[i_fpts]) if i_fpts != -1 else 0.0,
-            "fpg": _to_float(r[i_fpg]) if i_fpg != -1 else 0.0,
-            "gp": int(_to_float(r[i_gp])) if i_gp != -1 else 0,
-            "gPts": _to_float(r[i_g]) if i_g != -1 else None,
-            "ofPts": _to_float(r[i_of]) if i_of != -1 else None,
-            "pbl": _to_float(r[i_pbl]) if i_pbl != -1 else None,
+            "rank": int(to_float(r[i_rk])) if i_rk != -1 else None,
+            "fpts": to_float(r[i_fpts]) if i_fpts != -1 else 0.0,
+            "fpg": to_float(r[i_fpg]) if i_fpg != -1 else 0.0,
+            "gp": int(to_float(r[i_gp])) if i_gp != -1 else 0,
+            "gPts": to_float(r[i_g]) if i_g != -1 else None,
+            "ofPts": to_float(r[i_of]) if i_of != -1 else None,
+            "pbl": to_float(r[i_pbl]) if i_pbl != -1 else None,
         }
     return out
 
@@ -296,8 +297,8 @@ def _parse_category_section(section):
         cats = {}
         for j, c in enumerate(cat_cols):
             idx = 4 + j
-            cats[c] = _to_float(r[idx]) if idx < len(r) else 0.0
-        out[team] = {"fpts": _to_float(r[i_fpts]) if i_fpts != -1 else 0.0, "cats": cats}
+            cats[c] = to_float(r[idx]) if idx < len(r) else 0.0
+        out[team] = {"fpts": to_float(r[i_fpts]) if i_fpts != -1 else 0.0, "cats": cats}
     return out
 
 
@@ -389,7 +390,7 @@ def parse_gameweek_matchups(text):
             # A single-cell row is a section title: "Gameweek N" opens a block, anything else (e.g.
             # "Standings") closes it and everything up to the next title is ignored.
             m = _GAMEWEEK_TITLE_RE.match(r[0].strip())
-            cur_gw = f"GW{m.group(1)}" if m else None
+            cur_gw = gameweek.label(int(m.group(1))) if m else None
             cur_header = None
             if m:
                 by_gw.setdefault(cur_gw, [])
@@ -401,11 +402,11 @@ def parse_gameweek_matchups(text):
             continue
         if len(r) >= 4:
             by_gw[cur_gw].append(_matchup_row(cur_gw, r))
-    return [row for gw in sorted(by_gw, key=lambda g: int(g[2:])) for row in by_gw[gw]]
+    return [row for gw in sorted(by_gw, key=gameweek.sort_key) for row in by_gw[gw]]
 
 
 def _matchup_row(gw, r):
-    away_fpts, home_fpts = _to_float(r[1]), _to_float(r[3])
+    away_fpts, home_fpts = to_float(r[1]), to_float(r[3])
     if away_fpts > home_fpts:
         away_result, home_result = "W", "L"
     elif away_fpts < home_fpts:

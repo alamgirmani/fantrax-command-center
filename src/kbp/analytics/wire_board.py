@@ -22,6 +22,7 @@ import re
 import statistics as st
 from pathlib import Path
 
+from kbp import gameweek
 from kbp.analytics import form_model
 from kbp.analytics.form_data import weekly_rows
 from kbp.paths import API_DIR, SCORING_RULES
@@ -43,7 +44,7 @@ def _latest(pattern):
 def _cum(state):
     C = {}
     for wk in state["player_weeks"]:
-        g = int(re.sub(r"\D", "", wk["label"]))
+        g = gameweek.number(wk["label"])
         for pid, d in wk["stats"].items():
             p = C.setdefault(pid, {"name": d["name"], "team": d["team"], "pos": d["pos"], "c": {}})
             p["pos"] = d["pos"]
