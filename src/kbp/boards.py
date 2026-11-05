@@ -46,14 +46,18 @@ class Board:
 BOARDS = {
     b.name: b
     for b in [
-        Board("efficiency", "kbp.analytics.efficiency", lambda s: efficiency.efficiency_board(s.state, s.players)),
+        Board(
+            "efficiency",
+            "kbp.analytics.efficiency",
+            lambda s: efficiency.efficiency_board(s.state, s.players, s.league),
+        ),
         Board(
             "wire_board",
             "kbp.analytics.wire_board",
             lambda s: wire_board.board(s.state, s.expectations),
             ("data/raw/2026-27/api/*",),
         ),
-        Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state)),
+        Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state, s.league)),
         Board("edge_form", "kbp.analytics.edge_lab", lambda s: edge_lab.form_board(s.state)),
         Board("player_intelligence", "kbp.analytics.intelligence_board", intelligence_board.board),
         Board("bias_map", "kbp.analytics.bias_board", bias_board.board),

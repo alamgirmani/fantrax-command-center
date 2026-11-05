@@ -1,6 +1,5 @@
 """kbp.domain.standings -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
 
-from kbp.league import MGR_ORDER, TEAM_RANK_SHRINKAGE_GW
 
 # ---------------------------------------------------------------------------
 # Weekly deltas / implied strength / pace
@@ -21,7 +20,7 @@ def weekly_deltas(standings_weeks):
     return out
 
 
-def real_schedule_luck(matchups_by_gw, standings_weeks):
+def real_schedule_luck(matchups_by_gw, standings_weeks, managers):
     """The real answer to the question `implied_strength()` could only ever
     approximate: for each manager, their ACTUAL real head-to-head record
     (from `matchups_by_gw`, e.g. `state['matchups']`) vs. an EXPECTED
@@ -69,7 +68,7 @@ def real_schedule_luck(matchups_by_gw, standings_weeks):
                         ties = sum(1 for v in others if v == my_fpts)
                         d["expWins"] += (wins + ties * 0.5) / len(others)
     out = []
-    for mgr in MGR_ORDER:
+    for mgr in managers:
         d = per_mgr.get(mgr)
         if not d or d["gp"] == 0:
             continue
@@ -177,7 +176,7 @@ def live_standings_with_real_rank(standings_weeks, matchups_by_gw):
     # re-tied by reference) so a future per-card exception stays easy to make
 
 
-def blended_team_ranks(projected, live_standings, elapsed_gw, k=TEAM_RANK_SHRINKAGE_GW):
+def blended_team_ranks(projected, live_standings, elapsed_gw, k):
     """projected: the PROJECTED list (each row has 'team' + preseason rank
     implied by win% descending). live_standings: {team: {rank, fpts, ...}}
     from the latest standings_weeks snapshot (or {} if none loaded yet).

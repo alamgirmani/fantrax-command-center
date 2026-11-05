@@ -41,16 +41,14 @@ def test_regret_list_is_sorted_and_capped(season):
     assert all(r["post_pts"] == pytest.approx(r["gap_pts"] + r["next_pts"]) for r in rows)
 
 
-def test_scorecard_has_every_manager_and_is_sorted_by_regret(season):
-    from kbp import league
-
+def test_scorecard_has_every_manager_and_is_sorted_by_regret(season, lg):
     rows = movement_board.board(season)["scorecard"]
-    assert sorted(r["manager"] for r in rows) == sorted(league.MGR_ORDER)
+    assert sorted(r["manager"] for r in rows) == sorted(lg.managers)
     assert [r["regret_pts"] for r in rows] == sorted((r["regret_pts"] for r in rows), reverse=True)
 
 
-def test_scorecard_gives_a_manager_with_no_activity_a_blank_row():
-    rows = movement_board.scorecard({}, {})
+def test_scorecard_gives_a_manager_with_no_activity_a_blank_row(lg):
+    rows = movement_board.scorecard({}, {}, lg.managers)
     assert all(r["adds"] == 0 and r["drops"] == 0 and r["regret_pts"] == 0 for r in rows)
 
 

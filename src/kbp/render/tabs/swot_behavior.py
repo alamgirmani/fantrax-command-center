@@ -10,5 +10,8 @@ from kbp.render.jinja_env import ENV
 
 def build_page(season, boards):
     return ENV.get_template("swot_behavior.html.j2").render(
-        edge=boards["edge_lab"], form=boards["edge_form"], negative_result_note=edge_lab.NEGATIVE_RESULT_NOTE
+        edge=boards["edge_lab"],
+        form=boards["edge_form"],
+        negative_result_note=edge_lab.NEGATIVE_RESULT_NOTE,
+        user=season.league.user_team,
     )

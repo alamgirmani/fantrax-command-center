@@ -51,6 +51,6 @@ $/pt columns used `money()` and rounded to whole dollars ($0.92 showed as $1, $0
 
 ## Known gaps (stated, not hidden)
 1. State cannot be rebuilt from raw yet: raw exports for GW3, GW4 and GW7 were never captured, and GW1-GW9 matchups/rosters came partly from API pulls that were not all saved. From GW10 every week's inputs are kept, so replay becomes possible.
-2. League is chosen once at import; analytics read `kbp.league` aliases instead of taking a `League` argument.
-3. `form_model` still keeps a module-level `_MEMO` cache; it should move onto `Season`.
+2. (Closed) The league is now an argument: `Season.league` / `run_weekly_update(lg=...)` feed boards and analytics; a test allows only `weekly`, `season` and the ingest name normaliser to read the active league. Manager-name renames in the ingest parsers still read the active league.
+3. (Closed) The form-model cache lives on `Season.expectations`.
 4. `tools/` builders were not ported to the new paths.

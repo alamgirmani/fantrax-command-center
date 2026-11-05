@@ -6,7 +6,6 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
-from kbp import league
 from kbp.analytics import movement
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -41,8 +40,9 @@ def pct0(p):
     return Markup("&mdash;") if p is None else f"{p * 100:.0f}%"
 
 
-def user_row(name):
-    return Markup(" style='font-weight:700;'") if name == league.USER_MGR else Markup("")
+def user_row(name, user):
+    """Bold the row of the user's own team; `user` is the league's user team, passed in by the page."""
+    return Markup(" style='font-weight:700;'") if name == user else Markup("")
 
 
 def signed_money(n):

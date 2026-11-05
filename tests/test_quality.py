@@ -3,6 +3,7 @@ The ratchet compares with tests/quality_baseline.json in BOTH directions: a regr
 improvement also fails until the baseline is lowered (`python tests/quality.py`), so the file always
 equals reality and debt can only shrink."""
 
+import ast
 import json
 
 import pytest
@@ -59,3 +60,15 @@ def test_functions_over_60_lines_match_baseline(baseline):
 
 def test_pyflakes_class_findings_are_zero():
     assert not {k for k in q.ruff_counts() if k.startswith("F")}
+
+
+def test_only_the_process_edges_read_the_active_league():
+    """Analysis takes a League argument. Only the code that chooses the league may import the module."""
+    allowed = {"kbp.weekly", "kbp.analytics.season", "kbp.ingest.csv_parsers", "kbp.league"}
+    readers = {
+        name
+        for name, f in q.modules()
+        for n in ast.walk(ast.parse(f.read_text()))
+        if any(t == "kbp.league" for t in q._kbp_imports(n))
+    }
+    assert readers <= allowed, f"read the active league directly: {sorted(readers - allowed)}"

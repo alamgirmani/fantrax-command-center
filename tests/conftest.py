@@ -51,6 +51,14 @@ def mutable_state(state):
 
 
 @pytest.fixture(scope="session")
+def lg():
+    """The active league configuration (config/league.yaml)."""
+    from kbp import league
+
+    return league.LEAGUE
+
+
+@pytest.fixture(scope="session")
 def players(state):
     from kbp.domain import players as dplayers
     from kbp.ingest import state_io

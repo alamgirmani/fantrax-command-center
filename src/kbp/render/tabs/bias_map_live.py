@@ -7,4 +7,4 @@ from kbp.render.jinja_env import ENV
 
 
 def build_page(season, boards):
-    return ENV.get_template("bias_map.html.j2").render(board=boards["bias_map"])
+    return ENV.get_template("bias_map.html.j2").render(board=boards["bias_map"], user=season.league.user_team)

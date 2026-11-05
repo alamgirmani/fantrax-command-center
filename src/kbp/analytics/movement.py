@@ -7,7 +7,6 @@ from kbp.analytics.players import recent_window_avg
 from kbp.domain import players as dplayers
 from kbp.domain.rules import classify_claim_pool, points_between
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
-from kbp.league import DEPARTED_PLAYERS
 
 
 def pair_claims(rows, players_index, season_fpts_fn):
@@ -294,7 +293,7 @@ def _timeline_entry(pid, stints, p_orig, p_cur, player_weeks):
     }
 
 
-def drop_pattern_summary(timeline):
+def drop_pattern_summary(timeline, departed):
     """Per-manager drop-discipline read from the asset timeline: how many
     times they've cut a player, how many points those players produced
     while rostered vs. after being let go (the 'regret' number — high means
@@ -343,7 +342,7 @@ def drop_pattern_summary(timeline):
                 next_pts = (stints[i + 1]["pts"] if i + 1 < len(stints) else None) or 0.0
                 post_pts = gap_pts + next_pts
                 d["totalPostDropPts"] += post_pts
-                if post_pts > 0 and t["name"] not in DEPARTED_PLAYERS:
+                if post_pts > 0 and t["name"] not in departed:
                     d["regretDrops"].append(
                         {
                             "name": t["name"],

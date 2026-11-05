@@ -63,3 +63,22 @@ def test_thresholds_quoted_in_page_prose_are_the_ones_the_analytics_use(board_da
         "verify_tol": movement.VERIFY_TOL,
     }
     assert board_data["player_intelligence"]["traits"]["table_size"] >= 1
+
+
+def test_a_different_league_changes_who_is_the_user(season):
+    """The user team is configuration, not a constant: the same data viewed as another manager flips the flag."""
+    import dataclasses
+
+    from kbp.analytics import intelligence_board
+    from kbp.analytics.season import Season
+
+    other = "Grey Wardens"
+    assert season.league.user_team != other
+    rows = intelligence_board.engines(Season(season.state_path, dataclasses.replace(season.league, user_team=other)))
+    assert [r["manager"] for r in rows if r["is_user"]] == [other]
+
+
+def test_user_row_marks_only_the_users_team():
+    from kbp.render.jinja_env import user_row
+
+    assert "font-weight" in user_row("Me", "Me") and user_row("Them", "Me") == ""

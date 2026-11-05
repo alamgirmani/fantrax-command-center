@@ -6,6 +6,7 @@ Boards and tabs ask the same Season for the same inputs, so two pages can never 
 import os
 from functools import cached_property
 
+from kbp import league as league_config
 from kbp.analytics import form_model, movement, waivers
 from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
@@ -14,8 +15,9 @@ from kbp.paths import STATE_PATH
 
 
 class Season:
-    def __init__(self, state_path=STATE_PATH):
+    def __init__(self, state_path=STATE_PATH, league=None):
         self.state_path = state_path
+        self.league = league or league_config.LEAGUE
 
     @cached_property
     def state(self):
@@ -58,7 +60,7 @@ class Season:
 
     @cached_property
     def drop_summary(self):
-        return movement.drop_pattern_summary(self.timeline)
+        return movement.drop_pattern_summary(self.timeline, self.league.departed)
 
     @cached_property
     def reactive_pickups(self):
@@ -71,7 +73,9 @@ class Season:
     @cached_property
     def replacement_fpg(self):
         """Best free agent's FPts per game at each position right now: the bar a cold hold is judged against."""
-        return waivers.replacement_fpg_by_position(loaders.load_free_agents(), self.latest_week, self.players)
+        return waivers.replacement_fpg_by_position(
+            loaders.load_free_agents(), self.latest_week, self.players, self.league
+        )
 
     @cached_property
     def holding_watch(self):

@@ -65,6 +65,7 @@ import json
 import os
 from pathlib import Path
 
+from kbp import league as league_config
 from kbp.analytics import fair_value as fair_value
 from kbp.analytics import movement as movement
 from kbp.analytics import waivers as waivers
@@ -91,11 +92,13 @@ def run_weekly_update(
     api_rosters=None,  # dict from fantrax_api.parse_api_team_rosters(obj) — PREFERRED source for team_rosters/starting_xi, added 2026-09-06. Supersedes team_roster_paths when available; Fantrax's own lineup lock, not a recollection.
     state_path=STATE_PATH,
     players=None,
+    lg=None,
 ):
     """Runs one gameweek's update against the running state and returns the
     updated state dict plus a `computed` dict of everything the two dynamic
     pages need to render (so build_swot_behavior.py / build_fairvalue_efficiency.py
     don't have to re-derive it)."""
+    lg = lg or league_config.LEAGUE
     if players is None:
         players = state_io.build_players_index()
 
@@ -134,7 +137,7 @@ def run_weekly_update(
     # and trades are folded in; must run before any roster-dependent computation below.
     players = dplayers.current_index(players, state)
 
-    computed = _derive(state, players, latest_week)
+    computed = _derive(state, players, latest_week, lg)
     computed["startingXiReports"] = _starting_xi_reports(
         state, gw_label, players, starting_xi_matched, latest_week, prior_week
     )
@@ -251,20 +254,22 @@ def _ingest_lineups(state, gw_label, api_rosters, team_roster_paths, starting_xi
     return matched
 
 
-def _derive(state, players, latest_week):
+def _derive(state, players, latest_week, lg):
     """Everything derived from the folded-in state that the page builders read."""
     computed = {}
     if state["standings_weeks"]:
         computed["weeklyDeltas"] = standings.weekly_deltas(state["standings_weeks"])
     # Real head-to-head schedule luck (supersedes the old all-play-all approximation).
     if state.get("matchups"):
-        computed["scheduleLuck"] = standings.real_schedule_luck(state["matchups"], state["standings_weeks"])
+        computed["scheduleLuck"] = standings.real_schedule_luck(
+            state["matchups"], state["standings_weeks"], lg.managers
+        )
     computed["wavierPace"] = waivers.waiver_pace_table(
-        state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn()
+        state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn(), lg
     )
     computed["costPointsList"] = fair_value.cost_points_list(players, latest_week, player_weeks=state["player_weeks"])
     computed["waiverValueFinder"] = (
-        waivers.waiver_value_finder(loaders.load_free_agents(), latest_week, players_index=players)
+        waivers.waiver_value_finder(loaders.load_free_agents(), latest_week, lg, players_index=players)
         if latest_week
         else []
     )

@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from kbp import gameweek, league
+from kbp import gameweek
 from kbp.domain import standings
 from kbp.paths import SCORING_RULES
 
@@ -619,20 +619,20 @@ def _luck_view(rows):
     return [{**r, "read": read(r["luckPts"])} for r in rows]
 
 
-def _kpis(state):
+def _kpis(state, lg):
     live = (
         standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
         if state["standings_weeks"]
         else {}
     )
-    row = live.get(league.USER_MGR) or {}
+    row = live.get(lg.user_team) or {}
     record = None
     if state.get("matchups"):
-        luck = standings.real_schedule_luck(state["matchups"], state["standings_weeks"])
-        me = next((r for r in luck if r["manager"] == league.USER_MGR), None)
+        luck = standings.real_schedule_luck(state["matchups"], state["standings_weeks"], lg.managers)
+        me = next((r for r in luck if r["manager"] == lg.user_team), None)
         record = f"{me['w']}-{me['d']}-{me['l']}" if me else None
     return {
-        "manager": league.USER_MGR,
+        "manager": lg.user_team,
         "rank": row.get("rank"),
         "behind_leader": row.get("pbl"),
         "record": record,
@@ -641,7 +641,7 @@ def _kpis(state):
     }
 
 
-def board(state):
+def board(state, lg):
     """The quick Edge Lab tests (the slow out-of-sample form tests are `form_board`)."""
     rows = weekly_rows(state)
     sig = league_signal(state)
@@ -650,11 +650,13 @@ def board(state):
     dna = points_dna(rows)
     defense = defense_reality(rows)
     schedule_luck = (
-        standings.real_schedule_luck(state["matchups"], state["standings_weeks"]) if state.get("matchups") else []
+        standings.real_schedule_luck(state["matchups"], state["standings_weeks"], lg.managers)
+        if state.get("matchups")
+        else []
     )
     return {
         "weeks_loaded": state["meta"]["weeks_loaded"],
-        "kpis": _kpis(state),
+        "kpis": _kpis(state, lg),
         "signal": {**sig, "skill_visible": sig["pSkill"] < SKILL_P} if sig else None,
         "dna": _dna_view(dna) if dna else None,
         "recency": {**rec, "significant": rec["ciLast"][0] > 0} if rec else None,

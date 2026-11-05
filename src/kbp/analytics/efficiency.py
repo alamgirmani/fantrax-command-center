@@ -2,14 +2,13 @@
 formatting. The page template decides how a number is shown, so the numbers are testable
 without parsing markup."""
 
-from kbp import league
 from kbp.analytics import fair_value, waivers
 
 TOP_N = 15  # rows in each cost-points list
 BIG_BID = 50  # a bid at or above this counts as a big bid in the "least to show" list
 
 
-def efficiency_board(state, players):
+def efficiency_board(state, players, lg):
     """{'teams': [...], 'steals': [...], 'concerns': [...], 'any_overspent': bool}, or None before any gameweek."""
     latest_week = state["player_weeks"][-1] if state["player_weeks"] else None
     if not latest_week:
@@ -19,11 +18,11 @@ def efficiency_board(state, players):
     # Trade-budget net per manager: reuse waiver_budget_remaining's netting rather than re-deriving it.
     budget_by_mgr = {
         r["manager"]: r
-        for r in waivers.waiver_budget_remaining(state["claim_pairs"], trade_events=state.get("trade_events"))
+        for r in waivers.waiver_budget_remaining(state["claim_pairs"], lg, trade_events=state.get("trade_events"))
     }
 
     teams = []
-    for m in league.MGR_ORDER:
+    for m in lg.managers:
         auction_rows = fair_value.cost_points_list(
             players, latest_week, manager_filter=m, player_weeks=player_weeks, pool_filter="auction"
         )
@@ -33,7 +32,7 @@ def efficiency_board(state, players):
         auction_spend = auction_spend_fixed.get(m, 0.0)
         auction_pts = sum(r["fpts"] for r in auction_rows)
         # $1,500 season purse = $1,000 auction + $500 waiver base; unspent auction money rolls into waivers.
-        waiver_pool_total = round(league.WAIVER_BASE_BUDGET + (league.AUCTION_BUDGET - auction_spend), 2)
+        waiver_pool_total = round(lg.waiver_base_budget + (lg.auction_budget - auction_spend), 2)
         # All-time waiver spend: the money is gone whether or not the pickup is still rostered.
         waiver_spend_alltime = sum(p.get("bid") or 0 for p in state["claim_pairs"] if p["manager"] == m)
         trade_net = (budget_by_mgr.get(m) or {}).get("tradeBudgetNet", 0.0)
@@ -74,5 +73,5 @@ def efficiency_board(state, players):
         "steals": [row(r) for r in steals],
         "concerns": [row(r) for r in concerns],
         "any_overspent": any(t["waiver_remaining"] < 0 for t in teams),
-        "rules": {"top_n": TOP_N, "big_bid": BIG_BID, "waiver_base_budget": league.WAIVER_BASE_BUDGET},
+        "rules": {"top_n": TOP_N, "big_bid": BIG_BID, "waiver_base_budget": lg.waiver_base_budget},
     }

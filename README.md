@@ -47,6 +47,5 @@ data week and a hash of every input behind the page; the footer shows a one-line
 
 - The state is validated but cannot yet be rebuilt from raw: raw exports for GW3, GW4 and GW7 were never
   captured. From GW10 on, every week's exports are kept under `data/raw`, so replay becomes possible.
-- The league is chosen once at import (`config/league.yaml`); analytics read `kbp.league` aliases rather than
-  taking a `League` argument.
-- `form_model` keeps a module-level cache (`_MEMO`) that should be owned by `Season`.
+- Analysis takes the league as an argument (`Season.league`); only the ingest parsers' manager-name normaliser still
+  reads the active league directly.

@@ -1,7 +1,6 @@
 """Player Intelligence as plain data: where each manager's live points come from (by acquisition tier) and
 the weekly-series traits (workhorse, game-changer, streamer, trending) of every owned player."""
 
-from kbp import league
 from kbp.analytics import players as aplayers
 from kbp.analytics.season import Season
 
@@ -31,7 +30,7 @@ def engines(season: Season):
         rows.append(
             {
                 "manager": mgr,
-                "is_user": mgr == league.USER_MGR,
+                "is_user": mgr == season.league.user_team,
                 "total_fpts": d["totalFpts"],
                 "premium_share": sum(b["share"] for b in d["buckets"] if b["tier"] == "Premium"),
                 "engine": _bucket(non_premium[0]) if non_premium else None,

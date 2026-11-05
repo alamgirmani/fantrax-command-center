@@ -6,7 +6,6 @@ template only chooses wording. No HTML in this module."""
 import json
 from collections import Counter
 
-from kbp import league
 from kbp.analytics import movement, movement_board, waivers
 from kbp.analytics import players as aplayers
 from kbp.analytics.edge_lab import LUCK_PTS
@@ -110,8 +109,8 @@ def most_lost_to(misses):
 # ---- headline findings: a tagged list; the template turns each into a sentence ----
 
 
-def _luck_headline(schedule_luck):
-    rivals = [r for r in schedule_luck or [] if r["manager"] != league.USER_MGR]
+def _luck_headline(schedule_luck, user):
+    rivals = [r for r in schedule_luck or [] if r["manager"] != user]
     if not rivals:
         return None
     top = max(rivals, key=lambda r: abs(r["luckPts"]))
@@ -128,11 +127,11 @@ def _luck_headline(schedule_luck):
     }
 
 
-def _against_type_headline(pace_rows, profiles):
+def _against_type_headline(pace_rows, profiles, user):
     found = []
     for row in pace_rows:
         m = row["manager"]
-        if m == league.USER_MGR:
+        if m == user:
             continue
         v = pace_verdict(row, profiles.get(m, {}).get("archetype"))
         if v["tag"] == "diverging" and row.get("expected"):
@@ -149,16 +148,16 @@ def _against_type_headline(pace_rows, profiles):
     }
 
 
-def _ghost_headline(pace_rows, profiles):
+def _ghost_headline(pace_rows, profiles, user):
     for row in pace_rows:
         arch = profiles.get(row["manager"], {}).get("archetype", "")
-        if row["manager"] != league.USER_MGR and row["liveWaiver"] == 0 and "ghost" in arch.lower():
+        if row["manager"] != user and row["liveWaiver"] == 0 and "ghost" in arch.lower():
             return {"kind": "ghost", "manager": row["manager"]}
     return None
 
 
-def _trajectory_headlines(blended):
-    rivals = [r for r in blended or [] if r["team"] != league.USER_MGR and r.get("liveRank")]
+def _trajectory_headlines(blended, user):
+    rivals = [r for r in blended or [] if r["team"] != user and r.get("liveRank")]
     if not rivals:
         return []
     out = []
@@ -202,9 +201,9 @@ def _rival_headline(misses_summary):
     return None
 
 
-def _mismatch_headline(engine_mismatches, profiles):
+def _mismatch_headline(engine_mismatches, profiles, user):
     for m, res in (engine_mismatches or {}).items():
-        if m == league.USER_MGR or not res or res.get("flag") != "mismatch":
+        if m == user or not res or res.get("flag") != "mismatch":
             continue
         note = res["note"]
         return {
@@ -217,16 +216,16 @@ def _mismatch_headline(engine_mismatches, profiles):
     return None
 
 
-def headlines(pace_rows, profiles, blended, reactive_rows, misses_summary, engine_mismatches, schedule_luck):
+def headlines(pace_rows, profiles, blended, reactive_rows, misses_summary, engine_mismatches, schedule_luck, user):
     """The sharpest findings across all managers, in a fixed priority order, at most MAX_HEADLINES."""
     found = [
-        _luck_headline(schedule_luck),
-        _against_type_headline(pace_rows, profiles),
-        _ghost_headline(pace_rows, profiles),
-        *_trajectory_headlines(blended),
+        _luck_headline(schedule_luck, user),
+        _against_type_headline(pace_rows, profiles, user),
+        _ghost_headline(pace_rows, profiles, user),
+        *_trajectory_headlines(blended, user),
         _reactive_headline(reactive_rows),
         _rival_headline(misses_summary),
-        _mismatch_headline(engine_mismatches, profiles),
+        _mismatch_headline(engine_mismatches, profiles, user),
     ]
     return [h for h in found if h][:MAX_HEADLINES]
 
@@ -241,7 +240,7 @@ def _trajectory(blended_by_team, manager):
     return {"live_rank": b["liveRank"], "proj_rank": b["projRank"], "delta": b["projRank"] - b["liveRank"]}
 
 
-def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches, cold_holds):
+def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches, cold_holds, managers, user):
     rows = []
     for row in pace_rows:
         m = row["manager"]
@@ -251,7 +250,7 @@ def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatc
         rows.append(
             {
                 "manager": m,
-                "is_user": m == league.USER_MGR,
+                "is_user": m == user,
                 "archetype": arch,
                 "archetype_short": short_archetype(arch),
                 "pace": pace_verdict(row, arch),
@@ -263,7 +262,7 @@ def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatc
     return rows
 
 
-def bid_loss(misses_summary):
+def bid_loss(misses_summary, managers, user):
     """None when nothing failed yet; otherwise a row per manager, the costliest losers first."""
     if not misses_summary:
         return None
@@ -277,23 +276,23 @@ def bid_loss(misses_summary):
         rows.append(
             {
                 "manager": m,
-                "is_user": m == league.USER_MGR,
+                "is_user": m == user,
                 "misses": d["numMisses"],
                 "total_bid": d["totalBidOnMisses"],
                 "tell": tell,
             }
         )
     rows += [
-        {"manager": m, "is_user": m == league.USER_MGR, "misses": 0, "total_bid": 0, "tell": {"kind": "no_record"}}
-        for m in league.MGR_ORDER
+        {"manager": m, "is_user": m == user, "misses": 0, "total_bid": 0, "tell": {"kind": "no_record"}}
+        for m in managers
         if m not in misses_summary
     ]
     return rows
 
 
-def engine_table(engine_mismatches):
+def engine_table(engine_mismatches, managers, user):
     rows = []
-    for m in league.MGR_ORDER:
+    for m in managers:
         res = engine_mismatches.get(m)
         tone = None
         if res:
@@ -301,7 +300,7 @@ def engine_table(engine_mismatches):
         rows.append(
             {
                 "manager": m,
-                "is_user": m == league.USER_MGR,
+                "is_user": m == user,
                 "has_data": bool(res),
                 "premium_share": res["premiumShare"] if res else None,
                 "flag": res["flag"] if res else None,
@@ -333,9 +332,11 @@ def outcome_flips(state, players):
 
 def board(season: Season):
     state, players = season.state, season.players
+    lg = season.league
+    managers, user = lg.managers, lg.user_team
     profiles = json.loads((REFERENCE / "manager_profiles_v2.json").read_text())
     pace_rows = waivers.waiver_pace_table(
-        state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn()
+        state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn(), lg
     )
     elapsed = state["meta"]["elapsed_gw"]
     live = (
@@ -343,7 +344,9 @@ def board(season: Season):
         if state["standings_weeks"]
         else {}
     )
-    blended = standings.blended_team_ranks(league.PROJECTED, live, elapsed) if elapsed else []
+    blended = (
+        standings.blended_team_ranks(lg.projected, live, elapsed, lg.model["team_rank_shrinkage_gw"]) if elapsed else []
+    )
     misses = movement.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"])
     raw_engines = (
         aplayers.manager_engines(players, season.latest_week, player_weeks=state["player_weeks"])
@@ -352,9 +355,13 @@ def board(season: Season):
     )
     mismatches = {
         m: aplayers.engine_archetype_mismatch(m, raw_engines.get(m), profiles.get(m, {}).get("archetype"))
-        for m in league.MGR_ORDER
+        for m in managers
     }
-    luck = standings.real_schedule_luck(state["matchups"], state["standings_weeks"]) if state.get("matchups") else []
+    luck = (
+        standings.real_schedule_luck(state["matchups"], state["standings_weeks"], managers)
+        if state.get("matchups")
+        else []
+    )
     verdicts = [pace_verdict(r, profiles.get(r["manager"], {}).get("archetype")) for r in pace_rows]
     return {
         "weeks_loaded": state["meta"]["weeks_loaded"],
@@ -363,7 +370,7 @@ def board(season: Season):
             "diverging": sum(v["tag"] == "diverging" for v in verdicts),
             "mismatches": sum(bool(r) and r.get("flag") == "mismatch" for r in mismatches.values()),
         },
-        "headlines": headlines(pace_rows, profiles, blended, season.reactive_pickups, misses, mismatches, luck),
+        "headlines": headlines(pace_rows, profiles, blended, season.reactive_pickups, misses, mismatches, luck, user),
         "scorecard": scorecard(
             pace_rows,
             profiles,
@@ -371,8 +378,10 @@ def board(season: Season):
             season.drop_summary,
             mismatches,
             movement_board.cold_holds_by_manager(season.holding_watch),
+            managers,
+            user,
         ),
-        "bid_loss": bid_loss(misses),
-        "engines": engine_table(mismatches),
+        "bid_loss": bid_loss(misses, managers, user),
+        "engines": engine_table(mismatches, managers, user),
         "outcome_flips": outcome_flips(state, players),
     }

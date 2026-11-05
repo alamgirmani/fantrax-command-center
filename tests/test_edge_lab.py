@@ -42,8 +42,8 @@ def test_corr_needs_eight_points_and_some_spread():
     assert edge_lab._corr(xs, [1] * 10) is None  # no spread
 
 
-def test_edge_board_matches_golden(state, golden):
-    golden("edge_lab_gw9", edge_lab.board(state))
+def test_edge_board_matches_golden(state, lg, golden):
+    golden("edge_lab_gw9", edge_lab.board(state, lg))
 
 
 def test_edge_form_board_matches_golden(board_data, golden):

@@ -57,25 +57,7 @@ def load_league(league_path=None, overrides_path=None):
     )
 
 
-# The active league. Analytics modules read these aliases; swap by calling use().
+# The active league, read once at import. Analysis code takes a League as an argument (Season.league,
+# run_weekly_update(lg=...)); this default is only read at the process edges that choose a league: Season, the
+# weekly driver and the ingest parsers' manager-name normaliser.
 LEAGUE = load_league()
-
-
-def _publish(lg):
-    g = globals()
-    g["LEAGUE"] = lg
-    g["SEASON_GWS"] = lg.season_gws
-    g["SEASON_BUDGET"] = lg.season_budget
-    g["AUCTION_BUDGET"] = lg.auction_budget
-    g["WAIVER_BASE_BUDGET"] = lg.waiver_base_budget
-    g["MGR_ORDER"] = list(lg.managers)
-    g["USER_MGR"] = lg.user_team
-    g["RENAME"] = dict(lg.renames)
-    g["DEPARTED_PLAYERS"] = set(lg.departed)
-    g["INJURED_PLAYERS"] = dict(lg.injured)
-    g["PROJECTED"] = [dict(p) for p in lg.projected]
-    g["PROJ_RANK"] = {row["team"]: i + 1 for i, row in enumerate(sorted(g["PROJECTED"], key=lambda r: -r["winPct"]))}
-    g["TEAM_RANK_SHRINKAGE_GW"] = lg.model["team_rank_shrinkage_gw"]
-
-
-_publish(LEAGUE)

@@ -2,7 +2,6 @@
 
 import pytest
 
-from kbp import league
 from kbp.analytics import bias_board as bb
 from kbp.render import jinja_env
 
@@ -54,24 +53,24 @@ def test_short_archetype_cuts_at_a_word_and_marks_it():
     assert out.endswith("…") and len(out) <= 21
 
 
-def test_trajectory_headlines_skip_the_user_and_small_moves():
+def test_trajectory_headlines_skip_the_user_and_small_moves(lg):
     blended = [
-        {"team": league.USER_MGR, "projRank": 9, "liveRank": 1},
+        {"team": lg.user_team, "projRank": 9, "liveRank": 1},
         {"team": "X", "projRank": 2, "liveRank": 3},
     ]
-    assert bb._trajectory_headlines(blended) == []
+    assert bb._trajectory_headlines(blended, lg.user_team) == []
     blended.append({"team": "Y", "projRank": 8, "liveRank": 4})
-    assert [h["kind"] for h in bb._trajectory_headlines(blended)] == ["climber"]
+    assert [h["kind"] for h in bb._trajectory_headlines(blended, lg.user_team)] == ["climber"]
 
 
-def test_luck_headline_ignores_the_user_and_small_luck():
+def test_luck_headline_ignores_the_user_and_small_luck(lg):
     rows = [
-        {"manager": league.USER_MGR, "luckPts": 9.0, "w": 1, "d": 0, "l": 1, "expWins": 1.0},
+        {"manager": lg.user_team, "luckPts": 9.0, "w": 1, "d": 0, "l": 1, "expWins": 1.0},
         {"manager": "X", "luckPts": 1.4, "w": 1, "d": 0, "l": 1, "expWins": 1.0},
     ]
-    assert bb._luck_headline(rows) is None
+    assert bb._luck_headline(rows, lg.user_team) is None
     rows.append({"manager": "Z", "luckPts": -3.0, "w": 0, "d": 0, "l": 2, "expWins": 1.0})
-    assert bb._luck_headline(rows)["kind"] == "luck_behind"
+    assert bb._luck_headline(rows, lg.user_team)["kind"] == "luck_behind"
 
 
 def test_headlines_are_capped_and_ordered():
@@ -95,8 +94,8 @@ def board(season):
     return bb.board(season)
 
 
-def test_every_manager_has_a_scorecard_row_and_an_engine_row(board):
-    assert [r["manager"] for r in board["scorecard"]] and len(board["engines"]) == len(league.MGR_ORDER)
+def test_every_manager_has_a_scorecard_row_and_an_engine_row(board, lg):
+    assert [r["manager"] for r in board["scorecard"]] and len(board["engines"]) == len(lg.managers)
     assert sum(r["is_user"] for r in board["scorecard"]) == 1
 
 
@@ -116,9 +115,9 @@ def test_headlines_have_a_known_kind_and_fit_the_cap(board):
     assert {h["kind"] for h in board["headlines"]} <= kinds
 
 
-def test_bid_loss_lists_every_manager_once(board):
+def test_bid_loss_lists_every_manager_once(board, lg):
     rows = board["bid_loss"]
-    assert rows is None or sorted(r["manager"] for r in rows) == sorted(league.MGR_ORDER)
+    assert rows is None or sorted(r["manager"] for r in rows) == sorted(lg.managers)
 
 
 def test_board_matches_golden(board, golden):

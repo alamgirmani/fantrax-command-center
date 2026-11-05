@@ -7,7 +7,7 @@ import unicodedata
 from datetime import datetime
 
 from kbp import gameweek
-from kbp.league import RENAME
+from kbp.league import LEAGUE
 
 STANDINGS_REQUIRED_SECTIONS = [
     "Standings",
@@ -25,7 +25,7 @@ STANDINGS_REQUIRED_SECTIONS = [
 
 def canon_mgr(name):
     n = (name or "").replace("’", "'").strip()
-    return RENAME.get(n, n)
+    return LEAGUE.renames.get(n, n)
 
 
 # Letters Unicode does not decompose into base + accent, so NFKD alone leaves "Jørgensen" and "Jorgensen" apart

@@ -12,4 +12,6 @@ from kbp.render.jinja_env import ENV
 
 
 def build_page(season, boards):
-    return ENV.get_template("player_movement.html.j2").render(board=boards["player_movement"])
+    return ENV.get_template("player_movement.html.j2").render(
+        board=boards["player_movement"], user=season.league.user_team
+    )

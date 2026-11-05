@@ -104,7 +104,7 @@
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Claims</th><th class="num">Alpha (pts/wk)</th><th class="num">95% interval</th><th>Read</th></tr></thead><tbody>
 {% for r in ca.managers %}
 {% set tag = {'few': ('pace-normal', 'too few claims to say'), 'beats': ('pace-cold', 'adds beat the pool'), 'trails': ('pace-hot', 'adds trail the pool'), 'unclear': ('pace-normal', 'not separable from zero')}[r.read] %}
-<tr{{ r.mgr | user_row }}><td>{{ r.mgr }}</td><td class="num">{{ r.n }}</td><td class="num">{{ "%+.1f" | format(r.alpha) }}</td><td class="num">{{ "%+.1f" | format(r.lo) }} to {{ "%+.1f" | format(r.hi) }}</td><td class="{{ tag[0] }}">{{ tag[1] }}</td></tr>
+<tr{{ r.mgr | user_row(user) }}><td>{{ r.mgr }}</td><td class="num">{{ r.n }}</td><td class="num">{{ "%+.1f" | format(r.alpha) }}</td><td class="num">{{ "%+.1f" | format(r.lo) }} to {{ "%+.1f" | format(r.hi) }}</td><td class="{{ tag[0] }}">{{ tag[1] }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </div>
@@ -137,7 +137,7 @@
 <table class="data-table"><thead><tr><th>Manager</th><th class="num">Actual W-D-L</th><th class="num">Expected (all-play-all off same-week FPts)</th><th class="num" title="Actual league points (3/1/0) minus expected league points off the all-play-all read">Luck (pts)</th><th>Read</th></tr></thead><tbody>
 {% for r in edge.schedule_luck %}
 {% set tag, label = {'lucky': ('pace-cold', 'running lucky'), 'unlucky': ('pace-hot', 'running unlucky'), 'even': ('pace-normal', 'about right')}[r.read] %}
-<tr{{ r.manager | user_row }}><td>{{ r.manager }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }} <span style="color:var(--text-muted);font-size:11px;">({{ r.actualPts }} pts)</span></td><td class="num">{{ r.expWins | f1 }} <span style="color:var(--text-muted);font-size:11px;">({{ r.expPts | f1 }} pts)</span></td><td class="num {{ tag }}">{{ "+" if r.luckPts > 0 }}{{ r.luckPts | f1 }}</td><td class="{{ tag }}">{{ label }}</td></tr>
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }} <span style="color:var(--text-muted);font-size:11px;">({{ r.actualPts }} pts)</span></td><td class="num">{{ r.expWins | f1 }} <span style="color:var(--text-muted);font-size:11px;">({{ r.expPts | f1 }} pts)</span></td><td class="num {{ tag }}">{{ "+" if r.luckPts > 0 }}{{ r.luckPts | f1 }}</td><td class="{{ tag }}">{{ label }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% endif %}

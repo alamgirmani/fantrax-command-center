@@ -4,7 +4,6 @@ import csv
 
 from kbp.domain.rules import POS_ORDER
 from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, to_float
-from kbp.league import DEPARTED_PLAYERS, INJURED_PLAYERS, MGR_ORDER, SEASON_BUDGET, SEASON_GWS
 from kbp.paths import RAW_SEASON
 
 
@@ -18,7 +17,7 @@ def pace_chip(ratio):
     return {"tag": "normal", "label": "on pace"}
 
 
-def free_agent_sniper_summary(claim_pairs):
+def free_agent_sniper_summary(claim_pairs, managers):
     """Per-manager read on the 'pool' field added 2026-09-06 (see
     classify_claim_pool) -- who's patiently waiting for the Friday-clear
     free-agent window vs. who's paying every time. A manager who's heavy on
@@ -50,7 +49,7 @@ def free_agent_sniper_summary(claim_pairs):
             d["paid"] += 1
             d["paidSpend"] += p.get("bid") or 0.0
     out = []
-    for mgr in MGR_ORDER:
+    for mgr in managers:
         d = by_mgr.get(mgr)
         if not d:
             continue
@@ -70,7 +69,7 @@ def free_agent_sniper_summary(claim_pairs):
     return out
 
 
-def waiver_pace_table(claim_pairs, trade_events, standings_weeks, mgr_txn):
+def waiver_pace_table(claim_pairs, trade_events, standings_weeks, mgr_txn, lg):
     """Per-manager live waiver/trade activity vs. historical 2-season baseline,
     prorated by gameweeks actually elapsed. Faithful port of renderBehaviorTable()."""
     claims_by_mgr, trades_by_mgr = {}, {}
@@ -81,14 +80,14 @@ def waiver_pace_table(claim_pairs, trade_events, standings_weeks, mgr_txn):
             trades_by_mgr[t] = trades_by_mgr.get(t, 0) + 1
     elapsed_gw = len(standings_weeks)
     rows = []
-    for m in MGR_ORDER:
+    for m in lg.managers:
         txn = mgr_txn.get(m, {})
         hist_waiver_avg = (txn.get("waiverMoves") / 2) if txn.get("waiverMoves") is not None else None
         hist_trade_avg = (txn.get("trades") / 2) if txn.get("trades") is not None else None
         live_waiver = claims_by_mgr.get(m, 0)
         live_trades = trades_by_mgr.get(m, 0)
         expected = (
-            hist_waiver_avg * (elapsed_gw / SEASON_GWS if elapsed_gw else 1) if hist_waiver_avg is not None else None
+            hist_waiver_avg * (elapsed_gw / lg.season_gws if elapsed_gw else 1) if hist_waiver_avg is not None else None
         )
         ratio = (live_waiver / expected) if expected else None
         rows.append(
@@ -125,7 +124,7 @@ def auction_spend_by_manager(rosters_csv_path=RAW_SEASON / "current_rosters_v2.c
     return spend
 
 
-def waiver_budget_remaining(claim_pairs, rosters_csv_path=RAW_SEASON / "current_rosters_v2.csv", trade_events=None):
+def waiver_budget_remaining(claim_pairs, lg, rosters_csv_path=RAW_SEASON / "current_rosters_v2.csv", trade_events=None):
     """Live 'how much money does this manager still have' read -- added
     2026-09-09. Since SEASON_BUDGET == AUCTION_BUDGET + WAIVER_BASE_BUDGET,
     the arithmetic collapses to one subtraction:
@@ -165,7 +164,7 @@ def waiver_budget_remaining(claim_pairs, rosters_csv_path=RAW_SEASON / "current_
             if a.get("to"):
                 trade_budget_net[a["to"]] = trade_budget_net.get(a["to"], 0.0) + amt
     out = []
-    for mgr in MGR_ORDER:
+    for mgr in lg.managers:
         a_spend = round(auction_spend.get(mgr, 0.0), 2)
         w_spend = round(waiver_spend.get(mgr, 0.0), 2)
         t_net = round(trade_budget_net.get(mgr, 0.0), 2)
@@ -177,14 +176,16 @@ def waiver_budget_remaining(claim_pairs, rosters_csv_path=RAW_SEASON / "current_
                 "waiverSpend": w_spend,
                 "tradeBudgetNet": t_net,
                 "totalSpend": total_spend,
-                "budgetRemaining": round(SEASON_BUDGET - total_spend + t_net, 2),
+                "budgetRemaining": round(lg.season_budget - total_spend + t_net, 2),
             }
         )
     out.sort(key=lambda r: r["budgetRemaining"])
     return out
 
 
-def waiver_value_finder(free_agent_rows, latest_week, top_n=15, players_index=None, by_position=False, per_pos_n=10):
+def waiver_value_finder(
+    free_agent_rows, latest_week, lg, top_n=15, players_index=None, by_position=False, per_pos_n=10
+):
     """Undrafted free agents outperforming their own preseason projection (or with
     no preseason read at all) — the 'get ahead of the league' panel. free_agent_rows
     come from free_agent_pool_2627.csv, a DRAFT-DAY snapshot that never changes —
@@ -210,9 +211,9 @@ def waiver_value_finder(free_agent_rows, latest_week, top_n=15, players_index=No
         pid = r.get("PlayerID") or r.get("ID", "").strip("*")
         if players_index is not None and players_index.get(pid, {}).get("owned"):
             continue
-        if r.get("Player") in DEPARTED_PLAYERS:
+        if r.get("Player") in lg.departed:
             continue  # left the Premier League -- Fantrax doesn't purge, we do
-        if r.get("Player") in INJURED_PLAYERS:
+        if r.get("Player") in lg.injured:
             continue  # long-term injury -- not a fair waiver-pickup suggestion either
         live = latest_week["stats"].get(pid) if latest_week else None
         if not live or live["GP"] < 1 or live["FPts"] <= 0:
@@ -254,7 +255,7 @@ def waiver_value_finder(free_agent_rows, latest_week, top_n=15, players_index=No
     return by_pos
 
 
-def replacement_fpg_by_position(free_agent_rows, latest_week, players_index):
+def replacement_fpg_by_position(free_agent_rows, latest_week, players_index, lg):
     """Best-available-free-agent FPts/GW at each position, right now — the
     'replacement level' holding_too_long_watch() (and anything else that
     wants it) measures a currently-rostered player against, instead of just
@@ -267,6 +268,6 @@ def replacement_fpg_by_position(free_agent_rows, latest_week, players_index):
     if not latest_week:
         return {}
     by_pos = waiver_value_finder(
-        free_agent_rows, latest_week, players_index=players_index, by_position=True, per_pos_n=1
+        free_agent_rows, latest_week, lg, players_index=players_index, by_position=True, per_pos_n=1
     )
     return {pos: rows[0]["actualFPG"] for pos, rows in by_pos.items() if rows}

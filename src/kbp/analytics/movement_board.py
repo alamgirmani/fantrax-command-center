@@ -1,7 +1,6 @@
 """Player Movement as plain data: the drop-pattern scorecard, free-agent snipers, season budget, the regret
 list, reactive pickups and the holding-too-long watch. No HTML here; the page template formats these."""
 
-from kbp import league
 from kbp.analytics import movement, waivers
 from kbp.analytics.season import Season
 from kbp.domain import rules
@@ -28,10 +27,10 @@ def cold_holds_by_manager(watch):
     return counts
 
 
-def scorecard(summary, cold_holds):
+def scorecard(summary, cold_holds, managers):
     """One row per manager, biggest regret first (points their dropped players scored after leaving)."""
     rows = []
-    for mgr in league.MGR_ORDER:
+    for mgr in managers:
         d = summary.get(mgr, _NO_DROPS)
         cold = cold_holds.get(mgr, 0)
         verdict, note = movement.manager_verdict(d, cold)
@@ -151,19 +150,21 @@ def watch_view(watch):
 
 def board(season: Season):
     state = season.state
-    sniper = waivers.free_agent_sniper_summary(state["claim_pairs"])
+    sniper = waivers.free_agent_sniper_summary(state["claim_pairs"], season.league.managers)
     return {
-        "scorecard": scorecard(season.drop_summary, cold_holds_by_manager(season.holding_watch)),
+        "scorecard": scorecard(
+            season.drop_summary, cold_holds_by_manager(season.holding_watch), season.league.managers
+        ),
         "any_free_grabs": any(r["freeCount"] for r in sniper),
         "snipers": sniper_list(sniper),
         "budget": budget_list(
-            waivers.waiver_budget_remaining(state["claim_pairs"], trade_events=state.get("trade_events"))
+            waivers.waiver_budget_remaining(state["claim_pairs"], season.league, trade_events=state.get("trade_events"))
         ),
         "regret": regret_list(season.timeline),
         "reactive": reactive_list(season.reactive_pickups),
         "watch": watch_view(season.holding_watch),
         "rules": {
-            "season_budget": league.SEASON_BUDGET,
+            "season_budget": season.league.season_budget,
             "low_budget": LOW_BUDGET,
             "list_limit": LIST_LIMIT,
             "min_cost": movement.SUNK_COST_MIN_BID,

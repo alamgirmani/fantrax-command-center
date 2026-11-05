@@ -8,4 +8,4 @@ from kbp.render.jinja_env import ENV
 
 
 def build_page(season, boards):
-    return ENV.get_template("fairvalue_efficiency.html.j2").render(boards=boards)
+    return ENV.get_template("fairvalue_efficiency.html.j2").render(boards=boards, user=season.league.user_team)
