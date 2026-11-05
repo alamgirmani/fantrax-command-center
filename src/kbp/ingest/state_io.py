@@ -2,6 +2,9 @@
 import csv
 import json
 import os
+import shutil
+import tempfile
+from kbp.ingest.schema import validate_state
 from kbp.ingest.csv_parsers import _parse_pos_eligible, _to_float, canon_mgr
 from kbp.paths import RAW_SEASON, REFERENCE
 
@@ -174,15 +177,39 @@ def build_empty_state():
 
 
 def load_state(json_path=None, json_text=None):
+    """Load the season state and check its shape. Corrupt or misshapen data raises StateError."""
     if json_text is not None:
-        return json.loads(json_text)
-    if json_path:
+        state = json.loads(json_text)
+    elif json_path:
         with open(json_path) as f:
-            return json.load(f)
-    return build_empty_state()
+            state = json.load(f)
+    else:
+        return build_empty_state()
+    return validate_state(state)
 
 
 def save_state(state, json_path):
-    with open(json_path, 'w') as f:
-        json.dump(state, f, indent=2, default=str)
+    """Atomic, validated write. The new file is written beside the old one, flushed,
+    re-read and checked, and only then swapped in with os.replace, so a crash or a bad
+    state can never leave a half-written file in place. The previous good copy is kept
+    as <name>.prev."""
+    validate_state(state)
+    json_path = os.fspath(json_path)
+    d = os.path.dirname(json_path) or '.'
+    os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=d, suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(state, f, indent=2, default=str)
+            f.flush()
+            os.fsync(f.fileno())
+        with open(tmp) as f:
+            validate_state(json.load(f))      # confirm what hit the disk parses and validates
+        if os.path.exists(json_path):
+            shutil.copy2(json_path, json_path + '.prev')
+        os.replace(tmp, json_path)            # atomic on the same filesystem
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
     return json_path

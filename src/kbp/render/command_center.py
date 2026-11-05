@@ -88,7 +88,12 @@ SHELL_CSS = """
 """
 
 
-def build():
+BUILD_STAMP_TOKEN = '<!--KBP-BUILD-STAMP-->'
+
+
+def build(out_path=None):
+    """Assemble the shell from the five tab fragments in build/tabs. Returns the path written.
+    The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
     shared_css = extract_shared_css()
 
     all_keys = [k for k, _, _ in NAV_TABS]
@@ -132,7 +137,7 @@ def build():
     init_fn_js = ',\n    '.join(f'{k}: \'initTab_{k}\'' for k in all_keys)
 
     tail = f"""
-  <footer class="cc-src">Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
+  <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
 </div>
 
 <script>
@@ -184,10 +189,11 @@ def build():
             body_fragments += f.read() + '\n'
 
     out = head + body_fragments + tail
-    out_path = str(SHELL_PATH)
+    out_path = str(out_path or SHELL_PATH)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, 'w') as f:
         f.write(out)
-    print(f'Wrote {out_path}, {os.path.getsize(out_path)/1024:.1f} KB')
+    return out_path
 
 
 if __name__ == '__main__':
