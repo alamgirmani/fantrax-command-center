@@ -1,4 +1,4 @@
-"""kbp command line: `kbp ingest GW10`, `kbp build`, `kbp check`."""
+"""kbp command line: `kbp ingest GW10`, `kbp build`, `kbp release`, `kbp check`."""
 
 import argparse
 import json
@@ -59,6 +59,12 @@ def cmd_build(args):
     return 0 if build.run(force=args.force, verify_browser=not args.no_verify, tests=not args.no_tests) else 1
 
 
+def cmd_release(args):
+    from kbp import build
+
+    return 0 if build.release() else 1
+
+
 def cmd_check(args):
     from kbp.ingest.state_io import load_state
 
@@ -87,6 +93,8 @@ def main(argv=None):
     p.add_argument("--no-verify", action="store_true")
     p.add_argument("--no-tests", action="store_true", help="skip pytest")
     p.set_defaults(fn=cmd_build)
+    p = sub.add_parser("release", help="build the publishable page; refuses unless everything is committed")
+    p.set_defaults(fn=cmd_release)
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)
     args = ap.parse_args(argv)

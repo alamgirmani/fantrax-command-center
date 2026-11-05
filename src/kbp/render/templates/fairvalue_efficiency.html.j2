@@ -1,8 +1,7 @@
-<section id="tab-fairvalue" class="main-tab-panel" hidden>
+<section id="tab-fairvalue" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-fairvalue" tabindex="0" hidden>
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Wire &amp; Spend</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Who to add this week, and what the money has bought</h1>
 {% with board = boards.wire_board %}{% include "wire_board.html.j2" %}{% endwith %}
 {% with board = boards.efficiency %}{% include "efficiency.html.j2" %}{% endwith %}
 {% with board = boards.market_efficiency %}{% include "market_efficiency.html.j2" %}{% endwith %}
 </section>
-<script>window.initTab_fairvalue = function(){};</script>

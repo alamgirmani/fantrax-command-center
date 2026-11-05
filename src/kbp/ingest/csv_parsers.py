@@ -55,6 +55,30 @@ def norm_name(s):
     return s.lower().strip()
 
 
+class PlayerNameIndex:
+    """Resolves a player named in a log export to a player id.
+
+    The claims, trades and lineup-log exports carry name, club and position but no id column, so the name is
+    the only join key there (stats exports, API rosters and the draft record are keyed by id). Two players
+    sharing a name are told apart by club when the log gives one; a name that stays ambiguous resolves to
+    None, so it surfaces as unmatched instead of silently attaching to whichever player was indexed last."""
+
+    def __init__(self, players_index):
+        self._by_name = {}
+        for pid, p in players_index.items():
+            self._by_name.setdefault(norm_name(p.get("name")), []).append((pid, p.get("team")))
+
+    def find(self, name, team=None):
+        cands = self._by_name.get(norm_name(name), [])
+        if len(cands) > 1 and team:
+            cands = [c for c in cands if c[1] == team]
+        return cands[0][0] if len(cands) == 1 else None
+
+    def ambiguous(self):
+        """{normalised name: [pid, ...]} for every name shared by more than one player."""
+        return {k: [pid for pid, _ in v] for k, v in self._by_name.items() if len(v) > 1}
+
+
 # ---------------------------------------------------------------------------
 # CSV parsing
 # ---------------------------------------------------------------------------

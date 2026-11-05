@@ -2,7 +2,7 @@
 
 import re
 
-from kbp.ingest.csv_parsers import norm_name
+from kbp.ingest.csv_parsers import PlayerNameIndex
 
 
 # ---------------------------------------------------------------------------
@@ -36,7 +36,7 @@ def classify_claim_pool(bid):
 
 
 def _build_trade_event(rows, players_index, season_fpts_fn):
-    name_idx = {norm_name(p.get("name")): pid for pid, p in players_index.items()}
+    names = PlayerNameIndex(players_index)
     teams = [t for t in dict.fromkeys([r["from"] for r in rows] + [r["to"] for r in rows]) if t != "(Drop)"]
     assets = []
     for r in rows:
@@ -44,7 +44,7 @@ def _build_trade_event(rows, players_index, season_fpts_fn):
         if bm:
             assets.append({"type": "budget", "amount": float(bm.group(1)), "from": r["from"], "to": r["to"]})
             continue
-        pid = name_idx.get(norm_name(r["player"]))
+        pid = names.find(r["player"], r["playerTeam"])
         pl = players_index.get(pid) if pid else None
         assets.append(
             {
@@ -90,10 +90,10 @@ POS_ORDER = ["G", "D", "M", "F"]
 def match_starters_to_pids(starter_names, players_index):
     """starter_names: list[str] of plain-text player names as the user typed them.
     Returns (matched: {pid: name}, unmatched: [name])."""
-    name_idx = {norm_name(p.get("name")): pid for pid, p in players_index.items()}
+    names = PlayerNameIndex(players_index)
     matched, unmatched = {}, []
     for nm in starter_names:
-        pid = name_idx.get(norm_name(nm))
+        pid = names.find(nm)
         if pid:
             matched[pid] = nm
         else:

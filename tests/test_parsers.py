@@ -188,3 +188,28 @@ def test_team_roster_reads_both_sections_and_skips_totals():
     assert set(out) == {"0g1", "0o1"}
     assert (out["0g1"]["status"], out["0o1"]["status"]) == ("Act", "Res")
     assert out["0o1"]["pos"] == "M" and out["0g1"]["GP"] == 5
+
+
+def test_name_index_separates_same_name_players_by_club_and_never_guesses():
+    idx = c.PlayerNameIndex(
+        {
+            "a": {"name": "Danilo", "team": "NFO"},
+            "b": {"name": "Danilo", "team": "BHA"},
+            "c": {"name": "Filip Jørgensen", "team": "CHE"},
+        }
+    )
+    assert idx.find("Danilo", "BHA") == "b"
+    assert idx.find("Danilo") is None  # ambiguous and no club: unmatched, not whichever came last
+    assert idx.find("Danilo", "ARS") is None
+    assert idx.find("filip jorgensen") == "c"
+    assert idx.ambiguous() == {"danilo": ["a", "b"]}
+
+
+def test_no_name_shared_by_two_players_matters_to_any_logged_move(players, state):
+    # Two unowned Burnley youngsters are both "Ellis Clark"; harmless while neither is rostered or in a log.
+    # A shared name that a claim, trade or roster touches would be an unresolvable join, so fail loudly.
+    named = {p["name"] for p in players.values() if p.get("owned")}
+    named |= {p["addPlayer"] for p in state["claim_pairs"]} | {p["dropPlayer"] for p in state["claim_pairs"]}
+    named |= {a["player"] for e in state["trade_events"] for a in e["assets"] if a["type"] == "player"}
+    clashes = [n for n in c.PlayerNameIndex(players).ambiguous() if n in {c.norm_name(x) for x in named if x}]
+    assert clashes == []

@@ -1,3 +1,7 @@
+import json
+
+import pytest
+
 from kbp import build
 from kbp.paths import ROOT
 
@@ -85,3 +89,46 @@ def test_the_built_shell_passes_the_guards():
     build.build_targets(log=lambda *_: None)
     build.stamp_shell()
     assert check_guards(build.SHELL_PATH.read_text())
+
+
+def _fast_run(force=False, log=print):
+    build.build_targets(log=log)
+    build.stamp_shell()
+    return True
+
+
+def test_release_is_refused_while_anything_is_uncommitted(monkeypatch):
+    monkeypatch.setattr(build, "working_tree_changes", lambda: [" M src/kbp/analytics/edge_lab.py", "?? new.py"])
+    monkeypatch.setattr(build, "run", lambda **_: pytest.fail("must not build a page it will not release"))
+    lines = []
+    assert build.release(log=lines.append) is False
+    assert any("REFUSED" in line for line in lines) and any("edge_lab.py" in line for line in lines)
+
+
+def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
+    monkeypatch.setattr(build, "working_tree_changes", lambda: [])
+    monkeypatch.setattr(build, "run", _fast_run)
+    assert build.release(log=lambda *_: None) is True
+    html = build.RELEASE_PATH.read_text()
+    assert html.startswith("<title>Season Command Center</title>")
+    assert "<html" not in html and "<body" not in html and "<!DOCTYPE" not in html
+
+
+def test_release_refuses_when_the_manifest_reports_a_dirty_tree(monkeypatch):
+    monkeypatch.setattr(build, "working_tree_changes", lambda: [])
+
+    def dirty_run(force=False, log=print):
+        build.build_targets(log=log)
+        m = build.stamp_shell()
+        m["git_dirty"] = True
+        build.write_atomic(build.MANIFEST, json.dumps(m))
+        return True
+
+    monkeypatch.setattr(build, "run", dirty_run)
+    assert build.release(log=lambda *_: None) is False
+
+
+def test_the_footer_says_so_when_the_tree_was_dirty():
+    m = {"built_at": "2026-11-05T00:00:00Z", "git_commit": "abc1234", "git_dirty": True, "through_gw": 9, "inputs": {}}
+    assert "(uncommitted changes)" in build.footer_line(m)
+    assert "(uncommitted changes)" not in build.footer_line({**m, "git_dirty": False})

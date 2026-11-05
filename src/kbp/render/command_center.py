@@ -38,6 +38,7 @@ not part of this shell, and it is not rebuilt or touched by this script.
 """
 
 import os
+import re
 
 from kbp.paths import SHELL_PATH, TABS_DIR
 from kbp.render.shared_css import extract_shared_css
@@ -101,12 +102,14 @@ def build(out_path=None):
 
     groups_html = ""
     for group_key, group_label in [("live", "Live 2026-27 Season &mdash; updated weekly")]:
+        group_label_plain = "Live 2026-27 Season, updated weekly"
         buttons = "".join(
-            f'      <button class="main-tab-btn" data-tab="{key}" type="button">{label}</button>\n'
+            f'      <button class="main-tab-btn" data-tab="{key}" id="tabbtn-{key}" role="tab" '
+            f'aria-controls="tab-{key}" aria-selected="false" tabindex="-1" type="button">{label}</button>\n'
             for key, label, grp in NAV_TABS
             if grp == group_key
         )
-        groups_html += f'    <div class="main-tab-group">\n      <div class="main-tab-group-label">{group_label}</div>\n      <div class="main-tab-group-btns">\n{buttons}      </div>\n    </div>\n'
+        groups_html += f'    <div class="main-tab-group">\n      <div class="main-tab-group-label">{group_label}</div>\n      <div class="main-tab-group-btns" role="tablist" aria-label="{group_label_plain}">\n{buttons}      </div>\n    </div>\n'
 
     head = f"""<!DOCTYPE html>
 <html lang="en">
@@ -127,7 +130,7 @@ def build(out_path=None):
       <h1>Season Command Center</h1>
       <div class="cc-sub">Live 2026-27 only: Edge Lab, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div>
     </div>
-    <button class="btn" id="ccThemeToggle" type="button">Dark mode</button>
+    <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>
 
   <nav class="main-tab-nav" id="mainTabNav">
@@ -136,7 +139,6 @@ def build(out_path=None):
 """
 
     tab_keys_js = ",".join(f'"{k}"' for k in all_keys)
-    init_fn_js = ",\n    ".join(f"{k}: 'initTab_{k}'" for k in all_keys)
 
     tail = f"""
   <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
@@ -145,40 +147,61 @@ def build(out_path=None):
 <script>
 (function(){{
   var TABS = [{tab_keys_js}];
-  var INIT_FN = {{
-    {init_fn_js}
-  }};
-  var inited = {{}};
 
-  function activate(key) {{
+  function activate(key, focus) {{
     TABS.forEach(function(k){{
       var panel = document.getElementById('tab-' + k);
       if (panel) panel.hidden = (k !== key);
-      var btn = document.querySelector('.main-tab-btn[data-tab="' + k + '"]');
-      if (btn) btn.classList.toggle('active', k === key);
+      var btn = document.getElementById('tabbtn-' + k);
+      if (!btn) return;
+      btn.classList.toggle('active', k === key);
+      btn.setAttribute('aria-selected', k === key ? 'true' : 'false');
+      btn.tabIndex = (k === key) ? 0 : -1;
+      if (k === key && focus) btn.focus();
     }});
-    if (!inited[key] && typeof window[INIT_FN[key]] === 'function') {{
-      window[INIT_FN[key]]();
-      inited[key] = true;
-    }}
   }}
 
-  document.getElementById('mainTabNav').addEventListener('click', function(e){{
+  var nav = document.getElementById('mainTabNav');
+  nav.addEventListener('click', function(e){{
+    var btn = e.target.closest('.main-tab-btn');
+    if (btn) activate(btn.dataset.tab, false);
+  }});
+  // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
+  nav.addEventListener('keydown', function(e){{
     var btn = e.target.closest('.main-tab-btn');
     if (!btn) return;
-    activate(btn.dataset.tab);
+    var i = TABS.indexOf(btn.dataset.tab), n = TABS.length, to = null;
+    if (e.key === 'ArrowRight') to = (i + 1) % n;
+    else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = n - 1;
+    if (to === null) return;
+    e.preventDefault();
+    activate(TABS[to], true);
   }});
 
-  document.getElementById('ccThemeToggle').addEventListener('click', function(){{
-    var r = document.documentElement;
-    var cur = r.getAttribute('data-theme');
-    var next = cur === 'dark' ? 'light' : 'dark';
-    r.setAttribute('data-theme', next);
-    document.getElementById('ccThemeToggle').textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
+  // The button names the mode a click switches TO, so it must reflect the theme actually showing:
+  // an explicit choice wins, otherwise the system preference decides.
+  var root = document.documentElement;
+  var toggle = document.getElementById('ccThemeToggle');
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function isDark() {{
+    var t = root.getAttribute('data-theme');
+    return t ? t === 'dark' : !!(media && media.matches);
+  }}
+  function syncToggle() {{
+    toggle.textContent = isDark() ? 'Light mode' : 'Dark mode';
+    toggle.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
+  }}
+  toggle.addEventListener('click', function(){{
+    root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+    syncToggle();
   }});
+  if (media && media.addEventListener) media.addEventListener('change', syncToggle);
+  syncToggle();
 
   // default landing tab
-  activate('{DEFAULT_TAB}');
+  activate('{DEFAULT_TAB}', false);
 }})();
 </script>
 </body>
@@ -200,3 +223,13 @@ def build(out_path=None):
 
 if __name__ == "__main__":
     build()
+
+
+def publishable(html):
+    """The shell as a fragment for the artifact host: no document wrapper (the host adds its own), and the
+    title is the page name alone."""
+    html = re.sub(r"^<!DOCTYPE html>\s*<html[^>]*>\s*<head>\s*", "", html, flags=re.I)
+    html = re.sub(r"<meta (?:charset|name=\"viewport\")[^>]*>\s*", "", html)
+    html = html.replace("<title>Kappa Beta Phi — Season Command Center</title>", "<title>Season Command Center</title>")
+    html = re.sub(r"</head>\s*<body[^>]*>\s*", "", html, count=1)
+    return re.sub(r"\s*</body>\s*</html>\s*$", "\n", html)

@@ -4,17 +4,17 @@ from datetime import datetime
 
 from kbp.analytics.players import recent_window_avg
 from kbp.domain.rules import classify_claim_pool, points_between
-from kbp.ingest.csv_parsers import canon_mgr, norm_name
+from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
 from kbp.league import DEPARTED_PLAYERS
 
 
 def pair_claims(rows, players_index, season_fpts_fn):
     """players_index: {pid: {...}} (fairValue/verdict/name lookup).
     season_fpts_fn: pid -> float|None, latest-week FPts for that player."""
-    name_idx = {norm_name(p.get("name")): pid for pid, p in players_index.items()}
+    names = PlayerNameIndex(players_index)
 
-    def find_pid(name):
-        return name_idx.get(norm_name(name))
+    def find_pid(name, team=None):
+        return names.find(name, team)
 
     executed = [r for r in rows if r["gw"] != ""]
     # A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores.
@@ -31,7 +31,7 @@ def pair_claims(rows, players_index, season_fpts_fn):
         n = min(len(claims), len(drops))
         for i in range(n):
             c, d = claims[i], drops[i]
-            add_pid, drop_pid = find_pid(c["player"]), find_pid(d["player"])
+            add_pid, drop_pid = find_pid(c["player"], c.get("playerTeam")), find_pid(d["player"], d.get("playerTeam"))
             add_p = players_index.get(add_pid) if add_pid else None
             drop_p = players_index.get(drop_pid) if drop_pid else None
             pairs.append(

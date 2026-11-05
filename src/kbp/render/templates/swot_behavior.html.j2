@@ -6,7 +6,7 @@
 #tab-swot .pace-normal { color: var(--text-secondary); }
 </style>
 {% set k = edge.kpis %}
-<section id="tab-swot">
+<section id="tab-swot" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-swot" tabindex="0" hidden>
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Emperors United &mdash; what the data can and cannot tell us</h1>
 
@@ -24,10 +24,12 @@
   <div class="card">
   <h2>Is the table skill or noise? &mdash; and what a point is worth</h2>
   <p class="card-sub">{% if s.skill_visible %}Team-level skill is now visible in weekly scores (permutation p = {{ "%.3f" | format(s.pSkill) }}). The table is starting to mean something.{% else %}Weekly scores of the 10 teams are statistically indistinguishable from 10 equal teams plus noise (p = {{ "%.2f" | format(s.pSkill) }}, ICC {{ "%+.2f" | format(s.icc) }}). Standings after {{ s.weeks }} weeks are not yet evidence of who is better. Treat "unlucky" and "lucky" labels, and any story built on rank, as unproven.{% endif %}</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Test</th><th class="num">Result</th><th>What it means</th></tr></thead><tbody>
-    <tr><td>Spread of wins vs a coin-flip league</td><td class="num">{{ "%.2f" | format(s.actualSd) }} vs {{ "%.2f" | format(s.luckSd) }}</td><td>Actual standard deviation of wins vs what identical teams would produce on the same pairings (p of a spread this wide by luck alone: {{ "%.2f" | format(s.pWins) }}).</td></tr>
-    <tr><td>Weekly score noise inside one team</td><td class="num">&plusmn;{{ s.sigmaWeekly | f1 }} pts</td><td>Typical swing of one team from week to week.</td></tr>
-    <tr><td>Differences between team averages</td><td class="num">&plusmn;{{ s.between_sd | f1 }} pts</td><td>Standard deviation of the 10 season averages. It is about the size noise alone would give with {{ s.weeks }} games each.</td></tr>
+  <p class="card-sub"><strong>How to read a p-value here:</strong> it is the share of pure-luck leagues (ten identical teams, same schedule) that would look at least this different. Under 0.05 the difference is probably real; the higher it is, the more it looks like luck.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Test</th><th class="num">Result</th><th class="num">p-value</th><th>What it means</th></tr></thead><tbody>
+    <tr><td>Do teams differ more than shuffled weeks would?</td><td class="num">ICC {{ "%+.2f" | format(s.icc) }}</td><td class="num">{{ "%.2f" | format(s.pSkill) }}</td><td>ICC is the share of weekly-score variation that belongs to the team rather than the week. p: how often the same scores dealt to random teams show at least this much team difference.</td></tr>
+    <tr><td>Spread of wins vs a coin-flip league</td><td class="num">{{ "%.2f" | format(s.actualSd) }} vs {{ "%.2f" | format(s.luckSd) }}</td><td class="num">{{ "%.2f" | format(s.pWins) }}</td><td>Actual standard deviation of wins vs the average for coin-flip leagues on the same pairings. p: how often a coin-flip league spreads wins at least this widely.</td></tr>
+    <tr><td>Weekly score noise inside one team</td><td class="num">&plusmn;{{ s.sigmaWeekly | f1 }} pts</td><td class="num">&mdash;</td><td>Typical swing of one team from week to week.</td></tr>
+    <tr><td>Differences between team averages</td><td class="num">&plusmn;{{ s.between_sd | f1 }} pts</td><td class="num">&mdash;</td><td>Standard deviation of the 10 season averages. It is about the size noise alone would give with {{ s.weeks }} games each.</td></tr>
   </tbody></table></div>
   <h3 style="font-size:13px;margin:14px 0 6px;">What a real edge is worth (one head-to-head, {{ s.remaining }} weeks left)</h3>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Edge over opponent</th><th class="num">Win chance</th><th class="num">Extra wins to season end</th></tr></thead><tbody>
@@ -35,7 +37,7 @@
 <tr><td class="num">+{{ w.edge }} pts / week</td><td class="num">{{ w.winP | pct0 }}</td><td class="num">{{ w.extraWins | signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-  <p class="card-sub" style="margin-top:8px;">Recomputed every rebuild. As weeks accumulate, the p-value is the number to watch: until it falls under 0.05, spend effort on raising your average, not on explaining your record.</p>
+  <p class="card-sub" style="margin-top:8px;">Recomputed every rebuild. As weeks accumulate, the two p-values are the numbers to watch: until they fall under 0.05, spend effort on raising your average, not on explaining your record.</p>
 </div>
 {% endif %}
 
@@ -144,8 +146,3 @@
 
   <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{{ negative_result_note }}</p>
 </section>
-<script>
-(function(){
-  window.initTab_swot = function(){ /* nothing to do on activate */ };
-})();
-</script>

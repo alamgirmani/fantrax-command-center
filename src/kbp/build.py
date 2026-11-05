@@ -29,6 +29,7 @@ CORE = BUILD / ".core" / "shell.html"
 MANIFEST = BUILD / "manifest.json"
 SRC = Path(__file__).resolve().parents[1]  # where the code lives (ROOT is where the data lives)
 BUILD_STAMP_TOKEN = "<!--KBP-BUILD-STAMP-->"
+RELEASE_PATH = BUILD / "release" / "command_center.html"
 
 
 # ---- hashing and file helpers ----------------------------------------------------------
@@ -237,12 +238,21 @@ def _git(*args):
         return None
 
 
+def working_tree_changes():
+    """Every modified, staged or untracked path (build/ is gitignored). Raises if git cannot say, because a
+    release must never assume the tree is clean."""
+    out = _git("status", "--porcelain")
+    if out is None:
+        raise RuntimeError("cannot read git status; refusing to guess whether the tree is clean")
+    return out.splitlines()
+
+
 def make_manifest(prev=None) -> dict:
     state = json.loads(STATE_PATH.read_text())
     inputs = {str(p.relative_to(ROOT)): sha256_file(p) for p in expand(["data/raw/**/*", STATE_REL, "config/**/*"])}
     core = {
         "git_commit": _git("rev-parse", "--short", "HEAD") or "unknown",
-        "git_dirty": bool(_git("status", "--porcelain", "--", "src", "config", "data")),
+        "git_dirty": bool(_git("status", "--porcelain")),  # no git (a tarball): commit is "unknown", not dirty
         "through_gw": state["meta"]["elapsed_gw"],
         "inputs": inputs,
         "config_hash": hashlib.sha256(b"".join(sha256_file(p).encode() for p in expand(["config/**/*"]))).hexdigest(),
@@ -298,3 +308,26 @@ def run(force=False, verify_browser=True, tests=True, log=print) -> bool:
         ok = verify(SHELL_PATH) and ok
     log("=== build OK ===" if ok else "=== build FAILED verification; do not deliver this file ===")
     return ok
+
+
+def release(log=print) -> bool:
+    """Build the page that gets published, and only from committed code. The footer names a commit; if the tree
+    has uncommitted changes that commit does not describe the page, so the release is refused before anything is
+    built. On success writes the publishable fragment (no document wrapper) to build/release/."""
+    from kbp.render.command_center import publishable
+
+    changes = working_tree_changes()
+    if changes:
+        log("=== release REFUSED: uncommitted changes; commit first, then release ===")
+        for line in changes[:10]:
+            log(f"    {line}")
+        return False
+    if not run(force=False, log=log):
+        return False
+    m = json.loads(MANIFEST.read_text())
+    if m["git_dirty"]:  # the build itself must not have touched tracked files
+        log("=== release REFUSED: the build left the tree dirty ===")
+        return False
+    write_atomic(RELEASE_PATH, publishable(SHELL_PATH.read_text()))
+    log(f"=== release OK: commit {m['git_commit']} -> {RELEASE_PATH} ===")
+    return True
