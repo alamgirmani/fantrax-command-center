@@ -79,12 +79,34 @@ def auction_matches_fantrax_draft(state, picks=None):
     return problems
 
 
+def every_logged_player_resolves_to_an_id(state):
+    """The claims and trades exports carry names, not ids, so a name that fails to match leaves a move that no
+    ownership timeline, regret list or points window can see. Every stored claim must carry the ids of the
+    players it adds and drops, and every traded player must have priced (resolved) against the live stats."""
+    problems = []
+    for p in state["claim_pairs"]:
+        if not p.get("addPid"):
+            problems.append(f"GW{p['gw']} {p['manager']}: added player {p['addPlayer']!r} ({p['addTeam']}) has no id")
+        if p.get("dropPlayer") and not p.get("dropPid"):
+            problems.append(
+                f"GW{p['gw']} {p['manager']}: dropped player {p['dropPlayer']!r} ({p['dropTeam']}) has no id"
+            )
+    for e in state["trade_events"]:
+        problems.extend(
+            f"trade {e['dt']}: {a['player']!r} ({a['team']}) did not resolve to a player"
+            for a in e["assets"]
+            if a["type"] == "player" and a.get("fpts") is None
+        )
+    return problems
+
+
 ALL = [
     matchups_tie_to_standings,
     every_claim_has_a_pool,
     games_played_never_decrease,
     club_goals_equal_player_goals,
     auction_matches_fantrax_draft,
+    every_logged_player_resolves_to_an_id,
 ]
 
 

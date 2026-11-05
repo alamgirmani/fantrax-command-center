@@ -222,3 +222,14 @@ def test_gameweek_helpers_accept_every_spelling_the_exports_use():
     assert gw.label(4) == "GW4"
     assert [gw.canonical(x) for x in ("2", 2, "GW2", " ", None, "n/a")] == ["GW2", "GW2", "GW2", None, None, "n/a"]
     assert sorted(["GW10", "GW2", "x", "GW1"], key=gw.sort_key) == ["GW1", "GW2", "GW10", "x"]
+
+
+def test_a_player_known_under_two_spellings_resolves_from_either():
+    from kbp.domain import players as dp
+
+    draft = {"p1": {"name": "Alysson Edward", "team": "AVL"}}
+    weeks = [{"stats": {"p1": {"name": "Alysson", "team": "AVL"}, "p2": {"name": "Joshua King", "team": "FUL"}}}]
+    idx = c.PlayerNameIndex(dp.with_live_players(draft, weeks))
+    assert idx.find("Alysson", "AVL") == idx.find("Alysson Edward") == "p1"
+    assert idx.find("Joshua King") == "p2"  # never in the draft index, known from live stats
+    assert idx.ambiguous() == {}

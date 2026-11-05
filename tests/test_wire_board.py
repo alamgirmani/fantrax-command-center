@@ -80,3 +80,18 @@ def test_the_page_prints_the_board_numbers(board_data):
     h = board_data["wire_board"]["holdout"]
     assert f"{h['vs_position_average']:.2f} RMSE" in html
     assert f"GW{h['first_gw']}&ndash;{h['last_gw']}" in html
+
+
+def test_expectations_follow_the_data_not_a_cached_count(state):
+    """The old module-level cache was keyed on counts, so a corrected week with the same counts returned the
+    previous numbers. Same shape, different points must now give different expectations."""
+    import copy
+
+    from kbp.analytics import form_model
+
+    first, _, _ = form_model.current_expectations(state)
+    changed = copy.deepcopy(state)
+    pid = max(changed["player_weeks"][-1]["stats"], key=lambda p: changed["player_weeks"][-1]["stats"][p]["FPts"])
+    changed["player_weeks"][-1]["stats"][pid]["FPts"] += 40
+    second, _, _ = form_model.current_expectations(changed)
+    assert first.loc[pid, "exp_play"] != second.loc[pid, "exp_play"]

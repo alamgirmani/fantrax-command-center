@@ -1,5 +1,42 @@
 """kbp.domain.players -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
 
+import copy
+
+
+def live_identities(player_weeks):
+    """{pid: name/pos/posEligible/team} from the loaded gameweek stats, latest week winning. The draft-day index
+    comes from the draft-day files, so players who were never in them (waiver finds, new signings) are only
+    known here."""
+    out = {}
+    for wk in player_weeks or []:
+        for pid, d in wk["stats"].items():
+            out[pid] = {k: d.get(k) for k in ("name", "pos", "posEligible", "team")}
+    return out
+
+
+def with_live_players(index, player_weeks):
+    """The index plus every player the live stats know that it does not; the index's own entries win. This is the
+    index to match names from the claims/trades logs against, since those exports carry no ids. Fantrax also
+    spells one player differently across files ("Alysson Edward" in the pool, "Alysson" in the stats and logs), so
+    a player known under both gets the live spelling as an alias."""
+    live = live_identities(player_weeks)
+    merged = {**live, **index}
+    for pid, p in index.items():
+        alias = live.get(pid, {}).get("name")
+        if alias and alias != p.get("name"):
+            merged[pid] = {**p, "aliases": [alias]}
+    return merged
+
+
+def current_index(draft_index, state):
+    """The player index as of now, as a NEW object: ownership patched for this season's claims and trades,
+    positions refreshed from live stats. The draft-day index passed in is never modified, so the original
+    drafter and bid stay recoverable from it; the old in-place patching made that depend on call order."""
+    now = copy.deepcopy(draft_index)
+    apply_ownership_updates(now, state["claim_pairs"], state.get("trade_events"))
+    refresh_positions_from_live_stats(now, state.get("player_weeks"))
+    return now
+
 
 def refresh_positions_from_live_stats(players, player_weeks):
     """Position tags can go stale the exact same way ownership does, and by
@@ -77,7 +114,9 @@ def refresh_positions_from_live_stats(players, player_weeks):
 
 
 def apply_ownership_updates(players, claim_pairs, trade_events=None):
-    """current_rosters_v2.csv / free_agent_pool_2627.csv are DRAFT-DAY snapshots
+    """MUTATES `players` in place; use current_index() unless you own the index.
+
+    current_rosters_v2.csv / free_agent_pool_2627.csv are DRAFT-DAY snapshots
     and never change — without this, a player claimed off waivers this season
     would still show as owned by nobody (or by whoever dropped them), and a
     dropped player would still show as owned by the manager who cut them. This

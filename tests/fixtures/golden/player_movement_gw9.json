@@ -648,15 +648,15 @@
       "verdict_note": "50 of 58 cuts kept producing for whoever/wherever they went next."
     },
     {
-      "added_pts": 399.5,
-      "adds": 32,
+      "added_pts": 403.5,
+      "adds": 35,
       "cold_holds": 2,
-      "drops": 31,
-      "held_pts": 199.25,
+      "drops": 35,
+      "held_pts": 205.75,
       "manager": "TrustTheProcessFC",
-      "regret_pts": 583.5,
+      "regret_pts": 594.0,
       "verdict": "Impatient + sunk cost",
-      "verdict_note": "22 cut(s) that kept producing, AND 2 cold pick(s) still rostered."
+      "verdict_note": "25 cut(s) that kept producing, AND 2 cold pick(s) still rostered."
     },
     {
       "added_pts": 453.75,
@@ -673,8 +673,8 @@
       "added_pts": 280.75,
       "adds": 16,
       "cold_holds": 1,
-      "drops": 15,
-      "held_pts": 63.75,
+      "drops": 16,
+      "held_pts": 73.75,
       "manager": "Red Pichu1117",
       "regret_pts": 399.25,
       "verdict": "Impatient + sunk cost",
@@ -714,15 +714,15 @@
       "verdict_note": "13 cut(s) that kept producing, AND 1 cold pick(s) still rostered."
     },
     {
-      "added_pts": 397.0,
-      "adds": 19,
+      "added_pts": 407.0,
+      "adds": 21,
       "cold_holds": 1,
-      "drops": 20,
-      "held_pts": 153.5,
+      "drops": 21,
+      "held_pts": 162.0,
       "manager": "Masters xi",
-      "regret_pts": 251.75,
+      "regret_pts": 257.75,
       "verdict": "Impatient + sunk cost",
-      "verdict_note": "16 cut(s) that kept producing, AND 1 cold pick(s) still rostered."
+      "verdict_note": "17 cut(s) that kept producing, AND 1 cold pick(s) still rostered."
     },
     {
       "added_pts": 338.5,
@@ -780,8 +780,8 @@
           "pts": 43.0
         },
         {
-          "player": "Ruben Dias",
-          "pts": 40.25
+          "player": "Alexis Mac Allister",
+          "pts": 42.0
         }
       ],
       "free": 13,
@@ -844,7 +844,7 @@
         },
         {
           "player": "Mason Mount",
-          "pts": 16.5
+          "pts": 17.5
         }
       ],
       "free": 8,

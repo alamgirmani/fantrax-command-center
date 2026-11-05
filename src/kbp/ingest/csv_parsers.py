@@ -67,7 +67,8 @@ class PlayerNameIndex:
     def __init__(self, players_index):
         self._by_name = {}
         for pid, p in players_index.items():
-            self._by_name.setdefault(norm_name(p.get("name")), []).append((pid, p.get("team")))
+            for name in [p.get("name"), *p.get("aliases", [])]:
+                self._by_name.setdefault(norm_name(name), []).append((pid, p.get("team")))
 
     def find(self, name, team=None):
         cands = self._by_name.get(norm_name(name), [])

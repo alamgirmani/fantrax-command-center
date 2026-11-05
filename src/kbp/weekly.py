@@ -106,8 +106,11 @@ def run_weekly_update(
     prior_week = state["player_weeks"][-2] if len(state["player_weeks"]) > 1 else None
     season_fpts_fn = dplayers.make_season_fpts_fn(latest_week)
 
-    _ingest_claims(state, claims_csv_path, players, season_fpts_fn)
-    _ingest_trades(state, trades_csv_path, players, season_fpts_fn)
+    # The claims/trades logs carry no ids, so names are matched against everyone the live stats know, not just
+    # the draft-day index (waiver finds and new signings were never in it).
+    known = dplayers.with_live_players(players, state["player_weeks"])
+    _ingest_claims(state, claims_csv_path, known, season_fpts_fn)
+    _ingest_trades(state, trades_csv_path, known, season_fpts_fn)
     _ingest_standings(state, gw_label, standings_csv_path)
 
     # Season-to-date export (every "Gameweek N" block found is parsed, not just gw_label's), so each run
@@ -129,8 +132,7 @@ def run_weekly_update(
 
     # Patch the draft-day ownership snapshot with this season's waivers/trades now that this run's claims
     # and trades are folded in; must run before any roster-dependent computation below.
-    dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
-    dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
+    players = dplayers.current_index(players, state)
 
     computed = _derive(state, players, latest_week)
     computed["startingXiReports"] = _starting_xi_reports(
@@ -170,10 +172,22 @@ def _ingest_claims(state, claims_csv_path, players, season_fpts_fn):
     def key(p):
         return (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"])
 
-    seen = {key(p) for p in state["claim_pairs"]}
-    state["claim_pairs"].extend(p for p in pc["pairs"] if key(p) not in seen)
+    # A stored pair that never resolved to an id is replaced by the freshly matched one, so players the index
+    # learned about later are repaired rather than stuck as names.
+    fresh = {key(p): p for p in pc["pairs"]}
+    kept = [fresh.get(key(p), p) if _unresolved(p) else p for p in state["claim_pairs"]]
+    seen = {key(p) for p in kept}
+    state["claim_pairs"] = kept + [p for p in pc["pairs"] if key(p) not in seen]
     state["unmatched_claims"] = pc["unmatched"]
     state["failed_bids"] = pc["failedBids"]
+
+
+def _unresolved(pair):
+    return not pair.get("addPid") or bool(pair.get("dropPlayer") and not pair.get("dropPid"))
+
+
+def _unpriced(event):
+    return any(a["type"] == "player" and a.get("fpts") is None for a in event["assets"])
 
 
 def _ingest_trades(state, trades_csv_path, players, season_fpts_fn):
@@ -184,8 +198,14 @@ def _ingest_trades(state, trades_csv_path, players, season_fpts_fn):
         print(f"WARNING: trades file did not parse: {tf.get('error')}")
         return
     gt = rules.group_trades(tf["rows"], players, season_fpts_fn)
-    seen = {(e["dt"], tuple(e["teams"])) for e in state["trade_events"]}
-    state["trade_events"].extend(e for e in gt["events"] if (e["dt"], tuple(e["teams"])) not in seen)
+
+    def key(e):
+        return (e["dt"], tuple(e["teams"]))
+
+    fresh = {key(e): e for e in gt["events"]}
+    kept = [fresh.get(key(e), e) if _unpriced(e) else e for e in state["trade_events"]]
+    seen = {key(e) for e in kept}
+    state["trade_events"] = kept + [e for e in gt["events"] if key(e) not in seen]
     state["failed_trade_events"] = gt["failedEvents"]
 
 

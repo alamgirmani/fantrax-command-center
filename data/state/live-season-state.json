@@ -268806,7 +268806,7 @@
       "addPlayer": "Alysson",
       "addTeam": "AVL",
       "addPos": "F",
-      "addPid": null,
+      "addPid": "072j3",
       "dropPlayer": "Rio Ngumoha",
       "dropTeam": "LIV",
       "dropPos": "F",
@@ -268814,8 +268814,8 @@
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": null,
-      "dropFPts": 2.0
+      "addFPts": 26.0,
+      "dropFPts": 8.0
     },
     {
       "manager": "Grey Wardens",
@@ -269306,7 +269306,7 @@
       "addPlayer": "Chema Andres",
       "addTeam": "BHA",
       "addPos": "M",
-      "addPid": null,
+      "addPid": "0794d",
       "dropPlayer": "Mateus Fernandes",
       "dropTeam": "TOT",
       "dropPos": "M",
@@ -269314,8 +269314,8 @@
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": 43.8,
-      "addFPts": null,
-      "dropFPts": 19.5
+      "addFPts": 35.0,
+      "dropFPts": 46.5
     },
     {
       "manager": "TrustTheProcessFC",
@@ -269490,12 +269490,12 @@
       "dropPlayer": "Allan",
       "dropTeam": "MCI",
       "dropPos": "F",
-      "dropPid": null,
+      "dropPid": "0793p",
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": 14.0,
-      "dropFPts": null
+      "addFPts": 24.5,
+      "dropFPts": 2.5
     },
     {
       "manager": "TrustTheProcessFC",
@@ -269590,12 +269590,12 @@
       "dropPlayer": "Chema Andres",
       "dropTeam": "BHA",
       "dropPos": "M",
-      "dropPid": null,
+      "dropPid": "0794d",
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": 7.0,
-      "dropFPts": null
+      "addFPts": 14.0,
+      "dropFPts": 35.0
     },
     {
       "manager": "Building Contrect",
@@ -269986,16 +269986,16 @@
       "addPlayer": "Ayyoub Bouaddi",
       "addTeam": "MCI",
       "addPos": "M",
-      "addPid": null,
+      "addPid": "0792s",
       "dropPlayer": "Quinten Timber",
       "dropTeam": "CRY",
       "dropPos": "M",
-      "dropPid": null,
+      "dropPid": "0794m",
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": null,
-      "dropFPts": null
+      "addFPts": 8.0,
+      "dropFPts": 27.5
     },
     {
       "manager": "Emperors United",
@@ -270126,7 +270126,7 @@
       "addPlayer": "Quinten Timber",
       "addTeam": "CRY",
       "addPos": "M",
-      "addPid": null,
+      "addPid": "0794m",
       "dropPlayer": "Christian Norgaard",
       "dropTeam": "EVE",
       "dropPos": "M",
@@ -270134,7 +270134,7 @@
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": null,
+      "addFPts": 27.5,
       "dropFPts": -2.0
     },
     {
@@ -270190,12 +270190,12 @@
       "dropPlayer": "Matias Fernandez-Pardo",
       "dropTeam": "NEW",
       "dropPos": "F",
-      "dropPid": null,
+      "dropPid": "07942",
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": 16.5,
-      "dropFPts": null
+      "addFPts": 17.5,
+      "dropFPts": 10.0
     },
     {
       "manager": "Feviquick 11",
@@ -270330,12 +270330,12 @@
       "dropPlayer": "Ayyoub Bouaddi",
       "dropTeam": "MCI",
       "dropPos": "M",
-      "dropPid": null,
+      "dropPid": "0792s",
       "addFairValue": 11.5,
       "addVerdict": "fair value",
       "dropFairValue": null,
-      "addFPts": 38.5,
-      "dropFPts": null
+      "addFPts": 42.0,
+      "dropFPts": 8.0
     },
     {
       "manager": "TrustTheProcessFC",
@@ -270810,12 +270810,12 @@
       "dropPlayer": "Alysson",
       "dropTeam": "AVL",
       "dropPos": "F",
-      "dropPid": null,
+      "dropPid": "072j3",
       "addFairValue": 3.2,
       "addVerdict": "fair value",
       "dropFairValue": null,
       "addFPts": 54.5,
-      "dropFPts": null
+      "dropFPts": 26.0
     },
     {
       "manager": "Masters xi",
@@ -270966,7 +270966,7 @@
       "addPlayer": "Leon Goretzka",
       "addTeam": "AVL",
       "addPos": "M",
-      "addPid": null,
+      "addPid": "0792z",
       "dropPlayer": "Dan Ndoye",
       "dropTeam": "NOT",
       "dropPos": "M,F",
@@ -270974,7 +270974,7 @@
       "addFairValue": null,
       "addVerdict": null,
       "dropFairValue": null,
-      "addFPts": null,
+      "addFPts": 2.5,
       "dropFPts": 39.0
     }
   ],

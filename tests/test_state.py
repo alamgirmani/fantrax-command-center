@@ -51,3 +51,16 @@ def test_corrupt_json_fails_to_load(tmp_path):
     p.write_text('{"meta": ')
     with pytest.raises(json.JSONDecodeError):
         load_state(json_path=p)
+
+
+def test_current_index_leaves_the_draft_day_index_untouched(state):
+    import copy
+
+    from kbp.domain import players as dplayers
+    from kbp.ingest import state_io
+
+    draft = state_io.build_players_index()
+    before = copy.deepcopy(draft)
+    now = dplayers.current_index(draft, state)
+    assert draft == before  # the original drafter and bid stay recoverable
+    assert now is not draft and now != draft  # and the season's claims did change the current one

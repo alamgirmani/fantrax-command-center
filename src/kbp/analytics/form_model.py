@@ -216,15 +216,9 @@ def holdout_gains(df, origins=range(3, 9)):
     }
 
 
-_MEMO = {}
-
-
 def current_expectations(state=None, origins=range(3, 9)):
     """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player."""
     state = state or load_state()
-    key = (len(state["player_weeks"]), state["meta"].get("elapsed_gw"), len(state.get("claim_pairs", [])))
-    if key in _MEMO:
-        return _MEMO[key]
     df = prepared(weekly_rows(state))
     last = int(df.gw.max())
     rows = build_eval_frame(df, origins)
@@ -242,7 +236,6 @@ def current_expectations(state=None, origins=range(3, 9)):
     f["app_first4"] = first4.reindex(f.index).fillna(0)
     f["app_last5"] = late5.reindex(f.index).fillna(0)
     f["vs_prior"] = f.exp_play - f.prior
-    _MEMO[key] = (f, prm, last)
     return f, prm, last
 
 

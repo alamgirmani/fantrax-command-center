@@ -6,7 +6,7 @@ Boards and tabs ask the same Season for the same inputs, so two pages can never 
 import os
 from functools import cached_property
 
-from kbp.analytics import movement, waivers
+from kbp.analytics import form_model, movement, waivers
 from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
 from kbp.ingest import loaders, state_io
@@ -31,10 +31,13 @@ class Season:
     @cached_property
     def players(self):
         """Players as of now: ownership updated for claims and trades, positions from live stats."""
-        pl = state_io.build_players_index()
-        dplayers.apply_ownership_updates(pl, self.state["claim_pairs"], self.state.get("trade_events"))
-        dplayers.refresh_positions_from_live_stats(pl, self.state.get("player_weeks"))
-        return pl
+        return dplayers.current_index(self.players_orig, self.state)
+
+    @cached_property
+    def expectations(self):
+        """Next-gameweek expected points for every player (the tuned form model), computed once per Season so the
+        cache lives exactly as long as the data it was computed from."""
+        return form_model.current_expectations(self.state)
 
     @cached_property
     def latest_week(self):

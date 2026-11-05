@@ -4,6 +4,7 @@ from datetime import datetime
 
 from kbp import gameweek
 from kbp.analytics.players import recent_window_avg
+from kbp.domain import players as dplayers
 from kbp.domain.rules import classify_claim_pool, points_between
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
 from kbp.league import DEPARTED_PLAYERS
@@ -163,16 +164,6 @@ def holding_too_long_watch(timeline, traits_result, player_weeks, replacement_fp
     return {"ready": True, "rows": rows}
 
 
-def _live_identities(player_weeks):
-    """{pid: name/pos/posEligible/team} from the loaded gameweek stats, latest week winning. The player index
-    comes from the draft-day files, so players who were never in them (waiver finds) are only known here."""
-    out = {}
-    for wk in player_weeks or []:
-        for pid, d in wk["stats"].items():
-            out[pid] = {k: d.get(k) for k in ("name", "pos", "posEligible", "team")}
-    return out
-
-
 def build_asset_timeline(state, players_orig, players_current, draft_picks=None):
     """Reconstructs each player's full ownership history this season —
     auction origin through every waiver claim/drop and trade — to power the
@@ -193,8 +184,8 @@ def build_asset_timeline(state, players_orig, players_current, draft_picks=None)
     drafted, never-claimed free agent has no story to tell here and is
     correctly omitted."""
     player_weeks = state.get("player_weeks") or []
-    events = _ownership_events(state, players_orig, draft_picks)
-    live = _live_identities(player_weeks)
+    live = dplayers.live_identities(player_weeks)
+    events = _ownership_events(state, {**live, **players_orig}, draft_picks)
     timeline = {}
     for pid, evs in events.items():
         evs.sort(key=lambda e: e[0])
@@ -207,16 +198,15 @@ def build_asset_timeline(state, players_orig, players_current, draft_picks=None)
     return timeline
 
 
-def _ownership_events(state, players_orig, draft_picks):
+def _ownership_events(state, known, draft_picks):
     """{pid: [(dt, kind, manager_or_None, gw, bid)]}: the auction, every waiver add/drop and every trade."""
     events = {}
+    names = PlayerNameIndex(known)
 
     # The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
     # taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted.
     picks = draft_picks or [
-        {"manager": p.get("owner"), "bid": p.get("bid"), "playerId": pid}
-        for pid, p in players_orig.items()
-        if p.get("owned")
+        {"manager": p.get("owner"), "bid": p.get("bid"), "playerId": pid} for pid, p in known.items() if p.get("owned")
     ]
     for pick in picks:
         events.setdefault(pick["playerId"], []).append(("", "auction", pick["manager"], None, pick["bid"]))
@@ -235,7 +225,7 @@ def _ownership_events(state, players_orig, draft_picks):
         for asset in evt.get("assets", []):
             if asset.get("type") != "player":
                 continue
-            pid = next((cand for cand, pl in players_orig.items() if pl.get("name") == asset.get("player")), None)
+            pid = names.find(asset.get("player"), asset.get("team"))
             if pid:
                 events.setdefault(pid, []).append((dt, "trade_in", asset.get("to"), evt.get("gw"), None))
     return events

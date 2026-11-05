@@ -57,7 +57,7 @@ def _at(c, g):
     return c[max(ks)] if ks else (0, 0, {})
 
 
-def compute(state):
+def compute(state, expectations=None):
     rf, wf = _latest("rosters_gw*.json"), _latest("wire_status_*.json")
     if not (rf and wf) or not state.get("player_weeks"):
         return None
@@ -104,7 +104,7 @@ def compute(state):
             if pos == "D":
                 r["net"] = (7 * float(r9.get("CS", 0) or 0) - 2 * float(r9.get("GAD", 0) or 0)) / g9
         rows[pid] = r
-    fx_, _prm, _last = form_model.current_expectations(state)
+    fx_, _prm, _last = expectations or form_model.current_expectations(state)
     for pid, r in rows.items():
         if pid in fx_.index and r["gp"]:
             r["exp_play"] = float(fx_.loc[pid, "exp_play"])
@@ -200,10 +200,10 @@ def _row(r):
     }
 
 
-def board(state):
+def board(state, expectations=None):
     """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
     Emperors United's best XI. None until a roster lock and a wire-status pull exist."""
-    d = compute(state)
+    d = compute(state, expectations)
     if not d:
         return None
     base, xi = _best_xi(d["me"])

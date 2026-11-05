@@ -56,8 +56,7 @@ def players(state):
     from kbp.ingest import state_io
 
     pl = state_io.build_players_index()
-    dplayers.apply_ownership_updates(pl, state["claim_pairs"], state.get("trade_events"))
-    dplayers.refresh_positions_from_live_stats(pl, state.get("player_weeks"))
+    pl = dplayers.current_index(pl, state)
     return pl
 
 
