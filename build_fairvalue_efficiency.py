@@ -101,9 +101,9 @@ def build_efficiency_card(state, players):
 
     team_rows_html = ''.join(
         f'<tr{eu_attr(r["mgr"])}><td>{esc(r["mgr"])}</td>'
-        f'<td class="num">{money(r["auctionSpend"])}</td><td class="num">{fmt0(r["auctionPts"])}</td><td class="num">{money(r["auctionDpp"])}</td>'
+        f'<td class="num">{money(r["auctionSpend"])}</td><td class="num">{fmt0(r["auctionPts"])}</td><td class="num">{dpp(r["auctionDpp"])}</td>'
         f'<td class="num">{r["waiverMoves"]}</td><td class="num">{money(r["waiverSpend"])}</td>'
-        f'<td class="num">{fmt0(r["waiverPts"])}</td><td class="num">{money(r["waiverDpp"])}</td>'
+        f'<td class="num">{fmt0(r["waiverPts"])}</td><td class="num">{dpp(r["waiverDpp"])}</td>'
         f'<td class="num">{waiver_remaining_cell(r)}</td></tr>'
         for r in team_rows
     )
@@ -125,7 +125,7 @@ def build_efficiency_card(state, players):
         pool_tag = 'Waiver' if r['acquisition'] == 'waiver' else ('Trade' if r['acquisition'] == 'trade' else 'Auction')
         return (f'<tr><td>{esc(r["name"])}</td><td>{esc(r["owner"] or "")}</td><td>{pool_tag}</td>'
                 f'<td class="num">{money(r["bid"])}</td><td class="num">{fmt0(r["fpts"])}</td>'
-                f'<td class="num">{money(r["dollarsPerPt"])}</td></tr>')
+                f'<td class="num">{dpp(r["dollarsPerPt"])}</td></tr>')
 
     price_list_html = (
         '<div class="mover-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">'
