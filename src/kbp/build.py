@@ -275,7 +275,7 @@ def run_tests(log=print) -> bool:
     if not tests.is_dir():
         return True
     log("  pytest")
-    return subprocess.run(["python3", "-m", "pytest", "-q", "-x", str(tests)], cwd=ROOT).returncode == 0
+    return subprocess.run(["python3", "-m", "pytest", "-q", "-x", "--cov=kbp", str(tests)], cwd=ROOT).returncode == 0
 
 
 def run(force=False, verify_browser=True, tests=True, log=print) -> bool:

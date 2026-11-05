@@ -33,3 +33,8 @@ ignore = ["E501"]          # long HTML f-strings are being replaced by templates
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
+
+[tool.coverage.report]
+fail_under = 75          # a floor, raised as coverage grows; never lowered
+show_missing = true
+skip_covered = true

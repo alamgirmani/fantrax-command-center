@@ -14,6 +14,8 @@ FILES = [
     "data/raw/2026-27/free_agent_pool_2627.csv",
     "data/raw/2026-27/players_2627_live.csv",
     "data/reference/fair_value_v3_full.csv",
+    "data/reference/manager_txn_summary.csv",
+    "data/reference/manager_profiles_v2.json",
     "data/reference/projections_2627_v2.csv",
     "data/reference/stats_2627/outfield_2526.csv",
     "data/reference/stats_2627/gk_2526.csv",

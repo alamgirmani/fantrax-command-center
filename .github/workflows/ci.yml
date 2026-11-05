@@ -9,6 +9,6 @@ jobs:
         with: {python-version: "3.13"}
       - run: pip install -e ".[dev]"
       - run: python -m playwright install --with-deps chromium
-      - run: python -m pytest -q          # unit, golden and invariant tests
+      - run: python -m pytest -q --cov=kbp # unit, golden, invariant and smoke tests; fails under the coverage floor
       - run: kbp check                    # live-state invariants
       - run: kbp build --force            # build, regression guards, browser check
