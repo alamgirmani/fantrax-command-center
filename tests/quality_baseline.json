@@ -26,8 +26,6 @@
     "kbp.render.tabs.bias_map_live:build_headline_findings",
     "kbp.render.tabs.bias_map_live:build_page",
     "kbp.render.tabs.bias_map_live:pace_archetype_verdict",
-    "kbp.render.tabs.player_intelligence:build_engines_section",
-    "kbp.render.tabs.player_intelligence:build_traits_section",
     "kbp.weekly:run_weekly_update"
   ],
   "ruff": {

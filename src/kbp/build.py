@@ -137,7 +137,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         ["@code/kbp/render/templates/*"],
         ["wire_board", "efficiency"],
     ),
-    ("player_intelligence", "tab_player_intelligence.html", [], []),
+    ("player_intelligence", "tab_player_intelligence.html", ["@code/kbp/render/templates/*"], ["player_intelligence"]),
     ("player_movement", "tab_player_movement.html", ["@code/kbp/render/templates/*"], ["player_movement"]),
     ("bias_map_live", "tab_bias.html", [], []),
 ]

@@ -1,0 +1,2320 @@
+{
+  "engines": [
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 0.07,
+          "fpts": 436.0,
+          "label": "MID \u00b7 Value",
+          "n": 7,
+          "share": 39.9,
+          "top_players": [
+            "Diego Gomez",
+            "Granit Xhaka",
+            "Jaidon Anthony"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.61,
+          "fpts": 164.5,
+          "label": "DEF \u00b7 Premium",
+          "n": 2,
+          "share": 15.1,
+          "top_players": [
+            "Gabriel Magalhaes",
+            "Adrien Truffert"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.4,
+          "fpts": 136.0,
+          "label": "DEF \u00b7 Mid",
+          "n": 2,
+          "share": 12.4,
+          "top_players": [
+            "Vitalii Mykolenko",
+            "Marc Guehi"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.65,
+          "fpts": 127.5,
+          "label": "FWD \u00b7 Premium",
+          "n": 1,
+          "share": 11.7,
+          "top_players": [
+            "Erling Haaland"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.18,
+          "fpts": 101.0,
+          "label": "GK \u00b7 Premium",
+          "n": 1,
+          "share": 9.2,
+          "top_players": [
+            "David Raya"
+          ]
+        },
+        {
+          "dollars_per_pt": 2.02,
+          "fpts": 62.0,
+          "label": "MID \u00b7 Mid",
+          "n": 3,
+          "share": 5.7,
+          "top_players": [
+            "Dango Ouattara",
+            "Eberechi Eze",
+            "Ismaila Sarr"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.53,
+          "fpts": 45.0,
+          "label": "FWD \u00b7 Mid",
+          "n": 1,
+          "share": 4.1,
+          "top_players": [
+            "Marcus Rashford"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.0,
+          "fpts": 21.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 1.9,
+          "top_players": [
+            "Tyrique George"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.07,
+        "fpts": 436.0,
+        "label": "MID \u00b7 Value",
+        "n": 7,
+        "share": 39.9,
+        "top_players": [
+          "Diego Gomez",
+          "Granit Xhaka",
+          "Jaidon Anthony"
+        ]
+      },
+      "is_user": false,
+      "manager": "Sutta_Vada_London",
+      "premium_share": 36.0,
+      "total_fpts": 1093.0
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 0.12,
+          "fpts": 269.5,
+          "label": "MID \u00b7 Value",
+          "n": 3,
+          "share": 24.7,
+          "top_players": [
+            "Mohamed Belloumi",
+            "Alex Iwobi",
+            "John McGinn"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.4,
+          "fpts": 230.0,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 4,
+          "share": 21.1,
+          "top_players": [
+            "James Justin",
+            "Olivier Boscagli",
+            "Andrew Robertson"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.45,
+          "fpts": 189.0,
+          "label": "MID \u00b7 Premium",
+          "n": 2,
+          "share": 17.3,
+          "top_players": [
+            "Bryan Mbeumo",
+            "Bukayo Saka"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.76,
+          "fpts": 142.5,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 13.1,
+          "top_players": [
+            "Nicolas Jackson",
+            "Dominic Calvert-Lewin",
+            "Louie Koumas"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.13,
+          "fpts": 82.5,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 2,
+          "share": 7.6,
+          "top_players": [
+            "Emiliano Buendia",
+            "Joshua King"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.08,
+          "fpts": 78.0,
+          "label": "DEF \u00b7 Value",
+          "n": 1,
+          "share": 7.2,
+          "top_players": [
+            "Michael Kayode"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 60.8,
+          "label": "GK \u00b7 Value",
+          "n": 1,
+          "share": 5.6,
+          "top_players": [
+            "Gianluigi Donnarumma"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.05,
+          "fpts": 20.5,
+          "label": "FWD \u00b7 Value",
+          "n": 1,
+          "share": 1.9,
+          "top_players": [
+            "William Osula"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.94,
+          "fpts": 18.0,
+          "label": "MID \u00b7 Mid",
+          "n": 1,
+          "share": 1.7,
+          "top_players": [
+            "Amad Diallo"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.12,
+        "fpts": 269.5,
+        "label": "MID \u00b7 Value",
+        "n": 3,
+        "share": 24.7,
+        "top_players": [
+          "Mohamed Belloumi",
+          "Alex Iwobi",
+          "John McGinn"
+        ]
+      },
+      "is_user": false,
+      "manager": "Pontifex \u269c\ufe0f",
+      "premium_share": 17.3,
+      "total_fpts": 1090.8
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 0.23,
+          "fpts": 209.0,
+          "label": "DEF \u00b7 Mid",
+          "n": 2,
+          "share": 21.5,
+          "top_players": [
+            "Jan-Paul van Hecke",
+            "Neco Williams"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.23,
+          "fpts": 133.0,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 13.7,
+          "top_players": [
+            "Jayden Bogle",
+            "Antonee Robinson",
+            "Sven Botman"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.87,
+          "fpts": 132.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 5,
+          "share": 13.6,
+          "top_players": [
+            "Daichi Kamada",
+            "Abdul Fatawu",
+            "Matheus Cunha"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.9,
+          "fpts": 115.5,
+          "label": "MID \u00b7 Premium",
+          "n": 1,
+          "share": 11.9,
+          "top_players": [
+            "Morgan Rogers"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.37,
+          "fpts": 113.0,
+          "label": "MID \u00b7 Mid",
+          "n": 1,
+          "share": 11.6,
+          "top_players": [
+            "Marcus Tavernier"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.96,
+          "fpts": 100.5,
+          "label": "FWD \u00b7 Premium",
+          "n": 1,
+          "share": 10.3,
+          "top_players": [
+            "Joao Pedro"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 87.5,
+          "label": "DEF \u00b7 Value",
+          "n": 2,
+          "share": 9.0,
+          "top_players": [
+            "Trai Hume",
+            "Ferdi Kadioglu"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.12,
+          "fpts": 58.8,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 6.0,
+          "top_players": [
+            "Konstantinos Tzolakis"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.77,
+          "fpts": 22.0,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 2.3,
+          "top_players": [
+            "Gonzalo Garcia"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.23,
+        "fpts": 209.0,
+        "label": "DEF \u00b7 Mid",
+        "n": 2,
+        "share": 21.5,
+        "top_players": [
+          "Jan-Paul van Hecke",
+          "Neco Williams"
+        ]
+      },
+      "is_user": false,
+      "manager": "Masters xi",
+      "premium_share": 22.200000000000003,
+      "total_fpts": 971.2
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 0.27,
+          "fpts": 296.2,
+          "label": "DEF \u00b7 Mid",
+          "n": 3,
+          "share": 32.4,
+          "top_players": [
+            "James Tarkowski",
+            "Josko Gvardiol",
+            "Tyrick Mitchell"
+          ]
+        },
+        {
+          "dollars_per_pt": 2.36,
+          "fpts": 198.0,
+          "label": "MID \u00b7 Premium",
+          "n": 2,
+          "share": 21.7,
+          "top_players": [
+            "Cole Palmer",
+            "Martin Odegaard"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.55,
+          "fpts": 197.0,
+          "label": "MID \u00b7 Mid",
+          "n": 2,
+          "share": 21.6,
+          "top_players": [
+            "Pascal Gross",
+            "Elliot Anderson"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.56,
+          "fpts": 185.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 7,
+          "share": 20.2,
+          "top_players": [
+            "Declan Rice",
+            "Savio",
+            "Jack Grealish"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.0,
+          "fpts": 23.0,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 2.5,
+          "top_players": [
+            "Bart Verbruggen"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.14,
+          "fpts": 14.8,
+          "label": "DEF \u00b7 Value",
+          "n": 1,
+          "share": 1.6,
+          "top_players": [
+            "Jurrien Timber"
+          ]
+        },
+        {
+          "dollars_per_pt": null,
+          "fpts": 0.0,
+          "label": "MID \u00b7 Value",
+          "n": 1,
+          "share": 0.0,
+          "top_players": [
+            "Kaoru Mitoma"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.27,
+        "fpts": 296.2,
+        "label": "DEF \u00b7 Mid",
+        "n": 3,
+        "share": 32.4,
+        "top_players": [
+          "James Tarkowski",
+          "Josko Gvardiol",
+          "Tyrick Mitchell"
+        ]
+      },
+      "is_user": false,
+      "manager": "Goal Digger's XI",
+      "premium_share": 21.7,
+      "total_fpts": 914.0
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 0.04,
+          "fpts": 193.5,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 4,
+          "share": 23.0,
+          "top_players": [
+            "Jeremy Jacquet",
+            "Ezri Konsa",
+            "Semi Ajayi"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.09,
+          "fpts": 153.8,
+          "label": "DEF \u00b7 Mid",
+          "n": 1,
+          "share": 18.3,
+          "top_players": [
+            "Maxim De Cuyper"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.72,
+          "fpts": 149.5,
+          "label": "MID \u00b7 Premium",
+          "n": 2,
+          "share": 17.8,
+          "top_players": [
+            "Florian Wirtz",
+            "Dominik Szoboszlai"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.1,
+          "fpts": 58.5,
+          "label": "DEF \u00b7 Value",
+          "n": 1,
+          "share": 7.0,
+          "top_players": [
+            "Jorrel Hato"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.39,
+          "fpts": 56.0,
+          "label": "MID \u00b7 Mid",
+          "n": 1,
+          "share": 6.7,
+          "top_players": [
+            "Victor Munoz"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.05,
+          "fpts": 51.5,
+          "label": "DEF \u00b7 Premium",
+          "n": 1,
+          "share": 6.1,
+          "top_players": [
+            "Nordi Mukiele"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.02,
+          "fpts": 47.5,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 2,
+          "share": 5.6,
+          "top_players": [
+            "Bernd Leno",
+            "Mike Penders"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.4,
+          "fpts": 42.5,
+          "label": "MID \u00b7 Value",
+          "n": 1,
+          "share": 5.1,
+          "top_players": [
+            "Noni Madueke"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 38.0,
+          "label": "FWD \u00b7 Value",
+          "n": 1,
+          "share": 4.5,
+          "top_players": [
+            "Anthony Elanga"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 31.0,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 3.7,
+          "top_players": [
+            "Liam Delap"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.16,
+          "fpts": 19.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 2.3,
+          "top_players": [
+            "Sandro Tonali",
+            "Joe Willock",
+            "Malick Yalcouye"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.04,
+        "fpts": 193.5,
+        "label": "DEF \u00b7 Waiver/Trade",
+        "n": 4,
+        "share": 23.0,
+        "top_players": [
+          "Jeremy Jacquet",
+          "Ezri Konsa",
+          "Semi Ajayi"
+        ]
+      },
+      "is_user": false,
+      "manager": "Building Contrect",
+      "premium_share": 23.9,
+      "total_fpts": 840.8
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 0.04,
+          "fpts": 117.8,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 4,
+          "share": 14.0,
+          "top_players": [
+            "Tarik Muharemovic",
+            "Ryan Giles",
+            "Nobel Mendy"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 116.8,
+          "label": "DEF \u00b7 Value",
+          "n": 1,
+          "share": 13.9,
+          "top_players": [
+            "Luka Vuskovic"
+          ]
+        },
+        {
+          "dollars_per_pt": 2.71,
+          "fpts": 110.0,
+          "label": "MID \u00b7 Premium",
+          "n": 2,
+          "share": 13.1,
+          "top_players": [
+            "Mohammed Kudus",
+            "Bruno Guimaraes"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.61,
+          "fpts": 102.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 12.2,
+          "top_players": [
+            "Pedro Neto",
+            "Mateus Fernandes",
+            "Nilson Angulo"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.15,
+          "fpts": 93.0,
+          "label": "MID \u00b7 Value",
+          "n": 1,
+          "share": 11.1,
+          "top_players": [
+            "Jack Rudoni"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.2,
+          "fpts": 83.0,
+          "label": "DEF \u00b7 Premium",
+          "n": 1,
+          "share": 9.9,
+          "top_players": [
+            "Virgil van Dijk"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.99,
+          "fpts": 71.5,
+          "label": "MID \u00b7 Mid",
+          "n": 1,
+          "share": 8.5,
+          "top_players": [
+            "Anton Stach"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.26,
+          "fpts": 57.0,
+          "label": "DEF \u00b7 Mid",
+          "n": 1,
+          "share": 6.8,
+          "top_players": [
+            "Keane Lewis-Potter"
+          ]
+        },
+        {
+          "dollars_per_pt": 2.59,
+          "fpts": 54.0,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 2,
+          "share": 6.4,
+          "top_players": [
+            "Igor Thiago",
+            "Dominic Solanke"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.51,
+          "fpts": 33.5,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 4.0,
+          "top_players": [
+            "Caoimhin Kelleher"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.04,
+        "fpts": 117.8,
+        "label": "DEF \u00b7 Waiver/Trade",
+        "n": 4,
+        "share": 14.0,
+        "top_players": [
+          "Tarik Muharemovic",
+          "Ryan Giles",
+          "Nobel Mendy"
+        ]
+      },
+      "is_user": false,
+      "manager": "Feviquick 11",
+      "premium_share": 23.0,
+      "total_fpts": 838.5
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 1.18,
+          "fpts": 358.5,
+          "label": "MID \u00b7 Mid",
+          "n": 5,
+          "share": 43.3,
+          "top_players": [
+            "Kiernan Dewsbury-Hall",
+            "Cody Gakpo",
+            "Kevin Schade"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.01,
+          "fpts": 88.5,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 10.7,
+          "top_players": [
+            "Ethan Ampadu",
+            "Kristoffer Ajer",
+            "Myles Lewis-Skelly"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.21,
+          "fpts": 75.0,
+          "label": "MID \u00b7 Premium",
+          "n": 1,
+          "share": 9.1,
+          "top_players": [
+            "Jeremy Doku"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.64,
+          "fpts": 64.0,
+          "label": "FWD \u00b7 Premium",
+          "n": 1,
+          "share": 7.7,
+          "top_players": [
+            "Kai Havertz"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.24,
+          "fpts": 58.5,
+          "label": "FWD \u00b7 Value",
+          "n": 1,
+          "share": 7.1,
+          "top_players": [
+            "Brian Brobbey"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.19,
+          "fpts": 53.8,
+          "label": "DEF \u00b7 Value",
+          "n": 1,
+          "share": 6.5,
+          "top_players": [
+            "Micky van de Ven"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.32,
+          "fpts": 53.5,
+          "label": "DEF \u00b7 Mid",
+          "n": 1,
+          "share": 6.5,
+          "top_players": [
+            "Milos Kerkez"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.94,
+          "fpts": 48.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 5.8,
+          "top_players": [
+            "Justin Kluivert",
+            "Mathias Jensen",
+            "Jack Hinshelwood"
+          ]
+        },
+        {
+          "dollars_per_pt": 6.14,
+          "fpts": 14.0,
+          "label": "FWD \u00b7 Mid",
+          "n": 1,
+          "share": 1.7,
+          "top_players": [
+            "Benjamin Sesko"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.0,
+          "fpts": 13.2,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 1.6,
+          "top_players": [
+            "Senne Lammens"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 1.18,
+        "fpts": 358.5,
+        "label": "MID \u00b7 Mid",
+        "n": 5,
+        "share": 43.3,
+        "top_players": [
+          "Kiernan Dewsbury-Hall",
+          "Cody Gakpo",
+          "Kevin Schade"
+        ]
+      },
+      "is_user": true,
+      "manager": "Emperors United",
+      "premium_share": 16.8,
+      "total_fpts": 827.0
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 4.58,
+          "fpts": 170.0,
+          "label": "MID \u00b7 Premium",
+          "n": 2,
+          "share": 20.9,
+          "top_players": [
+            "Bruno Fernandes",
+            "Antoine Semenyo"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.28,
+          "fpts": 134.0,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 7,
+          "share": 16.5,
+          "top_players": [
+            "Lewis Dunk",
+            "Gabriel Gudmundsson",
+            "Ruben Dias"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.05,
+          "fpts": 114.0,
+          "label": "FWD \u00b7 Value",
+          "n": 1,
+          "share": 14.0,
+          "top_players": [
+            "Evanilson"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.11,
+          "fpts": 94.2,
+          "label": "GK \u00b7 Mid",
+          "n": 1,
+          "share": 11.6,
+          "top_players": [
+            "James Trafford"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.43,
+          "fpts": 87.5,
+          "label": "MID \u00b7 Mid",
+          "n": 1,
+          "share": 10.8,
+          "top_players": [
+            "Enzo Le Fee"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.83,
+          "fpts": 68.2,
+          "label": "DEF \u00b7 Premium",
+          "n": 1,
+          "share": 8.4,
+          "top_players": [
+            "Daniel Munoz"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 65.0,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 2,
+          "share": 8.0,
+          "top_players": [
+            "Emersonn",
+            "Jean-Philippe Mateta"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.02,
+          "fpts": 45.5,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 5.6,
+          "top_players": [
+            "Vitaly Janelt"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.33,
+          "fpts": 33.8,
+          "label": "DEF \u00b7 Value",
+          "n": 1,
+          "share": 4.2,
+          "top_players": [
+            "Luke Shaw"
+          ]
+        },
+        {
+          "dollars_per_pt": null,
+          "fpts": 0.0,
+          "label": "MID \u00b7 Value",
+          "n": 1,
+          "share": 0.0,
+          "top_players": [
+            "Yankuba Minteh"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.28,
+        "fpts": 134.0,
+        "label": "DEF \u00b7 Waiver/Trade",
+        "n": 7,
+        "share": 16.5,
+        "top_players": [
+          "Lewis Dunk",
+          "Gabriel Gudmundsson",
+          "Ruben Dias"
+        ]
+      },
+      "is_user": false,
+      "manager": "TrustTheProcessFC",
+      "premium_share": 29.299999999999997,
+      "total_fpts": 812.2
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 1.49,
+          "fpts": 156.5,
+          "label": "MID \u00b7 Mid",
+          "n": 3,
+          "share": 19.7,
+          "top_players": [
+            "Johan Manzambi",
+            "Rayan",
+            "Harry Wilson"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.19,
+          "fpts": 147.5,
+          "label": "MID \u00b7 Value",
+          "n": 2,
+          "share": 18.6,
+          "top_players": [
+            "Harvey Barnes",
+            "Yeremy Pino"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.55,
+          "fpts": 94.2,
+          "label": "DEF \u00b7 Premium",
+          "n": 1,
+          "share": 11.9,
+          "top_players": [
+            "Riccardo Calafiori"
+          ]
+        },
+        {
+          "dollars_per_pt": 2.78,
+          "fpts": 90.0,
+          "label": "FWD \u00b7 Premium",
+          "n": 1,
+          "share": 11.3,
+          "top_players": [
+            "Alexander Isak"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.26,
+          "fpts": 77.8,
+          "label": "DEF \u00b7 Mid",
+          "n": 1,
+          "share": 9.8,
+          "top_players": [
+            "Lewis Hall"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.03,
+          "fpts": 68.2,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 2,
+          "share": 8.6,
+          "top_players": [
+            "Diogo Dalot",
+            "Marco Palestra"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.0,
+          "fpts": 48.2,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 2,
+          "share": 6.1,
+          "top_players": [
+            "Antonin Kinsky",
+            "Emiliano Martinez"
+          ]
+        },
+        {
+          "dollars_per_pt": 3.57,
+          "fpts": 47.0,
+          "label": "MID \u00b7 Premium",
+          "n": 1,
+          "share": 5.9,
+          "top_players": [
+            "Christos Tzolis"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.04,
+          "fpts": 45.5,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 5.7,
+          "top_players": [
+            "Omar Marmoush"
+          ]
+        },
+        {
+          "dollars_per_pt": 4.3,
+          "fpts": 20.0,
+          "label": "FWD \u00b7 Mid",
+          "n": 1,
+          "share": 2.5,
+          "top_players": [
+            "Viktor Gyokeres"
+          ]
+        },
+        {
+          "dollars_per_pt": null,
+          "fpts": 0.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 0.0,
+          "top_players": [
+            "Mykhailo Mudryk"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 1.49,
+        "fpts": 156.5,
+        "label": "MID \u00b7 Mid",
+        "n": 3,
+        "share": 19.7,
+        "top_players": [
+          "Johan Manzambi",
+          "Rayan",
+          "Harry Wilson"
+        ]
+      },
+      "is_user": false,
+      "manager": "Red Pichu1117",
+      "premium_share": 29.1,
+      "total_fpts": 795.0
+    },
+    {
+      "buckets": [
+        {
+          "dollars_per_pt": 2.44,
+          "fpts": 194.5,
+          "label": "MID \u00b7 Premium",
+          "n": 2,
+          "share": 24.9,
+          "top_players": [
+            "Rayan Cherki",
+            "Morgan Gibbs-White"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.21,
+          "fpts": 168.0,
+          "label": "FWD \u00b7 Waiver/Trade",
+          "n": 3,
+          "share": 21.5,
+          "top_players": [
+            "Charalampos Kostoulas",
+            "Oliver McBurnie",
+            "Thierno Barry"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.06,
+          "fpts": 163.0,
+          "label": "MID \u00b7 Waiver/Trade",
+          "n": 4,
+          "share": 20.9,
+          "top_players": [
+            "Julio Enciso",
+            "Oscar Bobb",
+            "Mathys Tel"
+          ]
+        },
+        {
+          "dollars_per_pt": 1.83,
+          "fpts": 97.5,
+          "label": "DEF \u00b7 Premium",
+          "n": 2,
+          "share": 12.5,
+          "top_players": [
+            "Ronald Araujo",
+            "Pedro Porro"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.05,
+          "fpts": 85.0,
+          "label": "DEF \u00b7 Waiver/Trade",
+          "n": 6,
+          "share": 10.9,
+          "top_players": [
+            "Antonio Silva",
+            "Timothy Castagne",
+            "Sepp van den Berg"
+          ]
+        },
+        {
+          "dollars_per_pt": 0.69,
+          "fpts": 72.0,
+          "label": "MID \u00b7 Mid",
+          "n": 1,
+          "share": 9.2,
+          "top_players": [
+            "Iliman Ndiaye"
+          ]
+        },
+        {
+          "dollars_per_pt": null,
+          "fpts": 0.0,
+          "label": "GK \u00b7 Waiver/Trade",
+          "n": 1,
+          "share": 0.0,
+          "top_players": [
+            "Djordje Petrovic"
+          ]
+        }
+      ],
+      "engine": {
+        "dollars_per_pt": 0.21,
+        "fpts": 168.0,
+        "label": "FWD \u00b7 Waiver/Trade",
+        "n": 3,
+        "share": 21.5,
+        "top_players": [
+          "Charalampos Kostoulas",
+          "Oliver McBurnie",
+          "Thierno Barry"
+        ]
+      },
+      "is_user": false,
+      "manager": "Grey Wardens",
+      "premium_share": 37.4,
+      "total_fpts": 780.0
+    }
+  ],
+  "traits": {
+    "groups": {
+      "game_changer": [
+        {
+          "avg": 10.67,
+          "ceiling": 49.5,
+          "coef_var": 1.33,
+          "floor": 0.0,
+          "name": "Bruno Fernandes",
+          "owner": "TrustTheProcessFC",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Game-changer",
+            "Trending down"
+          ],
+          "trend_pct": -25.2
+        },
+        {
+          "avg": 14.39,
+          "ceiling": 41.0,
+          "coef_var": 0.86,
+          "floor": 1.5,
+          "name": "Pascal Gross",
+          "owner": "Goal Digger's XI",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Game-changer"
+          ],
+          "trend_pct": -11.4
+        },
+        {
+          "avg": 6.5,
+          "ceiling": 41.0,
+          "coef_var": 1.93,
+          "floor": -1.0,
+          "name": "Brian Brobbey",
+          "owner": "Emperors United",
+          "pos": "F",
+          "pos_eligible": [
+            "F"
+          ],
+          "tags": [
+            "Game-changer"
+          ],
+          "trend_pct": 1.7
+        },
+        {
+          "avg": 8.22,
+          "ceiling": 35.0,
+          "coef_var": 1.34,
+          "floor": -1.0,
+          "name": "Antoine Semenyo",
+          "owner": "TrustTheProcessFC",
+          "pos": "M",
+          "pos_eligible": [
+            "M",
+            "F"
+          ],
+          "tags": [
+            "Game-changer"
+          ],
+          "trend_pct": -20.0
+        },
+        {
+          "avg": 5.44,
+          "ceiling": 34.5,
+          "coef_var": 1.94,
+          "floor": 0.0,
+          "name": "Jordan Henderson",
+          "owner": "Grey Wardens",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Game-changer"
+          ],
+          "trend_pct": 18.8
+        },
+        {
+          "avg": 11.56,
+          "ceiling": 34.0,
+          "coef_var": 0.78,
+          "floor": 5.0,
+          "name": "Pedro Neto",
+          "owner": "Feviquick 11",
+          "pos": "M",
+          "pos_eligible": [
+            "M",
+            "F"
+          ],
+          "tags": [
+            "Game-changer"
+          ],
+          "trend_pct": 2.8
+        }
+      ],
+      "streamer": [
+        {
+          "avg": 3.33,
+          "ceiling": 17.5,
+          "coef_var": 1.62,
+          "floor": 0.0,
+          "name": "Mathias Jensen",
+          "owner": "Emperors United",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer"
+          ],
+          "trend_pct": -16.3
+        },
+        {
+          "avg": 2.92,
+          "ceiling": 15.5,
+          "coef_var": 1.63,
+          "floor": 0.0,
+          "name": "Pedro Porro",
+          "owner": "Grey Wardens",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer"
+          ],
+          "trend_pct": -16.4
+        },
+        {
+          "avg": 2.28,
+          "ceiling": 15.5,
+          "coef_var": 2.08,
+          "floor": 0.0,
+          "name": "Estevao",
+          "owner": "Sutta_Vada_London",
+          "pos": "M",
+          "pos_eligible": [
+            "M",
+            "F"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 43.2
+        },
+        {
+          "avg": 1.56,
+          "ceiling": 14.25,
+          "coef_var": 4.24,
+          "floor": -6.25,
+          "name": "Matty Cash",
+          "owner": "Grey Wardens",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 43.7
+        },
+        {
+          "avg": 1.64,
+          "ceiling": 13.75,
+          "coef_var": 2.92,
+          "floor": -5.0,
+          "name": "Jurrien Timber",
+          "owner": "Goal Digger's XI",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 64.3
+        },
+        {
+          "avg": 3.89,
+          "ceiling": 13.0,
+          "coef_var": 1.0,
+          "floor": -0.5,
+          "name": "Gonzalo Garcia",
+          "owner": "Masters xi",
+          "pos": "F",
+          "pos_eligible": [
+            "F"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending down"
+          ],
+          "trend_pct": -26.6
+        }
+      ],
+      "trending_down": [
+        {
+          "avg": 4.22,
+          "ceiling": 15.0,
+          "coef_var": 1.38,
+          "floor": 0.0,
+          "name": "Anthony Elanga",
+          "owner": "Building Contrect",
+          "pos": "F",
+          "pos_eligible": [
+            "F"
+          ],
+          "tags": [
+            "Game-changer",
+            "Trending down"
+          ],
+          "trend_pct": -38.5
+        },
+        {
+          "avg": 5.42,
+          "ceiling": 24.0,
+          "coef_var": 1.44,
+          "floor": 0.0,
+          "name": "Nobel Mendy",
+          "owner": "Feviquick 11",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Trending down"
+          ],
+          "trend_pct": -38.4
+        },
+        {
+          "avg": 6.83,
+          "ceiling": 17.0,
+          "coef_var": 1.05,
+          "floor": -1.25,
+          "name": "Ryan Giles",
+          "owner": "Feviquick 11",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Trending down"
+          ],
+          "trend_pct": -36.5
+        },
+        {
+          "avg": 6.5,
+          "ceiling": 19.5,
+          "coef_var": 1.07,
+          "floor": 0.0,
+          "name": "Dominik Szoboszlai",
+          "owner": "Building Contrect",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Game-changer",
+            "Trending down"
+          ],
+          "trend_pct": -34.7
+        },
+        {
+          "avg": 4.44,
+          "ceiling": 28.5,
+          "coef_var": 2.06,
+          "floor": 0.0,
+          "name": "Jack Hinshelwood",
+          "owner": "Emperors United",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Game-changer",
+            "Trending down"
+          ],
+          "trend_pct": -33.9
+        },
+        {
+          "avg": 3.75,
+          "ceiling": 11.75,
+          "coef_var": 1.21,
+          "floor": 0.0,
+          "name": "Luke Shaw",
+          "owner": "TrustTheProcessFC",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending down"
+          ],
+          "trend_pct": -33.4
+        }
+      ],
+      "trending_up": [
+        {
+          "avg": 1.64,
+          "ceiling": 13.75,
+          "coef_var": 2.92,
+          "floor": -5.0,
+          "name": "Jurrien Timber",
+          "owner": "Goal Digger's XI",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 64.3
+        },
+        {
+          "avg": 0.83,
+          "ceiling": 11.25,
+          "coef_var": 4.84,
+          "floor": -5.0,
+          "name": "Marco Palestra",
+          "owner": "Red Pichu1117",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 63.0
+        },
+        {
+          "avg": 1.78,
+          "ceiling": 11.5,
+          "coef_var": 2.4,
+          "floor": -2.75,
+          "name": "Sepp van den Berg",
+          "owner": "Grey Wardens",
+          "pos": "D",
+          "pos_eligible": [
+            "D"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 58.4
+        },
+        {
+          "avg": 1.67,
+          "ceiling": 13.0,
+          "coef_var": 2.43,
+          "floor": 0.0,
+          "name": "Eli Kroupi",
+          "owner": "Goal Digger's XI",
+          "pos": "M",
+          "pos_eligible": [
+            "M",
+            "F"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 58.0
+        },
+        {
+          "avg": 1.72,
+          "ceiling": 12.0,
+          "coef_var": 2.35,
+          "floor": -1.75,
+          "name": "Mike Penders",
+          "owner": "Building Contrect",
+          "pos": "G",
+          "pos_eligible": [
+            "G"
+          ],
+          "tags": [
+            "Game-changer",
+            "Streamer",
+            "Trending up"
+          ],
+          "trend_pct": 51.5
+        },
+        {
+          "avg": 0.78,
+          "ceiling": 3.0,
+          "coef_var": 1.46,
+          "floor": 0.0,
+          "name": "Dejan Kulusevski",
+          "owner": "Goal Digger's XI",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Trending up"
+          ],
+          "trend_pct": 47.1
+        }
+      ],
+      "workhorse": [
+        {
+          "avg": 12.17,
+          "ceiling": 18.0,
+          "coef_var": 0.35,
+          "floor": 3.0,
+          "name": "Diego Gomez",
+          "owner": "Sutta_Vada_London",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Workhorse"
+          ],
+          "trend_pct": -4.8
+        },
+        {
+          "avg": 8.94,
+          "ceiling": 13.0,
+          "coef_var": 0.32,
+          "floor": 4.0,
+          "name": "Granit Xhaka",
+          "owner": "Sutta_Vada_London",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Workhorse"
+          ],
+          "trend_pct": -4.6
+        },
+        {
+          "avg": 7.78,
+          "ceiling": 15.0,
+          "coef_var": 0.39,
+          "floor": 4.5,
+          "name": "James Mcatee",
+          "owner": "Masters xi",
+          "pos": "M",
+          "pos_eligible": [
+            "M"
+          ],
+          "tags": [
+            "Workhorse"
+          ],
+          "trend_pct": -5.6
+        }
+      ]
+    },
+    "ready": true,
+    "table": [
+      {
+        "avg": 17.08,
+        "ceiling": 36.5,
+        "coef_var": 0.52,
+        "floor": 4.75,
+        "name": "Maxim De Cuyper",
+        "owner": "Building Contrect",
+        "pos": "D",
+        "pos_eligible": [
+          "D",
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -3.2
+      },
+      {
+        "avg": 14.39,
+        "ceiling": 41.0,
+        "coef_var": 0.86,
+        "floor": 1.5,
+        "name": "Pascal Gross",
+        "owner": "Goal Digger's XI",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -11.4
+      },
+      {
+        "avg": 14.17,
+        "ceiling": 28.5,
+        "coef_var": 0.54,
+        "floor": 4.0,
+        "name": "Erling Haaland",
+        "owner": "Sutta_Vada_London",
+        "pos": "F",
+        "pos_eligible": [
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -1.3
+      },
+      {
+        "avg": 13.39,
+        "ceiling": 31.0,
+        "coef_var": 0.7,
+        "floor": 0.5,
+        "name": "Cole Palmer",
+        "owner": "Goal Digger's XI",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -6.9
+      },
+      {
+        "avg": 12.97,
+        "ceiling": 33.25,
+        "coef_var": 0.71,
+        "floor": -1.0,
+        "name": "Luka Vuskovic",
+        "owner": "Feviquick 11",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 4.9
+      },
+      {
+        "avg": 12.94,
+        "ceiling": 24.0,
+        "coef_var": 0.43,
+        "floor": 3.0,
+        "name": "Mohamed Belloumi",
+        "owner": "Pontifex \u269c\ufe0f",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 2.1
+      },
+      {
+        "avg": 12.83,
+        "ceiling": 25.5,
+        "coef_var": 0.57,
+        "floor": -0.5,
+        "name": "Morgan Rogers",
+        "owner": "Masters xi",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -11.4
+      },
+      {
+        "avg": 12.67,
+        "ceiling": 27.75,
+        "coef_var": 0.61,
+        "floor": 2.0,
+        "name": "James Tarkowski",
+        "owner": "Goal Digger's XI",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -10.0
+      },
+      {
+        "avg": 12.67,
+        "ceiling": 26.0,
+        "coef_var": 0.53,
+        "floor": 2.0,
+        "name": "Evanilson",
+        "owner": "TrustTheProcessFC",
+        "pos": "F",
+        "pos_eligible": [
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 12.8
+      },
+      {
+        "avg": 12.64,
+        "ceiling": 31.5,
+        "coef_var": 0.75,
+        "floor": -3.5,
+        "name": "Jan-Paul van Hecke",
+        "owner": "Masters xi",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 20.8
+      },
+      {
+        "avg": 12.56,
+        "ceiling": 22.5,
+        "coef_var": 0.66,
+        "floor": -1.0,
+        "name": "Marcus Tavernier",
+        "owner": "Masters xi",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -1.8
+      },
+      {
+        "avg": 12.17,
+        "ceiling": 18.0,
+        "coef_var": 0.35,
+        "floor": 3.0,
+        "name": "Diego Gomez",
+        "owner": "Sutta_Vada_London",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Workhorse"
+        ],
+        "trend_pct": -4.8
+      },
+      {
+        "avg": 12.0,
+        "ceiling": 27.75,
+        "coef_var": 0.57,
+        "floor": 5.5,
+        "name": "Jayden Bogle",
+        "owner": "Masters xi",
+        "pos": "D",
+        "pos_eligible": [
+          "D",
+          "M"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -6.2
+      },
+      {
+        "avg": 11.78,
+        "ceiling": 24.5,
+        "coef_var": 0.55,
+        "floor": 4.0,
+        "name": "Bryan Mbeumo",
+        "owner": "Pontifex \u269c\ufe0f",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -9.2
+      },
+      {
+        "avg": 11.56,
+        "ceiling": 29.5,
+        "coef_var": 0.84,
+        "floor": 0.0,
+        "name": "Rayan Cherki",
+        "owner": "Grey Wardens",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -20.3
+      },
+      {
+        "avg": 11.56,
+        "ceiling": 34.0,
+        "coef_var": 0.78,
+        "floor": 5.0,
+        "name": "Pedro Neto",
+        "owner": "Feviquick 11",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 2.8
+      },
+      {
+        "avg": 11.5,
+        "ceiling": 17.0,
+        "coef_var": 0.46,
+        "floor": 1.5,
+        "name": "Tarik Muharemovic",
+        "owner": "Feviquick 11",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 2.1
+      },
+      {
+        "avg": 11.25,
+        "ceiling": 22.25,
+        "coef_var": 0.62,
+        "floor": -4.5,
+        "name": "Olivier Boscagli",
+        "owner": "Pontifex \u269c\ufe0f",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -3.7
+      },
+      {
+        "avg": 11.22,
+        "ceiling": 25.5,
+        "coef_var": 0.61,
+        "floor": -2.0,
+        "name": "David Raya",
+        "owner": "Sutta_Vada_London",
+        "pos": "G",
+        "pos_eligible": [
+          "G"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -0.5
+      },
+      {
+        "avg": 11.19,
+        "ceiling": 24.0,
+        "coef_var": 0.56,
+        "floor": 0.0,
+        "name": "Konstantinos Tzolakis",
+        "owner": "Masters xi",
+        "pos": "G",
+        "pos_eligible": [
+          "G"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -18.4
+      },
+      {
+        "avg": 11.17,
+        "ceiling": 23.5,
+        "coef_var": 0.94,
+        "floor": 0.0,
+        "name": "Joao Pedro",
+        "owner": "Masters xi",
+        "pos": "F",
+        "pos_eligible": [
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -23.4
+      },
+      {
+        "avg": 11.11,
+        "ceiling": 19.75,
+        "coef_var": 0.55,
+        "floor": -2.75,
+        "name": "Josko Gvardiol",
+        "owner": "Goal Digger's XI",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -11.6
+      },
+      {
+        "avg": 11.0,
+        "ceiling": 18.5,
+        "coef_var": 0.44,
+        "floor": 2.0,
+        "name": "Declan Rice",
+        "owner": "Goal Digger's XI",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 13.5
+      },
+      {
+        "avg": 10.83,
+        "ceiling": 28.0,
+        "coef_var": 0.73,
+        "floor": 1.5,
+        "name": "Kiernan Dewsbury-Hall",
+        "owner": "Emperors United",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -5.7
+      },
+      {
+        "avg": 10.81,
+        "ceiling": 27.75,
+        "coef_var": 0.76,
+        "floor": 0.75,
+        "name": "Gabriel Magalhaes",
+        "owner": "Sutta_Vada_London",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 12.0
+      },
+      {
+        "avg": 10.67,
+        "ceiling": 49.5,
+        "coef_var": 1.33,
+        "floor": 0.0,
+        "name": "Bruno Fernandes",
+        "owner": "TrustTheProcessFC",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Game-changer",
+          "Trending down"
+        ],
+        "trend_pct": -25.2
+      },
+      {
+        "avg": 10.64,
+        "ceiling": 23.75,
+        "coef_var": 0.86,
+        "floor": -6.0,
+        "name": "Bart Verbruggen",
+        "owner": "Goal Digger's XI",
+        "pos": "G",
+        "pos_eligible": [
+          "G"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 14.0
+      },
+      {
+        "avg": 10.58,
+        "ceiling": 18.75,
+        "coef_var": 0.47,
+        "floor": 5.0,
+        "name": "Neco Williams",
+        "owner": "Masters xi",
+        "pos": "D",
+        "pos_eligible": [
+          "D",
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -2.5
+      },
+      {
+        "avg": 10.47,
+        "ceiling": 19.75,
+        "coef_var": 0.67,
+        "floor": 0.0,
+        "name": "Riccardo Calafiori",
+        "owner": "Red Pichu1117",
+        "pos": "D",
+        "pos_eligible": [
+          "D"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -7.4
+      },
+      {
+        "avg": 10.47,
+        "ceiling": 20.75,
+        "coef_var": 0.54,
+        "floor": 4.25,
+        "name": "James Trafford",
+        "owner": "TrustTheProcessFC",
+        "pos": "G",
+        "pos_eligible": [
+          "G"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -2.4
+      },
+      {
+        "avg": 10.33,
+        "ceiling": 19.0,
+        "coef_var": 0.42,
+        "floor": 3.0,
+        "name": "Jack Rudoni",
+        "owner": "Feviquick 11",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 13.4
+      },
+      {
+        "avg": 10.28,
+        "ceiling": 25.0,
+        "coef_var": 0.84,
+        "floor": -1.5,
+        "name": "Nicolas Jackson",
+        "owner": "Pontifex \u269c\ufe0f",
+        "pos": "F",
+        "pos_eligible": [
+          "F"
+        ],
+        "tags": [
+          "Game-changer",
+          "Trending up"
+        ],
+        "trend_pct": 25.7
+      },
+      {
+        "avg": 10.22,
+        "ceiling": 27.5,
+        "coef_var": 0.8,
+        "floor": 0.5,
+        "name": "Julio Enciso",
+        "owner": "Grey Wardens",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 12.4
+      },
+      {
+        "avg": 10.17,
+        "ceiling": 16.0,
+        "coef_var": 0.42,
+        "floor": 5.5,
+        "name": "Thierno Barry",
+        "owner": "Grey Wardens",
+        "pos": "F",
+        "pos_eligible": [
+          "F"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 3.0
+      },
+      {
+        "avg": 10.11,
+        "ceiling": 25.0,
+        "coef_var": 0.67,
+        "floor": 0.0,
+        "name": "Florian Wirtz",
+        "owner": "Building Contrect",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": 3.0
+      },
+      {
+        "avg": 10.06,
+        "ceiling": 25.5,
+        "coef_var": 0.84,
+        "floor": 0.0,
+        "name": "Morgan Gibbs-White",
+        "owner": "Grey Wardens",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -8.6
+      },
+      {
+        "avg": 10.0,
+        "ceiling": 23.5,
+        "coef_var": 0.72,
+        "floor": 0.0,
+        "name": "Alexander Isak",
+        "owner": "Red Pichu1117",
+        "pos": "F",
+        "pos_eligible": [
+          "F"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -2.6
+      },
+      {
+        "avg": 9.81,
+        "ceiling": 16.0,
+        "coef_var": 0.44,
+        "floor": 2.5,
+        "name": "James Justin",
+        "owner": "Pontifex \u269c\ufe0f",
+        "pos": "D",
+        "pos_eligible": [
+          "D",
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": -7.4
+      },
+      {
+        "avg": 9.72,
+        "ceiling": 20.0,
+        "coef_var": 0.59,
+        "floor": 1.0,
+        "name": "Enzo Le Fee",
+        "owner": "TrustTheProcessFC",
+        "pos": "M",
+        "pos_eligible": [
+          "M"
+        ],
+        "tags": [
+          "Steady, unremarkable"
+        ],
+        "trend_pct": 7.1
+      },
+      {
+        "avg": 9.72,
+        "ceiling": 24.0,
+        "coef_var": 0.77,
+        "floor": 0.5,
+        "name": "Harvey Barnes",
+        "owner": "Red Pichu1117",
+        "pos": "M",
+        "pos_eligible": [
+          "M",
+          "F"
+        ],
+        "tags": [
+          "Game-changer"
+        ],
+        "trend_pct": -0.1
+      }
+    ],
+    "weeks_loaded": 9
+  },
+  "weeks_loaded": 9
+}
