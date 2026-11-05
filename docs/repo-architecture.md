@@ -3,7 +3,7 @@
 Supersedes the code-location and command details in `house-rules.md` (rules 2, 6 steps 3-4 and 7, 10) and in older docs that say `live_pipeline.py`, `rebuild_all.py` or `build_live_state.py`. Those files no longer exist. The rules themselves (rebuild everything that depends on a change, live cards are pure functions of live state, guards for every fixed bug, raw-source checks) still stand; the tooling now enforces them.
 
 ## Layout (code, inputs and outputs live apart)
-- `src/kbp/` code. Layering, nothing imports upward: `league/paths -> ingest -> domain -> analytics -> render`.
+- `src/kbp/` code. Layering, nothing imports upward: `league/paths -> ingest -> domain -> analytics -> render`; the orchestrators (`build`, `cli`, `weekly`, `guards`, `verify`, `invariants`, `boards`) sit on top. Enforced by `tests/quality.py` (zero violations).
 - `config/` `league.yaml` (league id, user team, managers, budgets, renames, model constants, preseason projections), `overrides.yaml` (injured / departed players; edit this, not code), `scoring_rules.json`.
 - `data/raw/2026-27/` exports exactly as received, never edited: `gwNN/` (outfield.csv, goalkeepers.csv, claims_cumulative.csv, standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup logs), `api/` (fxea pulls: rosters_gwN*.json, matchups_gwN*.json, wire_status_*.json), plus season-level files (current_rosters_v2.csv, free_agent_pool_2627.csv, players_2627_live.csv).
 - `data/reference/` projections, past seasons, fitted models, stats_2627. `data/state/live-season-state.json` the running state.
@@ -15,6 +15,16 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 - `kbp ingest GW10` folds `data/raw/2026-27/gw10/` (+ API pulls) into the state through `weekly.run_weekly_update`. `kbp check` validates the state and runs the reconciliations (matchups tie to standings to 0.0 points, every claim has a pool consistent with its bid, GP never decreases, club goals = summed player goals). `kbp build` runs pytest, builds only out-of-date targets, then regression guards and the Playwright check. `kbp build --force` rebuilds all; `--no-tests`, `--no-verify` skip steps.
 - Footer of the page: "Built <date> - commit <sha> - data through GW<n> - <k> input files"; full hashes in `build/manifest.json`.
 - Needs `pip install -e ".[dev]"`. `KBP_ROOT` points at another tree. CI: `.github/workflows/ci.yml`.
+
+## Cards: data board + template
+Every card is two parts. An analytics module returns a plain-data **board** (`kbp.boards.BOARDS` registry: efficiency, wire_board, edge_lab, edge_form, bias_map, player_intelligence, market_efficiency, player_movement), written to `build/data/<name>.json` (`to_json` is numpy-safe). A Jinja template in `render/templates/*.html.j2` (autoescape on; filters in `render/jinja_env.py`) turns it into markup. `render/tabs/*.py` are thin: `ENV.get_template(...).render(board=boards[...])`. Nothing in a template or tab computes a number; every threshold quoted in prose comes from the analytics constant. `kbp.analytics.season.Season` caches the shared derivations (state, players, timeline, traits, ...) so each is computed once per build.
+
+Jinja gotcha: an attribute that shares a name with a dict method (`clear`, `items`, `count`) resolves to the method. Tests scan every page for leaked `None`, `nan`, `{{`, `Undefined`, `<bound`, `object at 0x`.
+
+## Quality gates
+- `pytest` on the frozen GW9 fixture: unit, golden-file (approve with `KBP_UPDATE_GOLDEN=1`), invariant, tab-leak, incremental-build and ingest tests. Coverage floor `fail_under = 90` (currently 95%); never lowered.
+- `tests/quality.py` ratchets: ruff counts (now zero), functions over 60 lines (14 left), layering violations (zero), dead functions. `python -m tests.quality` rewrites `tests/quality_baseline.json` after a real improvement; a regression fails the test.
+- No function exceeds the C901 limit of 10. Research `__main__` scripts were removed from the package; the studies live in `research/`.
 
 ## State safety
 `save_state` validates, writes beside the file, re-reads and validates, then `os.replace`s; the previous copy is `live-season-state.json.prev`. The pydantic schema (`kbp/ingest/schema.py`) is checked on every load and save, including `elapsed_gw == len(standings_weeks)`.
@@ -30,14 +40,17 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 - `kbp.analytics.fair_value`: cost_points_list, market_efficiency_summary, current_season_auction_vs_waiver, historical_*_market_efficiency
 - `kbp.analytics.movement`: pair_claims, build_asset_timeline, drop_pattern_summary, reactive_pickup_watch, holding_too_long_watch, failed_bid_summary, outcome_flipping_decisions, manager_verdict
 - `kbp.analytics.players`: manager_engines, engine_gems, engine_archetype_mismatch, player_traits, recent_window_avg
-- `kbp.analytics.efficiency` (new, returns plain data) -> `build/data/efficiency.json` -> `render/templates/efficiency.html.j2`
+- `kbp.analytics.*_board` / `efficiency` / `edge_lab.board` / `wire_board.board` (plain data) -> `build/data/<name>.json` -> `render/templates/<name>.html.j2`
 - `live_fair_value_list`, `copycat_watch`, `metrics_for`, `waiver_summary`, `implied_strength`, `guess_gw_label`, `parse_kickoff_order` were already uncalled and were deleted (git history has them).
 
-## Fixed in this round
+## Fixed since the first refactor
+- Player Movement now uses Fantrax's own draft record, so the 10 players cut before GW1 (which the draft-day index lists as undrafted) appear; an invariant checks the auction against that record. Waiver-only players get a name and owner from live stats instead of printing "None". Ingest no longer crashes on failed bids (string dates). Player-name keys fold letters Unicode does not decompose (Jørgensen / Jorgensen occur both ways in the exports). Removed `render_utils.py` and the unused `parse_api_standings`.
+
+## Fixed in the first round
 $/pt columns used `money()` and rounded to whole dollars ($0.92 showed as $1, $0.04 as $0); now `dpp()`, covered by a unit test and a golden file. 46 uncalled functions, 7 unused tab files and the one-off scripts (apply_gw7_full, run_gw2_update, scripts_do_pull, build_swot, apply_api_update, run_gw1_*) removed. Pages rebuilt byte-identical before and after each refactor step except the intended $/pt fix and whitespace/apostrophe-entity changes from the Jinja card.
 
 ## Known gaps (stated, not hidden)
 1. State cannot be rebuilt from raw yet: raw exports for GW3, GW4 and GW7 were never captured, and GW1-GW9 matchups/rosters came partly from API pulls that were not all saved. From GW10 every week's inputs are kept, so replay becomes possible.
 2. League is chosen once at import; analytics read `kbp.league` aliases instead of taking a `League` argument.
-3. Only the efficiency card is split into data + template. The other cards still build HTML inline (next candidates: Wire board, drop-pattern scorecard).
+3. `form_model` still keeps a module-level `_MEMO` cache; it should move onto `Season`.
 4. `tools/` builders were not ported to the new paths.
