@@ -25,3 +25,7 @@ build/
 *.egg-info/
 .pytest_cache/
 data/state/*.prev
+.coverage
+coverage.xml
+htmlcov/
+build/
