@@ -56,12 +56,10 @@ def pair_claims(rows, players_index, season_fpts_fn):
                     "dropFPts": season_fpts_fn(drop_pid) if drop_pid else None,
                 }
             )
-        for i in range(n, len(claims)):
-            unmatched.append(
-                {"manager": mgr, "type": "Claim-only", "player": claims[i]["player"], "bid": claims[i]["bid"]}
-            )
-        for i in range(n, len(drops)):
-            unmatched.append({"manager": mgr, "type": "Drop-only", "player": drops[i]["player"]})
+        unmatched.extend(
+            {"manager": mgr, "type": "Claim-only", "player": c["player"], "bid": c["bid"]} for c in claims[n:]
+        )
+        unmatched.extend({"manager": mgr, "type": "Drop-only", "player": d["player"]} for d in drops[n:])
 
     pairs.sort(key=lambda p: p["dt"] or "", reverse=True)
     return {"pairs": pairs, "unmatched": unmatched, "failedBids": failed_bids}
@@ -194,7 +192,23 @@ def build_asset_timeline(state, players_orig, players_current, draft_picks=None)
     drafted, never-claimed free agent has no story to tell here and is
     correctly omitted."""
     player_weeks = state.get("player_weeks") or []
-    events = {}  # pid -> [(dt_sortkey, kind, manager_or_None, gw, bid), ...]
+    events = _ownership_events(state, players_orig, draft_picks)
+    live = _live_identities(player_weeks)
+    timeline = {}
+    for pid, evs in events.items():
+        evs.sort(key=lambda e: e[0])
+        stints = _stints_from_events(evs)
+        for s in stints:
+            s["pts"] = points_between(pid, s["startGw"], s["endGw"], player_weeks)
+        _attach_free_agent_gaps(pid, stints, player_weeks)
+        p_cur = players_current.get(pid) or live.get(pid, {})  # waiver-only players are not in the index
+        timeline[pid] = _timeline_entry(pid, stints, players_orig.get(pid, {}), p_cur, player_weeks)
+    return timeline
+
+
+def _ownership_events(state, players_orig, draft_picks):
+    """{pid: [(dt, kind, manager_or_None, gw, bid)]}: the auction, every waiver add/drop and every trade."""
+    events = {}
 
     # The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
     # taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted.
@@ -223,120 +237,70 @@ def build_asset_timeline(state, players_orig, players_current, draft_picks=None)
             pid = next((cand for cand, pl in players_orig.items() if pl.get("name") == asset.get("player")), None)
             if pid:
                 events.setdefault(pid, []).append((dt, "trade_in", asset.get("to"), evt.get("gw"), None))
+    return events
 
-    live = _live_identities(player_weeks)
-    timeline = {}
-    for pid, evs in events.items():
-        evs.sort(key=lambda e: e[0])
-        p_orig = players_orig.get(pid, {})
-        p_cur = players_current.get(pid) or live.get(pid, {})  # waiver-only players are not in the index
-        stints = []
-        cur_owner = cur_type = cur_start_gw = cur_bid = None
-        for dt, kind, mgr, gw, bid in evs:
-            if kind in ("auction", "waiver_add", "trade_in"):
-                if mgr == cur_owner:
-                    # Same manager "re-claims" a player they already own —
-                    # a real pattern in the raw export (e.g. a roster-slot
-                    # correction claim), not an actual drop-and-reacquire.
-                    # Treat as a no-op rather than splitting into two stints
-                    # (which would misreport a clean hold as a churn event
-                    # and could double-count points across the artificial
-                    # boundary). The stint's original start/type/bid stand.
-                    continue
-                if cur_owner is not None:  # a genuine ownership change without an explicit drop event first
-                    stints.append(
-                        {
-                            "owner": cur_owner,
-                            "type": cur_type,
-                            "startGw": cur_start_gw,
-                            "endGw": gw,
-                            "bid": cur_bid,
-                            "ongoing": False,
-                        }
-                    )
-                cur_owner, cur_type, cur_start_gw, cur_bid = mgr, kind, gw, bid
-            elif kind == "drop" and cur_owner is not None:
-                stints.append(
-                    {
-                        "owner": cur_owner,
-                        "type": cur_type,
-                        "startGw": cur_start_gw,
-                        "endGw": gw,
-                        "bid": cur_bid,
-                        "ongoing": False,
-                    }
-                )
-                cur_owner = cur_type = cur_start_gw = cur_bid = None
-        if cur_owner is not None:
-            stints.append(
-                {
-                    "owner": cur_owner,
-                    "type": cur_type,
-                    "startGw": cur_start_gw,
-                    "endGw": None,
-                    "bid": cur_bid,
-                    "ongoing": True,
-                }
-            )
 
-        for s in stints:
-            s["pts"] = points_between(pid, s["startGw"], s["endGw"], player_weeks)
+def _stint(owner, kind, start_gw, end_gw, bid, ongoing):
+    return {"owner": owner, "type": kind, "startGw": start_gw, "endGw": end_gw, "bid": bid, "ongoing": ongoing}
 
-        # Free-agent gaps: for every COMPLETED stint, how many points pid
-        # scored in the window between that stint ending and the next one
-        # starting (or, if nobody's claimed them since, through the latest
-        # loaded week). This is real production that belongs to neither the
-        # outgoing nor the (not yet arrived) incoming manager — and it's
-        # exactly the "the player already broke out AS A FREE AGENT, which
-        # is why a bidding war followed" window (e.g. a player drafted then
-        # cut before a ball was kicked, who then puts up a big week
-        # unrostered before someone claims him). Attached directly on each
-        # non-ongoing stint as gapPts/gapClaimedBy so drop_pattern_summary
-        # and the Player Movement tab can render it without a second,
-        # separately-indexed structure to keep in sync.
-        for i, s in enumerate(stints):
-            if s["ongoing"]:
+
+def _stints_from_events(evs):
+    """Chronological events -> ownership stints. A manager re-claiming a player they already own (a real
+    pattern in the raw export, e.g. a roster-slot correction) is a no-op, not a drop-and-reacquire: it would
+    misreport a clean hold as churn and double-count points across the artificial boundary."""
+    stints = []
+    cur = None  # (owner, type, start_gw, bid) of the open stint
+    for _dt, kind, mgr, gw, bid in evs:
+        if kind in ("auction", "waiver_add", "trade_in"):
+            if cur and mgr == cur[0]:
                 continue
-            nxt = stints[i + 1] if i + 1 < len(stints) else None
-            gap_end_gw = nxt["startGw"] if nxt else None
-            s["gapPts"] = points_between(pid, s["endGw"], gap_end_gw, player_weeks)
-            s["gapClaimedBy"] = nxt["owner"] if nxt else None
+            if cur:  # a genuine ownership change without an explicit drop event first
+                stints.append(_stint(*cur[:3], gw, cur[3], False))
+            cur = (mgr, kind, gw, bid)
+        elif kind == "drop" and cur:
+            stints.append(_stint(*cur[:3], gw, cur[3], False))
+            cur = None
+    if cur:
+        stints.append(_stint(*cur[:3], None, cur[3], True))
+    return stints
 
-        total_pts = None
-        if player_weeks:
-            latest = player_weeks[-1]["stats"].get(pid)
-            total_pts = latest["FPts"] if latest else 0.0
 
-        owner_now = stints[-1]["owner"] if stints and stints[-1]["ongoing"] else None
-        current_status = f"Rostered by {owner_now}" if owner_now else "Free agent"
-        post_drop_pts = None
-        if not owner_now and stints:
-            # Currently unowned => the last stint is always the completed
-            # one whose gapPts (computed above) already IS "points scored
-            # since leaving" (nothing claimed them since, so gap_end_gw was
-            # None and it ran through the latest loaded week). Just reuse
-            # it rather than recomputing.
-            post_drop_pts = stints[-1].get("gapPts")
+def _attach_free_agent_gaps(pid, stints, player_weeks):
+    """For every completed stint, the points pid scored between that stint ending and the next one starting
+    (or through the latest loaded week if nobody claimed him since). That production belongs to neither
+    manager: it is the "already broke out as a free agent, hence the bidding war" window. Stored on the stint
+    as gapPts/gapClaimedBy so drop_pattern_summary and the page need no second structure to keep in sync."""
+    for i, s in enumerate(stints):
+        if s["ongoing"]:
+            continue
+        nxt = stints[i + 1] if i + 1 < len(stints) else None
+        s["gapPts"] = points_between(pid, s["endGw"], nxt["startGw"] if nxt else None, player_weeks)
+        s["gapClaimedBy"] = nxt["owner"] if nxt else None
 
-        timeline[pid] = {
-            # pos/team: prefer the PATCHED/current index (p_cur), which is
-            # kept live-refreshed by refresh_positions_from_live_stats() --
-            # fixed 2026-09-09 after this previously read p_orig FIRST
-            # (the deliberately-unpatched draft-day snapshot), silently
-            # making the live-refresh fix dead code for every player whose
-            # pos/team had actually changed since draft day (e.g. Jack
-            # Hinshelwood tagged 'D' here despite being a midfielder).
-            "name": p_orig.get("name") or p_cur.get("name"),
-            "pos": p_cur.get("pos") or p_orig.get("pos"),
-            "posEligible": p_cur.get("posEligible") or p_orig.get("posEligible") or [],
-            "team": p_cur.get("team") or p_orig.get("team"),
-            "currentOwner": owner_now,
-            "currentStatus": current_status,
-            "stints": stints,
-            "totalPts": total_pts,
-            "postDropPts": post_drop_pts,
-        }
-    return timeline
+
+def _timeline_entry(pid, stints, p_orig, p_cur, player_weeks):
+    total_pts = None
+    if player_weeks:
+        latest = player_weeks[-1]["stats"].get(pid)
+        total_pts = latest["FPts"] if latest else 0.0
+
+    owner_now = stints[-1]["owner"] if stints and stints[-1]["ongoing"] else None
+    # Currently unowned means the last stint is the completed one whose gapPts already is "points since
+    # leaving" (nobody claimed him since, so it ran through the latest loaded week).
+    post_drop_pts = stints[-1].get("gapPts") if stints and not owner_now else None
+    return {
+        # pos/team prefer the PATCHED/current index, kept live-refreshed by refresh_positions_from_live_stats;
+        # reading the unpatched draft-day snapshot first made that refresh dead code (a midfielder tagged 'D').
+        "name": p_orig.get("name") or p_cur.get("name"),
+        "pos": p_cur.get("pos") or p_orig.get("pos"),
+        "posEligible": p_cur.get("posEligible") or p_orig.get("posEligible") or [],
+        "team": p_cur.get("team") or p_orig.get("team"),
+        "currentOwner": owner_now,
+        "currentStatus": f"Rostered by {owner_now}" if owner_now else "Free agent",
+        "stints": stints,
+        "totalPts": total_pts,
+        "postDropPts": post_drop_pts,
+    }
 
 
 def drop_pattern_summary(timeline):
@@ -360,7 +324,7 @@ def drop_pattern_summary(timeline):
     [{name,pos,heldPts,gapPts,nextOwnerPts,postPts,gw,claimedBy}, ...]
     sorted worst-first, numAdds, totalAddedPts}}."""
     out = {}
-    for pid, t in timeline.items():
+    for t in timeline.values():
         stints = t["stints"]
         for i, s in enumerate(stints):
             if s["owner"] is None:
@@ -401,7 +365,7 @@ def drop_pattern_summary(timeline):
                             "claimedBy": s.get("gapClaimedBy"),
                         }
                     )
-    for mgr, d in out.items():
+    for d in out.values():
         d["regretDrops"].sort(key=lambda r: -r["postPts"])
         d["avgPostDropPts"] = round(d["totalPostDropPts"] / d["numDrops"], 2) if d["numDrops"] else None
     return out
@@ -572,7 +536,7 @@ def failed_bid_summary(failed_bids, claim_pairs):
                 "winningBid": winning_bid if won_by != mgr else None,
             }
         )
-    for mgr, d in out.items():
+    for d in out.values():
         d["misses"].sort(key=lambda m: -(m["bid"] or 0.0))
         d["totalBidOnMisses"] = round(d["totalBidOnMisses"], 2)
     return out
@@ -632,117 +596,133 @@ def outcome_flipping_decisions(state, players, thin_margin=THIN_MARGIN, verify_t
         re-validated, so `margin` (new_score - opp_score) is reported and
         cases under `thin_margin` pts are marked thin, not asserted.
     Returns list of dicts sorted by margin desc."""
-    pw = state.get("player_weeks") or []
-    names = {pid: p.get("name") for pid, p in players.items()}
-    poss = {pid: p.get("pos") for pid, p in players.items()}
-    elig = {pid: set(p.get("posEligible") or []) for pid, p in players.items()}
-    for w in pw:
-        for pid, row in (w.get("stats") or {}).items():
-            names.setdefault(pid, row.get("name") or row.get("Player") or pid)
-            poss.setdefault(pid, row.get("pos") or row.get("Pos"))
+    ctx = _FlipContext(state, players)
+    out = []
+    for i, gw in enumerate(ctx.labels):
+        rosters = (state.get("team_rosters") or {}).get(gw) or {}
+        xis = (state.get("starting_xi") or {}).get(gw) or {}
+        for m in (state.get("matchups") or {}).get(gw, []):
+            for side, opp_side in (("away", "home"), ("home", "away")):
+                mgr, own, opp = m[side], m[f"{side}FPts"], m[f"{opp_side}FPts"]
+                if own > opp:
+                    continue
+                flip = _week_flip(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
+                if flip:
+                    out.append(_flip_row(ctx, gw, mgr, m[opp_side], own, opp, flip, thin_margin, verify_tol))
+    out.sort(key=lambda r: -r["margin"])
+    return out
 
-    def eligible(pid):
-        e = elig.get(pid)
-        if e:
-            return e
-        return set(str(poss.get(pid) or "").split(","))
 
-    def delta(pid, i):
-        row = pw[i]["stats"].get(pid)
+class _FlipContext:
+    """Names, positions and per-week scoring lookups shared by the flip search."""
+
+    def __init__(self, state, players):
+        self.pw = state.get("player_weeks") or []
+        self.labels = [f"GW{i + 1}" for i in range(len(self.pw))]
+        self.names = {pid: p.get("name") for pid, p in players.items()}
+        self.poss = {pid: p.get("pos") for pid, p in players.items()}
+        self.elig = {pid: set(p.get("posEligible") or []) for pid, p in players.items()}
+        for w in self.pw:
+            for pid, row in (w.get("stats") or {}).items():
+                self.names.setdefault(pid, row.get("name") or row.get("Player") or pid)
+                self.poss.setdefault(pid, row.get("pos") or row.get("Pos"))
+
+    def name(self, pid):
+        return self.names.get(pid) or pid
+
+    def eligible(self, pid):
+        return self.elig.get(pid) or set(str(self.poss.get(pid) or "").split(","))
+
+    def delta(self, pid, i):
+        """Points scored in week i (FPts is cumulative)."""
+        row = self.pw[i]["stats"].get(pid)
         if row is None:
             return 0.0
-        prev = pw[i - 1]["stats"].get(pid, {}).get("FPts", 0.0) if i > 0 else 0.0
+        prev = self.pw[i - 1]["stats"].get(pid, {}).get("FPts", 0.0) if i > 0 else 0.0
         return row["FPts"] - prev
 
-    def gp_delta(pid, i):
-        # games played that week (raw GP is cumulative); None if unreadable
-        row = pw[i]["stats"].get(pid)
+    def gp_delta(self, pid, i):
+        """Games played in week i (raw GP is cumulative); None if unreadable."""
+        row = self.pw[i]["stats"].get(pid)
         if row is None:
             return None
         try:
             cur = float((row.get("raw") or {}).get("GP"))
             prev = 0.0
             if i > 0:
-                prow = pw[i - 1]["stats"].get(pid)
+                prow = self.pw[i - 1]["stats"].get(pid)
                 prev = float((prow.get("raw") or {}).get("GP")) if prow else 0.0
             return cur - prev
-        except Exception:
+        except (TypeError, ValueError):
             return None
 
-    labels = [f"GW{i + 1}" for i in range(len(pw))]
-    out = []
-    for i, gw in enumerate(labels):
-        rosters = (state.get("team_rosters") or {}).get(gw) or {}
-        xis = (state.get("starting_xi") or {}).get(gw) or {}
-        for m in (state.get("matchups") or {}).get(gw, []):
-            for side, opp_side, fk, ok in (
-                ("away", "home", "awayFPts", "homeFPts"),
-                ("home", "away", "homeFPts", "awayFPts"),
-            ):
-                mgr, own, opp = m[side], m[fk], m[ok]
-                if own > opp:
-                    continue
-                starters = set(xis.get(mgr, []))
-                roster = rosters.get(mgr, [])
-                # --- autosub: like-for-like replacement of 0-game starters ---
-                dnp = [pid for pid in roster if pid in starters and gp_delta(pid, i) == 0]
-                bench_all = [pid for pid in roster if pid not in starters]
-                used, subs = set(), []
-                for d in dnp:
-                    cands = [
-                        b
-                        for b in bench_all
-                        if b not in used and (gp_delta(b, i) or 0) > 0 and (eligible(b) & eligible(d))
-                    ]
-                    if cands:
-                        b = max(cands, key=lambda b: delta(b, i))
-                        used.add(b)
-                        subs.append((d, b))
-                effective = [pid for pid in roster if pid in starters and pid not in dnp] + [b for _, b in subs]
-                snap_pts = sum(delta(pid, i) for pid in effective)
-                gap = own - snap_pts
-                starts = [(pid, delta(pid, i), poss.get(pid)) for pid in effective]
-                best = None
-                for pid in bench_all:
-                    if pid in used:
-                        continue
-                    bd, bpos = delta(pid, i), poss.get(pid)
-                    same = [s for s in starts if s[2] == bpos]
-                    if not same:
-                        continue
-                    worst = min(same, key=lambda s: s[1])
-                    gain = bd - worst[1]
-                    if gain > 0 and (best is None or gain > best["gain"]):
-                        best = {
-                            "gain": gain,
-                            "bench": pid,
-                            "bench_pts": bd,
-                            "started": worst[0],
-                            "started_pts": worst[1],
-                        }
-                if best and own + best["gain"] > opp:
-                    new = own + best["gain"]
-                    out.append(
-                        {
-                            "gw": gw,
-                            "mgr": mgr,
-                            "opp": m[opp_side],
-                            "own": own,
-                            "opp_score": opp,
-                            "old_result": "T" if own == opp else "L",
-                            "bench_player": names.get(best["bench"]) or best["bench"],
-                            "bench_pts": best["bench_pts"],
-                            "started_player": names.get(best["started"]) or best["started"],
-                            "started_pts": best["started_pts"],
-                            "pos": poss.get(best["bench"]),
-                            "new_score": new,
-                            "margin": new - opp,
-                            "thin": (new - opp) < thin_margin,
-                            "autosubs": [(names.get(d) or d, names.get(b) or b) for d, b in subs],
-                            "snapshot_gap": gap,
-                            "unverified": abs(gap) > verify_tol,
-                        }
-                    )
-                    out[-1]["asserted"] = not (out[-1]["thin"] or out[-1]["unverified"])
-    out.sort(key=lambda r: -r["margin"])
-    return out
+
+def _apply_autosubs(ctx, i, roster, starters):
+    """Like-for-like replacement of 0-game starters by the best same-position bench player who played.
+    Returns (effective lineup, bench players not used, [(did-not-play starter, replacement)])."""
+    dnp = [pid for pid in roster if pid in starters and ctx.gp_delta(pid, i) == 0]
+    bench_all = [pid for pid in roster if pid not in starters]
+    used, subs = set(), []
+    for d in dnp:
+        cands = [
+            b
+            for b in bench_all
+            if b not in used and (ctx.gp_delta(b, i) or 0) > 0 and (ctx.eligible(b) & ctx.eligible(d))
+        ]
+        if cands:
+            b = max(cands, key=lambda b: ctx.delta(b, i))
+            used.add(b)
+            subs.append((d, b))
+    effective = [pid for pid in roster if pid in starters and pid not in dnp] + [b for _, b in subs]
+    return effective, [b for b in bench_all if b not in used], subs
+
+
+def _best_swap(ctx, i, effective, bench):
+    """The single bench player who most outscored the lowest-scoring same-position starter, or None."""
+    starts = [(pid, ctx.delta(pid, i), ctx.poss.get(pid)) for pid in effective]
+    best = None
+    for pid in bench:
+        bd, bpos = ctx.delta(pid, i), ctx.poss.get(pid)
+        same = [s for s in starts if s[2] == bpos]
+        if not same:
+            continue
+        worst = min(same, key=lambda s: s[1])
+        gain = bd - worst[1]
+        if gain > 0 and (best is None or gain > best["gain"]):
+            best = {"gain": gain, "bench": pid, "bench_pts": bd, "started": worst[0], "started_pts": worst[1]}
+    return best
+
+
+def _week_flip(ctx, i, roster, starters, own, opp):
+    """The swap that would have turned this lost/tied week into a win, with the autosub context, or None."""
+    effective, bench, subs = _apply_autosubs(ctx, i, roster, starters)
+    best = _best_swap(ctx, i, effective, bench)
+    if not best or own + best["gain"] <= opp:
+        return None
+    return {**best, "subs": subs, "snapshot_gap": own - sum(ctx.delta(pid, i) for pid in effective)}
+
+
+def _flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol):
+    new = own + flip["gain"]
+    thin = (new - opp) < thin_margin
+    unverified = abs(flip["snapshot_gap"]) > verify_tol
+    return {
+        "gw": gw,
+        "mgr": mgr,
+        "opp": opp_mgr,
+        "own": own,
+        "opp_score": opp,
+        "old_result": "T" if own == opp else "L",
+        "bench_player": ctx.name(flip["bench"]),
+        "bench_pts": flip["bench_pts"],
+        "started_player": ctx.name(flip["started"]),
+        "started_pts": flip["started_pts"],
+        "pos": ctx.poss.get(flip["bench"]),
+        "new_score": new,
+        "margin": new - opp,
+        "thin": thin,
+        "autosubs": [(ctx.name(d), ctx.name(b)) for d, b in flip["subs"]],
+        "snapshot_gap": flip["snapshot_gap"],
+        "unverified": unverified,
+        "asserted": not (thin or unverified),
+    }
