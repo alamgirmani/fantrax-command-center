@@ -30,19 +30,21 @@ def modules():
         yield ".".join(parts), f
 
 
+def _kbp_imports(node):
+    """The kbp modules an import statement pulls in (empty for any other node)."""
+    if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("kbp"):
+        return [f"kbp.{a.name}" for a in node.names] if node.module == "kbp" else [node.module]
+    if isinstance(node, ast.Import):
+        return [a.name for a in node.names if a.name.startswith("kbp")]
+    return []
+
+
 def layering_violations():
     """[(importer, imported)] where a module imports from a higher layer."""
     out = []
     for name, f in modules():
         for n in ast.walk(ast.parse(f.read_text())):
-            targets = []
-            if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("kbp"):
-                targets = [f"kbp.{a.name}" for a in n.names] if n.module == "kbp" else [n.module]
-            elif isinstance(n, ast.Import):
-                targets = [a.name for a in n.names if a.name.startswith("kbp")]
-            for t in targets:
-                if layer_of(t) > layer_of(name):
-                    out.append((name, t))
+            out.extend((name, t) for t in _kbp_imports(n) if layer_of(t) > layer_of(name))
     return sorted(set(out))
 
 
@@ -58,12 +60,12 @@ def ruff_counts():
 
 def long_functions(limit=60):
     """['module:function'] for functions longer than `limit` lines."""
-    out = []
-    for name, f in modules():
-        for n in ast.walk(ast.parse(f.read_text())):
-            if isinstance(n, ast.FunctionDef) and n.end_lineno - n.lineno + 1 > limit:
-                out.append(f"{name}:{n.name}")
-    return sorted(out)
+    return sorted(
+        f"{name}:{n.name}"
+        for name, f in modules()
+        for n in ast.walk(ast.parse(f.read_text()))
+        if isinstance(n, ast.FunctionDef) and n.end_lineno - n.lineno + 1 > limit
+    )
 
 
 def dead_code():
@@ -79,8 +81,8 @@ def dead_code():
 ENTRY_POINTS = {"build_page", "main"}  # called by name from the build graph / console script
 
 
-def dead_functions():
-    """Top-level functions and classes in src/kbp that nothing else in src/kbp refers to."""
+def _definitions_and_references():
+    """({(module, name): node} for top-level functions/classes, Counter of every name/attribute/import used)."""
     defs, refs = {}, collections.Counter()
     for name, f in modules():
         tree = ast.parse(f.read_text())
@@ -93,8 +95,13 @@ def dead_functions():
             elif isinstance(n, ast.Attribute):
                 refs[n.attr] += 1
             elif isinstance(n, ast.ImportFrom):
-                for a in n.names:
-                    refs[a.name] += 1
+                refs.update(a.name for a in n.names)
+    return defs, refs
+
+
+def dead_functions():
+    """Top-level functions and classes in src/kbp that nothing else in src/kbp refers to."""
+    defs, refs = _definitions_and_references()
     out = []
     for (mod, fn), node in defs.items():
         own = sum(1 for k in ast.walk(node) if isinstance(k, ast.Name) and k.id == fn)  # recursion does not count

@@ -57,7 +57,7 @@ def fixtures(state):
     for wk in state["player_weeks"]:
         g = int(re.sub(r"\D", "", wk["label"]))
         fx[g + 1] = {}
-        for pid, d in wk["stats"].items():
+        for d in wk["stats"].values():
             o, ha = _opp((d.get("raw") or {}).get("Opponent"))
             if o:
                 fx[g + 1][d["team"]] = (o, ha)
@@ -67,17 +67,16 @@ def fixtures(state):
 def club_results(df, fx):
     """Per club per GW: opponent, venue, GF, GA, points. GA from the keeper(s) who played
     (GA is cumulative per keeper); GF = opponent GA. Cross-checked against summed player goals."""
-    ga = {}
-    g = df[df.pos == "G"].groupby(["team", "gw"])["GA"].sum()
-    for (t, w), v in g.items():
-        ga[(t, w)] = v
+    ga = dict(df[df.pos == "G"].groupby(["team", "gw"])["GA"].sum().items())
     out = []
     for w in sorted(df.gw.unique()):
         for club, (opp, ha) in fx.get(w, {}).items():
             gA, gF = ga.get((club, w)), ga.get((opp, w))
             goals_players = df[(df.team == club) & (df.gw == w)]["G"].sum()
             og_opp = df[(df.team == opp) & (df.gw == w)]["OG"].sum()
-            out.append(dict(club=club, gw=w, opp=opp, ha=ha, GA=gA, GF=gF, GF_players=goals_players + og_opp))
+            out.append(
+                {"club": club, "gw": w, "opp": opp, "ha": ha, "GA": gA, "GF": gF, "GF_players": goals_players + og_opp}
+            )
     r = pd.DataFrame(out)
     r["pts"] = r.apply(
         lambda x: None if pd.isna(x.GF) or pd.isna(x.GA) else (3 if x.GF > x.GA else 1 if x.GF == x.GA else 0), axis=1

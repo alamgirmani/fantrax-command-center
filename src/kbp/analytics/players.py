@@ -57,63 +57,61 @@ def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS)
     if len(player_weeks) < min_weeks:
         return {"ready": False, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": []}
 
-    # build each player's non-cumulative weekly FPts series from the
-    # cumulative snapshots already stored per gameweek.
+    traits = []
+    for pid, pts in _weekly_series(player_weeks).items():
+        p = players_index.get(pid)
+        if not p or not p.get("owned") or len(pts) < min_weeks:
+            continue
+        traits.append(_trait_row(pid, p, np.array(pts)))
+    traits.sort(key=lambda t: -t["avg"])
+    return {"ready": True, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": traits}
+
+
+def _weekly_series(player_weeks):
+    """{pid: [points per loaded week]}, de-cumulated from the season-cumulative snapshots."""
     series = {}
     for i, wk in enumerate(player_weeks):
         prior = player_weeks[i - 1]["stats"] if i > 0 else {}
         for pid, row in wk["stats"].items():
-            prior_fpts = prior.get(pid, {}).get("FPts", 0.0)
-            series.setdefault(pid, []).append(row["FPts"] - prior_fpts)
+            series.setdefault(pid, []).append(row["FPts"] - prior.get(pid, {}).get("FPts", 0.0))
+    return series
 
-    traits = []
-    for pid, pts in series.items():
-        p = players_index.get(pid)
-        if not p or not p.get("owned") or len(pts) < min_weeks:
-            continue
-        arr = np.array(pts)
-        avg = float(arr.mean())
-        std = float(arr.std())
-        ceiling = float(arr.max())
-        floor = float(arr.min())
-        cv = (std / avg) if avg > 0.5 else None
-        idx = np.arange(len(arr))
-        slope = float(np.polyfit(idx, arr, 1)[0]) if len(arr) >= 3 else 0.0
-        trend_pct = (slope / avg * 100) if avg > 0.5 else 0.0
 
-        tags = []
-        if avg >= 4.0 and cv is not None and cv <= 0.4:
-            tags.append("Workhorse")
-        if ceiling >= max(avg * 2.2, avg + 8):
-            tags.append("Game-changer")
-        if avg < 4.0 and ceiling >= 8 and (cv is None or cv > 0.7):
-            tags.append("Streamer")
-        if trend_pct >= 25:
-            tags.append("Trending up")
-        elif trend_pct <= -25:
-            tags.append("Trending down")
-        if not tags:
-            tags.append("Steady, unremarkable")
+def _trait_tags(avg, cv, ceiling, trend_pct):
+    tags = []
+    if avg >= 4.0 and cv is not None and cv <= 0.4:
+        tags.append("Workhorse")
+    if ceiling >= max(avg * 2.2, avg + 8):
+        tags.append("Game-changer")
+    if avg < 4.0 and ceiling >= 8 and (cv is None or cv > 0.7):
+        tags.append("Streamer")
+    if trend_pct >= 25:
+        tags.append("Trending up")
+    elif trend_pct <= -25:
+        tags.append("Trending down")
+    return tags or ["Steady, unremarkable"]
 
-        traits.append(
-            {
-                "pid": pid,
-                "name": p.get("name", pid),
-                "pos": p.get("pos", ""),
-                "posEligible": p.get("posEligible") or [],
-                "owner": p.get("owner"),
-                "avg": round(avg, 2),
-                "stdDev": round(std, 2),
-                "ceiling": round(ceiling, 2),
-                "floor": round(floor, 2),
-                "coefVar": round(cv, 2) if cv is not None else None,
-                "trendPct": round(trend_pct, 1),
-                "tags": tags,
-            }
-        )
 
-    traits.sort(key=lambda t: -t["avg"])
-    return {"ready": True, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": traits}
+def _trait_row(pid, p, arr):
+    avg, std = float(arr.mean()), float(arr.std())
+    ceiling, floor = float(arr.max()), float(arr.min())
+    cv = (std / avg) if avg > 0.5 else None
+    slope = float(np.polyfit(np.arange(len(arr)), arr, 1)[0]) if len(arr) >= 3 else 0.0
+    trend_pct = (slope / avg * 100) if avg > 0.5 else 0.0
+    return {
+        "pid": pid,
+        "name": p.get("name", pid),
+        "pos": p.get("pos", ""),
+        "posEligible": p.get("posEligible") or [],
+        "owner": p.get("owner"),
+        "avg": round(avg, 2),
+        "stdDev": round(std, 2),
+        "ceiling": round(ceiling, 2),
+        "floor": round(floor, 2),
+        "coefVar": round(cv, 2) if cv is not None else None,
+        "trendPct": round(trend_pct, 1),
+        "tags": _trait_tags(avg, cv, ceiling, trend_pct),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -174,69 +172,74 @@ def manager_engines(players_index, latest_week, player_weeks=None):
     if not latest_week:
         return {}
     stats = latest_week["stats"]
+    cutoffs = _tier_cutoffs(players_index)
 
+    raw = {}
+    for pid, p in players_index.items():
+        pos = (p.get("pos") or "")[:1]
+        if not p.get("owned") or not p.get("owner") or pos not in POS_ORDER:
+            continue
+        if player_weeks and p.get("acquiredGw"):
+            fpts = points_since_acquisition(pid, p["acquiredGw"], player_weeks)
+        else:
+            fpts = stats.get(pid, {}).get("FPts", 0.0)
+        bid = p.get("bid") or 0.0
+        d = raw.setdefault(p["owner"], {"totalFpts": 0.0, "buckets": {}})
+        d["totalFpts"] += fpts
+        b = d["buckets"].setdefault(
+            (pos, _engine_tier(p, pos, cutoffs)), {"n": 0, "fpts": 0.0, "bid": 0.0, "players": []}
+        )
+        b["n"] += 1
+        b["fpts"] += fpts
+        b["bid"] += bid
+        b["players"].append({"name": p.get("name"), "fpts": round(fpts, 1), "bid": bid})
+
+    return {mgr: _engine_row(d) for mgr, d in raw.items()}
+
+
+def _tier_cutoffs(players_index):
+    """{pos: (p70 bid, p30 bid)} over auction-acquired players, league-wide, so a tier means the same
+    thing across managers."""
     bids_by_pos = {}
     for p in players_index.values():
         if p.get("owned") and (p.get("acquisition") or "auction") == "auction" and (p.get("bid") or 0) > 0:
             pos = (p.get("pos") or "")[:1]
             if pos:
                 bids_by_pos.setdefault(pos, []).append(p["bid"])
-    cutoffs = {pos: (float(np.percentile(b, 70)), float(np.percentile(b, 30))) for pos, b in bids_by_pos.items()}
+    return {pos: (float(np.percentile(b, 70)), float(np.percentile(b, 30))) for pos, b in bids_by_pos.items()}
 
-    def tier_for(p, pos):
-        if (p.get("acquisition") or "auction") != "auction":
-            return "Waiver/Trade"
-        hi, lo = cutoffs.get(pos, (None, None))
-        bid = p.get("bid") or 0
-        if hi is not None and bid >= hi:
-            return "Premium"
-        if lo is not None and bid <= lo:
-            return "Value"
-        return "Mid"
 
-    raw = {}
-    for pid, p in players_index.items():
-        if not p.get("owned") or not p.get("owner"):
-            continue
-        pos = (p.get("pos") or "")[:1]
-        if pos not in POS_ORDER:
-            continue
-        mgr = p["owner"]
-        if player_weeks and p.get("acquiredGw"):
-            fpts = points_since_acquisition(pid, p["acquiredGw"], player_weeks)
-        else:
-            fpts = stats.get(pid, {}).get("FPts", 0.0)
-        bid = p.get("bid") or 0.0
-        tier = tier_for(p, pos)
-        d = raw.setdefault(mgr, {"totalFpts": 0.0, "buckets": {}})
-        d["totalFpts"] += fpts
-        b = d["buckets"].setdefault((pos, tier), {"n": 0, "fpts": 0.0, "bid": 0.0, "players": []})
-        b["n"] += 1
-        b["fpts"] += fpts
-        b["bid"] += bid
-        b["players"].append({"name": p.get("name"), "fpts": round(fpts, 1), "bid": bid})
+def _engine_tier(p, pos, cutoffs):
+    if (p.get("acquisition") or "auction") != "auction":
+        return "Waiver/Trade"
+    hi, lo = cutoffs.get(pos, (None, None))
+    bid = p.get("bid") or 0
+    if hi is not None and bid >= hi:
+        return "Premium"
+    if lo is not None and bid <= lo:
+        return "Value"
+    return "Mid"
 
-    out = {}
-    for mgr, d in raw.items():
-        buckets = []
-        for (pos, tier), b in d["buckets"].items():
-            b["players"].sort(key=lambda x: -x["fpts"])
-            buckets.append(
-                {
-                    "label": f"{POS_LABEL_SHORT[pos]} · {tier}",
-                    "pos": pos,
-                    "tier": tier,
-                    "n": b["n"],
-                    "fpts": round(b["fpts"], 1),
-                    "bid": round(b["bid"], 1),
-                    "dollarsPerPt": round(b["bid"] / b["fpts"], 2) if b["fpts"] > 0 else None,
-                    "share": round(100 * b["fpts"] / d["totalFpts"], 1) if d["totalFpts"] > 0 else 0.0,
-                    "players": b["players"][:5],
-                }
-            )
-        buckets.sort(key=lambda x: -x["fpts"])
-        out[mgr] = {"totalFpts": round(d["totalFpts"], 1), "buckets": buckets}
-    return out
+
+def _engine_row(d):
+    buckets = []
+    for (pos, tier), b in d["buckets"].items():
+        b["players"].sort(key=lambda x: -x["fpts"])
+        buckets.append(
+            {
+                "label": f"{POS_LABEL_SHORT[pos]} · {tier}",
+                "pos": pos,
+                "tier": tier,
+                "n": b["n"],
+                "fpts": round(b["fpts"], 1),
+                "bid": round(b["bid"], 1),
+                "dollarsPerPt": round(b["bid"] / b["fpts"], 2) if b["fpts"] > 0 else None,
+                "share": round(100 * b["fpts"] / d["totalFpts"], 1) if d["totalFpts"] > 0 else 0.0,
+                "players": b["players"][:5],
+            }
+        )
+    buckets.sort(key=lambda x: -x["fpts"])
+    return {"totalFpts": round(d["totalFpts"], 1), "buckets": buckets}
 
 
 ENGINE_MISMATCH_BIG_SPENDER_HINTS = ["Explosive Bidder", "Chases Big Names", "Prestige Bias", "Ruthless"]

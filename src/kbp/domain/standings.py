@@ -118,7 +118,7 @@ def real_standings_rank(matchups_by_gw, standings_weeks):
         return []
     latest_fpts = standings_weeks[-1]["standings"] if standings_weeks else {}
     per_mgr = {}
-    for gw, rows in matchups_by_gw.items():
+    for rows in matchups_by_gw.values():
         for row in rows:
             for mgr, result in ((row["away"], row["awayResult"]), (row["home"], row["homeResult"])):
                 d = per_mgr.setdefault(mgr, {"w": 0, "d": 0, "l": 0, "gp": 0})

@@ -43,7 +43,7 @@ def norm_name(s):
 def _read_rows(text):
     """Quote-aware CSV row reader; mirrors the hand-rolled JS parser's tokenizing
     but relies on Python's csv module for correctness. Returns list[list[str]]."""
-    return [row for row in csv.reader(io.StringIO(text))]
+    return list(csv.reader(io.StringIO(text)))
 
 
 def parse_csv(text):
@@ -193,20 +193,19 @@ def parse_trades_file(text):
     header = rows[0]
     if len(header) < 7:
         return {"ok": False, "error": f"Expected 8 columns, got {len(header)}: {header}"}
-    body = [r for r in rows[1:] if len(r) >= 7]
-    parsed = []
-    for r in body:
-        parsed.append(
-            {
-                "player": r[0],
-                "playerTeam": r[1],
-                "pos": r[2],
-                "from": canon_mgr(r[3]),
-                "to": canon_mgr(r[4]),
-                "dateRaw": r[6],
-                "gw": (r[7].strip() if len(r) > 7 else ""),
-            }
-        )
+    parsed = [
+        {
+            "player": r[0],
+            "playerTeam": r[1],
+            "pos": r[2],
+            "from": canon_mgr(r[3]),
+            "to": canon_mgr(r[4]),
+            "dateRaw": r[6],
+            "gw": (r[7].strip() if len(r) > 7 else ""),
+        }
+        for r in rows[1:]
+        if len(r) >= 7
+    ]
     return {"ok": True, "rows": parsed}
 
 
@@ -336,55 +335,48 @@ def parse_gameweek_matchups(text):
     (a tie is a genuine possibility with fractional FPts, unlike the integer
     win/loss columns in the file's own ignored standings table, so it's
     computed here rather than trusted from a column that isn't parsed)."""
-    raw_rows = _parse_csv_raw(text)
     by_gw = {}
     cur_gw = None
     cur_header = None
-    for r in raw_rows:
+    for r in _parse_csv_raw(text):
         if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             continue
         if len(r) == 1:
+            # A single-cell row is a section title: "Gameweek N" opens a block, anything else (e.g.
+            # "Standings") closes it and everything up to the next title is ignored.
             m = _GAMEWEEK_TITLE_RE.match(r[0].strip())
+            cur_gw = f"GW{m.group(1)}" if m else None
+            cur_header = None
             if m:
-                cur_gw = f"GW{m.group(1)}"
-                cur_header = None
                 by_gw.setdefault(cur_gw, [])
-            else:
-                # some other single-cell section title (e.g. "Standings") —
-                # not a gameweek block, ignore everything until the next one
-                cur_gw = None
-                cur_header = None
             continue
         if cur_gw is None:
             continue
         if cur_header is None:
             cur_header = r  # expected: Away, FPts, Home, FPts
             continue
-        if len(r) < 4:
-            continue
-        away, away_fpts_s, home, home_fpts_s = r[0], r[1], r[2], r[3]
-        away_fpts, home_fpts = _to_float(away_fpts_s), _to_float(home_fpts_s)
-        if away_fpts > home_fpts:
-            away_result, home_result = "W", "L"
-        elif away_fpts < home_fpts:
-            away_result, home_result = "L", "W"
-        else:
-            away_result, home_result = "D", "D"
-        by_gw[cur_gw].append(
-            {
-                "gw": cur_gw,
-                "away": canon_mgr(away),
-                "home": canon_mgr(home),
-                "awayFPts": away_fpts,
-                "homeFPts": home_fpts,
-                "awayResult": away_result,
-                "homeResult": home_result,
-            }
-        )
-    out = []
-    for gw in sorted(by_gw.keys(), key=lambda g: int(g[2:])):
-        out.extend(by_gw[gw])
-    return out
+        if len(r) >= 4:
+            by_gw[cur_gw].append(_matchup_row(cur_gw, r))
+    return [row for gw in sorted(by_gw, key=lambda g: int(g[2:])) for row in by_gw[gw]]
+
+
+def _matchup_row(gw, r):
+    away_fpts, home_fpts = _to_float(r[1]), _to_float(r[3])
+    if away_fpts > home_fpts:
+        away_result, home_result = "W", "L"
+    elif away_fpts < home_fpts:
+        away_result, home_result = "L", "W"
+    else:
+        away_result, home_result = "D", "D"
+    return {
+        "gw": gw,
+        "away": canon_mgr(r[0]),
+        "home": canon_mgr(r[2]),
+        "awayFPts": away_fpts,
+        "homeFPts": home_fpts,
+        "awayResult": away_result,
+        "homeResult": home_result,
+    }
 
 
 # ---------------------------------------------------------------------------

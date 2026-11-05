@@ -107,43 +107,39 @@ def apply_ownership_updates(players, claim_pairs, trade_events=None):
     re-claimed by a different manager kept showing the ORIGINAL drafter's
     auction price against the NEW owner -- wrong money for that owner's
     value read; fixed here)."""
-    ordered = sorted(claim_pairs, key=lambda p: p.get("dt") or "")
-    for p in ordered:
-        add_pid, drop_pid = p.get("addPid"), p.get("dropPid")
-        if add_pid and add_pid in players:
-            players[add_pid]["owner"] = p["manager"]
-            players[add_pid]["owned"] = True
-            players[add_pid]["bid"] = p.get("bid") or 0
-            players[add_pid]["acquisition"] = "waiver"
-            players[add_pid]["acquiredGw"] = p.get("gw")
-        if drop_pid and drop_pid in players and players[drop_pid].get("owner") == p["manager"]:
-            players[drop_pid]["owner"] = None
-            players[drop_pid]["owned"] = False
-    if trade_events:
-        ordered_trades = sorted(trade_events, key=lambda e: e.get("dt") or "")
-        for evt in ordered_trades:
-            for asset in evt.get("assets", []):
-                if asset.get("type") != "player":
-                    continue
-                pid = None
-                for cand_pid, p in players.items():
-                    if p.get("name") == asset.get("player"):
-                        pid = cand_pid
-                        break
-                if pid:
-                    players[pid]["owner"] = asset["to"]
-                    players[pid]["owned"] = True
-                    # A traded asset doesn't carry a clean new $ figure the way a
-                    # waiver claim does (no bid), so 'bid' is deliberately left
-                    # as whatever it was -- this keeps the player excluded from
-                    # both the auction and waiver $ pool sums rather than being
-                    # silently miscounted into one of them. But the GW boundary
-                    # is just as real for a trade as for a waiver claim (see the
-                    # docstring above) -- stamped the same way so points_since_
-                    # acquisition() works identically for both event types.
-                    players[pid]["acquisition"] = "trade"
-                    players[pid]["acquiredGw"] = evt.get("gw")
+    # Oldest -> newest, so the most recent event wins for a player churned more than once.
+    for p in sorted(claim_pairs, key=lambda p: p.get("dt") or ""):
+        _apply_claim(players, p)
+    for evt in sorted(trade_events or [], key=lambda e: e.get("dt") or ""):
+        _apply_trade(players, evt)
     return players
+
+
+def _apply_claim(players, claim):
+    add_pid, drop_pid = claim.get("addPid"), claim.get("dropPid")
+    if add_pid and add_pid in players:
+        players[add_pid].update(
+            owner=claim["manager"],
+            owned=True,
+            bid=claim.get("bid") or 0,
+            acquisition="waiver",
+            acquiredGw=claim.get("gw"),
+        )
+    if drop_pid and drop_pid in players and players[drop_pid].get("owner") == claim["manager"]:
+        players[drop_pid].update(owner=None, owned=False)
+
+
+def _apply_trade(players, evt):
+    """A traded asset carries no clean new $ figure the way a waiver claim does, so 'bid' is deliberately left
+    as it was: that keeps the player out of both the auction and waiver $ pool sums rather than silently
+    miscounting him into one. The GW boundary is as real for a trade as for a claim, so acquiredGw is stamped
+    the same way and points_since_acquisition() works identically for both."""
+    for asset in evt.get("assets", []):
+        if asset.get("type") != "player":
+            continue
+        pid = next((cand for cand, p in players.items() if p.get("name") == asset.get("player")), None)
+        if pid:
+            players[pid].update(owner=asset["to"], owned=True, acquisition="trade", acquiredGw=evt.get("gw"))
 
 
 def make_season_fpts_fn(latest_week):

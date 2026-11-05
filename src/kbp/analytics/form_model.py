@@ -47,7 +47,7 @@ def prepared(df):
     df = df.copy()
     df["rep"] = 0.0
     for k in STAB:
-        df["rep"] += df.pos.map(lambda p: _w(p, k) if p != "G" else 0) * df[k]
+        df["rep"] += df.pos.map(lambda p, k=k: _w(p, k) if p != "G" else 0) * df[k]
     pj, prev = prior_table()
 
     def pr(pid):
@@ -87,10 +87,9 @@ def features(df, t):
 
 
 def base_levels(f):
-    b = {}
-    for p, x in f[f.n >= 3].groupby("pos"):
-        b[p] = dict(rep=x.rep_s.mean(), evt=x.evt_s.mean(), tot=x.fp_s.mean())
-    return b
+    return {
+        p: {"rep": x.rep_s.mean(), "evt": x.evt_s.mean(), "tot": x.fp_s.mean()} for p, x in f[f.n >= 3].groupby("pos")
+    }
 
 
 def _arrays(x, b):
@@ -125,8 +124,10 @@ def predict(f, base, prm):
 
 
 GRID = [
-    dict(K=K, lam=l, kappa=k, rho=r)
-    for K, l, k, r in itertools.product([1, 2, 3, 5, 8], [0, 0.3, 0.5], [0.25, 0.4, 0.6, 1.0], [0, 0.4, 0.7, 1.0])
+    {"K": K, "lam": lam, "kappa": kappa, "rho": rho}
+    for K, lam, kappa, rho in itertools.product(
+        [1, 2, 3, 5, 8], [0, 0.3, 0.5], [0.25, 0.4, 0.6, 1.0], [0, 0.4, 0.7, 1.0]
+    )
 ]
 
 
@@ -139,7 +140,7 @@ def build_eval_frame(df, origins):
         f = f[f.index.isin(nxt.index)].copy()
         f["y"] = nxt.reindex(f.index)
         f["t"] = t
-        f["base_tot"] = f.pos.map(lambda p: base.get(p, {}).get("tot", np.nan))
+        f["base_tot"] = f.pos.map(lambda p, base=base: base.get(p, {}).get("tot", np.nan))
         rows.append((f, base))
     return rows
 
@@ -193,37 +194,6 @@ def p_play_table(df, origins=range(3, 9)):
         rec.append(a)
     A = pd.concat(rec)
     return A.groupby("app3").y.mean().to_dict()
-
-
-if __name__ == "__main__":
-    s = load_state()
-    df = prepared(weekly_rows(s))
-    rows = build_eval_frame(df, range(3, 9))
-    best = tune(rows)
-    print("tuned (all origins):")
-    [print(p, v) for p, v in best.items()]
-    cv = nested_cv(df)
-    rm = lambda y, p: np.sqrt(((y - p) ** 2).mean())
-    cv["base"] = cv.base_tot
-    cv["season_raw"] = cv.fp_s
-    cv["k4"] = (cv.n * cv.fp_s + 4 * cv.prior.fillna(cv.base_tot)) / (cv.n + 4)
-    print("n player-weeks", len(cv))
-    for c in ["base", "season_raw", "k4", "pred"]:
-        print(c, round(rm(cv.y, cv[c]), 3), {p: round(rm(cv[cv.pos == p].y, cv[cv.pos == p][c]), 3) for p in "DMFG"})
-    # bootstrap by player: pred vs base, pred vs k4
-    ids = cv.index.unique()
-    rng = np.random.default_rng(1)
-    d1 = []
-    d2 = []
-    for _ in range(500):
-        samp = rng.choice(ids, len(ids))
-        x = cv.loc[samp]
-        d1.append(rm(x.y, x.base) - rm(x.y, x.pred))
-        d2.append(rm(x.y, x.k4) - rm(x.y, x.pred))
-    print("RMSE gain vs position mean", np.mean(d1).round(3), np.percentile(d1, [2.5, 97.5]).round(3))
-    print("RMSE gain vs old K=4 blend ", np.mean(d2).round(3), np.percentile(d2, [2.5, 97.5]).round(3))
-    print("R2 vs position mean", round(1 - (rm(cv.y, cv.pred) / rm(cv.y, cv.base)) ** 2, 3))
-    print("P(plays) by appearances in last 3", {k: round(v, 2) for k, v in p_play_table(df).items()})
 
 
 def holdout_gains(df, origins=range(3, 9)):
@@ -282,40 +252,70 @@ def current_expectations(state=None, origins=range(3, 9)):
 def club_tests(df, fx, seed=0):
     """Do clubs and their players move together, and does club form predict player points?"""
     cr = club_results(df, fx)
-    out = {}
-    # 1) teammates' same-week deviations (after removing each player's own mean)
     P = df[df.played == 1].copy()
     P["n"] = P.groupby("pid").fp.transform("size")
     P = P[P.n >= 4]
     P["res"] = (P.fp - P.groupby("pid").fp.transform("mean")) * np.sqrt(P.n / (P.n - 1))
-    rng = np.random.default_rng(seed)
+    out = _teammate_correlation(P, np.random.default_rng(seed))
+    out["swing"] = _result_swing(P, cr)
+    out["persist"] = _club_persistence(df, cr)
+    out["club_feat"] = _club_feature_gain(df, fx, cr)
+    out["pre_rank_r"] = _preseason_rank_corr(cr)
+    out["table"] = (
+        cr.groupby("club").agg(P=("pts", "sum"), GF=("GF", "sum"), GA=("GA", "sum")).sort_values("P", ascending=False)
+    )
+    return out
 
-    def pair_corr(fr, by):
-        num = den = 0.0
-        for _, g in fr.groupby([by, "gw"]):
-            r = g.res.values
-            n = len(r)
-            if n < 2:
-                continue
-            num += (r.sum() ** 2 - (r**2).sum()) / (n * (n - 1))
-            den += (r**2).mean()
-        return num / den
 
+def _pair_corr(fr, by):
+    """Mean pairwise correlation of same-week deviations among players grouped by `by`."""
+    num = den = 0.0
+    for _, g in fr.groupby([by, "gw"]):
+        r = g.res.values
+        n = len(r)
+        if n < 2:
+            continue
+        num += (r.sum() ** 2 - (r**2).sum()) / (n * (n - 1))
+        den += (r**2).mean()
+    return num / den
+
+
+def _teammate_correlation(P, rng):
+    """Teammates' same-week deviations (after removing each player's own mean) against a null where the club
+    labels are shuffled within each gameweek. {co_<group>: (observed, null mean, null sd)}."""
+    out = {}
     for name, poss in (("D+G", ["D", "G"]), ("M+F", ["M", "F"])):
         sub = P[P.pos.isin(poss)].copy()
-        obs = pair_corr(sub, "team")
         nulls = []
         for _ in range(60):
             sub["fake"] = sub.groupby("gw")["team"].transform(lambda x: rng.permutation(x.values))
-            nulls.append(pair_corr(sub, "fake"))
-        out["co_" + name] = (obs, float(np.mean(nulls)), float(np.std(nulls)))
-    # 2) result swing: mean deviation when the club wins / loses
+            nulls.append(_pair_corr(sub, "fake"))
+        out["co_" + name] = (_pair_corr(sub, "team"), float(np.mean(nulls)), float(np.std(nulls)))
+    return out
+
+
+def _result_swing(P, cr):
+    """Mean deviation by position when the club wins / loses."""
     m = P.merge(cr[["club", "gw", "pts"]], left_on=["team", "gw"], right_on=["club", "gw"])
-    out["swing"] = {
+    return {
         p: (float(m[(m.pos == p) & (m.pts == 3)].res.mean()), float(m[(m.pos == p) & (m.pts == 0)].res.mean()))
         for p in "DMFG"
     }
-    # 3) club persistence, odd vs even gameweeks (Spearman-Brown full length)
+
+
+_PERSIST_COLUMNS = (
+    ("pts", "Points"),
+    ("GF", "Goals for"),
+    ("GA", "Goals against"),
+    ("KP", "Key passes"),
+    ("TkW", "Tackles won"),
+    ("AER", "Aerials won"),
+    ("CLR", "Clearances"),
+)
+
+
+def _club_persistence(df, cr):
+    """Odd- vs even-gameweek correlation of each club metric, with the Spearman-Brown full-length value."""
     vol = (
         df[df.pos != "G"]
         .groupby(["team", "gw"])[["SOT", "KP", "TkW", "CLR", "AER"]]
@@ -325,22 +325,23 @@ def club_tests(df, fx, seed=0):
     )
     c = cr.merge(vol, on=["club", "gw"])
     pers = {}
-    for col, lab in (
-        ("pts", "Points"),
-        ("GF", "Goals for"),
-        ("GA", "Goals against"),
-        ("KP", "Key passes"),
-        ("TkW", "Tackles won"),
-        ("AER", "Aerials won"),
-        ("CLR", "Clearances"),
-    ):
+    for col, lab in _PERSIST_COLUMNS:
         a = c[c.gw % 2 == 1].groupby("club")[col].mean()
         b = c[c.gw % 2 == 0].groupby("club")[col].mean()
         r = float(np.corrcoef(a, b.reindex(a.index))[0, 1])
         pers[lab] = (r, 2 * r / (1 + r))
-    out["persist"] = pers
-    # 4) does own-club / opponent form add anything to a player's next-week prediction (out of sample)?
+    return pers
+
+
+def _club_feature_records(df, fx, cr):
+    """One row per (origin week, player) with the next-week miss of the plain model and the own/opponent
+    club-form features known at the origin."""
     lg = cr.GF.mean()
+
+    def form(club, col, t):
+        v = cr[(cr.club == club) & (cr.gw <= t)][col].mean()
+        return (v * t + lg * 3) / (t + 3) - lg
+
     recs = []
     for t in range(3, 9):
         f = features(df, t)
@@ -348,36 +349,36 @@ def club_tests(df, fx, seed=0):
         nxt = df[(df.gw == t + 1) & (df.played == 1)].set_index("pid").fp
         f = f[f.index.isin(nxt.index)].copy()
         f["y"] = nxt.reindex(f.index)
-        f["t"] = t
         f["pred"] = f.apply(
-            lambda r: (
+            lambda r, base=base: (
                 base.get(r.pos, {}).get("tot", np.nan)
                 + r.n / (r.n + 6) * (r.fp_s - base.get(r.pos, {}).get("tot", np.nan))
             ),
             axis=1,
         )
-        for pid, r in f.iterrows():
-            fxx = fx.get(t + 1, {}).get(r.team)
-            if not fxx:
+        for _, r in f.iterrows():
+            fixture = fx.get(t + 1, {}).get(r.team)
+            if not fixture:
                 continue
-            opp, ha = fxx
-
-            def tr(club, col):
-                v = cr[(cr.club == club) & (cr.gw <= t)][col].mean()
-                return (v * t + lg * 3) / (t + 3) - lg
-
+            opp, ha = fixture
             att = r.pos in ("M", "F")
             recs.append(
-                dict(
-                    t=t,
-                    y=r.y - r.pred,
-                    own=tr(r.team, "GF" if att else "GA"),
-                    opp=tr(opp, "GA" if att else "GF"),
-                    home=1 if ha == "H" else 0,
-                    pos=r.pos,
-                )
+                {
+                    "t": t,
+                    "y": r.y - r.pred,
+                    "own": form(r.team, "GF" if att else "GA", t),
+                    "opp": form(opp, "GA" if att else "GF", t),
+                    "home": 1 if ha == "H" else 0,
+                    "pos": r.pos,
+                }
             )
-    X = pd.DataFrame(recs)
+    return pd.DataFrame(recs)
+
+
+def _club_feature_gain(df, fx, cr):
+    """Out of sample (leave one origin week out): per position, (rmse of the plain model's miss, rmse after
+    adding own/opponent club form and home advantage)."""
+    X = _club_feature_records(df, fx, cr)
     gain = {}
     for p in ("D", "M", "F"):
         S = X[X.pos == p]
@@ -389,17 +390,17 @@ def club_tests(df, fx, seed=0):
             ]
             pr[te.index] = np.c_[np.ones(len(te)), te[["own", "opp", "home"]].values] @ b
         gain[p] = (float(np.sqrt((S.y**2).mean())), float(np.sqrt(((S.y - pr) ** 2).mean())))
-    out["club_feat"] = gain
-    # 5) pre-season club rank vs live points
+    return gain
+
+
+def _preseason_rank_corr(cr):
+    """Correlation between a club's pre-season projected rank and its live points; None when unavailable."""
     try:
         pj = pd.read_csv(REFERENCE / "projections_2627_v2.csv").groupby("Team").teamRank.first()
-        pts = cr.groupby("club").pts.sum()
-        out["pre_rank_r"] = float(
-            np.corrcoef(pj.reindex(pts.index).dropna(), pts.reindex(pj.reindex(pts.index).dropna().index))[0, 1]
-        )
-    except Exception:
-        out["pre_rank_r"] = None
-    out["table"] = (
-        cr.groupby("club").agg(P=("pts", "sum"), GF=("GF", "sum"), GA=("GA", "sum")).sort_values("P", ascending=False)
-    )
-    return out
+    except (OSError, ValueError):
+        return None
+    pts = cr.groupby("club").pts.sum()
+    ranks = pj.reindex(pts.index).dropna()
+    if len(ranks) < 3:
+        return None
+    return float(np.corrcoef(ranks, pts.reindex(ranks.index))[0, 1])

@@ -33,7 +33,10 @@ MAXPOS = {"D": 5, "M": 5, "F": 3}
 
 def _latest(pattern):
     fs = glob.glob(str(API_DIR / pattern))
-    key = lambda f: [int(x) for x in re.findall(r"\d+", os.path.basename(f))]
+
+    def key(f):
+        return [int(x) for x in re.findall(r"\d+", os.path.basename(f))]
+
     return max(fs, key=key) if fs else None
 
 
@@ -73,24 +76,24 @@ def compute(state):
         pos = p["pos"].split(",")[0]
         f9, g9, r9 = _at(p["c"], last)
         f6, g6, r6 = _at(p["c"], prev)
-        r = dict(
-            pid=pid,
-            name=p["name"],
-            team=p["team"],
-            pos=pos,
-            gp=g9,
-            fpg=(f9 / g9 if g9 else 0.0),
-            l3g=g9 - g6,
-            l3=((f9 - f6) / (g9 - g6) if g9 - g6 > 0 else None),
-            lastwk=int(g9 - _at(p["c"], last - 1)[1]),
-            rep=None,
-            rep3=None,
-            net=None,
-            exp=None,
-            exp_play=None,
-            p_play=None,
-            app3=0,
-        )
+        r = {
+            "pid": pid,
+            "name": p["name"],
+            "team": p["team"],
+            "pos": pos,
+            "gp": g9,
+            "fpg": (f9 / g9 if g9 else 0.0),
+            "l3g": g9 - g6,
+            "l3": ((f9 - f6) / (g9 - g6) if g9 - g6 > 0 else None),
+            "lastwk": int(g9 - _at(p["c"], last - 1)[1]),
+            "rep": None,
+            "rep3": None,
+            "net": None,
+            "exp": None,
+            "exp_play": None,
+            "p_play": None,
+            "app3": 0,
+        }
         if pos != "G" and g9:
             r["rep"] = sum(w(pos, k) * float(r9.get(k, 0) or 0) for k in STAB) / g9
             if g9 - g6 > 0:
@@ -112,15 +115,15 @@ def compute(state):
     for pid, r in rows.items():
         r["owner"] = owned[pid][0] if pid in owned else ("WW" if pid in ww else "FA")
     me = [rows[p] for p, v in owned.items() if v[0] == ME and p in rows]
-    return dict(
-        rows=rows,
-        me=me,
-        owned=owned,
-        last=last,
-        rosters_file=os.path.basename(rf),
-        wire_file=os.path.basename(wf),
-        gk_mean=gk_mean,
-    )
+    return {
+        "rows": rows,
+        "me": me,
+        "owned": owned,
+        "last": last,
+        "rosters_file": os.path.basename(rf),
+        "wire_file": os.path.basename(wf),
+        "gk_mean": gk_mean,
+    }
 
 
 def _best_xi(players):

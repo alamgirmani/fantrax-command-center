@@ -141,98 +141,97 @@ def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_i
     the auto-subbed total (so it matches what Fantrax itself would report,
     not the naive as-selected XI)."""
 
-    def week_pts(pid):
-        cur = week_stats.get(pid)
-        if not cur:
-            return 0.0
-        if prior_week_stats is not None:
-            prior = prior_week_stats.get(pid)
-            prior_fpts = prior["FPts"] if prior else 0.0
-            return cur["FPts"] - prior_fpts
-        return cur["FPts"]
-
-    def featured(pid):
-        """True if this player recorded at least one real-world appearance
-        THIS gameweek (GP delta >= 1 vs. the prior snapshot, or GP >= 1
-        outright if this is the first loaded week). False means an unused
-        substitute or completely out of the matchday squad — the trigger
-        condition for this league's auto-sub rule."""
-        cur = week_stats.get(pid)
-        if not cur:
-            return False
-        cur_gp = cur.get("GP", 0)
-        if prior_week_stats is not None:
-            prior_gp = (prior_week_stats.get(pid) or {}).get("GP", 0)
-            return (cur_gp - prior_gp) >= 1
-        return cur_gp >= 1
-
     starters = [pid for pid in roster_pids if pid in starter_pids]
     bench = [pid for pid in roster_pids if pid not in starter_pids]
+    starter_rows = [_xi_row(pid, week_stats, prior_week_stats, players_index) for pid in starters]
+    bench_rows = [_xi_row(pid, week_stats, prior_week_stats, players_index) for pid in bench]
 
-    def row(pid):
-        p = players_index.get(pid, {})
-        return {
-            "pid": pid,
-            "name": p.get("name", pid),
-            "pos": p.get("pos", ""),
-            "pts": round(week_pts(pid), 2),
-            "featured": featured(pid),
-        }
-
-    starter_rows = [row(pid) for pid in starters]
-    bench_rows = [row(pid) for pid in bench]
-
-    # ---- auto-sub rule ----
-    auto_subs = []
-    subbed_in_pids = set()
-    effective_starter_rows = []
-    for s in starter_rows:
-        if s["featured"]:
-            effective_starter_rows.append(s)
-            continue
-        pos = (s["pos"] or "")[:1]
-        candidates = [b for b in bench_rows if (b["pos"] or "")[:1] == pos and b["pid"] not in subbed_in_pids]
-        if not candidates:
-            effective_starter_rows.append(s)  # no like-for-like bench cover available — stays as-is
-            continue
-        best = max(candidates, key=lambda b: b["pts"])
-        auto_subs.append({"starterOut": s, "benchIn": best})
-        subbed_in_pids.add(best["pid"])
-        effective_starter_rows.append(best)
-
-    team_pts_from_xi = round(sum(r["pts"] for r in effective_starter_rows), 2)
-    auto_subbed_out_pids = {a["starterOut"]["pid"] for a in auto_subs}
-
-    # ---- purely descriptive: bench players who scored more than a same-
-    # position starter this week (excluding starters already handled by an
-    # auto-sub above, since that's a different, automatic story). NOT a
-    # critique — see the methodology note above for why this can never be
-    # knowable/actionable at selection time.
-    bench_outscored = []
-    for s in starter_rows:
-        if s["pid"] in auto_subbed_out_pids:
-            continue
-        pos = (s["pos"] or "")[:1]
-        same_pos_bench = [b for b in bench_rows if (b["pos"] or "")[:1] == pos]
-        beaters = [b for b in same_pos_bench if b["pts"] > s["pts"]]
-        if beaters:
-            best = max(beaters, key=lambda b: b["pts"])
-            bench_outscored.append({"started": s, "benchBeat": best, "ptsDiff": round(best["pts"] - s["pts"], 2)})
-
-    undervalued_bench_map = {}
-    for entry in bench_outscored:
-        undervalued_bench_map[entry["benchBeat"]["pid"]] = entry["benchBeat"]
-    undervalued_bench = list(undervalued_bench_map.values())
+    effective_starter_rows, auto_subs = _apply_auto_subs(starter_rows, bench_rows)
+    bench_outscored = _bench_outscored(starter_rows, bench_rows, {a["starterOut"]["pid"] for a in auto_subs})
+    # one entry per bench player, however many starters he outscored
+    undervalued_bench = list({e["benchBeat"]["pid"]: e["benchBeat"] for e in bench_outscored}.values())
 
     return {
         "manager": manager,
-        "teamPtsFromXI": team_pts_from_xi,
+        "teamPtsFromXI": round(sum(r["pts"] for r in effective_starter_rows), 2),
         "starters": starter_rows,
         "bench": bench_rows,
         "autoSubs": auto_subs,
         "benchOutscored": bench_outscored,
         "undervaluedBench": undervalued_bench,
     }
+
+
+def _week_pts(pid, week_stats, prior_week_stats):
+    cur = week_stats.get(pid)
+    if not cur:
+        return 0.0
+    if prior_week_stats is None:
+        return cur["FPts"]
+    prior = prior_week_stats.get(pid)
+    return cur["FPts"] - (prior["FPts"] if prior else 0.0)
+
+
+def _featured(pid, week_stats, prior_week_stats):
+    """True if the player recorded at least one real-world appearance THIS gameweek (GP delta >= 1 vs the
+    prior snapshot, or GP >= 1 outright in the first loaded week). False means an unused substitute or out of
+    the matchday squad: the trigger for this league's auto-sub rule."""
+    cur = week_stats.get(pid)
+    if not cur:
+        return False
+    cur_gp = cur.get("GP", 0)
+    if prior_week_stats is None:
+        return cur_gp >= 1
+    return (cur_gp - (prior_week_stats.get(pid) or {}).get("GP", 0)) >= 1
+
+
+def _xi_row(pid, week_stats, prior_week_stats, players_index):
+    p = players_index.get(pid, {})
+    return {
+        "pid": pid,
+        "name": p.get("name", pid),
+        "pos": p.get("pos", ""),
+        "pts": round(_week_pts(pid, week_stats, prior_week_stats), 2),
+        "featured": _featured(pid, week_stats, prior_week_stats),
+    }
+
+
+def _pos_group(row):
+    return (row["pos"] or "")[:1]
+
+
+def _apply_auto_subs(starter_rows, bench_rows):
+    """Each non-featuring starter is replaced by the best-scoring like-for-like bench player not already used.
+    With no cover available he stays in the XI. Returns (effective XI rows, [{starterOut, benchIn}])."""
+    auto_subs, used, effective = [], set(), []
+    for s in starter_rows:
+        if s["featured"]:
+            effective.append(s)
+            continue
+        candidates = [b for b in bench_rows if _pos_group(b) == _pos_group(s) and b["pid"] not in used]
+        if not candidates:
+            effective.append(s)
+            continue
+        best = max(candidates, key=lambda b: b["pts"])
+        auto_subs.append({"starterOut": s, "benchIn": best})
+        used.add(best["pid"])
+        effective.append(best)
+    return effective, auto_subs
+
+
+def _bench_outscored(starter_rows, bench_rows, auto_subbed_out_pids):
+    """Purely descriptive: bench players who scored more than a same-position starter this week, excluding
+    starters handled by an auto-sub (a different, automatic story). NOT a critique: see the methodology note
+    on starting_xi_report for why this is never knowable at selection time."""
+    out = []
+    for s in starter_rows:
+        if s["pid"] in auto_subbed_out_pids:
+            continue
+        beaters = [b for b in bench_rows if _pos_group(b) == _pos_group(s) and b["pts"] > s["pts"]]
+        if beaters:
+            best = max(beaters, key=lambda b: b["pts"])
+            out.append({"started": s, "benchBeat": best, "ptsDiff": round(best["pts"] - s["pts"], 2)})
+    return out
 
 
 def update_bench_watch(state, gw_label, starting_xi_reports):
@@ -385,47 +384,47 @@ def points_between(pid, start_gw, end_gw, player_weeks, start_inclusive=False, e
     all (player_weeks is empty)."""
     if not player_weeks:
         return None
-    labels = [w["label"] for w in player_weeks]
-
-    def gw_num(label):
-        if label is None:
-            return None
-        m = re.search(r"(\d+)", str(label))
-        return int(m.group(1)) if m else None
-
-    nums = [gw_num(l) for l in labels]
-    end_num = gw_num(end_gw) if end_gw else None
-
-    def idx_through(target_num):  # last loaded week with gw_num <= target_num
-        best = None
-        for i, n in enumerate(nums):
-            if n is not None and (target_num is None or n <= target_num):
-                best = i
-        return best
-
-    def idx_before(target_num):  # last loaded week with gw_num < target_num
-        best = None
-        for i, n in enumerate(nums):
-            if n is not None and target_num is not None and n < target_num:
-                best = i
-        return best
+    nums = [_gw_num(w["label"]) for w in player_weeks]
 
     if end_gw is None:
-        # No explicit end event (through the latest loaded week) — always
-        # inclusive, there's no transaction boundary to be exclusive of.
-        end_idx = len(labels) - 1
+        # No explicit end event (through the latest loaded week): always inclusive, there is no
+        # transaction boundary to be exclusive of.
+        end_idx = len(nums) - 1
     else:
-        end_idx = idx_through(end_num) if end_inclusive else idx_before(end_num)
-    end_val = player_weeks[end_idx]["stats"].get(pid, {}).get("FPts", 0.0) if end_idx is not None else 0.0
+        end_idx = _boundary_index(nums, _gw_num(end_gw) if end_gw else None, end_inclusive)
+    start_num = _gw_num(start_gw) if start_gw else None
+    start_idx = None if start_num is None else _boundary_index(nums, start_num, start_inclusive)
 
-    start_num = gw_num(start_gw) if start_gw else None
-    if start_num is None:
-        start_idx = None
-    else:
-        start_idx = idx_through(start_num) if start_inclusive else idx_before(start_num)
-    start_val = player_weeks[start_idx]["stats"].get(pid, {}).get("FPts", 0.0) if start_idx is not None else 0.0
-
+    end_val = _cumulative_fpts(player_weeks, end_idx, pid)
+    start_val = _cumulative_fpts(player_weeks, start_idx, pid)
     return round(max(end_val - start_val, 0.0), 2)
+
+
+def _gw_num(label):
+    """'GW10' -> 10; None when there is no number in the label."""
+    if label is None:
+        return None
+    m = re.search(r"(\d+)", str(label))
+    return int(m.group(1)) if m else None
+
+
+def _boundary_index(nums, target_num, inclusive):
+    """Index of the last loaded week at or before (inclusive) / strictly before the target gameweek number.
+    An inclusive search with no target means the latest numbered week; an exclusive one finds nothing."""
+    best = None
+    for i, n in enumerate(nums):
+        if n is None:
+            continue
+        if inclusive:
+            if target_num is None or n <= target_num:
+                best = i
+        elif target_num is not None and n < target_num:
+            best = i
+    return best
+
+
+def _cumulative_fpts(player_weeks, idx, pid):
+    return player_weeks[idx]["stats"].get(pid, {}).get("FPts", 0.0) if idx is not None else 0.0
 
 
 def dropped_at_label(gw):

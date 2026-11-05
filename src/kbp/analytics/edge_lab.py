@@ -103,6 +103,23 @@ def _corr(x, y):
     return float(np.corrcoef(x, y)[0, 1])
 
 
+def _odd_even_rates(bp, posn, fn, min_gp):
+    """Per-game rate of fn over odd and over even gameweeks, for each player at the position with at least
+    min_gp games in both halves: the paired series a split-half reliability is computed from."""
+    xs, ys = [], []
+    for rs in bp.values():
+        if rs[0]["pos"] != posn:
+            continue
+        odd = [r for r in rs if r["gw"] % 2 == 1]
+        even = [r for r in rs if r["gw"] % 2 == 0]
+        go, ge = sum(r["gp"] for r in odd), sum(r["gp"] for r in even)
+        if go < min_gp or ge < min_gp:
+            continue
+        xs.append(sum(fn(r) for r in odd) / go)
+        ys.append(sum(fn(r) for r in even) / ge)
+    return xs, ys
+
+
 def _by_player(rows):
     bp = collections.defaultdict(list)
     for r in rows:
@@ -116,6 +133,37 @@ def league_signal(state):
     are no bigger than week-to-week noise would produce, the table is not yet
     measuring skill. Permutation null for the ICC; luck-only simulation for the
     spread of wins using the real weekly pairings."""
+    weeks, sc, pairs = _weekly_scores(state)
+    teams = sorted(sc)
+    M = np.array([[sc[t][g] for g in weeks] for t in teams], float)
+    k, n = M.shape
+    if n < 3:
+        return None
+    gm = M.mean()
+    tm = M.mean(axis=1)
+    icc, msw = _icc(M, tm, gm)
+    rng = np.random.default_rng(11)  # permutation draws first, then the coin-flip league: the order fixes the seed
+    p_skill = _permutation_p(rng, M, gm, icc)
+    actual_sd, luck_sd, p_wins = _wins_spread(rng, weeks, pairs, sc, teams)
+    sigma_w = math.sqrt(msw)  # weekly noise inside a team
+    remaining = max(0, SEASON_WEEKS - n)
+    return {
+        "weeks": n,
+        "icc": float(icc),
+        "pSkill": p_skill,
+        "actualSd": actual_sd,
+        "luckSd": luck_sd,
+        "pWins": p_wins,
+        "sigmaWeekly": sigma_w,
+        "between_sd": float(tm.std(ddof=1)),
+        "leagueMean": float(gm),
+        "worth": _edge_worth(sigma_w * math.sqrt(2), remaining),
+        "remaining": remaining,
+    }
+
+
+def _weekly_scores(state):
+    """(weeks, {team: {gw: score}}, [[(away, home), ...] per week]) from the real matchups."""
     weeks = sorted(state["matchups"].keys(), key=_gw_int)
     sc = collections.defaultdict(dict)
     pairs = []
@@ -128,20 +176,22 @@ def league_signal(state):
             sc[h][g] = m["homeFPts"]
             wk_pairs.append((a, h))
         pairs.append(wk_pairs)
-    teams = sorted(sc)
-    M = np.array([[sc[t][g] for g in weeks] for t in teams], float)
+    return weeks, sc, pairs
+
+
+def _icc(M, tm, gm):
+    """Intraclass correlation of a teams x weeks score matrix, and the within-team mean square."""
     k, n = M.shape
-    if n < 3:
-        return None
-    gm = M.mean()
-    tm = M.mean(axis=1)
     msb = n * ((tm - gm) ** 2).sum() / (k - 1)
     msw = ((M - tm[:, None]) ** 2).sum() / (k * (n - 1))
-    icc = (msb - msw) / (msb + (n - 1) * msw)
-    rng = np.random.default_rng(11)
+    return (msb - msw) / (msb + (n - 1) * msw), msw
+
+
+def _permutation_p(rng, M, gm, icc, reps=3000):
+    """Share of shuffled leagues (scores reassigned to teams at random) whose ICC is at least the real one."""
+    k, n = M.shape
     flat = M.ravel()
     hits = 0
-    reps = 3000
     for _ in range(reps):
         p = rng.permutation(flat).reshape(k, n)
         t_ = p.mean(axis=1)
@@ -149,10 +199,13 @@ def league_signal(state):
         w = ((p - t_[:, None]) ** 2).sum() / (k * (n - 1))
         if (b - w) / (b + (n - 1) * w) >= icc:
             hits += 1
-    p_skill = hits / reps
-    # wins spread: actual vs coin-flip league on the same pairings
+    return hits / reps
+
+
+def _wins_spread(rng, weeks, pairs, sc, teams, reps=2000):
+    """Spread of team win totals: actual versus a coin-flip league on the same pairings."""
     wins = collections.Counter()
-    for g, wk_pairs in zip(weeks, pairs):
+    for g, wk_pairs in zip(weeks, pairs, strict=True):
         for a, h in wk_pairs:
             if sc[a][g] > sc[h][g]:
                 wins[a] += 1
@@ -160,35 +213,22 @@ def league_signal(state):
                 wins[h] += 1
     actual_sd = float(np.std([wins[t] for t in teams], ddof=1))
     sims = []
-    for _ in range(2000):
+    for _ in range(reps):
         w_ = collections.Counter()
         for wk_pairs in pairs:
             for a, h in wk_pairs:
                 w_[a if rng.random() < 0.5 else h] += 1
         sims.append(np.std([w_[t] for t in teams], ddof=1))
-    luck_sd = float(np.mean(sims))
-    p_wins = float(np.mean(np.array(sims) >= actual_sd))
-    sigma_w = math.sqrt(msw)  # weekly noise inside a team
-    sigma_diff = sigma_w * math.sqrt(2)  # noise of one head-to-head margin
-    phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))
-    remaining = max(0, SEASON_WEEKS - n)
+    return actual_sd, float(np.mean(sims)), float(np.mean(np.array(sims) >= actual_sd))
+
+
+def _edge_worth(sigma_diff, remaining):
+    """What a standing per-week scoring edge of 5/10/15 points is worth in win probability and extra wins."""
     worth = []
     for edge in (5, 10, 15):
-        pw_ = phi(edge / sigma_diff)
-        worth.append({"edge": edge, "winP": pw_, "extraWins": (pw_ - 0.5) * remaining})
-    return {
-        "weeks": n,
-        "icc": float(icc),
-        "pSkill": p_skill,
-        "actualSd": actual_sd,
-        "luckSd": luck_sd,
-        "pWins": p_wins,
-        "sigmaWeekly": sigma_w,
-        "between_sd": float(tm.std(ddof=1)),
-        "leagueMean": float(gm),
-        "worth": worth,
-        "remaining": remaining,
-    }
+        p_win = 0.5 * (1 + math.erf(edge / sigma_diff / math.sqrt(2)))
+        worth.append({"edge": edge, "winP": p_win, "extraWins": (p_win - 0.5) * remaining})
+    return worth
 
 
 # --------------------------------------------------------------------------
@@ -207,18 +247,7 @@ def points_dna(rows):
         num = den = 0.0
         nn = 0
         for posn in ("D", "M", "F"):
-            xs, ys = [], []
-            for pid, rs in bp.items():
-                if rs[0]["pos"] != posn:
-                    continue
-                o = [r for r in rs if r["gw"] % 2 == 1]
-                e = [r for r in rs if r["gw"] % 2 == 0]
-                go = sum(r["gp"] for r in o)
-                ge = sum(r["gp"] for r in e)
-                if go < 3 or ge < 3:
-                    continue
-                xs.append(sum(r["comps"].get(c, 0) for r in o) / go)
-                ys.append(sum(r["comps"].get(c, 0) for r in e) / ge)
+            xs, ys = _odd_even_rates(bp, posn, lambda r, c=c: r["comps"].get(c, 0), 3)
             r_ = _corr(xs, ys) if len(xs) >= 25 else None
             if r_ is not None:
                 num += r_ * len(xs)
@@ -356,54 +385,57 @@ def claim_alpha(state, ctrl_band=2.0, min_ctrl=5):
     pw = state["player_weeks"]
     nW = len(pw)
     t = _player_week_table(state)
-    pos = {pid: pw[-1]["stats"][pid]["pos"] for pid in pw[-1]["stats"]}
+    pos = {pid: row["pos"] for pid, row in pw[-1]["stats"].items()}
 
     def wk(pid, i):
         v = t.get(pid, {}).get(i)
         return (v[0], v[1]) if v else (0, 0.0)
 
-    owned = {}
-    for g in range(1, nW + 1):
-        tr = state["team_rosters"].get(f"GW{g}", {})
-        owned[g] = set(p for ids in tr.values() for p in ids)
+    def pre_rate(pid, g):
+        """(games, points per game) before the claim's gameweek."""
+        pre = [wk(pid, i) for i in range(0, g - 1)]
+        gp = sum(a for a, _ in pre)
+        return gp, (sum(b for _, b in pre) / gp if gp else None)
+
+    def similar(q, g, prefpg):
+        qgp, qfpg = pre_rate(q, g)
+        return qgp >= 1 and abs(qfpg - prefpg) <= ctrl_band
+
+    def per_week_after(pid, g):
+        return sum(wk(pid, i)[1] for i in range(g - 1, nW)) / (nW - (g - 1))
+
+    owned = {g: {p for ids in state["team_rosters"].get(f"GW{g}", {}).values() for p in ids} for g in range(1, nW + 1)}
     out = []
     for c in state["claim_pairs"]:
         g = _gw_int(c["gw"])
         pid = c.get("addPid")
         if not pid or g > nW or g < 2:
             continue
-        pre = [wk(pid, i) for i in range(0, g - 1)]
-        pregp = sum(a for a, b in pre)
-        if pregp < 1:
+        gp, prefpg = pre_rate(pid, g)
+        if gp < 1:
             continue
-        prefpg = sum(b for a, b in pre) / pregp
-        weeks_after = nW - (g - 1)
-        post = sum(wk(pid, i)[1] for i in range(g - 1, nW)) / weeks_after
-        ctrl = []
-        for q in pw[g - 2]["stats"]:
-            if q == pid or q in owned.get(g - 1, set()) or pos.get(q) != pos.get(pid):
-                continue
-            qpre = [wk(q, i) for i in range(0, g - 1)]
-            qgp = sum(a for a, b in qpre)
-            if qgp < 1:
-                continue
-            if abs(sum(b for a, b in qpre) / qgp - prefpg) > ctrl_band:
-                continue
-            ctrl.append(sum(wk(q, i)[1] for i in range(g - 1, nW)) / weeks_after)
+        ctrl = [
+            per_week_after(q, g)
+            for q in pw[g - 2]["stats"]
+            if q != pid and q not in owned.get(g - 1, set()) and pos.get(q) == pos.get(pid) and similar(q, g, prefpg)
+        ]
         if len(ctrl) < min_ctrl:
             continue
         out.append(
             {
                 "mgr": c["manager"],
-                "alpha": post - float(np.mean(ctrl)),
+                "alpha": per_week_after(pid, g) - float(np.mean(ctrl)),
                 "name": c["addPlayer"],
                 "gw": g,
                 "bid": c.get("bid") or 0,
                 "pool": c.get("pool"),
             }
         )
-    if not out:
-        return None
+    return _alpha_summary(out) if out else None
+
+
+def _alpha_summary(out):
+    """League-wide and per-manager mean alpha with bootstrap 95% intervals, and the paid/free split."""
     rng = np.random.default_rng(3)
 
     def ci(v):
@@ -437,53 +469,51 @@ def defense_reality(rows):
     """What do clean sheets and goals-against actually contribute, and do they repeat?"""
     bp = _by_player(rows)
 
-    def split(posn, fn, minGP=3):
-        xs, ys = [], []
-        for pid, rs in bp.items():
-            if rs[0]["pos"] != posn:
-                continue
-            o = [r for r in rs if r["gw"] % 2 == 1]
-            e = [r for r in rs if r["gw"] % 2 == 0]
-            go = sum(r["gp"] for r in o)
-            ge = sum(r["gp"] for r in e)
-            if go < minGP or ge < minGP:
-                continue
-            xs.append(sum(fn(r) for r in o) / go)
-            ys.append(sum(fn(r) for r in e) / ge)
+    def split(posn, fn, min_gp=3):
+        xs, ys = _odd_even_rates(bp, posn, fn, min_gp)
         return (_corr(xs, ys), len(xs))
+
+    def defense(r):
+        return r["comps"].get("CS", 0) + r["comps"].get("GAD", 0)
+
+    def actions(r):
+        return sum(r["comps"].get(c, 0) for c in ("Int", "TkW", "CLR", "AER", "KP"))
 
     out = {}
     for pos in "DM":
         tot = sum(r["real"] for r in rows if r["pos"] == pos)
-        net = sum(r["comps"].get("CS", 0) + r["comps"].get("GAD", 0) for r in rows if r["pos"] == pos)
+        net = sum(defense(r) for r in rows if r["pos"] == pos)
         out[pos] = {"netShare": net / tot if tot else None}
     out["D_total"] = split("D", lambda r: r["real"])
-    out["D_defense"] = split("D", lambda r: r["comps"].get("CS", 0) + r["comps"].get("GAD", 0))
+    out["D_defense"] = split("D", defense)
     out["D_goals"] = split("D", lambda r: r["comps"].get("G", 0))
-    out["D_actions"] = split("D", lambda r: sum(r["comps"].get(c, 0) for c in ("Int", "TkW", "CLR", "AER", "KP")))
+    out["D_actions"] = split("D", actions)
     out["G_total"] = split("G", lambda r: r["real"])
     out["G_cs"] = split("G", lambda r: r["comps"].get("CS", 0))
-    # club clean-sheet persistence from keeper rows
+    out["club_cs"] = _club_clean_sheet_persistence(rows)
+    return out
+
+
+def _club_clean_sheet_persistence(rows):
+    """(correlation, n clubs) between a club's clean-sheet rate in odd and in even gameweeks, from keeper rows."""
     cw = collections.defaultdict(lambda: [0.0, 0])
     for r in rows:
         if r["pos"] == "G":
             cw[(r["team"], r["gw"])][0] += r["comps"].get("CS", 0) / 8.0
             cw[(r["team"], r["gw"])][1] += r["gp"]
-    clubs = sorted({k[0] for k in cw})
+
+    def rate(club, weeks):
+        have = [w for w in weeks if (club, w) in cw]
+        games = sum(cw[(club, w)][1] for w in have)
+        return sum(cw[(club, w)][0] for w in have) / games if games else None
+
     xs, ys = [], []
-    for c in clubs:
-
-        def rate(ws):
-            g = sum(cw[(c, w)][1] for w in ws if (c, w) in cw)
-            return sum(cw[(c, w)][0] for w in ws if (c, w) in cw) / g if g else None
-
-        o = rate(range(1, 20, 2))
-        e = rate(range(0, 20, 2))
-        if o is not None and e is not None:
-            xs.append(o)
-            ys.append(e)
-    out["club_cs"] = (_corr(xs, ys), len(xs))
-    return out
+    for club in sorted({k[0] for k in cw}):
+        odd, even = rate(club, range(1, 20, 2)), rate(club, range(0, 20, 2))
+        if odd is not None and even is not None:
+            xs.append(odd)
+            ys.append(even)
+    return (_corr(xs, ys), len(xs))
 
 
 def form_windows(state):
@@ -495,7 +525,10 @@ def form_windows(state):
     cv = fm.nested_cv(df)
     if cv.empty:
         return None
-    rm = lambda y, p: float(np.sqrt(((y - p) ** 2).mean()))
+
+    def rm(y, p):
+        return float(np.sqrt(((y - p) ** 2).mean()))
+
     cv["k4"] = (cv.n * cv.fp_s + 4 * cv.prior.fillna(cv.base_tot)) / (cv.n + 4)
     cv["shr"] = cv.base_tot + cv.n / (cv.n + 6) * (cv.fp_s - cv.base_tot)
     defs = [
@@ -511,9 +544,8 @@ def form_windows(state):
     for lab, col in defs:
         if col is None:
             continue
-        rows.append(
-            dict(label=lab, all=rm(cv.y, cv[col]), pos={p: rm(cv[cv.pos == p].y, cv[cv.pos == p][col]) for p in "DMFG"})
-        )
+        by_pos = {p: rm(cv[cv.pos == p].y, cv[cv.pos == p][col]) for p in "DMFG"}
+        rows.append({"label": lab, "all": rm(cv.y, cv[col]), "pos": by_pos})
     ids = cv.index.unique()
     rng = np.random.default_rng(1)
     gains = []
@@ -521,13 +553,13 @@ def form_windows(state):
         x = cv.loc[rng.choice(ids, len(ids))]
         gains.append((rm(x.y, x.base_tot) - rm(x.y, x.pred), rm(x.y, x.k4) - rm(x.y, x.pred)))
     g = np.array(gains)
-    return dict(
-        rows=rows,
-        n=len(cv),
-        vsBase=(g[:, 0].mean(), *np.percentile(g[:, 0], [2.5, 97.5])),
-        vsOld=(g[:, 1].mean(), *np.percentile(g[:, 1], [2.5, 97.5])),
-        r2=1 - (rm(cv.y, cv.pred) / rm(cv.y, cv.base_tot)) ** 2,
-    )
+    return {
+        "rows": rows,
+        "n": len(cv),
+        "vsBase": (g[:, 0].mean(), *np.percentile(g[:, 0], [2.5, 97.5])),
+        "vsOld": (g[:, 1].mean(), *np.percentile(g[:, 1], [2.5, 97.5])),
+        "r2": 1 - (rm(cv.y, cv.pred) / rm(cv.y, cv.base_tot)) ** 2,
+    }
 
 
 def club_link(state):

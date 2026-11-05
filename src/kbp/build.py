@@ -233,7 +233,7 @@ def build_targets(force=False, log=print) -> dict:
 def _git(*args):
     try:
         return subprocess.check_output(["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return None
 
 

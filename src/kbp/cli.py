@@ -31,14 +31,14 @@ def cmd_ingest(args):
         return next((d / x for x in names if (d / x).exists()), None)
 
     detailed, plain = pick("standings_detailed.csv"), pick("standings.csv")
-    kwargs = dict(
-        of_csv_path=pick("outfield.csv"),
-        gk_csv_path=pick("goalkeepers.csv"),
-        claims_csv_path=pick("claims_cumulative.csv", "claims.csv"),
-        trades_csv_path=pick("trades_cumulative.csv", "trades.csv"),
-        standings_csv_path=detailed or plain,
-        matchups_csv_path=plain if detailed else None,
-    )
+    kwargs = {
+        "of_csv_path": pick("outfield.csv"),
+        "gk_csv_path": pick("goalkeepers.csv"),
+        "claims_csv_path": pick("claims_cumulative.csv", "claims.csv"),
+        "trades_csv_path": pick("trades_cumulative.csv", "trades.csv"),
+        "standings_csv_path": detailed or plain,
+        "matchups_csv_path": plain if detailed else None,
+    }
     mf, rf = _latest(f"matchups_gw{n}*.json"), _latest(f"rosters_gw{n}*.json")
     if mf:
         kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(Path(mf).read_text()), label)
