@@ -1,0 +1,81 @@
+"""Player Movement: the asset timeline's identities and ownership, and the board built on it."""
+
+import pytest
+
+from kbp.analytics import movement, movement_board
+from kbp.analytics.season import Season
+
+
+@pytest.fixture(scope="module")
+def season():
+    return Season()
+
+
+def test_every_player_in_the_timeline_has_a_name_and_position(season):
+    """Waiver finds are not in the draft-day index; their identity must come from the live stats, not be blank."""
+    nameless = [pid for pid, t in season.timeline.items() if not t["name"] or not t["pos"]]
+    assert nameless == []
+
+
+def test_zion_suzuki_is_identified_and_shown_as_rostered_by_his_claimer(season):
+    t = season.timeline["078wl"]
+    assert (t["name"], t["pos"]) == ("Zion Suzuki", "G")
+    assert t["currentStatus"] == "Rostered by Feviquick 11"
+
+
+def test_current_owner_comes_from_the_last_stint(season):
+    for pid, t in season.timeline.items():
+        last = t["stints"][-1] if t["stints"] else None
+        expected = last["owner"] if last and last["ongoing"] else None
+        assert t["currentOwner"] == expected, pid
+
+
+def test_timeline_owner_agrees_with_the_player_index_for_indexed_players(season):
+    for pid, t in season.timeline.items():
+        p = season.players.get(pid)
+        if p:
+            assert t["currentOwner"] == (p.get("owner") if p.get("owned") else None), pid
+
+
+def test_regret_list_is_sorted_and_capped(season):
+    rows = movement_board.regret_list(season.timeline, limit=5)
+    assert len(rows) <= 5
+    assert [r["post_pts"] for r in rows] == sorted((r["post_pts"] for r in rows), reverse=True)
+    assert all(r["post_pts"] > 0 for r in rows)
+    assert all(r["post_pts"] == pytest.approx(r["gap_pts"] + r["next_pts"]) for r in rows)
+
+
+def test_scorecard_has_every_manager_and_is_sorted_by_regret(season):
+    from kbp import league
+
+    rows = movement_board.board(season)["scorecard"]
+    assert sorted(r["manager"] for r in rows) == sorted(league.MGR_ORDER)
+    assert [r["regret_pts"] for r in rows] == sorted((r["regret_pts"] for r in rows), reverse=True)
+
+
+def test_scorecard_gives_a_manager_with_no_activity_a_blank_row():
+    rows = movement_board.scorecard({}, {})
+    assert all(r["adds"] == 0 and r["drops"] == 0 and r["regret_pts"] == 0 for r in rows)
+
+
+def test_cold_holds_counts_per_owner():
+    watch = {"rows": [{"owner": "A"}, {"owner": "A"}, {"owner": "B"}]}
+    assert movement_board.cold_holds_by_manager(watch) == {"A": 2, "B": 1}
+
+
+def test_reactive_list_respects_the_limit():
+    rows = [
+        {"name": str(i), "pos": "M", "manager": "A", "bid": 1, "gapPts": 2.0, "droppedBy": None, "claimedGw": "3"}
+        for i in range(30)
+    ]
+    assert len(movement_board.reactive_list(rows)) == movement_board.LIST_LIMIT
+
+
+def test_board_matches_golden(season, golden):
+    golden("player_movement_gw9", movement_board.board(season))
+
+
+def test_points_between_is_exclusive_at_the_start_boundary(state):
+    weeks = state["player_weeks"]
+    pid = next(iter(weeks[-1]["stats"]))
+    assert movement.points_between(pid, "1", "1", weeks) == 0.0

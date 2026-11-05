@@ -163,6 +163,16 @@ def holding_too_long_watch(timeline, traits_result, player_weeks, replacement_fp
     return {"ready": True, "rows": rows}
 
 
+def _live_identities(player_weeks):
+    """{pid: name/pos/posEligible/team} from the loaded gameweek stats, latest week winning. The player index
+    comes from the draft-day files, so players who were never in them (waiver finds) are only known here."""
+    out = {}
+    for wk in player_weeks or []:
+        for pid, d in wk["stats"].items():
+            out[pid] = {k: d.get(k) for k in ("name", "pos", "posEligible", "team")}
+    return out
+
+
 def build_asset_timeline(state, players_orig, players_current):
     """Reconstructs each player's full ownership history this season —
     auction origin through every waiver claim/drop and trade — to power the
@@ -207,11 +217,12 @@ def build_asset_timeline(state, players_orig, players_current):
             if pid:
                 events.setdefault(pid, []).append((dt, "trade_in", asset.get("to"), evt.get("gw"), None))
 
+    live = _live_identities(player_weeks)
     timeline = {}
     for pid, evs in events.items():
         evs.sort(key=lambda e: e[0])
         p_orig = players_orig.get(pid, {})
-        p_cur = players_current.get(pid, {})
+        p_cur = players_current.get(pid) or live.get(pid, {})  # waiver-only players are not in the index
         stints = []
         cur_owner = cur_type = cur_start_gw = cur_bid = None
         for dt, kind, mgr, gw, bid in evs:
@@ -289,9 +300,10 @@ def build_asset_timeline(state, players_orig, players_current):
             latest = player_weeks[-1]["stats"].get(pid)
             total_pts = latest["FPts"] if latest else 0.0
 
-        current_status = f"Rostered by {p_cur.get('owner')}" if p_cur.get("owned") else "Free agent"
+        owner_now = stints[-1]["owner"] if stints and stints[-1]["ongoing"] else None
+        current_status = f"Rostered by {owner_now}" if owner_now else "Free agent"
         post_drop_pts = None
-        if not p_cur.get("owned") and stints:
+        if not owner_now and stints:
             # Currently unowned => the last stint is always the completed
             # one whose gapPts (computed above) already IS "points scored
             # since leaving" (nothing claimed them since, so gap_end_gw was
@@ -311,7 +323,7 @@ def build_asset_timeline(state, players_orig, players_current):
             "pos": p_cur.get("pos") or p_orig.get("pos"),
             "posEligible": p_cur.get("posEligible") or p_orig.get("posEligible") or [],
             "team": p_cur.get("team") or p_orig.get("team"),
-            "currentOwner": p_cur.get("owner"),
+            "currentOwner": owner_now,
             "currentStatus": current_status,
             "stints": stints,
             "totalPts": total_pts,

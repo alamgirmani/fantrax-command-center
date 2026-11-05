@@ -49,7 +49,6 @@ from kbp.analytics import movement as movement
 from kbp.analytics import players as aplayers
 from kbp.analytics import waivers as waivers
 from kbp.domain import standings as standings
-from kbp.ingest import loaders
 from kbp.ingest import state_io as state_io
 from kbp.paths import REFERENCE
 from kbp.render.render_utils import esc, eu_row, fmt1, money
@@ -563,7 +562,7 @@ SHELL_EXTRA_CSS = """
 def build_page(season, boards):
     import json as _json
 
-    state, players_orig, players = season.state, season.players_orig, season.players
+    state, players = season.state, season.players
 
     with open(REFERENCE / "manager_profiles_v2.json") as f:
         profiles = _json.load(f)
@@ -585,21 +584,10 @@ def build_page(season, boards):
     blended = standings.blended_team_ranks(league.PROJECTED, live_standings, elapsed_gw) if elapsed_gw else []
     blended_by_team = {r["team"]: r for r in blended}
 
-    timeline = movement.build_asset_timeline(state, players_orig, players)
-    drop_summary = movement.drop_pattern_summary(timeline)
-    reactive_rows = movement.reactive_pickup_watch(timeline, state["player_weeks"])
+    drop_summary = season.drop_summary
+    reactive_rows = season.reactive_pickups
     misses_summary = movement.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"])
-    traits_result = aplayers.player_traits(state["player_weeks"], players)
-    # Same shared replacement-level gate Player Movement uses (see
-    # movement.holding_too_long_watch's docstring) -- this call site was found
-    # 2026-09-09 still on the pre-fix 2-arg signature (silently stale since
-    # the cost/replacement-level redesign only touched build_player_movement.py
-    # at first), meaning every manager's drop-personality verdict below had
-    # been computed off the old 63-false-positive cold-holds count. Fixed by
-    # moving the shared implementation to live_pipeline.py so both builders
-    # can only ever call the same, current version.
-    replacement_fpg_by_pos = waivers.replacement_fpg_by_position(loaders.load_free_agents(), latest_week, players)
-    watch = movement.holding_too_long_watch(timeline, traits_result, state["player_weeks"], replacement_fpg_by_pos)
+    watch = season.holding_watch
 
     engines = aplayers.manager_engines(players, latest_week, player_weeks=state["player_weeks"]) if latest_week else {}
     engine_mismatches = {

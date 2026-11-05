@@ -6,8 +6,10 @@ Boards and tabs ask the same Season for the same inputs, so two pages can never 
 import os
 from functools import cached_property
 
+from kbp.analytics import movement, waivers
+from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
-from kbp.ingest import state_io
+from kbp.ingest import loaders, state_io
 from kbp.paths import STATE_PATH
 
 
@@ -38,3 +40,33 @@ class Season:
     def latest_week(self):
         weeks = self.state["player_weeks"]
         return weeks[-1] if weeks else None
+
+    # ---- derivations several pages share: one computation, so two pages cannot disagree ----
+
+    @cached_property
+    def timeline(self):
+        """Every player's ownership history this season, stint by stint, with points per stint."""
+        return movement.build_asset_timeline(self.state, self.players_orig, self.players)
+
+    @cached_property
+    def drop_summary(self):
+        return movement.drop_pattern_summary(self.timeline)
+
+    @cached_property
+    def reactive_pickups(self):
+        return movement.reactive_pickup_watch(self.timeline, self.state["player_weeks"])
+
+    @cached_property
+    def traits(self):
+        return aplayers.player_traits(self.state["player_weeks"], self.players)
+
+    @cached_property
+    def replacement_fpg(self):
+        """Best free agent's FPts per game at each position right now: the bar a cold hold is judged against."""
+        return waivers.replacement_fpg_by_position(loaders.load_free_agents(), self.latest_week, self.players)
+
+    @cached_property
+    def holding_watch(self):
+        return movement.holding_too_long_watch(
+            self.timeline, self.traits, self.state["player_weeks"], self.replacement_fpg
+        )

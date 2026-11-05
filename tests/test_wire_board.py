@@ -53,7 +53,7 @@ def test_candidates_need_games_recent_appearances_and_an_expectation():
         "no_exp": row(exp=None),
         "keeper": row(pos="G"),
     }
-    assert [r for r in wb._candidates(rows)] == [rows["ok"]]
+    assert wb._candidates(rows) == [rows["ok"]]
 
 
 def test_board_on_gw9_fixture_has_the_documented_shape(state):

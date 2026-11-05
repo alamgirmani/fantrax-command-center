@@ -6,7 +6,7 @@ from those files, so tests check the numbers without parsing HTML and no page re
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from kbp.analytics import efficiency, wire_board
+from kbp.analytics import efficiency, movement_board, wire_board
 from kbp.analytics.season import Season
 
 
@@ -25,5 +25,6 @@ BOARDS = {
         Board(
             "wire_board", "kbp.analytics.wire_board", lambda s: wire_board.board(s.state), ("data/raw/2026-27/api/*",)
         ),
+        Board("player_movement", "kbp.analytics.movement_board", movement_board.board),
     ]
 }
