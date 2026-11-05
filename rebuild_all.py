@@ -90,7 +90,7 @@ REGRESSION_GUARD = [
     ("Trade behavior", "cut outright 2026-11-03 (user: only dynamic content) -- user: trades are rare/irrelevant (house rule 11); 3 events all season"),
     ("Undervalued on-pitch metrics", "cut outright 2026-11-03 (user: only dynamic content) -- overlaps the Edge Lab points-DNA card (which tests repeatability); static scoring weights"),
     ("Waiver pool value finder", "cut outright 2026-11-03 (user: only dynamic content) -- replaced by the Wire board (total FP/G chase -> repeatable points, real WW/FA status)"),
-    ("SWOT &mdash; season read", "retired 2026-11-03 -- user: SWOT reads as static, gives no new information. Replaced by Edge Lab (edge_lab.py); build_page_legacy_swot() kept defined but never called"),
+    ("SWOT &mdash; season read", "retired 2026-11-03 -- user: SWOT reads as static, gives no new information. Replaced by Edge Lab (edge_lab.py)"),
     ("Projected vs. live rank", "cut outright 2026-11-03 -- preseason projection table is static reference; belongs to the end-of-season look-back, not the live zone"),
     ("Standings &amp; gap to the leader", "cut outright 2026-11-03 -- duplicate of Fantrax's own standings; the KPI row carries the gap"),
     ("Copycat watch", "cut outright 2026-09-15/17 -- user's call, \"doesn't hold up for me\" -- must not silently come back"),

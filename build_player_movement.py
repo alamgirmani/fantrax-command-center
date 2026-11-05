@@ -53,55 +53,12 @@ TYPE_LABEL = {'auction': 'Auction', 'waiver_add': 'Waiver', 'trade_in': 'Trade'}
 POS_LABEL = {'G': 'Goalkeepers', 'D': 'Defenders', 'M': 'Midfielders', 'F': 'Forwards'}
 
 
-def stint_gw_range(s):
-    start = f'GW{s["startGw"]}' if s['startGw'] else 'Auction'
-    if s['ongoing']:
-        return f'{start}&ndash;now'
-    # A completed stint's end is a DROP, so it gets the accurate
-    # exclusive-boundary phrasing (2026-08-28, per the user: "I still need
-    # an accurate dropped at, can be GWx or between GWx and GWx+1 or
-    # before GW1") rather than a bare "GWx", which misleadingly reads as
-    # "still theirs through GWx".
-    dropped = lp.dropped_at_label(s['endGw'])
-    return f'{start}, dropped {dropped}' if dropped else f'{start}&ndash;?'
 
 
-def stint_label(s):
-    origin = TYPE_LABEL.get(s['type'], s['type'] or '')
-    bid_str = money(s['bid']) if s['bid'] else ''
-    pts_str = f'{s["pts"]:.1f}pt' if s['pts'] is not None else 'pending'
-    return f'{origin} {esc(s["owner"])} {bid_str} ({stint_gw_range(s)}, {pts_str})'
 
 
-def timeline_str(t):
-    stints = t['stints']
-    if not stints:
-        return '&mdash;'
-    parts = []
-    for s in stints:
-        parts.append(stint_label(s))
-        if not s['ongoing'] and s.get('gapPts'):
-            # The free-agent window between this stint ending and the next
-            # one starting (or, for the trailing stint, through the latest
-            # loaded week if nobody's claimed them since) — real production
-            # that belongs to neither manager. Zero gaps are omitted so a
-            # clean back-to-back churn (no idle window) doesn't clutter the
-            # string with "FA (0.0pt)".
-            parts.append(f'FA ({s["gapPts"]:.1f}pt)')
-    return ' &rarr; '.join(parts)
 
 
-def has_movement(t):
-    """True if a player has any real transaction history beyond the
-    original auction pick — used to keep the full movement log focused on
-    players who've actually churned (drafted-and-never-touched players
-    belong in the Fair Value / undervalued-metrics tables, not here)."""
-    stints = t['stints']
-    if len(stints) > 1:
-        return True
-    if not stints:
-        return False
-    return stints[0]['type'] != 'auction'
 
 
 # ---------------------------------------------------------------------------
@@ -124,14 +81,6 @@ def has_movement(t):
 # section builders
 # ---------------------------------------------------------------------------
 
-def build_intro(state):
-    weeks_loaded = ', '.join(state['meta']['weeks_loaded']) or 'none yet'
-    return f"""
-<div class="card">
-  <h2>Player movement, right from auction</h2>
-  <p class="card-sub">Live through {esc(weeks_loaded)}. Every drafted or claimed player's full ownership history this season, with points scored during each stint &mdash; not just who has the most points now, but who let go of value early, who's still holding a cold pick, who's cutting losses cleanly, and who paid up for production that had already shown up as a free agent. Waiver claims and drops within the same labeled gameweek are correctly split now (both of Fantrax's two paid pools &mdash; Free Agents, clearing Mon-Fri, and Waivers, clearing Tue/Thu &mdash; always clear before that gameweek's own games, so a departing stint's own points stop right where a new stint's, or a free-agent window's, pick up, with no overlap). The one remaining edge this can't fully resolve is a same-gameweek TRADE, since a trade could in principle happen mid-gameweek; none have occurred yet this season.</p>
-</div>
-"""
 
 
 def build_scorecard(summary, cold_holds_by_mgr):
@@ -395,86 +344,6 @@ def build_budget_card(budget_rows):
 PAGE_SIZE_MOVEMENT_LOG = 25
 
 
-def build_full_table(timeline):
-    # Reconstructed fresh from state['claim_pairs']/trade_events/player_weeks
-    # on every build (see build_page below), so this is always current as of
-    # whatever gameweek/claims data was last ingested -- not a cached or
-    # manually-curated list. It only grows as the season goes on (every real
-    # waiver/trade produces one more row here, permanently), so plain-JS
-    # client-side pagination + a name filter were added 2026-09-09 per the
-    # user, rather than dumping every row into one ever-taller table.
-    rows = sorted((t for t in timeline.values() if has_movement(t)), key=lambda t: -(t['totalPts'] or 0))
-    body = ''.join(
-        f'<tr{eu_row(t["currentOwner"])} data-name="{esc(t["name"]).lower()}" data-mgr="{esc(t["currentOwner"]).lower()}">'
-        f'<td>{esc(t["name"])}</td><td>{pos_badge(t["pos"], t.get("posEligible"))}</td><td>{esc(t["team"])}</td>'
-        f'<td>{esc(t["currentStatus"])}</td><td class="num">{fmt1(t["totalPts"])}</td>'
-        f'<td class="num">{len(t["stints"])}</td>'
-        f'<td style="font-size:11.5px;color:var(--text-secondary);">{timeline_str(t)}</td></tr>'
-        for t in rows
-    )
-    table = (
-        '<table class="data-table" id="movement-log-table"><thead><tr><th>Player</th><th>Pos</th><th>Team</th>'
-        '<th>Current status</th><th class="num">Total season pts</th><th class="num">Moves</th>'
-        '<th>Timeline</th></tr></thead>'
-        f'<tbody>{body}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Full movement log &mdash; every player who's actually churned</h2>
-  <p class="card-sub">{len(rows)} players with at least one waiver claim, drop, or trade on record &mdash; drafted-and-never-touched players are left out on purpose (that's what the Fair Value and Player Intelligence tables are for). This is a reference log, not an insight card &mdash; the cards above (drop-pattern scorecard, snipers, regret list, holding-too-long watch) are where the "who's actually making mistakes" judgment gets made from this same data. Sorted by total season points. "Moves" counts ownership stints; "FA (Npt)" in a timeline is a free-agent window between two stints &mdash; production that belongs to neither manager.</p>
-  <input type="text" id="movement-log-search" placeholder="Filter by player or current manager&hellip;" style="width:100%;box-sizing:border-box;padding:7px 10px;margin-bottom:8px;border:1px solid var(--border,#333);border-radius:6px;background:var(--surface-2,transparent);color:inherit;font:inherit;">
-  <div style="overflow-x:auto;">{table}</div>
-  <div id="movement-log-pager" style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--text-secondary);">
-    <button type="button" id="movement-log-prev" style="padding:4px 10px;border:1px solid var(--border,#333);border-radius:5px;background:transparent;color:inherit;cursor:pointer;">&larr; Prev</button>
-    <span id="movement-log-pageinfo"></span>
-    <button type="button" id="movement-log-next" style="padding:4px 10px;border:1px solid var(--border,#333);border-radius:5px;background:transparent;color:inherit;cursor:pointer;">Next &rarr;</button>
-  </div>
-</div>
-<script>
-(function() {{
-  var PAGE_SIZE = {PAGE_SIZE_MOVEMENT_LOG};
-  var table = document.getElementById('movement-log-table');
-  if (!table) return;
-  var tbody = table.tBodies[0];
-  var allRows = Array.prototype.slice.call(tbody.rows);
-  var search = document.getElementById('movement-log-search');
-  var prevBtn = document.getElementById('movement-log-prev');
-  var nextBtn = document.getElementById('movement-log-next');
-  var pageInfo = document.getElementById('movement-log-pageinfo');
-  var page = 0;
-  var filtered = allRows;
-
-  function applyFilter() {{
-    var q = (search.value || '').trim().toLowerCase();
-    filtered = !q ? allRows : allRows.filter(function(r) {{
-      return r.getAttribute('data-name').indexOf(q) !== -1 || r.getAttribute('data-mgr').indexOf(q) !== -1;
-    }});
-    page = 0;
-    render();
-  }}
-
-  function render() {{
-    var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    if (page >= totalPages) page = totalPages - 1;
-    if (page < 0) page = 0;
-    allRows.forEach(function(r) {{ r.style.display = 'none'; }});
-    var start = page * PAGE_SIZE;
-    filtered.slice(start, start + PAGE_SIZE).forEach(function(r) {{ r.style.display = ''; }});
-    pageInfo.textContent = filtered.length === 0 ? 'No matches' :
-      'Page ' + (page + 1) + ' of ' + totalPages + ' (' + filtered.length + ' player' + (filtered.length === 1 ? '' : 's') + ')';
-    prevBtn.disabled = page <= 0;
-    nextBtn.disabled = page >= totalPages - 1;
-    prevBtn.style.opacity = prevBtn.disabled ? '0.4' : '1';
-    nextBtn.style.opacity = nextBtn.disabled ? '0.4' : '1';
-  }}
-
-  search.addEventListener('input', applyFilter);
-  prevBtn.addEventListener('click', function() {{ page -= 1; render(); }});
-  nextBtn.addEventListener('click', function() {{ page += 1; render(); }});
-  render();
-}})();
-</script>
-"""
 
 
 def build_page(state_path=os.path.join(FANTRAX_DIR, 'live-season-state.json')):

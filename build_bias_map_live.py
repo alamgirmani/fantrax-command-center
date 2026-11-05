@@ -269,14 +269,6 @@ def _ord(n):
 # section builders
 # ---------------------------------------------------------------------------
 
-def build_intro(state):
-    weeks_loaded = ', '.join(state['meta']['weeks_loaded']) or 'none yet'
-    return f"""
-<div class="card">
-  <h2>Bias Map is now live &mdash; testing archetypes, not restating projections</h2>
-  <p class="card-sub">This page used to be static preseason prose about the projection model's title favorites that meant less every week the season ran. It's rebuilt: every card below is a pure function of {esc(weeks_loaded)}'s live state plus each manager's preseason archetype label (<code>manager_profiles_v2.json</code>) &mdash; nothing hand-typed, nothing that can go stale, all recomputed on every rebuild. The archetype label is treated as a HYPOTHESIS from before a ball was kicked, tested here against what each manager is actually doing this season. {esc(lp.USER_MGR)} through {esc(weeks_loaded)}, {state['meta']['elapsed_gw']} gameweek(s) elapsed &mdash; every verdict below says plainly when the sample is still too small to trust, rather than overclaiming off one or two weeks.</p>
-</div>
-"""
 
 
 def build_headline_card(bullets):
@@ -408,38 +400,6 @@ def build_bidloss_card(misses_summary):
 # Do not silently bring either cut card back.
 
 
-def build_bid_timing_card(state, players):
-    rows_html = []
-    any_ready = False
-    for m in lp.MGR_ORDER:
-        prof = lp.manager_bid_timing_profile(m, state['claim_pairs'], state['player_weeks'])
-        if prof['readyForVerdict']:
-            any_ready = True
-        early = prof['byBucket'].get('early (GW1-9)', {})
-        rows_html.append(
-            f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>'
-            f'<td class="num">{early.get("n", 0)}</td>'
-            f'<td class="num">{dpp(early.get("dollarsPerPt"))}</td>'
-            f'<td style="font-size:12px;">{esc(prof["verdict"])}</td>'
-            f'<td style="font-size:11.5px;color:var(--text-secondary);">{prof["note"]}</td></tr>'
-        )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Early-window claims</th>'
-        '<th class="num">Early $/pt (own)</th><th>Verdict</th><th>Detail</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
-    )
-    disclaimer = (
-        '' if any_ready else
-        '<p style="font-size:12px;color:var(--status-warning,#b45309);margin:0 0 10px;"><b>Small sample, honestly disclosed:</b> nobody has 5+ PRICED early-window claims yet (most GW1-2 claims are &ldquo;for&rdquo; a gameweek whose live stats haven&rsquo;t loaded, so points_since_acquisition correctly reports 0 for now) &mdash; every verdict below reads &ldquo;insufficient data&rdquo; this week by design, not by bug. This sharpens fast: check back after GW2-3 stats land.</p>'
-    )
-    return f"""
-<div class="card">
-  <h2>Early-season bid timing &mdash; who pays the panic tax</h2>
-  <p class="card-sub">The league's own 2-season history proves an early-window (GW1-9) waiver dollar buys far fewer points than the same dollar spent late &mdash; this is the per-manager version of that check: THIS manager's own early-window $/pt vs. the league's historical early baseline. Flags whether a specific manager is the one paying that tax, or is patient by comparison.</p>
-  {disclaimer}
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
 
 
 def build_engine_mismatch_card(engine_mismatches, profiles):
@@ -480,54 +440,6 @@ def build_engine_mismatch_card(engine_mismatches, profiles):
 # this back.
 
 
-def build_category_leak_card(state, players):
-    """Added 2026-09-17, direct answer to 'something deeper, not visible on
-    surface level' -- rolls up two category-level scoring leaks (discipline
-    cards, clean-sheet equity split by GK vs. outfield-defender) that sit
-    buried inside the per-category breakdown and are never surfaced as a
-    manager-level pattern anywhere else on the app. Diagnostic only; the
-    matching fix (cross-referencing a leaking manager's weak axis against
-    real available free agents) lives on Player Intelligence's
-    consolidated suggestions card instead -- this project's "one canonical
-    home per computation" split between diagnosis and fix."""
-    disc = {r['manager']: r for r in lp.discipline_leak_summary(state, players)}
-    cs = {r['manager']: r for r in lp.clean_sheet_equity_summary(state)}
-    if not disc or not cs:
-        return (
-            '<div class="card"><h2>Category leak scorecard &mdash; discipline &amp; clean sheets</h2>'
-            '<p class="card-sub">Not enough standings data loaded yet.</p></div>'
-        )
-    rows_html = []
-    for m in lp.MGR_ORDER:
-        d, c = disc.get(m), cs.get(m)
-        if not d or not c:
-            continue
-        d_color = 'var(--status-critical)' if d['leak'] else 'var(--text-secondary)'
-        c_color = 'var(--status-critical)' if c['leak'] else 'var(--text-secondary)'
-        rate_str = f"{d['cardsPer100Gp']:.1f}" if d['cardsPer100Gp'] is not None else '&mdash;'
-        rows_html.append(
-            f'<tr{eu_row(m)}><td>{esc(m)}{you_tag(m)}</td>'
-            f'<td class="num" style="color:{d_color};">{d["ptsLost"]:.1f}</td>'
-            f'<td class="num">{d["ycCount"]:.0f}/{d["rcCount"]:.0f}/{d["sycCount"]:.0f}</td>'
-            f'<td class="num">{rate_str}</td>'
-            f'<td class="num">{c["gkCsPts"]:.1f}</td>'
-            f'<td class="num">{c["ofCsPts"]:.1f}</td>'
-            f'<td class="num" style="color:{c_color};">{c["totalCsPts"]:.1f}</td></tr>'
-        )
-    table = (
-        '<table class="data-table"><thead><tr><th>Manager</th>'
-        '<th class="num">Pts lost to cards</th><th class="num">YC/RC/SYC</th>'
-        '<th class="num">Cards/100 GP</th><th class="num">GK-CS pts</th>'
-        '<th class="num">OF-CS pts</th><th class="num">Total CS pts</th></tr></thead>'
-        f'<tbody>{"".join(rows_html)}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Category leak scorecard &mdash; discipline &amp; clean sheets</h2>
-  <p class="card-sub">Two category-level leaks, buried inside the per-category breakdown, rolled up per manager. <b>Discipline:</b> real points lost to YC/RC/SYC this league's scoring rulebook (RC=-7, YC=-2 at every position) actually charges &mdash; a red pts-lost figure marks the 3 worst leakers. <b>Clean sheets:</b> GK-position CS (worth 8) and outfield-defender CS (worth 7) are scored as two SEPARATE categories in this league &mdash; easy to read as one number but a real gap can hide on just one axis while the total looks fine. Red total marks a manager in the bottom 3 on either the GK or the OF axis alone, not just the combined total.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
 
 
 def unverified_label(r):
@@ -573,42 +485,6 @@ def build_outcome_flip_card(state, players):
 """
 
 
-def build_trade_card(state):
-    events = state.get('trade_events') or []
-    if not events:
-        return (
-            '<div class="card"><h2>Trade behavior</h2>'
-            '<p class="card-sub">No trades executed yet this season &mdash; nothing to analyze. This section activates automatically (no rebuild logic needed) the moment a real trade lands, using the same asset-timeline machinery Player Movement already has for waiver churn. An honest placeholder beats a fabricated signal.</p></div>'
-        )
-    # Not yet exercised against a real trade this season -- kept intentionally
-    # simple (count + teams involved) rather than over-building a feature
-    # against zero real examples. Extend once real trade data exists to see
-    # what's actually worth showing.
-    #
-    # Sort oldest-to-newest for display (found 2026-09-30: events were being
-    # rendered in raw state-list order, which is NOT chronological -- e.g.
-    # Sep 15 / Sep 14 / Sep 21 with 3 real trades on the board. `dt` is
-    # Fantrax's raw export string ("Tue Sep 15, 2026, 2:00AM"), which does not
-    # sort correctly as text since it leads with a weekday abbreviation, not
-    # the year. lp.parse_date() already knows this exact format -- reuse it
-    # here instead of adding a second date parser.
-    events = sorted(events, key=lambda e: lp.parse_date(e.get('dt')) or datetime.min)
-    rows_html = ''.join(
-        f"<tr><td>{esc(e.get('dt'))}</td><td>{esc(' &harr; '.join(e.get('teams', [])))}</td>"
-        f"<td>{len(e.get('assets', []))} asset(s)</td></tr>"
-        for e in events
-    )
-    table = (
-        '<table class="data-table"><thead><tr><th>Date</th><th>Teams</th><th>Assets</th></tr></thead>'
-        f'<tbody>{rows_html}</tbody></table>'
-    )
-    return f"""
-<div class="card">
-  <h2>Trade behavior</h2>
-  <p class="card-sub">{len(events)} trade(s) on record this season.</p>
-  <div style="overflow-x:auto;">{table}</div>
-</div>
-"""
 
 
 SHELL_EXTRA_CSS = """

@@ -154,10 +154,6 @@ def norm_name(s):
     return s.lower().strip()
 
 
-def norm_team(s):
-    """Apostrophe-insensitive team-name key, for cross-referencing exports that use
-    different apostrophe glyphs (curly vs straight) for the same manager name."""
-    return re.sub(r"[‘’']", '', canon_mgr(s))
 
 
 # ---------------------------------------------------------------------------
@@ -511,9 +507,6 @@ def parse_standings_file(text):
     }
 
 
-def guess_gw_label(filename):
-    m = re.search(r'gw\s*0*(\d+)', filename or '', re.I)
-    return f'GW{m.group(1)}' if m else ''
 
 
 # ---------------------------------------------------------------------------
@@ -534,30 +527,6 @@ def weekly_deltas(standings_weeks):
     return out
 
 
-def implied_strength(per_team):
-    """SUPERSEDED 2026-09-03 — kept defined (never delete, per this project's
-    convention) but no longer called anywhere. This was the all-play-all
-    approximation used while no export had real opponent pairing: each
-    team's FPts that gameweek ranked against the rest of the league that
-    same week, explicitly caveated everywhere it was rendered as "not a real
-    result, since this export has no opponent pairing" (see command-center-
-    notes.md's 2026-08-25 "Manager Analysis tab, round 2" entry and
-    live-season-2627-tracker.md's matching note). The
-    `FantraxStandingsKappaBetaPhigw2.csv` export landed 2026-09-03 with real
-    per-gameweek Away/Home matchup pairs and real scores on both sides —
-    genuine head-to-head W-D-L is now computable directly via
-    `parse_gameweek_matchups()` + `real_schedule_luck()` below, which is the
-    real answer to the question this function only ever approximated.
-    Nothing currently calls this function; it stays on disk as a record of
-    the old methodology, not as live logic."""
-    teams = list(per_team.keys())
-    result = [
-        {'team': t, 'fpts': per_team[t], 'impliedWins': sum(1 for o in teams if o != t and per_team[o] < per_team[t]),
-         'impliedTotal': len(teams) - 1}
-        for t in teams
-    ]
-    result.sort(key=lambda r: r['fpts'], reverse=True)
-    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1000,26 +969,6 @@ _DAY_RANK = {'Fri': 0, 'Sat': 1, 'Sun': 2, 'Mon': 3, 'Tue': 4, 'Wed': 5, 'Thu': 
 _KICKOFF_RE = re.compile(r'^@?\S+\s+(\w{3})\s+(\d{1,2}):(\d{2})(AM|PM)$')
 
 
-def parse_kickoff_order(opponent_str):
-    """Parses a raw 'Opponent' field like '@CHE Sun 3:00PM' or 'BHA Sat 1:30PM'
-    (the weekly GK/Outfielder exports carry this per player, preserved in
-    raw['Opponent']) into a sortable (day_rank, hour24, minute) tuple, or None
-    if unparseable. day_rank treats a gameweek block as starting Friday (0)
-    through Thursday (6) — matches how a Premier League gameweek's ~10
-    fixtures are actually spread across days — so two kickoffs within the SAME
-    gameweek sort into true chronological order even though the export only
-    gives day-of-week + time, no calendar date. Do not compare tuples across
-    different gameweeks (day-of-week alone doesn't disambiguate that)."""
-    if not opponent_str:
-        return None
-    m = _KICKOFF_RE.match(str(opponent_str).strip())
-    if not m:
-        return None
-    day, hh, mm, ap = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
-    if day not in _DAY_RANK:
-        return None
-    hour24 = (hh % 12) + (12 if ap == 'PM' else 0)
-    return (_DAY_RANK[day], hour24, mm)
 
 
 def starting_xi_report(manager, roster_pids, starter_pids, week_stats, players_index, prior_week_stats=None):
@@ -1176,20 +1125,6 @@ def update_bench_watch(state, gw_label, starting_xi_reports):
 # Player live metrics (mirrors metricsFor) — cost-points / fair-value use
 # ---------------------------------------------------------------------------
 
-def metrics_for(pid, players_index, latest_week, prior_week):
-    p = players_index.get(pid)
-    if not p:
-        return None
-    live = latest_week['stats'].get(pid) if latest_week else None
-    actual_fpts = live['FPts'] if live else 0.0
-    games_played = live['GP'] if live else 0
-    actual_fpg = (live['FPG'] if live and live.get('FPG') else (actual_fpts / games_played if games_played > 0 else 0.0))
-    prior_live = prior_week['stats'].get(pid) if prior_week else None
-    wow_delta = (actual_fpts - prior_live['FPts']) if (prior_live and live) else None
-    return {
-        'p': p, 'live': live, 'actualFPts': actual_fpts, 'actualFPG': actual_fpg,
-        'gamesPlayed': games_played, 'wowDelta': wow_delta,
-    }
 
 
 def _canon_gw_label(v):
@@ -1368,26 +1303,6 @@ def waiver_budget_remaining(claim_pairs, rosters_csv_path=f'{FANTRAX_DIR}/curren
     return out
 
 
-def waiver_summary(manager, claim_pairs, player_weeks=None):
-    """$/pt efficiency for a manager's waiver-pool spend. `gained` is points
-    the ADDED player has scored SINCE that specific acquisition (via
-    points_since_acquisition, when player_weeks is passed) -- fixed
-    2026-08-26 per the user: this used to net the add's season-cumulative
-    FPts against the drop's, which both (a) could count points the added
-    player scored before this manager owned them, and (b) penalized a good
-    pickup for whatever the dropped player was doing on a DIFFERENT roster
-    now. Falls back to the old add-minus-drop cumulative-FPts read only when
-    no player_weeks history is available."""
-    pairs = [p for p in claim_pairs if p['manager'] == manager]
-    moves = len(pairs)
-    spend = sum(p.get('bid') or 0 for p in pairs)
-    if player_weeks:
-        gained = sum(points_since_acquisition(p['addPid'], p['gw'], player_weeks)
-                     for p in pairs if p.get('addPid'))
-    else:
-        gained = sum((p['addFPts'] - p['dropFPts']) for p in pairs if p.get('addFPts') is not None and p.get('dropFPts') is not None)
-    dollars_per_pt = (spend / gained) if (gained > 0 and spend > 0) else None
-    return {'moves': moves, 'spend': spend, 'gained': gained, 'dollarsPerPt': dollars_per_pt}
 
 
 # ---------------------------------------------------------------------------
@@ -1949,203 +1864,16 @@ FAIR_VALUE_SHRINKAGE_GAMES = 1             # games of live evidence to trust as 
 _fair_value_base_cache = None
 
 
-def _load_fair_value_base(full_csv_path=f'{FANTRAX_DIR}/fair_value_v3_full.csv',
-                           proj_csv_path=f'{FANTRAX_DIR}/projections_2627_v2.csv'):
-    """One-time load of the fixed draft-day facts the weekly recompute needs:
-    fair_value_v3_full.csv has the 180 drafted players' Pos/Bid/Manager/Pick,
-    the preseason projection (proj_Points/v2_Points/use_points), the fixed
-    hedonic-curve inputs (remaining_before, picks_left — a manager's budget
-    and roster spots left AT THE MOMENT they drafted this player, which
-    doesn't change after the fact), the market-memory price history
-    (bid_2425/bid_2526), and the original static fair_value/verdict (used
-    verbatim as the week-0 baseline, so nothing moves until real games have
-    been played). projections_2627_v2.csv adds the two fields the full CSV
-    didn't keep: FPts_2425/FPts_2526 (the anchor's points baseline) and
-    proj_FPG/proj_Games (needed to turn a live pace into a blended
-    full-season points estimate). Cached at module level — none of this
-    changes during the season."""
-    global _fair_value_base_cache
-    if _fair_value_base_cache is not None:
-        return _fair_value_base_cache
-
-    def _ff(v):
-        return None if v in (None, '') else float(v)
-
-    proj_extra = {}
-    with open(proj_csv_path) as f:
-        for r in csv.DictReader(f):
-            proj_extra[r['PlayerID']] = {
-                'FPts_2425': _ff(r.get('FPts_2425')), 'FPts_2526': _ff(r.get('FPts_2526')),
-                'proj_FPG': _ff(r.get('proj_FPG')), 'proj_Games': _ff(r.get('proj_Games')),
-            }
-
-    base = {}
-    with open(full_csv_path) as f:
-        for r in csv.DictReader(f):
-            pid = r['PlayerID']
-            base[pid] = {
-                'name': r['Player'], 'pos': r['Pos'], 'team': r.get('Team'),
-                'manager': canon_mgr(r['Manager']), 'pick': _ff(r.get('Pick')),
-                'bid': _ff(r['Bid']), 'projPoints': _ff(r.get('proj_Points')), 'v2Points': _ff(r.get('v2_Points')),
-                'usePointsPreseason': _ff(r['use_points']), 'confidence': r.get('confidence'),
-                'remainingBefore': _ff(r['remaining_before']), 'picksLeft': _ff(r['picks_left']),
-                'bid2425': _ff(r.get('bid_2425')), 'bid2526': _ff(r.get('bid_2526')),
-                'preseasonFairValue': _ff(r['fair_value']), 'preseasonVerdict': r.get('verdict'),
-                **proj_extra.get(pid, {}),
-            }
-
-    with open(f'{FANTRAX_DIR}/fair_value_v3_fits.json') as f:
-        fits = json.load(f)
-
-    _fair_value_base_cache = (base, fits)
-    return _fair_value_base_cache
 
 
-def _fv_anchor_price(use_points, fpts_2425, fpts_2526, bid_2425, bid_2526):
-    """Market-memory signal — faithful port of anchor_calc() in
-    build_fair_value_v3.py, just re-run each week with the current blended
-    `use_points` instead of the frozen preseason figure."""
-    have25 = bid_2425 is not None and fpts_2425 and fpts_2425 > 10
-    have26 = bid_2526 is not None and fpts_2526 and fpts_2526 > 10
-    if not have25 and not have26:
-        return None
-    recent_price = bid_2526 if have26 else bid_2425
-    pts_baseline = (0.7 * fpts_2526 + 0.3 * fpts_2425) if (have25 and have26) else (fpts_2526 if have26 else fpts_2425)
-    if not pts_baseline:
-        return None
-    ratio = max(FAIR_VALUE_RATIO_CAP[0], min(FAIR_VALUE_RATIO_CAP[1], use_points / pts_baseline))
-    return recent_price * ratio
 
 
-def _fv_hedonic_price(use_points, remaining_before, picks_left, pos, fits):
-    """Production-based signal — faithful port of hedonic_calc(), reusing the
-    ALREADY-FIT per-position coefficients (not refit weekly, see module note
-    above) with the current blended `use_points`."""
-    c = fits.get(pos)
-    if not c or not remaining_before or not picks_left or not use_points or use_points <= 0:
-        return None
-    return math.exp(c['b_points'] * math.log(use_points) + c['b_remaining'] * math.log(remaining_before)
-                     + c['b_picksleft'] * math.log(picks_left) + c['const'])
 
 
-def _fv_classify(bid, fair_value, delta):
-    """Faithful port of classify() in build_fair_value_v3.py."""
-    if bid is not None and bid <= 3 and fair_value is not None and fair_value <= 6:
-        return 'negligible'
-    if delta is None:
-        return 'fair value'
-    if delta >= 80:
-        return 'significant overpay'
-    if delta >= 25:
-        return 'overpaid'
-    if delta <= -40:
-        return 'absolute steal'
-    if delta <= -15:
-        return 'underpaid / good value'
-    return 'fair value'
 
 
-def _fv_signal(anchor_price, hedonic_price):
-    """Faithful port of signal() in build_fair_value_v3.py."""
-    if anchor_price is None or not hedonic_price:
-        return 'no price history'
-    ratio = anchor_price / hedonic_price
-    if ratio >= 1.8:
-        return 'priced on reputation'
-    if ratio <= 0.55:
-        return 'undervalued by history'
-    return 'aligned'
 
 
-def live_fair_value_list(latest_week, elapsed_gw=0):
-    """Recomputes fair_value/anchor_price/hedonic_price/delta/verdict/signal
-    for every one of the 180 drafted players, blending the preseason
-    projection with this season's live output so the numbers actually move
-    as data comes in (rather than staying frozen at the preseason read).
-
-    Blended points = points already banked this season + a shrinkage-blended
-    RATE applied to the games still remaining in the preseason plan:
-        blended_rate = (K·proj_FPG + GP·actual_FPG) / (K + GP)
-        blended_points = actual_FPts_so_far + blended_rate · max(proj_Games - GP, 1)
-    K = FAIR_VALUE_SHRINKAGE_GAMES (= 1 as of 2026-09-03 — see the constant's
-    own comment for why). At GP=1 actual form already gets 1/(K+1) = 50% of
-    the weight, climbing to 67% by GP=2 and ~80% by GP=4 — deliberately
-    aggressive: this card is meant to read as "what's this player actually
-    doing," not "what did we expect before the season," and one real
-    fluke/injury-hit game can now meaningfully move a valuation rather than
-    barely denting it. Before any live data exists (or for a player with 0
-    games played), this returns EXACTLY the original static
-    preseason fair_value/verdict — so week 0 looks identical to the old
-    frozen table, and only diverges once real games happen."""
-    base, fits = _load_fair_value_base()
-    live_stats = latest_week['stats'] if latest_week else {}
-    out = []
-    for pid, b in base.items():
-        live = live_stats.get(pid)
-        gp = live['GP'] if live else 0
-        actual_fpts = live['FPts'] if live else 0.0
-        actual_fpg = (actual_fpts / gp) if gp > 0 else 0.0
-        preseason_points = max(b.get('usePointsPreseason') or 5, 5)
-
-        if b.get('name') in DEPARTED_PLAYERS:
-            # Left the Premier League this season (hand-reported, see
-            # DEPARTED_PLAYERS above) -- no more games are coming for this
-            # player regardless of what the preseason plan assumed, so the
-            # forward-projection term is invalid. Fair value collapses to
-            # whatever they've actually banked, full stop.
-            blended_points = max(actual_fpts, 5)
-        elif b.get('name') in INJURED_PLAYERS:
-            # Long-term injury (hand-reported, see INJURED_PLAYERS above).
-            # Same collapse as a departure -- the forward-projection term is
-            # just as invalid while sidelined -- but this is checked as its
-            # own branch rather than folded into DEPARTED_PLAYERS so pruning
-            # a recovered player later is a one-line dict edit, not a
-            # re-audit of who's permanently gone. Without this branch, a
-            # gp=0 injured player would fall into the next branch below and
-            # keep their full preseason projection as fair value, which is
-            # exactly the stale read this exists to prevent.
-            blended_points = max(actual_fpts, 5)
-        elif gp <= 0 or not latest_week:
-            blended_points = preseason_points
-        else:
-            proj_fpg, proj_games = b.get('proj_FPG'), b.get('proj_Games') or 0
-            blended_rate = ((FAIR_VALUE_SHRINKAGE_GAMES * proj_fpg + gp * actual_fpg) / (FAIR_VALUE_SHRINKAGE_GAMES + gp)
-                             if proj_fpg else actual_fpg)
-            remaining_games = max(proj_games - gp, 1)
-            blended_points = max(actual_fpts + blended_rate * remaining_games, 5)
-
-        anchor = _fv_anchor_price(blended_points, b.get('FPts_2425'), b.get('FPts_2526'), b.get('bid2425'), b.get('bid2526'))
-        hedonic = _fv_hedonic_price(blended_points, b.get('remainingBefore'), b.get('picksLeft'), b.get('pos'), fits)
-        if anchor is not None and hedonic:
-            fair_value = math.sqrt(anchor * hedonic)
-        else:
-            fair_value = hedonic if hedonic is not None else anchor
-        if fair_value is None:
-            fair_value = b.get('preseasonFairValue')
-        fair_value = round(fair_value, 1) if fair_value is not None else None
-
-        bid = b.get('bid')
-        delta = round(bid - fair_value, 1) if (bid is not None and fair_value is not None) else None
-        delta_pct = round(delta / fair_value * 100, 1) if (delta is not None and fair_value) else None
-        # 'team' (2026-09-06): fair_value_v3_full.csv's own Team column is a
-        # draft-day snapshot with the same staleness pattern as the other two
-        # sources fixed this round (3 of 180 mismatched vs. live: Daniel Munoz,
-        # Enzo Fernandez, Iliman Ndiaye) -- prefer this week's live team when
-        # a stats row exists for this player.
-        team = (live.get('team') if live else None) or b.get('team')
-        out.append({
-            'pid': pid, 'pick': b.get('pick'), 'name': b['name'], 'pos': b['pos'], 'team': team,
-            'manager': b['manager'], 'bid': bid, 'confidence': b.get('confidence'),
-            'projPoints': b.get('projPoints'), 'v2Points': b.get('v2Points'),
-            'livePts': round(actual_fpts, 1), 'gamesPlayed': gp, 'blendedPoints': round(blended_points, 1),
-            'anchorPrice': round(anchor, 1) if anchor is not None else None,
-            'hedonicPrice': round(hedonic, 1) if hedonic is not None else None,
-            'fairValue': fair_value, 'delta': delta, 'deltaPct': delta_pct,
-            'verdict': _fv_classify(bid, fair_value, delta), 'signal': _fv_signal(anchor, hedonic),
-            'bid2425': b.get('bid2425'), 'bid2526': b.get('bid2526'),
-        })
-    out.sort(key=lambda r: (r['delta'] if r['delta'] is not None else -9999), reverse=True)
-    return out
 
 
 # ---------------------------------------------------------------------------
@@ -2312,122 +2040,8 @@ SCORING_RULES_2627 = {
 }
 
 
-def category_point_model(latest_week):
-    """Returns this league's REAL per-category scoring weights (see
-    SCORING_RULES_2627 above), restricted per position to whatever categories
-    actually appear in that position's raw stat columns this week — so a
-    Goalkeeper-only code (Sv, GA, HCS, PKS, Sm) never shows up on a D/M/F row
-    and vice versa. Returns {pos: {category: weight}}; empty dict if
-    latest_week has no stats.
-
-    Before 2026-08-28 this was fit empirically via ordinary least squares
-    against live FPts (FPts ~ raw category counts, no intercept) — a
-    reasonable approach when the actual rulebook wasn't available, and it
-    worked (forwards/goalkeepers recovered exact weights off GW1 alone,
-    residual ~1e-14), but it was still a GUESS standing in for a fact: the
-    user's `Scoring.xlsx` upload from 2026-08-18 has Fantrax's own published
-    per-category point values and had simply never been read. Switched to
-    those real values directly — exact from week one, no collinearity noise
-    for defenders/midfielders (the empirical fit's one real weakness, since
-    several defensive categories move together within a single gameweek),
-    and no need to wait for more gameweeks to "sharpen" a number that was
-    always a known constant. The OLS approach is no longer used anywhere in
-    this module."""
-    if not latest_week or not latest_week.get('stats'):
-        return {}
-    by_pos = {}
-    for pid, row in latest_week['stats'].items():
-        pos = (row.get('pos') or '')[:1]
-        if pos:
-            by_pos.setdefault(pos, []).append(row)
-
-    weights = {}
-    for pos, rows in by_pos.items():
-        rule_weights = SCORING_RULES_2627.get(pos)
-        if not rule_weights:
-            continue
-        raw0 = rows[0].get('raw', {})
-        cats_present = {c for c in raw0.keys() if c not in _NON_CATEGORY_COLS}
-        weights[pos] = {c: w for c, w in rule_weights.items() if c in cats_present}
-    return weights
 
 
-def undervalued_metrics(players_index, latest_week, top_n=6):
-    """For each position, ranks non-obvious scoring categories (everything but
-    goals/assists — see _OBVIOUS_CATEGORIES) by how much real FPts they've
-    produced across ROSTERED, auction-drafted players this season so far, and
-    reports each category's correlation with what that player actually cost
-    at auction (Bid). A category with a large point pool but weak
-    price-correlation is a real finding: the league is paying for goals and
-    assists, not for this. Names the specific players earning the most from
-    that category PER DOLLAR PAID (value density, not raw price) as "gems" —
-    concrete, actionable names rather than an abstract stat; this is
-    deliberately not a "cheapest players" cutoff (2026-08-27, per the user:
-    "dirt cheap creates noise than signal") — a $100 player quietly
-    outproducing his price on this category is a real finding, a $1 player
-    with one lucky tick is not. Returns
-    {pos: [{category, weight, totalPool, priceCorrelation, gems}, ...]}."""
-    weights = category_point_model(latest_week)
-    if not weights or not latest_week:
-        return {}
-
-    out = {}
-    for pos, cat_weights in weights.items():
-        rostered = [
-            (pid, p) for pid, p in players_index.items()
-            if p.get('owned') and (p.get('bid') or 0) > 0 and (p.get('pos') or '')[:1] == pos
-            and pid in latest_week['stats']
-        ]
-        if len(rostered) < 5:
-            continue
-        bids = np.array([p.get('bid') or 0.0 for _, p in rostered])
-        cat_rows = []
-        for cat, weight in cat_weights.items():
-            if cat in _OBVIOUS_CATEGORIES:
-                continue
-            contributions = np.array([
-                weight * float((latest_week['stats'][pid].get('raw') or {}).get(cat, 0.0))
-                for pid, _ in rostered
-            ])
-            total_pool = float(contributions.sum())
-            if total_pool <= 0:
-                continue
-            if np.std(contributions) > 0 and np.std(bids) > 0:
-                corr = float(np.corrcoef(contributions, bids)[0, 1])
-            else:
-                corr = None
-            # Ranked by VALUE DENSITY (points contributed per dollar paid),
-            # not by raw price -- a pure "cheapest players earning it" cutoff
-            # (the old approach: bottom-40%-of-bid only) surfaces $1 waiver
-            # adds with a single lucky category tick as "gems" even when a
-            # $100 player is quietly producing 10x the real output from the
-            # same category. Density (+5 smoothing so sub-$5 bids don't
-            # mechanically dominate just for being cheap) rewards genuine
-            # signal -- real production relative to cost -- over noise.
-            gem_candidates = sorted(
-                (
-                    (pid, contributions[i], contributions[i] / (bids[i] + 5))
-                    for i, (pid, _) in enumerate(rostered)
-                    if contributions[i] > 0
-                ),
-                key=lambda t: -t[2],
-            )
-            gems = [
-                {
-                    'name': players_index[pid].get('name', pid),
-                    'owner': players_index[pid].get('owner'),
-                    'bid': players_index[pid].get('bid'),
-                    'contribution': round(float(c), 2),
-                }
-                for pid, c, _ in gem_candidates[:3]
-            ]
-            cat_rows.append({
-                'category': cat, 'weight': weight, 'totalPool': round(total_pool, 1),
-                'priceCorrelation': round(corr, 2) if corr is not None else None, 'gems': gems,
-            })
-        cat_rows.sort(key=lambda r: -r['totalPool'])
-        out[pos] = cat_rows[:top_n]
-    return out
 
 
 PLAYER_TRAIT_MIN_WEEKS = 3
@@ -2436,126 +2050,10 @@ DISCIPLINE_CATS = ('YC', 'RC', 'SYC')
 LEAK_FLAG_BOTTOM_N = 3
 
 
-def discipline_leak_summary(state, players_index=None):
-    """Added 2026-09-17 -- 'something deeper, not visible on surface level'
-    per the user's direct ask. Every YC/RC/SYC a manager's owned players
-    pick up costs real points in this league's scoring rulebook (RC=-7,
-    YC=-2 at every position; SYC only exists in the GK category schema).
-    Nobody was surfacing this as its own discipline signal -- it's buried
-    as one line item inside the category breakdown, never rolled up per
-    manager. Reads the latest standings_weeks snapshot's pointsGk/pointsOf
-    (FPts already lost to cards) and statsGk/statsOf (raw counts, for a
-    rate) for every manager.
-
-    Returns a list of {manager, ptsLost, ycCount, rcCount, sycCount,
-    totalGp, cardsPer100Gp, rank, leak}, sorted worst-leak-first (most
-    points lost to cards). `leak` is True for the bottom LEAK_FLAG_BOTTOM_N
-    managers by ptsLost."""
-    weeks = state.get('standings_weeks') or []
-    if not weeks:
-        return []
-    latest = weeks[-1]
-    pts_gk, pts_of = latest.get('pointsGk', {}), latest.get('pointsOf', {})
-    stats_gk, stats_of = latest.get('statsGk', {}), latest.get('statsOf', {})
-    standings = latest.get('standings', {})
-    out = []
-    for mgr in MGR_ORDER:
-        gk_cats = (pts_gk.get(mgr) or {}).get('cats', {})
-        of_cats = (pts_of.get(mgr) or {}).get('cats', {})
-        pts_lost = -(sum(gk_cats.get(c, 0.0) for c in DISCIPLINE_CATS) +
-                     sum(of_cats.get(c, 0.0) for c in DISCIPLINE_CATS))
-        gk_stat_cats = (stats_gk.get(mgr) or {}).get('cats', {})
-        of_stat_cats = (stats_of.get(mgr) or {}).get('cats', {})
-        yc = gk_stat_cats.get('YC', 0.0) + of_stat_cats.get('YC', 0.0)
-        rc = gk_stat_cats.get('RC', 0.0) + of_stat_cats.get('RC', 0.0)
-        syc = gk_stat_cats.get('SYC', 0.0) + of_stat_cats.get('SYC', 0.0)
-        total_gp = (standings.get(mgr) or {}).get('gp') or 0
-        rate = round((yc + rc + syc) / total_gp * 100, 2) if total_gp else None
-        out.append({
-            'manager': mgr, 'ptsLost': round(pts_lost, 2), 'ycCount': int(yc),
-            'rcCount': int(rc), 'sycCount': int(syc), 'totalGp': total_gp,
-            'cardsPer100Gp': rate,
-        })
-    out.sort(key=lambda r: -r['ptsLost'])
-    for i, r in enumerate(out):
-        r['rank'] = i + 1
-        r['leak'] = i < LEAK_FLAG_BOTTOM_N
-    return out
 
 
-def clean_sheet_equity_summary(state):
-    """Added 2026-09-17, alongside discipline_leak_summary -- the other
-    'deeper' find. This league scores GK-position clean sheets (CS=8) and
-    OUTFIELD-DEFENDER clean sheets (CS=7) as two SEPARATE categories
-    (pointsGk['cats']['CS'] vs pointsOf['cats']['CS']) -- easy to conflate
-    into one 'clean sheet points' number, and a manager can look strong on
-    total CS points while being a genuine outlier on just one of the two
-    axes (this is exactly what happened with Emperors United's own GK spot
-    at GW5 -- 0.0 GK-CS points, while total CS was merely 3rd-worst, not
-    worst; caught and self-corrected before being reported as a whole-squad
-    weakness, see the project's own notes on this).
-
-    Returns a list of {manager, gkCsPts, ofCsPts, totalCsPts, gkGaPts,
-    ofGadPts, rank, leak}, rank by totalCsPts descending (1 = best clean
-    sheet equity). `leak` is True if the manager is in the bottom
-    LEAK_FLAG_BOTTOM_N on EITHER the GK-CS or the OF-CS axis alone."""
-    weeks = state.get('standings_weeks') or []
-    if not weeks:
-        return []
-    latest = weeks[-1]
-    pts_gk, pts_of = latest.get('pointsGk', {}), latest.get('pointsOf', {})
-    rows = {}
-    for mgr in MGR_ORDER:
-        gk_cats = (pts_gk.get(mgr) or {}).get('cats', {})
-        of_cats = (pts_of.get(mgr) or {}).get('cats', {})
-        gk_cs = gk_cats.get('CS', 0.0)
-        of_cs = of_cats.get('CS', 0.0)
-        rows[mgr] = {
-            'manager': mgr, 'gkCsPts': round(gk_cs, 2), 'ofCsPts': round(of_cs, 2),
-            'totalCsPts': round(gk_cs + of_cs, 2),
-            'gkGaPts': round(gk_cats.get('GA', 0.0), 2),
-            'ofGadPts': round(of_cats.get('GAD', 0.0), 2),
-        }
-    out = list(rows.values())
-    out.sort(key=lambda r: -r['totalCsPts'])
-    for i, r in enumerate(out):
-        r['rank'] = i + 1
-    gk_bottom = {r['manager'] for r in sorted(out, key=lambda r: r['gkCsPts'])[:LEAK_FLAG_BOTTOM_N]}
-    of_bottom = {r['manager'] for r in sorted(out, key=lambda r: r['ofCsPts'])[:LEAK_FLAG_BOTTOM_N]}
-    for r in out:
-        r['leak'] = r['manager'] in gk_bottom or r['manager'] in of_bottom
-    return out
 
 
-def clean_sheet_fa_finder(players_index, latest_week, pos, min_gp=2, top_n=5):
-    """Added 2026-09-17 -- turns clean_sheet_equity_summary's diagnosis into
-    an actionable fix: given a leaking manager's weak axis (pos='G' for a
-    GK-CS gap, pos='D' for an outfield-defender gap), finds actual unowned
-    free agents at that position with real clean-sheet output right now.
-    Gated at min_gp so a single-game fluke doesn't surface. Returns
-    {name, team, gp, cs, fpts, fpg} rows, sorted by CS descending then
-    FPG descending, top_n only."""
-    if not latest_week:
-        return []
-    stats = latest_week.get('stats', {})
-    rows = []
-    for pid, s in stats.items():
-        p = (players_index or {}).get(pid)
-        if p and p.get('owned'):
-            continue
-        player_pos = (p.get('pos') if p else None) or s.get('pos') or ''
-        if player_pos != pos:
-            continue
-        gp = s.get('GP', 0)
-        if gp < min_gp:
-            continue
-        cs = s.get('raw', {}).get('CS', 0.0)
-        rows.append({
-            'name': s.get('name', pid), 'team': s.get('team'), 'gp': gp,
-            'cs': cs, 'fpts': s.get('FPts', 0.0), 'fpg': s.get('FPG', 0.0),
-        })
-    rows.sort(key=lambda r: (-r['cs'], -r['fpg']))
-    return rows[:top_n]
 
 
 def recent_window_avg(pid, player_weeks, n=3):
@@ -3405,89 +2903,6 @@ def _dt_diff_seconds(dt_a, dt_b):
 MANAGER_BID_TIMING_MIN_N = 5  # priced early-window claims needed before a real vs. baseline verdict is drawn
 
 
-def manager_bid_timing_profile(manager, claim_pairs, player_weeks):
-    """Per-manager version of what historical_waiver_market_efficiency()
-    already proved LEAGUE-WIDE (an early-season waiver dollar buys far fewer
-    points than the identical dollar spent late) — buckets THIS manager's own
-    executed waiver claims by season stage (same WAIVER_GW_BUCKETS boundaries)
-    and prices each one on points scored since that specific acquisition
-    (points_since_acquisition — the same "since owned, not season-total"
-    convention cost_points_list/manager_engines already use), then compares
-    this manager's own early-window $/pt against the league's 2-season
-    historical early-window baseline. Flags whether THIS manager specifically
-    is paying the early-panic tax the league's own history already proves
-    exists, or is patient/efficient by comparison.
-
-    Honesty gate, matching this project's standing discipline elsewhere
-    (player_traits' min_weeks=3 gate, historical_auction_market_efficiency's
-    survivorship disclosure): a real verdict only fires once at least
-    MANAGER_BID_TIMING_MIN_N priced (fpts > 0) early-window claims exist for
-    this manager. Small sample by construction this early in a season — most
-    GW1-2 claims are 'for' a gameweek whose stats haven't loaded live yet, so
-    points_since_acquisition correctly reports 0 for them (not because the
-    pickup was bad, but because that acquisition window hasn't opened in
-    loaded data yet) — those claims count toward `overall['n']` but can't
-    price into `dollarsPerPt` (which needs totalFpts > 0), so `readyForVerdict`
-    will often be False for weeks. That is reported plainly, not papered over.
-
-    Returns {manager, rows, overall, byBucket, verdict, note, readyForVerdict}."""
-    rows = []
-    for p in claim_pairs:
-        if p.get('manager') != manager or not p.get('addPid') or not p.get('bid'):
-            continue
-        m = re.search(r'(\d+)', str(p.get('gw') or ''))
-        if not m:
-            continue
-        gw_num = int(m.group(1))
-        bucket = next((label for label, lo, hi in WAIVER_GW_BUCKETS if lo <= gw_num <= hi), None)
-        if not bucket:
-            continue
-        fpts = points_since_acquisition(p['addPid'], p['gw'], player_weeks)
-        rows.append({'bucket': bucket, 'bid': p['bid'], 'fpts': fpts, 'player': p.get('addPlayer'), 'gw': gw_num})
-
-    overall = _dpp(rows)
-    by_bucket = {label: _dpp([r for r in rows if r['bucket'] == label]) for label, _, _ in WAIVER_GW_BUCKETS}
-    early = by_bucket.get('early (GW1-9)')
-    # Gate on PRICED claims specifically (fpts > 0), not raw claim count --
-    # `early['n']` counts every claim in the bucket including ones claimed
-    # "for" a gameweek that hasn't loaded live stats yet (points_since_
-    # acquisition correctly returns 0 for those, per this function's own
-    # docstring). Gating on early['n'] alone let a single priced claim among
-    # several zero-point ones drive a wildly noisy $/pt to a "verdict" —
-    # caught 2026-09-03 on Masters xi: 6 early claims, 5 of them still 0
-    # pts, and the ratio was being driven entirely by 1 claim worth $19 for
-    # 1.5 pts. Fixed by counting priced rows specifically.
-    early_priced_n = len([r for r in rows if r['bucket'] == 'early (GW1-9)' and r['fpts'] > 0])
-
-    verdict = 'insufficient data'
-    note = (f"{overall['n']} early-window claim(s) on record for this manager, but only {early_priced_n} have "
-            f"scored any live points yet (the rest are claimed 'for' a gameweek whose stats haven't loaded) — "
-            f"too small a priced sample to call a real timing pattern.")
-    ready = False
-    if early and early_priced_n >= MANAGER_BID_TIMING_MIN_N and early.get('dollarsPerPt'):
-        hist_early = historical_waiver_market_efficiency()['byBucket'].get('early (GW1-9)', {})
-        hist_dpp = hist_early.get('dollarsPerPt')
-        if hist_dpp:
-            ready = True
-            ratio = early['dollarsPerPt'] / hist_dpp
-            if ratio >= 1.3:
-                verdict = 'paying the early-panic tax'
-                note = (f"This manager's own early-window $/pt ({early['dollarsPerPt']:.2f}) runs "
-                         f"{ratio:.1f}× the league's 2-season early baseline ({hist_dpp:.2f}) — "
-                         f"overpaying for early production specifically, not just spending a lot.")
-            elif ratio <= 0.7:
-                verdict = 'patient / efficient early'
-                note = (f"This manager's own early-window $/pt ({early['dollarsPerPt']:.2f}) runs well "
-                         f"below the league's 2-season early baseline ({hist_dpp:.2f}) — not falling into "
-                         f"the early-panic trap this league's own history shows most managers fall into.")
-            else:
-                verdict = 'in line with the league norm'
-                note = (f"This manager's early-window $/pt ({early['dollarsPerPt']:.2f}) is roughly in "
-                         f"line with the league's own early baseline ({hist_dpp:.2f}).")
-    return {
-        'manager': manager, 'rows': rows, 'overall': overall, 'byBucket': by_bucket,
-        'verdict': verdict, 'note': note, 'readyForVerdict': ready,
-    }
 
 
 ENGINE_MISMATCH_BIG_SPENDER_HINTS = ['Explosive Bidder', 'Chases Big Names', 'Prestige Bias', 'Ruthless']
@@ -3556,54 +2971,6 @@ def engine_archetype_mismatch(manager, engines_row, archetype_label):
     }
 
 
-def copycat_watch(claim_pairs, players_index, min_days=3):
-    """Best-effort detection of a manager claiming a player at the SAME
-    position shortly after a rival did — a possible 'follower' pattern (saw
-    what a rival grabbed, moved on a similar type quickly after). Flags a
-    pair when the follower's claim lands STRICTLY AFTER the leader's, within
-    `min_days` days, at the same position, by a DIFFERENT manager.
-
-    Explicitly speculative, and the copy on any page rendering this must say
-    so plainly: this is CORRELATION, not proof of intent. Two managers can
-    easily and independently spot the same real-world opportunity (an
-    injury, a fixture swing, a breakout performance everyone watched) without
-    either one 'copying' the other — documented as a real limitation here
-    rather than overclaimed, same honesty standard as the rest of this
-    module (e.g. the historical-auction survivorship-bias disclosure).
-    Position match is the only 'type' signal used (the one dimension every
-    claim reliably carries) — a coarse proxy, not a claim of identical
-    players or roles."""
-    executed = [p for p in claim_pairs if p.get('addPid') and p.get('dt') and p.get('addPos')]
-
-    def _parse(dt):
-        try:
-            return datetime.fromisoformat(str(dt))
-        except (ValueError, TypeError):
-            return None
-
-    parsed = [(p, _parse(p['dt'])) for p in executed]
-    parsed = [(p, d) for p, d in parsed if d is not None]
-    parsed.sort(key=lambda pd: pd[1])
-
-    rows = []
-    for i, (leader, leader_dt) in enumerate(parsed):
-        for follower, follower_dt in parsed[i + 1:]:
-            gap_days = (follower_dt - leader_dt).total_seconds() / 86400.0
-            if gap_days > min_days:
-                break  # parsed is time-sorted -- nothing further out can qualify either
-            if follower['manager'] == leader['manager'] or gap_days <= 0:
-                continue
-            if follower['addPos'] != leader['addPos']:
-                continue
-            rows.append({
-                'leader': leader['manager'], 'leaderPlayer': leader['addPlayer'], 'leaderPos': leader['addPos'],
-                'leaderBid': leader.get('bid'), 'leaderDt': leader['dt'],
-                'follower': follower['manager'], 'followerPlayer': follower['addPlayer'],
-                'followerBid': follower.get('bid'), 'followerDt': follower['dt'],
-                'gapDays': round(gap_days, 2),
-            })
-    rows.sort(key=lambda r: r['gapDays'])
-    return rows
 
 
 def outcome_flipping_decisions(state, players, thin_margin=2.5, verify_tol=3.0):
