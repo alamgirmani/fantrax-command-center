@@ -22,3 +22,9 @@ def test_schedule_luck_gw9(state, golden):
 def test_efficiency_dpp_is_not_rounded_to_whole_dollars(state, players):
     board = efficiency.efficiency_board(state, players)
     assert any(0 < t["auction_dpp"] < 1 for t in board["teams"]), "sub-$1 $/pt exists and must survive to the page"
+
+
+def test_wire_board_gw9(state, golden):
+    from kbp.analytics import wire_board
+
+    golden("wire_board_gw9", wire_board.board(state))

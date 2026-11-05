@@ -16,7 +16,6 @@ league keeper mean.
 """
 
 import glob
-import html
 import json
 import os
 import re
@@ -29,7 +28,6 @@ from kbp.paths import API_DIR, SCORING_RULES, STATE_PATH
 ME = "Emperors United"
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
 MAXPOS = {"D": 5, "M": 5, "F": 3}
-esc = html.escape
 
 
 def _latest(pattern):
@@ -148,13 +146,12 @@ def _best_xi(players):
     return best
 
 
-def build_card(state):
-    d = compute(state)
-    if not d:
-        return ""
-    rows, me = d["rows"], d["me"]
-    base, xi = _best_xi(me)
-    pool = [
+TOP_N = {"D": 6, "M": 5, "F": 4}  # rows shown per position
+
+
+def _candidates(rows):
+    """Unowned players worth listing: 4+ games, 2+ appearances in the last three gameweeks, an expectation."""
+    return [
         r
         for r in rows.values()
         if r["owner"] in ("FA", "WW")
@@ -163,61 +160,71 @@ def build_card(state):
         and r["exp"] is not None
         and r["pos"] in MAXPOS
     ]
-    for r in pool:
-        r["lift"] = _best_xi(me + [r])[0] - base
 
-    def tbl(pos, n):
-        c = sorted([r for r in pool if r["pos"] == pos], key=lambda r: -r["exp"])[:n]
-        out = ""
-        for r in c:
-            l3 = f"{r['l3']:.1f}" if r["l3"] is not None else "&mdash;"
-            rep = f"{r['rep']:.1f}" if r["rep"] is not None else "&mdash;"
-            wire = "Waivers (Thu)" if r["owner"] == "WW" else "Free agent"
-            out += (
-                f"<tr><td>{esc(r['name'])}</td><td>{esc(r['team'])}</td><td>{wire}</td>"
-                f'<td class="num">{r["gp"]:.0f}</td><td class="num">{r["fpg"]:.1f}</td><td class="num">{rep}</td>'
-                f'<td class="num">{l3}</td><td class="num">{r["app3"]}/3</td>'
-                f'<td class="num">{r["exp_play"]:.1f}</td><td class="num">{r["p_play"] * 100:.0f}%</td>'
-                f'<td class="num"><b>{r["exp"]:.1f}</b></td><td class="num">{r["lift"]:+.1f}</td></tr>'
-            )
-        names = {"D": "Defenders", "M": "Midfielders", "F": "Forwards"}
-        return (
-            f'<h3 style="font-size:13px;margin:12px 0 4px;">{names[pos]}</h3>'
-            '<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Club</th><th>Wire</th>'
-            '<th class="num">GP</th><th class="num">FP/G</th><th class="num">Repeatable FP/G</th><th class="num">Last 3 FP/G</th>'
-            '<th class="num">Played last 3</th><th class="num">Expected if he plays</th><th class="num">Plays next GW</th>'
-            f'<th class="num">Expected points</th><th class="num">Lifts your XI /wk</th></tr></thead><tbody>{out}</tbody></table></div>'
-        )
 
-    bench = sorted(
-        [r for r in me if r["pos"] in MAXPOS and r["exp"] is not None and r not in xi and r["app3"] >= 2],
-        key=lambda r: r["exp_play"],
-    )
-    # drop room = bench players whose HEALTHY value is lowest (what the pool can replicate);
-    # injured / returning stars are holds: the 7-slot bench is free storage and the pool can't replace them
-    drop = ", ".join(f"{esc(r['name'])} ({r['exp_play']:.1f} when fit)" for r in bench[:3])
-    cur_active = [
-        rows[p]
+def _drop_room(me, xi, n=3):
+    """Bench players the pool can replace: healthy (2+ of the last 3 games), lowest value when fit.
+    Injured or returning players are holds: the 7-slot bench is free storage and the pool has no equal."""
+    bench = [r for r in me if r["pos"] in MAXPOS and r["exp"] is not None and r not in xi and r["app3"] >= 2]
+    return sorted(bench, key=lambda r: r["exp_play"])[:n]
+
+
+def _current_lock_total(d):
+    """Expected points of the lineup as currently locked (ACTIVE slots), on the same basis as the best XI."""
+    rows = d["rows"]
+    return sum(
+        rows[p]["exp"]
         for p, v in d["owned"].items()
         if v[0] == ME and v[1] == "ACTIVE" and p in rows and rows[p]["exp"] is not None and rows[p]["pos"] in MAXPOS
-    ]
-    cur_tot = sum(r["exp"] for r in cur_active)
+    )
+
+
+def _row(r):
+    return {
+        "name": r["name"],
+        "team": r["team"],
+        "pool": r["owner"],  # "WW" waivers (Thursday clear) or "FA" free agent
+        "pos": r["pos"],
+        "gp": r["gp"],
+        "fpg": r["fpg"],
+        "repeatable_fpg": r["rep"],
+        "last3_fpg": r["l3"],
+        "appearances_last3": r["app3"],
+        "expected_if_plays": r["exp_play"],
+        "p_plays": r["p_play"],
+        "expected": r["exp"],
+        "lift": r["lift"],
+    }
+
+
+def board(state):
+    """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
+    Emperors United's best XI. None until a roster lock and a wire-status pull exist."""
+    d = compute(state)
+    if not d:
+        return None
+    base, xi = _best_xi(d["me"])
+    pool = _candidates(d["rows"])
+    for r in pool:
+        r["lift"] = _best_xi(d["me"] + [r])[0] - base
     top = max(pool, key=lambda r: r["lift"], default=None)
-    lead = ""
-    if top:
-        lead = (
-            f"Best single add for {ME}: <b>{esc(top['name'])}</b> ({top['pos']}, {'waivers' if top['owner'] == 'WW' else 'free agent'}), "
-            f"worth <b>{top['lift']:+.1f} expected points a week</b> on top of your best XI ({base:.1f}; your current lock scores {cur_tot:.1f} on the same basis). "
-            f"Holds, not drops: injured or returning players are valued at what they score when fit, since the bench holds 7. Drop room is only healthy bench players (2+ of the last 3 games) with the lowest fit value: {drop}."
-        )
-    return f"""<div class="card">
-  <h2>Wire board &mdash; best unowned players by expected points</h2>
-  <p class="card-sub">{lead}</p>
-  <p class="card-sub">Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points = expected FP/G if he plays &times; chance he plays. The first blends the pre-season model with the games so far: a player&rsquo;s own record counts n/(n+K) (K 2&ndash;3), repeatable points (tackles, key passes, clearances, aerials, interceptions, shots on target) at full weight, goals/assists/clean sheets at 25&ndash;60%, and the pre-season prior fades as games accumulate (trusted least for defenders, whose pre-season numbers barely matched results). Chance he plays = how often players with that many appearances in the last three weeks played the next one (0: 6%, 1: 45%, 2: 62%, 3: 89%). Keepers are not ranked: nothing predicted a keeper&rsquo;s next week better than the keeper average. Out-of-sample on GW4&ndash;9 this beats the position average by 0.27 RMSE and the old pre-season blend by 0.06. Lift assumes at most 5 D, 5 M, 3 F. Wire status as of {esc(d["wire_file"][12:22])}, lineup {esc(re.search(r"gw\d+", d["rosters_file"]).group(0).upper())} lock.</p>
-  {tbl("D", 6)}{tbl("M", 5)}{tbl("F", 4)}
-</div>"""
+    tables = {
+        pos: [_row(r) for r in sorted((r for r in pool if r["pos"] == pos), key=lambda r: -r["exp"])[:n]]
+        for pos, n in TOP_N.items()
+    }
+    return {
+        "team": ME,
+        "wire_date": re.search(r"\d{4}-\d{2}-\d{2}", d["wire_file"]).group(0),
+        "lineup_gw": re.search(r"gw\d+", d["rosters_file"]).group(0).upper(),
+        "best_xi_total": base,
+        "current_lock_total": _current_lock_total(d),
+        "best_add": _row(top) if top else None,
+        "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in _drop_room(d["me"], xi)],
+        "tables": tables,
+    }
 
 
 if __name__ == "__main__":
-    s = state_io.load_state(json_path=STATE_PATH)
-    print(build_card(s)[:3000])
+    import json
+
+    print(json.dumps(board(state_io.load_state(json_path=STATE_PATH)), indent=2)[:3000])

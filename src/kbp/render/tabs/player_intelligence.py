@@ -24,12 +24,8 @@ zero upload UI, fully baked at build time from live_pipeline.py, regenerated
 by Claude every time new gameweek files come in.
 """
 
-import os
-
 from kbp.analytics import players as aplayers
-from kbp.domain import players as dplayers
 from kbp.ingest import state_io as state_io
-from kbp.paths import STATE_PATH, TABS_DIR
 from kbp.render.render_utils import esc, eu_row, fmt1, money, pos_badge
 
 CATEGORY_LABELS = {
@@ -220,11 +216,8 @@ def build_traits_section(state, players):
 """
 
 
-def build_page(state_path=STATE_PATH):
-    state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
-    players = state_io.build_players_index()
-    dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
-    dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
+def build_page(season, boards):
+    state, players = season.state, season.players
 
     section = f"""<style>
 {SHELL_EXTRA_CSS}
@@ -244,11 +237,3 @@ def build_page(state_path=STATE_PATH):
 </script>
 """
     return section
-
-
-if __name__ == "__main__":
-    section = build_page()
-    out_path = str(TABS_DIR / "tab_player_intelligence.html")
-    with open(out_path, "w") as f:
-        f.write(section)
-    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

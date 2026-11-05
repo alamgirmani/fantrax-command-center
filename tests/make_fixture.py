@@ -14,6 +14,11 @@ FILES = [
     "data/raw/2026-27/free_agent_pool_2627.csv",
     "data/raw/2026-27/players_2627_live.csv",
     "data/reference/fair_value_v3_full.csv",
+    "data/reference/projections_2627_v2.csv",
+    "data/reference/stats_2627/outfield_2526.csv",
+    "data/reference/stats_2627/gk_2526.csv",
+    "data/raw/2026-27/api/rosters_gw10_2026-11-03.json",
+    "data/raw/2026-27/api/wire_status_2026-11-03.json",
 ]
 
 if __name__ == "__main__":

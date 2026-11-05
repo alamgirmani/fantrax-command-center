@@ -31,12 +31,9 @@ or import build_page(state, computed, players, ...) from build_live_state.py's
 weekly driver once that's wired up.
 """
 
-import os
-
 from kbp import league as league
 from kbp.domain import standings as standings
 from kbp.ingest import state_io as state_io
-from kbp.paths import STATE_PATH, TABS_DIR
 from kbp.render.render_utils import esc, eu_attr, fmt1
 
 # ---------------------------------------------------------------------------
@@ -265,12 +262,12 @@ def _edge_kpi_row(state):
     return f'<div class="kpi-row">{cells}</div>'
 
 
-def build_page(state_path=STATE_PATH):
+def build_page(season, boards):
     """Edge Lab (replaced the SWOT page 2026-11-03). Every card is a measured test that
     recomputes from state on every rebuild -- see edge_lab.py. Nothing static."""
     from kbp.analytics import edge_lab
 
-    state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
+    state = season.state
     cards = edge_lab.build_cards(state)
     schedule_luck = (
         standings.real_schedule_luck(state["matchups"], state["standings_weeks"]) if state.get("matchups") else []
@@ -309,11 +306,3 @@ def build_page(state_path=STATE_PATH):
 </script>
 """
     return section
-
-
-if __name__ == "__main__":
-    section = build_page()
-    out_path = str(TABS_DIR / "tab_swot_behavior.html")
-    with open(out_path, "w") as f:
-        f.write(section)
-    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

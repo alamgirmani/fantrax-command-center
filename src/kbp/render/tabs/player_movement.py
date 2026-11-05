@@ -43,17 +43,13 @@ the mirror image of the undervalued-metrics "hidden gems" read elsewhere
 in this system, which rewards catching production BEFORE it shows up.
 """
 
-import os
-
 from kbp import league as league
 from kbp.analytics import movement as movement
 from kbp.analytics import players as aplayers
 from kbp.analytics import waivers as waivers
-from kbp.domain import players as dplayers
 from kbp.domain import rules as rules
 from kbp.ingest import loaders
 from kbp.ingest import state_io as state_io
-from kbp.paths import STATE_PATH, TABS_DIR
 from kbp.render.render_utils import esc, eu_row, fmt1, money, pos_badge
 
 TYPE_LABEL = {"auction": "Auction", "waiver_add": "Waiver", "trade_in": "Trade"}
@@ -372,13 +368,8 @@ def build_budget_card(budget_rows):
 PAGE_SIZE_MOVEMENT_LOG = 25
 
 
-def build_page(state_path=STATE_PATH):
-    state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
-
-    players_orig = state_io.build_players_index()
-    players_current = state_io.build_players_index()
-    dplayers.apply_ownership_updates(players_current, state["claim_pairs"], state.get("trade_events"))
-    dplayers.refresh_positions_from_live_stats(players_current, state.get("player_weeks"))
+def build_page(season, boards):
+    state, players_orig, players_current = season.state, season.players_orig, season.players
 
     timeline = movement.build_asset_timeline(state, players_orig, players_current)
     summary = movement.drop_pattern_summary(timeline)
@@ -423,11 +414,3 @@ def build_page(state_path=STATE_PATH):
 </script>
 """
     return section
-
-
-if __name__ == "__main__":
-    section = build_page()
-    out_path = str(TABS_DIR / "tab_player_movement.html")
-    with open(out_path, "w") as f:
-        f.write(section)
-    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

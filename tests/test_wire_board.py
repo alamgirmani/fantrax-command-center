@@ -1,0 +1,64 @@
+"""Wire board: the formation maths and the drop-room rule, on hand-built rows (no fixture dependency)."""
+
+from kbp.analytics import wire_board as wb
+
+
+def _p(name, pos, exp, app3=3, exp_play=None):
+    return {"name": name, "pos": pos, "exp": exp, "app3": app3, "exp_play": exp_play if exp_play is not None else exp}
+
+
+def _squad():
+    return (
+        [_p(f"D{i}", "D", 6 - i * 0.1) for i in range(6)]
+        + [_p(f"M{i}", "M", 5 - i * 0.1) for i in range(6)]
+        + [_p(f"F{i}", "F", 4 - i * 0.1) for i in range(4)]
+    )
+
+
+def test_best_xi_is_ten_outfielders_within_formation_limits():
+    total, xi = wb._best_xi(_squad())
+    counts = {pos: sum(p["pos"] == pos for p in xi) for pos in "DMF"}
+    assert len(xi) == 10
+    assert all(counts[pos] <= wb.MAXPOS[pos] for pos in "DMF")
+    assert total == sum(p["exp"] for p in xi)
+
+
+def test_best_xi_ignores_players_without_an_expectation():
+    squad = _squad() + [_p("Ghost", "D", None)]
+    _, xi = wb._best_xi(squad)
+    assert "Ghost" not in {p["name"] for p in xi}
+
+
+def test_adding_a_better_player_never_lowers_the_best_xi():
+    squad = _squad()
+    base, _ = wb._best_xi(squad)
+    assert wb._best_xi(squad + [_p("Star", "F", 9.0)])[0] >= base
+
+
+def test_drop_room_skips_players_who_barely_play_and_players_in_the_xi():
+    squad = _squad() + [_p("Injured", "M", 1.0, app3=0, exp_play=0.1)]
+    _, xi = wb._best_xi(squad)
+    names = {p["name"] for p in wb._drop_room(squad, xi)}
+    assert "Injured" not in names
+    assert not names & {p["name"] for p in xi}
+
+
+def test_candidates_need_games_recent_appearances_and_an_expectation():
+    row = lambda **k: {"owner": "FA", "gp": 5, "app3": 3, "exp": 4.0, "pos": "M", **k}  # noqa: E731
+    rows = {
+        "ok": row(),
+        "owned": row(owner="Rival"),
+        "new": row(gp=2),
+        "benched": row(app3=1),
+        "no_exp": row(exp=None),
+        "keeper": row(pos="G"),
+    }
+    assert [r for r in wb._candidates(rows)] == [rows["ok"]]
+
+
+def test_board_on_gw9_fixture_has_the_documented_shape(state):
+    b = wb.board(state)
+    assert set(b["tables"]) == {"D", "M", "F"}
+    assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
+    assert b["best_xi_total"] >= b["current_lock_total"]
+    assert b["best_add"]["lift"] >= 0

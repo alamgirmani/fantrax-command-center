@@ -25,15 +25,11 @@ resends the file" model as build_swot_behavior.py):
      bench players quietly outperforming ("undervalued bench").
 """
 
-import os
-
 from kbp import league as league
 from kbp.analytics import efficiency
 from kbp.analytics import fair_value as fair_value
 from kbp.analytics import waivers as waivers
-from kbp.domain import players as dplayers
 from kbp.ingest import state_io as state_io
-from kbp.paths import STATE_PATH, TABS_DIR
 from kbp.render.jinja_env import ENV
 from kbp.render.render_utils import dpp
 
@@ -105,24 +101,14 @@ def build_market_efficiency_card(state, players):
 POS_LABEL = {"G": "Goalkeepers", "D": "Defenders", "M": "Midfielders", "F": "Forwards"}
 
 
-def build_page(state_path=STATE_PATH, board=None):
-    state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
-    players = state_io.build_players_index()
-    dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
-    dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
-
-    # 2026-11-13 trim (user: only dynamic content): the static draft-day
-    # report-card material (intro, KPI tiles, net-value chart, manager
-    # verdicts, 180-row list, method note) is cut from this tab -- it lives in
-    # the stashed auction_fair_value_v3.html. The waiver finder (total FP/G
-    # chase) is replaced by wire_board's repeatable-points board with
-    # authoritative waiver/FA status. build_waiver_finder_card is kept defined
-    # but never called.
-    from kbp.analytics import wire_board
-
+def build_page(season, boards):
+    """Wire & Spend tab. The wire board and efficiency numbers arrive as boards; the market card still
+    computes from the season (it is next to be split)."""
+    state, players = season.state, season.players
+    # The static draft-day report card lives in the stashed auction_fair_value_v3.html (2026-11-03 trim).
     cards = (
-        wire_board.build_card(state)
-        + build_efficiency_card(state, players, board)
+        ENV.get_template("wire_board.html.j2").render(board=boards["wire_board"])
+        + build_efficiency_card(state, players, boards["efficiency"])
         + build_market_efficiency_card(state, players)
     )
     return (
@@ -132,11 +118,3 @@ def build_page(state_path=STATE_PATH, board=None):
         + cards
         + "\n</section>\n<script>window.initTab_fairvalue = function(){};</script>\n"
     )
-
-
-if __name__ == "__main__":
-    out_html = build_page()
-    out_path = str(TABS_DIR / "tab_fairvalue_efficiency.html")
-    with open(out_path, "w") as f:
-        f.write(out_html)
-    print(f"Wrote {out_path}, {os.path.getsize(out_path) / 1024:.1f} KB")

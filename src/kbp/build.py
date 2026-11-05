@@ -129,43 +129,37 @@ COMMON_DATA = [STATE_REL, "config/**/*", "data/reference/**/*", "data/raw/2026-2
 
 DATA_OUT = BUILD / "data"
 
-TABS = [
-    ("swot_behavior", "tab_swot_behavior.html", []),
+TABS = [  # (module, output file, extra data patterns, boards the tab renders)
+    ("swot_behavior", "tab_swot_behavior.html", [], []),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
-        ["data/raw/2026-27/api/*", "@code/kbp/render/templates/*"],
-    ),  # Wire board reads the API pulls
-    ("player_intelligence", "tab_player_intelligence.html", []),
-    ("player_movement", "tab_player_movement.html", []),
-    ("bias_map_live", "tab_bias.html", []),
+        ["@code/kbp/render/templates/*"],
+        ["wire_board", "efficiency"],
+    ),
+    ("player_intelligence", "tab_player_intelligence.html", [], []),
+    ("player_movement", "tab_player_movement.html", [], []),
+    ("bias_map_live", "tab_bias.html", [], []),
 ]
 
 
-def _tab_fn(modname):
+def _board_fn(board):
     def run():
-        return importlib.import_module(f"kbp.render.tabs.{modname}").build_page()
+        from kbp.analytics.season import Season
+
+        return json.dumps(board.compute(Season()), indent=2, sort_keys=True)
 
     return run
 
 
-def _efficiency_json():
-    from kbp.analytics import efficiency
-    from kbp.domain import players as dplayers
-    from kbp.ingest import state_io
+def _tab_fn(modname, needs):
+    def run():
+        from kbp.analytics.season import Season
 
-    state = state_io.load_state(json_path=STATE_PATH)
-    players = state_io.build_players_index()
-    dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
-    dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
-    return json.dumps(efficiency.efficiency_board(state, players), indent=2, sort_keys=True)
+        boards = {n: json.loads((DATA_OUT / f"{n}.json").read_text()) for n in needs}
+        return importlib.import_module(f"kbp.render.tabs.{modname}").build_page(Season(), boards)
 
-
-def _fairvalue_fn():
-    # the page displays the numbers the data target wrote; it does not recompute them
-    from kbp.render.tabs import fairvalue_efficiency
-
-    return fairvalue_efficiency.build_page(board=json.loads((DATA_OUT / "efficiency.json").read_text()))
+    return run
 
 
 def _shell_fn():
@@ -176,15 +170,23 @@ def _shell_fn():
 
 
 def targets():
-    eff = Target(
-        "data:efficiency", DATA_OUT / "efficiency.json", "kbp.analytics.efficiency", _efficiency_json, COMMON_DATA
-    )
-    ts = [eff]
-    for m, out, extra in TABS:
-        t = Target(f"tab:{m}", TABS_DIR / out, f"kbp.render.tabs.{m}", _tab_fn(m), COMMON_DATA + extra)
-        if m == "fairvalue_efficiency":
-            t.fn, t.after = _fairvalue_fn, ["data:efficiency"]
-        ts.append(t)
+    from kbp.boards import BOARDS
+
+    ts = [
+        Target(f"data:{b.name}", DATA_OUT / f"{b.name}.json", b.module, _board_fn(b), COMMON_DATA + list(b.data))
+        for b in BOARDS.values()
+    ]
+    for m, out, extra, needs in TABS:
+        ts.append(
+            Target(
+                f"tab:{m}",
+                TABS_DIR / out,
+                f"kbp.render.tabs.{m}",
+                _tab_fn(m, needs),
+                COMMON_DATA + extra,
+                after=[f"data:{n}" for n in needs],
+            )
+        )
     ts.append(
         Target(
             "shell",

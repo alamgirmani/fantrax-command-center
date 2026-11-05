@@ -24,6 +24,18 @@ def fmt0(n):
     return Markup("&mdash;") if n is None else f"{round(n):,}"
 
 
+def f1(n):
+    return Markup("&mdash;") if n is None else f"{n:.1f}"
+
+
+def signed1(n):
+    return Markup("&mdash;") if n is None else f"{n:+.1f}"
+
+
+def pct0(p):
+    return Markup("&mdash;") if p is None else f"{p * 100:.0f}%"
+
+
 def user_row(name):
     return Markup(" style='font-weight:700;'") if name == league.USER_MGR else Markup("")
 
@@ -36,7 +48,7 @@ def make_env():
         lstrip_blocks=True,
         keep_trailing_newline=False,
     )
-    env.filters.update(money=money, dpp=dpp, fmt0=fmt0, user_row=user_row)
+    env.filters.update(money=money, dpp=dpp, fmt0=fmt0, f1=f1, signed1=signed1, pct0=pct0, user_row=user_row)
     return env
 
 
