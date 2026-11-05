@@ -79,8 +79,3 @@ def _publish(lg):
 
 
 _publish(LEAGUE)
-
-
-def use(lg):
-    """Make `lg` the active league for code that reads the module-level aliases."""
-    _publish(lg)

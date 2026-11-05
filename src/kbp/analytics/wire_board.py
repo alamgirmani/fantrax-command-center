@@ -21,6 +21,7 @@ import json
 import os
 import re
 import statistics as st
+from pathlib import Path
 
 from kbp.ingest import state_io as state_io
 from kbp.paths import API_DIR, SCORING_RULES, STATE_PATH
@@ -57,10 +58,10 @@ def compute(state):
     rf, wf = _latest("rosters_gw*.json"), _latest("wire_status_*.json")
     if not (rf and wf) or not state.get("player_weeks"):
         return None
-    ros = json.load(open(rf))["rosters"]
+    ros = json.loads(Path(rf).read_text())["rosters"]
     owned = {r["id"]: (t["teamName"], r["status"]) for t in ros.values() for r in t["rosterItems"]}
-    ww = set(json.load(open(wf))["ww"])
-    rules = json.load(open(SCORING_RULES))
+    ww = set(json.loads(Path(wf).read_text())["ww"])
+    rules = json.loads(Path(SCORING_RULES).read_text())
     C = _cum(state)
     last = max(g for p in C.values() for g in p["c"])
     prev = last - 3

@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import sys
+from pathlib import Path
 
 from kbp.paths import API_DIR, RAW_SEASON, STATE_PATH
 
@@ -40,9 +41,9 @@ def cmd_ingest(args):
     )
     mf, rf = _latest(f"matchups_gw{n}*.json"), _latest(f"rosters_gw{n}*.json")
     if mf:
-        kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.load(open(mf)), label)
+        kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(Path(mf).read_text()), label)
     if rf:
-        kwargs["api_rosters"] = fx.parse_api_team_rosters(json.load(open(rf)))
+        kwargs["api_rosters"] = fx.parse_api_team_rosters(json.loads(Path(rf).read_text()))
     kwargs = {k: (str(v) if hasattr(v, "exists") else v) for k, v in kwargs.items() if v is not None}
     print(f"{label}: ingesting {sorted(k for k in kwargs)} from {d}")
     if args.dry_run:

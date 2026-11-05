@@ -63,6 +63,7 @@ copy/adjust each time, not a fixed CLI.
 
 import json
 import os
+from pathlib import Path
 
 from kbp.analytics import fair_value as fair_value
 from kbp.analytics import movement as movement
@@ -102,8 +103,8 @@ def run_weekly_update(
 
     # ---- player stats (cumulative season totals) ----
     if of_csv_path or gk_csv_path:
-        of_text = open(of_csv_path).read() if of_csv_path else None
-        gk_text = open(gk_csv_path).read() if gk_csv_path else None
+        of_text = Path(of_csv_path).read_text() if of_csv_path else None
+        gk_text = Path(gk_csv_path).read_text() if gk_csv_path else None
         week = csvp.load_week(of_text, gk_text, gw_label)
         # replace-if-exists (re-running the same GW label overwrites, doesn't duplicate)
         state["player_weeks"] = [w for w in state["player_weeks"] if w["label"] != gw_label]
@@ -115,7 +116,7 @@ def run_weekly_update(
 
     # ---- claims & drops ----
     if claims_csv_path:
-        cf = csvp.parse_claims_file(open(claims_csv_path).read())
+        cf = csvp.parse_claims_file(Path(claims_csv_path).read_text())
         if cf["ok"]:
             pc = movement.pair_claims(cf["rows"], players, season_fpts_fn)
             # de-dupe against previously stored pairs by (manager, addPlayer, dropPlayer, gw)
@@ -131,7 +132,7 @@ def run_weekly_update(
 
     # ---- trades ----
     if trades_csv_path:
-        tf = csvp.parse_trades_file(open(trades_csv_path).read())
+        tf = csvp.parse_trades_file(Path(trades_csv_path).read_text())
         if tf["ok"]:
             gt = rules.group_trades(tf["rows"], players, season_fpts_fn)
             existing_keys = {(e["dt"], tuple(e["teams"])) for e in state["trade_events"]}
@@ -143,7 +144,7 @@ def run_weekly_update(
 
     # ---- standings ----
     if standings_csv_path:
-        sf = csvp.parse_standings_file(open(standings_csv_path).read())
+        sf = csvp.parse_standings_file(Path(standings_csv_path).read_text())
         if sf["ok"]:
             snap = {
                 "label": gw_label,
@@ -162,7 +163,7 @@ def run_weekly_update(
     if api_matchup_rows:
         state_io.ingest_gameweek_matchups(state, api_matchup_rows)
     elif matchups_csv_path:
-        matchup_rows = csvp.parse_gameweek_matchups(open(matchups_csv_path).read())
+        matchup_rows = csvp.parse_gameweek_matchups(Path(matchups_csv_path).read_text())
         state_io.ingest_gameweek_matchups(state, matchup_rows)
 
     # ---- starting XI ----
@@ -179,7 +180,7 @@ def run_weekly_update(
     elif team_roster_paths:
         roster_by_manager = {}
         for mgr, path in team_roster_paths.items():
-            roster_by_manager[mgr] = csvp.parse_team_roster_file(open(path).read())
+            roster_by_manager[mgr] = csvp.parse_team_roster_file(Path(path).read_text())
         state_io.ingest_team_rosters(state, gw_label, roster_by_manager)
         for mgr, roster in roster_by_manager.items():
             starting_xi_matched[mgr] = {pid for pid, p in roster.items() if p.get("status") == "Act"}

@@ -1,0 +1,58 @@
+{
+  "layering": [
+    [
+      "kbp.analytics.edge_lab",
+      "kbp.render.render_utils"
+    ]
+  ],
+  "long_functions": [
+    "kbp.analytics.edge_lab:claim_alpha",
+    "kbp.analytics.edge_lab:league_signal",
+    "kbp.analytics.edge_lab:recency_table",
+    "kbp.analytics.efficiency:efficiency_board",
+    "kbp.analytics.form_model:club_tests",
+    "kbp.analytics.movement:build_asset_timeline",
+    "kbp.analytics.movement:drop_pattern_summary",
+    "kbp.analytics.movement:failed_bid_summary",
+    "kbp.analytics.movement:outcome_flipping_decisions",
+    "kbp.analytics.players:engine_archetype_mismatch",
+    "kbp.analytics.players:manager_engines",
+    "kbp.analytics.players:player_traits",
+    "kbp.analytics.waivers:waiver_value_finder",
+    "kbp.analytics.wire_board:build_card",
+    "kbp.analytics.wire_board:compute",
+    "kbp.domain.players:apply_ownership_updates",
+    "kbp.domain.players:refresh_positions_from_live_stats",
+    "kbp.domain.rules:points_between",
+    "kbp.domain.rules:starting_xi_report",
+    "kbp.domain.standings:real_schedule_luck",
+    "kbp.ingest.csv_parsers:parse_gameweek_matchups",
+    "kbp.ingest.state_io:build_players_index",
+    "kbp.render.command_center:build",
+    "kbp.render.tabs.bias_map_live:build_headline_findings",
+    "kbp.render.tabs.bias_map_live:build_page",
+    "kbp.render.tabs.bias_map_live:pace_archetype_verdict",
+    "kbp.render.tabs.player_intelligence:build_engines_section",
+    "kbp.render.tabs.player_intelligence:build_traits_section",
+    "kbp.render.tabs.player_movement:build_regret_list",
+    "kbp.weekly:run_weekly_update"
+  ],
+  "ruff": {
+    "B007": 10,
+    "B023": 11,
+    "B905": 1,
+    "BLE001": 4,
+    "C401": 1,
+    "C408": 9,
+    "C416": 1,
+    "C901": 15,
+    "E731": 6,
+    "E741": 2,
+    "PERF102": 6,
+    "PERF401": 6,
+    "PERF403": 1,
+    "S110": 1,
+    "SIM108": 2,
+    "UP031": 1
+  }
+}

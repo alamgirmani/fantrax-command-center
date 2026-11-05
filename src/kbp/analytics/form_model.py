@@ -1,4 +1,5 @@
 """Expected FP/G if the player plays (and P(plays)) for the coming gameweek,
+from pathlib import Path
 from the pre-season model plus the live gameweeks. Empirical-Bayes, tuned and
 tested out of sample (leave-one-origin-out) on gameweeks 4-9.
 
@@ -16,15 +17,16 @@ Keepers: nothing predicts a keeper's next week better than the keeper average
 
 import itertools
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from kbp.analytics.form_data import load_state, weekly_rows
+from kbp.analytics.form_data import club_results, load_state, weekly_rows
 from kbp.paths import REFERENCE, SCORING_RULES
 
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
-RULES = json.load(open(SCORING_RULES))
+RULES = json.loads(Path(SCORING_RULES).read_text())
 
 
 def _w(pos, k):
@@ -59,7 +61,7 @@ def prepared(df):
     return df
 
 
-def features(df, t, target_gw=None):
+def features(df, t):
     """one row per player with >=1 appearance through gameweek t (data through t only)."""
     P = df[(df.gw <= t) & (df.played == 1)].sort_values("gw")
     g = P.groupby("pid")
@@ -234,12 +236,7 @@ def current_expectations(state=None, origins=range(3, 9)):
     return f, prm, last
 
 
-if __name__ == "__main__" and False:
-    pass
-
-
 # ---------------------------------------------------------------- club tests
-from kbp.analytics.form_data import club_results
 
 
 def club_tests(df, fx, seed=0):

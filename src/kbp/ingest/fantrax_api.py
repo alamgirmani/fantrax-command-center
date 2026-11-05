@@ -35,6 +35,7 @@ higher than any snapshot taken after that week's matches complete and lock.
 """
 
 import json
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Team ID -> canonical manager name. Fantrax's internal teamId is stable and
@@ -183,13 +184,15 @@ if __name__ == "__main__":
 
     FIX = str(API_DIR)
 
-    standings = parse_api_standings(json.load(open(f"{FIX}/getStandings_2026-09-05.json")))
+    standings = parse_api_standings(json.loads(Path(f"{FIX}/getStandings_2026-09-05.json").read_text()))
     assert standings["Emperors United"]["rank"] == 9, standings["Emperors United"]
     assert standings["Emperors United"]["record"] == "0-0-2"
     assert standings["Building Contrect"]["rank"] == 1
     print("parse_api_standings OK —", {m: d["rank"] for m, d in standings.items()})
 
-    matchups = parse_api_matchups(json.load(open(f"{FIX}/getMatchupScores_period2_2026-09-05.json")), "GW2")
+    matchups = parse_api_matchups(
+        json.loads(Path(f"{FIX}/getMatchupScores_period2_2026-09-05.json").read_text()), "GW2"
+    )
     eu_row = next(r for r in matchups if "Emperors United" in (r["away"], r["home"]))
     assert (
         eu_row["home"] == "Emperors United"
@@ -200,7 +203,7 @@ if __name__ == "__main__":
     assert eu_row["homeResult"] == "L" and eu_row["awayResult"] == "W"
     print("parse_api_matchups OK —", len(matchups), "matchups, EU row:", eu_row)
 
-    draft = parse_api_draft_results(json.load(open(f"{FIX}/getDraftResults_2026-09-05.json")))
+    draft = parse_api_draft_results(json.loads(Path(f"{FIX}/getDraftResults_2026-09-05.json").read_text()))
     assert len(draft) == 180
     assert draft[0]["manager"] == "TrustTheProcessFC" and draft[0]["bid"] == 476.0 and draft[0]["playerId"] == "05gcr"
     print("parse_api_draft_results OK —", len(draft), "picks, pick #1:", draft[0])

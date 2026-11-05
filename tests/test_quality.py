@@ -1,0 +1,46 @@
+"""Quality gates. Zero tolerance where it is already clean (dead code, F-class lint); a ratchet where it is not.
+The ratchet compares with tests/quality_baseline.json in BOTH directions: a regression fails, and an
+improvement also fails until the baseline is lowered (`python tests/quality.py`), so the file always
+equals reality and debt can only shrink."""
+
+import json
+
+import pytest
+
+from tests import quality as q
+
+
+@pytest.fixture(scope="module")
+def baseline():
+    return json.loads(q.BASELINE.read_text())
+
+
+def test_no_dead_code():
+    assert q.dead_code() == []
+
+
+def test_no_unreferenced_functions():
+    assert q.dead_functions() == []
+
+
+def test_layering_has_no_new_violations(baseline):
+    now = [list(v) for v in q.layering_violations()]
+    assert now == baseline["layering"], "layering changed: fix the new import, or lower the baseline if you removed one"
+
+
+def test_lint_counts_match_baseline(baseline):
+    now = q.ruff_counts()
+    worse = {k: v for k, v in now.items() if v > baseline["ruff"].get(k, 0)}
+    assert not worse, f"new lint findings: {worse}"
+    assert now == baseline["ruff"], "lint improved: run `python tests/quality.py` to lower the baseline"
+
+
+def test_functions_over_60_lines_match_baseline(baseline):
+    now = q.long_functions()
+    added = sorted(set(now) - set(baseline["long_functions"]))
+    assert not added, f"new long functions (split them): {added}"
+    assert now == baseline["long_functions"], "a long function shrank: run `python tests/quality.py`"
+
+
+def test_pyflakes_class_findings_are_zero():
+    assert not {k for k in q.ruff_counts() if k.startswith("F")}

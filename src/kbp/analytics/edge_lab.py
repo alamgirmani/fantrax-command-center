@@ -23,13 +23,14 @@ publish buy/sell lists built from component "luck".
 import collections
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 
 from kbp.paths import SCORING_RULES
 from kbp.render.render_utils import esc, eu_row
 
-RULES = json.load(open(SCORING_RULES))
+RULES = json.loads(Path(SCORING_RULES).read_text())
 # Categories that are outcomes of rare events rather than repeatable actions.
 NOISE_CATS = {"G", "AT", "YC", "RC", "PKM", "OG", "PKS", "GA"}
 SEASON_WEEKS = 38
@@ -743,7 +744,6 @@ def card_club_link(ct):
         if p in cf
     )
     rk = ct.get("pre_rank_r")
-    top = ct["table"]
     lead = (
         f"Club results are reconstructed from keeper and goal data (every club-match ties out to the summed player goals). Defenders and the keeper of one club move together in a match: "
         f"after removing each player's own average, teammates' same-week scores correlate at {co_dg[0]:.2f} (shuffled-club null {co_dg[1]:.2f}). "

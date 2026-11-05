@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from kbp.analytics.waivers import waiver_value_finder
 from kbp.domain.rules import POS_ORDER, points_since_acquisition
 
 PLAYER_TRAIT_MIN_WEEKS = 3
@@ -237,37 +236,6 @@ def manager_engines(players_index, latest_week, player_weeks=None):
             )
         buckets.sort(key=lambda x: -x["fpts"])
         out[mgr] = {"totalFpts": round(d["totalFpts"], 1), "buckets": buckets}
-    return out
-
-
-def engine_gems(engines, free_agent_rows, latest_week, players_index, per_mgr_n=3):
-    """For each manager, finds their best-producing NON-Premium bucket (their
-    real 'value engine' — Mid/Value/Waiver tier production, excluding an
-    expensive star's points since there's nothing hidden about a $250 player
-    already working) and checks whether that position's free-agent/waiver
-    pool still has players putting up a similar or better live rate — i.e.
-    "the type of player already working for you, still sitting in FA."
-    Skips managers with no live data yet, or whose entire live output is
-    Premium-tier (nothing non-premium to extend). Returns
-    {manager: {'engineBucket': bucket, 'gems': [fa rows]}}."""
-    if not latest_week:
-        return {}
-    fa_by_pos = waiver_value_finder(
-        free_agent_rows, latest_week, players_index=players_index, by_position=True, per_pos_n=max(per_mgr_n * 3, 10)
-    )
-    out = {}
-    for mgr, d in engines.items():
-        non_premium = [b for b in d["buckets"] if b["tier"] != "Premium" and b["fpts"] > 0]
-        if not non_premium:
-            continue
-        top = non_premium[0]
-        candidates = fa_by_pos.get(top["pos"], [])
-        beating = [r for r in candidates if r["signal"] == "beating projection"][:per_mgr_n]
-        if not beating:
-            beating = candidates[:per_mgr_n]
-        if not beating:
-            continue
-        out[mgr] = {"engineBucket": top, "gems": beating}
     return out
 
 

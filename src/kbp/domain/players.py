@@ -1,7 +1,5 @@
 """kbp.domain.players -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
 
-from kbp.ingest.state_io import build_players_index
-
 
 def refresh_positions_from_live_stats(players, player_weeks):
     """Position tags can go stale the exact same way ownership does, and by
@@ -145,25 +143,6 @@ def apply_ownership_updates(players, claim_pairs, trade_events=None):
                     # acquisition() works identically for both event types.
                     players[pid]["acquisition"] = "trade"
                     players[pid]["acquiredGw"] = evt.get("gw")
-    return players
-
-
-def load_players_index_reconciled(state, **build_players_index_kwargs):
-    """One-call wrapper around the exact three-line pattern every production
-    builder already used correctly: build_players_index() -> apply_ownership_
-    updates() -> refresh_positions_from_live_stats(). Added 2026-09-09 as a
-    footgun-guard, not a replacement -- none of the 6 production files that
-    already hand-inline this pattern correctly were touched, since each of
-    them needs BOTH a players_orig (draft-day) and a players_current
-    (reconciled) index side by side, which a single wrapper call can't hand
-    back as cleanly as two explicit build_players_index() calls does. This
-    exists so the NEXT one-off analysis script reaches for a single correct
-    call instead of re-deriving the three-line pattern from memory and
-    risking a skipped step (e.g. calling cost_points_list against an index
-    that was never ownership-reconciled)."""
-    players = build_players_index(**build_players_index_kwargs)
-    apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
-    refresh_positions_from_live_stats(players, state.get("player_weeks"))
     return players
 
 

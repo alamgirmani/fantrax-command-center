@@ -285,7 +285,7 @@ def run(force=False, verify_browser=True, tests=True, log=print) -> bool:
     if tests and not run_tests(log):
         log("=== tests FAILED; nothing built ===")
         return False
-    result = build_targets(force=force, log=log)
+    build_targets(force=force, log=log)
     before = SHELL_PATH.read_bytes() if SHELL_PATH.exists() else b""
     m = stamp_shell()
     changed = SHELL_PATH.read_bytes() != before

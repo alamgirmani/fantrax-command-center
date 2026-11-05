@@ -110,9 +110,6 @@ def build_page(state_path=STATE_PATH, board=None):
     players = state_io.build_players_index()
     dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
     dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
-    from kbp.ingest.loaders import load_free_agents as _load_free_agents
-
-    free_agent_rows = _load_free_agents()
 
     # 2026-11-13 trim (user: only dynamic content): the static draft-day
     # report-card material (intro, KPI tiles, net-value chart, manager

@@ -237,7 +237,6 @@ def _edge_kpi_row(state):
     )
     row = live.get(league.USER_MGR) or {}
     rec = ""
-    gap6 = None
     try:
         sl = standings.real_schedule_luck(state["matchups"], state["standings_weeks"])
         me = next(r for r in sl if r["manager"] == league.USER_MGR)

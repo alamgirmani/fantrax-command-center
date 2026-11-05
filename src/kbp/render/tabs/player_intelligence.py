@@ -89,10 +89,7 @@ def _trait_badge(tag):
     return f'<span class="pi-trait-badge {cls}">{esc(tag)}</span>'
 
 
-POS_LABEL_ENGINE = {"G": "Goalkeepers", "D": "Defenders", "M": "Midfielders", "F": "Forwards"}
-
-
-def build_engines_section(state, players, free_agent_rows):
+def build_engines_section(state, players):
     """'Which manager is gaining points using what type of players, and are
     any of those types still hidden in FA/waivers' — added 2026-08-27 per
     the user's direct redesign request. This is the section that didn't
@@ -108,7 +105,6 @@ def build_engines_section(state, players, free_agent_rows):
         )
 
     engines = aplayers.manager_engines(players, latest_week, player_weeks=state["player_weeks"])
-    gems = aplayers.engine_gems(engines, free_agent_rows, latest_week, players)
     if not engines:
         return (
             '<div class="card"><h2>Manager engines &mdash; who\'s gaining points using what type of players</h2>'
@@ -145,45 +141,6 @@ def build_engines_section(state, players, free_agent_rows):
         '<table class="data-table"><thead><tr><th>Manager</th><th class="num">Live FPts</th>'
         '<th>Value engine (best non-Premium bucket)</th><th class="num">Premium-tier share</th><th>Full breakdown</th></tr></thead>'
         f"<tbody>{''.join(rows_html)}</tbody></table>"
-    )
-
-    # Grouped by POSITION, not repeated per manager -- several managers can
-    # share the same engine position (e.g. everyone's value engine is
-    # defense), and the FA pool at that position is identical for all of
-    # them, so listing the same 3 names 6 times over was exactly the kind of
-    # static-looking repetition the user flagged ("get rid of as many static
-    # blocks... looking for information that's not visible on surface").
-    # One FA list per position, then which managers it applies to.
-    by_pos = {}
-    for mgr, _ in order:
-        g = gems.get(mgr)
-        if not g:
-            continue
-        by_pos.setdefault(g["engineBucket"]["pos"], {"gems": g["gems"], "managers": []})["managers"].append(
-            (mgr, g["engineBucket"])
-        )
-
-    def _gem_li(gm):
-        vs_proj = f"{gm['deltaPct']:+.0f}% vs. proj" if gm["deltaPct"] is not None else "no preseason proj."
-        return f"<li><b>{esc(gm['name'])}</b> ({esc(gm['team'])}) &mdash; {gm['actualFPG']} FP/G, {vs_proj}</li>"
-
-    pos_cards = []
-    for pos, d in by_pos.items():
-        gem_lis = "".join(_gem_li(gm) for gm in d["gems"])
-        who = ", ".join(
-            f"{esc(mgr)}{' (you)' if mgr == 'Emperors United' else ''} ({eng['share']:.0f}%)"
-            for mgr, eng in d["managers"]
-        )
-        pos_cards.append(
-            f'<div style="margin-bottom:14px;"><h3 style="font-size:13px;margin:0 0 4px;">{POS_LABEL_ENGINE.get(pos, pos)}</h3>'
-            f'<p style="font-size:11.5px;color:var(--text-secondary);margin:0 0 6px;">Engine for: {who}</p>'
-            f'<ul class="pi-mini-list">{gem_lis}</ul></div>'
-        )
-
-    gems_html = (
-        "".join(pos_cards)
-        if pos_cards
-        else '<p style="color:var(--text-muted);font-size:12px;">No non-Premium engine identified for any manager yet &mdash; sharpens as more gameweeks land.</p>'
     )
 
     return f"""
@@ -268,9 +225,6 @@ def build_page(state_path=STATE_PATH):
     players = state_io.build_players_index()
     dplayers.apply_ownership_updates(players, state["claim_pairs"], state.get("trade_events"))
     dplayers.refresh_positions_from_live_stats(players, state.get("player_weeks"))
-    from kbp.ingest.loaders import load_free_agents as _load_free_agents
-
-    free_agent_rows = _load_free_agents()
 
     section = f"""<style>
 {SHELL_EXTRA_CSS}
@@ -279,7 +233,7 @@ def build_page(state_path=STATE_PATH):
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Player Intelligence</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Where the points come from, and who plays every week</h1>
 
-  {build_engines_section(state, players, free_agent_rows)}
+  {build_engines_section(state, players)}
   {build_traits_section(state, players)}
 
 </section>
