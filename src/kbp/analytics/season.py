@@ -6,7 +6,8 @@ Boards and tabs ask the same Season for the same inputs, so two pages can never 
 import os
 from functools import cached_property
 from pathlib import Path
-from typing import Any
+
+import pandas as pd
 
 from kbp import league as league_config
 from kbp.analytics import form_model, timeline, waivers
@@ -40,7 +41,7 @@ class Season:
         return dplayers.current_index(self.players_orig, self.state)
 
     @cached_property
-    def expectations(self) -> Any:
+    def expectations(self) -> tuple[pd.DataFrame, dict[str, dict[str, float]], int]:
         """Next-gameweek expected points for every player (the tuned form model), computed once per Season so the
         cache lives exactly as long as the data it was computed from."""
         return form_model.current_expectations(self.state)
@@ -67,7 +68,7 @@ class Season:
         return timeline.drop_pattern_summary(self.timeline, self.league.departed)
 
     @cached_property
-    def reactive_pickups(self) -> Row:
+    def reactive_pickups(self) -> list[Row]:
         return timeline.reactive_pickup_watch(self.timeline, self.state["player_weeks"])
 
     @cached_property
