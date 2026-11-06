@@ -167,8 +167,8 @@ def _alpha_summary(out: Sequence[Row]) -> Row:
     rng = np.random.default_rng(3)
 
     def ci(v: Sequence[float]) -> tuple[float, float]:
-        v = np.asarray(v)
-        b = [v[rng.integers(0, len(v), len(v))].mean() for _ in range(1000)]
+        arr = np.asarray(v)
+        b = [arr[rng.integers(0, len(arr), len(arr))].mean() for _ in range(1000)]
         return float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))
 
     by: dict[str, list[float]] = collections.defaultdict(list)
