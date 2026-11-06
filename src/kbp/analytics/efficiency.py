@@ -66,15 +66,19 @@ def _pick_row(r: Row) -> Row:
     }
 
 
-def efficiency_board(state: SeasonState, players: PlayerIndex, lg: League) -> Row | None:
+def efficiency_board(
+    state: SeasonState, players: PlayerIndex, lg: League, auction_spend: Mapping[str, float]
+) -> Row | None:
     """{'teams': [...], 'steals': [...], 'concerns': [...], 'any_overspent': bool}, or None before any gameweek."""
     if not state["player_weeks"]:
         return None
-    auction_spend_fixed = waivers.auction_spend_by_manager()
+    auction_spend_fixed = auction_spend
     # Trade-budget net per manager: reuse waiver_budget_remaining's netting rather than re-deriving it.
     budget_by_mgr = {
         r["manager"]: r
-        for r in waivers.waiver_budget_remaining(state["claim_pairs"], lg, trade_events=state.get("trade_events"))
+        for r in waivers.waiver_budget_remaining(
+            state["claim_pairs"], lg, auction_spend, trade_events=state.get("trade_events")
+        )
     }
     teams = [_team_row(m, state, players, lg, auction_spend_fixed, budget_by_mgr) for m in lg.managers]
     teams.sort(key=lambda r: r["auction_dpp"] if r["auction_dpp"] is not None else float("inf"))

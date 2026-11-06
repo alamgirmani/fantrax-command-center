@@ -3,6 +3,7 @@
 import pytest
 
 from kbp.analytics import fair_value
+from kbp.ingest import loaders
 
 
 def _write(path, header, rows):
@@ -11,12 +12,12 @@ def _write(path, header, rows):
 
 @pytest.fixture
 def ref(tmp_path, monkeypatch):
-    monkeypatch.setattr(fair_value, "REFERENCE", tmp_path)
+    monkeypatch.setattr(loaders, "REFERENCE", tmp_path)
     return tmp_path
 
 
 def test_player_key_ignores_case_accents_and_punctuation():
-    assert fair_value._player_key("Ødegaard, Martin") == fair_value._player_key("odegaard martin")
+    assert loaders.player_key("Ødegaard, Martin") == loaders.player_key("odegaard martin")
 
 
 def test_dpp_is_total_over_total_not_a_mean_of_ratios():
@@ -26,9 +27,9 @@ def test_dpp_is_total_over_total_not_a_mean_of_ratios():
 
 
 def test_historical_loader_skips_missing_file_and_unreadable_rows(ref):
-    assert fair_value._load_historical_season_fpts("players_2425.csv") == {}
+    assert loaders.load_historical_season_fpts("players_2425.csv") == {}
     _write(ref / "players_2425.csv", ["Player", "FPts"], [["Bukayo Saka", 300], ["Nobody", ""]])
-    assert fair_value._load_historical_season_fpts("players_2425.csv") == {"bukayosaka": 300.0}
+    assert loaders.load_historical_season_fpts("players_2425.csv") == {"bukayosaka": 300.0}
 
 
 def test_waiver_market_buckets_by_claim_week_and_filters_bad_rows(ref):

@@ -180,6 +180,11 @@ def build_empty_state() -> SeasonState:
     }
 
 
+def load_state_or_empty(json_path: str | Path) -> SeasonState:
+    """The saved state, or a fresh empty season when none has been written yet."""
+    return load_state(json_path=json_path) if os.path.exists(json_path) else build_empty_state()
+
+
 def load_state(json_path: str | Path | None = None, json_text: str | None = None) -> SeasonState:
     """Load the season state and check its shape. Corrupt or misshapen data raises StateError."""
     if json_text is not None:

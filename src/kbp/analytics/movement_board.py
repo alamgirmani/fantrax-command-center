@@ -161,7 +161,9 @@ def board(season: Season) -> Row:
         "any_free_grabs": any(r["freeCount"] for r in sniper),
         "snipers": sniper_list(sniper),
         "budget": budget_list(
-            waivers.waiver_budget_remaining(state["claim_pairs"], season.league, trade_events=state.get("trade_events"))
+            waivers.waiver_budget_remaining(
+                state["claim_pairs"], season.league, season.auction_spend, trade_events=state.get("trade_events")
+            )
         ),
         "regret": regret_list(season.timeline),
         "reactive": reactive_list(season.reactive_pickups),

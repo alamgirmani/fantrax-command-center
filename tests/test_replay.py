@@ -6,6 +6,7 @@ import shutil
 import pytest
 
 from kbp import replay
+from kbp.ingest import loaders
 from kbp.paths import RAW_SEASON
 
 
@@ -67,8 +68,8 @@ def test_compare_names_what_differs(state):
 def test_latest_api_prefers_the_highest_dated_pull(tmp_path):
     for name in ("rosters_gw9_2026-10-25.json", "rosters_gw9_2026-10-29.json", "rosters_gw10_2026-11-03.json"):
         (tmp_path / name).write_text("{}")
-    assert replay.latest_api(tmp_path, "rosters_gw9*.json").name == "rosters_gw9_2026-10-29.json"
-    assert replay.latest_api(tmp_path, "rosters_gw1*.json").name == "rosters_gw10_2026-11-03.json"
+    assert loaders.latest_api(tmp_path, "rosters_gw9*.json").name == "rosters_gw9_2026-10-29.json"
+    assert loaders.latest_api(tmp_path, "rosters_gw1*.json").name == "rosters_gw10_2026-11-03.json"
 
 
 def test_compare_tolerates_keys_a_young_state_does_not_have_yet(state):

@@ -1,68 +1,25 @@
-"""
-build_live_state.py — the weekly driver. Run this whenever the user sends new
-GW files in chat (Tuesdays/Thursdays post-waiver, or ad hoc for trades/FA moves).
+"""The weekly driver: fold one gameweek's exports into the running season state.
 
-What it does:
-1. Loads the running season-state JSON (previous gameweeks already folded in).
-2. Ingests whichever new files/data were provided this run.
+`run_weekly_update` loads the state, ingests whichever inputs this run was given, and recomputes everything derived
+from it, then saves the state (validated, atomically) and returns it with a `computed` dict for the page builders.
+Every input is optional, so a run can carry only a claims log, or only an API pull.
 
-   As of 2026-09-06, the fxea API (Fantrax's private, account-gated API — see
-   fantrax_api.py for the credential/network story) is the PRIMARY source for
-   three of the five weekly inputs, with CSVs as backup only when the user's
-   desktop isn't linked that week:
-     - Real matchups + real rank: pass `api_matchup_rows` (from
-       fantrax_api.parse_api_matchups()) instead of `matchups_csv_path`.
-     - Team rosters + starting XI: pass `api_rosters` (from
-       fantrax_api.parse_api_team_rosters()) instead of `team_roster_paths`.
-       This also retires the old "type up who started" chat workflow — the
-       API's ACTIVE/RESERVE status is Fantrax's own lineup lock, not a
-       recollection.
-     - The API's getStandings gives the real rank/record too, but NOT the
-       per-manager FP/G, GP, or the G/OF/PBL split the detailed Standings CSV
-       carries — `standings_csv_path` (the detailed, multi-section export) is
-       STILL REQUIRED every week for that breakdown; nothing replaces it yet.
+Sources, by quality:
+  - Matchups and real rank: `api_matchup_rows` (fxea API) beat `matchups_csv_path` (the plain Standings export).
+  - Rosters and who started: `api_rosters` (Fantrax's own ACTIVE/RESERVE lock) beat `team_roster_paths` (per-manager
+    CSVs), which beat `starting_xi` (names typed in chat, matched against the players index).
+  - CSV only, no API equivalent: `of_csv_path` / `gk_csv_path` (per-player stats, the one hard dependency of almost
+    every board), `claims_csv_path`, `trades_csv_path`, and `standings_csv_path` (the FP/G and category-split
+    breakdown the API lacks).
 
-   Still CSV-only, no API equivalent exists:
-     - `of_csv_path` / `gk_csv_path` — per-player Outfielder/Goalkeeper FPts
-       stats. This is the one true hard dependency: player_weeks (and
-       everything downstream of it — Fair Value, Player Intelligence, Player
-       Movement, drop-pattern/reactive-pickup analysis, waiver value finder)
-       cannot be computed without it. The API has no per-player scoring
-       endpoint.
-     - `claims_csv_path` / `trades_csv_path` — waiver and trade activity logs.
-     - `standings_csv_path` — see above (rank now comes from the API, but the
-       FP/G + category-split breakdown still doesn't).
+`meta.elapsed_gw` is `len(standings_weeks)` and gates every "through GW N" label, so a gameweek only counts as loaded
+once its standings snapshot lands; matchups and rosters for a later week may be ingested earlier without moving it.
+A departed player that Fantrax still exports belongs in `config/overrides.yaml`, not in code.
 
-   IMPORTANT (2026-09-06): do not add a standings_weeks[gw] entry, and do not
-   let meta.elapsed_gw / weeks_loaded advance past a gameweek, until
-   standings_csv_path (and ideally of_csv_path/gk_csv_path) actually land —
-   state['meta']['elapsed_gw'] = len(standings_weeks) gates a lot of "through
-   GW N" display text downstream, and a mismatch between that label and
-   matchups/rosters data that's already a week ahead (from the API landing
-   before the CSVs do) would itself be a stale-content bug. It's fine and
-   safe to ingest api_matchup_rows/api_rosters for a gameweek in an earlier,
-   separate run before the CSVs arrive (they're self-contained, gated only by
-   their own gw_label key) — just don't expect elapsed_gw/rank displays
-   system-wide to reflect that gameweek until the standings snapshot lands
-   too, and rebuild pages only after that snapshot is in.
-
-   If the user says a departed-from-the-Premier-League player is relevant
-   this week, also add their name to live_pipeline.DEPARTED_PLAYERS before
-   rebuilding — Fantrax doesn't purge them from its exports, so without that
-   list they'll keep pricing/recommending as if still live.
-3. Recomputes everything derived (claim pairs, standings deltas, waiver pace,
-   starting-XI accuracy for all 10 managers) and appends this gameweek's
-   snapshot to the state.
-4. Writes the updated state back to live-season-state.json (Claude then pushes
-   this to the Project so it survives across sessions).
-
-This script is meant to be edited/invoked per-run (the exact set of files
-changes every week) — driven per gameweek by `kbp ingest` (kbp.cli), which
-supplies whatever files exist for that week.
+`kbp ingest GWn` (kbp.cli) is the normal entry point; `kbp.replay` drives the same function week by week.
 """
 
 import logging
-import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -124,7 +81,7 @@ def run_weekly_update(
     if players is None:
         players = state_io.build_players_index()
 
-    state = state_io.load_state(json_path=state_path) if os.path.exists(state_path) else state_io.build_empty_state()
+    state = state_io.load_state_or_empty(state_path)
 
     _ingest_player_stats(state, gw_label, of_csv_path, gk_csv_path)
     latest_week = state["player_weeks"][-1] if state["player_weeks"] else None

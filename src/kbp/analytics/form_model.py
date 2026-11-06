@@ -1,5 +1,4 @@
 """Expected FP/G if the player plays (and P(plays)) for the coming gameweek,
-from pathlib import Path
 from the pre-season model plus the live gameweeks. Empirical-Bayes, tuned and
 tested out of sample (leave-one-origin-out) on gameweeks 4-9.
 
@@ -16,20 +15,18 @@ Keepers: nothing predicts a keeper's next week better than the keeper average
 """
 
 import itertools
-import json
 from collections.abc import Iterable, Mapping, Sequence
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from kbp.analytics.form_data import Fixtures, club_results, weekly_rows
-from kbp.paths import REFERENCE, SCORING_RULES
+from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
 
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
-RULES = json.loads(Path(SCORING_RULES).read_text())
+RULES = loaders.load_scoring_rules()
 
 
 def _w(pos: str, k: str) -> float:
@@ -37,13 +34,7 @@ def _w(pos: str, k: str) -> float:
 
 
 def prior_table() -> tuple[pd.Series, pd.DataFrame]:
-    pj = pd.read_csv(REFERENCE / "projections_2627_v2.csv").set_index("PlayerID")["proj_FPG"]
-    of = pd.read_csv(REFERENCE / "stats_2627" / "outfield_2526.csv")
-    gk = pd.read_csv(REFERENCE / "stats_2627" / "gk_2526.csv")
-    prev = pd.concat([of, gk])
-    prev["pid"] = prev["ID"].str.strip("*")
-    prev = prev.set_index("pid")
-    return pj, prev
+    return loaders.load_projections().set_index("PlayerID")["proj_FPG"], loaders.load_prior_season_stats()
 
 
 def prepared(df: pd.DataFrame) -> pd.DataFrame:
@@ -395,7 +386,7 @@ def _club_feature_gain(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> Row:
 def _preseason_rank_corr(cr: pd.DataFrame) -> float | None:
     """Correlation between a club's pre-season projected rank and its live points; None when unavailable."""
     try:
-        pj = pd.read_csv(REFERENCE / "projections_2627_v2.csv").groupby("Team").teamRank.first()
+        pj = loaders.load_projections().groupby("Team").teamRank.first()
     except (OSError, ValueError):
         return None
     pts = cr.groupby("club").pts.sum()

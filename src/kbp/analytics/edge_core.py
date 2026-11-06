@@ -3,17 +3,15 @@ with the points split into categories, and the small statistics helpers (a corre
 flat data, split-half rates) the tests are built from."""
 
 import collections
-import json
 from collections.abc import Callable, Mapping, Sequence
-from pathlib import Path
 from typing import Any, TypedDict
 
 import numpy as np
 
-from kbp.paths import SCORING_RULES
+from kbp.ingest import loaders
 from kbp.records import Pid, SeasonState
 
-RULES: dict[str, Any] = json.loads(Path(SCORING_RULES).read_text())
+RULES: dict[str, Any] = loaders.load_scoring_rules()
 
 
 # Categories that are outcomes of rare events rather than repeatable actions.

@@ -1,14 +1,11 @@
 """What the money bought: dollars per fantasy point for rostered players, and how auction dollars compare with
 waiver dollars (this season live, and across the two prior seasons)."""
 
-import csv
-import os
-import re
 from collections.abc import Sequence
 
 from kbp.domain.rules import owner_points
-from kbp.ingest.csv_parsers import norm_name, to_float
-from kbp.paths import REFERENCE
+from kbp.ingest import loaders
+from kbp.ingest.csv_parsers import to_float
 from kbp.records import Manager, PlayerIndex, PlayerWeek, Row
 
 
@@ -83,27 +80,6 @@ WAIVER_GW_BUCKETS = [
 ]
 
 
-def _player_key(name: str | None) -> str:
-    """Aggressive diacritic- and punctuation-insensitive name key, for joining historical exports that share only
-    player names."""
-    return re.sub(r"[^a-z]", "", norm_name(name))
-
-
-def _load_historical_season_fpts(fname: str) -> dict[str, float]:
-    """{player_key: season-total FPts} from a players_20XX.csv end-of-season export; {} if the file is absent."""
-    path = REFERENCE / fname
-    out: dict[str, float] = {}
-    if not os.path.exists(path):
-        return out
-    with open(path) as f:
-        for r in csv.DictReader(f):
-            fp = to_float(r.get("FPts"), None)
-            if fp is None:
-                continue
-            out[_player_key(r.get("Player"))] = fp
-    return out
-
-
 def _dpp(rows: Sequence[Row]) -> Row:
     """Total $ over total points for rows with 'bid' and 'fpts' (not a mean of ratios, which one cheap high
     scorer would dominate). Lower is more efficient."""
@@ -123,30 +99,28 @@ def historical_waiver_market_efficiency() -> Row:
     survival."""
     rows = []
     for season, claims_file, players_file in HIST_SEASONS:
-        season_fpts = _load_historical_season_fpts(players_file)
-        path = REFERENCE / claims_file
-        if not os.path.exists(path) or not season_fpts:
+        season_fpts = loaders.load_historical_season_fpts(players_file)
+        if not season_fpts:
             continue
-        with open(path) as f:
-            for r in csv.DictReader(f):
-                if r.get("Type") != "Claim":
-                    continue
-                bid = to_float(r.get("Bid"), None)
-                if not bid or bid <= 0:
-                    continue
-                fpts = season_fpts.get(_player_key(r.get("Player")))
-                if not fpts or fpts <= 0:
-                    continue
-                gw = to_float(r.get("Gameweek"), None)
-                if gw is None:
-                    continue
-                gw = int(gw)
-                bucket = next((label for label, lo, hi in WAIVER_GW_BUCKETS if lo <= gw <= hi), None)
-                if not bucket:
-                    continue
-                rows.append(
-                    {"season": season, "player": r.get("Player"), "bid": bid, "fpts": fpts, "gw": gw, "bucket": bucket}
-                )
+        for r in loaders.load_historical_claims(claims_file):
+            if r.get("Type") != "Claim":
+                continue
+            bid = to_float(r.get("Bid"), None)
+            if not bid or bid <= 0:
+                continue
+            fpts = season_fpts.get(loaders.player_key(r.get("Player")))
+            if not fpts or fpts <= 0:
+                continue
+            gw = to_float(r.get("Gameweek"), None)
+            if gw is None:
+                continue
+            gw = int(gw)
+            bucket = next((label for label, lo, hi in WAIVER_GW_BUCKETS if lo <= gw <= hi), None)
+            if not bucket:
+                continue
+            rows.append(
+                {"season": season, "player": r.get("Player"), "bid": bid, "fpts": fpts, "gw": gw, "bucket": bucket}
+            )
     overall = _dpp(rows)
     by_bucket = {label: _dpp([r for r in rows if r["bucket"] == label]) for label, _, _ in WAIVER_GW_BUCKETS}
     return {"rows": rows, "overall": overall, "byBucket": by_bucket}
@@ -160,24 +134,7 @@ def historical_auction_market_efficiency() -> Row:
     Survivorship-biased: only the 180 players good enough to be drafted again in 2026-27 appear, so a $200 bust
     who was never rostered again is missing. That should make every tier look better than the true market, so a
     finding that survives it (the premium tier still the worst value) is conservative."""
-    fpts_hist = {}
-    path = REFERENCE / "draft26_with_history.csv"
-    if os.path.exists(path):
-        with open(path) as f:
-            for r in csv.DictReader(f):
-                fpts_hist[r["PlayerID"]] = {
-                    "2024-25": to_float(r.get("FPts_2425"), None),
-                    "2025-26": to_float(r.get("FPts_2526"), None),
-                }
-    bid_hist = {}
-    path = REFERENCE / "fair_value_with_history.csv"
-    if os.path.exists(path):
-        with open(path) as f:
-            for r in csv.DictReader(f):
-                bid_hist[r["PlayerID"]] = {
-                    "2024-25": to_float(r.get("bid_2425"), None),
-                    "2025-26": to_float(r.get("bid_2526"), None),
-                }
+    fpts_hist, bid_hist = loaders.load_auction_history()
     rows = []
     for pid, fpts_by_season in fpts_hist.items():
         bids_by_season = bid_hist.get(pid, {})

@@ -7,7 +7,6 @@ exports are missing, because the stats are cumulative snapshots and the analysis
 hole would silently shift every later week."""
 
 import json
-import re
 import tempfile
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -16,7 +15,7 @@ from typing import Any
 
 from kbp import gameweek, weekly
 from kbp.ingest import fantrax_api as fx
-from kbp.ingest import state_io
+from kbp.ingest import loaders, state_io
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
 from kbp.paths import API_DIR, RAW_SEASON
@@ -33,12 +32,6 @@ def available_weeks(raw_dir: str | Path = RAW_SEASON) -> list[int]:
     """Gameweek numbers that have a gwNN folder, ascending."""
     nums = (gameweek.number(p.name) for p in Path(raw_dir).glob("gw[0-9]*") if p.is_dir())
     return sorted(n for n in nums if n is not None)
-
-
-def latest_api(api_dir: str | Path, pattern: str) -> Path | None:
-    """The most recently dated API pull matching the pattern (highest numbers in the file name), or None."""
-    files = sorted(Path(api_dir).glob(pattern), key=lambda f: [int(x) for x in re.findall(r"\d+", f.name)])
-    return files[-1] if files else None
 
 
 def week_inputs(
@@ -60,7 +53,10 @@ def week_inputs(
         "standings_csv_path": detailed or plain,
         "matchups_csv_path": plain if detailed else None,
     }
-    matchups, rosters = latest_api(api_dir, f"matchups_gw{n}*.json"), latest_api(api_dir, f"rosters_gw{n}*.json")
+    matchups, rosters = (
+        loaders.latest_api(api_dir, f"matchups_gw{n}*.json"),
+        loaders.latest_api(api_dir, f"rosters_gw{n}*.json"),
+    )
     if matchups:
         kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(matchups.read_text()), label, team_ids)
     if rosters:

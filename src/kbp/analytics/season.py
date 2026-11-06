@@ -3,7 +3,6 @@
 Boards and tabs ask the same Season for the same inputs, so two pages can never derive "the players" or
 "the timeline" differently (the drift the house rules warn about)."""
 
-import os
 from functools import cached_property
 from pathlib import Path
 
@@ -26,9 +25,7 @@ class Season:
 
     @cached_property
     def state(self) -> SeasonState:
-        if os.path.exists(self.state_path):
-            return state_io.load_state(json_path=self.state_path)
-        return state_io.build_empty_state()
+        return state_io.load_state_or_empty(self.state_path)
 
     @cached_property
     def players_orig(self) -> PlayerIndex:
@@ -57,6 +54,11 @@ class Season:
     def draft_picks(self) -> list[DraftPick]:
         """Fantrax's record of the auction (who drafted whom, at what bid), including players cut before GW1."""
         return loaders.load_draft_picks(self.league.team_ids)
+
+    @cached_property
+    def auction_spend(self) -> dict[str, float]:
+        """What each manager bid at the live auction (a draft-day fact; the money is gone even if the player is cut)."""
+        return loaders.load_auction_spend()
 
     @cached_property
     def timeline(self) -> Timeline:

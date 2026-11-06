@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 
 from kbp import gameweek
-from kbp.paths import RAW_SEASON
+from kbp.ingest import loaders
 from kbp.records import SeasonState
 
 type Fixtures = dict[int, dict[str, tuple[str, str]]]  # gameweek -> club -> (opponent, 'H' | 'A')
@@ -56,7 +56,7 @@ def _opp(s: str | None) -> tuple[str | None, str | None]:
 def fixtures(state: SeasonState) -> Fixtures:
     """{gw: {club: (opp, 'H'/'A')}} for GW1..latest+1."""
     fx: Fixtures = {}
-    pre = pd.read_csv(RAW_SEASON / "players_2627_live.csv")
+    pre = loaders.load_live_fixtures_table()
     fx[1] = {}
     for _, r in pre.iterrows():
         o, ha = _opp(str(r["Opponent"]))

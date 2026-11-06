@@ -3,7 +3,6 @@
 Decisions (does the label hold, which finding leads) are made here and stored as tags and numbers; the page
 template only chooses wording. No HTML in this module."""
 
-import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
 
@@ -13,7 +12,6 @@ from kbp.analytics.edge_lab import LUCK_PTS
 from kbp.analytics.season import Season
 from kbp.domain import standings
 from kbp.ingest import loaders
-from kbp.paths import REFERENCE
 from kbp.records import PlayerIndex, Row, SeasonState
 
 # Words in an archetype label that claim a churn frequency. Whole distinctive words only: a substring hint once
@@ -358,7 +356,7 @@ def board(season: Season) -> Row:
     state, players = season.state, season.players
     lg = season.league
     managers, user = lg.managers, lg.user_team
-    profiles = json.loads((REFERENCE / "manager_profiles_v2.json").read_text())
+    profiles = loaders.load_manager_profiles()
     pace_rows = waivers.waiver_pace_table(
         state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn(), lg
     )

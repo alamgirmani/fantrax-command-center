@@ -1,14 +1,11 @@
 """Waiver and free-agent behaviour: who snipes free pickups, how fast each manager transacts against history, how
 much budget is left, and which undrafted free agents are beating their projection."""
 
-import csv
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 
 from kbp.domain.rules import POS_ORDER
-from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, to_float
+from kbp.ingest.csv_parsers import _parse_pos_eligible, to_float
 from kbp.league import League
-from kbp.paths import RAW_SEASON
 from kbp.records import ClaimPair, Manager, PlayerIndex, PlayerWeek, Row, StandingsWeek, TradeEvent
 
 
@@ -109,24 +106,10 @@ def waiver_pace_table(
     return rows
 
 
-def auction_spend_by_manager(rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv") -> dict[Manager, float]:
-    """Total each manager bid at the live auction: a draft-day fact that does not change when a pick is later
-    dropped (the money is gone either way). The waiver pool is separate: WAIVER_BASE plus whatever of the
-    auction purse went unspent."""
-    spend: dict[Manager, float] = {}
-    with open(rosters_csv_path) as f:
-        for r in csv.DictReader(f):
-            mgr = canon_mgr(r.get("CurrentTeam"))
-            if not mgr:
-                continue
-            spend[mgr] = spend.get(mgr, 0.0) + to_float(r.get("Bid"), 0.0)
-    return spend
-
-
 def waiver_budget_remaining(
     claim_pairs: Sequence[ClaimPair],
     lg: League,
-    rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv",
+    auction_spend: Mapping[Manager, float],
     trade_events: Sequence[TradeEvent] | None = None,
 ) -> list[Row]:
     """What each manager has left: budgetRemaining = season budget - auction spend - waiver spend +/- budget
@@ -135,7 +118,6 @@ def waiver_budget_remaining(
 
     Returns [{manager, auctionSpend, waiverSpend, tradeBudgetNet, totalSpend, budgetRemaining}], tightest budget
     first: who is closest to being priced out."""
-    auction_spend = auction_spend_by_manager(rosters_csv_path)
     waiver_spend: dict[Manager, float] = {}
     for p in claim_pairs:
         mgr = p.get("manager")

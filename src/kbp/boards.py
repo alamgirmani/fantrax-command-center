@@ -51,7 +51,7 @@ BOARDS = {
         Board(
             "efficiency",
             "kbp.analytics.efficiency",
-            lambda s: efficiency.efficiency_board(s.state, s.players, s.league),
+            lambda s: efficiency.efficiency_board(s.state, s.players, s.league, s.auction_spend),
         ),
         Board(
             "wire_board",

@@ -1,8 +1,8 @@
 """Wire Board: best unowned players ranked by REPEATABLE points, and what each
 would add to Emperors United's expected XI. Self-recomputing from:
-  - live-season-state.json (cumulative per-GW player stats)
-  - api_fixtures/rosters_gw*.json (latest = who is owned, EU lineup)
-  - api_fixtures/wire_status_*.json (latest = which unowned players are on
+  - the season state (cumulative per-GW player stats)
+  - data/raw/2026-27/api/rosters_gw*.json (latest = who is owned, EU lineup)
+  - data/raw/2026-27/api/wire_status_*.json (latest = which unowned players are on
     waivers (Thu clear) vs free agents)
   - scoring_rules.json (league weights)
 Method is the Edge Lab's: categories that repeat (tackles, key passes,
@@ -15,13 +15,9 @@ r~0.32). Keepers: points repeat at r~0.19, so they are shrunk hard to the
 league keeper mean.
 """
 
-import glob
-import json
-import os
 import re
 import statistics as st
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -29,7 +25,7 @@ import pandas as pd
 from kbp import gameweek
 from kbp.analytics import form_model
 from kbp.analytics.form_data import weekly_rows
-from kbp.paths import API_DIR, SCORING_RULES
+from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
 
 ME = "Emperors United"
@@ -44,15 +40,6 @@ def _first_match(pattern: str, text: str) -> str:
     if m is None:
         raise ValueError(f"{pattern!r} not found in {text!r}")
     return m.group(0)
-
-
-def _latest(pattern: str) -> str | None:
-    fs = glob.glob(str(API_DIR / pattern))
-
-    def key(f: str) -> list[int]:
-        return [int(x) for x in re.findall(r"\d+", os.path.basename(f))]
-
-    return max(fs, key=key) if fs else None
 
 
 def _cum(state: SeasonState) -> Cum:
@@ -123,13 +110,12 @@ def _attach_expectations(rows: Mapping[str, Row], fx_: pd.DataFrame) -> None:
 
 
 def compute(state: SeasonState, expectations: Any = None) -> Row | None:
-    rf, wf = _latest("rosters_gw*.json"), _latest("wire_status_*.json")
-    if not (rf and wf) or not state.get("player_weeks"):
+    snapshot = loaders.load_wire_snapshot()
+    if snapshot is None or not state.get("player_weeks"):
         return None
-    ros = json.loads(Path(rf).read_text())["rosters"]
-    owned = {r["id"]: (t["teamName"], r["status"]) for t in ros.values() for r in t["rosterItems"]}
-    ww = set(json.loads(Path(wf).read_text())["ww"])
-    rules = json.loads(Path(SCORING_RULES).read_text())
+    owned = {r["id"]: (t["teamName"], r["status"]) for t in snapshot["rosters"].values() for r in t["rosterItems"]}
+    ww = snapshot["ww"]
+    rules = loaders.load_scoring_rules()
     C = _cum(state)
     last = max(g for p in C.values() for g in p["c"])
     rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in C.items()}
@@ -143,8 +129,8 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
         "me": [rows[p] for p, v in owned.items() if v[0] == ME and p in rows],
         "owned": owned,
         "last": last,
-        "rosters_file": os.path.basename(rf),
-        "wire_file": os.path.basename(wf),
+        "rosters_file": snapshot["rosters_file"],
+        "wire_file": snapshot["wire_file"],
         "gk_mean": st.mean(gks) if gks else 0.0,
     }
 

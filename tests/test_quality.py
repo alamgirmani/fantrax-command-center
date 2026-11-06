@@ -83,3 +83,20 @@ def test_only_the_process_edges_read_the_active_league():
         name for name, f in q.modules() if any(_reads_active_league(n) for n in ast.walk(ast.parse(f.read_text())))
     }
     assert readers <= allowed, f"read the active league directly: {sorted(readers - allowed)}"
+
+
+DISK_CALLS = {"open", "read_text", "read_bytes", "read_csv", "read_json", "glob", "rglob", "iterdir", "exists"}
+
+
+def test_analytics_never_touches_the_disk_itself():
+    """Analytics are functions of what kbp.ingest.loaders (or the season state) hand them, so a missing or odd file is
+    dealt with in one place and every board can be tested from plain data."""
+    offenders = []
+    for path in sorted((q.PKG / "analytics").glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Call):
+                fn = node.func
+                name = fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else None
+                if name in DISK_CALLS:
+                    offenders.append(f"{path.name}:{node.lineno} {name}")
+    assert not offenders, offenders
