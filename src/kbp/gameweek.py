@@ -2,20 +2,21 @@
 so every conversion goes through here instead of a private regex per module."""
 
 import re
+from typing import Any
 
 
-def number(label):
+def number(label: Any) -> int | None:
     """The gameweek number in a label ("GW10", "gw10", "10", 10), or None when there is none."""
     m = re.search(r"\d+", "" if label is None else str(label))
     return int(m.group()) if m else None
 
 
-def label(n):
+def label(n: int) -> str:
     """The state's spelling of gameweek n: "GW10"."""
     return f"GW{n}"
 
 
-def canonical(value):
+def canonical(value: Any) -> str | None:
     """ "2" or 2 -> "GW2"; an existing label is returned in canonical form; blank/None -> None; text with no
     number comes back stripped and unchanged, so callers can tell it was not a gameweek."""
     if value is None:
@@ -27,7 +28,7 @@ def canonical(value):
     return label(n) if n is not None else text
 
 
-def sort_key(label_):
+def sort_key(label_: Any) -> tuple[bool, int]:
     """Sort labels numerically ("GW10" after "GW2"); labels with no number sort last."""
     n = number(label_)
     return (n is None, n or 0)

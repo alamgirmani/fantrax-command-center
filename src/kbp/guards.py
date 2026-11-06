@@ -1,6 +1,8 @@
 """Regression and unique-card guards (house-rules.md rule 7). A cut card or reverted fix is
 protected here so it cannot come back unnoticed."""
 
+import re
+
 REGRESSION_GUARD = [
     (
         "Bias Map is now live &mdash; testing archetypes, not restating projections",
@@ -134,8 +136,6 @@ def check_guards(html):
     rebuilt shell and fails loudly (returns False, printed reasons) rather
     than silently, per house-rules.md rule #7 -- a cut card or reverted bug
     fix is protected here so it can't come back unnoticed."""
-    import re
-
     ok = True
 
     for forbidden, note in REGRESSION_GUARD:

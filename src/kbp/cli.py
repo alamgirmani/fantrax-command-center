@@ -1,9 +1,12 @@
-"""kbp command line: `kbp ingest GW10`, `kbp build`, `kbp release`, `kbp check`."""
+"""kbp command line: `kbp ingest GW10`, `kbp build`, `kbp release`, `kbp check`.
+
+The command bodies import their heavy dependencies (pandas, the analytics, playwright) when they run, so
+`kbp --help` and argument errors answer at once. This is the one module where that is deliberate."""
 
 import argparse
 import sys
 
-from kbp import gameweek
+from kbp import gameweek, league
 from kbp.paths import RAW_SEASON, STATE_PATH
 
 
@@ -19,7 +22,7 @@ def cmd_ingest(args):
             f"standings_detailed.csv, standings.csv, trades_cumulative.csv)."
         )
 
-    kwargs = replay.week_inputs(n)
+    kwargs = replay.week_inputs(n, league.LEAGUE.team_ids)
     print(f"{label}: ingesting {sorted(k for k in kwargs)} from {d}")
     if args.dry_run:
         return 0
@@ -33,7 +36,7 @@ def cmd_replay(args):
     from kbp import replay
     from kbp.ingest.state_io import load_state
 
-    result = replay.replay(through=args.through)
+    result = replay.replay(league.LEAGUE, through=args.through)
     print(f"replayed {len(result.replayed)} week(s): {', '.join(result.replayed) or 'none'}")
     if result.stopped_at:
         print(f"stopped at {result.stopped_at}: {result.reason}")
@@ -64,7 +67,7 @@ def cmd_check(args):
     from kbp import invariants
 
     bad = 0
-    for name, problems in invariants.run_all(state).items():
+    for name, problems in invariants.run_all(state, league.LEAGUE).items():
         print(f"  {'ok  ' if not problems else 'FAIL'} {name}")
         for p in problems[:5]:
             print(f"       {p}")

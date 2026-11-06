@@ -51,7 +51,7 @@ class Season:
     @cached_property
     def draft_picks(self):
         """Fantrax's record of the auction (who drafted whom, at what bid), including players cut before GW1."""
-        return loaders.load_draft_picks()
+        return loaders.load_draft_picks(self.league.team_ids)
 
     @cached_property
     def timeline(self):

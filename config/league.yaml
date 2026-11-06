@@ -18,6 +18,20 @@ managers:
   - TrustTheProcessFC
   - Building Contrect
 
+# Fantrax's internal team ids -> canonical manager. teamId is stable and encoding-safe; teamName comes back
+# mangled for any name with a non-ASCII character (UTF-8 read as Latin-1), so the API parsers key off the id.
+team_ids:
+  f4joh944ms4ko7z2: Building Contrect
+  zhus7e23ms4ko7z3: Sutta_Vada_London
+  koguszkrms4ko7z3: "Goal Digger's XI"
+  h1h1ieabms4ko7z2: Grey Wardens
+  hi9y8jrcms4ko7z2: TrustTheProcessFC
+  06uwgjr7ms4ko7z2: "Pontifex ⚜️"
+  8w95t9w3ms4ko7z2: Masters xi
+  nvf6xy8sms4ko7z2: Red Pichu1117
+  254ny96bms4ko7z3: Emperors United
+  c1p2t8xtms4ko7z3: Feviquick 11
+
 # Confirmed 2026-08-27: $1,500 season purse = $1,000 live-auction purse plus a
 # separate $500 waiver base. Unspent auction money also funds waivers, so the
 # waiver pool is WAIVER_BASE + (AUCTION - auction_spend).

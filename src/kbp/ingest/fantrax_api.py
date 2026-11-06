@@ -1,66 +1,29 @@
-"""
-fantrax_api.py — parses Fantrax's fxea JSON endpoints (the private per-account
-API key the user obtained from their own Fantrax account, 2026-09-05) into the
-exact same shapes live_pipeline.py's CSV parsers already produce, so nothing
-downstream (ingest_gameweek_matchups, blended_team_ranks, build_players_index,
-etc.) needs to change — only how the raw data gets INTO this module changes.
+"""Parsers for Fantrax's fxea JSON endpoints (getMatchupScores, getTeamRosters, getDraftResults).
 
-How this is fetched: this sandbox's own network egress is blocked from
-reaching fantrax.com directly (confirmed 2026-09-05 — org policy rejects the
-CONNECT), and WebFetch returns a bare 400 with no body for every leagueId-
-scoped endpoint (only the account-level getLeagues call succeeds through it).
-The one channel that works is the user's own linked-computer browser pane
-(mcp__remote-devices__Claude_Browser__navigate + get_page_text) — confirmed
-2026-09-05 to return byte-identical data to the user's own manual browser
-fetch. So the weekly flow is: Claude drives that browser to each endpoint
-URL, saves the raw JSON response to a local file, then calls the parse_*
-function here on it. This is NOT a one-shot Python script callable from
-Bash — Bash can't reach the host. If the user's desktop isn't linked/open
-that week, fall back to asking for the usual CSV exports (see
-build_live_state.py's module docstring).
+They return the same shapes the CSV parsers produce, so nothing downstream cares which channel a week's data
+came from. Parsers take the league's teamId -> manager map (config/league.yaml `team_ids`) as an argument.
 
-Endpoint base: https://www.fantrax.com/fxea/general/<name>?leagueId=<id>
-(userSecretId only required for getLeagues, which maps it to leagueId/teamId
-— see .secrets/fantrax_api.json for the stored league/team IDs). Config is
-never embedded in any HTML this project delivers to the user (see that file's
-own note) — used only here, server-side, during a weekly rebuild.
+How the JSON is fetched: this sandbox cannot reach fantrax.com, so the weekly flow drives the user's own
+browser to each endpoint (https://www.fantrax.com/fxea/general/<name>?leagueId=<id>), saves the raw response
+under data/raw/2026-27/api/, and parses it from there. The private API key is never written to any file the
+project delivers.
 
-Known real gotcha (confirmed 2026-09-05): getStandings's totalPointsFor is a
-LIVE, continuously-updating season-to-date figure — it already includes
-whatever fraction of the CURRENT, still in-progress gameweek has been played,
-even though rank/W-D-L only updates once a gameweek fully concludes. Do not
-treat totalPointsFor as "through gameweek N" without checking games_played /
-that the gameweek has actually finished — for an in-progress week it will be
-higher than any snapshot taken after that week's matches complete and lock.
+Known gotcha (confirmed 2026-09-05): getStandings's totalPointsFor is a live, season-to-date figure. It
+already includes whatever part of the current, unfinished gameweek has been played, while rank and W-D-L only
+update when a gameweek concludes. Do not read it as "through gameweek N" without checking that the gameweek
+has finished.
 """
 
-from kbp.ingest.csv_parsers import to_float
+from collections.abc import Mapping
+from typing import Any
 
-# ---------------------------------------------------------------------------
-# Team ID -> canonical manager name. Fantrax's internal teamId is stable and
-# encoding-safe (unlike teamName, which comes back mangled for any manager
-# name with a non-ASCII character — "Goal Diggerâ€™s XI", "Pontifex âšœï¸" — a
-# UTF-8-read-as-Latin-1 mangling). Keying everything off teamId and mapping
-# to the canonical name here avoids ever having to pattern-match a mangled
-# string. Confirmed against getLeagues + getDraftResults + getStandings +
-# getMatchupScores + getTeamRosters, 2026-09-05 (all 10 teamIds seen and
-# cross-checked against known real bids/records from the CSV-based pipeline).
-# ---------------------------------------------------------------------------
-TEAM_ID_TO_MGR = {
-    "f4joh944ms4ko7z2": "Building Contrect",
-    "zhus7e23ms4ko7z3": "Sutta_Vada_London",
-    "koguszkrms4ko7z3": "Goal Digger's XI",
-    "h1h1ieabms4ko7z2": "Grey Wardens",
-    "hi9y8jrcms4ko7z2": "TrustTheProcessFC",
-    "06uwgjr7ms4ko7z2": "Pontifex ⚜️",
-    "8w95t9w3ms4ko7z2": "Masters xi",
-    "nvf6xy8sms4ko7z2": "Red Pichu1117",
-    "254ny96bms4ko7z3": "Emperors United",
-    "c1p2t8xtms4ko7z3": "Feviquick 11",
-}
+from kbp.ingest.csv_parsers import matchup_results, to_float
+from kbp.records import DraftPick, GwLabel, Manager, Matchup, RosterItem
+
+type TeamIds = Mapping[str, Manager]  # Fantrax teamId -> canonical manager
 
 
-def parse_api_matchups(obj, gw_label):
+def parse_api_matchups(obj: Mapping[str, Any], gw_label: GwLabel, team_ids: TeamIds) -> list[Matchup]:
     """getMatchupScores's raw {'matchups': [...], 'period': N} -> the same
     flat-row shape parse_gameweek_matchups() produces from the CSV matchup
     file: list of {gw, away, home, awayFPts, homeFPts, awayResult,
@@ -71,20 +34,15 @@ def parse_api_matchups(obj, gw_label):
     known result before trusting it blindly (period 2 returned GW2's real
     scores when checked 2026-09-05, so period N = GWN so far, but this
     hasn't been confirmed for every week of the season)."""
-    out = []
+    out: list[Matchup] = []
     for m in obj.get("matchups", []):
         away, home = m["away"], m["home"]
-        away_mgr = TEAM_ID_TO_MGR.get(away.get("teamId"))
-        home_mgr = TEAM_ID_TO_MGR.get(home.get("teamId"))
+        away_mgr = team_ids.get(away.get("teamId"))
+        home_mgr = team_ids.get(home.get("teamId"))
         if not away_mgr or not home_mgr:
             continue
         away_fpts, home_fpts = to_float(away.get("score")), to_float(home.get("score"))
-        if away_fpts > home_fpts:
-            away_result, home_result = "W", "L"
-        elif away_fpts < home_fpts:
-            away_result, home_result = "L", "W"
-        else:
-            away_result, home_result = "D", "D"
+        away_result, home_result = matchup_results(away_fpts, home_fpts)
         out.append(
             {
                 "gw": gw_label,
@@ -99,7 +57,7 @@ def parse_api_matchups(obj, gw_label):
     return out
 
 
-def parse_api_team_rosters(obj):
+def parse_api_team_rosters(obj: Mapping[str, Any], team_ids: TeamIds) -> dict[Manager, list[RosterItem]]:
     """getTeamRosters's raw {'period': N, 'rosters': {teamId: {teamName,
     rosterItems: [{id, position, status}]}}} -> {manager: [{playerId, pos,
     status}]}, status one of 'ACTIVE'/'RESERVE' (Fantrax's own record of who
@@ -109,9 +67,9 @@ def parse_api_team_rosters(obj):
     against live_pipeline.build_players_index()'s pid-keyed dict at call
     time, since that index is already the single source of truth for names
     and stays a one-line lookup rather than a duplicated mapping here."""
-    out = {}
+    out: dict[Manager, list[RosterItem]] = {}
     for team_id, team in obj.get("rosters", {}).items():
-        mgr = TEAM_ID_TO_MGR.get(team_id)
+        mgr = team_ids.get(team_id)
         if not mgr:
             continue
         out[mgr] = [
@@ -121,16 +79,16 @@ def parse_api_team_rosters(obj):
     return out
 
 
-def parse_api_draft_results(obj):
+def parse_api_draft_results(obj: Mapping[str, Any], team_ids: TeamIds) -> list[DraftPick]:
     """getDraftResults -> list of {pick, manager, bid, playerId}, sorted by
     pick order (matches the CSV draft-log's own row order). draftState should
     read 'completed' for this season's already-finished auction; this is
     useful mainly as a standing cross-check against the existing draft CSVs
     (both must agree exactly, since it's the same real auction) rather than
     a live-updating input — the draft doesn't change after the fact."""
-    out = []
+    out: list[DraftPick] = []
     for p in obj.get("draftPicks", []):
-        mgr = TEAM_ID_TO_MGR.get(p.get("teamId"))
+        mgr = team_ids.get(p.get("teamId"))
         out.append(
             {"pick": p.get("pick"), "manager": mgr, "bid": to_float(p.get("bid"), None), "playerId": p.get("playerId")}
         )

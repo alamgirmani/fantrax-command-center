@@ -38,3 +38,18 @@ max-complexity = 10
 fail_under = 90          # a floor, raised as coverage grows; never lowered
 show_missing = true
 skip_covered = true
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/kbp"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+ignore_missing_imports = true
+
+# Ratchet: modules listed here must annotate every function. Add a module when it is done; never remove one.
+[[tool.mypy.overrides]]
+module = ["kbp.records", "kbp.paths", "kbp.league", "kbp.gameweek"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true

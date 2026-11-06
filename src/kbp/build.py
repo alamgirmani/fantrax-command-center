@@ -22,7 +22,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from kbp.analytics.season import Season
+from kbp.boards import BOARDS, to_json
+from kbp.guards import check_guards
 from kbp.paths import BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
+from kbp.render import command_center
+from kbp.render.command_center import publishable
+from kbp.verify import verify
 
 STAMPS = BUILD / ".stamps"
 CORE = BUILD / ".core" / "shell.html"
@@ -146,9 +152,6 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
 
 def _board_fn(board):
     def run():
-        from kbp.analytics.season import Season
-        from kbp.boards import to_json
-
         return to_json(board.compute(Season()))
 
     return run
@@ -156,8 +159,6 @@ def _board_fn(board):
 
 def _tab_fn(modname, needs):
     def run():
-        from kbp.analytics.season import Season
-
         boards = {n: json.loads((DATA_OUT / f"{n}.json").read_text()) for n in needs}
         return importlib.import_module(f"kbp.render.tabs.{modname}").build_page(Season(), boards)
 
@@ -165,15 +166,11 @@ def _tab_fn(modname, needs):
 
 
 def _shell_fn():
-    from kbp.render import command_center
-
     path = command_center.build(out_path=CORE)
     return Path(path).read_text()
 
 
 def targets():
-    from kbp.boards import BOARDS
-
     ts = [
         Target(f"data:{b.name}", DATA_OUT / f"{b.name}.json", b.module, _board_fn(b), COMMON_DATA + list(b.data))
         for b in BOARDS.values()
@@ -291,9 +288,6 @@ def run_tests(log=print) -> bool:
 
 def run(force=False, verify_browser=True, tests=True, log=print) -> bool:
     """Order: tests, build, guards, browser check. Any failure stops delivery."""
-    from kbp.guards import check_guards
-    from kbp.verify import verify
-
     log("=== kbp build ===")
     if tests and not run_tests(log):
         log("=== tests FAILED; nothing built ===")
@@ -314,8 +308,6 @@ def release(log=print) -> bool:
     """Build the page that gets published, and only from committed code. The footer names a commit; if the tree
     has uncommitted changes that commit does not describe the page, so the release is refused before anything is
     built. On success writes the publishable fragment (no document wrapper) to build/release/."""
-    from kbp.render.command_center import publishable
-
     changes = working_tree_changes()
     if changes:
         log("=== release REFUSED: uncommitted changes; commit first, then release ===")

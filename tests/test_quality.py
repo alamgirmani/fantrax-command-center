@@ -64,7 +64,7 @@ def test_pyflakes_class_findings_are_zero():
 
 def test_only_the_process_edges_read_the_active_league():
     """Analysis takes a League argument. Only the code that chooses the league may import the module."""
-    allowed = {"kbp.weekly", "kbp.analytics.season", "kbp.ingest.csv_parsers", "kbp.league"}
+    allowed = {"kbp.cli", "kbp.weekly", "kbp.analytics.season", "kbp.ingest.csv_parsers", "kbp.league"}
     readers = {
         name
         for name, f in q.modules()

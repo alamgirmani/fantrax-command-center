@@ -31,9 +31,9 @@ def test_rerunning_is_idempotent(state_copy):
     assert second["meta"]["weeks_loaded"] == first["meta"]["weeks_loaded"]
 
 
-def test_api_rosters_become_the_starting_xi_and_a_report_per_manager(state_copy):
+def test_api_rosters_become_the_starting_xi_and_a_report_per_manager(state_copy, lg):
     obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text())
-    rosters = fantrax_api.parse_api_team_rosters(obj)
+    rosters = fantrax_api.parse_api_team_rosters(obj, lg.team_ids)
     state, computed = weekly.run_weekly_update("GW10", api_rosters=rosters, state_path=state_copy)
     assert set(computed["startingXiReports"]) == set(rosters)
     assert "GW10" in state["team_rosters"]

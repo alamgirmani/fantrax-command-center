@@ -3,6 +3,7 @@ holds the weekly facts the data cannot detect (injured / departed players)."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -15,28 +16,29 @@ class League:
     season: str
     season_gws: int
     user_team: str
-    managers: tuple
-    budgets: dict
-    renames: dict
-    model: dict
-    projected: tuple
-    departed: frozenset = field(default_factory=frozenset)
-    injured: dict = field(default_factory=dict)  # name -> note
+    managers: tuple[str, ...]
+    budgets: dict[str, float]
+    renames: dict[str, str]
+    team_ids: dict[str, str]  # Fantrax teamId -> canonical manager
+    model: dict[str, Any]
+    projected: tuple[dict[str, Any], ...]
+    departed: frozenset[str] = field(default_factory=frozenset)
+    injured: dict[str, str] = field(default_factory=dict)  # name -> note
 
     @property
-    def season_budget(self):
+    def season_budget(self) -> float:
         return self.budgets["season"]
 
     @property
-    def auction_budget(self):
+    def auction_budget(self) -> float:
         return self.budgets["auction"]
 
     @property
-    def waiver_base_budget(self):
+    def waiver_base_budget(self) -> float:
         return self.budgets["waiver_base"]
 
 
-def load_league(league_path=None, overrides_path=None):
+def load_league(league_path: str | Path | None = None, overrides_path: str | Path | None = None) -> League:
     league_path = Path(league_path or CONFIG / "league.yaml")
     overrides_path = Path(overrides_path or CONFIG / "overrides.yaml")
     cfg = yaml.safe_load(league_path.read_text(encoding="utf-8"))
@@ -50,6 +52,7 @@ def load_league(league_path=None, overrides_path=None):
         managers=tuple(cfg["managers"]),
         budgets=dict(cfg["budgets"]),
         renames=dict(cfg["renames"]),
+        team_ids=dict(cfg["team_ids"]),
         model=dict(cfg["model"]),
         projected=tuple(dict(p) for p in cfg["projected"]),
         departed=frozenset(d["player"] for d in (ov.get("departed") or [])),

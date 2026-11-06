@@ -17,13 +17,13 @@ def raw(tmp_path):
     return d
 
 
-def test_week_inputs_uses_the_files_that_exist_and_drops_the_rest():
-    kw = replay.week_inputs(9)
+def test_week_inputs_uses_the_files_that_exist_and_drops_the_rest(lg):
+    kw = replay.week_inputs(9, lg.team_ids)
     assert {"of_csv_path", "gk_csv_path", "claims_csv_path", "standings_csv_path"} <= set(kw)
     assert "api_rosters" not in kw  # no pull for this week: dropped, not None
     assert kw["matchups_csv_path"].endswith("standings.csv")  # the plain export beside the detailed one
     assert all(isinstance(v, str) or not hasattr(v, "exists") for v in kw.values())
-    assert replay.week_inputs(99) == {}
+    assert replay.week_inputs(99, lg.team_ids) == {}
 
 
 def test_a_week_is_replayable_only_with_both_player_stats_exports(raw):
@@ -33,22 +33,22 @@ def test_a_week_is_replayable_only_with_both_player_stats_exports(raw):
     assert replay.available_weeks(raw) == [1]
 
 
-def test_replay_of_the_real_raw_folder_stops_at_the_first_gap():
-    result = replay.replay()  # GW1 and GW2 lack a complete set in the frozen fixture, or some later week does
+def test_replay_of_the_real_raw_folder_stops_at_the_first_gap(lg):
+    result = replay.replay(lg)  # GW1 and GW2 lack a complete set in the frozen fixture, or some later week does
     assert result.stopped_at is not None and result.reason
     assert result.replayed == [f"GW{n}" for n in range(1, len(result.replayed) + 1)]  # no holes before the stop
 
 
-def test_replay_folds_a_week_and_is_deterministic(raw):
-    first = replay.replay(raw_dir=raw, api_dir=raw / "no_api")
-    second = replay.replay(raw_dir=raw, api_dir=raw / "no_api")
+def test_replay_folds_a_week_and_is_deterministic(raw, lg):
+    first = replay.replay(lg, raw_dir=raw, api_dir=raw / "no_api")
+    second = replay.replay(lg, raw_dir=raw, api_dir=raw / "no_api")
     assert first.replayed == ["GW1"] and first.stopped_at is None
     assert first.state["player_weeks"] and first.state["standings_weeks"][0]["label"] == "GW1"
     assert replay.compare(first.state, second.state, first.replayed) == []
 
 
-def test_a_missing_folder_is_reported_as_the_stopping_point(raw):
-    result = replay.replay(raw_dir=raw, api_dir=raw / "no_api", through=3)
+def test_a_missing_folder_is_reported_as_the_stopping_point(raw, lg):
+    result = replay.replay(lg, raw_dir=raw, api_dir=raw / "no_api", through=3)
     assert result.replayed == ["GW1"] and result.stopped_at == "GW2" and result.reason == "no raw folder"
 
 

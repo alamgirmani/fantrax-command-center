@@ -36,7 +36,7 @@ def latest_api(api_dir, pattern):
     return files[-1] if files else None
 
 
-def week_inputs(n, raw_dir=RAW_SEASON, api_dir=API_DIR):
+def week_inputs(n, team_ids, raw_dir=RAW_SEASON, api_dir=API_DIR):
     """Keyword arguments for weekly.run_weekly_update for gameweek n, from whatever files exist (None-valued
     entries are dropped). Paths are strings."""
     label, d = gameweek.label(n), Path(raw_dir) / f"gw{n:02d}"
@@ -55,9 +55,9 @@ def week_inputs(n, raw_dir=RAW_SEASON, api_dir=API_DIR):
     }
     matchups, rosters = latest_api(api_dir, f"matchups_gw{n}*.json"), latest_api(api_dir, f"rosters_gw{n}*.json")
     if matchups:
-        kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(matchups.read_text()), label)
+        kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(matchups.read_text()), label, team_ids)
     if rosters:
-        kwargs["api_rosters"] = fx.parse_api_team_rosters(json.loads(rosters.read_text()))
+        kwargs["api_rosters"] = fx.parse_api_team_rosters(json.loads(rosters.read_text()), team_ids)
     return {k: (str(v) if isinstance(v, Path) else v) for k, v in kwargs.items() if v is not None}
 
 
@@ -75,7 +75,7 @@ class Replay:
     reason: str = ""
 
 
-def replay(raw_dir=RAW_SEASON, api_dir=API_DIR, lg=None, through=None):
+def replay(lg, raw_dir=RAW_SEASON, api_dir=API_DIR, through=None):
     """Fold the raw weeks into a fresh state, in order, stopping at the first week that cannot be replayed.
     Week 1 up to `through` (a number) are considered; a week with no folder counts as a gap too."""
     nums = available_weeks(raw_dir)
@@ -93,7 +93,7 @@ def replay(raw_dir=RAW_SEASON, api_dir=API_DIR, lg=None, through=None):
                 result.stopped_at, result.reason = label, "missing " + ", ".join(missing)
                 break
             result.state, _ = weekly.run_weekly_update(
-                label, state_path=path, lg=lg, **week_inputs(n, raw_dir, api_dir)
+                label, state_path=path, lg=lg, **week_inputs(n, lg.team_ids, raw_dir, api_dir)
             )
             result.replayed.append(label)
     return result

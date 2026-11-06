@@ -1,13 +1,17 @@
-"""kbp.ingest.csv_parsers -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+"""Parsers for the Fantrax CSV exports (stats, claims, trades, standings, matchups, rosters) and the name and
+manager normalisers they share. Parsers take the file's text and return plain data; they never read files."""
 
 import csv
 import io
 import re
 import unicodedata
+from collections.abc import Mapping, Sequence
 from datetime import datetime
+from typing import Any, overload
 
 from kbp import gameweek
 from kbp.league import LEAGUE
+from kbp.records import Matchup, Result
 
 STANDINGS_REQUIRED_SECTIONS = [
     "Standings",
@@ -23,7 +27,7 @@ STANDINGS_REQUIRED_SECTIONS = [
 # ---------------------------------------------------------------------------
 
 
-def canon_mgr(name):
+def canon_mgr(name: str | None) -> str:
     n = (name or "").replace("’", "'").strip()
     return LEAGUE.renames.get(n, n)
 
@@ -48,7 +52,7 @@ _FOLD = str.maketrans(
 )
 
 
-def norm_name(s):
+def norm_name(s: str | None) -> str:
     """Diacritic-insensitive, case-insensitive player-name key (mirrors JS normName)."""
     s = s or ""
     s = unicodedata.normalize("NFKD", s.translate(_FOLD))
@@ -64,19 +68,19 @@ class PlayerNameIndex:
     sharing a name are told apart by club when the log gives one; a name that stays ambiguous resolves to
     None, so it surfaces as unmatched instead of silently attaching to whichever player was indexed last."""
 
-    def __init__(self, players_index):
-        self._by_name = {}
+    def __init__(self, players_index: Mapping[str, Mapping[str, Any]]) -> None:
+        self._by_name: dict[str, list[tuple[str, str | None]]] = {}
         for pid, p in players_index.items():
             for name in [p.get("name"), *p.get("aliases", [])]:
                 self._by_name.setdefault(norm_name(name), []).append((pid, p.get("team")))
 
-    def find(self, name, team=None):
+    def find(self, name: str | None, team: str | None = None) -> str | None:
         cands = self._by_name.get(norm_name(name), [])
         if len(cands) > 1 and team:
             cands = [c for c in cands if c[1] == team]
         return cands[0][0] if len(cands) == 1 else None
 
-    def ambiguous(self):
+    def ambiguous(self) -> dict[str, list[str]]:
         """{normalised name: [pid, ...]} for every name shared by more than one player."""
         return {k: [pid for pid, _ in v] for k, v in self._by_name.items() if len(v) > 1}
 
@@ -86,19 +90,19 @@ class PlayerNameIndex:
 # ---------------------------------------------------------------------------
 
 
-def _read_rows(text):
+def _read_rows(text: str) -> list[list[str]]:
     """Quote-aware CSV row reader; mirrors the hand-rolled JS parser's tokenizing
     but relies on Python's csv module for correctness. Returns list[list[str]]."""
     return list(csv.reader(io.StringIO(text)))
 
 
-def parse_csv(text):
+def parse_csv(text: str) -> list[list[str]]:
     """Flat CSV -> list of rows, header included at index 0. Rows with <=1 field
     are dropped (mirrors the JS parseCSV's `.filter(r => r.length>1)`)."""
     return [r for r in _read_rows(text) if len(r) > 1]
 
 
-def parse_date(s):
+def parse_date(s: str | None) -> datetime | None:
     if not s:
         return None
     s = s.replace(",", "")
@@ -116,7 +120,7 @@ def parse_date(s):
 # ---------------------------------------------------------------------------
 
 
-def _parse_pos_eligible(pos_field):
+def _parse_pos_eligible(pos_field: str | None) -> list[str]:
     """Fantrax's raw `Position` column carries a player's FULL eligibility as
     a comma-joined string (e.g. 'M,F' for Cody Gakpo, Bukayo Saka, Matheus
     Cunha, Jeremy Doku) -- distinct from the pre-collapsed PrimaryPos/Pos/
@@ -128,7 +132,7 @@ def _parse_pos_eligible(pos_field):
     return [p.strip() for p in pos_field.split(",") if p.strip()]
 
 
-def parse_player_stats(text):
+def parse_player_stats(text: str) -> dict[str, Any]:
     """Parses one FantraxPlayers...csv (GK or Outfielder export). Returns
     {pid: {FPts, FPG, GP, pos, posEligible, name, team, raw}} keyed by the
     bracketed player id Fantrax embeds in the ID column (e.g. "*05gcr*" ->
@@ -140,7 +144,7 @@ def parse_player_stats(text):
         return {}
     header = rows[0]
     idx = {h: i for i, h in enumerate(header)}
-    out = {}
+    out: dict[str, Any] = {}
     for r in rows[1:]:
         raw_id = r[idx["ID"]] if "ID" in idx else ""
         pid = raw_id.strip("*")
@@ -151,7 +155,7 @@ def parse_player_stats(text):
         pos_field = r[idx["Position"]] if "Position" in idx else ""
         primary_pos = (pos_field.split(",")[0] or "").strip()
         pos_eligible = _parse_pos_eligible(pos_field)
-        raw = {}
+        raw: dict[str, Any] = {}
         for h, i in idx.items():
             if i < len(r):
                 try:
@@ -171,7 +175,7 @@ def parse_player_stats(text):
     return out
 
 
-def _f(r, idx, key, default=0.0):
+def _f(r: Sequence[str], idx: Mapping[str, int], key: str, default: float = 0.0) -> float:
     if key not in idx or idx[key] >= len(r):
         return default
     try:
@@ -180,7 +184,7 @@ def _f(r, idx, key, default=0.0):
         return default
 
 
-def load_week(outfield_text, gk_text, label):
+def load_week(outfield_text: str | None, gk_text: str | None, label: str) -> dict[str, Any]:
     """Merge GK + Outfielder exports into one week snapshot."""
     a = parse_player_stats(outfield_text) if outfield_text else {}
     b = parse_player_stats(gk_text) if gk_text else {}
@@ -193,7 +197,7 @@ def load_week(outfield_text, gk_text, label):
 # ---------------------------------------------------------------------------
 
 
-def parse_claims_file(text):
+def parse_claims_file(text: str) -> dict[str, Any]:
     rows = parse_csv(text)
     if not rows:
         return {"ok": False, "error": "Empty file."}
@@ -220,7 +224,14 @@ def parse_claims_file(text):
     return {"ok": True, "rows": parsed}
 
 
-def to_float(s, default=0.0):
+@overload
+def to_float(s: Any) -> float: ...
+@overload
+def to_float(s: Any, default: float) -> float: ...
+@overload
+def to_float(s: Any, default: None) -> float | None: ...
+def to_float(s: Any, default: float | None = 0.0) -> float | None:
+    """float(s), or `default` when s is blank or not a number."""
     try:
         return float(s)
     except (ValueError, TypeError):
@@ -232,7 +243,7 @@ def to_float(s, default=0.0):
 # ---------------------------------------------------------------------------
 
 
-def parse_trades_file(text):
+def parse_trades_file(text: str) -> dict[str, Any]:
     rows = parse_csv(text)
     if not rows:
         return {"ok": False, "error": "Empty file."}
@@ -260,20 +271,20 @@ def parse_trades_file(text):
 # ---------------------------------------------------------------------------
 
 
-def _parse_csv_raw(text):
+def _parse_csv_raw(text: str) -> list[list[str]]:
     """Like parse_csv but keeps single-field rows (section titles / blank separators)."""
     return _read_rows(text)
 
 
-def _col_idx(header, name):
+def _col_idx(header: Sequence[str], name: str) -> int:
     return header.index(name) if name in header else -1
 
 
-def _parse_standings_section(section):
+def _parse_standings_section(section: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     h = section["header"]
     i_rk, i_team, i_fpts, i_fpg = _col_idx(h, "Rk"), _col_idx(h, "Team"), _col_idx(h, "FPts"), _col_idx(h, "FP/G")
     i_gp, i_g, i_of, i_pbl = _col_idx(h, "GP"), _col_idx(h, "G"), _col_idx(h, "OF"), _col_idx(h, "PBL")
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     for r in section["rows"]:
         team = canon_mgr(r[i_team])
         out[team] = {
@@ -288,11 +299,11 @@ def _parse_standings_section(section):
     return out
 
 
-def _parse_category_section(section):
+def _parse_category_section(section: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     h = section["header"]
     i_team, i_fpts = _col_idx(h, "Team"), _col_idx(h, "FPts")
     cat_cols = h[4:]
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     for r in section["rows"]:
         team = canon_mgr(r[i_team])
         cats = {}
@@ -303,11 +314,11 @@ def _parse_category_section(section):
     return out
 
 
-def parse_standings_file(text):
+def parse_standings_file(text: str) -> dict[str, Any]:
     raw_rows = _parse_csv_raw(text)
-    sections = {}
-    cur = None
-    cur_header = None
+    sections: dict[str, dict[str, Any]] = {}
+    cur: str | None = None
+    cur_header: list[str] | None = None
     for r in raw_rows:
         if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             cur = None
@@ -365,7 +376,7 @@ def parse_standings_file(text):
 _GAMEWEEK_TITLE_RE = re.compile(r"^Gameweek\s+0*(\d+)\s*$", re.I)
 
 
-def parse_gameweek_matchups(text):
+def parse_gameweek_matchups(text: str) -> list[Matchup]:
     """Parses the real per-gameweek Away/Home matchup blocks out of the
     PLAIN Standings export (FantraxStandingsKappaBetaPhi<gw>.csv — NOT the
     "detailed" export `parse_standings_file()` expects; this file's own
@@ -381,9 +392,9 @@ def parse_gameweek_matchups(text):
     (a tie is a genuine possibility with fractional FPts, unlike the integer
     win/loss columns in the file's own ignored standings table, so it's
     computed here rather than trusted from a column that isn't parsed)."""
-    by_gw = {}
-    cur_gw = None
-    cur_header = None
+    by_gw: dict[str, list[Matchup]] = {}
+    cur_gw: str | None = None
+    cur_header: list[str] | None = None
     for r in _parse_csv_raw(text):
         if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             continue
@@ -393,7 +404,7 @@ def parse_gameweek_matchups(text):
             m = _GAMEWEEK_TITLE_RE.match(r[0].strip())
             cur_gw = gameweek.label(int(m.group(1))) if m else None
             cur_header = None
-            if m:
+            if cur_gw:
                 by_gw.setdefault(cur_gw, [])
             continue
         if cur_gw is None:
@@ -406,14 +417,19 @@ def parse_gameweek_matchups(text):
     return [row for gw in sorted(by_gw, key=gameweek.sort_key) for row in by_gw[gw]]
 
 
-def _matchup_row(gw, r):
-    away_fpts, home_fpts = to_float(r[1]), to_float(r[3])
+def matchup_results(away_fpts: float, home_fpts: float) -> tuple[Result, Result]:
+    """(away, home) results from the two scores. A tie is possible with fractional points, so it is derived
+    here and not trusted from a win/loss column."""
     if away_fpts > home_fpts:
-        away_result, home_result = "W", "L"
-    elif away_fpts < home_fpts:
-        away_result, home_result = "L", "W"
-    else:
-        away_result, home_result = "D", "D"
+        return "W", "L"
+    if away_fpts < home_fpts:
+        return "L", "W"
+    return "D", "D"
+
+
+def _matchup_row(gw: str, r: Sequence[str]) -> Matchup:
+    away_fpts, home_fpts = to_float(r[1]), to_float(r[3])
+    away_result, home_result = matchup_results(away_fpts, home_fpts)
     return {
         "gw": gw,
         "away": canon_mgr(r[0]),
@@ -436,14 +452,14 @@ def _matchup_row(gw, r):
 # ---------------------------------------------------------------------------
 
 
-def parse_team_roster_file(text):
+def parse_team_roster_file(text: str) -> dict[str, dict[str, Any]]:
     """Parses one FantraxTeamRoster<manager>.csv export. Returns
     {pid: {name, pos, team, status, FPts, FPG, GP}} for every player on that
     manager's roster (both Act/starting and Res/bench), skipping the
     "Totals" trailer rows and section-header rows."""
     raw_rows = _read_rows(text)
-    out = {}
-    header = None
+    out: dict[str, dict[str, Any]] = {}
+    header: list[str] | None = None
     for r in raw_rows:
         if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
             header = None

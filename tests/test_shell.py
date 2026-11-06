@@ -48,3 +48,26 @@ def test_both_p_values_are_labelled(page):
     assert len(rows) == 2
     for _, cells in rows:
         assert re.search(r'<td class="num">0\.\d\d</td>', cells)
+
+
+def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
+    from kbp import verify
+    from kbp.paths import SHELL_PATH
+
+    assert SHELL_PATH.exists(), "run `kbp build` first"
+    lines: list[str] = []
+    assert verify.verify(SHELL_PATH, log=lines.append)
+    assert "PASS" in lines[-1]
+
+    page = tmp_path / "broken.html"
+    page.write_text("<html><body><button role=tab>one</button><script>throw new Error('boom')</script></body></html>")
+    lines.clear()
+    assert not verify.verify(page, log=lines.append)
+    assert "expected 5 nav tabs, found 1" in lines[0]
+
+    page.write_text(
+        "<html><body>" + "<button role=tab>t</button>" * 5 + "<script>throw new Error('boom')</script></body></html>"
+    )
+    lines.clear()
+    assert not verify.verify(page, log=lines.append)
+    assert any("boom" in line for line in lines)

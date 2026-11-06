@@ -5,7 +5,9 @@ deliberately corrupted copies, so a check that cannot fail is caught."""
 import collections
 
 from kbp import gameweek
+from kbp.analytics.form_data import club_results, fixtures, weekly_rows
 from kbp.domain.rules import classify_claim_pool
+from kbp.ingest import loaders, state_io
 
 
 def matchups_tie_to_standings(state, tol=0.01):
@@ -51,8 +53,6 @@ def games_played_never_decrease(state):
 def club_goals_equal_player_goals(state, min_share=0.99):
     """Club goals reconstructed from keepers' goals against match the goals summed from players,
     for at least `min_share` of club-matches that have a result."""
-    from kbp.analytics.form_data import club_results, fixtures, weekly_rows
-
     cr = club_results(weekly_rows(state), fixtures(state)).dropna(subset=["GF", "GA"])
     if cr.empty:
         return []
@@ -60,13 +60,11 @@ def club_goals_equal_player_goals(state, min_share=0.99):
     return [] if share >= min_share else [f"only {share:.1%} of club-matches tie goals for = player goals"]
 
 
-def auction_matches_fantrax_draft(state, picks=None):
+def auction_matches_fantrax_draft(state, team_ids, picks=None):
     """The draft-day player index and Fantrax's own draft record are the same auction, bid for bid. The one
     legitimate difference: a player drafted and cut before the index was taken shows there as undrafted, so
     a disagreement must be explained by a recorded drop by the manager who drafted him."""
-    from kbp.ingest import loaders, state_io
-
-    picks = loaders.load_draft_picks() if picks is None else picks
+    picks = loaders.load_draft_picks(team_ids) if picks is None else picks
     players = state_io.build_players_index()
     dropped = {(c["dropPid"], c["manager"]) for c in state["claim_pairs"] if c.get("dropPid")}
     problems = []
@@ -100,15 +98,13 @@ def every_logged_player_resolves_to_an_id(state):
     return problems
 
 
-ALL = [
-    matchups_tie_to_standings,
-    every_claim_has_a_pool,
-    games_played_never_decrease,
-    club_goals_equal_player_goals,
-    auction_matches_fantrax_draft,
-    every_logged_player_resolves_to_an_id,
-]
-
-
-def run_all(state):
-    return {fn.__name__: fn(state) for fn in ALL}
+def run_all(state, lg):
+    """Every check on `state`, as {check name: problems}."""
+    return {
+        "matchups_tie_to_standings": matchups_tie_to_standings(state),
+        "every_claim_has_a_pool": every_claim_has_a_pool(state),
+        "games_played_never_decrease": games_played_never_decrease(state),
+        "club_goals_equal_player_goals": club_goals_equal_player_goals(state),
+        "auction_matches_fantrax_draft": auction_matches_fantrax_draft(state, lg.team_ids),
+        "every_logged_player_resolves_to_an_id": every_logged_player_resolves_to_an_id(state),
+    }
