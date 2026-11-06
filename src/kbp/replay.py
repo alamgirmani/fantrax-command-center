@@ -16,6 +16,7 @@ from kbp import gameweek, weekly
 from kbp.ingest import fantrax_api as fx
 from kbp.ingest import state_io
 from kbp.paths import API_DIR, RAW_SEASON
+from kbp.records import SeasonState
 
 # Required to replay a week; the other exports enrich it when present.
 REQUIRED = ("outfield.csv", "goalkeepers.csv")
@@ -69,7 +70,7 @@ def missing_required(n, raw_dir=RAW_SEASON):
 
 @dataclass
 class Replay:
-    state: dict
+    state: SeasonState
     replayed: list = field(default_factory=list)  # labels folded in
     stopped_at: str | None = None  # first label that could not be replayed, with the reason
     reason: str = ""

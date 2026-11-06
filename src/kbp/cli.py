@@ -15,6 +15,8 @@ def cmd_ingest(args):
     from kbp import replay, weekly
 
     n = gameweek.number(args.gw)
+    if n is None:
+        sys.exit(f"not a gameweek: {args.gw!r}")
     label, d = gameweek.label(n), RAW_SEASON / f"gw{n:02d}"
     if not d.is_dir():
         sys.exit(

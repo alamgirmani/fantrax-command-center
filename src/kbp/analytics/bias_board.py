@@ -314,7 +314,9 @@ def engine_table(engine_mismatches, managers, user):
 def outcome_flips(state, players):
     """Losses a same-position bench swap would have flipped, with how many clear cases each manager has."""
     rows = flips.outcome_flipping_decisions(state, players)
-    clear = {}  # insertion order is row order, so ties in the tally keep the order managers first appear
+    clear: dict[
+        str, int
+    ] = {}  # insertion order is row order, so ties in the tally keep the order managers first appear
     for r in rows:
         clear[r["mgr"]] = clear.get(r["mgr"], 0) + (1 if r["asserted"] else 0)
     return {
@@ -368,7 +370,7 @@ def board(season: Season):
         "kpis": {
             "holding": sum(v["tag"] == "holding" for v in verdicts),
             "diverging": sum(v["tag"] == "diverging" for v in verdicts),
-            "mismatches": sum(bool(r) and r.get("flag") == "mismatch" for r in mismatches.values()),
+            "mismatches": sum(r is not None and r.get("flag") == "mismatch" for r in mismatches.values()),
         },
         "headlines": headlines(pace_rows, profiles, blended, season.reactive_pickups, misses, mismatches, luck, user),
         "scorecard": scorecard(

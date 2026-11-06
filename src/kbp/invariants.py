@@ -15,9 +15,10 @@ def matchups_tie_to_standings(state, tol=0.01):
     if not state["standings_weeks"] or not state.get("matchups"):
         return []
     last_gw = gameweek.number(state["standings_weeks"][-1]["label"])
-    tot = collections.Counter()
+    tot: collections.Counter[str] = collections.Counter()
     for gw, rows in state["matchups"].items():
-        if gameweek.number(gw) <= last_gw:
+        n = gameweek.number(gw)
+        if n is not None and last_gw is not None and n <= last_gw:
             for r in rows:
                 tot[r["away"]] += r["awayFPts"]
                 tot[r["home"]] += r["homeFPts"]
@@ -41,7 +42,8 @@ def every_claim_has_a_pool(state):
 
 def games_played_never_decrease(state):
     """Player GP is a cumulative season total, so it can only go up from one gameweek to the next."""
-    problems, prev = [], {}
+    problems: list[str] = []
+    prev: dict[str, float] = {}
     for wk in state["player_weeks"]:
         for pid, p in wk["stats"].items():
             if pid in prev and p["GP"] < prev[pid]:

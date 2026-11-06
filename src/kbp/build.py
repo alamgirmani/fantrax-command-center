@@ -208,7 +208,8 @@ def target_hash(t: Target, hashes: dict) -> str:
 def build_targets(force=False, log=print) -> dict:
     """Build every out-of-date target. Returns {name: 'built' | 'up to date'}."""
     STAMPS.mkdir(parents=True, exist_ok=True)
-    result, hashes = {}, {}
+    result: dict[str, str] = {}
+    hashes: dict[str, str] = {}
     for t in targets():
         h = target_hash(t, hashes)
         hashes[t.name] = h

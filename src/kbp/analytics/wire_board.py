@@ -20,29 +20,43 @@ import json
 import os
 import re
 import statistics as st
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
+
+import pandas as pd
 
 from kbp import gameweek
 from kbp.analytics import form_model
 from kbp.analytics.form_data import weekly_rows
 from kbp.paths import API_DIR, SCORING_RULES
+from kbp.records import Row, SeasonState
 
 ME = "Emperors United"
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
+type Cum = dict[str, dict[str, Any]]  # pid -> {name, team, pos, c: {gw: (FPts, GP, raw)}}
+
 MAXPOS = {"D": 5, "M": 5, "F": 3}
 
 
-def _latest(pattern):
+def _first_match(pattern: str, text: str) -> str:
+    m = re.search(pattern, text)
+    if m is None:
+        raise ValueError(f"{pattern!r} not found in {text!r}")
+    return m.group(0)
+
+
+def _latest(pattern: str) -> str | None:
     fs = glob.glob(str(API_DIR / pattern))
 
-    def key(f):
+    def key(f: str) -> list[int]:
         return [int(x) for x in re.findall(r"\d+", os.path.basename(f))]
 
     return max(fs, key=key) if fs else None
 
 
-def _cum(state):
-    C = {}
+def _cum(state: SeasonState) -> Cum:
+    C: Cum = {}
     for wk in state["player_weeks"]:
         g = gameweek.number(wk["label"])
         for pid, d in wk["stats"].items():
@@ -52,16 +66,16 @@ def _cum(state):
     return C
 
 
-def _at(c, g):
+def _at(c: Mapping[int, Any], g: int) -> tuple[float, float, Mapping[str, Any]]:
     ks = [k for k in c if k <= g]
     return c[max(ks)] if ks else (0, 0, {})
 
 
-def _stat_weight(rules, pos, k):
+def _stat_weight(rules: Mapping[str, Any], pos: str, k: str) -> float:
     return rules["OF"].get(pos, {}).get(k, rules["OF"]["default"].get(k, 0))
 
 
-def _player_row(pid, p, last, prev, rules):
+def _player_row(pid: str, p: Mapping[str, Any], last: int, prev: int, rules: Mapping[str, Any]) -> Row:
     """Season-to-date and last-three-gameweek line for one player, with the stable-stat rates."""
     pos = p["pos"].split(",")[0]
     f9, g9, r9 = _at(p["c"], last)
@@ -87,7 +101,7 @@ def _player_row(pid, p, last, prev, rules):
     if pos == "G" or not g9:
         return r
 
-    def stat(src, k):
+    def stat(src: Mapping[str, Any], k: str) -> float:
         return float(src.get(k, 0) or 0)
 
     r["rep"] = sum(_stat_weight(rules, pos, k) * stat(r9, k) for k in STAB) / g9
@@ -98,7 +112,7 @@ def _player_row(pid, p, last, prev, rules):
     return r
 
 
-def _attach_expectations(rows, fx_):
+def _attach_expectations(rows: Mapping[str, Row], fx_: pd.DataFrame) -> None:
     """Next-gameweek expectation = points if he plays x chance he plays, from the form model."""
     for pid, r in rows.items():
         if pid in fx_.index and r["gp"]:
@@ -108,7 +122,7 @@ def _attach_expectations(rows, fx_):
             r["exp"] = r["exp_play"] * r["p_play"]
 
 
-def compute(state, expectations=None):
+def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     rf, wf = _latest("rosters_gw*.json"), _latest("wire_status_*.json")
     if not (rf and wf) or not state.get("player_weeks"):
         return None
@@ -135,9 +149,9 @@ def compute(state, expectations=None):
     }
 
 
-def _best_xi(players):
+def _best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
     pl = sorted([p for p in players if p["exp"] is not None and p["pos"] in MAXPOS], key=lambda r: -r["exp"])
-    best = (0.0, None)
+    best: tuple[float, list[Row]] = (0.0, [])
     for nd in range(MAXPOS["D"] + 1):
         for nm in range(MAXPOS["M"] + 1):
             nf = 10 - nd - nm
@@ -160,7 +174,7 @@ def _best_xi(players):
 TOP_N = {"D": 6, "M": 5, "F": 4}  # rows shown per position
 
 
-def _candidates(rows):
+def _candidates(rows: Mapping[str, Row]) -> list[Row]:
     """Unowned players worth listing: 4+ games, 2+ appearances in the last three gameweeks, an expectation."""
     return [
         r
@@ -173,14 +187,14 @@ def _candidates(rows):
     ]
 
 
-def _drop_room(me, xi, n=3):
+def _drop_room(me: Sequence[Row], xi: Sequence[Row], n: int = 3) -> list[Row]:
     """Bench players the pool can replace: healthy (2+ of the last 3 games), lowest value when fit.
     Injured or returning players are holds: the 7-slot bench is free storage and the pool has no equal."""
     bench = [r for r in me if r["pos"] in MAXPOS and r["exp"] is not None and r not in xi and r["app3"] >= 2]
     return sorted(bench, key=lambda r: r["exp_play"])[:n]
 
 
-def _current_lock_total(d):
+def _current_lock_total(d: Row) -> float:
     """Expected points of the lineup as currently locked (ACTIVE slots), on the same basis as the best XI."""
     rows = d["rows"]
     return sum(
@@ -190,7 +204,7 @@ def _current_lock_total(d):
     )
 
 
-def _row(r):
+def _row(r: Row) -> Row:
     return {
         "name": r["name"],
         "team": r["team"],
@@ -208,7 +222,7 @@ def _row(r):
     }
 
 
-def board(state, expectations=None):
+def board(state: SeasonState, expectations: Any = None) -> Row | None:
     """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
     Emperors United's best XI. None until a roster lock and a wire-status pull exist."""
     d = compute(state, expectations)
@@ -229,8 +243,8 @@ def board(state, expectations=None):
         "max_per_position": MAXPOS,
         "play_chance": [{"appearances": k, "p": v} for k, v in sorted(form_model.p_play_table(df).items())],
         "holdout": form_model.holdout_gains(df),
-        "wire_date": re.search(r"\d{4}-\d{2}-\d{2}", d["wire_file"]).group(0),
-        "lineup_gw": re.search(r"gw\d+", d["rosters_file"]).group(0).upper(),
+        "wire_date": _first_match(r"\d{4}-\d{2}-\d{2}", d["wire_file"]),
+        "lineup_gw": _first_match(r"gw\d+", d["rosters_file"]).upper(),
         "best_xi_total": base,
         "current_lock_total": _current_lock_total(d),
         "best_add": _row(top) if top else None,

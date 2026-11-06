@@ -144,7 +144,7 @@ def check_guards(html):
             ok = False
 
     titles = re.findall(r"<h2>(.*?)</h2>", html, re.S)
-    seen = {}
+    seen: dict[str, int] = {}
     for t in titles:
         seen[t] = seen.get(t, 0) + 1
     dupes = {t: n for t, n in seen.items() if n > 1}

@@ -4,11 +4,12 @@ list, reactive pickups and the holding-too-long watch. No HTML here; the page te
 from kbp.analytics import timeline, waivers
 from kbp.analytics.season import Season
 from kbp.domain import rules
+from kbp.records import Row
 
 LIST_LIMIT = 20  # rows kept in the regret list and the reactive-pickups list
 LOW_BUDGET = 100  # budget remaining at or below this is priced out of contested claims
 
-_NO_DROPS = {
+_NO_DROPS: Row = {
     "numDrops": 0,
     "totalHeldPts": 0.0,
     "totalPostDropPts": 0.0,
@@ -21,7 +22,7 @@ _NO_DROPS = {
 
 def cold_holds_by_manager(watch):
     """How many rostered players each manager is holding that clear every bar of the holding-too-long watch."""
-    counts = {}
+    counts: dict[str, int] = {}
     for r in watch["rows"]:
         counts[r["owner"]] = counts.get(r["owner"], 0) + 1
     return counts

@@ -31,7 +31,13 @@ def weekly_rows(state: SeasonState) -> pd.DataFrame:
             for c in CATS + ["GA", "Sv", "HCS"]:
                 cur[c] = float(raw.get(c, 0) or 0)
             p = prev.get(pid, dict.fromkeys(cur, 0.0))
-            r = {"pid": pid, "name": d["name"], "team": d["team"], "pos": d["pos"].split(",")[0], "gw": g}
+            r: dict[str, Any] = {
+                "pid": pid,
+                "name": d["name"],
+                "team": d["team"],
+                "pos": d["pos"].split(",")[0],
+                "gw": g,
+            }
             for k in cur:
                 r[k] = cur[k] - p[k]
             rows.append(r)
