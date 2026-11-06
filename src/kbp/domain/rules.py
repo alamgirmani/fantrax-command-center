@@ -257,6 +257,29 @@ def points_since_acquisition(pid: Pid, acquired_gw: Any, player_weeks: Sequence[
     return round(max(latest_fpts, 0.0), 2)
 
 
+def week_points(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float | None:
+    """FPts a player scored in loaded week i (this snapshot's cumulative minus the previous one's), or None when
+    he has no row that week."""
+    row = player_weeks[i]["stats"].get(pid)
+    if row is None:
+        return None
+    prior = player_weeks[i - 1]["stats"].get(pid) if i > 0 else None
+    return row["FPts"] - (prior["FPts"] if prior else 0.0)
+
+
+def owner_points(
+    pid: Pid, player: Mapping[str, Any], latest_week: PlayerWeek | None, player_weeks: Sequence[PlayerWeek] | None
+) -> float:
+    """Points a player has scored for his current owner. A player acquired by waiver or trade counts only from
+    that acquisition (when player_weeks is given and an acquiredGw is stamped); one held since before GW1 has no
+    boundary and uses his season total. An auction price does not mean permanent ownership, so whichever event
+    last moved him sets the window."""
+    if player_weeks and player.get("acquiredGw"):
+        return points_since_acquisition(pid, player["acquiredGw"], player_weeks)
+    live = latest_week["stats"].get(pid) if latest_week else None
+    return live["FPts"] if live else 0.0
+
+
 def points_between(
     pid: Pid,
     start_gw: Any,

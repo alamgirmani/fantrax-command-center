@@ -133,7 +133,7 @@ def claim_alpha(state, ctrl_band=2.0, min_ctrl=5):
     for c in state["claim_pairs"]:
         g = gameweek.number(c["gw"])
         pid = c.get("addPid")
-        if not pid or g > nW or g < 2:
+        if not pid or g is None or g > nW or g < 2:
             continue
         gp, prefpg = pre_rate(pid, g)
         if gp < 1:
@@ -220,7 +220,7 @@ def defense_reality(rows):
 
 def _club_clean_sheet_persistence(rows):
     """(correlation, n clubs) between a club's clean-sheet rate in odd and in even gameweeks, from keeper rows."""
-    cw = collections.defaultdict(lambda: [0.0, 0])
+    cw: dict[tuple[str, int], list[float]] = collections.defaultdict(lambda: [0.0, 0.0])  # [clean sheets, games]
     for r in rows:
         if r["pos"] == "G":
             cw[(r["team"], r["gw"])][0] += r["comps"].get("CS", 0) / 8.0

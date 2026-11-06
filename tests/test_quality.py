@@ -62,13 +62,17 @@ def test_pyflakes_class_findings_are_zero():
     assert not {k for k in q.ruff_counts() if k.startswith("F")}
 
 
+def _reads_active_league(node):
+    """`from kbp.league import LEAGUE` or `<module>.LEAGUE`: the process-wide default, not the League type."""
+    if isinstance(node, ast.ImportFrom):
+        return any(a.name == "LEAGUE" for a in node.names)
+    return isinstance(node, ast.Attribute) and node.attr == "LEAGUE"
+
+
 def test_only_the_process_edges_read_the_active_league():
-    """Analysis takes a League argument. Only the code that chooses the league may import the module."""
+    """Analysis takes a League argument. Only the code that chooses the league may read the default."""
     allowed = {"kbp.cli", "kbp.weekly", "kbp.analytics.season", "kbp.ingest.csv_parsers", "kbp.league"}
     readers = {
-        name
-        for name, f in q.modules()
-        for n in ast.walk(ast.parse(f.read_text()))
-        if any(t == "kbp.league" for t in q._kbp_imports(n))
+        name for name, f in q.modules() if any(_reads_active_league(n) for n in ast.walk(ast.parse(f.read_text())))
     }
     assert readers <= allowed, f"read the active league directly: {sorted(readers - allowed)}"

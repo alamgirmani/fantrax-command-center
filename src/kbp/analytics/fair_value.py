@@ -1,54 +1,45 @@
-"""kbp.analytics.fair_value -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+"""What the money bought: dollars per fantasy point for rostered players, and how auction dollars compare with
+waiver dollars (this season live, and across the two prior seasons)."""
 
 import csv
 import os
 import re
+from collections.abc import Sequence
 
-from kbp.domain.rules import points_since_acquisition
+from kbp.domain.rules import owner_points
 from kbp.ingest.csv_parsers import norm_name, to_float
 from kbp.paths import REFERENCE
+from kbp.records import Manager, PlayerIndex, PlayerWeek, Row
 
 
-def cost_points_list(players_index, latest_week, manager_filter=None, player_weeks=None, pool_filter=None):
-    """League-wide $/pt leaderboard from drafted/claimed players' live FPts so
-    far. manager_filter, if given, restricts to one manager's roster.
+def cost_points_list(
+    players_index: PlayerIndex,
+    latest_week: PlayerWeek | None,
+    manager_filter: Manager | None = None,
+    player_weeks: Sequence[PlayerWeek] | None = None,
+    pool_filter: str | None = None,
+) -> list[Row]:
+    """$/pt for every rostered player with a bid. `manager_filter` restricts to one roster; `pool_filter`
+    ('auction' | 'waiver') to one acquisition path. The auction purse and the waiver purse are separate pools
+    even though unspent auction money rolls into waivers, so they are priced separately.
 
-    pool_filter ('auction' | 'waiver'), if given, restricts to players whose
-    acquisition path matches -- per the user's framing (2026-08-26), the
-    auction purse ($1000 spent live on draft day) and the post-auction waiver
-    purse (rolled over from whatever was left, then spent gradually on
-    claims) are economically SEPARATE pools even though one funds the other,
-    so they should be evaluated separately rather than lumped into one $/pt
-    number.
-
-    For a waiver- OR trade-acquired player, `fpts` is points scored SINCE
-    that specific acquisition (via points_since_acquisition, when
-    player_weeks is passed and an acquiredGw is stamped) -- not the season-
-    cumulative total, which could overstate a recent pickup's value with
-    points scored before this manager owned them. Only a still-original
-    auction pick (never dropped/traded away, so no acquiredGw exists) uses
-    the season-cumulative total, since there's genuinely no "since" boundary
-    for a player owned continuously from before GW1. Extended to trades
-    2026-08-28 per the user: "Players purchased at auction can be traded or
-    dropped and claimed. There are no restrictions" -- an auction price
-    doesn't mean permanent auction-style ownership, so the acquisition-window
-    treatment has to follow whatever event actually last moved the player,
-    not just waivers."""
+    For a player acquired by waiver or trade, `fpts` is points scored since that acquisition (when player_weeks is
+    given and an acquiredGw is stamped), never the season total, which would credit points scored before this
+    manager owned him. A player held continuously from before GW1 has no "since" boundary and uses the season
+    total. An auction price does not mean permanent ownership: whichever event last moved the player sets the
+    window."""
     rows = []
     for pid, p in players_index.items():
-        if not p.get("owned") or not p.get("bid"):
+        bid = p.get("bid")
+        if not p.get("owned") or not bid:
             continue
         if manager_filter and p.get("owner") != manager_filter:
             continue
         acquisition = p.get("acquisition") or "auction"
         if pool_filter and acquisition != pool_filter:
             continue
-        if player_weeks and p.get("acquiredGw"):
-            fpts = points_since_acquisition(pid, p["acquiredGw"], player_weeks)
-        else:
-            live = latest_week["stats"].get(pid) if latest_week else None
-            fpts = live["FPts"] if live else 0.0
-        dollars_per_pt = (p["bid"] / fpts) if fpts > 0 else None
+        fpts = owner_points(pid, p, latest_week, player_weeks)
+        dollars_per_pt = (bid / fpts) if fpts > 0 else None
         rows.append(
             {
                 "pid": pid,
@@ -56,7 +47,7 @@ def cost_points_list(players_index, latest_week, manager_filter=None, player_wee
                 "pos": p.get("pos"),
                 "owner": p.get("owner"),
                 "posEligible": p.get("posEligible") or [],
-                "bid": p.get("bid"),
+                "bid": bid,
                 "fpts": fpts,
                 "dollarsPerPt": dollars_per_pt,
                 "acquisition": acquisition,
@@ -65,32 +56,12 @@ def cost_points_list(players_index, latest_week, manager_filter=None, player_wee
     return rows
 
 
-# ---------------------------------------------------------------------------
-# Auction $ vs waiver $ market efficiency (added 2026-08-29)
-# ---------------------------------------------------------------------------
-# The user's framing: "Pre auction money and post auction money: although in
-# theory they're equal, in practise they're not. The points the money buys in
-# auction is likely to be better -- especially late in the auction -- than
-# the waivers and FAs, especially early in the season. This is another area
-# the system can find which is normally beyond the scope of human eyes."
-#
-# This is a MARKET-efficiency question (is a dollar bid at auction worth more
-# than a dollar bid on waivers, and does that gap move with auction lateness /
-# season lateness), which is a different question from the manager-decision-
-# quality windowing fixed on 2026-08-26/28 (points_since_acquisition). That
-# fix asks "did THIS manager's hold produce points while they owned the
-# player" -- it needs week-by-week data, which only exists for the CURRENT
-# (2026-27) season so far (one gameweek loaded as of this writing). To get a
-# statistically real sample, the two functions below reach back into the
-# league's two full prior seasons (2024-25, 2025-26 -- claims_2425.csv /
-# claims_2526.csv / players_2425.csv / players_2526.csv), where the
-# only per-player number on file is a single END-OF-SEASON FPts snapshot, not
-# a week-by-week one. That actually works FINE for a market-pricing question
-# (season-total FPts is a fixed number regardless of which gameweek a claim
-# happened in, so bucketing by claim timing carries no "credited with points
-# before they were owned" bias the way live-roster manager credit would) --
-# it would NOT be valid for crediting a specific manager's decision quality,
-# which is why this stays separate from manager_engines()/cost_points_list().
+# Auction $ vs waiver $: is a dollar bid at auction worth more than one bid on waivers, and does the gap move with
+# how late in the auction or the season the money is spent? That is a market question, separate from manager
+# decision quality (points_since_acquisition), and it needs a real sample, so the historical functions reach back
+# to the two prior seasons, where the only per-player number on file is an end-of-season FPts total. That is fine
+# for pricing (a season total does not depend on when a claim happened) and wrong for crediting a manager's hold,
+# which is why this stays apart from manager_engines and cost_points_list.
 HIST_SEASONS = [
     ("2024-25", "claims_2425.csv", "players_2425.csv"),
     ("2025-26", "claims_2526.csv", "players_2526.csv"),
@@ -112,18 +83,16 @@ WAIVER_GW_BUCKETS = [
 ]
 
 
-def _player_key(name):
-    """Aggressive diacritic+punctuation-insensitive name key, for joining
-    historical exports that only have player NAMES in common (no shared
-    PlayerID column across claims_2425.csv/players_2425.csv-era files)."""
+def _player_key(name: str | None) -> str:
+    """Aggressive diacritic- and punctuation-insensitive name key, for joining historical exports that share only
+    player names."""
     return re.sub(r"[^a-z]", "", norm_name(name))
 
 
-def _load_historical_season_fpts(fname):
-    """{player_key: season-total FPts} from a players_20XX.csv end-of-season
-    export. Returns {} if the file isn't present."""
+def _load_historical_season_fpts(fname: str) -> dict[str, float]:
+    """{player_key: season-total FPts} from a players_20XX.csv end-of-season export; {} if the file is absent."""
     path = REFERENCE / fname
-    out = {}
+    out: dict[str, float] = {}
     if not os.path.exists(path):
         return out
     with open(path) as f:
@@ -135,10 +104,9 @@ def _load_historical_season_fpts(fname):
     return out
 
 
-def _dpp(rows):
-    """Weighted (total $ / total pts) $-per-point across a list of rows with
-    'bid'/'fpts' keys -- NOT a mean of individual ratios, which would let a
-    single cheap high-FPts outlier dominate. Lower = more efficient."""
+def _dpp(rows: Sequence[Row]) -> Row:
+    """Total $ over total points for rows with 'bid' and 'fpts' (not a mean of ratios, which one cheap high
+    scorer would dominate). Lower is more efficient."""
     total_bid = sum(r["bid"] for r in rows)
     total_fpts = sum(r["fpts"] for r in rows)
     return {
@@ -149,12 +117,10 @@ def _dpp(rows):
     }
 
 
-def historical_waiver_market_efficiency():
-    """Real $/pt of every executed waiver CLAIM across the league's two prior
-    full seasons, bucketed by season stage (early/mid/late gameweek of the
-    claim -- see WAIVER_GW_BUCKETS). Unbiased sample: every claim with a
-    positive bid across both full seasons, not a survivorship-filtered
-    subset (unlike the auction side below)."""
+def historical_waiver_market_efficiency() -> Row:
+    """$/pt of every paid waiver claim across the two prior full seasons, bucketed by when in the season the
+    claim was made (WAIVER_GW_BUCKETS). Every claim with a positive bid counts, so this sample is not filtered by
+    survival."""
     rows = []
     for season, claims_file, players_file in HIST_SEASONS:
         season_fpts = _load_historical_season_fpts(players_file)
@@ -186,23 +152,14 @@ def historical_waiver_market_efficiency():
     return {"rows": rows, "overall": overall, "byBucket": by_bucket}
 
 
-def historical_auction_market_efficiency():
-    """Real $/pt of historical (2024-25 + 2025-26) AUCTION picks, bucketed by
-    price tier (see AUCTION_PRICE_TIERS). Source: fair_value_with_history.csv
-    (bid_2425/bid_2526 -- each 2026-27-rostered player's prior-season auction
-    price, if any) joined to draft26_with_history.csv (FPts_2425/FPts_2526 --
-    that same player's season-total FPts in that season) on PlayerID.
+def historical_auction_market_efficiency() -> Row:
+    """$/pt of the 2024-25 and 2025-26 auction picks, bucketed by price tier (AUCTION_PRICE_TIERS). Source:
+    fair_value_with_history.csv (each 2026-27 player's prior-season auction price) joined on PlayerID to
+    draft26_with_history.csv (his season-total FPts then).
 
-    Important limitation, unlike the waiver side: this is SURVIVORSHIP-BIASED
-    to the 180 players good enough to be drafted again in 2026-27 -- neither
-    file has a standalone full historical draft list (every player anyone
-    ever bought), only this backward-looking slice attached to this year's
-    picks. A $200 bust who got dropped and never rostered again wouldn't
-    appear here at all. That bias should, if anything, make EVERY tier here
-    look more efficient than the true historical market was (a real premium
-    tier's failures are undercounted) -- so a finding that still holds up
-    against that bias (e.g. the premium tier still reading as the worst
-    value) is a conservative one, not an inflated one."""
+    Survivorship-biased: only the 180 players good enough to be drafted again in 2026-27 appear, so a $200 bust
+    who was never rostered again is missing. That should make every tier look better than the true market, so a
+    finding that survives it (the premium tier still the worst value) is conservative."""
     fpts_hist = {}
     path = REFERENCE / "draft26_with_history.csv"
     if os.path.exists(path):
@@ -238,15 +195,12 @@ def historical_auction_market_efficiency():
     return {"rows": rows, "overall": overall, "byTier": by_tier}
 
 
-def current_season_auction_vs_waiver(players_index, latest_week, player_weeks):
-    """Live 2026-27 cross-check of the same question, using the CORRECT
-    points-since-acquisition windowing (unlike the historical functions above,
-    which fall back to season-total FPts for lack of weekly history). Small
-    sample by construction this early in the season -- most waiver adds are
-    claimed 'for' a gameweek that hasn't loaded live stats yet, so they show
-    0 gained-so-far, not because the pickup was bad but because their
-    acquisition window hasn't opened in the loaded data yet. Present as a
-    live, sharpening-over-time cross-check, not as the headline evidence."""
+def current_season_auction_vs_waiver(
+    players_index: PlayerIndex, latest_week: PlayerWeek | None, player_weeks: Sequence[PlayerWeek]
+) -> Row:
+    """The same question on this season's data, with the correct points-since-acquisition windowing. The sample
+    is small this early: most waiver adds are claimed "for" a gameweek whose stats are not loaded, so they show 0
+    points so far, not because the pickup was bad. A sharpening cross-check, not headline evidence."""
     auction_rows = cost_points_list(players_index, latest_week, player_weeks=player_weeks, pool_filter="auction")
     waiver_rows = cost_points_list(players_index, latest_week, player_weeks=player_weeks, pool_filter="waiver")
     auction_priced = [
@@ -267,12 +221,14 @@ def current_season_auction_vs_waiver(players_index, latest_week, player_weeks):
     }
 
 
-def market_efficiency_summary(players_index=None, latest_week=None, player_weeks=None):
-    """Everything the Fair Value & Cost Efficiency page's 'auction $ vs waiver
-    $' card needs, in one call: historical waiver-by-season-stage,
-    historical auction-by-price-tier, and (if live state is passed) the
-    current-season cross-check."""
-    out = {
+def market_efficiency_summary(
+    players_index: PlayerIndex | None = None,
+    latest_week: PlayerWeek | None = None,
+    player_weeks: Sequence[PlayerWeek] | None = None,
+) -> Row:
+    """Everything the auction-vs-waiver card needs: historical waiver by season stage, historical auction by price
+    tier, and (when live state is given) the current-season cross-check."""
+    out: Row = {
         "historicalWaiver": historical_waiver_market_efficiency(),
         "historicalAuction": historical_auction_market_efficiency(),
         "current": None,

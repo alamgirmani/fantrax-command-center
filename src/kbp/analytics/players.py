@@ -1,59 +1,43 @@
-"""kbp.analytics.players -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+"""Player-level reads of the loaded gameweeks: scoring traits, recent form, and where each manager's points come
+from."""
+
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
-from kbp.domain.rules import POS_ORDER, points_since_acquisition
+from kbp.domain.rules import POS_ORDER, owner_points, week_points
+from kbp.records import Manager, Pid, PlayerIndex, PlayerWeek, Row
 
 PLAYER_TRAIT_MIN_WEEKS = 3
 
 
-def recent_window_avg(pid, player_weeks, n=3):
-    """Average non-cumulative weekly FPts over just the most recent `n`
-    loaded gameweeks for one player -- distinct from player_traits()'s
-    'avg', which is a SEASON-long average. That distinction only matters
-    once enough weeks pile up: early in a season the two are numerically
-    identical (there aren't enough weeks yet for them to differ), but a
-    strong opening stretch can mask a real recent collapse behind a season
-    average that still looks fine once more weeks load. Added 2026-09-09
-    for holding_too_long_watch(), which needs "how is this player playing
-    RIGHT NOW" (comparable to a replacement-level free agent's CURRENT
-    output), not "how has this player played all year." Returns None if the
-    player has no stats row anywhere in the window (never played those
-    weeks, e.g. a mid-season claim)."""
+def recent_window_avg(pid: Pid, player_weeks: Sequence[PlayerWeek] | None, n: int = 3) -> float | None:
+    """Average weekly FPts over the latest `n` loaded gameweeks, for "how is he playing right now" (comparable
+    to a replacement-level free agent's current output). Distinct from player_traits' season-long average, which
+    can hide a recent collapse behind a strong opening. None if he has no stats row anywhere in the window."""
     if not player_weeks:
         return None
-    start = max(0, len(player_weeks) - n)
-    deltas = []
-    for i in range(start, len(player_weeks)):
-        row = player_weeks[i]["stats"].get(pid)
-        if row is None:
-            continue
-        prior = player_weeks[i - 1]["stats"] if i > 0 else {}
-        prior_fpts = prior.get(pid, {}).get("FPts", 0.0)
-        deltas.append(row["FPts"] - prior_fpts)
+    deltas = [
+        pts
+        for i in range(max(0, len(player_weeks) - n), len(player_weeks))
+        if (pts := week_points(player_weeks, i, pid)) is not None
+    ]
     return (sum(deltas) / len(deltas)) if deltas else None
 
 
-def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS):
-    """Classifies each owned player's week-to-week scoring pattern once enough
-    gameweeks have accumulated — a single week is one data point, not a
-    trait, so this stays not-ready until `min_weeks` are loaded. Returns
-    {'ready': bool, 'weeksLoaded': int, 'weeksNeeded': int, 'traits': [...]}
-    — traits is empty until ready. Classification is a transparent heuristic
-    on each player's non-cumulative weekly-points series (average, coefficient
-    of variation, ceiling, and a simple recent-weeks trend), not a black box:
-      - 'Workhorse' — high average, low week-to-week variance: startable every
-        week without thinking about the matchup.
-      - 'Game-changer' — a real spike capacity (ceiling well above average)
-        regardless of average level: worth a start when rotation/matchup risk
-        is favorable, even if the floor is unreliable.
-      - 'Streamer' — low average but occasional big weeks: worth owning or
-        starting only for a specific good matchup, not as a set-and-forget.
-      - 'Trending up' / 'Trending down' — the most recent weeks are clearly
-        above/below this player's own season average (linear slope on the
-        weekly series, normalized by average so it's comparable across
-        players at different scoring levels).
-    A player can carry more than one tag (e.g. Workhorse + Trending down)."""
+def player_traits(
+    player_weeks: Sequence[PlayerWeek], players_index: PlayerIndex, min_weeks: int = PLAYER_TRAIT_MIN_WEEKS
+) -> Row:
+    """Classify each owned player's week-to-week scoring pattern, once `min_weeks` gameweeks are loaded (one
+    week is a data point, not a trait). Returns {'ready', 'weeksLoaded', 'weeksNeeded', 'traits'}; traits is
+    empty until ready. The tags are a transparent heuristic on the weekly points series, and a player can carry
+    several:
+      - 'Workhorse': high average, low variance; startable every week.
+      - 'Game-changer': ceiling well above average, whatever the average.
+      - 'Streamer': low average, occasional big weeks; start for a matchup only.
+      - 'Trending up' / 'Trending down': slope of the weekly series, normalised by average, clearly positive or
+        negative."""
     if len(player_weeks) < min_weeks:
         return {"ready": False, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": []}
 
@@ -67,17 +51,18 @@ def player_traits(player_weeks, players_index, min_weeks=PLAYER_TRAIT_MIN_WEEKS)
     return {"ready": True, "weeksLoaded": len(player_weeks), "weeksNeeded": min_weeks, "traits": traits}
 
 
-def _weekly_series(player_weeks):
+def _weekly_series(player_weeks: Sequence[PlayerWeek]) -> dict[Pid, list[float]]:
     """{pid: [points per loaded week]}, de-cumulated from the season-cumulative snapshots."""
-    series = {}
+    series: dict[Pid, list[float]] = {}
     for i, wk in enumerate(player_weeks):
-        prior = player_weeks[i - 1]["stats"] if i > 0 else {}
-        for pid, row in wk["stats"].items():
-            series.setdefault(pid, []).append(row["FPts"] - prior.get(pid, {}).get("FPts", 0.0))
+        for pid in wk["stats"]:
+            pts = week_points(player_weeks, i, pid)
+            if pts is not None:
+                series.setdefault(pid, []).append(pts)
     return series
 
 
-def _trait_tags(avg, cv, ceiling, trend_pct):
+def _trait_tags(avg: float, cv: float | None, ceiling: float, trend_pct: float) -> list[str]:
     tags = []
     if avg >= 4.0 and cv is not None and cv <= 0.4:
         tags.append("Workhorse")
@@ -92,7 +77,7 @@ def _trait_tags(avg, cv, ceiling, trend_pct):
     return tags or ["Steady, unremarkable"]
 
 
-def _trait_row(pid, p, arr):
+def _trait_row(pid: Pid, p: Mapping[str, Any], arr: np.ndarray) -> Row:
     avg, std = float(arr.mean()), float(arr.std())
     ceiling, floor = float(arr.max()), float(arr.min())
     cv = (std / avg) if avg > 0.5 else None
@@ -114,77 +99,36 @@ def _trait_row(pid, p, arr):
     }
 
 
-# ---------------------------------------------------------------------------
-# manager_engines / engine_gems — added 2026-08-27 per the user's Player
-# Intelligence redesign request: "It should show which manager is gaining
-# points using what type of players and are any of those gems still hidden
-# in the waiver/FA I can use. Undervalued yes, dirt cheap creates noise than
-# signal." Cost-value ($/pt) and cheapest-players-earning-it were already
-# covered elsewhere (Fair Value tab, undervalued_metrics above) — this is
-# the missing piece: not "who spent well" but "what TYPE of player is
-# actually producing this manager's points," which is a genuinely hidden
-# read (nobody else in the league is computing this) rather than a restated
-# standings table.
-# ---------------------------------------------------------------------------
-
 POS_LABEL_SHORT = {"G": "GK", "D": "DEF", "M": "MID", "F": "FWD"}
 
 
-def manager_engines(players_index, latest_week, player_weeks=None):
-    """Buckets each manager's currently-rostered players by (position,
-    acquisition tier) and reports live FPts production per bucket. Tiers for
-    auction-acquired players are Premium / Mid / Value, split by
-    within-POSITION bid percentile computed LEAGUE-WIDE (>=70th pctile /
-    <=30th pctile) so a tier means the same thing across managers rather than
-    being relative to each manager's own spend; any waiver or trade pickup
-    gets its own 'Waiver/Trade' tier regardless of price, since that pool
-    runs under completely different price dynamics than the live auction.
+def manager_engines(
+    players_index: PlayerIndex, latest_week: PlayerWeek | None, player_weeks: Sequence[PlayerWeek] | None = None
+) -> dict[Manager, Row]:
+    """Bucket each manager's rostered players by (position, acquisition tier) and report live FPts per bucket:
+    "what type of player is producing this manager's points". Auction picks are Premium, Mid or Value by
+    within-position bid percentile (>= 70th, <= 30th), computed league-wide so a tier means the same thing for
+    every manager; any waiver or trade pickup is 'Waiver/Trade' whatever its price, since that pool runs on
+    different price dynamics. A manager whose points are 70% Value-tier defenders is winning differently from
+    one living on a single Premium forward, even at equal totals.
 
-    This answers "who is gaining points using what type of players" directly
-    — e.g. a manager whose points are 70% from Value-tier defenders is
-    winning a fundamentally different way than one whose points are 70% from
-    a single Premium forward, even if their FPts totals look similar.
+    Points count from the acquisition, not the season total (see owner_points).
 
-    For a waiver- OR trade-acquired player, `fpts` is points scored SINCE
-    that specific acquisition (via points_since_acquisition, when
-    player_weeks is passed and an acquiredGw is stamped) — NOT the season-
-    cumulative total. Added 2026-08-28 per the user, who correctly called out
-    that crediting a manager with a pickup's full-season FPts is "noise not
-    signal": a player claimed for GW2 who scored in GW1 (while a free agent,
-    or on someone else's roster) never produced a single point FOR the
-    manager who currently holds them, and the old version was counting it
-    anyway. Same convention cost_points_list already uses for waiver $/pt,
-    now applied here too so "who's gaining points" and "who's getting value"
-    never disagree about how many points a pickup actually contributed.
-    Extended to cover trades too, same day, per the user's direct follow-up
-    correction: "Players purchased at auction can be traded or dropped and
-    claimed. There are no restrictions" — an auction price does not mean an
-    auction pick stays "owned since day 1" forever; whichever event actually
-    moved the player last (waiver claim or trade) is what should gate the
-    points window, and apply_ownership_updates() now stamps acquiredGw for
-    both. Only a player still on their ORIGINAL auction stint (never
-    dropped/traded away — no acquiredGw exists) uses season-cumulative,
-    which is correct as-is for that specific case.
-
-    Returns {manager: {'totalFpts': float, 'buckets': [{label, pos, tier, n,
-    fpts, bid, dollarsPerPt, share, players:[{name,fpts,bid}, ...]}, ...]
-    sorted by fpts desc}}. Empty dict if no live week loaded yet."""
+    Returns {manager: {'totalFpts', 'buckets': [{label, pos, tier, n, fpts, bid, dollarsPerPt, share,
+    players: [{name, fpts, bid}]}] by fpts descending}}; {} until a week is loaded."""
     if not latest_week:
         return {}
-    stats = latest_week["stats"]
     cutoffs = _tier_cutoffs(players_index)
 
-    raw = {}
+    raw: dict[Manager, Row] = {}
     for pid, p in players_index.items():
         pos = (p.get("pos") or "")[:1]
-        if not p.get("owned") or not p.get("owner") or pos not in POS_ORDER:
+        owner = p.get("owner")
+        if not p.get("owned") or not owner or pos not in POS_ORDER:
             continue
-        if player_weeks and p.get("acquiredGw"):
-            fpts = points_since_acquisition(pid, p["acquiredGw"], player_weeks)
-        else:
-            fpts = stats.get(pid, {}).get("FPts", 0.0)
+        fpts = owner_points(pid, p, latest_week, player_weeks)
         bid = p.get("bid") or 0.0
-        d = raw.setdefault(p["owner"], {"totalFpts": 0.0, "buckets": {}})
+        d = raw.setdefault(owner, {"totalFpts": 0.0, "buckets": {}})
         d["totalFpts"] += fpts
         b = d["buckets"].setdefault(
             (pos, _engine_tier(p, pos, cutoffs)), {"n": 0, "fpts": 0.0, "bid": 0.0, "players": []}
@@ -197,19 +141,20 @@ def manager_engines(players_index, latest_week, player_weeks=None):
     return {mgr: _engine_row(d) for mgr, d in raw.items()}
 
 
-def _tier_cutoffs(players_index):
+def _tier_cutoffs(players_index: PlayerIndex) -> dict[str, tuple[float, float]]:
     """{pos: (p70 bid, p30 bid)} over auction-acquired players, league-wide, so a tier means the same
     thing across managers."""
-    bids_by_pos = {}
+    bids_by_pos: dict[str, list[float]] = {}
     for p in players_index.values():
-        if p.get("owned") and (p.get("acquisition") or "auction") == "auction" and (p.get("bid") or 0) > 0:
+        bid = p.get("bid") or 0
+        if p.get("owned") and (p.get("acquisition") or "auction") == "auction" and bid > 0:
             pos = (p.get("pos") or "")[:1]
             if pos:
-                bids_by_pos.setdefault(pos, []).append(p["bid"])
+                bids_by_pos.setdefault(pos, []).append(bid)
     return {pos: (float(np.percentile(b, 70)), float(np.percentile(b, 30))) for pos, b in bids_by_pos.items()}
 
 
-def _engine_tier(p, pos, cutoffs):
+def _engine_tier(p: Mapping[str, Any], pos: str, cutoffs: Mapping[str, tuple[float, float]]) -> str:
     if (p.get("acquisition") or "auction") != "auction":
         return "Waiver/Trade"
     hi, lo = cutoffs.get(pos, (None, None))
@@ -221,7 +166,7 @@ def _engine_tier(p, pos, cutoffs):
     return "Mid"
 
 
-def _engine_row(d):
+def _engine_row(d: Row) -> Row:
     buckets = []
     for (pos, tier), b in d["buckets"].items():
         b["players"].sort(key=lambda x: -x["fpts"])
@@ -245,33 +190,18 @@ def _engine_row(d):
 ENGINE_MISMATCH_BIG_SPENDER_HINTS = ["Explosive Bidder", "Chases Big Names", "Prestige Bias", "Ruthless"]
 
 
-# NOTE: keep this list to whole, distinctive words/phrases only — a naive
-# substring check bit us once already ('Star' silently matched inside
-# Building Contrect's "Fast Start", producing a false archetype-mismatch
-# flag with no big-spender claim actually in the label; caught 2026-09-03
-# by inspecting real output before shipping, not by inspection of the code
-# alone). Verify any new hint against every real label in
-# manager_profiles_v2.json before adding it, the same way this one was
-# caught.
+# Whole, distinctive words only: a substring check once matched 'Star' inside "Fast Start" and flagged a mismatch
+# with no big-spender claim in the label. Check any new hint against every label in manager_profiles_v2.json.
 ENGINE_MISMATCH_WAIVER_HINTS = ["Waiver Wizard", "Quietly Efficient", "Value Hunter", "Risk-Averse"]
 
 
-def engine_archetype_mismatch(manager, engines_row, archetype_label):
-    """Cross-checks manager_engines()'s actual live value-tier composition
-    (Premium/Mid/Value/Waiver-Trade share of a manager's live points) against
-    what the manager's preseason archetype LABEL (manager_profiles_v2.json)
-    implies about how they'd be expected to be built. A manager whose label
-    talks about chasing big names / explosive bidding but whose real live
-    points are mostly coming from cheap waiver finds is a genuine finding —
-    either the label doesn't hold up this season, or the manager is playing
-    against type. The mirror case (a "waiver wizard"/value-hunter label
-    whose points are actually Premium-tier-driven) is checked too.
+def engine_archetype_mismatch(manager: Manager, engines_row: Row | None, archetype_label: str | None) -> Row | None:
+    """Does a manager's live value-tier mix match what his preseason archetype label implies? A label about
+    chasing big names whose points mostly come from cheap waiver finds (or a "waiver wizard" label driven by
+    Premium picks) is a finding: the label does not hold this season, or he is playing against type.
 
-    Deliberately a SIMPLE keyword heuristic against a small (10-manager,
-    hand-written) label set, not a fitted model — don't overfit a rule to 10
-    labels. A label with neither hint is honestly reported as untested on
-    this axis, not stretched into a false positive. Returns None if there's
-    no live engine data yet for this manager."""
+    A deliberately simple keyword test on ten hand-written labels, not a fitted model. A label with neither
+    hint is reported as untested on this axis. Returns None when there is no live engine data for him."""
     if not engines_row or not engines_row.get("buckets"):
         return None
     buckets = engines_row["buckets"]
