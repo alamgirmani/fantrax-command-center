@@ -61,6 +61,6 @@ Setup: `pip install -e ".[dev]"`.
 ## Known gaps
 
 - `kbp replay` rebuilds GW1-GW9 from `data/raw` and reproduces the live state's player stats, standings, matchups,
-  claims and trades. What it cannot reproduce is who started: GW3-GW6 lineups came from API pulls that were not saved,
-  and GW1/GW7/GW9 lineups depend on which of several pulls or roster exports was taken (see docs/repo-architecture.md).
+  claims and trades. Lineups are rebuilt from the lineup-change log; GW5 and GW6 still lack a valid XI for a manager
+  or two, and the live state's GW5-GW7 and GW9 lineups are stale pulls (see docs/repo-architecture.md).
 - The ingest parsers' manager-name normaliser still reads the active league (`kbp.league.LEAGUE`) directly.

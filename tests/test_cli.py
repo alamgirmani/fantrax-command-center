@@ -92,3 +92,12 @@ def test_check_fails_and_names_the_failing_invariant(monkeypatch, capsys):
     assert _run("check") == 1
     out = capsys.readouterr().out
     assert "FAIL some_check" in out and "it broke" in out and "ok   other" in out
+
+
+def test_replay_command_reports_lineups_taken_from_the_log(monkeypatch, capsys):
+    fake = replay.Replay({}, replayed=["GW5"], rebuilt_lineups={"GW5": ["a", "b"]}, lineup_gaps=["GW6"])
+    monkeypatch.setattr(replay, "replay", lambda *a, **k: fake)
+    monkeypatch.setattr(replay, "compare", lambda *a: [])
+    assert _run("replay") == 0
+    out = capsys.readouterr().out
+    assert "GW5 2" in out and "still missing a manager's lineup: GW6" in out

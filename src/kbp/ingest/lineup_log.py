@@ -1,0 +1,188 @@
+"""Who started each gameweek, rebuilt from Fantrax's lineup-change log.
+
+The log (Transaction History -> Lineup) records every Active/Reserve move with a timestamp and the gameweek the
+lineup edited is *for*. It says nothing about the starting XI itself, so the XI is recovered by walking backward
+from a lineup known to be right (the latest roster pull, taken before its gameweek is played, so no automatic
+substitution has touched it) and undoing, newest first, everything that happened since: lineup edits, waiver
+pickups and trades. Each step back gives the lineup at the end of the previous gameweek, which is the XI that
+gameweek was played with; automatic substitutions are never in the log, so this is the XI the manager set, the
+input the auto-sub rule in `domain.rules` expects.
+
+Rules learned from the data:
+- a waiver pickup takes over the dropped player's slot (Active stays Active) without any log row;
+- a trade does the same player for player, in the order the assets are listed;
+- events at the same minute are ordered roster move first, then lineup edit, then the file's own order.
+
+The walk is exact only as far as the log and the claims/trades it is given are complete, so every rebuilt lineup
+carries a validity check (eleven starters, all on the roster) and callers use only the valid ones."""
+
+import csv
+import io
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
+from kbp.records import ClaimPair, Manager, Pid, RosterItem, TradeEvent
+
+XI_SIZE = 11
+_LOG_TIME = "%a %b %d, %Y, %I:%M%p"  # "Tue Nov 3, 2026, 4:54PM"; the same shape trade events use
+_PLAYER, _CLUB, _MANAGER, _FROM, _TO, _WHEN, _WEEK = 0, 1, 3, 4, 5, 6, 7  # the log has two "Team" columns
+
+
+@dataclass(frozen=True)
+class Change:
+    """One player moved between Active and Reserve in the lineup for gameweek `week`."""
+
+    manager: Manager
+    player: str
+    club: str
+    at: datetime
+    week: int
+    was_active: bool
+
+
+@dataclass(frozen=True)
+class Squad:
+    """A roster and the starting XI chosen from it."""
+
+    roster: frozenset[Pid]
+    starters: frozenset[Pid]
+
+    @property
+    def valid(self) -> bool:
+        return len(self.starters) == XI_SIZE and self.starters <= self.roster
+
+
+Lineups = dict[int, dict[Manager, Squad]]  # {gameweek: {manager: lineup at the end of that gameweek}}
+
+
+def parse_lineup_log(text: str) -> list[Change]:
+    """The Active/Reserve moves in the log, oldest first. Position-slot rows ("F" -> "M") are dropped, and the
+    file lists newest first, so same-minute rows are reversed back into the order they happened."""
+    out: list[Change] = []
+    for row in csv.reader(io.StringIO(text)):
+        if len(row) <= _WEEK or row[_FROM].split(",")[0] not in ("Active", "Reserve"):
+            continue
+        out.append(
+            Change(
+                manager=canon_mgr(row[_MANAGER]),
+                player=row[_PLAYER],
+                club=row[_CLUB],
+                at=datetime.strptime(row[_WHEN], _LOG_TIME),
+                week=int(row[_WEEK]),
+                was_active=row[_FROM].startswith("Active"),
+            )
+        )
+    out.reverse()
+    out.sort(key=lambda c: c.at)  # stable: equal minutes keep the reversed (chronological) file order
+    return out
+
+
+def _moves(
+    week: int, manager: Manager, claims: Iterable[ClaimPair], trades: Iterable[TradeEvent]
+) -> list[tuple[datetime, ClaimPair | TradeEvent]]:
+    found: list[tuple[datetime, ClaimPair | TradeEvent]] = []
+    found += [(datetime.fromisoformat(c["dt"]), c) for c in claims if c["manager"] == manager and int(c["gw"]) == week]
+    found += [
+        (datetime.strptime(t["dt"], _LOG_TIME), t) for t in trades if int(t["gw"]) == week and manager in t["teams"]
+    ]
+    return found
+
+
+def _undo_claim(claim: ClaimPair, roster: set[Pid], starters: set[Pid]) -> None:
+    """Take the pickup back and give the dropped player his slot again."""
+    add, drop = claim["addPid"], claim.get("dropPid")
+    slot = add in starters
+    roster.discard(add)
+    starters.discard(add)
+    if drop:
+        roster.add(drop)
+        if slot:
+            starters.add(drop)
+
+
+def _undo_trade(
+    trade: TradeEvent, manager: Manager, names: PlayerNameIndex, roster: set[Pid], starters: set[Pid]
+) -> None:
+    """Hand the traded players back: those received leave (taking their slots with them), those sent return."""
+    received: list[Pid] = []
+    sent: list[Pid] = []
+    for asset in trade["assets"]:
+        if asset.get("type") != "player":
+            continue
+        pid = names.find(asset["player"], asset.get("team"))
+        if pid is None:
+            continue
+        if asset["to"] == manager and pid in roster:
+            received.append(pid)
+        elif asset["from"] == manager:
+            sent.append(pid)
+    slots = [pid in starters for pid in received]
+    for pid in received:
+        roster.discard(pid)
+        starters.discard(pid)
+    for pid, was_starter in zip(sent, slots, strict=False):
+        roster.add(pid)
+        if was_starter:
+            starters.add(pid)
+    roster.update(sent[len(slots) :])
+
+
+def _step_back(
+    week: int,
+    manager: Manager,
+    squad: Squad,
+    changes: Sequence[Change],
+    claims: Sequence[ClaimPair],
+    trades: Sequence[TradeEvent],
+    names: PlayerNameIndex,
+) -> Squad:
+    """The manager's lineup at the end of `week - 1`, from the one at the end of `week`."""
+    roster, starters = set(squad.roster), set(squad.starters)
+    events: list[tuple[datetime, int, Any]] = [(at, 0, m) for at, m in _moves(week, manager, claims, trades)]
+    events += [(c.at, 1, c) for c in changes if c.week == week and c.manager == manager]
+    events.sort(key=lambda e: (e[0], e[1]))  # stable: lineup edits keep their chronological order
+    for _, kind, event in reversed(events):
+        if kind == 1:
+            pid = names.find(event.player, event.club)
+            if pid is not None and pid in roster:
+                if event.was_active:
+                    starters.add(pid)
+                else:
+                    starters.discard(pid)
+        elif "addPid" in event:
+            _undo_claim(event, roster, starters)
+        else:
+            _undo_trade(event, manager, names, roster, starters)
+    return Squad(frozenset(roster), frozenset(starters))
+
+
+def anchor_from_pull(rosters: Mapping[Manager, Sequence[RosterItem]]) -> dict[Manager, Squad]:
+    """Lineups from an API roster pull: everyone listed is on the roster, the ACTIVE ones are the XI."""
+    return {
+        mgr: Squad(
+            frozenset(i["playerId"] for i in items),
+            frozenset(i["playerId"] for i in items if i.get("status") == "ACTIVE"),
+        )
+        for mgr, items in rosters.items()
+    }
+
+
+def rebuild(
+    anchor_week: int,
+    anchor: Mapping[Manager, Squad],
+    changes: Sequence[Change],
+    claims: Sequence[ClaimPair],
+    trades: Sequence[TradeEvent],
+    names: PlayerNameIndex,
+) -> Lineups:
+    """End-of-gameweek lineups for gameweeks 1 .. anchor_week-1, walking back from `anchor` (the lineups as they
+    stand in `anchor_week`). Check `Squad.valid` before trusting one."""
+    out: Lineups = {}
+    current = dict(anchor)
+    for week in range(anchor_week, 1, -1):
+        current = {m: _step_back(week, m, s, changes, claims, trades, names) for m, s in current.items()}
+        out[week - 1] = current
+    return out

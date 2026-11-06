@@ -80,6 +80,14 @@ def _set_lineup(
     state["starting_xi_unmatched"][gw_label][mgr] = []
 
 
+def ingest_rebuilt_lineups(
+    state: SeasonState, gw_label: GwLabel, squads: Mapping[Manager, tuple[Iterable[Pid], Iterable[Pid]]]
+) -> None:
+    """Store lineups rebuilt from the lineup log: {manager: (roster pids, starter pids)}, sorted for stable files."""
+    for mgr, (roster, starters) in squads.items():
+        _set_lineup(state, gw_label, mgr, sorted(roster), sorted(starters))
+
+
 def ingest_team_rosters(
     state: SeasonState, gw_label: GwLabel, roster_by_manager: Mapping[Manager, Mapping[Pid, Mapping[str, Any]]]
 ) -> SeasonState:

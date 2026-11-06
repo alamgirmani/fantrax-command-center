@@ -2,6 +2,7 @@
 
 import copy
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -142,3 +143,72 @@ def test_compare_ignores_the_position_a_claim_was_stored_with(state):
     other = copy.deepcopy(state)
     other["claim_pairs"][0]["addPos"] = "ZZ"
     assert replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]) == []
+
+
+LOG = Path(__file__).parent / "fixtures" / "lineup_log_cumulative.csv"
+
+
+@pytest.fixture
+def with_log(tmp_path, state):
+    """A raw folder holding only the lineup log, and a Replay whose state is the frozen live one with every
+    stored lineup but GW5's removed for the managers the log should be able to restore."""
+    raw = tmp_path / "raw"
+    (raw / "gw09").mkdir(parents=True)
+    shutil.copy(LOG, raw / "gw09" / "lineup_log_cumulative.csv")
+    result = replay.Replay(copy.deepcopy(state), replayed=[f"GW{n}" for n in range(1, 10)])
+    return raw, result
+
+
+def test_the_lineup_log_with_the_most_rows_is_the_one_used(tmp_path):
+    (tmp_path / "gw08").mkdir()
+    (tmp_path / "gw09").mkdir()
+    (tmp_path / "gw08" / "lineup_log_cumulative.csv").write_text("a\nb\n")
+    (tmp_path / "gw09" / "lineup_log_cumulativeb.csv").write_text("a\nb\nc\n")
+    assert replay.find_lineup_log(tmp_path).name == "lineup_log_cumulativeb.csv"
+    assert replay.find_lineup_log(tmp_path / "nowhere") is None
+
+
+def test_rebuilt_lineups_replace_stored_ones_that_miss_the_official_score(with_log, lg):
+    raw, result = with_log
+    stored_gw7 = copy.deepcopy(result.state["starting_xi"]["GW7"])
+    replay._fill_lineups_from_log(result, lg, raw, replay.API_DIR)
+    assert {"GW5", "GW6", "GW7", "GW9"} <= set(result.rebuilt_lineups)  # the stale pulls
+    assert "GW8" not in result.rebuilt_lineups  # the end-of-week pull already reproduces the score
+    assert result.state["starting_xi"]["GW7"] != stored_gw7
+    for label, managers in result.rebuilt_lineups.items():
+        for mgr in managers:
+            assert len(result.state["starting_xi"][label][mgr]) == 11
+
+
+def test_a_week_with_no_stored_lineup_is_filled_from_the_log(with_log, lg):
+    raw, result = with_log
+    del result.state["starting_xi"]["GW3"]
+    del result.state["team_rosters"]["GW3"]
+    replay._fill_lineups_from_log(result, lg, raw, replay.API_DIR)
+    assert len(result.state["starting_xi"]["GW3"]) == len(lg.managers)
+    assert result.rebuilt_lineups["GW3"] and "GW3" not in result.lineup_gaps
+
+
+def test_without_the_log_or_a_pull_nothing_changes(with_log, lg, tmp_path):
+    raw, result = with_log
+    before = copy.deepcopy(result.state)
+    replay._fill_lineups_from_log(result, lg, tmp_path / "empty", replay.API_DIR)
+    replay._fill_lineups_from_log(result, lg, raw, tmp_path / "no_api")
+    assert result.state == before and not result.rebuilt_lineups
+
+
+def test_lineup_agreement_counts_the_starters_that_differ(state):
+    other = copy.deepcopy(state)
+    mgr = next(iter(other["starting_xi"]["GW2"]))
+    other["starting_xi"]["GW2"][mgr][0] = "swapped-in"
+    assert replay.lineup_agreement(other, state, ["GW2", "GW3"]) == {"GW2": 1, "GW3": 0}
+    assert replay.lineup_agreement({}, state, ["GW2"]) == {}
+
+
+def test_a_week_the_replay_has_no_lineup_for_is_a_difference(state):
+    other = copy.deepcopy(state)
+    other["starting_xi"].pop("GW4")
+    assert "starting_xi GW4: missing in replay" in replay.compare(other, state, ["GW4"])
+    other = copy.deepcopy(state)
+    other["starting_xi"]["GW4"] = {m: ["x"] for m in other["starting_xi"]["GW4"]}
+    assert replay.compare(other, state, ["GW4"]) == []  # lineups differ player for player: measured, not failed

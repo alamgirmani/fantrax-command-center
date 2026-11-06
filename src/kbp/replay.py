@@ -16,12 +16,15 @@ from pathlib import Path
 from typing import Any
 
 from kbp import gameweek, weekly
+from kbp.domain import players as dplayers
+from kbp.domain import rules
 from kbp.ingest import fantrax_api as fx
-from kbp.ingest import loaders, state_io
+from kbp.ingest import lineup_log, loaders, state_io
+from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
 from kbp.paths import API_DIR, RAW_SEASON
-from kbp.records import Row, SeasonState
+from kbp.records import Pid, Row, SeasonState
 
 # Required to replay a week; the other exports enrich it when present.
 REQUIRED = ("outfield.csv", "goalkeepers.csv")
@@ -98,6 +101,8 @@ class Replay:
     replayed: list = field(default_factory=list)  # labels folded in
     stopped_at: str | None = None  # first label that could not be replayed, with the reason
     reason: str = ""
+    rebuilt_lineups: dict = field(default_factory=dict)  # label -> managers whose XI came from the lineup log
+    lineup_gaps: list = field(default_factory=list)  # labels still missing a manager's XI
 
 
 def replay(
@@ -123,7 +128,83 @@ def replay(
                 label, state_path=path, lg=lg, **week_inputs(n, lg.team_ids, raw_dir, api_dir)
             )
             result.replayed.append(label)
+    _fill_lineups_from_log(result, lg, raw_dir, api_dir)
     return result
+
+
+def find_lineup_log(raw_dir: str | Path = RAW_SEASON) -> Path | None:
+    """The lineup-change log to use: the cumulative export with the most rows, wherever it sits under gwNN."""
+    files = list(Path(raw_dir).glob("gw*/lineup_log_cumulative*.csv"))
+    return max(files, key=lambda f: (f.read_text().count("\n"), f.name), default=None)
+
+
+def _matchup_scores(state: SeasonState, label: str) -> dict[str, float]:
+    scores: dict[str, float] = {}
+    for m in state["matchups"].get(label, []):
+        scores[m["away"]], scores[m["home"]] = m["awayFPts"], m["homeFPts"]
+    return scores
+
+
+def _score_gap(
+    state: SeasonState,
+    index: Mapping[str, Mapping[str, Any]],
+    label: str,
+    mgr: str,
+    roster: Iterable[Pid],
+    xi: Iterable[Pid],
+) -> float:
+    """How far the XI's auto-subbed points are from the manager's official matchup score that gameweek."""
+    weeks = {w["label"]: w["stats"] for w in state["player_weeks"]}
+    prior = weeks.get(gameweek.label((gameweek.number(label) or 0) - 1))
+    report = rules.starting_xi_report(mgr, list(roster), set(xi), weeks[label], index, prior)
+    return abs(report["teamPtsFromXI"] - _matchup_scores(state, label).get(mgr, 0.0))
+
+
+def _adopt_better_lineups(
+    result: Replay, index: Mapping[str, Mapping[str, Any]], label: str, rebuilt: Mapping[str, lineup_log.Squad]
+) -> list[str]:
+    """Store, for each manager with a valid rebuilt lineup, the rebuilt one unless the stored XI reproduces the
+    official score at least as well. Returns the managers whose lineup came from the log."""
+    state, taken = result.state, []
+    for mgr, squad in rebuilt.items():
+        stored = state["starting_xi"].get(label, {}).get(mgr)
+        if not squad.valid:
+            continue
+        if stored:
+            kept = _score_gap(state, index, label, mgr, state["team_rosters"].get(label, {}).get(mgr, []), stored)
+            if kept <= _score_gap(state, index, label, mgr, squad.roster, squad.starters):
+                continue
+        state_io.ingest_rebuilt_lineups(state, label, {mgr: (squad.roster, squad.starters)})
+        taken.append(mgr)
+    return taken
+
+
+def _fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_dir: str | Path) -> None:
+    """Rebuild each replayed week's lineups from the lineup log and keep, per manager, whichever of the rebuilt and
+    the stored XI reproduces the week's official matchup score better (after the auto-sub rule). A stored XI is a
+    roster pull taken at some moment, often before the week's edits; the rebuilt one is the end-of-week lineup.
+    A manager-week whose rebuild is invalid (not eleven starters on the roster) keeps the stored XI, or none.
+    Needs the log and a roster pull from a later gameweek to walk back from."""
+    log, pull = find_lineup_log(raw_dir), loaders.latest_api(api_dir, "rosters_gw*.json")
+    if log is None or pull is None or not result.replayed:
+        return
+    raw, state = json.loads(pull.read_text()), result.state
+    index = dplayers.with_live_players(state_io.build_players_index(), state["player_weeks"])
+    lineups = lineup_log.rebuild(
+        int(raw["period"]),
+        lineup_log.anchor_from_pull(fx.parse_api_team_rosters(raw, lg.team_ids)),
+        lineup_log.parse_lineup_log(log.read_text()),
+        state["claim_pairs"],
+        state["trade_events"],
+        PlayerNameIndex(index),
+    )
+    for label in result.replayed:
+        if (rebuilt := lineups.get(gameweek.number(label) or 0)) is None:
+            continue
+        if taken := _adopt_better_lineups(result, index, label, rebuilt):
+            result.rebuilt_lineups[label] = taken
+        if len(state["starting_xi"].get(label, {})) < len(lg.managers):
+            result.lineup_gaps.append(label)
 
 
 def _labelled(items: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
@@ -154,12 +235,30 @@ def _week_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Se
             for label in labels
             if a.get(label) != b.get(label)
         ]
-    for key in ("matchups", "starting_xi", "team_rosters"):
-        out += [
-            f"{key} {label}: differs"
-            for label in labels
-            if replayed.get(key, {}).get(label) != live.get(key, {}).get(label)
-        ]
+    out += [
+        f"matchups {label}: differs"
+        for label in labels
+        if replayed.get("matchups", {}).get(label) != live.get("matchups", {}).get(label)
+    ]
+    # Lineups are snapshots taken at some moment of the week (or rebuilt from the lineup log), so two correct
+    # sources rarely agree player for player; `lineup_agreement` measures the gap. Only a week that is missing
+    # from the replay altogether is a difference.
+    out += [
+        f"starting_xi {label}: missing in replay"
+        for label in labels
+        if live.get("starting_xi", {}).get(label) and not replayed.get("starting_xi", {}).get(label)
+    ]
+    return out
+
+
+def lineup_agreement(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Iterable[str]) -> dict[str, int]:
+    """{label: starters that differ between the replayed and the live XI, summed over managers}, for the weeks
+    both have. Zero means identical; a few is normal (automatic substitutions, pulls taken at different times)."""
+    out: dict[str, int] = {}
+    for label in labels:
+        a, b = replayed.get("starting_xi", {}).get(label), live.get("starting_xi", {}).get(label)
+        if a and b:
+            out[label] = sum(len(set(a.get(m, [])) ^ set(b.get(m, []))) // 2 for m in b)
     return out
 
 

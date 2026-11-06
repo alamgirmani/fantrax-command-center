@@ -44,10 +44,20 @@ def cmd_replay(args: argparse.Namespace) -> int:
     print(f"replayed {len(result.replayed)} week(s): {', '.join(result.replayed) or 'none'}")
     if result.stopped_at:
         print(f"stopped at {result.stopped_at}: {result.reason}")
-    diffs = replay.compare(result.state, load_state(json_path=STATE_PATH), result.replayed)
+    live = load_state(json_path=STATE_PATH)
+    diffs = replay.compare(result.state, live, result.replayed)
     print(f"{len(diffs)} difference(s) from the live state in the replayed weeks")
     for d in diffs[:40]:
         print(f"  {d}")
+    if result.rebuilt_lineups:
+        print(
+            "lineups taken from the lineup log (managers per week): "
+            + ", ".join(f"{k} {len(v)}" for k, v in result.rebuilt_lineups.items())
+        )
+    if result.lineup_gaps:
+        print(f"weeks still missing a manager's lineup: {', '.join(result.lineup_gaps)}")
+    agreement = replay.lineup_agreement(result.state, live, result.replayed)
+    print("starters that differ from the stored XI: " + ", ".join(f"{k} {v}" for k, v in agreement.items()))
     return 1 if diffs and args.strict else 0
 
 

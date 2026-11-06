@@ -122,3 +122,10 @@ def test_weeks_without_a_pair_of_snapshots_are_left_alone(mutable_state):
     mutable_state["matchups"]["GW4"][0]["awayFPts"] += 7
     mutable_state["matchups"]["GW3"][0]["awayFPts"] += 7
     assert state_io.reconcile_matchups_with_standings(mutable_state) == []
+
+
+def test_rebuilt_lineups_are_stored_sorted_per_manager(mutable_state):
+    state_io.ingest_rebuilt_lineups(mutable_state, "GW3", {"Emperors United": ({"b", "a", "c"}, ["c", "a"])})
+    assert mutable_state["team_rosters"]["GW3"]["Emperors United"] == ["a", "b", "c"]
+    assert mutable_state["starting_xi"]["GW3"]["Emperors United"] == ["a", "c"]
+    assert mutable_state["starting_xi_unmatched"]["GW3"]["Emperors United"] == []
