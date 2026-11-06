@@ -2,9 +2,12 @@
 misshapen state fails loudly at the boundary instead of three tabs later."""
 
 import re
-from typing import Literal
+from collections.abc import Mapping
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+from kbp.records import SeasonState
 
 SCHEMA_VERSION = 1
 GW_LABEL = re.compile(r"^GW\d+$")
@@ -77,7 +80,7 @@ class TradeEvent(_Loose):
     assets: list[dict]
 
 
-class SeasonState(_Loose):
+class SeasonStateModel(_Loose):
     meta: Meta
     player_weeks: list[PlayerWeek]
     standings_weeks: list[StandingsWeek]
@@ -93,7 +96,7 @@ class SeasonState(_Loose):
     matchups: dict[str, list[Matchup]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def _consistent(self):
+    def _consistent(self) -> "SeasonStateModel":
         # elapsed_gw gates every "through GW N" label downstream (house rule): it must
         # equal the number of standings snapshots, and every loaded week needs one.
         if self.meta.elapsed_gw != len(self.standings_weeks):
@@ -114,13 +117,15 @@ class StateError(ValueError):
     """The season state failed validation."""
 
 
-def validate_state(state: dict) -> dict:
+def validate_state(state: Mapping[str, Any]) -> SeasonState:
+    """Check the state's shape and return it typed. The checking is the pydantic model's; the cast only tells
+    the type checker what that check established."""
     try:
-        SeasonState.model_validate(state)
+        SeasonStateModel.model_validate(state)
     except ValidationError as e:
         first = e.errors()[0]
         raise StateError(
             f"season state invalid: {len(e.errors())} problem(s); first at "
             f"{'.'.join(str(p) for p in first['loc'])}: {first['msg']}"
         ) from e
-    return state
+    return cast(SeasonState, state)

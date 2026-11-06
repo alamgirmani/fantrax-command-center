@@ -105,15 +105,20 @@ class FailedBid(TypedDict):
     dt: str
 
 
-class TradeAsset(TypedDict):
-    type: Literal["player", "budget"]
-    to: Manager
-    player: NotRequired[str]
-    team: NotRequired[str]
-    pos: NotRequired[str]
-    fairValue: NotRequired[float | None]
-    fpts: NotRequired[float]
-    amount: NotRequired[float]
+TradeAsset = TypedDict(  # functional form: "from" is a keyword
+    "TradeAsset",
+    {
+        "type": Literal["player", "budget"],
+        "from": Manager,
+        "to": Manager,
+        "player": NotRequired[str],
+        "team": NotRequired[str],
+        "pos": NotRequired[str],
+        "fairValue": NotRequired[float | None],
+        "fpts": NotRequired[float | None],
+        "amount": NotRequired[float],
+    },
+)
 
 
 class TradeEvent(TypedDict):
@@ -185,6 +190,7 @@ class Player(TypedDict):
     verdict: str | None
     acquisition: Literal["auction", "waiver", "trade"] | None
     acquiredGw: str | None
+    aliases: NotRequired[list[str]]
 
 
 type PlayerIndex = dict[Pid, Player]

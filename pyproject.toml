@@ -50,6 +50,6 @@ ignore_missing_imports = true
 
 # Ratchet: modules listed here must annotate every function. Add a module when it is done; never remove one.
 [[tool.mypy.overrides]]
-module = ["kbp.records", "kbp.paths", "kbp.league", "kbp.gameweek"]
+module = ["kbp.records", "kbp.paths", "kbp.league", "kbp.gameweek", "kbp.ingest.*", "kbp.domain.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true

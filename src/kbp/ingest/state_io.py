@@ -1,74 +1,72 @@
-"""kbp.ingest.state_io -- split out of live_pipeline.py (2026-11-05 layering refactor)."""
+"""The season state on disk (validated, atomic load and save), the empty state, the ingest steps that fold parsed
+exports into it, and the draft-day player index."""
 
 import csv
 import json
 import os
 import shutil
 import tempfile
+from collections.abc import Iterable, Iterator, Mapping
+from pathlib import Path
+from typing import Any
 
 from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, to_float
 from kbp.ingest.schema import validate_state
 from kbp.paths import RAW_SEASON, REFERENCE
+from kbp.records import (
+    GwLabel,
+    Manager,
+    Matchup,
+    Pid,
+    Player,
+    PlayerIndex,
+    RosterItem,
+    SeasonState,
+)
 
 
-def ingest_gameweek_matchups(state, matchup_rows):
-    """matchup_rows: flat list from parse_gameweek_matchups(). Groups into
-    state['matchups'][gwLabel] = [rows for that gw] — same "immutable
-    snapshot per gameweek, re-uploading a label replaces don't duplicates"
-    pattern as state['starting_xi'] / state['team_rosters']; the source file
-    is always a season-to-date export, so each run just overwrites every gw
-    label it contains rather than appending."""
-    state.setdefault("matchups", {})
-    by_gw = {}
+def ingest_gameweek_matchups(state: SeasonState, matchup_rows: Iterable[Matchup]) -> SeasonState:
+    """Group matchup rows by gameweek into state['matchups'][label]. The source is a season-to-date export,
+    so each run overwrites every gameweek label it contains instead of appending (same immutable-snapshot
+    rule as starting_xi and team_rosters)."""
+    by_gw: dict[GwLabel, list[Matchup]] = {}
     for row in matchup_rows:
         by_gw.setdefault(row["gw"], []).append(row)
-    for gw, rows in by_gw.items():
-        state["matchups"][gw] = rows
+    state["matchups"].update(by_gw)
     return state
 
 
-def ingest_team_rosters(state, gw_label, roster_by_manager):
-    """roster_by_manager: {manager: parsed-dict-from-parse_team_roster_file}.
-    Populates state['team_rosters'][gw_label][mgr] = full roster pid list and
-    state['starting_xi'][gw_label][mgr] = Act-status pid list, straight from
-    Fantrax's own ids — bypassing match_starters_to_pids entirely and
-    avoiding any staleness in the draft-day ownership snapshot, since this
-    file IS that manager's actual roster as of that gameweek."""
-    state.setdefault("team_rosters", {})
-    state["team_rosters"].setdefault(gw_label, {})
-    state["starting_xi"].setdefault(gw_label, {})
-    state["starting_xi_unmatched"].setdefault(gw_label, {})
+def _set_lineup(
+    state: SeasonState, gw_label: GwLabel, mgr: Manager, roster_pids: list[Pid], starter_pids: list[Pid]
+) -> None:
+    for key in ("team_rosters", "starting_xi", "starting_xi_unmatched"):
+        state[key].setdefault(gw_label, {})
+    state["team_rosters"][gw_label][mgr] = roster_pids
+    state["starting_xi"][gw_label][mgr] = starter_pids
+    state["starting_xi_unmatched"][gw_label][mgr] = []
+
+
+def ingest_team_rosters(
+    state: SeasonState, gw_label: GwLabel, roster_by_manager: Mapping[Manager, Mapping[Pid, Mapping[str, Any]]]
+) -> SeasonState:
+    """Record each manager's full roster and starting XI for a gameweek from parsed Team Roster CSVs
+    ({manager: parse_team_roster_file output}; status "Act" = started). The ids are Fantrax's own, so no
+    name matching is involved and the draft-day ownership snapshot cannot be stale here."""
     for mgr, roster in roster_by_manager.items():
-        roster_pids = list(roster.keys())
-        starter_pids = [pid for pid, p in roster.items() if p.get("status") == "Act"]
-        state["team_rosters"][gw_label][mgr] = roster_pids
-        state["starting_xi"][gw_label][mgr] = starter_pids
-        state["starting_xi_unmatched"][gw_label][mgr] = []
+        starters = [pid for pid, p in roster.items() if p.get("status") == "Act"]
+        _set_lineup(state, gw_label, mgr, list(roster), starters)
     return state
 
 
-def ingest_team_rosters_from_api(state, gw_label, api_rosters):
-    """Same contract/output as ingest_team_rosters() (team_rosters[gw][mgr] =
-    full pid list, starting_xi[gw][mgr] = starter pid list) but sourced from
-    fantrax_api.parse_api_team_rosters()'s output ({manager: [{playerId, pos,
-    status}]}, status ACTIVE/RESERVE) instead of a parsed FantraxTeamRoster
-    CSV export (status Act/Res). Added 2026-09-06 once the fxea API's
-    getTeamRosters endpoint was validated as a live, more-reliable stand-in
-    for the 10 individual per-manager Team Roster CSV exports — Fantrax's own
-    lineup-lock record, not a recollection typed in chat. Prefer this over
-    ingest_team_rosters() whenever the API/browser-bridge channel is
-    available that week; fall back to the CSV path only if the user's
-    desktop isn't linked."""
-    state.setdefault("team_rosters", {})
-    state["team_rosters"].setdefault(gw_label, {})
-    state["starting_xi"].setdefault(gw_label, {})
-    state["starting_xi_unmatched"].setdefault(gw_label, {})
+def ingest_team_rosters_from_api(
+    state: SeasonState, gw_label: GwLabel, api_rosters: Mapping[Manager, list[RosterItem]]
+) -> SeasonState:
+    """Same result as ingest_team_rosters, from fantrax_api.parse_api_team_rosters ({manager: [{playerId,
+    pos, status}]}, status ACTIVE/RESERVE). Fantrax's own lineup lock: prefer it whenever the API channel is
+    available that week, and fall back to the CSV exports otherwise."""
     for mgr, items in api_rosters.items():
-        roster_pids = [it["playerId"] for it in items]
-        starter_pids = [it["playerId"] for it in items if it.get("status") == "ACTIVE"]
-        state["team_rosters"][gw_label][mgr] = roster_pids
-        state["starting_xi"][gw_label][mgr] = starter_pids
-        state["starting_xi_unmatched"][gw_label][mgr] = []
+        starters = [it["playerId"] for it in items if it.get("status") == "ACTIVE"]
+        _set_lineup(state, gw_label, mgr, [it["playerId"] for it in items], starters)
     return state
 
 
@@ -81,22 +79,22 @@ def ingest_team_rosters_from_api(state, gw_label, api_rosters):
 # ---------------------------------------------------------------------------
 
 
-def _csv_rows(path):
+def _csv_rows(path: str | Path) -> Iterator[dict[str, str]]:
     with open(path) as f:
         yield from csv.DictReader(f)
 
 
-def _row_pid(r):
+def _row_pid(r: Mapping[str, str]) -> str:
     return r.get("PlayerID") or (r.get("ID") or "").strip("*")
 
 
-def _unowned_player(pid, r):
+def _unowned_player(pid: Pid, r: Mapping[str, str]) -> Player:
     """A player nobody holds: free-agent pool and live-universe rows share this shape."""
     return {
         "id": pid,
-        "name": r.get("Player"),
-        "team": r.get("Team"),
-        "pos": r.get("PrimaryPos") or r.get("Position"),
+        "name": r.get("Player", ""),
+        "team": r.get("Team", ""),
+        "pos": r.get("PrimaryPos") or r.get("Position") or "",
         "posEligible": _parse_pos_eligible(r.get("Position")),
         "owned": False,
         "owner": None,
@@ -108,13 +106,13 @@ def _unowned_player(pid, r):
     }
 
 
-def _owned_player(pid, r, fair_value):
+def _owned_player(pid: Pid, r: Mapping[str, str], fair_value: Mapping[str, Any]) -> Player:
     """An auctioned player on a roster, with the preseason fair value if one was computed."""
     return {
         "id": pid,
-        "name": r.get("Player"),
-        "team": r.get("Team"),
-        "pos": r.get("PrimaryPos_now") or r.get("Pos") or r.get("Position"),
+        "name": r.get("Player", ""),
+        "team": r.get("Team", ""),
+        "pos": r.get("PrimaryPos_now") or r.get("Pos") or r.get("Position") or "",
         "posEligible": _parse_pos_eligible(r.get("Position")),
         "owned": True,
         "owner": canon_mgr(r.get("CurrentTeam")),
@@ -127,11 +125,11 @@ def _owned_player(pid, r, fair_value):
 
 
 def build_players_index(
-    rosters_csv_path=RAW_SEASON / "current_rosters_v2.csv",
-    fair_value_csv_path=REFERENCE / "fair_value_v3_full.csv",
-    free_agents_csv_path=RAW_SEASON / "free_agent_pool_2627.csv",
-    extra_universe_csv_path=RAW_SEASON / "players_2627_live.csv",
-):
+    rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv",
+    fair_value_csv_path: Path = REFERENCE / "fair_value_v3_full.csv",
+    free_agents_csv_path: Path = RAW_SEASON / "free_agent_pool_2627.csv",
+    extra_universe_csv_path: Path = RAW_SEASON / "players_2627_live.csv",
+) -> PlayerIndex:
     """{pid: player} from three layers, highest priority first: rostered players (with fair value),
     the preseason free-agent pool, then the broader live player list.
 
@@ -143,7 +141,7 @@ def build_players_index(
         r["PlayerID"]: {"fairValue": to_float(r.get("fair_value"), None), "verdict": r.get("verdict")}
         for r in _csv_rows(fair_value_csv_path)
     }
-    players = {}
+    players: PlayerIndex = {}
     for r in _csv_rows(rosters_csv_path):
         pid = _row_pid(r)
         if pid:
@@ -164,7 +162,7 @@ def build_players_index(
 # ---------------------------------------------------------------------------
 
 
-def build_empty_state():
+def build_empty_state() -> SeasonState:
     return {
         "meta": {"season": "2026-27", "last_updated": None, "elapsed_gw": 0, "weeks_loaded": []},
         "player_weeks": [],  # [{label, stats: {pid: {...}}}]
@@ -178,10 +176,11 @@ def build_empty_state():
         "starting_xi_unmatched": {},  # {gwLabel: {manager: [nameNotFound, ...]}}
         "team_rosters": {},  # {gwLabel: {manager: [pid, ...]}} full roster (Act+Res) from Team Roster exports
         "bench_watch": {},  # {manager: {pid: {name, pos, weeksFlagged, gws}}} — multi-week bench-outscored-starter tracker
+        "matchups": {},  # {gwLabel: [Matchup, ...]}
     }
 
 
-def load_state(json_path=None, json_text=None):
+def load_state(json_path: str | Path | None = None, json_text: str | None = None) -> SeasonState:
     """Load the season state and check its shape. Corrupt or misshapen data raises StateError."""
     if json_text is not None:
         state = json.loads(json_text)
@@ -193,7 +192,7 @@ def load_state(json_path=None, json_text=None):
     return validate_state(state)
 
 
-def save_state(state, json_path):
+def save_state(state: SeasonState, json_path: str | Path) -> str:
     """Atomic, validated write. The new file is written beside the old one, flushed,
     re-read and checked, and only then swapped in with os.replace, so a crash or a bad
     state can never leave a half-written file in place. The previous good copy is kept
