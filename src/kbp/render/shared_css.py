@@ -17,7 +17,7 @@ it directly. Neither tool reads the other's output anymore."""
 from kbp.paths import DESIGN_CSS
 
 
-def extract_shared_css():
+def extract_shared_css() -> str:
     """The shared design-system CSS lives in design_system.css — the single
     source of truth every tab (live Command Center and the standalone Live
     Auction Assistant alike) reskins into. Both read this same file directly

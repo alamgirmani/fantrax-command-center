@@ -167,7 +167,7 @@ def tune(rows: pd.DataFrame, positions: Iterable[str] = ("D", "M", "F")) -> dict
     for p, parts in _tuning_data(rows, positions).items():
         n = sum(len(y) for _, _, y in parts)
 
-        def rmse(prm, parts=parts, n=n) -> float:
+        def rmse(prm: Mapping[str, float], parts: Any = parts, n: int = n) -> float:
             return np.sqrt(sum(((y - _predict_array(a, b, prm)) ** 2).sum() for a, b, y in parts) / n)
 
         best[p] = min(GRID, key=rmse)

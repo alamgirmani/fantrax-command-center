@@ -2,36 +2,40 @@
 `kbp check` runs them on the live state; the tests run them on a frozen state and on
 deliberately corrupted copies, so a check that cannot fail is caught."""
 
-import collections
+from collections import defaultdict
+from collections.abc import Sequence
 
 from kbp import gameweek
 from kbp.analytics.form_data import club_results, fixtures, weekly_rows
 from kbp.domain.rules import classify_claim_pool
 from kbp.ingest import loaders, state_io
+from kbp.ingest.fantrax_api import TeamIds
+from kbp.league import League
+from kbp.records import DraftPick, SeasonState
 
 
-def matchups_tie_to_standings(state, tol=0.01):
+def matchups_tie_to_standings(state: SeasonState, tol: float = 0.01) -> list[str]:
     """Each manager's summed matchup scores equal their standings FPts at the latest snapshot."""
     if not state["standings_weeks"] or not state.get("matchups"):
         return []
     last_gw = gameweek.number(state["standings_weeks"][-1]["label"])
-    tot: collections.Counter[str] = collections.Counter()
+    tot: defaultdict[str, float] = defaultdict(float)
     for gw, rows in state["matchups"].items():
         n = gameweek.number(gw)
         if n is not None and last_gw is not None and n <= last_gw:
             for r in rows:
                 tot[r["away"]] += r["awayFPts"]
                 tot[r["home"]] += r["homeFPts"]
-    problems = []
+    problems: list[str] = []
     for mgr, v in state["standings_weeks"][-1]["standings"].items():
         if abs(v["fpts"] - tot.get(mgr, 0.0)) > tol:
             problems.append(f"{mgr}: standings {v['fpts']} vs matchups {tot.get(mgr, 0.0):.2f}")
     return problems
 
 
-def every_claim_has_a_pool(state):
+def every_claim_has_a_pool(state: SeasonState) -> list[str]:
     """Every claim is classed free_pickup or paid_bid, consistent with its bid (a $0 claim is free)."""
-    problems = []
+    problems: list[str] = []
     for i, c in enumerate(state["claim_pairs"]):
         if c.get("pool") not in ("free_pickup", "paid_bid"):
             problems.append(f"claim {i} ({c.get('addPlayer')}): pool {c.get('pool')!r}")
@@ -40,7 +44,7 @@ def every_claim_has_a_pool(state):
     return problems
 
 
-def games_played_never_decrease(state):
+def games_played_never_decrease(state: SeasonState) -> list[str]:
     """Player GP is a cumulative season total, so it can only go up from one gameweek to the next."""
     problems: list[str] = []
     prev: dict[str, float] = {}
@@ -52,7 +56,7 @@ def games_played_never_decrease(state):
     return problems
 
 
-def club_goals_equal_player_goals(state, min_share=0.99):
+def club_goals_equal_player_goals(state: SeasonState, min_share: float = 0.99) -> list[str]:
     """Club goals reconstructed from keepers' goals against match the goals summed from players,
     for at least `min_share` of club-matches that have a result."""
     cr = club_results(weekly_rows(state), fixtures(state)).dropna(subset=["GF", "GA"])
@@ -62,16 +66,18 @@ def club_goals_equal_player_goals(state, min_share=0.99):
     return [] if share >= min_share else [f"only {share:.1%} of club-matches tie goals for = player goals"]
 
 
-def auction_matches_fantrax_draft(state, team_ids, picks=None):
+def auction_matches_fantrax_draft(
+    state: SeasonState, team_ids: TeamIds, picks: Sequence[DraftPick] | None = None
+) -> list[str]:
     """The draft-day player index and Fantrax's own draft record are the same auction, bid for bid. The one
     legitimate difference: a player drafted and cut before the index was taken shows there as undrafted, so
     a disagreement must be explained by a recorded drop by the manager who drafted him."""
     picks = loaders.load_draft_picks(team_ids) if picks is None else picks
     players = state_io.build_players_index()
     dropped = {(c["dropPid"], c["manager"]) for c in state["claim_pairs"] if c.get("dropPid")}
-    problems = []
+    problems: list[str] = []
     for pick in picks:
-        p = players.get(pick["playerId"])
+        p = players.get(pick["playerId"] or "")
         if p is None:
             problems.append(f"pick {pick['pick']}: {pick['playerId']} not in the draft-day index")
         elif p.get("bid") != pick["bid"] and (pick["playerId"], pick["manager"]) not in dropped:
@@ -79,11 +85,11 @@ def auction_matches_fantrax_draft(state, team_ids, picks=None):
     return problems
 
 
-def every_logged_player_resolves_to_an_id(state):
+def every_logged_player_resolves_to_an_id(state: SeasonState) -> list[str]:
     """The claims and trades exports carry names, not ids, so a name that fails to match leaves a move that no
     ownership timeline, regret list or points window can see. Every stored claim must carry the ids of the
     players it adds and drops, and every traded player must have priced (resolved) against the live stats."""
-    problems = []
+    problems: list[str] = []
     for p in state["claim_pairs"]:
         if not p.get("addPid"):
             problems.append(f"GW{p['gw']} {p['manager']}: added player {p['addPlayer']!r} ({p['addTeam']}) has no id")
@@ -100,7 +106,7 @@ def every_logged_player_resolves_to_an_id(state):
     return problems
 
 
-def run_all(state, lg):
+def run_all(state: SeasonState, lg: League) -> dict[str, list[str]]:
     """Every check on `state`, as {check name: problems}."""
     return {
         "matchups_tie_to_standings": matchups_tie_to_standings(state),

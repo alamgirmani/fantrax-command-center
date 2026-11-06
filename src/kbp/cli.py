@@ -5,12 +5,13 @@ The command bodies import their heavy dependencies (pandas, the analytics, playw
 
 import argparse
 import sys
+from collections.abc import Sequence
 
 from kbp import gameweek, league
 from kbp.paths import RAW_SEASON, STATE_PATH
 
 
-def cmd_ingest(args):
+def cmd_ingest(args: argparse.Namespace) -> int:
     """Fold one gameweek's raw exports from data/raw/2026-27/gwNN/ (and the API pulls) into the state."""
     from kbp import replay, weekly
 
@@ -33,7 +34,7 @@ def cmd_ingest(args):
     return 0
 
 
-def cmd_replay(args):
+def cmd_replay(args: argparse.Namespace) -> int:
     """Rebuild the state from data/raw alone and compare it with the live state."""
     from kbp import replay
     from kbp.ingest.state_io import load_state
@@ -49,19 +50,19 @@ def cmd_replay(args):
     return 1 if diffs and args.strict else 0
 
 
-def cmd_build(args):
+def cmd_build(args: argparse.Namespace) -> int:
     from kbp import build
 
     return 0 if build.run(force=args.force, verify_browser=not args.no_verify, tests=not args.no_tests) else 1
 
 
-def cmd_release(args):
+def cmd_release(args: argparse.Namespace) -> int:
     from kbp import build
 
     return 0 if build.release() else 1
 
 
-def cmd_check(args):
+def cmd_check(args: argparse.Namespace) -> int:
     from kbp.ingest.state_io import load_state
 
     state = load_state(json_path=STATE_PATH)
@@ -77,7 +78,7 @@ def cmd_check(args):
     return 1 if bad else 0
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="kbp")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("ingest", help="fold a gameweek from data/raw into the state")

@@ -230,7 +230,7 @@ def build_targets(force: bool = False, log: Log = print) -> dict[str, str]:
 # ---- manifest and footer ---------------------------------------------------------------
 
 
-def _git(*args) -> str | None:
+def _git(*args: str) -> str | None:
     try:
         return subprocess.check_output(["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
     except (OSError, subprocess.SubprocessError):

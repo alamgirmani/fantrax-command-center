@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy", "pandas", "pyyaml", "pydantic>=2", "jinja2"]
 
 [project.optional-dependencies]
-dev = ["pytest", "playwright"]
+dev = ["pytest", "pytest-cov", "playwright", "ruff", "mypy"]
 
 [project.scripts]
 kbp = "kbp.cli:main"
@@ -48,8 +48,8 @@ warn_redundant_casts = true
 no_implicit_optional = true
 ignore_missing_imports = true
 
-# Ratchet: modules listed here must annotate every function. Add a module when it is done; never remove one.
+# Every function in the package is annotated; a new untyped def fails `mypy`. (Formerly a per-module ratchet.)
 [[tool.mypy.overrides]]
-module = ["kbp.records", "kbp.paths", "kbp.league", "kbp.gameweek", "kbp.ingest.*", "kbp.domain.*"]
+module = ["kbp", "kbp.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true

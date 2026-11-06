@@ -39,6 +39,8 @@ not part of this shell, and it is not rebuilt or touched by this script.
 
 import os
 import re
+from collections.abc import Sequence
+from pathlib import Path
 
 from kbp.paths import SHELL_PATH, TABS_DIR
 from kbp.render.shared_css import extract_shared_css
@@ -93,7 +95,7 @@ SHELL_CSS = """
 BUILD_STAMP_TOKEN = "<!--KBP-BUILD-STAMP-->"
 
 
-def _nav_html():
+def _nav_html() -> str:
     """The tab buttons, grouped."""
     groups_html = ""
     for group_key, group_label in [("live", "Live 2026-27 Season &mdash; updated weekly")]:
@@ -108,7 +110,7 @@ def _nav_html():
     return groups_html
 
 
-def _head(shared_css, groups_html):
+def _head(shared_css: str, groups_html: str) -> str:
     """Document start: styles, header and the tab nav."""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -200,7 +202,7 @@ _SHELL_JS = r"""<script>
 </script>"""
 
 
-def _tail(tab_keys):
+def _tail(tab_keys: Sequence[str]) -> str:
     """Document end: footer and the tab, keyboard and theme behaviour."""
     script = _SHELL_JS.replace("__TAB_KEYS__", ",".join(f'"{k}"' for k in tab_keys)).replace(
         "__DEFAULT_TAB__", DEFAULT_TAB
@@ -215,7 +217,7 @@ def _tail(tab_keys):
 """
 
 
-def build(out_path=None):
+def build(out_path: str | Path | None = None) -> str:
     """Assemble the shell from the five tab fragments in build/tabs. Returns the path written.
     The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
     body_fragments = ""
@@ -231,11 +233,7 @@ def build(out_path=None):
     return out_path
 
 
-if __name__ == "__main__":
-    build()
-
-
-def publishable(html):
+def publishable(html: str) -> str:
     """The shell as a fragment for the artifact host: no document wrapper (the host adds its own), and the
     title is the page name alone."""
     html = re.sub(r"^<!DOCTYPE html>\s*<html[^>]*>\s*<head>\s*", "", html, flags=re.I)

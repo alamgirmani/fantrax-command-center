@@ -131,7 +131,7 @@ UNIQUE_CARD_TITLES = [
 ]
 
 
-def check_guards(html):
+def check_guards(html: str) -> bool:
     """Regression-string guard + unique-card-title guard. Reads the just-
     rebuilt shell and fails loudly (returns False, printed reasons) rather
     than silently, per house-rules.md rule #7 -- a cut card or reverted bug

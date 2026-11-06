@@ -5,6 +5,8 @@ equals reality and debt can only shrink."""
 
 import ast
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -56,6 +58,11 @@ def test_functions_over_60_lines_match_baseline(baseline):
     added = sorted(set(now) - set(baseline["long_functions"]))
     assert not added, f"new long functions (split them): {added}"
     assert now == baseline["long_functions"], "a long function shrank: run `python tests/quality.py`"
+
+
+def test_the_package_type_checks_with_every_function_annotated():
+    result = subprocess.run([sys.executable, "-m", "mypy"], cwd=q.SRC.parent, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout[-2000:]
 
 
 def test_pyflakes_class_findings_are_zero():

@@ -4,6 +4,8 @@ Playwright is a development dependency, so it is imported when the check runs, n
 
 from pathlib import Path
 
+from kbp.records import Log
+
 MIN_TABS = 5
 TAB_SELECTOR = "[role=tab]"
 
@@ -28,7 +30,7 @@ def browse(path: Path) -> tuple[int, list[str]]:
     return len(tabs), errors
 
 
-def verify(path: Path, log=print) -> bool:
+def verify(path: Path, log: Log = print) -> bool:
     found, errors = browse(path)
     if found < MIN_TABS:
         log(f"FAIL: expected {MIN_TABS} nav tabs, found {found}")
