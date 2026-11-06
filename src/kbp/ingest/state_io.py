@@ -10,7 +10,8 @@ from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
-from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, to_float
+from kbp import gameweek
+from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, matchup_results, to_float
 from kbp.ingest.schema import validate_state
 from kbp.paths import RAW_SEASON, REFERENCE
 from kbp.records import (
@@ -34,6 +35,39 @@ def ingest_gameweek_matchups(state: SeasonState, matchup_rows: Iterable[Matchup]
         by_gw.setdefault(row["gw"], []).append(row)
     state["matchups"].update(by_gw)
     return state
+
+
+def _week_change(now: Mapping[Manager, Any], before: Mapping[Manager, Any] | None, mgr: Manager) -> float | None:
+    """A manager's FPts change between two standings snapshots (None if they are not in the later one)."""
+    if mgr not in now:
+        return None
+    return round(now[mgr]["fpts"] - (before[mgr]["fpts"] if before and mgr in before else 0.0), 2)
+
+
+def reconcile_matchups_with_standings(state: SeasonState, tol: float = 0.01) -> list[str]:
+    """Make each stored week's matchup scores equal the standings' own week-on-week FPts change.
+
+    Fantrax's matchup page and its standings disagree after the fact (GW3 and GW4 differ by up to ~3 points per
+    team), and the league table is what counts. So wherever two consecutive standings snapshots exist, the
+    standings win: the score becomes the change in FPts and the result is recomputed from it. Weeks without a
+    snapshot pair are left alone. Returns one note per score changed."""
+    snapshots = {w["label"]: w["standings"] for w in state["standings_weeks"]}
+    notes: list[str] = []
+    for label, rows in state["matchups"].items():
+        number = gameweek.number(label)
+        now, before = snapshots.get(label), snapshots.get(gameweek.label((number or 0) - 1))
+        if now is None or (before is None and number != 1):
+            continue
+        for row in rows:
+            away, home = _week_change(now, before, row["away"]), _week_change(now, before, row["home"])
+            if away is not None and abs(row["awayFPts"] - away) > tol:
+                notes.append(f"{label} {row['away']}: matchup {row['awayFPts']} -> {away} (standings change)")
+                row["awayFPts"] = away
+            if home is not None and abs(row["homeFPts"] - home) > tol:
+                notes.append(f"{label} {row['home']}: matchup {row['homeFPts']} -> {home} (standings change)")
+                row["homeFPts"] = home
+            row["awayResult"], row["homeResult"] = matchup_results(row["awayFPts"], row["homeFPts"])
+    return notes
 
 
 def _set_lineup(

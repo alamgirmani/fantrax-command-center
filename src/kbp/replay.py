@@ -7,7 +7,9 @@ exports are missing, because the stats are cumulative snapshots and the analysis
 hole would silently shift every later week."""
 
 import json
+import re
 import tempfile
+import unicodedata
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,6 +34,25 @@ def available_weeks(raw_dir: str | Path = RAW_SEASON) -> list[int]:
     """Gameweek numbers that have a gwNN folder, ascending."""
     nums = (gameweek.number(p.name) for p in Path(raw_dir).glob("gw[0-9]*") if p.is_dir())
     return sorted(n for n in nums if n is not None)
+
+
+def _letters(name: str) -> str:
+    """A team name reduced to its lowercase letters: how Fantrax spells it inside an export's file name."""
+    return "".join(c for c in unicodedata.normalize("NFKD", name).lower() if "a" <= c <= "z")
+
+
+def roster_paths(folder: Path, managers: Iterable[str]) -> dict[str, str]:
+    """{manager: path} for the per-team roster exports in `folder`. Fantrax names them
+    `<id>-FantraxTeamRosterKappaBetaPhi<team>.csv` with the team name as bare letters, sometimes cut short
+    ("Goal Digger's XI" is `goaldiggers`), so a file belongs to the one manager whose name starts with that slug."""
+    out: dict[str, str] = {}
+    for f in sorted(folder.glob("*FantraxTeamRoster*.csv")):
+        m = re.search(r"FantraxTeamRoster.*?Phi(.+)\.csv$", f.name)
+        slug = m.group(1) if m else ""
+        hits = [mgr for mgr in managers if slug and _letters(mgr).startswith(slug)]
+        if len(hits) == 1:
+            out[hits[0]] = str(f)
+    return out
 
 
 def week_inputs(
@@ -59,6 +80,7 @@ def week_inputs(
     )
     if matchups:
         kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(matchups.read_text()), label, team_ids)
+    kwargs["team_roster_paths"] = roster_paths(d / "rosters", team_ids.values()) or None
     if rosters:
         kwargs["api_rosters"] = fx.parse_api_team_rosters(json.loads(rosters.read_text()), team_ids)
     return {k: (str(v) if isinstance(v, Path) else v) for k, v in kwargs.items() if v is not None}
@@ -108,11 +130,25 @@ def _labelled(items: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]
     return {w["label"]: w for w in items}
 
 
+def _only_fields_live_has(week: Mapping[str, Any], live_week: Mapping[str, Any] | None) -> Mapping[str, Any]:
+    """The replayed week without the per-player fields the live week predates (`posEligible` was added after
+    GW1-GW5 were stored): a field the live state never had cannot disagree with it."""
+    if live_week is None:
+        return week
+    stats = {
+        pid: {k: v for k, v in rec.items() if k in live_week["stats"][pid]} if pid in live_week["stats"] else rec
+        for pid, rec in week["stats"].items()
+    }
+    return {**week, "stats": stats}
+
+
 def _week_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Sequence[str]) -> list[str]:
     """Per-gameweek data: stat snapshots, standings, matchups, lineups and roster snapshots."""
     out = []
     for key in ("player_weeks", "standings_weeks"):
         a, b = _labelled(replayed.get(key, [])), _labelled(live.get(key, []))
+        if key == "player_weeks":
+            a = {label: _only_fields_live_has(week, b.get(label)) for label, week in a.items()}
         out += [
             f"{key} {label}: " + ("missing in live" if label not in b else "differs")
             for label in labels
@@ -127,13 +163,18 @@ def _week_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Se
     return out
 
 
-# Stamped with the season total at the time a pair was first stored, so they legitimately differ whenever a
-# replay stops earlier than the live state was built.
-VOLATILE = {"addFPts", "dropFPts", "fpts"}
+# Stamped when a pair or trade was first stored, so they legitimately differ whenever a replay stops earlier than
+# the live state was built: the season total ("fpts"), and the club and positions a player had at that moment.
+VOLATILE = {"addFPts", "dropFPts", "fpts", "addTeam", "dropTeam", "addPos", "dropPos"}
 
 
-def _stable(x: Mapping[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in x.items() if k not in VOLATILE}
+def _stable(x: Any) -> Any:
+    """`x` with the volatile keys removed at every depth (a trade's `assets` are nested dicts)."""
+    if isinstance(x, Mapping):
+        return {k: _stable(v) for k, v in x.items() if k not in VOLATILE}
+    if isinstance(x, list):
+        return [_stable(v) for v in x]
+    return x
 
 
 def _event_diffs(

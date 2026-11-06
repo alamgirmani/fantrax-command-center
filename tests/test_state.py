@@ -3,6 +3,7 @@ import os
 
 import pytest
 
+from kbp.ingest import csv_parsers, state_io
 from kbp.ingest.schema import StateError, validate_state
 from kbp.ingest.state_io import build_empty_state, load_state, save_state
 
@@ -96,3 +97,28 @@ def test_duplicate_or_malformed_week_labels_are_rejected(mutable_state):
     skew["meta"]["weeks_loaded"] = skew["meta"]["weeks_loaded"][:-1]
     with pytest.raises(StateError, match="weeks_loaded"):
         validate_state(skew)
+
+
+def test_matchup_scores_follow_the_standings_when_the_two_disagree(mutable_state):
+    row = mutable_state["matchups"]["GW4"][0]
+    truth = (row["awayFPts"], row["homeFPts"])
+    row["awayFPts"], row["homeFPts"] = truth[0] + 2.5, truth[1] - 1.0
+    notes = state_io.reconcile_matchups_with_standings(mutable_state)
+    assert len(notes) == 2 and all(n.startswith("GW4 ") for n in notes)
+    assert (row["awayFPts"], row["homeFPts"]) == truth
+    assert state_io.reconcile_matchups_with_standings(mutable_state) == []  # idempotent
+
+
+def test_a_changed_score_recomputes_the_result(mutable_state):
+    row = mutable_state["matchups"]["GW4"][0]
+    row["awayFPts"], row["homeFPts"] = 0.0, 999.0
+    row["awayResult"] = row["homeResult"] = "D"
+    state_io.reconcile_matchups_with_standings(mutable_state)
+    assert (row["awayResult"], row["homeResult"]) == csv_parsers.matchup_results(row["awayFPts"], row["homeFPts"])
+
+
+def test_weeks_without_a_pair_of_snapshots_are_left_alone(mutable_state):
+    mutable_state["standings_weeks"] = [w for w in mutable_state["standings_weeks"] if w["label"] != "GW3"]
+    mutable_state["matchups"]["GW4"][0]["awayFPts"] += 7
+    mutable_state["matchups"]["GW3"][0]["awayFPts"] += 7
+    assert state_io.reconcile_matchups_with_standings(mutable_state) == []

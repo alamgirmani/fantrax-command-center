@@ -94,7 +94,9 @@ def run_weekly_update(
     _ingest_claims(state, claims_csv_path, known, season_fpts_fn)
     _ingest_trades(state, trades_csv_path, known, season_fpts_fn)
     _ingest_standings(state, gw_label, standings_csv_path)
-    _ingest_matchups(state, api_matchup_rows, matchups_csv_path)
+    _ingest_matchups(state, gw_label, api_matchup_rows, matchups_csv_path)
+    for note in state_io.reconcile_matchups_with_standings(state):
+        log.warning("matchup score reconciled with standings: %s", note)
     starting_xi_matched = _ingest_lineups(state, gw_label, api_rosters, team_roster_paths, starting_xi, players)
     _mark_week_loaded(state, gw_label, had_data=bool(of_csv_path or gk_csv_path or standings_csv_path))
 
@@ -120,14 +122,23 @@ def run_weekly_update(
 
 
 def _ingest_matchups(
-    state: SeasonState, api_matchup_rows: Sequence[Matchup] | None, matchups_csv_path: str | Path | None
+    state: SeasonState,
+    gw_label: GwLabel,
+    api_matchup_rows: Sequence[Matchup] | None,
+    matchups_csv_path: str | Path | None,
 ) -> None:
-    """Season-to-date export (every "Gameweek N" block found is parsed, not just the label's), so each run just
-    overwrites whatever gameweeks it contains: replace, don't duplicate. The API pull wins over the CSV."""
+    """The API pull goes in first, then the CSV on top. The API is often pulled before Fantrax finalises a
+    week's scores (GW8's pull was up to 2.75 points off), and the CSV is exported later, so the CSV's block for
+    the run's own gameweek replaces whatever the API said. The CSV also restates the previous gameweek,
+    sometimes a point off what the standings were built on (GW2-GW4), so earlier blocks are filled in only when
+    missing, never overwritten."""
     if api_matchup_rows:
         state_io.ingest_gameweek_matchups(state, api_matchup_rows)
-    elif matchups_csv_path:
-        state_io.ingest_gameweek_matchups(state, csvp.parse_gameweek_matchups(Path(matchups_csv_path).read_text()))
+    if matchups_csv_path:
+        rows = csvp.parse_gameweek_matchups(Path(matchups_csv_path).read_text())
+        state_io.ingest_gameweek_matchups(
+            state, [r for r in rows if r["gw"] == gw_label or r["gw"] not in state["matchups"]]
+        )
 
 
 def _mark_week_loaded(state: SeasonState, gw_label: GwLabel, had_data: bool) -> None:

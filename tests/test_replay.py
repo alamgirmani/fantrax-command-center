@@ -83,3 +83,62 @@ def test_compare_ignores_the_season_total_stamped_on_a_claim_when_it_was_stored(
     assert replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]) == []
     other["claim_pairs"][0]["bid"] = 123.0
     assert any("differs" in d for d in replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]))
+
+
+def test_compare_ignores_club_and_nested_totals_stamped_at_storage_time(state):
+    other = copy.deepcopy(state)
+    pair = other["claim_pairs"][0]
+    pair["addTeam"], pair["dropTeam"] = "ZZZ", "YYY"
+    live = copy.deepcopy(other)
+    live["trade_events"] = [
+        {"dt": "d", "gw": pair["gw"], "teams": ["a", "b"], "assets": [{"player": "x", "fpts": 1.0}]}
+    ]
+    other["trade_events"] = [
+        {"dt": "d", "gw": pair["gw"], "teams": ["a", "b"], "assets": [{"player": "x", "fpts": 9.0}]}
+    ]
+    labels = [f"GW{pair['gw']}"]
+    assert replay.compare(other, live, labels) == []
+    other["trade_events"][0]["assets"][0]["player"] = "y"
+    assert any("trade_events" in d and "differs" in d for d in replay.compare(other, live, labels))
+
+
+def test_roster_exports_are_matched_to_managers_by_their_letters_only_slug(lg, tmp_path):
+    for slug in ("goaldiggers", "masters", "pontifex", "redpichu", "suttavadalondon", "trusttheprocess", "nobody"):
+        (tmp_path / f"abc123-FantraxTeamRosterKappaBetaPhi{slug}.csv").write_text("")
+    (tmp_path / "notes.csv").write_text("")
+    found = replay.roster_paths(tmp_path, lg.managers)
+    assert set(found) == {
+        "Goal Digger's XI",
+        "Masters xi",
+        "Pontifex ⚜️",
+        "Red Pichu1117",
+        "Sutta_Vada_London",
+        "TrustTheProcessFC",
+    }
+    assert found["Masters xi"].endswith("masters.csv")
+
+
+def test_week_inputs_passes_the_roster_exports_it_finds(lg, raw):
+    folder = raw / "gw01" / "rosters"
+    folder.mkdir()
+    (folder / "abc-FantraxTeamRosterKappaBetaPhifeviquick.csv").write_text("")
+    kw = replay.week_inputs(1, lg.team_ids, raw_dir=raw)
+    assert set(kw["team_roster_paths"]) == {"Feviquick 11"}
+    assert "team_roster_paths" not in replay.week_inputs(9, lg.team_ids)  # no rosters folder: dropped
+
+
+def test_compare_ignores_player_fields_the_live_week_predates(state):
+    richer = copy.deepcopy(state)
+    pid = next(iter(richer["player_weeks"][0]["stats"]))
+    richer["player_weeks"][0]["stats"][pid]["posEligible"] = ["M"]
+    label = richer["player_weeks"][0]["label"]
+    assert replay.compare(richer, state, [label]) == []  # replay richer than live: fine
+    assert replay.compare(state, richer, [label]) != []  # replay poorer than live: a real gap
+    richer["player_weeks"][0]["stats"][pid]["FPts"] = -5
+    assert any("differs" in d for d in replay.compare(richer, state, [label]))
+
+
+def test_compare_ignores_the_position_a_claim_was_stored_with(state):
+    other = copy.deepcopy(state)
+    other["claim_pairs"][0]["addPos"] = "ZZ"
+    assert replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]) == []

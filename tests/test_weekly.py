@@ -137,3 +137,28 @@ def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, c
     assert [r.levelname for r in caplog.records].count("WARNING") == 3
     assert "claims file did not parse" in caplog.text
     assert len(state["claim_pairs"]) == len(fresh["claim_pairs"])
+
+
+def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingested):
+    """Fantrax's season-to-date export restates the previous gameweek, sometimes a point off what the standings
+    were built on. Only the run's own gameweek is replaced; earlier ones are filled in only when missing."""
+    fresh, _, path = ingested
+    gws = sorted(fresh["matchups"], key=lambda g: int(g[2:]))
+    own, earlier = gws[-1], gws[0]
+    fresh["matchups"][earlier][0]["awayFPts"] = 1234.5
+    fresh["matchups"][own][0]["awayFPts"] = -1.0
+    del fresh["matchups"][gws[1]]
+    weekly._ingest_matchups(fresh, own, None, GW9 / "standings.csv")
+    assert fresh["matchups"][earlier][0]["awayFPts"] == 1234.5  # kept
+    assert fresh["matchups"][own][0]["awayFPts"] != -1.0  # replaced
+    assert gws[1] in fresh["matchups"]  # filled in
+
+
+def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logged(state_copy, caplog):
+    stored = json.loads(state_copy.read_text())
+    stored["matchups"]["GW4"][0]["awayFPts"] += 3
+    state_copy.write_text(json.dumps(stored))
+    with caplog.at_level("WARNING", logger="kbp.weekly"):
+        fixed, _ = weekly.run_weekly_update("GW9", state_path=state_copy)
+    assert fixed["matchups"]["GW4"][0]["awayFPts"] == stored["matchups"]["GW4"][0]["awayFPts"] - 3
+    assert any("reconciled with standings" in r.getMessage() for r in caplog.records)
