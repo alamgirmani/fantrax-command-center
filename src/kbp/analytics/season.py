@@ -5,80 +5,84 @@ Boards and tabs ask the same Season for the same inputs, so two pages can never 
 
 import os
 from functools import cached_property
+from pathlib import Path
+from typing import Any
 
 from kbp import league as league_config
 from kbp.analytics import form_model, timeline, waivers
 from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
 from kbp.ingest import loaders, state_io
+from kbp.league import League
 from kbp.paths import STATE_PATH
+from kbp.records import DraftPick, PlayerIndex, PlayerWeek, Row, SeasonState, Timeline
 
 
 class Season:
-    def __init__(self, state_path=STATE_PATH, league=None):
+    def __init__(self, state_path: str | Path = STATE_PATH, league: League | None = None) -> None:
         self.state_path = state_path
-        self.league = league or league_config.LEAGUE
+        self.league: League = league or league_config.LEAGUE
 
     @cached_property
-    def state(self):
+    def state(self) -> SeasonState:
         if os.path.exists(self.state_path):
             return state_io.load_state(json_path=self.state_path)
         return state_io.build_empty_state()
 
     @cached_property
-    def players_orig(self):
+    def players_orig(self) -> PlayerIndex:
         """Players as drafted (ownership before any waiver or trade)."""
         return state_io.build_players_index()
 
     @cached_property
-    def players(self):
+    def players(self) -> PlayerIndex:
         """Players as of now: ownership updated for claims and trades, positions from live stats."""
         return dplayers.current_index(self.players_orig, self.state)
 
     @cached_property
-    def expectations(self):
+    def expectations(self) -> Any:
         """Next-gameweek expected points for every player (the tuned form model), computed once per Season so the
         cache lives exactly as long as the data it was computed from."""
         return form_model.current_expectations(self.state)
 
     @cached_property
-    def latest_week(self):
+    def latest_week(self) -> PlayerWeek | None:
         weeks = self.state["player_weeks"]
         return weeks[-1] if weeks else None
 
     # ---- derivations several pages share: one computation, so two pages cannot disagree ----
 
     @cached_property
-    def draft_picks(self):
+    def draft_picks(self) -> list[DraftPick]:
         """Fantrax's record of the auction (who drafted whom, at what bid), including players cut before GW1."""
         return loaders.load_draft_picks(self.league.team_ids)
 
     @cached_property
-    def timeline(self):
+    def timeline(self) -> Timeline:
         """Every player's ownership history this season, stint by stint, with points per stint."""
         return timeline.build_asset_timeline(self.state, self.players_orig, self.players, self.draft_picks)
 
     @cached_property
-    def drop_summary(self):
+    def drop_summary(self) -> dict[str, Row]:
         return timeline.drop_pattern_summary(self.timeline, self.league.departed)
 
     @cached_property
-    def reactive_pickups(self):
+    def reactive_pickups(self) -> Row:
         return timeline.reactive_pickup_watch(self.timeline, self.state["player_weeks"])
 
     @cached_property
-    def traits(self):
+    def traits(self) -> Row:
         return aplayers.player_traits(self.state["player_weeks"], self.players)
 
     @cached_property
-    def replacement_fpg(self):
+    def replacement_fpg(self) -> dict[str, float]:
         """Best free agent's FPts per game at each position right now: the bar a cold hold is judged against."""
         return waivers.replacement_fpg_by_position(
             loaders.load_free_agents(), self.latest_week, self.players, self.league
         )
 
     @cached_property
-    def holding_watch(self):
+    def holding_watch(self) -> Row:
         return timeline.holding_too_long_watch(
             self.timeline, self.traits, self.state["player_weeks"], self.replacement_fpg
         )

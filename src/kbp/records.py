@@ -194,3 +194,34 @@ class Player(TypedDict):
 
 
 type PlayerIndex = dict[Pid, Player]
+
+
+class Stint(TypedDict):
+    """One spell of one manager owning one player."""
+
+    owner: Manager | None
+    type: str  # auction | waiver_add | trade_in
+    startGw: str | None
+    endGw: str | None
+    bid: float | None
+    ongoing: bool
+    pts: NotRequired[float | None]
+    gapPts: NotRequired[float | None]  # points scored between this stint ending and the next starting
+    gapClaimedBy: NotRequired[Manager | None]
+
+
+class TimelineEntry(TypedDict):
+    """A player's whole season of ownership, stint by stint."""
+
+    name: str | None
+    pos: str | None
+    posEligible: list[str]
+    team: str | None
+    currentOwner: Manager | None
+    currentStatus: str
+    stints: list[Stint]
+    totalPts: float | None
+    postDropPts: float | None  # points since his latest departure, while he is a free agent
+
+
+type Timeline = dict[Pid, TimelineEntry]

@@ -1,7 +1,11 @@
 """Lineup decisions that changed a result: for each matchup, would a different starting XI from the same roster
 have flipped the winner? Thin margins and unverifiable stored lineups are flagged, never asserted."""
 
+from collections.abc import Collection, Sequence
+
 from kbp import gameweek
+from kbp.domain.rules import week_points
+from kbp.records import GwLabel, Manager, Pid, PlayerIndex, PlayerStat, Row, SeasonState
 
 THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not asserted
 
@@ -9,101 +13,104 @@ THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not assert
 VERIFY_TOL = 3.0  # a stored lineup this far from the real score is unverified
 
 
-def outcome_flipping_decisions(state, players, thin_margin=THIN_MARGIN, verify_tol=VERIFY_TOL):
-    """Lineup decisions that, on the final-snapshot lineup, flipped a real
-    L/T into a W: a bench player outscored the lowest-scoring SAME-POSITION
-    starter by enough to beat the opponent. Added 2026-10-13 (user: "yes" to
-    a card for this).
+def outcome_flipping_decisions(
+    state: SeasonState, players: PlayerIndex, thin_margin: float = THIN_MARGIN, verify_tol: float = VERIFY_TOL
+) -> list[Row]:
+    """Lost or tied matchups that a different starting XI from the same roster would have won: a bench player
+    outscored the lowest-scoring same-position starter by enough to beat the opponent.
 
-    AUTOSUB (user, 2026-10-25): a starter with 0 minutes is replaced at the end
-    of the gameweek by the highest-scoring bench player of the SAME position
-    (like for like). Here "0 minutes" = zero games played that week (raw GP
-    unchanged between weekly exports; the export has no minutes column). The
-    effective lineup is built with that rule first: non-playing starters are
-    swapped for their autosub, autosubbed bench players are not candidates, and
-    a non-playing starter is never the 'started instead' player. Tested over 80
-    team-weeks (autosub_test.py): in the 19 team-weeks with a non-playing
-    starter the plain snapshot matched the real score 0 times, the autosub
-    version 5 times, and moved closer in 14 of 19.
+    Autosub rule: a starter with zero games that week (raw GP unchanged between exports; there is no minutes
+    column) is replaced at the end of the gameweek by the best like-for-like bench player who played. The
+    effective lineup applies that first: non-playing starters are swapped out, autosubbed bench players are not
+    candidates, and a non-playing starter is never "started instead". Over 80 team-weeks, the plain snapshot
+    matched the real score 0 times where a starter did not play, the autosub version 5 times.
 
-    Caveats baked into the output, not hidden:
-      - starting_xi is the FINAL snapshot of the week; mid-week swaps and the
-        5-minute-before-own-kickoff lock mean the user could not always have
-        known (house-rules #5). `snapshot_gap` = real score minus the snapshot
-        lineup's points (after autosub); a big gap means the snapshot is not
-        the lineup that scored, and the flip is marked unverified when
-        abs(gap) > verify_tol.
-      - single best same-position swap only; formation limits not
-        re-validated, so `margin` (new_score - opp_score) is reported and
-        cases under `thin_margin` pts are marked thin, not asserted.
-    Returns list of dicts sorted by margin desc."""
+    Caveats are in the output, not hidden. starting_xi is the final snapshot of the week; mid-week swaps and
+    the 5-minute lock before each player's own kickoff mean the manager could not always have known.
+    `snapshot_gap` = real score minus the snapshot lineup's points (after autosub); the flip is `unverified`
+    when abs(gap) > verify_tol. Only the single best same-position swap is tried and formation limits are not
+    re-validated, so `margin` is reported and a flip under `thin_margin` points is `thin`, not asserted.
+
+    Returns rows sorted by margin, largest first."""
     ctx = _FlipContext(state, players)
-    out = []
+    out: list[Row] = []
     for i, gw in enumerate(ctx.labels):
         rosters = (state.get("team_rosters") or {}).get(gw) or {}
         xis = (state.get("starting_xi") or {}).get(gw) or {}
         for m in (state.get("matchups") or {}).get(gw, []):
-            for side, opp_side in (("away", "home"), ("home", "away")):
-                mgr, own, opp = m[side], m[f"{side}FPts"], m[f"{opp_side}FPts"]
+            for mgr, own, opp_mgr, opp in (
+                (m["away"], m["awayFPts"], m["home"], m["homeFPts"]),
+                (m["home"], m["homeFPts"], m["away"], m["awayFPts"]),
+            ):
                 if own > opp:
                     continue
                 flip = _week_flip(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
                 if flip:
-                    out.append(_flip_row(ctx, gw, mgr, m[opp_side], own, opp, flip, thin_margin, verify_tol))
+                    out.append(_flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol))
     out.sort(key=lambda r: -r["margin"])
     return out
+
+
+def _raw_gp(row: PlayerStat) -> float | None:
+    """The GP column of a stats row as exported, or None when it is missing or not a number."""
+    try:
+        return float((row.get("raw") or {}).get("GP"))  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
 
 
 class _FlipContext:
     """Names, positions and per-week scoring lookups shared by the flip search."""
 
-    def __init__(self, state, players):
+    def __init__(self, state: SeasonState, players: PlayerIndex) -> None:
         self.pw = state.get("player_weeks") or []
         self.labels = [gameweek.label(i + 1) for i in range(len(self.pw))]
-        self.names = {pid: p.get("name") for pid, p in players.items()}
-        self.poss = {pid: p.get("pos") for pid, p in players.items()}
+        self.names: dict[Pid, str] = {pid: p["name"] for pid, p in players.items()}
+        self.poss: dict[Pid, str | None] = {pid: p["pos"] for pid, p in players.items()}
         self.elig = {pid: set(p.get("posEligible") or []) for pid, p in players.items()}
         for w in self.pw:
             for pid, row in (w.get("stats") or {}).items():
-                self.names.setdefault(pid, row.get("name") or row.get("Player") or pid)
-                self.poss.setdefault(pid, row.get("pos") or row.get("Pos"))
+                self.names.setdefault(pid, row.get("name") or pid)
+                self.poss.setdefault(pid, row.get("pos"))
 
-    def name(self, pid):
+    def name(self, pid: Pid) -> str:
         return self.names.get(pid) or pid
 
-    def eligible(self, pid):
+    def eligible(self, pid: Pid) -> set[str]:
         return self.elig.get(pid) or set(str(self.poss.get(pid) or "").split(","))
 
-    def delta(self, pid, i):
+    def delta(self, pid: Pid, i: int) -> float:
         """Points scored in week i (FPts is cumulative)."""
-        row = self.pw[i]["stats"].get(pid)
-        if row is None:
-            return 0.0
-        prev = self.pw[i - 1]["stats"].get(pid, {}).get("FPts", 0.0) if i > 0 else 0.0
-        return row["FPts"] - prev
+        return week_points(self.pw, i, pid) or 0.0
 
-    def gp_delta(self, pid, i):
+    def gp_delta(self, pid: Pid, i: int) -> float | None:
         """Games played in week i (raw GP is cumulative); None if unreadable."""
         row = self.pw[i]["stats"].get(pid)
         if row is None:
             return None
-        try:
-            cur = float((row.get("raw") or {}).get("GP"))
-            prev = 0.0
-            if i > 0:
-                prow = self.pw[i - 1]["stats"].get(pid)
-                prev = float((prow.get("raw") or {}).get("GP")) if prow else 0.0
-            return cur - prev
-        except (TypeError, ValueError):
+        cur = _raw_gp(row)
+        if cur is None:
             return None
+        prev = 0.0
+        if i > 0:
+            prow = self.pw[i - 1]["stats"].get(pid)
+            if prow:
+                prev_gp = _raw_gp(prow)
+                if prev_gp is None:
+                    return None
+                prev = prev_gp
+        return cur - prev
 
 
-def _apply_autosubs(ctx, i, roster, starters):
+def _apply_autosubs(
+    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid]
+) -> tuple[list[Pid], list[Pid], list[tuple[Pid, Pid]]]:
     """Like-for-like replacement of 0-game starters by the best same-position bench player who played.
     Returns (effective lineup, bench players not used, [(did-not-play starter, replacement)])."""
     dnp = [pid for pid in roster if pid in starters and ctx.gp_delta(pid, i) == 0]
     bench_all = [pid for pid in roster if pid not in starters]
-    used, subs = set(), []
+    used: set[Pid] = set()
+    subs: list[tuple[Pid, Pid]] = []
     for d in dnp:
         cands = [
             b
@@ -118,10 +125,10 @@ def _apply_autosubs(ctx, i, roster, starters):
     return effective, [b for b in bench_all if b not in used], subs
 
 
-def _best_swap(ctx, i, effective, bench):
+def _best_swap(ctx: _FlipContext, i: int, effective: Sequence[Pid], bench: Sequence[Pid]) -> Row | None:
     """The single bench player who most outscored the lowest-scoring same-position starter, or None."""
     starts = [(pid, ctx.delta(pid, i), ctx.poss.get(pid)) for pid in effective]
-    best = None
+    best: Row | None = None
     for pid in bench:
         bd, bpos = ctx.delta(pid, i), ctx.poss.get(pid)
         same = [s for s in starts if s[2] == bpos]
@@ -134,7 +141,9 @@ def _best_swap(ctx, i, effective, bench):
     return best
 
 
-def _week_flip(ctx, i, roster, starters, own, opp):
+def _week_flip(
+    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float, opp: float
+) -> Row | None:
     """The swap that would have turned this lost/tied week into a win, with the autosub context, or None."""
     effective, bench, subs = _apply_autosubs(ctx, i, roster, starters)
     best = _best_swap(ctx, i, effective, bench)
@@ -143,7 +152,17 @@ def _week_flip(ctx, i, roster, starters, own, opp):
     return {**best, "subs": subs, "snapshot_gap": own - sum(ctx.delta(pid, i) for pid in effective)}
 
 
-def _flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol):
+def _flip_row(
+    ctx: _FlipContext,
+    gw: GwLabel,
+    mgr: Manager,
+    opp_mgr: Manager,
+    own: float,
+    opp: float,
+    flip: Row,
+    thin_margin: float,
+    verify_tol: float,
+) -> Row:
     new = own + flip["gain"]
     thin = (new - opp) < thin_margin
     unverified = abs(flip["snapshot_gap"]) > verify_tol

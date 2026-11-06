@@ -1,28 +1,34 @@
 """Waiver claims as the league sees them: pair each add with the drop it paid for, classify the pool it came
 from, and summarise the bids that failed."""
 
+from collections.abc import Mapping, Sequence
 from datetime import datetime
+from typing import Any
 
-from kbp.domain.rules import classify_claim_pool
+from kbp.domain.rules import SeasonFptsFn, classify_claim_pool
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
+from kbp.records import ClaimPair, FailedBid, Row
 
 
-def pair_claims(rows, players_index, season_fpts_fn):
-    """players_index: {pid: {...}} (fairValue/verdict/name lookup).
-    season_fpts_fn: pid -> float|None, latest-week FPts for that player."""
+def pair_claims(
+    rows: Sequence[Row], players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
+) -> Row:
+    """Pair each executed claim with the drop it paid for, manager by manager in date order.
+
+    `players_index` supplies names, fair values and verdicts; `season_fpts_fn` a player's latest cumulative FPts.
+    A claim with no gameweek lost the bid and goes to `failedBids`. Returns {'pairs' (newest first), 'unmatched'
+    (a claim or a drop with no partner), 'failedBids'}."""
     names = PlayerNameIndex(players_index)
-
-    def find_pid(name, team=None):
-        return names.find(name, team)
 
     executed = [r for r in rows if r["gw"] != ""]
     # A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores.
     failed_bids = [{**r, "dt": str(r["dt"]) if r["dt"] else ""} for r in rows if r["gw"] == "" and r["type"] == "Claim"]
-    by_mgr = {}
+    by_mgr: dict[str, list[Row]] = {}
     for r in executed:
         by_mgr.setdefault(r["manager"], []).append(r)
 
-    pairs, unmatched = [], []
+    pairs: list[Row] = []
+    unmatched: list[Row] = []
     for mgr, g in by_mgr.items():
         g = sorted(g, key=lambda r: (r["dt"] or datetime.min, r["__i"]))
         claims = [r for r in g if r["type"] == "Claim"]
@@ -30,7 +36,10 @@ def pair_claims(rows, players_index, season_fpts_fn):
         n = min(len(claims), len(drops))
         for i in range(n):
             c, d = claims[i], drops[i]
-            add_pid, drop_pid = find_pid(c["player"], c.get("playerTeam")), find_pid(d["player"], d.get("playerTeam"))
+            add_pid, drop_pid = (
+                names.find(c["player"], c.get("playerTeam")),
+                names.find(d["player"], d.get("playerTeam")),
+            )
             add_p = players_index.get(add_pid) if add_pid else None
             drop_p = players_index.get(drop_pid) if drop_pid else None
             pairs.append(
@@ -64,40 +73,23 @@ def pair_claims(rows, players_index, season_fpts_fn):
     return {"pairs": pairs, "unmatched": unmatched, "failedBids": failed_bids}
 
 
-def failed_bid_summary(failed_bids, claim_pairs):
-    """Per-manager 'misses' — waiver claims that were submitted but LOST
-    the bid war (Fantrax export marks these with a blank Gameweek; already
-    excluded from every 'adds'/'moves' count everywhere else in this
-    module, since claim_pairs/timeline stints are built only from EXECUTED
-    claims). Added 2026-08-28 per the user directly: "the successful
-    claims only has to count, the failure claims are useful for other
-    metrics which you need to document in misses or elsewhere. This has to
-    reflect universally across the system." The counting side of that was
-    already true everywhere (numAdds, waiver_pace_table, waiver_summary
-    all consume claim_pairs, which only ever contains executed rows) — the
-    actual gap was that failed bids were computed every week
-    (pair_claims's failedBids) and stored in state, but never rendered
-    anywhere in the current 4-live-tab build. This is the fix: surface
-    them as their own first-class 'misses' read instead of silently
-    discarding a real behavioral signal (who's aggressive-but-losing vs.
-    who never even tries).
+def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair]) -> Row:
+    """Per manager, the claims that lost the bid war (the export leaves their gameweek blank). They are not
+    counted as adds or moves anywhere, since claim_pairs holds executed claims only; here they are a behavioural
+    signal of their own: who is aggressive but losing, and who never tries.
 
-    For each miss, best-effort identifies who actually won that player and
-    at what price by matching on player name against claim_pairs (nearest
-    successful claim by date) — turns "you lost a bid" into "you bid $19
-    on Ola Aina, Emperors United got him at $21," which is the actionable
-    version. Returns {manager: {numMisses, totalBidOnMisses, misses:
-    [{name, pos, bid, dt, wonBy, winningBid}], sorted worst (highest lost
-    bid) first}}."""
+    Each miss names, best effort, who won the player and at what price (the nearest successful claim on that
+    player name by date): "you bid $19 on Ola Aina, Emperors United got him at $21". Returns {manager:
+    {numMisses, totalBidOnMisses, misses: [{name, pos, bid, dt, wonBy, winningBid}]}}, highest lost bid first."""
     # player name -> successful claims for that player, sorted by date, for
     # nearest-date winner lookup.
-    by_player = {}
+    by_player: dict[str | None, list[ClaimPair]] = {}
     for p in claim_pairs:
         by_player.setdefault(p.get("addPlayer"), []).append(p)
     for name in by_player:
         by_player[name].sort(key=lambda p: p.get("dt") or "")
 
-    def find_winner(player_name, miss_dt):
+    def find_winner(player_name: str | None, miss_dt: str | None) -> tuple[str | None, float | None]:
         candidates = by_player.get(player_name)
         if not candidates:
             return None, None
@@ -107,7 +99,7 @@ def failed_bid_summary(failed_bids, claim_pairs):
             best = min(candidates, key=lambda p: abs(_dt_diff_seconds(p.get("dt"), miss_dt)))
         return best.get("manager"), best.get("bid")
 
-    out = {}
+    out: dict[str, Row] = {}
     for fb in failed_bids or []:
         mgr = canon_mgr(fb.get("manager"))
         d = out.setdefault(mgr, {"numMisses": 0, "totalBidOnMisses": 0.0, "misses": []})
@@ -130,13 +122,11 @@ def failed_bid_summary(failed_bids, claim_pairs):
     return out
 
 
-def _dt_diff_seconds(dt_a, dt_b):
-    """Best-effort |a - b| in seconds for two ISO-ish datetime strings (or
-    datetime objects); returns a large number if either can't be parsed,
-    so an unparseable date sorts last rather than crashing the nearest-
-    match lookup in failed_bid_summary()."""
+def _dt_diff_seconds(dt_a: str | None, dt_b: str | None) -> float:
+    """|a - b| in seconds for two ISO-ish datetimes (strings or datetimes); infinity when either cannot be
+    parsed, so an unparseable date sorts last in the nearest-match lookup instead of crashing it."""
 
-    def to_dt(v):
+    def to_dt(v: Any) -> datetime | None:
         if v is None:
             return None
         if isinstance(v, datetime):

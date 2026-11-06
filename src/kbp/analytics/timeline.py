@@ -1,63 +1,45 @@
 """Who held which player, and when: the ownership timeline built from the draft, claims and trades, and the
 manager-behaviour reads taken from it (drop patterns, reactive pickups, holding a faded player too long)."""
 
+from collections.abc import Collection, Mapping, Sequence
+from typing import Any
+
 from kbp.analytics.players import recent_window_avg
 from kbp.domain import players as dplayers
 from kbp.domain.rules import points_between
 from kbp.ingest.csv_parsers import PlayerNameIndex
+from kbp.records import (
+    DraftPick,
+    GwLabel,
+    Manager,
+    Pid,
+    PlayerIndex,
+    PlayerWeek,
+    Row,
+    SeasonState,
+    Stint,
+    Timeline,
+    TimelineEntry,
+)
 
-# ---------------------------------------------------------------------------
-# holding-too-long watch
-#
-# Redesigned 2026-09-09 per the user's direct pushback on the first version:
-# "If the player is still performing well and is still trending down, maybe
-# there has to be a threshold on both metrics? Cost and output are always 2
-# axes." The original version flagged anything tagged "Trending down" by
-# player_traits() with NOTHING else gating it -- and that tag is just a
-# slope on a 3-data-point line once min_weeks gameweeks are loaded, so at
-# GW3 it flagged 63 of the league's ~180 rostered players, including Rayan
-# Cherki (19.5 FPts/GW), Cole Palmer (16.8), and Bukayo Saka (14.5) -- three
-# of the best attacking players in the pool, "trending down" only because
-# their own opening stretch was a hard act to follow. None of those are a
-# sunk-cost problem; a big name having a slightly-worse-than-blistering week
-# is normal variance, not a mistake to fix.
-#
-# Two real gates now stand between "trending down" and "flagged":
-#   1. COST -- a stint's bid must clear SUNK_COST_MIN_BID. A $1-3 waiver
-#      flier trending down isn't sunk cost, there was nothing meaningfully
-#      sunk; this card is about the psychological/roster-spot cost of NOT
-#      cutting something real money went into.
-#   2. OUTPUT LEVEL, not direction -- the player's own RECENT (last-3-GW,
-#      not season-long) average must have actually fallen BELOW what's
-#      sitting unclaimed on the waiver wire right now at the same position
-#      (replacement_fpg_by_pos, from replacement_fpg_by_position() above).
-#      This is the sharpest, least-obvious part: it's not "is this player
-#      declining" but "is a free upgrade already available and you haven't
-#      taken it" -- a real, actionable, and genuinely hidden signal (nobody
-#      else in the league is diffing their bench against the live waiver
-#      wire player-by-player every week).
-# A player can be trending down hard and still clear both gates easily
-# (Saka/Cherki/Palmer all do -- their recent output is still far above any
-# available replacement) -- correctly excluded. Severity is cost * gap (both
-# axes multiplied, not read separately) so a big-money bust that's also
-# badly underwater sorts above a cheap claim that's only slightly underwater.
-#
-# 2026-09-09, moved here from build_player_movement.py: this function was
-# ALSO imported and called by build_bias_map_live.py (its "drop-pattern
-# personality" card feeds every manager's Impatient/Sunk-cost-risk verdict
-# off the same 'cold holds' count) -- but that call site was still on the
-# OLD 2-argument signature when the cost/replacement-level gates were added,
-# meaning Bias Map's manager verdicts league-wide were still being computed
-# off the pre-fix, 63-false-positive version even after Player Movement was
-# corrected. The user caught this by asking "was the fix universally
-# applied?" the same session. Moved to live_pipeline.py (rather than one
-# builder importing internals from a sibling builder, the fragile pattern
-# that let this drift happen) so every consumer shares one implementation
-# and one correctness bar going forward.
+# A "holding too long" flag needs two gates between "trending down" and "flagged":
+#   1. COST: the stint's bid must clear SUNK_COST_MIN_BID. A $1-3 flier trending down has nothing real sunk.
+#   2. OUTPUT LEVEL, not direction: the player's recent (last three gameweeks) average must be below the best
+#      free agent at his position right now, i.e. a free upgrade is sitting there and was not taken.
+# Trending down alone flagged 63 of ~180 rostered players at GW3, including some of the best in the pool. Severity
+# is cost * gap, so a big-money bust that is badly underwater outranks a cheap claim that is slightly underwater.
 SUNK_COST_MIN_BID = 5.0
 
 
-def holding_too_long_watch(timeline, traits_result, player_weeks, replacement_fpg_by_pos):
+def holding_too_long_watch(
+    timeline: Timeline,
+    traits_result: Mapping[str, Any],
+    player_weeks: Sequence[PlayerWeek],
+    replacement_fpg_by_pos: Mapping[str, float],
+) -> Row:
+    """Rostered players, trending down, with real money sunk, whose recent output is below the best free agent
+    at their position. Returns {'ready': False, ...} until player_traits is ready, else {'ready': True,
+    'rows': [...]} worst first."""
     if not traits_result.get("ready"):
         return {
             "ready": False,
@@ -66,7 +48,7 @@ def holding_too_long_watch(timeline, traits_result, player_weeks, replacement_fp
             "rows": [],
         }
     trending_down = {t["pid"]: t for t in traits_result["traits"] if "Trending down" in t["tags"]}
-    rows = []
+    rows: list[Row] = []
     for pid, t in timeline.items():
         if not t["stints"]:
             continue
@@ -103,29 +85,26 @@ def holding_too_long_watch(timeline, traits_result, player_weeks, replacement_fp
     return {"ready": True, "rows": rows}
 
 
-def build_asset_timeline(state, players_orig, players_current, draft_picks=None):
-    """Reconstructs each player's full ownership history this season —
-    auction origin through every waiver claim/drop and trade — to power the
-    Player Movement tab. `players_orig` MUST be a fresh, UNPATCHED
-    build_players_index() call (draft-day truth: original owner + bid for
-    all 180 drafted players) — apply_ownership_updates overwrites
-    owner/bid/acquisition in place as a player churns, so the original
-    drafter is otherwise unrecoverable from the patched index once a player
-    has moved even once. `players_current` is the normal PATCHED index
-    (current-owner truth), used only to read final status.
+def build_asset_timeline(
+    state: SeasonState,
+    players_orig: PlayerIndex,
+    players_current: PlayerIndex,
+    draft_picks: Sequence[DraftPick] | None = None,
+) -> Timeline:
+    """Each player's ownership history this season, from the auction through every claim, drop and trade.
 
-    Returns {pid: {name, pos, team, currentOwner, currentStatus, stints:
-    [{owner, type, startGw, endGw, bid, pts, ongoing}, ...] (chronological),
-    totalPts, postDropPts}}. `postDropPts` is points scored since the
-    player's most recent departure if they're CURRENTLY a free agent (None
-    if currently rostered by someone). Only covers players who have had at
-    least one transaction (drafted, claimed, or traded) — a pure, never-
-    drafted, never-claimed free agent has no story to tell here and is
-    correctly omitted."""
+    `players_orig` must be the unpatched draft-day index: apply_ownership_updates overwrites owner and bid as a
+    player moves, so the original drafter is unrecoverable from the patched one. `players_current` is the
+    patched index, used only for final status. `draft_picks` (Fantrax's own record) is authoritative for the
+    auction when given.
+
+    Returns {pid: entry}; see records.TimelineEntry. Only players with at least one transaction appear: a
+    free agent never drafted, claimed or traded has no story. `postDropPts` is the points since his latest
+    departure while he is a free agent (None while rostered)."""
     player_weeks = state.get("player_weeks") or []
     live = dplayers.live_identities(player_weeks)
     events = _ownership_events(state, {**live, **players_orig}, draft_picks)
-    timeline = {}
+    timeline: Timeline = {}
     for pid, evs in events.items():
         evs.sort(key=lambda e: e[0])
         stints = _stints_from_events(evs)
@@ -137,14 +116,19 @@ def build_asset_timeline(state, players_orig, players_current, draft_picks=None)
     return timeline
 
 
-def _ownership_events(state, known, draft_picks):
+type Event = tuple[str, str, Manager | None, GwLabel | None, float | None]  # (dt, kind, manager, gw, bid)
+
+
+def _ownership_events(
+    state: SeasonState, known: Mapping[str, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
+) -> dict[Pid, list[Event]]:
     """{pid: [(dt, kind, manager_or_None, gw, bid)]}: the auction, every waiver add/drop and every trade."""
-    events = {}
+    events: dict[Pid, list[Event]] = {}
     names = PlayerNameIndex(known)
 
     # The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
     # taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted.
-    picks = draft_picks or [
+    picks: Sequence[Mapping[str, Any]] = draft_picks or [
         {"manager": p.get("owner"), "bid": p.get("bid"), "playerId": pid} for pid, p in known.items() if p.get("owned")
     ]
     for pick in picks:
@@ -152,12 +136,11 @@ def _ownership_events(state, known, draft_picks):
 
     for pair in state.get("claim_pairs") or []:
         dt = pair.get("dt") or ""
-        if pair.get("addPid"):
-            events.setdefault(pair["addPid"], []).append(
-                (dt, "waiver_add", pair["manager"], pair.get("gw"), pair.get("bid"))
-            )
-        if pair.get("dropPid"):
-            events.setdefault(pair["dropPid"], []).append((dt, "drop", None, pair.get("gw"), None))
+        add_pid, drop_pid = pair.get("addPid"), pair.get("dropPid")
+        if add_pid:
+            events.setdefault(add_pid, []).append((dt, "waiver_add", pair["manager"], pair.get("gw"), pair.get("bid")))
+        if drop_pid:
+            events.setdefault(drop_pid, []).append((dt, "drop", None, pair.get("gw"), None))
 
     for evt in state.get("trade_events") or []:
         dt = evt.get("dt") or ""
@@ -170,16 +153,18 @@ def _ownership_events(state, known, draft_picks):
     return events
 
 
-def _stint(owner, kind, start_gw, end_gw, bid, ongoing):
+def _stint(
+    owner: Manager | None, kind: str, start_gw: GwLabel | None, end_gw: GwLabel | None, bid: float | None, ongoing: bool
+) -> Stint:
     return {"owner": owner, "type": kind, "startGw": start_gw, "endGw": end_gw, "bid": bid, "ongoing": ongoing}
 
 
-def _stints_from_events(evs):
+def _stints_from_events(evs: Sequence[Event]) -> list[Stint]:
     """Chronological events -> ownership stints. A manager re-claiming a player they already own (a real
     pattern in the raw export, e.g. a roster-slot correction) is a no-op, not a drop-and-reacquire: it would
     misreport a clean hold as churn and double-count points across the artificial boundary."""
-    stints = []
-    cur = None  # (owner, type, start_gw, bid) of the open stint
+    stints: list[Stint] = []
+    cur: tuple[Manager | None, str, GwLabel | None, float | None] | None = None  # the open stint
     for _dt, kind, mgr, gw, bid in evs:
         if kind in ("auction", "waiver_add", "trade_in"):
             if cur and mgr == cur[0]:
@@ -195,7 +180,7 @@ def _stints_from_events(evs):
     return stints
 
 
-def _attach_free_agent_gaps(pid, stints, player_weeks):
+def _attach_free_agent_gaps(pid: Pid, stints: list[Stint], player_weeks: Sequence[PlayerWeek]) -> None:
     """For every completed stint, the points pid scored between that stint ending and the next one starting
     (or through the latest loaded week if nobody claimed him since). That production belongs to neither
     manager: it is the "already broke out as a free agent, hence the bidding war" window. Stored on the stint
@@ -208,7 +193,13 @@ def _attach_free_agent_gaps(pid, stints, player_weeks):
         s["gapClaimedBy"] = nxt["owner"] if nxt else None
 
 
-def _timeline_entry(pid, stints, p_orig, p_cur, player_weeks):
+def _timeline_entry(
+    pid: Pid,
+    stints: list[Stint],
+    p_orig: Mapping[str, Any],
+    p_cur: Mapping[str, Any],
+    player_weeks: Sequence[PlayerWeek],
+) -> TimelineEntry:
     total_pts = None
     if player_weeks:
         latest = player_weeks[-1]["stats"].get(pid)
@@ -233,27 +224,17 @@ def _timeline_entry(pid, stints, p_orig, p_cur, player_weeks):
     }
 
 
-def drop_pattern_summary(timeline, departed):
-    """Per-manager drop-discipline read from the asset timeline: how many
-    times they've cut a player, how many points those players produced
-    while rostered vs. after being let go (the 'regret' number — high means
-    they walked away from a player who then kept producing; low/zero means
-    the cut looks clean so far), and points gained from every add they've
-    ever made (not just what's still on their roster).
+def drop_pattern_summary(timeline: Timeline, departed: Collection[str]) -> dict[Manager, Row]:
+    """Per manager, how often he cut a player and what those players did afterwards.
 
-    'Regret' = the FA-window gap production (gapPts — what the player did
-    immediately after this drop, before anyone claimed them) PLUS whatever
-    the next owner then went on to score with them, if anyone did. Both
-    halves matter: a player who breaks out while still unclaimed (nobody's
-    "gain" yet, but a real signal the drop was premature) needs to count
-    just as much as one who broke out on a rival's roster — otherwise a
-    drop-then-still-sits-as-FA case (or one where the claimer hasn't
-    produced yet in loaded data) silently shows zero regret even though
-    real production already happened. Returns {manager: {numDrops,
-    totalHeldPts, totalPostDropPts, avgPostDropPts, regretDrops:
-    [{name,pos,heldPts,gapPts,nextOwnerPts,postPts,gw,claimedBy}, ...]
-    sorted worst-first, numAdds, totalAddedPts}}."""
-    out = {}
+    Regret = the free-agent-window production after the drop (gapPts) plus whatever the next owner then scored
+    with him. Both halves count: a player who breaks out while still unclaimed is a real signal the drop was
+    premature, as much as one who breaks out on a rival's roster. A manager's own departed players (left the
+    league) are not regret.
+
+    Returns {manager: {numDrops, totalHeldPts, totalPostDropPts, avgPostDropPts, regretDrops: [{name, pos,
+    heldPts, gapPts, nextOwnerPts, postPts, gw, claimedBy}] worst first, numAdds, totalAddedPts}}."""
+    out: dict[Manager, Row] = {}
     for t in timeline.values():
         stints = t["stints"]
         for i, s in enumerate(stints):
@@ -301,19 +282,10 @@ def drop_pattern_summary(timeline, departed):
     return out
 
 
-def manager_verdict(d, num_cold_holds):
-    """Classifies one manager's drop-pattern into a single label + note,
-    from drop_pattern_summary()'s per-manager dict plus their current
-    holding_too_long_watch() cold-holds count. Moved here from
-    build_player_movement.py 2026-09-09 (architecture review) — this was
-    ALSO imported directly by build_bias_map_live.py (`from
-    build_player_movement import manager_verdict, VERDICT_COLOR`), the same
-    sibling-builder-importing-sibling shape that caused the
-    holding_too_long_watch drift bug earlier the same day. Moved alongside
-    VERDICT_COLOR (its keys must always match this function's return
-    strings exactly — a real coupling between the two, best kept in one
-    place) so both live tabs that render a manager verdict read the one
-    shared implementation."""
+def manager_verdict(d: Row, num_cold_holds: int) -> tuple[str, str]:
+    """One label and note for a manager's drop pattern, from drop_pattern_summary's per-manager dict and his
+    current count of cold holds (holding_too_long_watch). VERDICT_COLOR's keys must match the labels returned
+    here exactly, which is why the two live together."""
     n_regret = len(d["regretDrops"])
     regret_rate = (n_regret / d["numDrops"]) if d["numDrops"] else 0.0
     if d["numDrops"] == 0 and num_cold_holds == 0:
@@ -345,36 +317,19 @@ VERDICT_COLOR = {
 }
 
 
-def reactive_pickup_watch(timeline, player_weeks, min_gap_pts=3.0):
-    """The mirror image of drop_pattern_summary's regret list: flags
-    waiver/trade adds where the player had ALREADY produced meaningfully
-    (>= min_gap_pts) as a free agent — or on a rival's cut, before this
-    manager's own claim took effect — immediately before being claimed.
-    Not a hindsight-bias read: unlike a starting-XI critique (see this
-    project's XI methodology corrections), the production being chased
-    here happened strictly BEFORE the claim's own gw, so it was fully
-    knowable at decision time. The finding isn't "you made a mistake" —
-    it's "you paid a known-production premium rather than finding this
-    early/cheap," the flip side of the undervalued-metrics 'hidden gems'
-    read elsewhere in this system (which rewards catching a player BEFORE
-    the production shows up). Returns a list of {name, pos, manager, bid,
-    gapPts, droppedBy, claimedGw}, worst (biggest chased gap) first.
+def reactive_pickup_watch(
+    timeline: Timeline, player_weeks: Sequence[PlayerWeek], min_gap_pts: float = 3.0
+) -> list[Row]:
+    """The mirror of the regret list: waiver or trade adds where the player had already produced at least
+    `min_gap_pts` as a free agent (or on a rival's cut) before this manager's claim took effect.
 
-    2026-08-28 fix: a claim's stint being FIRST in its timeline (i==0) used
-    to skip it entirely, on the (wrong) assumption there's no free-agent
-    window to check without a prior stint. That's true for a genuinely
-    fresh drafted-or-claimed player, but NOT for a player who was NEVER
-    drafted at all -- a pure day-1 free agent has no auction/claim/drop
-    event to seed a first stint, so their very first event IS this claim,
-    yet they can still have put up real production in every loaded week
-    before it (caught on Mathias Jensen: undrafted, 17.5 FPts as a GW1
-    free agent, claimed by Emperors United "for GW2" -- a bigger reactive-
-    pickup case than Ola Aina's, structurally invisible under the old
-    i==0-skips-always rule). Fixed by computing that case's gap from
-    season start (points_between's start_gw=None baseline, i.e. 0) through
-    this stint's own startGw, using the same exclusive-boundary convention
-    as every other gap calculation in this module, instead of skipping."""
-    rows = []
+    Not hindsight: the production being chased happened strictly before the claim's gameweek, so it was knowable
+    at decision time. The finding is "you paid a known-production premium", the flip side of catching a player
+    early. A player never drafted has no earlier stint, so his first event is this claim; the gap then runs from
+    season start to the claim's gameweek (Mathias Jensen: 17.5 FPts as a GW1 free agent, claimed for GW2).
+
+    Returns [{name, pos, posEligible, manager, bid, gapPts, droppedBy, claimedGw}], biggest chased gap first."""
+    rows: list[Row] = []
     for pid, t in timeline.items():
         stints = t["stints"]
         for i, s in enumerate(stints):
