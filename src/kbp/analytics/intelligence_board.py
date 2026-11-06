@@ -1,8 +1,11 @@
 """Player Intelligence as plain data: where each manager's live points come from (by acquisition tier) and
 the weekly-series traits (workhorse, game-changer, streamer, trending) of every owned player."""
 
+from collections.abc import Sequence
+
 from kbp.analytics import players as aplayers
 from kbp.analytics.season import Season
+from kbp.records import Row
 
 GROUP_SIZE = 6  # players listed per trait group
 TABLE_SIZE = 40  # rows in the full trait table
@@ -18,7 +21,7 @@ TRAIT_GROUPS = {
 }
 
 
-def engines(season: Season):
+def engines(season: Season) -> list[Row] | None:
     """None until a gameweek is loaded; otherwise one row per manager, most live points first."""
     week = season.latest_week
     if not week:
@@ -40,7 +43,7 @@ def engines(season: Season):
     return rows
 
 
-def _bucket(b):
+def _bucket(b: Row) -> Row:
     return {
         "label": b["label"],
         "n": b["n"],
@@ -51,7 +54,7 @@ def _bucket(b):
     }
 
 
-def _trait_row(t):
+def _trait_row(t: Row) -> Row:
     return {
         "name": t["name"],
         "pos": t["pos"],
@@ -66,15 +69,15 @@ def _trait_row(t):
     }
 
 
-def trait_groups(traits, size=GROUP_SIZE):
-    out = {}
+def trait_groups(traits: Sequence[Row], size: int = GROUP_SIZE) -> dict[str, list[Row]]:
+    out: dict[str, list[Row]] = {}
     for key, (tag, metric, descending) in TRAIT_GROUPS.items():
         rows = sorted((t for t in traits if tag in t["tags"]), key=lambda t: -t[metric] if descending else t[metric])
         out[key] = [_trait_row(t) for t in rows[:size]]
     return out
 
 
-def traits_view(result):
+def traits_view(result: Row) -> Row:
     if not result["ready"]:
         return {"ready": False, "weeks_loaded": result["weeksLoaded"], "weeks_needed": result["weeksNeeded"]}
     return {
@@ -86,7 +89,7 @@ def traits_view(result):
     }
 
 
-def board(season: Season):
+def board(season: Season) -> Row:
     return {
         "weeks_loaded": len(season.state["meta"]["weeks_loaded"]),
         "engines": engines(season),

@@ -6,6 +6,7 @@ from those files, so tests check the numbers without parsing HTML and no page re
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -22,7 +23,7 @@ from kbp.analytics import (
 from kbp.analytics.season import Season
 
 
-def _native(o):
+def _native(o: Any) -> Any:
     """json default: numpy scalars and arrays become plain Python values."""
     if isinstance(o, np.generic):
         return o.item()
@@ -31,7 +32,7 @@ def _native(o):
     raise TypeError(f"{type(o).__name__} is not JSON serialisable")
 
 
-def to_json(board) -> str:
+def to_json(board: Any) -> str:
     """The one way a board becomes text, for the build and for tests."""
     return json.dumps(board, indent=2, sort_keys=True, default=_native)
 

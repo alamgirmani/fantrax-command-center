@@ -1,10 +1,12 @@
 """Player Movement as plain data: the drop-pattern scorecard, free-agent snipers, season budget, the regret
 list, reactive pickups and the holding-too-long watch. No HTML here; the page template formats these."""
 
+from collections.abc import Mapping, Sequence
+
 from kbp.analytics import timeline, waivers
 from kbp.analytics.season import Season
 from kbp.domain import rules
-from kbp.records import Row
+from kbp.records import Row, Timeline
 
 LIST_LIMIT = 20  # rows kept in the regret list and the reactive-pickups list
 LOW_BUDGET = 100  # budget remaining at or below this is priced out of contested claims
@@ -20,7 +22,7 @@ _NO_DROPS: Row = {
 }
 
 
-def cold_holds_by_manager(watch):
+def cold_holds_by_manager(watch: Row) -> dict[str, int]:
     """How many rostered players each manager is holding that clear every bar of the holding-too-long watch."""
     counts: dict[str, int] = {}
     for r in watch["rows"]:
@@ -28,7 +30,7 @@ def cold_holds_by_manager(watch):
     return counts
 
 
-def scorecard(summary, cold_holds, managers):
+def scorecard(summary: Mapping[str, Row], cold_holds: Mapping[str, int], managers: Sequence[str]) -> list[Row]:
     """One row per manager, biggest regret first (points their dropped players scored after leaving)."""
     rows = []
     for mgr in managers:
@@ -51,9 +53,9 @@ def scorecard(summary, cold_holds, managers):
     return sorted(rows, key=lambda r: -r["regret_pts"])
 
 
-def regret_list(timeline, limit=LIST_LIMIT):
+def regret_list(timeline: Timeline, limit: int = LIST_LIMIT) -> list[Row]:
     """Dropped players ranked by what they scored after leaving: the free-agent gap plus the next stint."""
-    entries = []
+    entries: list[Row] = []
     for t in timeline.values():
         stints = t["stints"]
         for i, s in enumerate(stints):
@@ -80,7 +82,7 @@ def regret_list(timeline, limit=LIST_LIMIT):
     return sorted(entries, key=lambda r: -r["post_pts"])[:limit]
 
 
-def reactive_list(rows, limit=LIST_LIMIT):
+def reactive_list(rows: Sequence[Row], limit: int = LIST_LIMIT) -> list[Row]:
     return [
         {
             "name": r["name"],
@@ -96,7 +98,7 @@ def reactive_list(rows, limit=LIST_LIMIT):
     ]
 
 
-def sniper_list(rows):
+def sniper_list(rows: Sequence[Row]) -> list[Row]:
     """Managers with any claim, and their best free grabs (a $0 bid is the free-agent window after Friday's clear)."""
     return [
         {
@@ -112,7 +114,7 @@ def sniper_list(rows):
     ]
 
 
-def budget_list(rows):
+def budget_list(rows: Sequence[Row]) -> list[Row]:
     return [
         {
             "manager": r["manager"],
@@ -126,7 +128,7 @@ def budget_list(rows):
     ]
 
 
-def watch_view(watch):
+def watch_view(watch: Row) -> Row:
     return {
         "ready": watch["ready"],
         "weeks_loaded": watch.get("weeksLoaded"),
@@ -149,7 +151,7 @@ def watch_view(watch):
     }
 
 
-def board(season: Season):
+def board(season: Season) -> Row:
     state = season.state
     sniper = waivers.free_agent_sniper_summary(state["claim_pairs"], season.league.managers)
     return {

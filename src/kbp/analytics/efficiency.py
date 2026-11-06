@@ -2,18 +2,29 @@
 formatting. The page template decides how a number is shown, so the numbers are testable
 without parsing markup."""
 
+from collections.abc import Mapping
+
 from kbp.analytics import fair_value, waivers
+from kbp.league import League
+from kbp.records import PlayerIndex, Row, SeasonState
 
 TOP_N = 15  # rows in each cost-points list
 BIG_BID = 50  # a bid at or above this counts as a big bid in the "least to show" list
 
 
-def _team_row(m, state, players, lg, auction_spend_fixed, budget_by_mgr):
+def _team_row(
+    m: str,
+    state: SeasonState,
+    players: PlayerIndex,
+    lg: League,
+    auction_spend_fixed: Mapping[str, float],
+    budget_by_mgr: Mapping[str, Row],
+) -> Row:
     """One manager's auction and waiver efficiency line."""
     latest_week = state["player_weeks"][-1]
     player_weeks = state["player_weeks"]
 
-    def priced(pool):
+    def priced(pool: str | None) -> list[Row]:
         return fair_value.cost_points_list(
             players, latest_week, manager_filter=m, player_weeks=player_weeks, pool_filter=pool
         )
@@ -43,7 +54,7 @@ def _team_row(m, state, players, lg, auction_spend_fixed, budget_by_mgr):
     }
 
 
-def _pick_row(r):
+def _pick_row(r: Row) -> Row:
     pool = {"waiver": "Waiver", "trade": "Trade"}.get(r["acquisition"], "Auction")
     return {
         "name": r["name"],
@@ -55,7 +66,7 @@ def _pick_row(r):
     }
 
 
-def efficiency_board(state, players, lg):
+def efficiency_board(state: SeasonState, players: PlayerIndex, lg: League) -> Row | None:
     """{'teams': [...], 'steals': [...], 'concerns': [...], 'any_overspent': bool}, or None before any gameweek."""
     if not state["player_weeks"]:
         return None

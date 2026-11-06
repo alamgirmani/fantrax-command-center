@@ -5,6 +5,7 @@ template only chooses wording. No HTML in this module."""
 
 import json
 from collections import Counter
+from collections.abc import Mapping, Sequence
 
 from kbp.analytics import claims, flips, movement_board, timeline, waivers
 from kbp.analytics import players as aplayers
@@ -13,6 +14,7 @@ from kbp.analytics.season import Season
 from kbp.domain import standings
 from kbp.ingest import loaders
 from kbp.paths import REFERENCE
+from kbp.records import PlayerIndex, Row, SeasonState
 
 # Words in an archetype label that claim a churn frequency. Whole distinctive words only: a substring hint once
 # matched "Star" inside "Fast Start". Check any new hint against every real label before adding it.
@@ -27,13 +29,13 @@ TRAJECTORY_JUMP = 3  # places between preseason projection and live rank that co
 MAX_HEADLINES = 6
 
 
-def short_archetype(label, n=60):
+def short_archetype(label: str | None, n: int = 60) -> str | None:
     if not label:
         return None
     return label if len(label) <= n else label[:n].rsplit(" ", 1)[0] + "…"
 
 
-def _counts_suffix(row):
+def _counts_suffix(row: Row) -> str:
     """The raw live and historical waiver-move and trade counts, appended to a pace verdict's detail."""
     waiver = f"{row['liveWaiver']} waiver move(s) this season"
     if row.get("histWaiverAvg") is not None:
@@ -44,7 +46,7 @@ def _counts_suffix(row):
     return f" ({waiver}; {trades})"
 
 
-def pace_verdict(row, archetype):
+def pace_verdict(row: Row, archetype: str | None) -> Row:
     """Does the archetype's implied churn frequency (if it makes one) match this manager's live waiver pace
     against their own two-season history, prorated to the gameweeks played? Returns tag, ratio and plain-text
     label and detail; `direction` is set when the label and the pace diverge."""
@@ -55,7 +57,7 @@ def pace_verdict(row, archetype):
     ratio = (row["liveWaiver"] / expected) if expected else None
     counts = _counts_suffix(row)
 
-    def verdict(tag, text, detail, direction=None):
+    def verdict(tag: str, text: str, detail: str, direction: str | None = None) -> Row:
         return {"tag": tag, "label": text, "detail": detail + counts, "ratio": ratio, "direction": direction}
 
     if not expects_hot and not expects_cold:
@@ -97,7 +99,7 @@ def pace_verdict(row, archetype):
     )
 
 
-def most_lost_to(misses):
+def most_lost_to(misses: Sequence[Row]) -> tuple[str, int, int] | None:
     """(rival, losses to them, contested losses with a winner) when one rival won 2+ of a manager's failed bids."""
     winners = [m["wonBy"] for m in misses if m.get("wonBy")]
     if not winners:
@@ -109,7 +111,7 @@ def most_lost_to(misses):
 # ---- headline findings: a tagged list; the template turns each into a sentence ----
 
 
-def _luck_headline(schedule_luck, user):
+def _luck_headline(schedule_luck: Sequence[Row] | None, user: str) -> Row | None:
     rivals = [r for r in schedule_luck or [] if r["manager"] != user]
     if not rivals:
         return None
@@ -127,7 +129,7 @@ def _luck_headline(schedule_luck, user):
     }
 
 
-def _against_type_headline(pace_rows, profiles, user):
+def _against_type_headline(pace_rows: Sequence[Row], profiles: Mapping[str, Row], user: str) -> Row | None:
     found = []
     for row in pace_rows:
         m = row["manager"]
@@ -148,7 +150,7 @@ def _against_type_headline(pace_rows, profiles, user):
     }
 
 
-def _ghost_headline(pace_rows, profiles, user):
+def _ghost_headline(pace_rows: Sequence[Row], profiles: Mapping[str, Row], user: str) -> Row | None:
     for row in pace_rows:
         arch = profiles.get(row["manager"], {}).get("archetype", "")
         if row["manager"] != user and row["liveWaiver"] == 0 and "ghost" in arch.lower():
@@ -156,7 +158,7 @@ def _ghost_headline(pace_rows, profiles, user):
     return None
 
 
-def _trajectory_headlines(blended, user):
+def _trajectory_headlines(blended: Sequence[Row] | None, user: str) -> list[Row]:
     rivals = [r for r in blended or [] if r["team"] != user and r.get("liveRank")]
     if not rivals:
         return []
@@ -180,7 +182,7 @@ def _trajectory_headlines(blended, user):
     return out
 
 
-def _reactive_headline(reactive_rows):
+def _reactive_headline(reactive_rows: Sequence[Row]) -> Row | None:
     if not reactive_rows:
         return None
     top = reactive_rows[0]
@@ -193,7 +195,7 @@ def _reactive_headline(reactive_rows):
     }
 
 
-def _rival_headline(misses_summary):
+def _rival_headline(misses_summary: Mapping[str, Row]) -> Row | None:
     for m, d in (misses_summary or {}).items():
         lost = most_lost_to(d["misses"])
         if lost:
@@ -201,7 +203,9 @@ def _rival_headline(misses_summary):
     return None
 
 
-def _mismatch_headline(engine_mismatches, profiles, user):
+def _mismatch_headline(
+    engine_mismatches: Mapping[str, Row | None], profiles: Mapping[str, Row], user: str
+) -> Row | None:
     for m, res in (engine_mismatches or {}).items():
         if m == user or not res or res.get("flag") != "mismatch":
             continue
@@ -216,7 +220,16 @@ def _mismatch_headline(engine_mismatches, profiles, user):
     return None
 
 
-def headlines(pace_rows, profiles, blended, reactive_rows, misses_summary, engine_mismatches, schedule_luck, user):
+def headlines(
+    pace_rows: Sequence[Row],
+    profiles: Mapping[str, Row],
+    blended: Sequence[Row] | None,
+    reactive_rows: Sequence[Row],
+    misses_summary: Mapping[str, Row],
+    engine_mismatches: Mapping[str, Row | None],
+    schedule_luck: Sequence[Row] | None,
+    user: str,
+) -> list[Row]:
     """The sharpest findings across all managers, in a fixed priority order, at most MAX_HEADLINES."""
     found = [
         _luck_headline(schedule_luck, user),
@@ -233,14 +246,23 @@ def headlines(pace_rows, profiles, blended, reactive_rows, misses_summary, engin
 # ---- tables ----
 
 
-def _trajectory(blended_by_team, manager):
+def _trajectory(blended_by_team: Mapping[str, Row], manager: str) -> Row | None:
     b = blended_by_team.get(manager)
     if not b or not b.get("liveRank"):
         return None
     return {"live_rank": b["liveRank"], "proj_rank": b["projRank"], "delta": b["projRank"] - b["liveRank"]}
 
 
-def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatches, cold_holds, managers, user):
+def scorecard(
+    pace_rows: Sequence[Row],
+    profiles: Mapping[str, Row],
+    blended_by_team: Mapping[str, Row],
+    drop_summary: Mapping[str, Row],
+    engine_mismatches: Mapping[str, Row | None],
+    cold_holds: Mapping[str, int],
+    managers: Sequence[str],
+    user: str,
+) -> list[Row]:
     rows = []
     for row in pace_rows:
         m = row["manager"]
@@ -262,7 +284,7 @@ def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatc
     return rows
 
 
-def bid_loss(misses_summary, managers, user):
+def bid_loss(misses_summary: Mapping[str, Row], managers: Sequence[str], user: str) -> list[Row] | None:
     """None when nothing failed yet; otherwise a row per manager, the costliest losers first."""
     if not misses_summary:
         return None
@@ -290,7 +312,7 @@ def bid_loss(misses_summary, managers, user):
     return rows
 
 
-def engine_table(engine_mismatches, managers, user):
+def engine_table(engine_mismatches: Mapping[str, Row | None], managers: Sequence[str], user: str) -> list[Row]:
     rows = []
     for m in managers:
         res = engine_mismatches.get(m)
@@ -311,7 +333,7 @@ def engine_table(engine_mismatches, managers, user):
     return rows
 
 
-def outcome_flips(state, players):
+def outcome_flips(state: SeasonState, players: PlayerIndex) -> Row:
     """Losses a same-position bench swap would have flipped, with how many clear cases each manager has."""
     rows = flips.outcome_flipping_decisions(state, players)
     clear: dict[
@@ -332,7 +354,7 @@ def outcome_flips(state, players):
     }
 
 
-def board(season: Season):
+def board(season: Season) -> Row:
     state, players = season.state, season.players
     lg = season.league
     managers, user = lg.managers, lg.user_team
