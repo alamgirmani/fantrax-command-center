@@ -46,3 +46,48 @@ def test_replay_command_reports_gaps_without_failing(capsys):
     assert _run("replay") == 0
     out = capsys.readouterr().out
     assert "replayed" in out and "difference(s) from the live state" in out
+
+
+def test_build_and_release_map_success_to_exit_codes(monkeypatch):
+    from kbp import build
+
+    seen = {}
+    monkeypatch.setattr(build, "run", lambda **kw: seen.update(kw) or True)
+    monkeypatch.setattr(build, "release", lambda: False)
+    assert _run("build", "--force", "--no-verify", "--no-tests") == 0
+    assert seen == {"force": True, "verify_browser": False, "tests": False}
+    assert _run("release") == 1
+
+
+def test_a_non_gameweek_is_rejected_before_anything_is_read():
+    assert "not a gameweek" in str(_run("ingest", "banana"))
+
+
+def test_ingest_folds_the_week_and_reports_where_the_state_now_stands(monkeypatch, capsys):
+    from kbp import weekly
+
+    called = {}
+
+    def fake(label, **kw):
+        called["label"], called["inputs"] = label, sorted(kw)
+        return {"meta": {"weeks_loaded": ["GW9"], "elapsed_gw": 9}}, {}
+
+    monkeypatch.setattr(weekly, "run_weekly_update", fake)
+    assert _run("ingest", "GW9") == 0
+    assert called["label"] == "GW9" and "of_csv_path" in called["inputs"]
+    assert "state now through GW9, elapsed_gw=9" in capsys.readouterr().out
+
+
+def test_replay_strict_exits_nonzero_when_the_replay_differs(monkeypatch, capsys):
+    monkeypatch.setattr(replay, "compare", lambda *a: ["player_weeks GW1: differs"])
+    assert _run("replay", "--strict") == 1
+    assert "1 difference(s)" in capsys.readouterr().out
+
+
+def test_check_fails_and_names_the_failing_invariant(monkeypatch, capsys):
+    from kbp import invariants
+
+    monkeypatch.setattr(invariants, "run_all", lambda state, lg: {"some_check": ["it broke"], "other": []})
+    assert _run("check") == 1
+    out = capsys.readouterr().out
+    assert "FAIL some_check" in out and "it broke" in out and "ok   other" in out

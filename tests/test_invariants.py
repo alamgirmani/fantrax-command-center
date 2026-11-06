@@ -49,3 +49,31 @@ def test_a_cut_before_the_index_explains_a_zero_bid(state, lg):
     assert picks and inv.auction_matches_fantrax_draft(state, lg.team_ids, picks) == []
     state = {**state, "claim_pairs": [c for c in state["claim_pairs"] if c.get("dropPid") != "0784p"]}
     assert inv.auction_matches_fantrax_draft(state, lg.team_ids, picks)
+
+
+def test_checks_with_nothing_to_check_pass_quietly(mutable_state):
+    mutable_state["matchups"] = {}
+    assert inv.matchups_tie_to_standings(mutable_state) == []
+    mutable_state["standings_weeks"] = []
+    assert inv.matchups_tie_to_standings(mutable_state) == []
+
+
+def test_pool_check_catches_a_claim_with_no_pool_at_all(mutable_state):
+    mutable_state["claim_pairs"][0].pop("pool")
+    assert any("pool None" in p for p in inv.every_claim_has_a_pool(mutable_state))
+
+
+def test_goal_tie_out_catches_a_club_whose_goals_do_not_add_up(mutable_state):
+    for wk in mutable_state["player_weeks"]:
+        for d in wk["stats"].values():
+            d["raw"] = {**(d.get("raw") or {}), "G": 9}  # every player scores 9 every week: clubs cannot tie out
+    assert inv.club_goals_equal_player_goals(mutable_state, min_share=1.0)
+
+
+def test_unresolved_players_in_claims_and_trades_are_named(mutable_state):
+    c = mutable_state["claim_pairs"][0]
+    c.update(addPid=None, addPlayer="Ghost", addTeam="XXX")
+    c.update(dropPlayer="Shade", dropPid=None, dropTeam="YYY")
+    problems = inv.every_logged_player_resolves_to_an_id(mutable_state)
+    assert any("'Ghost' (XXX) has no id" in p for p in problems)
+    assert any("'Shade' (YYY) has no id" in p for p in problems)

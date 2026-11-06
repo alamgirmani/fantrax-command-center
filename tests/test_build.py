@@ -148,3 +148,74 @@ def test_the_target_graph_is_acyclic_and_listed_in_dependency_order():
     for t in build.targets():
         assert set(t.after) <= seen, f"{t.name} consumes {set(t.after) - seen}, which is not built before it"
         seen.add(t.name)
+
+
+MANIFEST: build.Manifest = {
+    "git_commit": "abc1234",
+    "git_dirty": False,
+    "through_gw": 9,
+    "inputs": {},
+    "config_hash": "",
+    "built_at": "2026-11-06T00:00:00Z",
+}
+
+
+def test_a_failed_write_leaves_neither_the_target_nor_a_temp_file(tmp_path, monkeypatch):
+    def boom(*_):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(build.os, "replace", boom)
+    with pytest.raises(OSError):
+        build.write_atomic(tmp_path / "out.txt", "text")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_git_failures_read_as_unknown_not_as_a_clean_tree(monkeypatch):
+    def no_git(*_, **__):
+        raise OSError("git not installed")
+
+    monkeypatch.setattr(build.subprocess, "check_output", no_git)
+    assert build._git("status") is None
+    with pytest.raises(RuntimeError, match="refusing to guess"):
+        build.working_tree_changes()
+
+
+def test_run_tests_reports_the_test_suite_exit_status(monkeypatch, tmp_path):
+    (tmp_path / "tests").mkdir()
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    class Done:
+        def __init__(self, code):
+            self.returncode = code
+
+    lines: list[str] = []
+    monkeypatch.setattr(build.subprocess, "run", lambda *a, **k: Done(0))
+    assert build.run_tests(lines.append) is True
+    monkeypatch.setattr(build.subprocess, "run", lambda *a, **k: Done(1))
+    assert build.run_tests(lines.append) is False
+    assert lines == ["  pytest", "  pytest"]
+
+
+def test_a_failing_test_suite_stops_the_build_before_anything_is_built(monkeypatch):
+    monkeypatch.setattr(build, "run_tests", lambda log=print: False)
+    monkeypatch.setattr(build, "build_targets", lambda **_: pytest.fail("must not build after failing tests"))
+    lines: list[str] = []
+    assert build.run(log=lines.append) is False
+    assert "=== tests FAILED; nothing built ===" in lines
+
+
+def test_run_checks_the_browser_only_when_the_page_changed_or_was_forced(monkeypatch):
+    seen: list[str] = []
+    monkeypatch.setattr(build, "build_targets", lambda **_: {})
+    monkeypatch.setattr(build, "stamp_shell", lambda: MANIFEST)
+    monkeypatch.setattr(build, "check_guards", lambda html: True)
+    monkeypatch.setattr(build, "verify", lambda path: seen.append("browser") or True)
+    build.write_atomic(build.SHELL_PATH, "<html></html>")
+    assert build.run(tests=False, log=lambda *_: None) is True
+    assert seen == []  # nothing changed on disk: no browser launch
+    assert build.run(force=True, tests=False, log=lambda *_: None) is True
+    assert seen == ["browser"]
+    monkeypatch.setattr(build, "verify", lambda path: False)
+    lines: list[str] = []
+    assert build.run(force=True, tests=False, log=lines.append) is False
+    assert lines[-1].startswith("=== build FAILED verification")

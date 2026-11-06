@@ -64,3 +64,35 @@ def test_current_index_leaves_the_draft_day_index_untouched(state):
     now = dplayers.current_index(draft, state)
     assert draft == before  # the original drafter and bid stay recoverable
     assert now is not draft and now != draft  # and the season's claims did change the current one
+
+
+def test_load_from_text_and_with_no_source(state):
+    assert load_state(json_text=json.dumps(state))["meta"] == state["meta"]
+    assert load_state()["player_weeks"] == []  # nothing given: a fresh, empty season
+
+
+def test_a_failed_write_cleans_up_its_temp_file(tmp_path, state, monkeypatch):
+    def boom(*_):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(os, "replace", boom)
+    with pytest.raises(OSError):
+        save_state(state, tmp_path / "s.json")
+    assert os.listdir(tmp_path) == []
+
+
+def test_duplicate_or_malformed_week_labels_are_rejected(mutable_state):
+    import copy
+
+    dup = copy.deepcopy(mutable_state)
+    dup["player_weeks"].append(copy.deepcopy(dup["player_weeks"][0]))
+    with pytest.raises(StateError, match="duplicate labels"):
+        validate_state(dup)
+    bad = copy.deepcopy(mutable_state)
+    bad["player_weeks"][0]["label"] = "week one"
+    with pytest.raises(StateError):
+        validate_state(bad)
+    skew = copy.deepcopy(mutable_state)
+    skew["meta"]["weeks_loaded"] = skew["meta"]["weeks_loaded"][:-1]
+    with pytest.raises(StateError, match="weeks_loaded"):
+        validate_state(skew)

@@ -34,8 +34,11 @@ ignore = ["E501"]          # long HTML f-strings are being replaced by templates
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
+[tool.coverage.run]
+concurrency = ["thread", "greenlet"]  # playwright's sync API runs the browser check on greenlets
+
 [tool.coverage.report]
-fail_under = 90          # a floor, raised as coverage grows; never lowered
+fail_under = 95          # a floor, raised as coverage grows; never lowered
 show_missing = true
 skip_covered = true
 
