@@ -17,15 +17,16 @@ import json
 import os
 import subprocess
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
 from kbp.analytics.season import Season
-from kbp.boards import BOARDS, to_json
+from kbp.boards import BOARDS, Board, to_json
 from kbp.guards import check_guards
 from kbp.paths import BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
+from kbp.records import Log, Manifest
 from kbp.render import command_center
 from kbp.render.command_center import publishable
 from kbp.verify import verify
@@ -41,7 +42,7 @@ RELEASE_PATH = BUILD / "release" / "command_center.html"
 # ---- hashing and file helpers ----------------------------------------------------------
 
 
-def sha256_file(p) -> str:
+def sha256_file(p: str | Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -49,7 +50,7 @@ def sha256_file(p) -> str:
     return h.hexdigest()
 
 
-def write_atomic(path, text):
+def write_atomic(path: str | Path, text: str) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
@@ -65,7 +66,7 @@ def write_atomic(path, text):
         raise
 
 
-def expand(patterns):
+def expand(patterns: Iterable[str]) -> list[Path]:
     """Files matching glob patterns relative to ROOT (a literal path counts as a pattern)."""
     out = set()
     for pat in patterns:
@@ -76,7 +77,7 @@ def expand(patterns):
     return sorted(out)
 
 
-def module_closure(module: str) -> list:
+def module_closure(module: str) -> list[Path]:
     """Source files of `module` and every kbp module it imports, directly or transitively."""
     seen, todo = set(), [module]
     while todo:
@@ -110,7 +111,7 @@ def module_closure(module: str) -> list:
     )
 
 
-def hash_inputs(files, extra="") -> str:
+def hash_inputs(files: Iterable[Path], extra: str = "") -> str:
     h = hashlib.sha256(extra.encode())
     for p in sorted(set(files)):
         h.update(str(p.relative_to(SRC) if SRC in p.parents else p.relative_to(ROOT)).encode())
@@ -127,8 +128,8 @@ class Target:
     out: Path
     module: str  # kbp module whose import closure is part of the inputs
     fn: Callable[[], str]  # returns the text to write
-    data: list = field(default_factory=list)  # glob patterns relative to ROOT
-    after: list = field(default_factory=list)  # names of targets this one consumes
+    data: list[str] = field(default_factory=list)  # glob patterns relative to ROOT
+    after: list[str] = field(default_factory=list)  # names of targets this one consumes
 
 
 STATE_REL = str(STATE_PATH.relative_to(ROOT))
@@ -150,27 +151,27 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
 ]
 
 
-def _board_fn(board):
-    def run():
+def _board_fn(board: Board) -> Callable[[], str]:
+    def run() -> str:
         return to_json(board.compute(Season()))
 
     return run
 
 
-def _tab_fn(modname, needs):
-    def run():
+def _tab_fn(modname: str, needs: Sequence[str]) -> Callable[[], str]:
+    def run() -> str:
         boards = {n: json.loads((DATA_OUT / f"{n}.json").read_text()) for n in needs}
         return importlib.import_module(f"kbp.render.tabs.{modname}").build_page(Season(), boards)
 
     return run
 
 
-def _shell_fn():
+def _shell_fn() -> str:
     path = command_center.build(out_path=CORE)
     return Path(path).read_text()
 
 
-def targets():
+def targets() -> list[Target]:
     ts = [
         Target(f"data:{b.name}", DATA_OUT / f"{b.name}.json", b.module, _board_fn(b), COMMON_DATA + list(b.data))
         for b in BOARDS.values()
@@ -199,13 +200,13 @@ def targets():
     return ts
 
 
-def target_hash(t: Target, hashes: dict) -> str:
+def target_hash(t: Target, hashes: Mapping[str, str]) -> str:
     files = expand(t.data) + module_closure(t.module)
     extra = "".join(hashes[a] for a in t.after)
     return hash_inputs(files, extra)
 
 
-def build_targets(force=False, log=print) -> dict:
+def build_targets(force: bool = False, log: Log = print) -> dict[str, str]:
     """Build every out-of-date target. Returns {name: 'built' | 'up to date'}."""
     STAMPS.mkdir(parents=True, exist_ok=True)
     result: dict[str, str] = {}
@@ -229,14 +230,14 @@ def build_targets(force=False, log=print) -> dict:
 # ---- manifest and footer ---------------------------------------------------------------
 
 
-def _git(*args):
+def _git(*args) -> str | None:
     try:
         return subprocess.check_output(["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL).decode().strip()
     except (OSError, subprocess.SubprocessError):
         return None
 
 
-def working_tree_changes():
+def working_tree_changes() -> list[str]:
     """Every modified, staged or untracked path (build/ is gitignored). Raises if git cannot say, because a
     release must never assume the tree is clean."""
     out = _git("status", "--porcelain")
@@ -245,24 +246,26 @@ def working_tree_changes():
     return out.splitlines()
 
 
-def make_manifest(prev=None) -> dict:
+def make_manifest(prev: Manifest | None = None) -> Manifest:
     state = json.loads(STATE_PATH.read_text())
     inputs = {str(p.relative_to(ROOT)): sha256_file(p) for p in expand(["data/raw/**/*", STATE_REL, "config/**/*"])}
-    core = {
+    config_hash = hashlib.sha256(b"".join(sha256_file(p).encode() for p in expand(["config/**/*"]))).hexdigest()
+    core: Manifest = {
         "git_commit": _git("rev-parse", "--short", "HEAD") or "unknown",
         "git_dirty": bool(_git("status", "--porcelain")),  # no git (a tarball): commit is "unknown", not dirty
         "through_gw": state["meta"]["elapsed_gw"],
         "inputs": inputs,
-        "config_hash": hashlib.sha256(b"".join(sha256_file(p).encode() for p in expand(["config/**/*"]))).hexdigest(),
+        "config_hash": config_hash,
+        "built_at": "",
     }
-    prev_core = {k: v for k, v in (prev or {}).items() if k != "built_at"}
-    core["built_at"] = (
-        prev["built_at"] if prev and prev_core == core else datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    )
+    if prev and {**prev, "built_at": ""} == core:
+        core["built_at"] = prev["built_at"]
+    else:
+        core["built_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     return core
 
 
-def footer_line(m: dict) -> str:
+def footer_line(m: Manifest) -> str:
     dirty = " (uncommitted changes)" if m["git_dirty"] else ""
     return (
         f"Built {m['built_at'][:10]} &middot; commit {m['git_commit']}{dirty} &middot; "
@@ -270,7 +273,7 @@ def footer_line(m: dict) -> str:
     )
 
 
-def stamp_shell() -> dict:
+def stamp_shell() -> Manifest:
     prev = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else None
     m = make_manifest(prev)
     write_atomic(MANIFEST, json.dumps(m, indent=2, sort_keys=True))
@@ -279,7 +282,7 @@ def stamp_shell() -> dict:
     return m
 
 
-def run_tests(log=print) -> bool:
+def run_tests(log: Log = print) -> bool:
     tests = ROOT / "tests"
     if not tests.is_dir():
         return True
@@ -287,7 +290,7 @@ def run_tests(log=print) -> bool:
     return subprocess.run(["python3", "-m", "pytest", "-q", "-x", "--cov=kbp", str(tests)], cwd=ROOT).returncode == 0
 
 
-def run(force=False, verify_browser=True, tests=True, log=print) -> bool:
+def run(force: bool = False, verify_browser: bool = True, tests: bool = True, log: Log = print) -> bool:
     """Order: tests, build, guards, browser check. Any failure stops delivery."""
     log("=== kbp build ===")
     if tests and not run_tests(log):
@@ -305,7 +308,7 @@ def run(force=False, verify_browser=True, tests=True, log=print) -> bool:
     return ok
 
 
-def release(log=print) -> bool:
+def release(log: Log = print) -> bool:
     """Build the page that gets published, and only from committed code. The footer names a commit; if the tree
     has uncommitted changes that commit does not describe the page, so the release is refused before anything is
     built. On success writes the publishable fragment (no document wrapper) to build/release/."""

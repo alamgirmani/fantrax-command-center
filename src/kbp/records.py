@@ -9,6 +9,7 @@ Board output (the plain data a template renders) is deliberately not typed here:
 for one template and is pinned by its golden file.
 """
 
+from collections.abc import Callable
 from typing import Any, Literal, NotRequired, TypedDict
 
 type Result = Literal["W", "L", "D"]
@@ -225,3 +226,17 @@ class TimelineEntry(TypedDict):
 
 
 type Timeline = dict[Pid, TimelineEntry]
+
+
+type Log = Callable[[str], object]  # where a long-running command writes its progress (print, or a test's collector)
+
+
+class Manifest(TypedDict):
+    """What a build was made from: stamped into the page footer and compared to decide if the stamp changed."""
+
+    git_commit: str
+    git_dirty: bool
+    through_gw: int
+    inputs: dict[str, str]  # input file (relative to the repo root) -> sha256
+    config_hash: str
+    built_at: str
