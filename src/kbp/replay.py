@@ -128,7 +128,7 @@ def replay(
                 label, state_path=path, lg=lg, **week_inputs(n, lg.team_ids, raw_dir, api_dir)
             )
             result.replayed.append(label)
-    _fill_lineups_from_log(result, lg, raw_dir, api_dir)
+    fill_lineups_from_log(result, lg, raw_dir, api_dir)
     return result
 
 
@@ -179,7 +179,7 @@ def _adopt_better_lineups(
     return taken
 
 
-def _fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_dir: str | Path) -> None:
+def fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_dir: str | Path) -> None:
     """Rebuild each replayed week's lineups from the lineup log and keep, per manager, whichever of the rebuilt and
     the stored XI reproduces the week's official matchup score better (after the auto-sub rule). A stored XI is a
     roster pull taken at some moment, often before the week's edits; the rebuilt one is the end-of-week lineup.
@@ -205,6 +205,44 @@ def _fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_
             result.rebuilt_lineups[label] = taken
         if len(state["starting_xi"].get(label, {})) < len(lg.managers):
             result.lineup_gaps.append(label)
+
+
+@dataclass
+class LineupFix:
+    """What `improve_lineups` changed: per week the managers whose XI now comes from the lineup log, the weeks still
+    short of a manager's XI, and the mean gap to the official matchup score before and after."""
+
+    adopted: dict[str, list[str]]
+    missing: list[str]
+    before: dict[str, float]
+    after: dict[str, float]
+
+
+def _mean_gaps(state: SeasonState, index: Mapping[str, Mapping[str, Any]], labels: Iterable[str]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for label in labels:
+        gaps = [
+            _score_gap(state, index, label, mgr, state["team_rosters"].get(label, {}).get(mgr, []), xi)
+            for mgr, xi in state["starting_xi"].get(label, {}).items()
+        ]
+        if gaps:
+            out[label] = round(sum(gaps) / len(gaps), 2)
+    return out
+
+
+def improve_lineups(
+    state: SeasonState, lg: League, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR
+) -> LineupFix:
+    """Apply `fill_lineups_from_log` to a stored state in place, for every gameweek with a standings snapshot, and
+    measure how close the lineups are to the official scores before and after."""
+    labels = [w["label"] for w in state["standings_weeks"]]
+    index = dplayers.with_live_players(state_io.build_players_index(), state["player_weeks"])
+    before = _mean_gaps(state, index, labels)
+    result = Replay(state, replayed=labels)
+    fill_lineups_from_log(result, lg, raw_dir, api_dir)
+    if result.rebuilt_lineups:
+        weekly.rebuild_bench_watch(state, index)
+    return LineupFix(result.rebuilt_lineups, result.lineup_gaps, before, _mean_gaps(state, index, labels))
 
 
 def _labelled(items: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:

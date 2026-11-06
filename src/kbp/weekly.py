@@ -24,6 +24,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from kbp import gameweek
 from kbp import league as league_config
 from kbp.analytics import claims
 from kbp.analytics import fair_value as fair_value
@@ -293,10 +294,21 @@ def _derive(state: SeasonState, players: PlayerIndex, latest_week: PlayerWeek | 
     return computed
 
 
+def rebuild_bench_watch(state: SeasonState, players: PlayerLookup) -> None:
+    """Recount the bench-watch tracker from every stored week's lineups. Needed after lineups are corrected, since
+    the tracker is otherwise built up one ingest at a time from whatever lineup was stored then."""
+    state["bench_watch"] = {}
+    weeks = {w["label"]: w for w in state["player_weeks"]}
+    for label, week in weeks.items():
+        xi = {mgr: set(pids) for mgr, pids in state["starting_xi"].get(label, {}).items()}
+        prior = weeks.get(gameweek.label((gameweek.number(label) or 0) - 1))
+        rules.update_bench_watch(state, label, _starting_xi_reports(state, label, players, xi, week, prior))
+
+
 def _starting_xi_reports(
     state: SeasonState,
     gw_label: GwLabel,
-    players: PlayerIndex,
+    players: PlayerLookup,
     starting_xi_matched: Mapping[Manager, set[Pid]],
     latest_week: PlayerWeek | None,
     prior_week: PlayerWeek | None,

@@ -171,7 +171,7 @@ def test_the_lineup_log_with_the_most_rows_is_the_one_used(tmp_path):
 def test_rebuilt_lineups_replace_stored_ones_that_miss_the_official_score(with_log, lg):
     raw, result = with_log
     stored_gw7 = copy.deepcopy(result.state["starting_xi"]["GW7"])
-    replay._fill_lineups_from_log(result, lg, raw, replay.API_DIR)
+    replay.fill_lineups_from_log(result, lg, raw, replay.API_DIR)
     assert {"GW5", "GW6", "GW7", "GW9"} <= set(result.rebuilt_lineups)  # the stale pulls
     assert "GW8" not in result.rebuilt_lineups  # the end-of-week pull already reproduces the score
     assert result.state["starting_xi"]["GW7"] != stored_gw7
@@ -184,7 +184,7 @@ def test_a_week_with_no_stored_lineup_is_filled_from_the_log(with_log, lg):
     raw, result = with_log
     del result.state["starting_xi"]["GW3"]
     del result.state["team_rosters"]["GW3"]
-    replay._fill_lineups_from_log(result, lg, raw, replay.API_DIR)
+    replay.fill_lineups_from_log(result, lg, raw, replay.API_DIR)
     assert len(result.state["starting_xi"]["GW3"]) == len(lg.managers)
     assert result.rebuilt_lineups["GW3"] and "GW3" not in result.lineup_gaps
 
@@ -192,8 +192,8 @@ def test_a_week_with_no_stored_lineup_is_filled_from_the_log(with_log, lg):
 def test_without_the_log_or_a_pull_nothing_changes(with_log, lg, tmp_path):
     raw, result = with_log
     before = copy.deepcopy(result.state)
-    replay._fill_lineups_from_log(result, lg, tmp_path / "empty", replay.API_DIR)
-    replay._fill_lineups_from_log(result, lg, raw, tmp_path / "no_api")
+    replay.fill_lineups_from_log(result, lg, tmp_path / "empty", replay.API_DIR)
+    replay.fill_lineups_from_log(result, lg, raw, tmp_path / "no_api")
     assert result.state == before and not result.rebuilt_lineups
 
 
@@ -212,3 +212,21 @@ def test_a_week_the_replay_has_no_lineup_for_is_a_difference(state):
     other = copy.deepcopy(state)
     other["starting_xi"]["GW4"] = {m: ["x"] for m in other["starting_xi"]["GW4"]}
     assert replay.compare(other, state, ["GW4"]) == []  # lineups differ player for player: measured, not failed
+
+
+def test_improve_lineups_corrects_a_stored_state_and_reports_the_gap_it_closed(with_log, lg):
+    raw, result = with_log
+    state = result.state
+    fix = replay.improve_lineups(state, lg, raw)
+    assert set(fix.adopted) >= {"GW5", "GW7", "GW9"} and "GW8" not in fix.adopted
+    for label in ("GW5", "GW7", "GW9"):
+        assert fix.after[label] < fix.before[label] / 2  # far closer to the official score
+    assert fix.after["GW8"] == fix.before["GW8"]
+    assert state["bench_watch"]  # recounted from the corrected lineups
+
+
+def test_improve_lineups_without_a_log_changes_nothing(with_log, lg, tmp_path):
+    _, result = with_log
+    before = copy.deepcopy(result.state)
+    fix = replay.improve_lineups(result.state, lg, tmp_path / "no_raw")
+    assert fix.adopted == {} and fix.before == fix.after and result.state == before

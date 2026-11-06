@@ -61,6 +61,28 @@ def cmd_replay(args: argparse.Namespace) -> int:
     return 1 if diffs and args.strict else 0
 
 
+def cmd_lineups(args: argparse.Namespace) -> int:
+    """Replace stored lineups that miss the official scores with ones rebuilt from the lineup log (dry run unless --apply)."""
+    from kbp import replay
+    from kbp.ingest.state_io import load_state, save_state
+
+    state = load_state(json_path=STATE_PATH)
+    fix = replay.improve_lineups(state, league.LEAGUE)
+    print("mean gap between each lineup's points and the official score (before -> after):")
+    for label, before in fix.before.items():
+        print(
+            f"  {label}: {before:5.2f} -> {fix.after.get(label, before):5.2f}  ({len(fix.adopted.get(label, []))} manager(s) changed)"
+        )
+    if fix.missing:
+        print(f"weeks still missing a manager's lineup: {', '.join(fix.missing)}")
+    if args.apply and fix.adopted:
+        save_state(state, STATE_PATH)
+        print(f"saved {STATE_PATH.name}")
+    elif fix.adopted:
+        print("dry run: nothing saved (use --apply)")
+    return 0
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     from kbp import build
 
@@ -105,6 +127,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--through", type=int, help="last gameweek number to replay")
     p.add_argument("--strict", action="store_true", help="exit 1 if anything differs")
     p.set_defaults(fn=cmd_replay)
+    p = sub.add_parser("lineups", help="correct stored lineups from the lineup-change log")
+    p.add_argument("--apply", action="store_true", help="save the corrected lineups to the live state")
+    p.set_defaults(fn=cmd_lineups)
     p = sub.add_parser("release", help="build the publishable page; refuses unless everything is committed")
     p.set_defaults(fn=cmd_release)
     p = sub.add_parser("check", help="validate the season state")

@@ -101,3 +101,17 @@ def test_replay_command_reports_lineups_taken_from_the_log(monkeypatch, capsys):
     assert _run("replay") == 0
     out = capsys.readouterr().out
     assert "GW5 2" in out and "still missing a manager's lineup: GW6" in out
+
+
+def test_lineups_command_is_a_dry_run_unless_applied(monkeypatch, capsys):
+    from kbp.ingest import state_io
+
+    fix = replay.LineupFix({"GW5": ["a"]}, ["GW6"], {"GW5": 8.0}, {"GW5": 1.0})
+    monkeypatch.setattr(replay, "improve_lineups", lambda state, lg: fix)
+    saved = []
+    monkeypatch.setattr(state_io, "save_state", lambda state, path: saved.append(path))
+    assert _run("lineups") == 0
+    out = capsys.readouterr().out
+    assert "8.00 ->  1.00" in out and "dry run" in out and "GW6" in out and not saved
+    assert _run("lineups", "--apply") == 0
+    assert saved and "saved" in capsys.readouterr().out

@@ -162,3 +162,17 @@ def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logg
         fixed, _ = weekly.run_weekly_update("GW9", state_path=state_copy)
     assert fixed["matchups"]["GW4"][0]["awayFPts"] == stored["matchups"]["GW4"][0]["awayFPts"] - 3
     assert any("reconciled with standings" in r.getMessage() for r in caplog.records)
+
+
+def test_bench_watch_is_recounted_from_the_stored_lineups(state):
+    import copy
+
+    from kbp.domain import players as dplayers
+
+    fresh = copy.deepcopy(state)
+    fresh["bench_watch"] = {"Someone": {"x": {"name": "stale", "pos": "M", "weeksFlagged": 9, "gws": []}}}
+    index = dplayers.with_live_players(state_io.build_players_index(), fresh["player_weeks"])
+    weekly.rebuild_bench_watch(fresh, index)
+    assert "Someone" not in fresh["bench_watch"]
+    flagged = [e for m in fresh["bench_watch"].values() for e in m.values()]
+    assert all(e["weeksFlagged"] == len(e["gws"]) >= 1 for e in flagged)

@@ -50,6 +50,7 @@ kbp ingest GW10      # fold the week into data/state (validated, atomic, previou
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
 kbp build            # pytest -> build what changed -> regression guards -> browser check
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state
+kbp lineups          # correct stored lineups from the lineup-change log (--apply to save)
 kbp release          # the publishable page; refuses unless everything is committed
 ```
 
