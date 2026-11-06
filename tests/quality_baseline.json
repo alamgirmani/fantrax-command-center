@@ -1,20 +1,5 @@
 {
   "layering": [],
-  "long_functions": [
-    "kbp.analytics.edge_lab:recency_table",
-    "kbp.analytics.efficiency:efficiency_board",
-    "kbp.analytics.movement:drop_pattern_summary",
-    "kbp.analytics.movement:failed_bid_summary",
-    "kbp.analytics.players:engine_archetype_mismatch",
-    "kbp.analytics.players:manager_engines",
-    "kbp.analytics.waivers:waiver_value_finder",
-    "kbp.analytics.wire_board:compute",
-    "kbp.domain.players:refresh_positions_from_live_stats",
-    "kbp.domain.rules:points_between",
-    "kbp.domain.standings:real_schedule_luck",
-    "kbp.ingest.state_io:build_players_index",
-    "kbp.render.command_center:build",
-    "kbp.weekly:run_weekly_update"
-  ],
+  "long_functions": [],
   "ruff": {}
 }

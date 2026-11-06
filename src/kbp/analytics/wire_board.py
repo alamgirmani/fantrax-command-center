@@ -57,6 +57,57 @@ def _at(c, g):
     return c[max(ks)] if ks else (0, 0, {})
 
 
+def _stat_weight(rules, pos, k):
+    return rules["OF"].get(pos, {}).get(k, rules["OF"]["default"].get(k, 0))
+
+
+def _player_row(pid, p, last, prev, rules):
+    """Season-to-date and last-three-gameweek line for one player, with the stable-stat rates."""
+    pos = p["pos"].split(",")[0]
+    f9, g9, r9 = _at(p["c"], last)
+    f6, g6, r6 = _at(p["c"], prev)
+    r = {
+        "pid": pid,
+        "name": p["name"],
+        "team": p["team"],
+        "pos": pos,
+        "gp": g9,
+        "fpg": (f9 / g9 if g9 else 0.0),
+        "l3g": g9 - g6,
+        "l3": ((f9 - f6) / (g9 - g6) if g9 - g6 > 0 else None),
+        "lastwk": int(g9 - _at(p["c"], last - 1)[1]),
+        "rep": None,
+        "rep3": None,
+        "net": None,
+        "exp": None,
+        "exp_play": None,
+        "p_play": None,
+        "app3": 0,
+    }
+    if pos == "G" or not g9:
+        return r
+
+    def stat(src, k):
+        return float(src.get(k, 0) or 0)
+
+    r["rep"] = sum(_stat_weight(rules, pos, k) * stat(r9, k) for k in STAB) / g9
+    if g9 - g6 > 0:
+        r["rep3"] = sum(_stat_weight(rules, pos, k) * (stat(r9, k) - stat(r6, k)) for k in STAB) / (g9 - g6)
+    if pos == "D":
+        r["net"] = (7 * stat(r9, "CS") - 2 * stat(r9, "GAD")) / g9
+    return r
+
+
+def _attach_expectations(rows, fx_):
+    """Next-gameweek expectation = points if he plays x chance he plays, from the form model."""
+    for pid, r in rows.items():
+        if pid in fx_.index and r["gp"]:
+            r["exp_play"] = float(fx_.loc[pid, "exp_play"])
+            r["p_play"] = float(fx_.loc[pid, "p_play"])
+            r["app3"] = int(fx_.loc[pid, "app3"])
+            r["exp"] = r["exp_play"] * r["p_play"]
+
+
 def compute(state, expectations=None):
     rf, wf = _latest("rosters_gw*.json"), _latest("wire_status_*.json")
     if not (rf and wf) or not state.get("player_weeks"):
@@ -67,63 +118,20 @@ def compute(state, expectations=None):
     rules = json.loads(Path(SCORING_RULES).read_text())
     C = _cum(state)
     last = max(g for p in C.values() for g in p["c"])
-    prev = last - 3
-
-    def w(pos, k):
-        return rules["OF"].get(pos, {}).get(k, rules["OF"]["default"].get(k, 0))
-
-    rows = {}
-    for pid, p in C.items():
-        pos = p["pos"].split(",")[0]
-        f9, g9, r9 = _at(p["c"], last)
-        f6, g6, r6 = _at(p["c"], prev)
-        r = {
-            "pid": pid,
-            "name": p["name"],
-            "team": p["team"],
-            "pos": pos,
-            "gp": g9,
-            "fpg": (f9 / g9 if g9 else 0.0),
-            "l3g": g9 - g6,
-            "l3": ((f9 - f6) / (g9 - g6) if g9 - g6 > 0 else None),
-            "lastwk": int(g9 - _at(p["c"], last - 1)[1]),
-            "rep": None,
-            "rep3": None,
-            "net": None,
-            "exp": None,
-            "exp_play": None,
-            "p_play": None,
-            "app3": 0,
-        }
-        if pos != "G" and g9:
-            r["rep"] = sum(w(pos, k) * float(r9.get(k, 0) or 0) for k in STAB) / g9
-            if g9 - g6 > 0:
-                r["rep3"] = sum(w(pos, k) * (float(r9.get(k, 0) or 0) - float(r6.get(k, 0) or 0)) for k in STAB) / (
-                    g9 - g6
-                )
-            if pos == "D":
-                r["net"] = (7 * float(r9.get("CS", 0) or 0) - 2 * float(r9.get("GAD", 0) or 0)) / g9
-        rows[pid] = r
+    rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in C.items()}
     fx_, _prm, _last = expectations or form_model.current_expectations(state)
-    for pid, r in rows.items():
-        if pid in fx_.index and r["gp"]:
-            r["exp_play"] = float(fx_.loc[pid, "exp_play"])
-            r["p_play"] = float(fx_.loc[pid, "p_play"])
-            r["app3"] = int(fx_.loc[pid, "app3"])
-            r["exp"] = r["exp_play"] * r["p_play"]  # expected points next gameweek
+    _attach_expectations(rows, fx_)
     gks = [r["fpg"] for r in rows.values() if r["pos"] == "G" and r["gp"] >= 5]
-    gk_mean = st.mean(gks) if gks else 0.0
     for pid, r in rows.items():
         r["owner"] = owned[pid][0] if pid in owned else ("WW" if pid in ww else "FA")
-    me = [rows[p] for p, v in owned.items() if v[0] == ME and p in rows]
     return {
         "rows": rows,
-        "me": me,
+        "me": [rows[p] for p, v in owned.items() if v[0] == ME and p in rows],
         "owned": owned,
         "last": last,
         "rosters_file": os.path.basename(rf),
         "wire_file": os.path.basename(wf),
-        "gk_mean": gk_mean,
+        "gk_mean": st.mean(gks) if gks else 0.0,
     }
 
 

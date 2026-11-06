@@ -81,101 +81,81 @@ def ingest_team_rosters_from_api(state, gw_label, api_rosters):
 # ---------------------------------------------------------------------------
 
 
+def _csv_rows(path):
+    with open(path) as f:
+        yield from csv.DictReader(f)
+
+
+def _row_pid(r):
+    return r.get("PlayerID") or (r.get("ID") or "").strip("*")
+
+
+def _unowned_player(pid, r):
+    """A player nobody holds: free-agent pool and live-universe rows share this shape."""
+    return {
+        "id": pid,
+        "name": r.get("Player"),
+        "team": r.get("Team"),
+        "pos": r.get("PrimaryPos") or r.get("Position"),
+        "posEligible": _parse_pos_eligible(r.get("Position")),
+        "owned": False,
+        "owner": None,
+        "bid": 0,
+        "fairValue": None,
+        "verdict": None,
+        "acquisition": None,
+        "acquiredGw": None,
+    }
+
+
+def _owned_player(pid, r, fair_value):
+    """An auctioned player on a roster, with the preseason fair value if one was computed."""
+    return {
+        "id": pid,
+        "name": r.get("Player"),
+        "team": r.get("Team"),
+        "pos": r.get("PrimaryPos_now") or r.get("Pos") or r.get("Position"),
+        "posEligible": _parse_pos_eligible(r.get("Position")),
+        "owned": True,
+        "owner": canon_mgr(r.get("CurrentTeam")),
+        "bid": to_float(r.get("Bid"), None),
+        "fairValue": fair_value.get("fairValue"),
+        "verdict": fair_value.get("verdict"),
+        "acquisition": "auction",
+        "acquiredGw": None,
+    }
+
+
 def build_players_index(
     rosters_csv_path=RAW_SEASON / "current_rosters_v2.csv",
     fair_value_csv_path=REFERENCE / "fair_value_v3_full.csv",
     free_agents_csv_path=RAW_SEASON / "free_agent_pool_2627.csv",
     extra_universe_csv_path=RAW_SEASON / "players_2627_live.csv",
 ):
-    fv_by_pid = {}
-    with open(fair_value_csv_path) as f:
-        for r in csv.DictReader(f):
-            fv_by_pid[r["PlayerID"]] = {
-                "fairValue": to_float(r.get("fair_value"), None),
-                "verdict": r.get("verdict"),
-            }
+    """{pid: player} from three layers, highest priority first: rostered players (with fair value),
+    the preseason free-agent pool, then the broader live player list.
 
+    The pool file is a one-time preseason snapshot and not a superset of every player Fantrax can later
+    show as a free agent (Nicolas Jackson, 06cm1, was in neither it nor the rosters, so a real waiver claim
+    on him resolved to no id and vanished from every id-keyed view). The live list fills such gaps; a lower
+    layer never overrides a higher one."""
+    fv_by_pid = {
+        r["PlayerID"]: {"fairValue": to_float(r.get("fair_value"), None), "verdict": r.get("verdict")}
+        for r in _csv_rows(fair_value_csv_path)
+    }
     players = {}
-    with open(rosters_csv_path) as f:
-        for r in csv.DictReader(f):
-            pid = r.get("PlayerID") or (r.get("ID") or "").strip("*")
-            if not pid:
-                continue
-            fv = fv_by_pid.get(pid, {})
-            players[pid] = {
-                "id": pid,
-                "name": r.get("Player"),
-                "team": r.get("Team"),
-                "pos": r.get("PrimaryPos_now") or r.get("Pos") or r.get("Position"),
-                "posEligible": _parse_pos_eligible(r.get("Position")),
-                "owned": True,
-                "owner": canon_mgr(r.get("CurrentTeam")),
-                "bid": to_float(r.get("Bid"), None),
-                "fairValue": fv.get("fairValue"),
-                "verdict": fv.get("verdict"),
-                "acquisition": "auction",
-                "acquiredGw": None,
-            }
-
-    with open(free_agents_csv_path) as f:
-        for r in csv.DictReader(f):
-            pid = r.get("PlayerID") or (r.get("ID") or "").strip("*")
-            if not pid or pid in players:
-                continue
-            players[pid] = {
-                "id": pid,
-                "name": r.get("Player"),
-                "team": r.get("Team"),
-                "pos": r.get("PrimaryPos") or r.get("Position"),
-                "posEligible": _parse_pos_eligible(r.get("Position")),
-                "owned": False,
-                "owner": None,
-                "bid": 0,
-                "fairValue": None,
-                "verdict": None,
-                "acquisition": None,
-                "acquiredGw": None,
-            }
-
-    # Third fallback layer, added 2026-08-28 per a real bug the user caught:
-    # `free_agent_pool_2627.csv` is a one-time preseason snapshot (759 rows)
-    # and, despite its size, is NOT a superset of every player Fantrax can
-    # later show as a free agent -- e.g. Nicolas Jackson (pid 06cm1) was
-    # completely absent from it and from `current_rosters_v2.csv`/
-    # `fair_value_v3_full.csv`, so a real $87 waiver claim on him resolved
-    # to `addPid: None` in `pair_claims()`. A None pid is silently invisible
-    # to anything keyed by pid -- most importantly `build_asset_timeline()`
-    # (Player Movement's full log, reactive-pickup watch, regret list all
-    # skip it outright), but also addFairValue/addFPts on the claim_pairs
-    # row itself. Checked: this wasn't a one-off -- 10 of 48 claim_pairs this
-    # season have a None addPid for the same reason. `players_2627_live.csv`
-    # (this project's broader live/current player list, ~666 rows, refreshed
-    # from Fantrax more recently than the draft-day snapshot files) resolved
-    # 9 of the missing players; a 10th (a nested "Nobel Mendy"-style name
-    # variant) resolved once diacritic-insensitive matching (already how
-    # every name lookup in this module works) was applied. Folded in as a
-    # third, lowest-priority layer -- only fills a pid genuinely missing
-    # from both files above, never overrides real roster/fair-value data.
+    for r in _csv_rows(rosters_csv_path):
+        pid = _row_pid(r)
+        if pid:
+            players[pid] = _owned_player(pid, r, fv_by_pid.get(pid, {}))
+    layers = [free_agents_csv_path]
     if os.path.exists(extra_universe_csv_path):
-        with open(extra_universe_csv_path) as f:
-            for r in csv.DictReader(f):
-                pid = r.get("PlayerID") or (r.get("ID") or "").strip("*")
-                if not pid or pid in players:
-                    continue
-                players[pid] = {
-                    "id": pid,
-                    "name": r.get("Player"),
-                    "team": r.get("Team"),
-                    "pos": r.get("PrimaryPos") or r.get("Position"),
-                    "posEligible": _parse_pos_eligible(r.get("Position")),
-                    "owned": False,
-                    "owner": None,
-                    "bid": 0,
-                    "fairValue": None,
-                    "verdict": None,
-                    "acquisition": None,
-                    "acquiredGw": None,
-                }
+        layers.append(extra_universe_csv_path)
+    for path in layers:
+        for r in _csv_rows(path):
+            pid = _row_pid(r)
+            if pid and pid not in players:
+                players[pid] = _unowned_player(pid, r)
     return players
 
 

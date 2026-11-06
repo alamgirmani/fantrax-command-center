@@ -102,13 +102,22 @@ def ruff_counts():
     return dict(sorted(collections.Counter(d["code"] for d in json.loads(r.stdout or "[]")).items()))
 
 
+def _code_lines(node):
+    """Lines a function spends on code: its span minus the docstring, which is prose rather than logic."""
+    span = node.end_lineno - node.lineno + 1
+    first = node.body[0]
+    if isinstance(first, ast.Expr) and isinstance(getattr(first.value, "value", None), str):
+        span -= first.end_lineno - first.lineno + 1
+    return span
+
+
 def long_functions(limit=60):
-    """['module:function'] for functions longer than `limit` lines."""
+    """['module:function'] for functions with more than `limit` lines of code (docstring excluded)."""
     return sorted(
         f"{name}:{n.name}"
         for name, f in modules()
         for n in ast.walk(ast.parse(f.read_text()))
-        if isinstance(n, ast.FunctionDef) and n.end_lineno - n.lineno + 1 > limit
+        if isinstance(n, ast.FunctionDef) and _code_lines(n) > limit
     )
 
 

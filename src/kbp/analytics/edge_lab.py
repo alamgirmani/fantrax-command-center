@@ -296,10 +296,19 @@ def _player_week_table(state):
     return t
 
 
-def recency_table(state):
-    """Players with >=3 prior games who played in week t: bucket by that week's
-    score and look at the next week. Plus the regression weight on last week
-    after controlling for the season average (cluster bootstrap by player)."""
+_RECENCY_BUCKETS = (
+    (-99, 0, "blank (0 or less)"),
+    (0, 5, "0-5"),
+    (5, 10, "5-10"),
+    (10, 15, "10-15"),
+    (15, 20, "15-20"),
+    (20, 99, "20+"),
+)
+
+
+def _recency_samples(state):
+    """One sample per (player, week t) with >=2 prior games: season average, week-t score per game,
+    next week's games and points. Returns (X[avg, last], games_next, points_next, player_ids)."""
     t = _player_week_table(state)
     nW = len(state["player_weeks"])
     X, gpn, ptn, ids = [], [], [], []
@@ -311,31 +320,21 @@ def recency_table(state):
             ge = sum(a for a, b in earlier)
             if ge < 2:
                 continue
-            avg = sum(b for a, b in earlier) / ge
-            last = d[w][1] / d[w][0]
             nx = d.get(w + 1)
-            X.append((avg, last))
+            X.append((sum(b for a, b in earlier) / ge, d[w][1] / d[w][0]))
             gpn.append(nx[0] if nx else 0)
             ptn.append(nx[1] if nx else 0.0)
             ids.append(pid)
-    if len(X) < 100:
-        return None
-    X = np.array(X)
-    gpn = np.array(gpn)
-    ptn = np.array(ptn)
-    play = (gpn > 0).astype(float)
-    m = gpn > 0
+    return np.array(X), np.array(gpn), np.array(ptn), np.array(ids)
+
+
+def _recency_buckets(X, gpn, ptn):
+    """Next-week outcome by this week's score bucket."""
+    played = gpn > 0
     rows = []
-    for lo, hi, label in (
-        (-99, 0, "blank (0 or less)"),
-        (0, 5, "0-5"),
-        (5, 10, "5-10"),
-        (10, 15, "10-15"),
-        (15, 20, "15-20"),
-        (20, 99, "20+"),
-    ):
+    for lo, hi, label in _RECENCY_BUCKETS:
         s = (X[:, 1] > lo) & (X[:, 1] <= hi)
-        mm = s & m
+        mm = s & played
         if s.sum() < 15 or mm.sum() < 10:
             continue
         rows.append(
@@ -343,33 +342,47 @@ def recency_table(state):
                 "bucket": label,
                 "n": int(s.sum()),
                 "prior": float(X[s, 0].mean()),
-                "pPlay": float(play[s].mean()),
+                "pPlay": float((gpn[s] > 0).mean()),
                 "next": float((ptn[mm] / gpn[mm]).mean()),
             }
         )
-    A = np.column_stack([np.ones(m.sum()), X[m]])
-    y = ptn[m] / gpn[m]
+    return rows
+
+
+def _last_week_weight(X, gpn, ptn, ids, draws=200, seed=5):
+    """OLS of next-week points/game on [season avg, last week]; cluster-bootstrap (by player) CI on the last-week weight."""
+    played = gpn > 0
+    A = np.column_stack([np.ones(played.sum()), X[played]])
+    y = ptn[played] / gpn[played]
     beta = np.linalg.lstsq(A, y, rcond=None)[0]
-    ids = np.array(ids)
     uniq = np.unique(ids)
-    index = {u: np.where((ids == u) & m)[0] for u in uniq}
-    mi = np.where(m)[0]
-    pos_in_m = {i: j for j, i in enumerate(mi)}
-    rng = np.random.default_rng(5)
-    bs = []
-    for _ in range(200):
+    index = {u: np.where((ids == u) & played)[0] for u in uniq}
+    pos_in_played = {i: j for j, i in enumerate(np.where(played)[0])}
+    rng = np.random.default_rng(seed)
+    boots = []
+    for _ in range(draws):
         pick = rng.choice(uniq, len(uniq))
         sel = np.concatenate([index[u] for u in pick if len(index[u])])
-        sel_j = np.array([pos_in_m[i] for i in sel])
-        b_ = np.linalg.lstsq(A[sel_j], y[sel_j], rcond=None)[0]
-        bs.append(b_[2])
-    lo_, hi_ = np.percentile(bs, [2.5, 97.5])
+        sel_j = np.array([pos_in_played[i] for i in sel])
+        boots.append(np.linalg.lstsq(A[sel_j], y[sel_j], rcond=None)[0][2])
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return float(beta[1]), float(beta[2]), (float(lo), float(hi)), int(played.sum())
+
+
+def recency_table(state):
+    """Players with >=3 prior games who played in week t: bucket by that week's
+    score and look at the next week. Plus the regression weight on last week
+    after controlling for the season average (cluster bootstrap by player)."""
+    X, gpn, ptn, ids = _recency_samples(state)
+    if len(X) < 100:
+        return None
+    w_season, w_last, ci_last, n = _last_week_weight(X, gpn, ptn, ids)
     return {
-        "rows": rows,
-        "wSeason": float(beta[1]),
-        "wLast": float(beta[2]),
-        "ciLast": (float(lo_), float(hi_)),
-        "n": int(m.sum()),
+        "rows": _recency_buckets(X, gpn, ptn),
+        "wSeason": w_season,
+        "wLast": w_last,
+        "ciLast": ci_last,
+        "n": n,
     }
 
 

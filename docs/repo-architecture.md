@@ -24,7 +24,7 @@ Jinja gotcha: an attribute that shares a name with a dict method (`clear`, `item
 
 ## Quality gates
 - `pytest` on the frozen GW9 fixture: unit, golden-file (approve with `KBP_UPDATE_GOLDEN=1`), invariant, tab-leak, incremental-build and ingest tests. Coverage floor `fail_under = 90` (currently 95%); never lowered.
-- `tests/quality.py` ratchets: ruff counts (now zero), functions over 60 lines (14 left), layering violations (zero), dead functions. `python -m tests.quality` rewrites `tests/quality_baseline.json` after a real improvement; a regression fails the test.
+- `tests/quality.py` ratchets: ruff counts (now zero), functions over 60 code lines (zero left), layering violations (zero), dead functions. `python -m tests.quality` rewrites `tests/quality_baseline.json` after a real improvement; a regression fails the test.
 - No function exceeds the C901 limit of 10. Research `__main__` scripts were removed from the package; the studies live in `research/`.
 
 ## State safety

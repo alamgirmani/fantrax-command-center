@@ -93,13 +93,8 @@ SHELL_CSS = """
 BUILD_STAMP_TOKEN = "<!--KBP-BUILD-STAMP-->"
 
 
-def build(out_path=None):
-    """Assemble the shell from the five tab fragments in build/tabs. Returns the path written.
-    The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
-    shared_css = extract_shared_css()
-
-    all_keys = [k for k, _, _ in NAV_TABS]
-
+def _nav_html():
+    """The tab buttons, grouped."""
     groups_html = ""
     for group_key, group_label in [("live", "Live 2026-27 Season &mdash; updated weekly")]:
         group_label_plain = "Live 2026-27 Season, updated weekly"
@@ -110,8 +105,12 @@ def build(out_path=None):
             if grp == group_key
         )
         groups_html += f'    <div class="main-tab-group">\n      <div class="main-tab-group-label">{group_label}</div>\n      <div class="main-tab-group-btns" role="tablist" aria-label="{group_label_plain}">\n{buttons}      </div>\n    </div>\n'
+    return groups_html
 
-    head = f"""<!DOCTYPE html>
+
+def _head(shared_css, groups_html):
+    """Document start: styles, header and the tab nav."""
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -138,18 +137,13 @@ def build(out_path=None):
 
 """
 
-    tab_keys_js = ",".join(f'"{k}"' for k in all_keys)
 
-    tail = f"""
-  <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
-</div>
+_SHELL_JS = r"""<script>
+(function(){
+  var TABS = [__TAB_KEYS__];
 
-<script>
-(function(){{
-  var TABS = [{tab_keys_js}];
-
-  function activate(key, focus) {{
-    TABS.forEach(function(k){{
+  function activate(key, focus) {
+    TABS.forEach(function(k){
       var panel = document.getElementById('tab-' + k);
       if (panel) panel.hidden = (k !== key);
       var btn = document.getElementById('tabbtn-' + k);
@@ -158,16 +152,16 @@ def build(out_path=None):
       btn.setAttribute('aria-selected', k === key ? 'true' : 'false');
       btn.tabIndex = (k === key) ? 0 : -1;
       if (k === key && focus) btn.focus();
-    }});
-  }}
+    });
+  }
 
   var nav = document.getElementById('mainTabNav');
-  nav.addEventListener('click', function(e){{
+  nav.addEventListener('click', function(e){
     var btn = e.target.closest('.main-tab-btn');
     if (btn) activate(btn.dataset.tab, false);
-  }});
+  });
   // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
-  nav.addEventListener('keydown', function(e){{
+  nav.addEventListener('keydown', function(e){
     var btn = e.target.closest('.main-tab-btn');
     if (!btn) return;
     var i = TABS.indexOf(btn.dataset.tab), n = TABS.length, to = null;
@@ -178,42 +172,58 @@ def build(out_path=None):
     if (to === null) return;
     e.preventDefault();
     activate(TABS[to], true);
-  }});
+  });
 
   // The button names the mode a click switches TO, so it must reflect the theme actually showing:
   // an explicit choice wins, otherwise the system preference decides.
   var root = document.documentElement;
   var toggle = document.getElementById('ccThemeToggle');
   var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function isDark() {{
+  function isDark() {
     var t = root.getAttribute('data-theme');
     return t ? t === 'dark' : !!(media && media.matches);
-  }}
-  function syncToggle() {{
+  }
+  function syncToggle() {
     toggle.textContent = isDark() ? 'Light mode' : 'Dark mode';
     toggle.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
-  }}
-  toggle.addEventListener('click', function(){{
+  }
+  toggle.addEventListener('click', function(){
     root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
     syncToggle();
-  }});
+  });
   if (media && media.addEventListener) media.addEventListener('change', syncToggle);
   syncToggle();
 
   // default landing tab
-  activate('{DEFAULT_TAB}', false);
-}})();
-</script>
+  activate('__DEFAULT_TAB__', false);
+})();
+</script>"""
+
+
+def _tail(tab_keys):
+    """Document end: footer and the tab, keyboard and theme behaviour."""
+    script = _SHELL_JS.replace("__TAB_KEYS__", ",".join(f'"{k}"' for k in tab_keys)).replace(
+        "__DEFAULT_TAB__", DEFAULT_TAB
+    )
+    return f"""
+  <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
+</div>
+
+{script}
 </body>
 </html>
 """
 
+
+def build(out_path=None):
+    """Assemble the shell from the five tab fragments in build/tabs. Returns the path written.
+    The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
     body_fragments = ""
     for key, _, _grp in NAV_TABS:
         with open(TABS_DIR / LIVE_TAB_FILES[key]) as f:
             body_fragments += f.read() + "\n"
 
-    out = head + body_fragments + tail
+    out = _head(extract_shared_css(), _nav_html()) + body_fragments + _tail([k for k, _, _ in NAV_TABS])
     out_path = str(out_path or SHELL_PATH)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w") as f:

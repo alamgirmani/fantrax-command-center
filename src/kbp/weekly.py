@@ -115,21 +115,9 @@ def run_weekly_update(
     _ingest_claims(state, claims_csv_path, known, season_fpts_fn)
     _ingest_trades(state, trades_csv_path, known, season_fpts_fn)
     _ingest_standings(state, gw_label, standings_csv_path)
-
-    # Season-to-date export (every "Gameweek N" block found is parsed, not just gw_label's), so each run
-    # just overwrites whatever gw labels it contains: "replace, don't duplicate".
-    if api_matchup_rows:
-        state_io.ingest_gameweek_matchups(state, api_matchup_rows)
-    elif matchups_csv_path:
-        state_io.ingest_gameweek_matchups(state, csvp.parse_gameweek_matchups(Path(matchups_csv_path).read_text()))
-
+    _ingest_matchups(state, api_matchup_rows, matchups_csv_path)
     starting_xi_matched = _ingest_lineups(state, gw_label, api_rosters, team_roster_paths, starting_xi, players)
-
-    state["meta"]["elapsed_gw"] = len(state["standings_weeks"])
-    # weeks_loaded tracks actual DATA weeks (player stats and/or a standings snapshot landed under this
-    # label), not every run: a claims/trades-only refresh must not register a week with no data behind it.
-    if (of_csv_path or gk_csv_path or standings_csv_path) and gw_label not in state["meta"]["weeks_loaded"]:
-        state["meta"]["weeks_loaded"].append(gw_label)
+    _mark_week_loaded(state, gw_label, had_data=bool(of_csv_path or gk_csv_path or standings_csv_path))
 
     state_io.save_state(state, state_path)
 
@@ -150,6 +138,23 @@ def run_weekly_update(
         state_io.save_state(state, state_path)  # persist the updated bench_watch counters
 
     return state, computed
+
+
+def _ingest_matchups(state, api_matchup_rows, matchups_csv_path):
+    """Season-to-date export (every "Gameweek N" block found is parsed, not just the label's), so each run just
+    overwrites whatever gameweeks it contains: replace, don't duplicate. The API pull wins over the CSV."""
+    if api_matchup_rows:
+        state_io.ingest_gameweek_matchups(state, api_matchup_rows)
+    elif matchups_csv_path:
+        state_io.ingest_gameweek_matchups(state, csvp.parse_gameweek_matchups(Path(matchups_csv_path).read_text()))
+
+
+def _mark_week_loaded(state, gw_label, had_data):
+    """weeks_loaded tracks actual DATA weeks (player stats and/or a standings snapshot landed under this label),
+    not every run: a claims/trades-only refresh must not register a week with no data behind it."""
+    state["meta"]["elapsed_gw"] = len(state["standings_weeks"])
+    if had_data and gw_label not in state["meta"]["weeks_loaded"]:
+        state["meta"]["weeks_loaded"].append(gw_label)
 
 
 def _ingest_player_stats(state, gw_label, of_csv_path, gk_csv_path):
