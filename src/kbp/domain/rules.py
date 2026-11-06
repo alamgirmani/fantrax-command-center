@@ -2,7 +2,7 @@
 attributed to a window of gameweeks."""
 
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Any
 
 from kbp import gameweek
@@ -92,7 +92,7 @@ def match_starters_to_pids(
 def starting_xi_report(
     manager: Manager,
     roster_pids: Sequence[Pid],
-    starter_pids: Sequence[Pid],
+    starter_pids: Collection[Pid],
     week_stats: Mapping[Pid, Any],
     players_index: Mapping[str, Mapping[str, Any]],
     prior_week_stats: Mapping[Pid, Any] | None = None,

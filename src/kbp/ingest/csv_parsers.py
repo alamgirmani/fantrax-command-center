@@ -11,7 +11,7 @@ from typing import Any, overload
 
 from kbp import gameweek
 from kbp.league import LEAGUE
-from kbp.records import Matchup, Result
+from kbp.records import Matchup, PlayerWeek, Result
 
 STANDINGS_REQUIRED_SECTIONS = [
     "Standings",
@@ -184,7 +184,7 @@ def _f(r: Sequence[str], idx: Mapping[str, int], key: str, default: float = 0.0)
         return default
 
 
-def load_week(outfield_text: str | None, gk_text: str | None, label: str) -> dict[str, Any]:
+def load_week(outfield_text: str | None, gk_text: str | None, label: str) -> PlayerWeek:
     """Merge GK + Outfielder exports into one week snapshot."""
     a = parse_player_stats(outfield_text) if outfield_text else {}
     b = parse_player_stats(gk_text) if gk_text else {}

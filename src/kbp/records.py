@@ -155,7 +155,7 @@ class SeasonState(TypedDict):
     unmatched_claims: list[Row]
     failed_bids: list[FailedBid]
     trade_events: list[TradeEvent]
-    failed_trade_events: list[Row]
+    failed_trade_events: list[TradeEvent]
     starting_xi: dict[GwLabel, dict[Manager, list[Pid]]]
     starting_xi_unmatched: dict[GwLabel, dict[Manager, list[str]]]
     team_rosters: dict[GwLabel, dict[Manager, list[Pid]]]
