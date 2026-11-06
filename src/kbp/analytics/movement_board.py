@@ -1,7 +1,7 @@
 """Player Movement as plain data: the drop-pattern scorecard, free-agent snipers, season budget, the regret
 list, reactive pickups and the holding-too-long watch. No HTML here; the page template formats these."""
 
-from kbp.analytics import movement, waivers
+from kbp.analytics import timeline, waivers
 from kbp.analytics.season import Season
 from kbp.domain import rules
 
@@ -33,7 +33,7 @@ def scorecard(summary, cold_holds, managers):
     for mgr in managers:
         d = summary.get(mgr, _NO_DROPS)
         cold = cold_holds.get(mgr, 0)
-        verdict, note = movement.manager_verdict(d, cold)
+        verdict, note = timeline.manager_verdict(d, cold)
         rows.append(
             {
                 "manager": mgr,
@@ -167,6 +167,6 @@ def board(season: Season):
             "season_budget": season.league.season_budget,
             "low_budget": LOW_BUDGET,
             "list_limit": LIST_LIMIT,
-            "min_cost": movement.SUNK_COST_MIN_BID,
+            "min_cost": timeline.SUNK_COST_MIN_BID,
         },
     }

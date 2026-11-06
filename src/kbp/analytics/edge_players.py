@@ -1,0 +1,240 @@
+"""Edge Lab player-level tests: does last week's score carry information beyond the season average, do a
+manager's waiver adds beat matched free agents, and do clean sheets and goals against persist."""
+
+import collections
+
+import numpy as np
+
+from kbp import gameweek
+from kbp.analytics.edge_core import by_player, corr, odd_even_rates, player_week_table
+
+_RECENCY_BUCKETS = (
+    (-99, 0, "blank (0 or less)"),
+    (0, 5, "0-5"),
+    (5, 10, "5-10"),
+    (10, 15, "10-15"),
+    (15, 20, "15-20"),
+    (20, 99, "20+"),
+)
+
+
+def _recency_samples(state):
+    """One sample per (player, week t) with >=2 prior games: season average, week-t score per game,
+    next week's games and points. Returns (X[avg, last], games_next, points_next, player_ids)."""
+    t = player_week_table(state)
+    nW = len(state["player_weeks"])
+    X, gpn, ptn, ids = [], [], [], []
+    for pid, d in t.items():
+        for w in range(3, nW - 1):
+            if d.get(w, (0, 0, ""))[0] < 1:
+                continue
+            earlier = [(d[k][0], d[k][1]) for k in range(0, w) if k in d]
+            ge = sum(a for a, b in earlier)
+            if ge < 2:
+                continue
+            nx = d.get(w + 1)
+            X.append((sum(b for a, b in earlier) / ge, d[w][1] / d[w][0]))
+            gpn.append(nx[0] if nx else 0)
+            ptn.append(nx[1] if nx else 0.0)
+            ids.append(pid)
+    return np.array(X), np.array(gpn), np.array(ptn), np.array(ids)
+
+
+def _recency_buckets(X, gpn, ptn):
+    """Next-week outcome by this week's score bucket."""
+    played = gpn > 0
+    rows = []
+    for lo, hi, label in _RECENCY_BUCKETS:
+        s = (X[:, 1] > lo) & (X[:, 1] <= hi)
+        mm = s & played
+        if s.sum() < 15 or mm.sum() < 10:
+            continue
+        rows.append(
+            {
+                "bucket": label,
+                "n": int(s.sum()),
+                "prior": float(X[s, 0].mean()),
+                "pPlay": float((gpn[s] > 0).mean()),
+                "next": float((ptn[mm] / gpn[mm]).mean()),
+            }
+        )
+    return rows
+
+
+def _last_week_weight(X, gpn, ptn, ids, draws=200, seed=5):
+    """OLS of next-week points/game on [season avg, last week]; cluster-bootstrap (by player) CI on the last-week weight."""
+    played = gpn > 0
+    A = np.column_stack([np.ones(played.sum()), X[played]])
+    y = ptn[played] / gpn[played]
+    beta = np.linalg.lstsq(A, y, rcond=None)[0]
+    uniq = np.unique(ids)
+    index = {u: np.where((ids == u) & played)[0] for u in uniq}
+    pos_in_played = {i: j for j, i in enumerate(np.where(played)[0])}
+    rng = np.random.default_rng(seed)
+    boots = []
+    for _ in range(draws):
+        pick = rng.choice(uniq, len(uniq))
+        sel = np.concatenate([index[u] for u in pick if len(index[u])])
+        sel_j = np.array([pos_in_played[i] for i in sel])
+        boots.append(np.linalg.lstsq(A[sel_j], y[sel_j], rcond=None)[0][2])
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return float(beta[1]), float(beta[2]), (float(lo), float(hi)), int(played.sum())
+
+
+def recency_table(state):
+    """Players with >=3 prior games who played in week t: bucket by that week's
+    score and look at the next week. Plus the regression weight on last week
+    after controlling for the season average (cluster bootstrap by player)."""
+    X, gpn, ptn, ids = _recency_samples(state)
+    if len(X) < 100:
+        return None
+    w_season, w_last, ci_last, n = _last_week_weight(X, gpn, ptn, ids)
+    return {
+        "rows": _recency_buckets(X, gpn, ptn),
+        "wSeason": w_season,
+        "wLast": w_last,
+        "ciLast": ci_last,
+        "n": n,
+    }
+
+
+# --------------------------------------------------------------------------
+def claim_alpha(state, ctrl_band=2.0, min_ctrl=5):
+    """For each completed claim with at least one later gameweek: points per week
+    of the added player after the claim minus the average of matched free
+    agents (same position, similar pre-claim FP/G, unowned at the prior lock)."""
+    pw = state["player_weeks"]
+    nW = len(pw)
+    t = player_week_table(state)
+    pos = {pid: row["pos"] for pid, row in pw[-1]["stats"].items()}
+
+    def wk(pid, i):
+        v = t.get(pid, {}).get(i)
+        return (v[0], v[1]) if v else (0, 0.0)
+
+    def pre_rate(pid, g):
+        """(games, points per game) before the claim's gameweek."""
+        pre = [wk(pid, i) for i in range(0, g - 1)]
+        gp = sum(a for a, _ in pre)
+        return gp, (sum(b for _, b in pre) / gp if gp else None)
+
+    def similar(q, g, prefpg):
+        qgp, qfpg = pre_rate(q, g)
+        return qgp >= 1 and abs(qfpg - prefpg) <= ctrl_band
+
+    def per_week_after(pid, g):
+        return sum(wk(pid, i)[1] for i in range(g - 1, nW)) / (nW - (g - 1))
+
+    owned = {
+        g: {p for ids in state["team_rosters"].get(gameweek.label(g), {}).values() for p in ids}
+        for g in range(1, nW + 1)
+    }
+    out = []
+    for c in state["claim_pairs"]:
+        g = gameweek.number(c["gw"])
+        pid = c.get("addPid")
+        if not pid or g > nW or g < 2:
+            continue
+        gp, prefpg = pre_rate(pid, g)
+        if gp < 1:
+            continue
+        ctrl = [
+            per_week_after(q, g)
+            for q in pw[g - 2]["stats"]
+            if q != pid and q not in owned.get(g - 1, set()) and pos.get(q) == pos.get(pid) and similar(q, g, prefpg)
+        ]
+        if len(ctrl) < min_ctrl:
+            continue
+        out.append(
+            {
+                "mgr": c["manager"],
+                "alpha": per_week_after(pid, g) - float(np.mean(ctrl)),
+                "name": c["addPlayer"],
+                "gw": g,
+                "bid": c.get("bid") or 0,
+                "pool": c.get("pool"),
+            }
+        )
+    return _alpha_summary(out) if out else None
+
+
+def _alpha_summary(out):
+    """League-wide and per-manager mean alpha with bootstrap 95% intervals, and the paid/free split."""
+    rng = np.random.default_rng(3)
+
+    def ci(v):
+        v = np.asarray(v)
+        b = [v[rng.integers(0, len(v), len(v))].mean() for _ in range(1000)]
+        return float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))
+
+    by = collections.defaultdict(list)
+    for r in out:
+        by[r["mgr"]].append(r["alpha"])
+    mgr_rows = []
+    for m, v in by.items():
+        lo, hi = ci(v)
+        mgr_rows.append({"mgr": m, "n": len(v), "alpha": float(np.mean(v)), "lo": lo, "hi": hi})
+    mgr_rows.sort(key=lambda r: -r["alpha"])
+    allv = [r["alpha"] for r in out]
+    lo, hi = ci(allv)
+    return {
+        "managers": mgr_rows,
+        "n": len(out),
+        "alpha": float(np.mean(allv)),
+        "lo": lo,
+        "hi": hi,
+        "paid": float(np.mean([r["alpha"] for r in out if r["pool"] == "paid_bid"] or [np.nan])),
+        "free": float(np.mean([r["alpha"] for r in out if r["pool"] == "free_pickup"] or [np.nan])),
+    }
+
+
+# --------------------------------------------------------------------------
+def defense_reality(rows):
+    """What do clean sheets and goals-against actually contribute, and do they repeat?"""
+    bp = by_player(rows)
+
+    def split(posn, fn, min_gp=3):
+        xs, ys = odd_even_rates(bp, posn, fn, min_gp)
+        return (corr(xs, ys), len(xs))
+
+    def defense(r):
+        return r["comps"].get("CS", 0) + r["comps"].get("GAD", 0)
+
+    def actions(r):
+        return sum(r["comps"].get(c, 0) for c in ("Int", "TkW", "CLR", "AER", "KP"))
+
+    out = {}
+    for pos in "DM":
+        tot = sum(r["real"] for r in rows if r["pos"] == pos)
+        net = sum(defense(r) for r in rows if r["pos"] == pos)
+        out[pos] = {"netShare": net / tot if tot else None}
+    out["D_total"] = split("D", lambda r: r["real"])
+    out["D_defense"] = split("D", defense)
+    out["D_goals"] = split("D", lambda r: r["comps"].get("G", 0))
+    out["D_actions"] = split("D", actions)
+    out["G_total"] = split("G", lambda r: r["real"])
+    out["G_cs"] = split("G", lambda r: r["comps"].get("CS", 0))
+    out["club_cs"] = _club_clean_sheet_persistence(rows)
+    return out
+
+
+def _club_clean_sheet_persistence(rows):
+    """(correlation, n clubs) between a club's clean-sheet rate in odd and in even gameweeks, from keeper rows."""
+    cw = collections.defaultdict(lambda: [0.0, 0])
+    for r in rows:
+        if r["pos"] == "G":
+            cw[(r["team"], r["gw"])][0] += r["comps"].get("CS", 0) / 8.0
+            cw[(r["team"], r["gw"])][1] += r["gp"]
+
+    def rate(club, weeks):
+        have = [w for w in weeks if (club, w) in cw]
+        games = sum(cw[(club, w)][1] for w in have)
+        return sum(cw[(club, w)][0] for w in have) / games if games else None
+
+    xs, ys = [], []
+    for club in sorted({k[0] for k in cw}):
+        odd, even = rate(club, range(1, 20, 2)), rate(club, range(0, 20, 2))
+        if odd is not None and even is not None:
+            xs.append(odd)
+            ys.append(even)
+    return (corr(xs, ys), len(xs))

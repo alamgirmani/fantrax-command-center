@@ -6,7 +6,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
-from kbp.analytics import movement
+from kbp.analytics import timeline
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 
@@ -60,7 +60,7 @@ def pos_badge(pos, eligible=None):
 
 
 def verdict_color(verdict):
-    return movement.VERDICT_COLOR.get(verdict, "var(--text-secondary)")
+    return timeline.VERDICT_COLOR.get(verdict, "var(--text-secondary)")
 
 
 PACE_COLOR = {

@@ -6,7 +6,7 @@ template only chooses wording. No HTML in this module."""
 import json
 from collections import Counter
 
-from kbp.analytics import movement, movement_board, waivers
+from kbp.analytics import claims, flips, movement_board, timeline, waivers
 from kbp.analytics import players as aplayers
 from kbp.analytics.edge_lab import LUCK_PTS
 from kbp.analytics.season import Season
@@ -254,7 +254,7 @@ def scorecard(pace_rows, profiles, blended_by_team, drop_summary, engine_mismatc
                 "archetype": arch,
                 "archetype_short": short_archetype(arch),
                 "pace": pace_verdict(row, arch),
-                "drop_verdict": movement.manager_verdict(drops, cold_holds.get(m, 0))[0],
+                "drop_verdict": timeline.manager_verdict(drops, cold_holds.get(m, 0))[0],
                 "trajectory": _trajectory(blended_by_team, m),
                 "engine_flag": em["flag"] if em else "no live data yet",
             }
@@ -313,7 +313,7 @@ def engine_table(engine_mismatches, managers, user):
 
 def outcome_flips(state, players):
     """Losses a same-position bench swap would have flipped, with how many clear cases each manager has."""
-    rows = movement.outcome_flipping_decisions(state, players)
+    rows = flips.outcome_flipping_decisions(state, players)
     clear = {}  # insertion order is row order, so ties in the tally keep the order managers first appear
     for r in rows:
         clear[r["mgr"]] = clear.get(r["mgr"], 0) + (1 if r["asserted"] else 0)
@@ -325,7 +325,7 @@ def outcome_flips(state, players):
             }
             for r in rows
         ],
-        "rules": {"thin_margin": movement.THIN_MARGIN, "verify_tol": movement.VERIFY_TOL},
+        "rules": {"thin_margin": flips.THIN_MARGIN, "verify_tol": flips.VERIFY_TOL},
         "tally": [{"manager": m, "clear_cases": n} for m, n in sorted(clear.items(), key=lambda kv: -kv[1]) if n],
     }
 
@@ -347,7 +347,7 @@ def board(season: Season):
     blended = (
         standings.blended_team_ranks(lg.projected, live, elapsed, lg.model["team_rank_shrinkage_gw"]) if elapsed else []
     )
-    misses = movement.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"])
+    misses = claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"])
     raw_engines = (
         aplayers.manager_engines(players, season.latest_week, player_weeks=state["player_weeks"])
         if season.latest_week

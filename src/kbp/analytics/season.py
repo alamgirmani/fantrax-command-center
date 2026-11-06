@@ -7,7 +7,7 @@ import os
 from functools import cached_property
 
 from kbp import league as league_config
-from kbp.analytics import form_model, movement, waivers
+from kbp.analytics import form_model, timeline, waivers
 from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
 from kbp.ingest import loaders, state_io
@@ -56,15 +56,15 @@ class Season:
     @cached_property
     def timeline(self):
         """Every player's ownership history this season, stint by stint, with points per stint."""
-        return movement.build_asset_timeline(self.state, self.players_orig, self.players, self.draft_picks)
+        return timeline.build_asset_timeline(self.state, self.players_orig, self.players, self.draft_picks)
 
     @cached_property
     def drop_summary(self):
-        return movement.drop_pattern_summary(self.timeline, self.league.departed)
+        return timeline.drop_pattern_summary(self.timeline, self.league.departed)
 
     @cached_property
     def reactive_pickups(self):
-        return movement.reactive_pickup_watch(self.timeline, self.state["player_weeks"])
+        return timeline.reactive_pickup_watch(self.timeline, self.state["player_weeks"])
 
     @cached_property
     def traits(self):
@@ -79,6 +79,6 @@ class Season:
 
     @cached_property
     def holding_watch(self):
-        return movement.holding_too_long_watch(
+        return timeline.holding_too_long_watch(
             self.timeline, self.traits, self.state["player_weeks"], self.replacement_fpg
         )

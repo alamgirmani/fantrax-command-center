@@ -4,7 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from kbp.analytics import movement, movement_board
+from kbp.analytics import claims, movement_board, timeline
+from kbp.domain import rules
 
 
 def test_every_player_in_the_timeline_has_a_name_and_position(season):
@@ -72,7 +73,7 @@ def test_board_matches_golden(season, golden):
 def test_points_between_is_exclusive_at_the_start_boundary(state):
     weeks = state["player_weeks"]
     pid = next(iter(weeks[-1]["stats"]))
-    assert movement.points_between(pid, "1", "1", weeks) == 0.0
+    assert rules.points_between(pid, "1", "1", weeks) == 0.0
 
 
 def test_failed_bids_carry_string_dates_so_the_state_validates():
@@ -88,7 +89,7 @@ def test_failed_bids_carry_string_dates_so_the_state_validates():
         },
         {"gw": "", "type": "Claim", "player": "No Date", "manager": "A", "bid": 1.0, "dt": None, "__i": 1},
     ]
-    failed = movement.pair_claims(rows, {}, lambda pid: None)["failedBids"]
+    failed = claims.pair_claims(rows, {}, lambda pid: None)["failedBids"]
     assert [f["dt"] for f in failed] == ["2026-11-03 18:30:00", ""]
 
 
@@ -108,6 +109,6 @@ def test_every_draft_pick_has_an_auction_stint_for_its_drafter(season):
 
 
 def test_without_a_draft_record_the_timeline_falls_back_to_the_index(season):
-    fallback = movement.build_asset_timeline(season.state, season.players_orig, season.players, draft_picks=[])
+    fallback = timeline.build_asset_timeline(season.state, season.players_orig, season.players, draft_picks=[])
     assert fallback["05gcr"]["stints"][0]["type"] == "auction"  # an indexed pick is still found
     assert all(s["type"] != "auction" for s in fallback["0700p"]["stints"])  # a pre-GW1 cut is invisible to it

@@ -1,0 +1,168 @@
+"""Edge Lab league-level tests: is team skill visible in weekly scores or is the table noise, and which scoring
+categories repeat (split-half reliability) and which are luck."""
+
+import collections
+import math
+
+import numpy as np
+
+from kbp import gameweek
+from kbp.analytics.edge_core import RULES, SEASON_WEEKS, by_player, corr, odd_even_rates
+
+
+# --------------------------------------------------------------------------
+def league_signal(state):
+    """Variance decomposition of weekly team scores. If between-team differences
+    are no bigger than week-to-week noise would produce, the table is not yet
+    measuring skill. Permutation null for the ICC; luck-only simulation for the
+    spread of wins using the real weekly pairings."""
+    weeks, sc, pairs = _weekly_scores(state)
+    teams = sorted(sc)
+    M = np.array([[sc[t][g] for g in weeks] for t in teams], float)
+    k, n = M.shape
+    if n < 3:
+        return None
+    gm = M.mean()
+    tm = M.mean(axis=1)
+    icc, msw = _icc(M, tm, gm)
+    rng = np.random.default_rng(11)  # permutation draws first, then the coin-flip league: the order fixes the seed
+    p_skill = _permutation_p(rng, M, gm, icc)
+    actual_sd, luck_sd, p_wins = _wins_spread(rng, weeks, pairs, sc, teams)
+    sigma_w = math.sqrt(msw)  # weekly noise inside a team
+    remaining = max(0, SEASON_WEEKS - n)
+    return {
+        "weeks": n,
+        "icc": float(icc),
+        "pSkill": p_skill,
+        "actualSd": actual_sd,
+        "luckSd": luck_sd,
+        "pWins": p_wins,
+        "sigmaWeekly": sigma_w,
+        "between_sd": float(tm.std(ddof=1)),
+        "leagueMean": float(gm),
+        "worth": _edge_worth(sigma_w * math.sqrt(2), remaining),
+        "remaining": remaining,
+    }
+
+
+def _weekly_scores(state):
+    """(weeks, {team: {gw: score}}, [[(away, home), ...] per week]) from the real matchups."""
+    weeks = sorted(state["matchups"].keys(), key=gameweek.number)
+    sc = collections.defaultdict(dict)
+    pairs = []
+    for g in weeks:
+        wk_pairs = []
+        for m in state["matchups"][g]:
+            a = m["away"].replace("’", "'")
+            h = m["home"].replace("’", "'")
+            sc[a][g] = m["awayFPts"]
+            sc[h][g] = m["homeFPts"]
+            wk_pairs.append((a, h))
+        pairs.append(wk_pairs)
+    return weeks, sc, pairs
+
+
+def _icc(M, tm, gm):
+    """Intraclass correlation of a teams x weeks score matrix, and the within-team mean square."""
+    k, n = M.shape
+    msb = n * ((tm - gm) ** 2).sum() / (k - 1)
+    msw = ((M - tm[:, None]) ** 2).sum() / (k * (n - 1))
+    return (msb - msw) / (msb + (n - 1) * msw), msw
+
+
+def _permutation_p(rng, M, gm, icc, reps=3000):
+    """Share of shuffled leagues (scores reassigned to teams at random) whose ICC is at least the real one."""
+    k, n = M.shape
+    flat = M.ravel()
+    hits = 0
+    for _ in range(reps):
+        p = rng.permutation(flat).reshape(k, n)
+        t_ = p.mean(axis=1)
+        b = n * ((t_ - gm) ** 2).sum() / (k - 1)
+        w = ((p - t_[:, None]) ** 2).sum() / (k * (n - 1))
+        if (b - w) / (b + (n - 1) * w) >= icc:
+            hits += 1
+    return hits / reps
+
+
+def _wins_spread(rng, weeks, pairs, sc, teams, reps=2000):
+    """Spread of team win totals: actual versus a coin-flip league on the same pairings."""
+    wins = collections.Counter()
+    for g, wk_pairs in zip(weeks, pairs, strict=True):
+        for a, h in wk_pairs:
+            if sc[a][g] > sc[h][g]:
+                wins[a] += 1
+            elif sc[h][g] > sc[a][g]:
+                wins[h] += 1
+    actual_sd = float(np.std([wins[t] for t in teams], ddof=1))
+    sims = []
+    for _ in range(reps):
+        w_ = collections.Counter()
+        for wk_pairs in pairs:
+            for a, h in wk_pairs:
+                w_[a if rng.random() < 0.5 else h] += 1
+        sims.append(np.std([w_[t] for t in teams], ddof=1))
+    return actual_sd, float(np.mean(sims)), float(np.mean(np.array(sims) >= actual_sd))
+
+
+def _edge_worth(sigma_diff, remaining):
+    """What a standing per-week scoring edge of 5/10/15 points is worth in win probability and extra wins."""
+    worth = []
+    for edge in (5, 10, 15):
+        p_win = 0.5 * (1 + math.erf(edge / sigma_diff / math.sqrt(2)))
+        worth.append({"edge": edge, "winP": p_win, "extraWins": (p_win - 0.5) * remaining})
+    return worth
+
+
+# --------------------------------------------------------------------------
+def points_dna(rows):
+    """Per scoring category (outfielders): share of category points and the
+    odd/even-week split-half reliability of a player's per-game rate, computed
+    WITHIN each position (D, M, F) and averaged by sample size. Pooling positions
+    would make anything a position drives (clean sheets, clearances, aerials)
+    look like a repeating skill simply because defenders differ from forwards."""
+    bp = by_player(rows)
+    cats = list(RULES["OF"]["default"])
+    cat_abs = {c: sum(abs(r["comps"].get(c, 0)) for r in rows if r["pos"] != "G") for c in cats}
+    total_abs = sum(cat_abs.values()) or 1
+    out = []
+    for c in cats:
+        num = den = 0.0
+        nn = 0
+        for posn in ("D", "M", "F"):
+            xs, ys = odd_even_rates(bp, posn, lambda r, c=c: r["comps"].get(c, 0), 3)
+            r_ = corr(xs, ys) if len(xs) >= 25 else None
+            if r_ is not None:
+                num += r_ * len(xs)
+                den += len(xs)
+                nn += len(xs)
+        share = cat_abs[c] / total_abs
+        if den == 0 or share < 0.01:
+            continue
+        r_ = num / den
+        verdict = "repeats" if r_ >= 0.5 else ("partly" if r_ >= 0.25 else "noise")
+        out.append({"cat": c, "r": r_, "share": share, "verdict": verdict, "n": nn})
+    return sorted(out, key=lambda d: -d["share"])
+
+
+CAT_NAMES = {
+    "G": "Goals",
+    "AT": "Assists",
+    "KP": "Key passes",
+    "SOT": "Shots on target",
+    "TkW": "Tackles won",
+    "CS": "Clean sheets (on field)",
+    "GAD": "Goals against while on field (mostly tracks minutes played)",
+    "AER": "Aerials won",
+    "CLR": "Clearances",
+    "Int": "Interceptions",
+    "CoS": "Dribbles won",
+    "ACNC": "Accurate crosses",
+    "DIS": "Dispossessed",
+    "YC": "Yellow cards",
+    "RC": "Red cards",
+    "BCM": "Big chances missed",
+    "PKM": "Penalties missed",
+    "OG": "Own goals",
+    "TLM": "Last-man tackles",
+}

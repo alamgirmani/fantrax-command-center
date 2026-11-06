@@ -11,6 +11,7 @@ import numpy as np
 
 from kbp.analytics import (
     bias_board,
+    edge_form,
     edge_lab,
     efficiency,
     intelligence_board,
@@ -58,7 +59,7 @@ BOARDS = {
             ("data/raw/2026-27/api/*",),
         ),
         Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state, s.league)),
-        Board("edge_form", "kbp.analytics.edge_lab", lambda s: edge_lab.form_board(s.state)),
+        Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_intelligence", "kbp.analytics.intelligence_board", intelligence_board.board),
         Board("bias_map", "kbp.analytics.bias_board", bias_board.board),
         Board("market_efficiency", "kbp.analytics.market_board", market_board.board),

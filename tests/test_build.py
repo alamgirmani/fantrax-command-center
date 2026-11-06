@@ -8,7 +8,16 @@ from kbp.paths import ROOT
 
 def test_module_closure_follows_imports():
     names = {p.name for p in build.module_closure("kbp.analytics.bias_board")}
-    assert {"bias_board.py", "movement.py", "waivers.py", "season.py", "league.py", "edge_lab.py"} <= names
+    assert {
+        "bias_board.py",
+        "timeline.py",
+        "flips.py",
+        "waivers.py",
+        "season.py",
+        "league.py",
+        "edge_lab.py",
+        "edge_core.py",
+    } <= names
     assert "wire_board.py" not in names  # another board's code is not an input here
 
 

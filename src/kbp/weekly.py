@@ -66,8 +66,8 @@ import os
 from pathlib import Path
 
 from kbp import league as league_config
+from kbp.analytics import claims
 from kbp.analytics import fair_value as fair_value
-from kbp.analytics import movement as movement
 from kbp.analytics import waivers as waivers
 from kbp.domain import players as dplayers
 from kbp.domain import rules as rules
@@ -175,7 +175,7 @@ def _ingest_claims(state, claims_csv_path, players, season_fpts_fn):
     if not cf["ok"]:
         print(f"WARNING: claims file did not parse: {cf.get('error')}")
         return
-    pc = movement.pair_claims(cf["rows"], players, season_fpts_fn)
+    pc = claims.pair_claims(cf["rows"], players, season_fpts_fn)
 
     def key(p):
         return (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"])

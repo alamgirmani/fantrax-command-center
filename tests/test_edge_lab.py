@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from kbp import boards
-from kbp.analytics import edge_lab, form_model
+from kbp.analytics import edge_core, edge_form, edge_lab, form_model
 from kbp.analytics.form_data import weekly_rows
 
 
@@ -37,9 +37,9 @@ def test_dna_view_sums_shares_by_verdict():
 
 def test_corr_needs_eight_points_and_some_spread():
     xs = list(range(10))
-    assert edge_lab._corr(xs, [2 * v for v in xs]) == pytest.approx(1.0)
-    assert edge_lab._corr(xs[:7], xs[:7]) is None  # too few points
-    assert edge_lab._corr(xs, [1] * 10) is None  # no spread
+    assert edge_core.corr(xs, [2 * v for v in xs]) == pytest.approx(1.0)
+    assert edge_core.corr(xs[:7], xs[:7]) is None  # too few points
+    assert edge_core.corr(xs, [1] * 10) is None  # no spread
 
 
 def test_edge_board_matches_golden(state, lg, golden):
@@ -81,7 +81,7 @@ def test_holdout_gains_are_consistent_with_the_form_windows_table(state):
     """The Wire page quotes these gains; the Edge Lab table shows the same comparison per predictor."""
     df = form_model.prepared(weekly_rows(state))
     g = form_model.holdout_gains(df)
-    windows = edge_lab.form_windows(state)
+    windows = edge_form.form_windows(state)
     rows = {r["label"]: r["all"] for r in windows["rows"]}
     base = rows["Position average (ignore the player)"]
     current = rows["Current model (pre-season + games, repeatable vs event split)"]
