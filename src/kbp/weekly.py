@@ -61,6 +61,7 @@ changes every week) — driven per gameweek by `kbp ingest` (kbp.cli), which
 supplies whatever files exist for that week.
 """
 
+import logging
 import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -93,6 +94,8 @@ from kbp.records import (
     StandingsWeek,
     TradeEvent,
 )
+
+log = logging.getLogger(__name__)
 
 type PlayerLookup = Mapping[str, Mapping[str, Any]]  # the draft-day index plus every player the live stats know
 
@@ -198,7 +201,7 @@ def _ingest_claims(
         return
     cf = csvp.parse_claims_file(Path(claims_csv_path).read_text())
     if not cf["ok"]:
-        print(f"WARNING: claims file did not parse: {cf.get('error')}")
+        log.warning("claims file did not parse: %s", cf.get("error"))
         return
     pc = claims.pair_claims(cf["rows"], players, season_fpts_fn)
 
@@ -230,7 +233,7 @@ def _ingest_trades(
         return
     tf = csvp.parse_trades_file(Path(trades_csv_path).read_text())
     if not tf["ok"]:
-        print(f"WARNING: trades file did not parse: {tf.get('error')}")
+        log.warning("trades file did not parse: %s", tf.get("error"))
         return
     gt = rules.group_trades(tf["rows"], players, season_fpts_fn)
 
@@ -249,7 +252,7 @@ def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path:
         return
     sf = csvp.parse_standings_file(Path(standings_csv_path).read_text())
     if not sf["ok"]:
-        print(f"WARNING: standings file did not parse: {sf.get('error')}")
+        log.warning("standings file did not parse: %s", sf.get("error"))
         return
     snap: StandingsWeek = {
         "label": gw_label,
@@ -296,7 +299,7 @@ def _ingest_lineups(
             state["starting_xi_unmatched"][gw_label][mgr] = unmatched
             matched[mgr] = set(found.keys())
             if unmatched:
-                print(f"WARNING: {mgr} starting XI — couldn't match: {unmatched}")
+                log.warning("%s starting XI — couldn't match: %s", mgr, unmatched)
     return matched
 
 

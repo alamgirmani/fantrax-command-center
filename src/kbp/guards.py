@@ -3,6 +3,8 @@ protected here so it cannot come back unnoticed."""
 
 import re
 
+from kbp.records import Log
+
 REGRESSION_GUARD = [
     (
         "Bias Map is now live &mdash; testing archetypes, not restating projections",
@@ -131,16 +133,16 @@ UNIQUE_CARD_TITLES = [
 ]
 
 
-def check_guards(html: str) -> bool:
+def check_guards(html: str, log: Log = print) -> bool:
     """Regression-string guard + unique-card-title guard. Reads the just-
-    rebuilt shell and fails loudly (returns False, printed reasons) rather
+    rebuilt shell and fails loudly (returns False, reasons sent to `log`) rather
     than silently, per house-rules.md rule #7 -- a cut card or reverted bug
     fix is protected here so it can't come back unnoticed."""
     ok = True
 
     for forbidden, note in REGRESSION_GUARD:
         if forbidden in html:
-            print(f"FAIL (regression guard): found forbidden string {forbidden!r} -- {note}")
+            log(f"FAIL (regression guard): found forbidden string {forbidden!r} -- {note}")
             ok = False
 
     titles = re.findall(r"<h2>(.*?)</h2>", html, re.S)
@@ -149,18 +151,18 @@ def check_guards(html: str) -> bool:
         seen[t] = seen.get(t, 0) + 1
     dupes = {t: n for t, n in seen.items() if n > 1}
     if dupes:
-        print(f"FAIL (unique-title guard): duplicate <h2> titles found: {dupes}")
+        log(f"FAIL (unique-title guard): duplicate <h2> titles found: {dupes}")
         ok = False
     missing = [t for t in UNIQUE_CARD_TITLES if t not in seen]
     if missing:
-        print(f"FAIL (unique-title guard): expected titles not found in rebuilt shell: {missing}")
+        log(f"FAIL (unique-title guard): expected titles not found in rebuilt shell: {missing}")
         ok = False
     unexpected = [t for t in seen if t not in UNIQUE_CARD_TITLES]
     if unexpected:
-        print(
+        log(
             f"NOTE (unique-title guard): new <h2> titles not yet in UNIQUE_CARD_TITLES -- add them the same rebuild they were written, not after a future audit finds them missing: {unexpected}"
         )
 
     if ok:
-        print(f"  guards clean ({len(seen)} unique titles, {len(REGRESSION_GUARD)} regression strings checked)")
+        log(f"  guards clean ({len(seen)} unique titles, {len(REGRESSION_GUARD)} regression strings checked)")
     return ok

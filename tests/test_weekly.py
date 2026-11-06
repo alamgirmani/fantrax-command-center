@@ -105,7 +105,7 @@ def test_reingesting_the_same_gameweek_replaces_rather_than_duplicates(ingested)
     assert again["meta"]["weeks_loaded"] == ["GW9"]
 
 
-def test_typed_starting_xi_matches_names_and_reports_the_ones_it_cannot(ingested, capsys):
+def test_typed_starting_xi_matches_names_and_reports_the_ones_it_cannot(ingested, caplog):
     fresh, _, path = ingested
     real = next(iter(fresh["player_weeks"][-1]["stats"].values()))["name"]
     state, computed = weekly.run_weekly_update(
@@ -113,7 +113,7 @@ def test_typed_starting_xi_matches_names_and_reports_the_ones_it_cannot(ingested
     )
     assert state["starting_xi_unmatched"]["GW9"]["Emperors United"] == ["Nobody Atall"]
     assert len(state["starting_xi"]["GW9"]["Emperors United"]) == 1
-    assert "couldn't match" in capsys.readouterr().out
+    assert "couldn't match" in caplog.text
     assert "Emperors United" in computed["startingXiReports"]
 
 
@@ -127,13 +127,13 @@ def test_team_roster_csv_becomes_the_starting_xi(ingested):
     assert "Emperors United" in state["team_rosters"]["GW9"] and "Emperors United" in computed["startingXiReports"]
 
 
-def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, capsys):
+def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, caplog):
     fresh, _, path = ingested
     bad = path.parent / "bad.csv"
     bad.write_text("a,b\n1,2\n")
     state, _ = weekly.run_weekly_update(
         "GW9", claims_csv_path=bad, trades_csv_path=bad, standings_csv_path=bad, state_path=path
     )
-    out = capsys.readouterr().out
-    assert out.count("WARNING") == 3
+    assert [r.levelname for r in caplog.records].count("WARNING") == 3
+    assert "claims file did not parse" in caplog.text
     assert len(state["claim_pairs"]) == len(fresh["claim_pairs"])

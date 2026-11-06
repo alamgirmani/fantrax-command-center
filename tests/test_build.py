@@ -208,7 +208,7 @@ def test_run_checks_the_browser_only_when_the_page_changed_or_was_forced(monkeyp
     seen: list[str] = []
     monkeypatch.setattr(build, "build_targets", lambda **_: {})
     monkeypatch.setattr(build, "stamp_shell", lambda: MANIFEST)
-    monkeypatch.setattr(build, "check_guards", lambda html: True)
+    monkeypatch.setattr(build, "check_guards", lambda html, log=print: True)
     monkeypatch.setattr(build, "verify", lambda path: seen.append("browser") or True)
     build.write_atomic(build.SHELL_PATH, "<html></html>")
     assert build.run(tests=False, log=lambda *_: None) is True

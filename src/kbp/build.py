@@ -301,7 +301,7 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     m = stamp_shell()
     changed = SHELL_PATH.read_bytes() != before
     log(f"  {footer_line(m).replace('&middot;', '-')}")
-    ok = check_guards(SHELL_PATH.read_text())
+    ok = check_guards(SHELL_PATH.read_text(), log)
     if verify_browser and (changed or force):
         ok = verify(SHELL_PATH) and ok
     log("=== build OK ===" if ok else "=== build FAILED verification; do not deliver this file ===")

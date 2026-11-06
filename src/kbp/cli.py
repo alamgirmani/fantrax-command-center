@@ -4,6 +4,7 @@ The command bodies import their heavy dependencies (pandas, the analytics, playw
 `kbp --help` and argument errors answer at once. This is the one module where that is deliberate."""
 
 import argparse
+import logging
 import sys
 from collections.abc import Sequence
 
@@ -99,6 +100,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)
     args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     sys.exit(args.fn(args))
 
 
