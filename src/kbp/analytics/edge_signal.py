@@ -3,15 +3,17 @@ categories repeat (split-half reliability) and which are luck."""
 
 import collections
 import math
+from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
 
 from kbp import gameweek
-from kbp.analytics.edge_core import RULES, SEASON_WEEKS, by_player, corr, odd_even_rates
+from kbp.analytics.edge_core import RULES, SEASON_WEEKS, WeekRow, by_player, corr, odd_even_rates
+from kbp.records import Row, SeasonState
 
 
 # --------------------------------------------------------------------------
-def league_signal(state):
+def league_signal(state: SeasonState) -> Row | None:
     """Variance decomposition of weekly team scores. If between-team differences
     are no bigger than week-to-week noise would produce, the table is not yet
     measuring skill. Permutation null for the ICC; luck-only simulation for the
@@ -45,11 +47,11 @@ def league_signal(state):
     }
 
 
-def _weekly_scores(state):
+def _weekly_scores(state: SeasonState) -> tuple[list[str], dict[str, dict[str, float]], list[list[tuple[str, str]]]]:
     """(weeks, {team: {gw: score}}, [[(away, home), ...] per week]) from the real matchups."""
-    weeks = sorted(state["matchups"].keys(), key=gameweek.number)
-    sc = collections.defaultdict(dict)
-    pairs = []
+    weeks = sorted(state["matchups"].keys(), key=gameweek.sort_key)
+    sc: dict[str, dict[str, float]] = collections.defaultdict(dict)
+    pairs: list[list[tuple[str, str]]] = []
     for g in weeks:
         wk_pairs = []
         for m in state["matchups"][g]:
@@ -62,7 +64,7 @@ def _weekly_scores(state):
     return weeks, sc, pairs
 
 
-def _icc(M, tm, gm):
+def _icc(M: np.ndarray, tm: np.ndarray, gm: float) -> tuple[float, float]:
     """Intraclass correlation of a teams x weeks score matrix, and the within-team mean square."""
     k, n = M.shape
     msb = n * ((tm - gm) ** 2).sum() / (k - 1)
@@ -70,7 +72,7 @@ def _icc(M, tm, gm):
     return (msb - msw) / (msb + (n - 1) * msw), msw
 
 
-def _permutation_p(rng, M, gm, icc, reps=3000):
+def _permutation_p(rng: np.random.Generator, M: np.ndarray, gm: float, icc: float, reps: int = 3000) -> float:
     """Share of shuffled leagues (scores reassigned to teams at random) whose ICC is at least the real one."""
     k, n = M.shape
     flat = M.ravel()
@@ -85,9 +87,16 @@ def _permutation_p(rng, M, gm, icc, reps=3000):
     return hits / reps
 
 
-def _wins_spread(rng, weeks, pairs, sc, teams, reps=2000):
+def _wins_spread(
+    rng: np.random.Generator,
+    weeks: Sequence[str],
+    pairs: Sequence[Sequence[tuple[str, str]]],
+    sc: Mapping[str, Mapping[str, float]],
+    teams: Sequence[str],
+    reps: int = 2000,
+) -> tuple[float, float, float]:
     """Spread of team win totals: actual versus a coin-flip league on the same pairings."""
-    wins = collections.Counter()
+    wins: collections.Counter[str] = collections.Counter()
     for g, wk_pairs in zip(weeks, pairs, strict=True):
         for a, h in wk_pairs:
             if sc[a][g] > sc[h][g]:
@@ -95,9 +104,9 @@ def _wins_spread(rng, weeks, pairs, sc, teams, reps=2000):
             elif sc[h][g] > sc[a][g]:
                 wins[h] += 1
     actual_sd = float(np.std([wins[t] for t in teams], ddof=1))
-    sims = []
+    sims: list[float] = []
     for _ in range(reps):
-        w_ = collections.Counter()
+        w_: collections.Counter[str] = collections.Counter()
         for wk_pairs in pairs:
             for a, h in wk_pairs:
                 w_[a if rng.random() < 0.5 else h] += 1
@@ -105,9 +114,9 @@ def _wins_spread(rng, weeks, pairs, sc, teams, reps=2000):
     return actual_sd, float(np.mean(sims)), float(np.mean(np.array(sims) >= actual_sd))
 
 
-def _edge_worth(sigma_diff, remaining):
+def _edge_worth(sigma_diff: float, remaining: int) -> list[Row]:
     """What a standing per-week scoring edge of 5/10/15 points is worth in win probability and extra wins."""
-    worth = []
+    worth: list[Row] = []
     for edge in (5, 10, 15):
         p_win = 0.5 * (1 + math.erf(edge / sigma_diff / math.sqrt(2)))
         worth.append({"edge": edge, "winP": p_win, "extraWins": (p_win - 0.5) * remaining})
@@ -115,7 +124,11 @@ def _edge_worth(sigma_diff, remaining):
 
 
 # --------------------------------------------------------------------------
-def points_dna(rows):
+def _category_points(cat: str) -> Callable[[WeekRow], float]:
+    return lambda r: r["comps"].get(cat, 0.0)
+
+
+def points_dna(rows: Sequence[WeekRow]) -> list[Row]:
     """Per scoring category (outfielders): share of category points and the
     odd/even-week split-half reliability of a player's per-game rate, computed
     WITHIN each position (D, M, F) and averaged by sample size. Pooling positions
@@ -125,12 +138,12 @@ def points_dna(rows):
     cats = list(RULES["OF"]["default"])
     cat_abs = {c: sum(abs(r["comps"].get(c, 0)) for r in rows if r["pos"] != "G") for c in cats}
     total_abs = sum(cat_abs.values()) or 1
-    out = []
+    out: list[Row] = []
     for c in cats:
         num = den = 0.0
         nn = 0
         for posn in ("D", "M", "F"):
-            xs, ys = odd_even_rates(bp, posn, lambda r, c=c: r["comps"].get(c, 0), 3)
+            xs, ys = odd_even_rates(bp, posn, _category_points(c), 3)
             r_ = corr(xs, ys) if len(xs) >= 25 else None
             if r_ is not None:
                 num += r_ * len(xs)
