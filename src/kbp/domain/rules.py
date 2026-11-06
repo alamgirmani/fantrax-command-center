@@ -12,6 +12,14 @@ from kbp.records import GwLabel, Manager, Pid, PlayerWeek, Row, SeasonState, Tra
 type SeasonFptsFn = Callable[[Pid | None], float | None]
 
 
+def stat_weight(rules: Mapping[str, Any], pos: str, cat: str) -> float:
+    """League points per unit of `cat` for a player at `pos`; keepers ("G") have their own table and positions
+    without an entry fall back to the outfield default."""
+    if pos == "G":
+        return rules["GK"]["default"].get(cat, 0)
+    return rules["OF"].get(pos, {}).get(cat, rules["OF"]["default"].get(cat, 0))
+
+
 def classify_claim_pool(bid: float | None) -> str:
     """'free_pickup' for a $0 bid, 'paid_bid' otherwise.
 

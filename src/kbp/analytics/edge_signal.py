@@ -8,7 +8,8 @@ from collections.abc import Callable, Mapping, Sequence
 import numpy as np
 
 from kbp import gameweek
-from kbp.analytics.edge_core import RULES, SEASON_WEEKS, WeekRow, by_player, corr, odd_even_rates
+from kbp.analytics.edge_core import SEASON_WEEKS, WeekRow, by_player, corr, odd_even_rates
+from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
 
 
@@ -135,7 +136,7 @@ def points_dna(rows: Sequence[WeekRow]) -> list[Row]:
     would make anything a position drives (clean sheets, clearances, aerials)
     look like a repeating skill simply because defenders differ from forwards."""
     bp = by_player(rows)
-    cats = list(RULES["OF"]["default"])
+    cats = list(loaders.load_scoring_rules()["OF"]["default"])
     cat_abs = {c: sum(abs(r["comps"].get(c, 0)) for r in rows if r["pos"] != "G") for c in cats}
     total_abs = sum(cat_abs.values()) or 1
     out: list[Row] = []

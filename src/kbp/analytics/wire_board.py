@@ -25,6 +25,7 @@ import pandas as pd
 from kbp import gameweek
 from kbp.analytics import form_model
 from kbp.analytics.form_data import weekly_rows
+from kbp.domain.rules import stat_weight
 from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
 
@@ -58,10 +59,6 @@ def _at(c: Mapping[int, Any], g: int) -> tuple[float, float, Mapping[str, Any]]:
     return c[max(ks)] if ks else (0, 0, {})
 
 
-def _stat_weight(rules: Mapping[str, Any], pos: str, k: str) -> float:
-    return rules["OF"].get(pos, {}).get(k, rules["OF"]["default"].get(k, 0))
-
-
 def _player_row(pid: str, p: Mapping[str, Any], last: int, prev: int, rules: Mapping[str, Any]) -> Row:
     """Season-to-date and last-three-gameweek line for one player, with the stable-stat rates."""
     pos = p["pos"].split(",")[0]
@@ -91,9 +88,9 @@ def _player_row(pid: str, p: Mapping[str, Any], last: int, prev: int, rules: Map
     def stat(src: Mapping[str, Any], k: str) -> float:
         return float(src.get(k, 0) or 0)
 
-    r["rep"] = sum(_stat_weight(rules, pos, k) * stat(r9, k) for k in STAB) / g9
+    r["rep"] = sum(stat_weight(rules, pos, k) * stat(r9, k) for k in STAB) / g9
     if g9 - g6 > 0:
-        r["rep3"] = sum(_stat_weight(rules, pos, k) * (stat(r9, k) - stat(r6, k)) for k in STAB) / (g9 - g6)
+        r["rep3"] = sum(stat_weight(rules, pos, k) * (stat(r9, k) - stat(r6, k)) for k in STAB) / (g9 - g6)
     if pos == "D":
         r["net"] = (7 * stat(r9, "CS") - 2 * stat(r9, "GAD")) / g9
     return r

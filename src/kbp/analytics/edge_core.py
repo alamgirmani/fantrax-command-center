@@ -8,11 +8,9 @@ from typing import Any, TypedDict
 
 import numpy as np
 
+from kbp.domain.rules import stat_weight
 from kbp.ingest import loaders
 from kbp.records import Pid, SeasonState
-
-RULES: dict[str, Any] = loaders.load_scoring_rules()
-
 
 # Categories that are outcomes of rare events rather than repeatable actions.
 NOISE_CATS = {"G", "AT", "YC", "RC", "PKM", "OG", "PKS", "GA"}
@@ -41,18 +39,13 @@ def _f(x: Any) -> float:
         return 0.0
 
 
-def _weight(pos: str, cat: str, gk: bool) -> float:
-    if gk:
-        return RULES["GK"]["default"].get(cat, 0)
-    return RULES["OF"].get(pos, {}).get(cat, RULES["OF"]["default"].get(cat, 0))
-
-
 def weekly_rows(state: SeasonState) -> list[WeekRow]:
     """One row per player-week with GP>0: category-level points reconstructed from
     the cumulative category counts and the league's own scoring weights. For
     multi-position players the eligible position that reconciles best to the
     real weekly points is used (the league scores by the position played)."""
     pw = state["player_weeks"]
+    scoring = loaders.load_scoring_rules()
     rows: list[WeekRow] = []
     for i in range(len(pw)):
         for pid, s in pw[i]["stats"].items():
@@ -67,8 +60,8 @@ def weekly_rows(state: SeasonState) -> list[WeekRow]:
             best: tuple[float, str, dict[str, float]] | None = None
             for pos in elig:
                 gk = pos == "G"
-                cats = RULES["GK"]["default"] if gk else RULES["OF"]["default"]
-                comps = {c: (_f(a.get(c)) - _f(b.get(c))) * _weight(pos, c, gk) for c in cats}
+                cats = scoring["GK"]["default"] if gk else scoring["OF"]["default"]
+                comps = {c: (_f(a.get(c)) - _f(b.get(c))) * stat_weight(scoring, pos, c) for c in cats}
                 err = abs(sum(comps.values()) - real)
                 if best is None or err < best[0]:
                     best = (err, pos, comps)

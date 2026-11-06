@@ -22,15 +22,11 @@ import numpy as np
 import pandas as pd
 
 from kbp.analytics.form_data import Fixtures, club_results, weekly_rows
+from kbp.domain.rules import stat_weight
 from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
 
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
-RULES = loaders.load_scoring_rules()
-
-
-def _w(pos: str, k: str) -> float:
-    return RULES["OF"].get(pos, {}).get(k, RULES["OF"]["default"].get(k, 0))
 
 
 def prior_table() -> tuple[pd.Series, pd.DataFrame]:
@@ -39,9 +35,10 @@ def prior_table() -> tuple[pd.Series, pd.DataFrame]:
 
 def prepared(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
+    scoring = loaders.load_scoring_rules()
     df["rep"] = 0.0
     for k in STAB:
-        df["rep"] += df.pos.map(lambda p, k=k: _w(p, k) if p != "G" else 0) * df[k]
+        df["rep"] += df.pos.map(lambda p, k=k: stat_weight(scoring, p, k) if p != "G" else 0) * df[k]
     pj, prev = prior_table()
 
     def pr(pid: str) -> float:

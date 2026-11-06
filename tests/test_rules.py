@@ -36,3 +36,14 @@ def test_shrinkage_weight_is_half_at_n_equals_k():
 def test_weekly_deltas_first_week_is_the_snapshot(state):
     d = weekly_deltas(state["standings_weeks"])
     assert d, "expected weekly deltas for the loaded gameweeks"
+
+
+def test_stat_weight_uses_the_keeper_table_for_keepers_and_falls_back_to_the_outfield_default():
+    from kbp.domain.rules import stat_weight
+
+    rules = {"GK": {"default": {"Sv": 0.5}}, "OF": {"D": {"CS": 7}, "default": {"CS": 0, "KP": 1.5}}}
+    assert stat_weight(rules, "G", "Sv") == 0.5
+    assert stat_weight(rules, "G", "KP") == 0  # not a keeper stat
+    assert stat_weight(rules, "D", "CS") == 7  # the position's own weight wins
+    assert stat_weight(rules, "D", "KP") == 1.5  # else the outfield default
+    assert stat_weight(rules, "M", "CS") == 0 and stat_weight(rules, "M", "nope") == 0
