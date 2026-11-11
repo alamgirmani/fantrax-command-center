@@ -44,49 +44,48 @@ def _letters(name: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", name).lower() if "a" <= c <= "z")
 
 
-def roster_paths(folder: Path, managers: Iterable[str]) -> dict[str, str]:
+def roster_paths(folder: Path, managers: Iterable[str]) -> dict[str, Path]:
     """{manager: path} for the per-team roster exports in `folder`. Fantrax names them
     `<id>-FantraxTeamRosterKappaBetaPhi<team>.csv` with the team name as bare letters, sometimes cut short
     ("Goal Digger's XI" is `goaldiggers`), so a file belongs to the one manager whose name starts with that slug."""
-    out: dict[str, str] = {}
+    out: dict[str, Path] = {}
     for f in sorted(folder.glob("*FantraxTeamRoster*.csv")):
         m = re.search(r"FantraxTeamRoster.*?Phi(.+)\.csv$", f.name)
         slug = m.group(1) if m else ""
         hits = [mgr for mgr in managers if slug and _letters(mgr).startswith(slug)]
         if len(hits) == 1:
-            out[hits[0]] = str(f)
+            out[hits[0]] = f
     return out
 
 
 def week_inputs(
     n: int, team_ids: TeamIds, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR
-) -> dict[str, Any]:
-    """Keyword arguments for weekly.run_weekly_update for gameweek n, from whatever files exist (None-valued
-    entries are dropped). Paths are strings."""
+) -> weekly.WeekInputs:
+    """The inputs for gameweek n's ingest, from whatever files exist: the raw folder's exports and the newest API
+    pulls for that week. Anything missing is simply left out."""
     label, d = gameweek.label(n), Path(raw_dir) / f"gw{n:02d}"
 
     def pick(*names: str) -> Path | None:
         return next((d / x for x in names if (d / x).exists()), None)
 
     detailed, plain = pick(STANDINGS[0]), pick(STANDINGS[1])
-    kwargs: dict[str, Any] = {
-        "of_csv_path": pick("outfield.csv"),
-        "gk_csv_path": pick("goalkeepers.csv"),
-        "claims_csv_path": pick(*CLAIMS),
-        "trades_csv_path": pick(*TRADES),
-        "standings_csv_path": detailed or plain,
-        "matchups_csv_path": plain if detailed else None,
-    }
     matchups, rosters = (
         loaders.latest_api(api_dir, f"matchups_gw{n}*.json"),
         loaders.latest_api(api_dir, f"rosters_gw{n}*.json"),
     )
-    if matchups:
-        kwargs["api_matchup_rows"] = fx.parse_api_matchups(json.loads(matchups.read_text()), label, team_ids)
-    kwargs["team_roster_paths"] = roster_paths(d / "rosters", team_ids.values()) or None
-    if rosters:
-        kwargs["api_rosters"] = fx.parse_api_team_rosters(json.loads(rosters.read_text()), team_ids)
-    return {k: (str(v) if isinstance(v, Path) else v) for k, v in kwargs.items() if v is not None}
+    return weekly.WeekInputs(
+        of_csv=pick("outfield.csv"),
+        gk_csv=pick("goalkeepers.csv"),
+        claims_csv=pick(*CLAIMS),
+        trades_csv=pick(*TRADES),
+        standings_csv=detailed or plain,
+        matchups_csv=plain if detailed else None,
+        team_roster_paths=roster_paths(d / "rosters", team_ids.values()),
+        api_matchups=fx.parse_api_matchups(json.loads(matchups.read_text()), label, team_ids) if matchups else (),
+        api_matchups_file=matchups.name if matchups else None,
+        api_rosters=fx.parse_api_team_rosters(json.loads(rosters.read_text()), team_ids) if rosters else {},
+        api_rosters_file=rosters.name if rosters else None,
+    )
 
 
 def missing_required(n: int, raw_dir: str | Path = RAW_SEASON) -> list[str]:
@@ -125,7 +124,7 @@ def replay(
                 result.stopped_at, result.reason = label, "missing " + ", ".join(missing)
                 break
             result.state, _ = weekly.run_weekly_update(
-                label, state_path=path, lg=lg, **week_inputs(n, lg.team_ids, raw_dir, api_dir)
+                label, week_inputs(n, lg.team_ids, raw_dir, api_dir), state_path=path, lg=lg
             )
             result.replayed.append(label)
     fill_lineups_from_log(result, lg, raw_dir, api_dir)
@@ -161,7 +160,11 @@ def _score_gap(
 
 
 def _adopt_better_lineups(
-    result: Replay, index: Mapping[str, Mapping[str, Any]], label: str, rebuilt: Mapping[str, lineup_log.Squad]
+    result: Replay,
+    index: Mapping[str, Mapping[str, Any]],
+    label: str,
+    rebuilt: Mapping[str, lineup_log.Squad],
+    log_file: str,
 ) -> list[str]:
     """Store, for each manager with a valid rebuilt lineup, the rebuilt one unless the stored XI reproduces the
     official score at least as well. Returns the managers whose lineup came from the log."""
@@ -174,7 +177,7 @@ def _adopt_better_lineups(
             kept = _score_gap(state, index, label, mgr, state["team_rosters"].get(label, {}).get(mgr, []), stored)
             if kept <= _score_gap(state, index, label, mgr, squad.roster, squad.starters):
                 continue
-        state_io.ingest_rebuilt_lineups(state, label, {mgr: (squad.roster, squad.starters)})
+        state_io.ingest_rebuilt_lineups(state, label, {mgr: (squad.roster, squad.starters)}, log_file)
         taken.append(mgr)
     return taken
 
@@ -201,7 +204,7 @@ def fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_d
     for label in result.replayed:
         if (rebuilt := lineups.get(gameweek.number(label) or 0)) is None:
             continue
-        if taken := _adopt_better_lineups(result, index, label, rebuilt):
+        if taken := _adopt_better_lineups(result, index, label, rebuilt, log.name):
             result.rebuilt_lineups[label] = taken
         if len(state["starting_xi"].get(label, {})) < len(lg.managers):
             result.lineup_gaps.append(label)

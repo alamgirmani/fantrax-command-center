@@ -26,11 +26,11 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             f"standings_detailed.csv, standings.csv, trades_cumulative.csv)."
         )
 
-    kwargs = replay.week_inputs(n, league.LEAGUE.team_ids)
-    print(f"{label}: ingesting {sorted(k for k in kwargs)} from {d}")
+    inputs = replay.week_inputs(n, league.LEAGUE.team_ids)
+    print(f"{label}: ingesting {inputs.provided()} from {d}")
     if args.dry_run:
         return 0
-    state, _ = weekly.run_weekly_update(label, **kwargs)
+    state, _ = weekly.run_weekly_update(label, inputs)
     print(f"state now through {state['meta']['weeks_loaded'][-1]}, elapsed_gw={state['meta']['elapsed_gw']}")
     return 0
 
@@ -83,6 +83,22 @@ def cmd_lineups(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_migrate(args: argparse.Namespace) -> int:
+    """Upgrade the stored state file to the current schema version (the previous copy is kept as .prev)."""
+    import json
+
+    from kbp.ingest.schema import SCHEMA_VERSION
+    from kbp.ingest.state_io import load_state, save_state
+
+    on_disk = json.loads(STATE_PATH.read_text())["meta"].get("schema_version", 1)
+    if on_disk == SCHEMA_VERSION:
+        print(f"{STATE_PATH.name} is already schema v{SCHEMA_VERSION}")
+        return 0
+    save_state(load_state(json_path=STATE_PATH), STATE_PATH)
+    print(f"{STATE_PATH.name}: schema v{on_disk} -> v{SCHEMA_VERSION}")
+    return 0
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     from kbp import build
 
@@ -99,7 +115,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     from kbp.ingest.state_io import load_state
 
     state = load_state(json_path=STATE_PATH)
-    print(f"state OK: through GW{state['meta']['elapsed_gw']}, {len(state['claim_pairs'])} claim pairs")
+    print(
+        f"state OK (schema v{state['meta']['schema_version']}): through GW{state['meta']['elapsed_gw']}, "
+        f"{len(state['claim_pairs'])} claim pairs"
+    )
     from kbp import invariants
 
     bad = 0
@@ -130,6 +149,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p = sub.add_parser("lineups", help="correct stored lineups from the lineup-change log")
     p.add_argument("--apply", action="store_true", help="save the corrected lineups to the live state")
     p.set_defaults(fn=cmd_lineups)
+    p = sub.add_parser("migrate", help="upgrade the stored state file to the current schema version")
+    p.set_defaults(fn=cmd_migrate)
     p = sub.add_parser("release", help="build the publishable page; refuses unless everything is committed")
     p.set_defaults(fn=cmd_release)
     p = sub.add_parser("check", help="validate the season state")

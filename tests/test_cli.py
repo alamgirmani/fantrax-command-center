@@ -22,7 +22,7 @@ def test_check_passes_on_the_frozen_state(capsys):
 def test_ingest_dry_run_lists_the_files_it_would_use(capsys):
     assert _run("ingest", "GW9", "--dry-run") == 0
     out = capsys.readouterr().out
-    assert "GW9: ingesting" in out and "of_csv_path" in out and "claims_csv_path" in out
+    assert "GW9: ingesting" in out and "of_csv" in out and "claims_csv" in out
 
 
 def test_ingest_of_a_gameweek_with_no_raw_folder_explains_what_to_add():
@@ -69,13 +69,13 @@ def test_ingest_folds_the_week_and_reports_where_the_state_now_stands(monkeypatc
 
     called = {}
 
-    def fake(label, **kw):
-        called["label"], called["inputs"] = label, sorted(kw)
+    def fake(label, inputs):
+        called["label"], called["inputs"] = label, inputs.provided()
         return {"meta": {"weeks_loaded": ["GW9"], "elapsed_gw": 9}}, {}
 
     monkeypatch.setattr(weekly, "run_weekly_update", fake)
     assert _run("ingest", "GW9") == 0
-    assert called["label"] == "GW9" and "of_csv_path" in called["inputs"]
+    assert called["label"] == "GW9" and "of_csv" in called["inputs"]
     assert "state now through GW9, elapsed_gw=9" in capsys.readouterr().out
 
 

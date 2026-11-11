@@ -21,6 +21,7 @@ A departed player that Fantrax still exports belongs in `config/overrides.yaml`,
 
 import logging
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ from kbp.domain import rules as rules
 from kbp.domain import standings as standings
 from kbp.domain.rules import SeasonFptsFn
 from kbp.ingest import csv_parsers as csvp
-from kbp.ingest import loaders
+from kbp.ingest import loaders, provenance
 from kbp.ingest import state_io as state_io
 from kbp.league import League
 from kbp.paths import STATE_PATH
@@ -49,6 +50,7 @@ from kbp.records import (
     RosterItem,
     Row,
     SeasonState,
+    Source,
     StandingsWeek,
     TradeEvent,
 )
@@ -58,18 +60,37 @@ log = logging.getLogger(__name__)
 type PlayerLookup = Mapping[str, Mapping[str, Any]]  # the draft-day index plus every player the live stats know
 
 
+@dataclass(frozen=True)
+class WeekInputs:
+    """Everything one gameweek's ingest can be given. Every field is optional: a run folds in what it has."""
+
+    of_csv: Path | None = None  # outfield stats export
+    gk_csv: Path | None = None  # goalkeeper stats export
+    claims_csv: Path | None = None
+    standings_csv: Path | None = None
+    trades_csv: Path | None = None
+    matchups_csv: Path | None = None
+    team_roster_paths: Mapping[Manager, Path] = field(default_factory=dict)  # per-team roster exports
+    starting_xi: Mapping[Manager, Sequence[str]] = field(default_factory=dict)  # names typed in chat
+    api_matchups: Sequence[Matchup] = ()
+    api_matchups_file: str | None = None  # the pull the rows came from, for provenance
+    api_rosters: Mapping[Manager, list[RosterItem]] = field(default_factory=dict)
+    api_rosters_file: str | None = None
+
+    @property
+    def has_player_data(self) -> bool:
+        """Player stats or a standings snapshot: the files that make a gameweek a data week."""
+        return bool(self.of_csv or self.gk_csv or self.standings_csv)
+
+    def provided(self) -> list[str]:
+        """Names of the fields that carry something, for reporting what a run is about to ingest."""
+        return sorted(f.name for f in fields(self) if getattr(self, f.name))
+
+
 def run_weekly_update(
     gw_label: GwLabel,
-    of_csv_path: str | Path | None = None,
-    gk_csv_path: str | Path | None = None,
-    claims_csv_path: str | Path | None = None,
-    standings_csv_path: str | Path | None = None,
-    trades_csv_path: str | Path | None = None,
-    starting_xi: Mapping[Manager, Sequence[str]] | None = None,
-    team_roster_paths: Mapping[Manager, str | Path] | None = None,
-    matchups_csv_path: str | Path | None = None,
-    api_matchup_rows: Sequence[Matchup] | None = None,
-    api_rosters: Mapping[Manager, list[RosterItem]] | None = None,
+    inputs: WeekInputs | None = None,
+    *,
     state_path: str | Path = STATE_PATH,
     players: PlayerIndex | None = None,
     lg: League | None = None,
@@ -78,13 +99,14 @@ def run_weekly_update(
     updated state dict plus a `computed` dict of everything the two dynamic
     pages need to render (so build_swot_behavior.py / build_fairvalue_efficiency.py
     don't have to re-derive it)."""
+    inputs = inputs or WeekInputs()
     lg = lg or league_config.LEAGUE
     if players is None:
         players = state_io.build_players_index()
 
     state = state_io.load_state_or_empty(state_path)
 
-    _ingest_player_stats(state, gw_label, of_csv_path, gk_csv_path)
+    _ingest_player_stats(state, gw_label, inputs.of_csv, inputs.gk_csv)
     latest_week = state["player_weeks"][-1] if state["player_weeks"] else None
     prior_week = state["player_weeks"][-2] if len(state["player_weeks"]) > 1 else None
     season_fpts_fn = dplayers.make_season_fpts_fn(latest_week)
@@ -92,14 +114,14 @@ def run_weekly_update(
     # The claims/trades logs carry no ids, so names are matched against everyone the live stats know, not just
     # the draft-day index (waiver finds and new signings were never in it).
     known = dplayers.with_live_players(players, state["player_weeks"])
-    _ingest_claims(state, claims_csv_path, known, season_fpts_fn)
-    _ingest_trades(state, trades_csv_path, known, season_fpts_fn)
-    _ingest_standings(state, gw_label, standings_csv_path)
-    _ingest_matchups(state, gw_label, api_matchup_rows, matchups_csv_path)
+    _ingest_claims(state, inputs.claims_csv, known, season_fpts_fn)
+    _ingest_trades(state, inputs.trades_csv, known, season_fpts_fn)
+    _ingest_standings(state, gw_label, inputs.standings_csv)
+    _ingest_matchups(state, gw_label, inputs)
     for note in state_io.reconcile_matchups_with_standings(state):
         log.warning("matchup score reconciled with standings: %s", note)
-    starting_xi_matched = _ingest_lineups(state, gw_label, api_rosters, team_roster_paths, starting_xi, players)
-    _mark_week_loaded(state, gw_label, had_data=bool(of_csv_path or gk_csv_path or standings_csv_path))
+    starting_xi_matched = _ingest_lineups(state, gw_label, inputs, players)
+    _mark_week_loaded(state, gw_label, had_data=inputs.has_player_data)
 
     state_io.save_state(state, state_path)
 
@@ -122,23 +144,22 @@ def run_weekly_update(
     return state, computed
 
 
-def _ingest_matchups(
-    state: SeasonState,
-    gw_label: GwLabel,
-    api_matchup_rows: Sequence[Matchup] | None,
-    matchups_csv_path: str | Path | None,
-) -> None:
+def _ingest_matchups(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs) -> None:
     """The API pull goes in first, then the CSV on top. The API is often pulled before Fantrax finalises a
     week's scores (GW8's pull was up to 2.75 points off), and the CSV is exported later, so the CSV's block for
     the run's own gameweek replaces whatever the API said. The CSV also restates the previous gameweek,
     sometimes a point off what the standings were built on (GW2-GW4), so earlier blocks are filled in only when
     missing, never overwritten."""
-    if api_matchup_rows:
-        state_io.ingest_gameweek_matchups(state, api_matchup_rows)
-    if matchups_csv_path:
-        rows = csvp.parse_gameweek_matchups(Path(matchups_csv_path).read_text())
-        state_io.ingest_gameweek_matchups(
-            state, [r for r in rows if r["gw"] == gw_label or r["gw"] not in state["matchups"]]
+    if inputs.api_matchups:
+        state_io.ingest_gameweek_matchups(state, inputs.api_matchups)
+        weeks = {row["gw"] for row in inputs.api_matchups}
+        provenance.record_matchups(state, weeks, {"kind": "api_pull", "file": inputs.api_matchups_file})
+    if inputs.matchups_csv:
+        rows = csvp.parse_gameweek_matchups(inputs.matchups_csv.read_text())
+        taken = [r for r in rows if r["gw"] == gw_label or r["gw"] not in state["matchups"]]
+        state_io.ingest_gameweek_matchups(state, taken)
+        provenance.record_matchups(
+            state, {r["gw"] for r in taken}, {"kind": "matchups_csv", "file": inputs.matchups_csv.name}
         )
 
 
@@ -151,24 +172,24 @@ def _mark_week_loaded(state: SeasonState, gw_label: GwLabel, had_data: bool) -> 
 
 
 def _ingest_player_stats(
-    state: SeasonState, gw_label: GwLabel, of_csv_path: str | Path | None, gk_csv_path: str | Path | None
+    state: SeasonState, gw_label: GwLabel, of_csv_path: Path | None, gk_csv_path: Path | None
 ) -> None:
     """Cumulative season totals for this GW; re-running the same label overwrites rather than duplicates."""
     if not (of_csv_path or gk_csv_path):
         return
-    of_text = Path(of_csv_path).read_text() if of_csv_path else None
-    gk_text = Path(gk_csv_path).read_text() if gk_csv_path else None
+    of_text = of_csv_path.read_text() if of_csv_path else None
+    gk_text = gk_csv_path.read_text() if gk_csv_path else None
     week = csvp.load_week(of_text, gk_text, gw_label)
     state["player_weeks"] = [w for w in state["player_weeks"] if w["label"] != gw_label]
     state["player_weeks"].append(week)
 
 
 def _ingest_claims(
-    state: SeasonState, claims_csv_path: str | Path | None, players: PlayerLookup, season_fpts_fn: SeasonFptsFn
+    state: SeasonState, claims_csv_path: Path | None, players: PlayerLookup, season_fpts_fn: SeasonFptsFn
 ) -> None:
     if not claims_csv_path:
         return
-    cf = csvp.parse_claims_file(Path(claims_csv_path).read_text())
+    cf = csvp.parse_claims_file(claims_csv_path.read_text())
     if not cf["ok"]:
         log.warning("claims file did not parse: %s", cf.get("error"))
         return
@@ -196,11 +217,11 @@ def _unpriced(event: TradeEvent) -> bool:
 
 
 def _ingest_trades(
-    state: SeasonState, trades_csv_path: str | Path | None, players: PlayerLookup, season_fpts_fn: SeasonFptsFn
+    state: SeasonState, trades_csv_path: Path | None, players: PlayerLookup, season_fpts_fn: SeasonFptsFn
 ) -> None:
     if not trades_csv_path:
         return
-    tf = csvp.parse_trades_file(Path(trades_csv_path).read_text())
+    tf = csvp.parse_trades_file(trades_csv_path.read_text())
     if not tf["ok"]:
         log.warning("trades file did not parse: %s", tf.get("error"))
         return
@@ -216,10 +237,10 @@ def _ingest_trades(
     state["failed_trade_events"] = gt["failedEvents"]
 
 
-def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path: str | Path | None) -> None:
+def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path: Path | None) -> None:
     if not standings_csv_path:
         return
-    sf = csvp.parse_standings_file(Path(standings_csv_path).read_text())
+    sf = csvp.parse_standings_file(standings_csv_path.read_text())
     if not sf["ok"]:
         log.warning("standings file did not parse: %s", sf.get("error"))
         return
@@ -236,39 +257,56 @@ def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path:
 
 
 def _ingest_lineups(
-    state: SeasonState,
-    gw_label: GwLabel,
-    api_rosters: Mapping[Manager, list[RosterItem]] | None,
-    team_roster_paths: Mapping[Manager, str | Path] | None,
-    starting_xi: Mapping[Manager, Sequence[str]] | None,
-    players: PlayerIndex,
+    state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, players: PlayerIndex
 ) -> dict[Manager, set[Pid]]:
     """Who started, per manager, as {manager: {playerId}}. Source order: the fxea API's getTeamRosters
     (Fantrax's own ACTIVE/RESERVE lock), then per-manager Team Roster CSVs (Status=Act/Res), then names
     typed in chat matched against the players index."""
-    matched = {}
-    if api_rosters:
-        state_io.ingest_team_rosters_from_api(state, gw_label, api_rosters)
-        for mgr, items in api_rosters.items():
-            matched[mgr] = {it["playerId"] for it in items if it.get("status") == "ACTIVE"}
-    elif team_roster_paths:
-        by_manager = {
-            mgr: csvp.parse_team_roster_file(Path(path).read_text()) for mgr, path in team_roster_paths.items()
-        }
-        state_io.ingest_team_rosters(state, gw_label, by_manager)
-        for mgr, roster in by_manager.items():
-            matched[mgr] = {pid for pid, p in roster.items() if p.get("status") == "Act"}
+    matched: dict[Manager, set[Pid]] = {}
+    if inputs.api_rosters:
+        matched = _lineups_from_api(state, gw_label, inputs)
+    elif inputs.team_roster_paths:
+        matched = _lineups_from_roster_files(state, gw_label, inputs.team_roster_paths)
+    if inputs.starting_xi:
+        matched.update(_lineups_typed(state, gw_label, inputs.starting_xi, players))
+    return matched
 
-    if starting_xi:
-        state["starting_xi"].setdefault(gw_label, {})
-        state["starting_xi_unmatched"].setdefault(gw_label, {})
-        for mgr, names in starting_xi.items():
-            found, unmatched = rules.match_starters_to_pids(names, players)
-            state["starting_xi"][gw_label][mgr] = list(found.keys())
-            state["starting_xi_unmatched"][gw_label][mgr] = unmatched
-            matched[mgr] = set(found.keys())
-            if unmatched:
-                log.warning("%s starting XI — couldn't match: %s", mgr, unmatched)
+
+def _lineups_from_api(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs) -> dict[Manager, set[Pid]]:
+    state_io.ingest_team_rosters_from_api(state, gw_label, inputs.api_rosters)
+    source: Source = {"kind": "api_pull", "file": inputs.api_rosters_file}
+    provenance.record_lineups(state, gw_label, inputs.api_rosters, source)
+    return {
+        mgr: {it["playerId"] for it in items if it.get("status") == "ACTIVE"}
+        for mgr, items in inputs.api_rosters.items()
+    }
+
+
+def _lineups_from_roster_files(
+    state: SeasonState, gw_label: GwLabel, paths: Mapping[Manager, Path]
+) -> dict[Manager, set[Pid]]:
+    by_manager = {mgr: csvp.parse_team_roster_file(path.read_text()) for mgr, path in paths.items()}
+    state_io.ingest_team_rosters(state, gw_label, by_manager)
+    for mgr, path in paths.items():
+        provenance.record_lineups(state, gw_label, [mgr], {"kind": "roster_csv", "file": path.name})
+    return {mgr: {pid for pid, p in roster.items() if p.get("status") == "Act"} for mgr, roster in by_manager.items()}
+
+
+def _lineups_typed(
+    state: SeasonState, gw_label: GwLabel, typed: Mapping[Manager, Sequence[str]], players: PlayerIndex
+) -> dict[Manager, set[Pid]]:
+    """Starters given by name: matched to ids, with the names that matched nobody kept beside them."""
+    matched: dict[Manager, set[Pid]] = {}
+    state["starting_xi"].setdefault(gw_label, {})
+    state["starting_xi_unmatched"].setdefault(gw_label, {})
+    for mgr, names in typed.items():
+        found, unmatched = rules.match_starters_to_pids(names, players)
+        state["starting_xi"][gw_label][mgr] = list(found.keys())
+        state["starting_xi_unmatched"][gw_label][mgr] = unmatched
+        provenance.record_lineups(state, gw_label, [mgr], {"kind": "typed", "file": None})
+        matched[mgr] = set(found.keys())
+        if unmatched:
+            log.warning("%s starting XI — couldn't match: %s", mgr, unmatched)
     return matched
 
 

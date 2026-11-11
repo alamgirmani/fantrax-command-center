@@ -11,8 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from kbp import gameweek
+from kbp.ingest import provenance
 from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, matchup_results, to_float
-from kbp.ingest.schema import validate_state
+from kbp.ingest.migrations import migrate
+from kbp.ingest.schema import SCHEMA_VERSION, validate_state
 from kbp.paths import RAW_SEASON, REFERENCE
 from kbp.records import (
     GwLabel,
@@ -63,9 +65,11 @@ def reconcile_matchups_with_standings(state: SeasonState, tol: float = 0.01) -> 
             if away is not None and abs(row["awayFPts"] - away) > tol:
                 notes.append(f"{label} {row['away']}: matchup {row['awayFPts']} -> {away} (standings change)")
                 row["awayFPts"] = away
+                provenance.note_adjusted(state, label)
             if home is not None and abs(row["homeFPts"] - home) > tol:
                 notes.append(f"{label} {row['home']}: matchup {row['homeFPts']} -> {home} (standings change)")
                 row["homeFPts"] = home
+                provenance.note_adjusted(state, label)
             row["awayResult"], row["homeResult"] = matchup_results(row["awayFPts"], row["homeFPts"])
     return notes
 
@@ -81,11 +85,15 @@ def _set_lineup(
 
 
 def ingest_rebuilt_lineups(
-    state: SeasonState, gw_label: GwLabel, squads: Mapping[Manager, tuple[Iterable[Pid], Iterable[Pid]]]
+    state: SeasonState,
+    gw_label: GwLabel,
+    squads: Mapping[Manager, tuple[Iterable[Pid], Iterable[Pid]]],
+    log_file: str | None = None,
 ) -> None:
     """Store lineups rebuilt from the lineup log: {manager: (roster pids, starter pids)}, sorted for stable files."""
     for mgr, (roster, starters) in squads.items():
         _set_lineup(state, gw_label, mgr, sorted(roster), sorted(starters))
+    provenance.record_lineups(state, gw_label, squads, {"kind": "lineup_log", "file": log_file})
 
 
 def ingest_team_rosters(
@@ -206,7 +214,13 @@ def build_players_index(
 
 def build_empty_state() -> SeasonState:
     return {
-        "meta": {"season": "2026-27", "last_updated": None, "elapsed_gw": 0, "weeks_loaded": []},
+        "meta": {
+            "season": "2026-27",
+            "last_updated": None,
+            "elapsed_gw": 0,
+            "weeks_loaded": [],
+            "schema_version": SCHEMA_VERSION,
+        },
         "player_weeks": [],  # [{label, stats: {pid: {...}}}]
         "standings_weeks": [],  # [{label, standings, pointsGk, pointsOf, statsGk, statsOf}]
         "claim_pairs": [],
@@ -219,6 +233,7 @@ def build_empty_state() -> SeasonState:
         "team_rosters": {},  # {gwLabel: {manager: [pid, ...]}} full roster (Act+Res) from Team Roster exports
         "bench_watch": {},  # {manager: {pid: {name, pos, weeksFlagged, gws}}} — multi-week bench-outscored-starter tracker
         "matchups": {},  # {gwLabel: [Matchup, ...]}
+        "provenance": provenance.empty(),  # where each lineup and matchup score came from
     }
 
 
@@ -228,7 +243,8 @@ def load_state_or_empty(json_path: str | Path) -> SeasonState:
 
 
 def load_state(json_path: str | Path | None = None, json_text: str | None = None) -> SeasonState:
-    """Load the season state and check its shape. Corrupt or misshapen data raises StateError."""
+    """Load the season state, upgrade it to the current schema version and check its shape. Corrupt, misshapen or
+    too-new data raises StateError. Nothing is written back: the upgraded shape reaches the disk on the next save."""
     if json_text is not None:
         state = json.loads(json_text)
     elif json_path:
@@ -236,7 +252,7 @@ def load_state(json_path: str | Path | None = None, json_text: str | None = None
             state = json.load(f)
     else:
         return build_empty_state()
-    return validate_state(state)
+    return validate_state(migrate(state))
 
 
 def save_state(state: SeasonState, json_path: str | Path) -> str:

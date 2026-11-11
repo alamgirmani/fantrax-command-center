@@ -14,7 +14,8 @@
       "GW8",
       "GW9"
     ],
-    "pipeline_version": 1
+    "pipeline_version": 1,
+    "schema_version": 2
   },
   "player_weeks": [
     {
@@ -276433,5 +276434,467 @@
         "homeResult": "W"
       }
     ]
+  },
+  "provenance": {
+    "lineups": {
+      "GW1": {
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW2": {
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW3": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW4": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW5": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW6": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW7": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW8": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW9": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      },
+      "GW10": {
+        "Masters xi": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Goal Digger's XI": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Emperors United": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Grey Wardens": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Feviquick 11": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Sutta_Vada_London": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Pontifex \u269c\ufe0f": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "TrustTheProcessFC": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Building Contrect": {
+          "kind": "unrecorded",
+          "file": null
+        },
+        "Red Pichu1117": {
+          "kind": "unrecorded",
+          "file": null
+        }
+      }
+    },
+    "matchups": {
+      "GW1": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW2": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW3": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW4": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW5": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW6": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW7": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW8": {
+        "kind": "unrecorded",
+        "file": null
+      },
+      "GW9": {
+        "kind": "unrecorded",
+        "file": null
+      }
+    }
   }
 }

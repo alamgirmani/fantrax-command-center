@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from kbp import replay
+from kbp import replay, weekly
 from kbp.ingest import loaders
 from kbp.paths import RAW_SEASON
 
@@ -19,13 +19,17 @@ def raw(tmp_path):
     return d
 
 
-def test_week_inputs_uses_the_files_that_exist_and_drops_the_rest(lg):
-    kw = replay.week_inputs(9, lg.team_ids)
-    assert {"of_csv_path", "gk_csv_path", "claims_csv_path", "standings_csv_path"} <= set(kw)
-    assert "api_rosters" not in kw  # no pull for this week: dropped, not None
-    assert kw["matchups_csv_path"].endswith("standings.csv")  # the plain export beside the detailed one
-    assert all(isinstance(v, str) or not hasattr(v, "exists") for v in kw.values())
-    assert replay.week_inputs(99, lg.team_ids) == {}
+def test_week_inputs_uses_the_files_that_exist_and_leaves_the_rest_empty(lg):
+    inputs = replay.week_inputs(9, lg.team_ids)
+    assert inputs.of_csv and inputs.gk_csv and inputs.claims_csv and inputs.standings_csv
+    assert not inputs.api_rosters and inputs.api_rosters_file is None  # no pull for this week
+    assert inputs.matchups_csv.name == "standings.csv"  # the plain export beside the detailed one
+    assert replay.week_inputs(99, lg.team_ids) == weekly.WeekInputs()
+
+
+def test_week_inputs_names_the_api_pull_it_read(lg):
+    inputs = replay.week_inputs(10, lg.team_ids)
+    assert inputs.api_rosters and inputs.api_rosters_file.startswith("rosters_gw10")
 
 
 def test_a_week_is_replayable_only_with_both_player_stats_exports(raw):
@@ -116,16 +120,16 @@ def test_roster_exports_are_matched_to_managers_by_their_letters_only_slug(lg, t
         "Sutta_Vada_London",
         "TrustTheProcessFC",
     }
-    assert found["Masters xi"].endswith("masters.csv")
+    assert found["Masters xi"].name.endswith("masters.csv")
 
 
 def test_week_inputs_passes_the_roster_exports_it_finds(lg, raw):
     folder = raw / "gw01" / "rosters"
     folder.mkdir()
     (folder / "abc-FantraxTeamRosterKappaBetaPhifeviquick.csv").write_text("")
-    kw = replay.week_inputs(1, lg.team_ids, raw_dir=raw)
-    assert set(kw["team_roster_paths"]) == {"Feviquick 11"}
-    assert "team_roster_paths" not in replay.week_inputs(9, lg.team_ids)  # no rosters folder: dropped
+    inputs = replay.week_inputs(1, lg.team_ids, raw_dir=raw)
+    assert set(inputs.team_roster_paths) == {"Feviquick 11"}
+    assert not replay.week_inputs(9, lg.team_ids).team_roster_paths  # no rosters folder
 
 
 def test_compare_ignores_player_fields_the_live_week_predates(state):

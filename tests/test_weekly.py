@@ -34,7 +34,7 @@ def test_rerunning_is_idempotent(state_copy):
 def test_api_rosters_become_the_starting_xi_and_a_report_per_manager(state_copy, lg):
     obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text())
     rosters = fantrax_api.parse_api_team_rosters(obj, lg.team_ids)
-    state, computed = weekly.run_weekly_update("GW10", api_rosters=rosters, state_path=state_copy)
+    state, computed = weekly.run_weekly_update("GW10", weekly.WeekInputs(api_rosters=rosters), state_path=state_copy)
     assert set(computed["startingXiReports"]) == set(rosters)
     assert "GW10" in state["team_rosters"]
     assert "GW10" not in state["meta"]["weeks_loaded"]  # a roster lock alone is not a data week
@@ -59,12 +59,14 @@ def ingested(tmp_path):
     path = tmp_path / "fresh.json"
     state, computed = weekly.run_weekly_update(
         "GW9",
-        of_csv_path=GW9 / "outfield.csv",
-        gk_csv_path=GW9 / "goalkeepers.csv",
-        claims_csv_path=GW9 / "claims_cumulative.csv",
-        standings_csv_path=GW9 / "standings_detailed.csv",
-        matchups_csv_path=GW9 / "standings.csv",
-        trades_csv_path=GW9 / "trades_cumulative.csv",
+        weekly.WeekInputs(
+            of_csv=GW9 / "outfield.csv",
+            gk_csv=GW9 / "goalkeepers.csv",
+            claims_csv=GW9 / "claims_cumulative.csv",
+            standings_csv=GW9 / "standings_detailed.csv",
+            matchups_csv=GW9 / "standings.csv",
+            trades_csv=GW9 / "trades_cumulative.csv",
+        ),
         state_path=path,
     )
     return state, computed, path
@@ -99,7 +101,7 @@ def test_matchup_csv_adds_the_gameweeks_it_carries(ingested, state):
 def test_reingesting_the_same_gameweek_replaces_rather_than_duplicates(ingested):
     fresh, _, path = ingested
     again, _ = weekly.run_weekly_update(
-        "GW9", of_csv_path=GW9 / "outfield.csv", gk_csv_path=GW9 / "goalkeepers.csv", state_path=path
+        "GW9", weekly.WeekInputs(of_csv=GW9 / "outfield.csv", gk_csv=GW9 / "goalkeepers.csv"), state_path=path
     )
     assert [w["label"] for w in again["player_weeks"]] == ["GW9"]
     assert again["meta"]["weeks_loaded"] == ["GW9"]
@@ -109,7 +111,7 @@ def test_typed_starting_xi_matches_names_and_reports_the_ones_it_cannot(ingested
     fresh, _, path = ingested
     real = next(iter(fresh["player_weeks"][-1]["stats"].values()))["name"]
     state, computed = weekly.run_weekly_update(
-        "GW9", starting_xi={"Emperors United": [real, "Nobody Atall"]}, state_path=path
+        "GW9", weekly.WeekInputs(starting_xi={"Emperors United": [real, "Nobody Atall"]}), state_path=path
     )
     assert state["starting_xi_unmatched"]["GW9"]["Emperors United"] == ["Nobody Atall"]
     assert len(state["starting_xi"]["GW9"]["Emperors United"]) == 1
@@ -123,7 +125,9 @@ def test_team_roster_csv_becomes_the_starting_xi(ingested):
     _, _, path = ingested
     roster = path.parent / "roster.csv"
     roster.write_text(ROSTER)
-    state, computed = weekly.run_weekly_update("GW9", team_roster_paths={"Emperors United": roster}, state_path=path)
+    state, computed = weekly.run_weekly_update(
+        "GW9", weekly.WeekInputs(team_roster_paths={"Emperors United": roster}), state_path=path
+    )
     assert "Emperors United" in state["team_rosters"]["GW9"] and "Emperors United" in computed["startingXiReports"]
 
 
@@ -132,7 +136,7 @@ def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, c
     bad = path.parent / "bad.csv"
     bad.write_text("a,b\n1,2\n")
     state, _ = weekly.run_weekly_update(
-        "GW9", claims_csv_path=bad, trades_csv_path=bad, standings_csv_path=bad, state_path=path
+        "GW9", weekly.WeekInputs(claims_csv=bad, trades_csv=bad, standings_csv=bad), state_path=path
     )
     assert [r.levelname for r in caplog.records].count("WARNING") == 3
     assert "claims file did not parse" in caplog.text
@@ -148,7 +152,7 @@ def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingeste
     fresh["matchups"][earlier][0]["awayFPts"] = 1234.5
     fresh["matchups"][own][0]["awayFPts"] = -1.0
     del fresh["matchups"][gws[1]]
-    weekly._ingest_matchups(fresh, own, None, GW9 / "standings.csv")
+    weekly._ingest_matchups(fresh, own, weekly.WeekInputs(matchups_csv=GW9 / "standings.csv"))
     assert fresh["matchups"][earlier][0]["awayFPts"] == 1234.5  # kept
     assert fresh["matchups"][own][0]["awayFPts"] != -1.0  # replaced
     assert gws[1] in fresh["matchups"]  # filled in

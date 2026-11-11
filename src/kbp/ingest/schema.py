@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from kbp.records import SeasonState
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 GW_LABEL = re.compile(r"^GW\d+$")
 
 
@@ -80,6 +80,21 @@ class TradeEvent(_Loose):
     assets: list[dict]
 
 
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Source(_Strict):
+    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "unrecorded"]
+    file: str | None
+    adjusted: int | None = Field(default=None, ge=0)
+
+
+class Provenance(_Strict):
+    lineups: dict[str, dict[str, Source]]
+    matchups: dict[str, Source]
+
+
 class SeasonStateModel(_Loose):
     meta: Meta
     player_weeks: list[PlayerWeek]
@@ -94,6 +109,7 @@ class SeasonStateModel(_Loose):
     team_rosters: dict = Field(default_factory=dict)
     bench_watch: dict = Field(default_factory=dict)
     matchups: dict[str, list[Matchup]] = Field(default_factory=dict)
+    provenance: Provenance
 
     @model_validator(mode="after")
     def _consistent(self) -> "SeasonStateModel":

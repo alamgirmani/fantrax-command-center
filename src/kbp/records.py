@@ -145,6 +145,20 @@ class Meta(TypedDict):
     schema_version: NotRequired[int]
 
 
+class Source(TypedDict):
+    """Where one stored value came from: how it arrived and, when it was a file, which one (API pull file names
+    carry the pull date). `unrecorded` is what a value gets when it was stored before provenance existed."""
+
+    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "unrecorded"]
+    file: str | None
+    adjusted: NotRequired[int]  # matchup scores later overridden by the standings' own week-on-week change
+
+
+class Provenance(TypedDict):
+    lineups: dict[GwLabel, dict[Manager, Source]]
+    matchups: dict[GwLabel, Source]
+
+
 class SeasonState(TypedDict):
     """The whole season, as stored in data/state/live-season-state.json."""
 
@@ -161,6 +175,7 @@ class SeasonState(TypedDict):
     team_rosters: dict[GwLabel, dict[Manager, list[Pid]]]
     bench_watch: dict[Manager, dict[Pid, BenchFlag]]
     matchups: dict[GwLabel, list[Matchup]]
+    provenance: Provenance
 
 
 class RosterItem(TypedDict):
