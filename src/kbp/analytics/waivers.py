@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from kbp.domain.rules import POS_ORDER
 from kbp.ingest.csv_parsers import _parse_pos_eligible, to_float
 from kbp.league import League
-from kbp.records import ClaimPair, Manager, PlayerIndex, PlayerWeek, Row, StandingsWeek, TradeEvent
+from kbp.records import ClaimPair, Manager, PlayerIndex, PlayerStat, PlayerWeek, Row, StandingsWeek, TradeEvent
 
 
 def pace_chip(ratio: float | None) -> Row:
@@ -154,6 +154,30 @@ def waiver_budget_remaining(
     return out
 
 
+def _projection_signal(actual_fpg: float, proj_fpg: float | None) -> str:
+    if not proj_fpg:
+        return "no preseason projection"
+    return "beating projection" if actual_fpg > proj_fpg else "below projection"
+
+
+def _candidate_row(r: Mapping[str, str], live: PlayerStat) -> Row:
+    """One free agent set against his own preseason projection, from the file's row and his live stats line."""
+    proj_fpg = to_float(r.get("proj_FPG")) if r.get("proj_FPG") not in (None, "") else None
+    actual_fpg = live["FPG"] or (live["FPts"] / live["GP"])
+    delta_pct = ((actual_fpg - proj_fpg) / proj_fpg * 100) if proj_fpg else None
+    return {
+        "name": r.get("Player"),
+        "team": live.get("team") or r.get("Team"),
+        "pos": (r.get("PrimaryPos") or r.get("Position") or "").split(",")[0].strip(),
+        "posEligible": live.get("posEligible") or _parse_pos_eligible(r.get("Position")),
+        "actualFPG": round(actual_fpg, 2),
+        "projFPG": proj_fpg,
+        "deltaPct": round(delta_pct, 1) if delta_pct is not None else None,
+        "signal": _projection_signal(actual_fpg, proj_fpg),
+        "gamesPlayed": live["GP"],
+    }
+
+
 def _waiver_candidates(
     free_agent_rows: Sequence[Mapping[str, str]],
     latest_week: PlayerWeek | None,
@@ -166,38 +190,16 @@ def _waiver_candidates(
     since claimed. Players who left the league or are long-term injured (config overrides) are excluded. Team,
     position eligibility and club come from the live stats row when there is one: the file's club is a
     2025-26 snapshot (some rows carry two clubs, "MCI/NOT")."""
+    stats = latest_week["stats"] if latest_week else {}
     out: list[Row] = []
     for r in free_agent_rows:
         pid = r.get("PlayerID") or r.get("ID", "").strip("*")
         held = players_index.get(pid) if players_index is not None else None
-        if held and held["owned"]:
+        if (held and held["owned"]) or r.get("Player") in lg.departed or r.get("Player") in lg.injured:
             continue
-        if r.get("Player") in lg.departed or r.get("Player") in lg.injured:
-            continue
-        live = latest_week["stats"].get(pid) if latest_week else None
-        if not live or live["GP"] < 1 or live["FPts"] <= 0:
-            continue
-        proj_fpg = to_float(r.get("proj_FPG")) if r.get("proj_FPG") not in (None, "") else None
-        actual_fpg = live["FPG"] or (live["FPts"] / live["GP"])
-        signal = (
-            "no preseason projection"
-            if not proj_fpg
-            else ("beating projection" if actual_fpg > proj_fpg else "below projection")
-        )
-        delta_pct = ((actual_fpg - proj_fpg) / proj_fpg * 100) if proj_fpg else None
-        out.append(
-            {
-                "name": r.get("Player"),
-                "team": live.get("team") or r.get("Team"),
-                "pos": (r.get("PrimaryPos") or r.get("Position") or "").split(",")[0].strip(),
-                "posEligible": live.get("posEligible") or _parse_pos_eligible(r.get("Position")),
-                "actualFPG": round(actual_fpg, 2),
-                "projFPG": proj_fpg,
-                "deltaPct": round(delta_pct, 1) if delta_pct is not None else None,
-                "signal": signal,
-                "gamesPlayed": live["GP"],
-            }
-        )
+        live = stats.get(pid)
+        if live and live["GP"] >= 1 and live["FPts"] > 0:
+            out.append(_candidate_row(r, live))
     out.sort(key=lambda r: r["actualFPG"], reverse=True)
     return out
 

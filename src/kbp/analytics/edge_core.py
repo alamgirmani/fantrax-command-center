@@ -39,6 +39,23 @@ def _f(x: Any) -> float:
         return 0.0
 
 
+def _best_reconciling_position(
+    stat: Mapping[str, Any], prev_raw: Mapping[str, Any], real: float, scoring: Mapping[str, Any]
+) -> tuple[str, dict[str, float]]:
+    """Of the positions a player is eligible for, the one whose scoring weights turn this week's category counts
+    into points closest to the real points, with the per-category points under that position."""
+    elig = ["G"] if stat["pos"] == "G" else (stat.get("posEligible") or [stat["pos"]])
+    best: tuple[float, str, dict[str, float]] | None = None
+    for pos in elig:
+        cats = scoring["GK" if pos == "G" else "OF"]["default"]
+        comps = {c: (_f(stat["raw"].get(c)) - _f(prev_raw.get(c))) * stat_weight(scoring, pos, c) for c in cats}
+        err = abs(sum(comps.values()) - real)
+        if best is None or err < best[0]:
+            best = (err, pos, comps)
+    assert best is not None
+    return best[1], best[2]
+
+
 def weekly_rows(state: SeasonState) -> list[WeekRow]:
     """One row per player-week with GP>0: category-level points reconstructed from
     the cumulative category counts and the league's own scoring weights. For
@@ -53,20 +70,8 @@ def weekly_rows(state: SeasonState) -> list[WeekRow]:
             gp = s["GP"] - (prev["GP"] if prev else 0)
             if gp <= 0:
                 continue
-            a = s["raw"]
-            b = prev["raw"] if prev else {}
             real = s["FPts"] - (prev["FPts"] if prev else 0)
-            elig = ["G"] if s["pos"] == "G" else (s.get("posEligible") or [s["pos"]])
-            best: tuple[float, str, dict[str, float]] | None = None
-            for pos in elig:
-                gk = pos == "G"
-                cats = scoring["GK"]["default"] if gk else scoring["OF"]["default"]
-                comps = {c: (_f(a.get(c)) - _f(b.get(c))) * stat_weight(scoring, pos, c) for c in cats}
-                err = abs(sum(comps.values()) - real)
-                if best is None or err < best[0]:
-                    best = (err, pos, comps)
-            assert best is not None
-            _, pos, comps = best
+            pos, comps = _best_reconciling_position(s, prev["raw"] if prev else {}, real, scoring)
             rows.append(
                 {
                     "pid": pid,

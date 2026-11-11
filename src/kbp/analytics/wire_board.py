@@ -17,7 +17,7 @@ league keeper mean.
 
 import re
 import statistics as st
-from collections.abc import Mapping, Sequence
+from collections.abc import Container, Iterator, Mapping, Sequence
 from typing import Any
 
 import pandas as pd
@@ -106,12 +106,18 @@ def _attach_expectations(rows: Mapping[str, Row], fx_: pd.DataFrame) -> None:
             r["exp"] = r["exp_play"] * r["p_play"]
 
 
+def _owner(pid: str, owned: Mapping[str, tuple[str, str]], waivers: Container[str]) -> str:
+    """Whose roster a player is on: a manager's name, "WW" (on waivers) or "FA"."""
+    if pid in owned:
+        return owned[pid][0]
+    return "WW" if pid in waivers else "FA"
+
+
 def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     snapshot = loaders.load_wire_snapshot()
     if snapshot is None or not state.get("player_weeks"):
         return None
     owned = {r["id"]: (t["teamName"], r["status"]) for t in snapshot["rosters"].values() for r in t["rosterItems"]}
-    ww = snapshot["ww"]
     rules = loaders.load_scoring_rules()
     C = _cum(state)
     last = max(g for p in C.values() for g in p["c"])
@@ -120,7 +126,7 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     _attach_expectations(rows, fx_)
     gks = [r["fpg"] for r in rows.values() if r["pos"] == "G" and r["gp"] >= 5]
     for pid, r in rows.items():
-        r["owner"] = owned[pid][0] if pid in owned else ("WW" if pid in ww else "FA")
+        r["owner"] = _owner(pid, owned, snapshot["ww"])
     return {
         "rows": rows,
         "me": [rows[p] for p, v in owned.items() if v[0] == ME and p in rows],
@@ -132,25 +138,33 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     }
 
 
-def _best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
-    pl = sorted([p for p in players if p["exp"] is not None and p["pos"] in MAXPOS], key=lambda r: -r["exp"])
-    best: tuple[float, list[Row]] = (0.0, [])
+def _formations() -> Iterator[tuple[int, int, int]]:
+    """Every (defenders, midfielders, forwards) split of ten outfielders that the position caps allow."""
     for nd in range(MAXPOS["D"] + 1):
         for nm in range(MAXPOS["M"] + 1):
             nf = 10 - nd - nm
-            if not 0 <= nf <= MAXPOS["F"]:
-                continue
-            pick, ok = [], True
-            for pos, n in (("D", nd), ("M", nm), ("F", nf)):
-                c = [r for r in pl if r["pos"] == pos][:n]
-                if len(c) < n:
-                    ok = False
-                    break
-                pick += c
-            if ok:
-                t = sum(r["exp"] for r in pick)
-                if t > best[0]:
-                    best = (t, pick)
+            if 0 <= nf <= MAXPOS["F"]:
+                yield nd, nm, nf
+
+
+def _pick_xi(ranked: Sequence[Row], formation: tuple[int, int, int]) -> list[Row] | None:
+    """The best-ranked players for each line of the formation, or None when a line cannot be filled."""
+    pick: list[Row] = []
+    for pos, n in zip("DMF", formation, strict=True):
+        line = [r for r in ranked if r["pos"] == pos][:n]
+        if len(line) < n:
+            return None
+        pick += line
+    return pick
+
+
+def _best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
+    ranked = sorted([p for p in players if p["exp"] is not None and p["pos"] in MAXPOS], key=lambda r: -r["exp"])
+    best: tuple[float, list[Row]] = (0.0, [])
+    for formation in _formations():
+        pick = _pick_xi(ranked, formation)
+        if pick is not None and (total := sum(r["exp"] for r in pick)) > best[0]:
+            best = (total, pick)
     return best
 
 

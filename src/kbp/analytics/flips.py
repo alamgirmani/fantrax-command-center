@@ -102,6 +102,17 @@ class _FlipContext:
         return cur - prev
 
 
+def _best_sub(ctx: _FlipContext, i: int, starter: Pid, bench: Sequence[Pid], used: Collection[Pid]) -> Pid | None:
+    """The bench player who covers a starter that did not play: unused, played, shares a position with him, and the
+    highest scorer of those."""
+    cands = [
+        b
+        for b in bench
+        if b not in used and (ctx.gp_delta(b, i) or 0) > 0 and (ctx.eligible(b) & ctx.eligible(starter))
+    ]
+    return max(cands, key=lambda b: ctx.delta(b, i)) if cands else None
+
+
 def _apply_autosubs(
     ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid]
 ) -> tuple[list[Pid], list[Pid], list[tuple[Pid, Pid]]]:
@@ -112,13 +123,7 @@ def _apply_autosubs(
     used: set[Pid] = set()
     subs: list[tuple[Pid, Pid]] = []
     for d in dnp:
-        cands = [
-            b
-            for b in bench_all
-            if b not in used and (ctx.gp_delta(b, i) or 0) > 0 and (ctx.eligible(b) & ctx.eligible(d))
-        ]
-        if cands:
-            b = max(cands, key=lambda b: ctx.delta(b, i))
+        if (b := _best_sub(ctx, i, d, bench_all, used)) is not None:
             used.add(b)
             subs.append((d, b))
     effective = [pid for pid in roster if pid in starters and pid not in dnp] + [b for _, b in subs]

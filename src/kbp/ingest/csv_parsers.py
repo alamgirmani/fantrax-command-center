@@ -452,40 +452,54 @@ def _matchup_row(gw: str, r: Sequence[str]) -> Matchup:
 # ---------------------------------------------------------------------------
 
 
+def _cell(row: Sequence[str], idx: Mapping[str, int], column: str, default: str = "") -> str:
+    """The cell under `column`, or `default` when the column is missing or the row is short."""
+    i = idx.get(column)
+    return row[i] if i is not None and i < len(row) else default
+
+
+def _roster_header(row: Sequence[str], header: list[str] | None) -> tuple[list[str] | None, bool]:
+    """Track the column header through a roster export. Returns (header now in force, whether `row` was consumed
+    as structure: a blank line, a section title, a header or a totals row)."""
+    if len(row) == 0 or (len(row) == 1 and (row[0] or "").strip() == ""):
+        return None, True
+    if len(row) >= 2 and row[0] == "" and row[1] in ("Goalkeeper", "Outfielder"):
+        return None, True
+    if row[0] == "ID":
+        return list(row), True
+    if row[0] == "" and len(row) >= 2 and row[1] == "Totals":
+        return header, True
+    return header, False
+
+
+def _roster_player(row: Sequence[str], header: Sequence[str]) -> tuple[str, dict[str, Any]] | None:
+    """(pid, player line) from one data row, or None when it carries no id."""
+    idx = {h: i for i, h in enumerate(header)}
+    pid = _cell(row, idx, "ID").strip("*")
+    if not pid:
+        return None
+    return pid, {
+        "name": _cell(row, idx, "Player", pid),
+        "pos": _cell(row, idx, "Pos").split(",")[0].strip(),
+        "team": _cell(row, idx, "Team") if "Team" in idx and idx["Team"] < len(row) else None,
+        "status": _cell(row, idx, "Status") if "Status" in idx and idx["Status"] < len(row) else None,
+        "FPts": _f(row, idx, "Fantasy Points"),
+        "FPG": _f(row, idx, "Average Fantasy Points per Game"),
+        "GP": int(_f(row, idx, "GP")),
+    }
+
+
 def parse_team_roster_file(text: str) -> dict[str, dict[str, Any]]:
     """Parses one FantraxTeamRoster<manager>.csv export. Returns
     {pid: {name, pos, team, status, FPts, FPG, GP}} for every player on that
     manager's roster (both Act/starting and Res/bench), skipping the
     "Totals" trailer rows and section-header rows."""
-    raw_rows = _read_rows(text)
     out: dict[str, dict[str, Any]] = {}
     header: list[str] | None = None
-    for r in raw_rows:
-        if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
-            header = None
+    for row in _read_rows(text):
+        header, structural = _roster_header(row, header)
+        if structural or header is None:
             continue
-        if len(r) >= 2 and r[0] == "" and r[1] in ("Goalkeeper", "Outfielder"):
-            header = None
-            continue
-        if r[0] == "ID":
-            header = r
-            continue
-        if r[0] == "" and len(r) >= 2 and r[1] == "Totals":
-            continue
-        if header is None:
-            continue
-        idx = {h: i for i, h in enumerate(header)}
-        raw_id = r[idx["ID"]] if "ID" in idx and idx["ID"] < len(r) else ""
-        pid = raw_id.strip("*")
-        if not pid:
-            continue
-        out[pid] = {
-            "name": r[idx["Player"]] if "Player" in idx and idx["Player"] < len(r) else pid,
-            "pos": (r[idx["Pos"]] if "Pos" in idx and idx["Pos"] < len(r) else "").split(",")[0].strip(),
-            "team": r[idx["Team"]] if "Team" in idx and idx["Team"] < len(r) else None,
-            "status": r[idx["Status"]] if "Status" in idx and idx["Status"] < len(r) else None,
-            "FPts": _f(r, idx, "Fantasy Points"),
-            "FPG": _f(r, idx, "Average Fantasy Points per Game"),
-            "GP": int(_f(r, idx, "GP")),
-        }
+        if player := _roster_player(row, header):
+            out[player[0]] = player[1]
     return out

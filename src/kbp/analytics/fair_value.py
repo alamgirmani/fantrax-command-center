@@ -1,7 +1,7 @@
 """What the money bought: dollars per fantasy point for rostered players, and how auction dollars compare with
 waiver dollars (this season live, and across the two prior seasons)."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from kbp.domain.rules import owner_points
 from kbp.ingest import loaders
@@ -93,34 +93,33 @@ def _dpp(rows: Sequence[Row]) -> Row:
     }
 
 
+def _waiver_bucket(gw: int) -> str | None:
+    return next((label for label, lo, hi in WAIVER_GW_BUCKETS if lo <= gw <= hi), None)
+
+
+def _historical_claim(season: str, r: Mapping[str, str], season_fpts: Mapping[str, float]) -> Row | None:
+    """One past paid claim as a $/pt sample, or None when it has no bid, no points, no gameweek or no bucket."""
+    bid = to_float(r.get("Bid"), None)
+    fpts = season_fpts.get(loaders.player_key(r.get("Player")))
+    gw = to_float(r.get("Gameweek"), None)
+    if r.get("Type") != "Claim" or not bid or bid <= 0 or not fpts or fpts <= 0 or gw is None:
+        return None
+    if (bucket := _waiver_bucket(int(gw))) is None:
+        return None
+    return {"season": season, "player": r.get("Player"), "bid": bid, "fpts": fpts, "gw": int(gw), "bucket": bucket}
+
+
 def historical_waiver_market_efficiency() -> Row:
     """$/pt of every paid waiver claim across the two prior full seasons, bucketed by when in the season the
     claim was made (WAIVER_GW_BUCKETS). Every claim with a positive bid counts, so this sample is not filtered by
     survival."""
-    rows = []
+    rows: list[Row] = []
     for season, claims_file, players_file in HIST_SEASONS:
         season_fpts = loaders.load_historical_season_fpts(players_file)
         if not season_fpts:
             continue
-        for r in loaders.load_historical_claims(claims_file):
-            if r.get("Type") != "Claim":
-                continue
-            bid = to_float(r.get("Bid"), None)
-            if not bid or bid <= 0:
-                continue
-            fpts = season_fpts.get(loaders.player_key(r.get("Player")))
-            if not fpts or fpts <= 0:
-                continue
-            gw = to_float(r.get("Gameweek"), None)
-            if gw is None:
-                continue
-            gw = int(gw)
-            bucket = next((label for label, lo, hi in WAIVER_GW_BUCKETS if lo <= gw <= hi), None)
-            if not bucket:
-                continue
-            rows.append(
-                {"season": season, "player": r.get("Player"), "bid": bid, "fpts": fpts, "gw": gw, "bucket": bucket}
-            )
+        sample = (_historical_claim(season, r, season_fpts) for r in loaders.load_historical_claims(claims_file))
+        rows += [row for row in sample if row is not None]
     overall = _dpp(rows)
     by_bucket = {label: _dpp([r for r in rows if r["bucket"] == label]) for label, _, _ in WAIVER_GW_BUCKETS}
     return {"rows": rows, "overall": overall, "byBucket": by_bucket}

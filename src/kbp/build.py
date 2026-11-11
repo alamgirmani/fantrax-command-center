@@ -77,38 +77,41 @@ def expand(patterns: Iterable[str]) -> list[Path]:
     return sorted(out)
 
 
+def _module_file(module: str) -> Path | None:
+    """The source file behind a dotted kbp module name (a package's __init__ for a package), if there is one."""
+    base = SRC / Path(*module.split("."))
+    for candidate in (base.with_suffix(".py"), base / "__init__.py"):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _kbp_imports(tree: ast.AST) -> list[str]:
+    """The kbp modules a parsed file imports, including `from kbp.x import y` where y is itself a module."""
+    found: list[str] = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("kbp"):
+            found.append(n.module)
+            found += [f"{n.module}.{a.name}" for a in n.names if _module_file(f"{n.module}.{a.name}") is not None]
+        elif isinstance(n, ast.Import):
+            found += [a.name for a in n.names if a.name.startswith("kbp")]
+    return found
+
+
 def module_closure(module: str) -> list[Path]:
     """Source files of `module` and every kbp module it imports, directly or transitively."""
-    seen, todo = set(), [module]
+    seen: set[str] = set()
+    todo = [module]
+    files: set[Path] = set()
     while todo:
         m = todo.pop()
         if m in seen:
             continue
         seen.add(m)
-        base = SRC / Path(*m.split("."))
-        f = base.with_suffix(".py") if base.with_suffix(".py").exists() else base / "__init__.py"
-        if not f.exists():
-            continue
-        for n in ast.walk(ast.parse(f.read_text())):
-            if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("kbp"):
-                todo.append(n.module)
-                todo += [
-                    f"{n.module}.{a.name}"
-                    for a in n.names
-                    if (SRC / Path(*n.module.split(".")) / f"{a.name}.py").exists()
-                ]
-            elif isinstance(n, ast.Import):
-                todo += [a.name for a in n.names if a.name.startswith("kbp")]
-    return sorted(
-        {
-            (SRC / Path(*m.split("."))).with_suffix(".py")
-            if (SRC / Path(*m.split("."))).with_suffix(".py").exists()
-            else SRC / Path(*m.split(".")) / "__init__.py"
-            for m in seen
-            if (SRC / Path(*m.split("."))).with_suffix(".py").exists()
-            or (SRC / Path(*m.split(".")) / "__init__.py").exists()
-        }
-    )
+        if (f := _module_file(m)) is not None:
+            files.add(f)
+            todo += _kbp_imports(ast.parse(f.read_text()))
+    return sorted(files)
 
 
 def hash_inputs(files: Iterable[Path], extra: str = "") -> str:

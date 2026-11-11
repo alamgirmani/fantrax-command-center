@@ -2,7 +2,8 @@
 manager's waiver adds beat matched free agents, and do clean sheets and goals against persist."""
 
 import collections
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -103,62 +104,86 @@ def recency_table(state: SeasonState) -> Row | None:
 
 
 # --------------------------------------------------------------------------
+@dataclass(frozen=True)
+class _PointsTable:
+    """Per-player, per-gameweek (games, points) with the rates the claim study needs."""
+
+    table: Mapping[Pid, Mapping[int, tuple[float, float, str]]]
+    weeks: int
+
+    def week(self, pid: Pid, i: int) -> tuple[float, float]:
+        v = self.table.get(pid, {}).get(i)
+        return (v[0], v[1]) if v else (0, 0.0)
+
+    def pre_rate(self, pid: Pid, g: int) -> tuple[float, float]:
+        """(games, points per game) before the claim's gameweek."""
+        pre = [self.week(pid, i) for i in range(0, g - 1)]
+        gp = sum(a for a, _ in pre)
+        return gp, (sum(b for _, b in pre) / gp if gp else 0.0)
+
+    def per_week_after(self, pid: Pid, g: int) -> float:
+        return sum(self.week(pid, i)[1] for i in range(g - 1, self.weeks)) / (self.weeks - (g - 1))
+
+
+def _matched_controls(
+    state: SeasonState,
+    tbl: _PointsTable,
+    pid: Pid,
+    g: int,
+    prefpg: float,
+    owned: Mapping[int, set[Pid]],
+    ctrl_band: float,
+) -> list[float]:
+    """Points per week after gameweek g of the players who could have been claimed instead: same position,
+    unowned at the prior lock, with a similar points-per-game before it."""
+    last_stats = state["player_weeks"][-1]["stats"]
+
+    def pos_of(p: Pid) -> str | None:
+        stat = last_stats.get(p)
+        return stat["pos"] if stat else None
+
+    def similar(q: Pid) -> bool:
+        qgp, qfpg = tbl.pre_rate(q, g)
+        return qgp >= 1 and abs(qfpg - prefpg) <= ctrl_band
+
+    return [
+        tbl.per_week_after(q, g)
+        for q in state["player_weeks"][g - 2]["stats"]
+        if q != pid and q not in owned.get(g - 1, set()) and pos_of(q) == pos_of(pid) and similar(q)
+    ]
+
+
 def claim_alpha(state: SeasonState, ctrl_band: float = 2.0, min_ctrl: int = 5) -> Row | None:
     """For each completed claim with at least one later gameweek: points per week
     of the added player after the claim minus the average of matched free
     agents (same position, similar pre-claim FP/G, unowned at the prior lock)."""
-    pw = state["player_weeks"]
-    nW = len(pw)
-    t = player_week_table(state)
-    pos = {pid: row["pos"] for pid, row in pw[-1]["stats"].items()}
-
-    def wk(pid: Pid, i: int) -> tuple[float, float]:
-        v = t.get(pid, {}).get(i)
-        return (v[0], v[1]) if v else (0, 0.0)
-
-    def pre_rate(pid: Pid, g: int) -> tuple[float, float]:
-        """(games, points per game) before the claim's gameweek."""
-        pre = [wk(pid, i) for i in range(0, g - 1)]
-        gp = sum(a for a, _ in pre)
-        return gp, (sum(b for _, b in pre) / gp if gp else 0.0)
-
-    def similar(q: Pid, g: int, prefpg: float) -> bool:
-        qgp, qfpg = pre_rate(q, g)
-        return qgp >= 1 and abs(qfpg - prefpg) <= ctrl_band
-
-    def per_week_after(pid: Pid, g: int) -> float:
-        return sum(wk(pid, i)[1] for i in range(g - 1, nW)) / (nW - (g - 1))
-
+    n_weeks = len(state["player_weeks"])
+    tbl = _PointsTable(player_week_table(state), n_weeks)
     owned = {
         g: {p for ids in state["team_rosters"].get(gameweek.label(g), {}).values() for p in ids}
-        for g in range(1, nW + 1)
+        for g in range(1, n_weeks + 1)
     }
     out: list[Row] = []
     for c in state["claim_pairs"]:
         g = gameweek.number(c["gw"])
         pid = c.get("addPid")
-        if not pid or g is None or g > nW or g < 2:
+        if not pid or g is None or not 2 <= g <= n_weeks:
             continue
-        gp, prefpg = pre_rate(pid, g)
+        gp, prefpg = tbl.pre_rate(pid, g)
         if gp < 1:
             continue
-        ctrl = [
-            per_week_after(q, g)
-            for q in pw[g - 2]["stats"]
-            if q != pid and q not in owned.get(g - 1, set()) and pos.get(q) == pos.get(pid) and similar(q, g, prefpg)
-        ]
-        if len(ctrl) < min_ctrl:
-            continue
-        out.append(
-            {
-                "mgr": c["manager"],
-                "alpha": per_week_after(pid, g) - float(np.mean(ctrl)),
-                "name": c["addPlayer"],
-                "gw": g,
-                "bid": c.get("bid") or 0,
-                "pool": c.get("pool"),
-            }
-        )
+        ctrl = _matched_controls(state, tbl, pid, g, prefpg, owned, ctrl_band)
+        if len(ctrl) >= min_ctrl:
+            out.append(
+                {
+                    "mgr": c["manager"],
+                    "alpha": tbl.per_week_after(pid, g) - float(np.mean(ctrl)),
+                    "name": c["addPlayer"],
+                    "gw": g,
+                    "bid": c.get("bid") or 0,
+                    "pool": c.get("pool"),
+                }
+            )
     return _alpha_summary(out) if out else None
 
 

@@ -10,6 +10,65 @@ from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
 from kbp.records import ClaimPair, FailedBid, Row
 
 
+def _failed_bids(rows: Sequence[Row]) -> list[Row]:
+    """A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores."""
+    return [{**r, "dt": str(r["dt"]) if r["dt"] else ""} for r in rows if r["gw"] == "" and r["type"] == "Claim"]
+
+
+def _pair(
+    mgr: str,
+    claim: Row,
+    drop: Row,
+    names: PlayerNameIndex,
+    players_index: Mapping[str, Mapping[str, Any]],
+    season_fpts_fn: SeasonFptsFn,
+) -> Row:
+    """One executed claim joined with the drop that paid for it, with both players' ids, values and points."""
+    add_pid = names.find(claim["player"], claim.get("playerTeam"))
+    drop_pid = names.find(drop["player"], drop.get("playerTeam"))
+    add_p = players_index.get(add_pid) if add_pid else None
+    drop_p = players_index.get(drop_pid) if drop_pid else None
+    return {
+        "manager": mgr,
+        "dt": claim["dt"].isoformat() if claim["dt"] else None,
+        "gw": claim["gw"],
+        "bid": claim["bid"],
+        "pool": classify_claim_pool(claim["bid"]),
+        "addPlayer": claim["player"],
+        "addTeam": claim["playerTeam"],
+        "addPos": claim["pos"],
+        "addPid": add_pid,
+        "dropPlayer": drop["player"],
+        "dropTeam": drop["playerTeam"],
+        "dropPos": drop["pos"],
+        "dropPid": drop_pid,
+        "addFairValue": add_p.get("fairValue") if add_p else None,
+        "addVerdict": add_p.get("verdict") if add_p else None,
+        "dropFairValue": drop_p.get("fairValue") if drop_p else None,
+        "addFPts": season_fpts_fn(add_pid) if add_pid else None,
+        "dropFPts": season_fpts_fn(drop_pid) if drop_pid else None,
+    }
+
+
+def _pair_manager(
+    mgr: str,
+    rows: Sequence[Row],
+    names: PlayerNameIndex,
+    players_index: Mapping[str, Mapping[str, Any]],
+    season_fpts_fn: SeasonFptsFn,
+) -> tuple[list[Row], list[Row]]:
+    """One manager's claims and drops, oldest first, paired in order. Returns (pairs, the claims and drops left
+    over when the counts differ)."""
+    rows = sorted(rows, key=lambda r: (r["dt"] or datetime.min, r["__i"]))
+    claims = [r for r in rows if r["type"] == "Claim"]
+    drops = [r for r in rows if r["type"] == "Drop"]
+    n = min(len(claims), len(drops))
+    pairs = [_pair(mgr, claims[i], drops[i], names, players_index, season_fpts_fn) for i in range(n)]
+    unmatched = [{"manager": mgr, "type": "Claim-only", "player": c["player"], "bid": c["bid"]} for c in claims[n:]]
+    unmatched += [{"manager": mgr, "type": "Drop-only", "player": d["player"]} for d in drops[n:]]
+    return pairs, unmatched
+
+
 def pair_claims(
     rows: Sequence[Row], players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> Row:
@@ -19,58 +78,19 @@ def pair_claims(
     A claim with no gameweek lost the bid and goes to `failedBids`. Returns {'pairs' (newest first), 'unmatched'
     (a claim or a drop with no partner), 'failedBids'}."""
     names = PlayerNameIndex(players_index)
-
-    executed = [r for r in rows if r["gw"] != ""]
-    # A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores.
-    failed_bids = [{**r, "dt": str(r["dt"]) if r["dt"] else ""} for r in rows if r["gw"] == "" and r["type"] == "Claim"]
     by_mgr: dict[str, list[Row]] = {}
-    for r in executed:
-        by_mgr.setdefault(r["manager"], []).append(r)
+    for r in rows:
+        if r["gw"] != "":
+            by_mgr.setdefault(r["manager"], []).append(r)
 
     pairs: list[Row] = []
     unmatched: list[Row] = []
-    for mgr, g in by_mgr.items():
-        g = sorted(g, key=lambda r: (r["dt"] or datetime.min, r["__i"]))
-        claims = [r for r in g if r["type"] == "Claim"]
-        drops = [r for r in g if r["type"] == "Drop"]
-        n = min(len(claims), len(drops))
-        for i in range(n):
-            c, d = claims[i], drops[i]
-            add_pid, drop_pid = (
-                names.find(c["player"], c.get("playerTeam")),
-                names.find(d["player"], d.get("playerTeam")),
-            )
-            add_p = players_index.get(add_pid) if add_pid else None
-            drop_p = players_index.get(drop_pid) if drop_pid else None
-            pairs.append(
-                {
-                    "manager": mgr,
-                    "dt": c["dt"].isoformat() if c["dt"] else None,
-                    "gw": c["gw"],
-                    "bid": c["bid"],
-                    "pool": classify_claim_pool(c["bid"]),
-                    "addPlayer": c["player"],
-                    "addTeam": c["playerTeam"],
-                    "addPos": c["pos"],
-                    "addPid": add_pid,
-                    "dropPlayer": d["player"],
-                    "dropTeam": d["playerTeam"],
-                    "dropPos": d["pos"],
-                    "dropPid": drop_pid,
-                    "addFairValue": add_p.get("fairValue") if add_p else None,
-                    "addVerdict": add_p.get("verdict") if add_p else None,
-                    "dropFairValue": drop_p.get("fairValue") if drop_p else None,
-                    "addFPts": season_fpts_fn(add_pid) if add_pid else None,
-                    "dropFPts": season_fpts_fn(drop_pid) if drop_pid else None,
-                }
-            )
-        unmatched.extend(
-            {"manager": mgr, "type": "Claim-only", "player": c["player"], "bid": c["bid"]} for c in claims[n:]
-        )
-        unmatched.extend({"manager": mgr, "type": "Drop-only", "player": d["player"]} for d in drops[n:])
-
+    for mgr, group in by_mgr.items():
+        mgr_pairs, mgr_unmatched = _pair_manager(mgr, group, names, players_index, season_fpts_fn)
+        pairs += mgr_pairs
+        unmatched += mgr_unmatched
     pairs.sort(key=lambda p: p["dt"] or "", reverse=True)
-    return {"pairs": pairs, "unmatched": unmatched, "failedBids": failed_bids}
+    return {"pairs": pairs, "unmatched": unmatched, "failedBids": _failed_bids(rows)}
 
 
 def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair]) -> Row:

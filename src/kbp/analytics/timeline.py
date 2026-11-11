@@ -1,7 +1,8 @@
 """Who held which player, and when: the ownership timeline built from the draft, claims and trades, and the
 manager-behaviour reads taken from it (drop patterns, reactive pickups, holding a faded player too long)."""
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
+from itertools import chain
 from typing import Any
 
 from kbp.analytics.players import recent_window_avg
@@ -119,37 +120,45 @@ def build_asset_timeline(
 type Event = tuple[str, str, Manager | None, GwLabel | None, float | None]  # (dt, kind, manager, gw, bid)
 
 
+def _auction_events(
+    known: Mapping[str, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
+) -> Iterator[tuple[Pid, Event]]:
+    """The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
+    taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted."""
+    picks: Sequence[Mapping[str, Any]] = draft_picks or [
+        {"manager": p.get("owner"), "bid": p.get("bid"), "playerId": pid} for pid, p in known.items() if p.get("owned")
+    ]
+    for pick in picks:
+        yield pick["playerId"], ("", "auction", pick["manager"], None, pick["bid"])
+
+
+def _claim_events(state: SeasonState) -> Iterator[tuple[Pid, Event]]:
+    for pair in state.get("claim_pairs") or []:
+        dt = pair.get("dt") or ""
+        if add_pid := pair.get("addPid"):
+            yield add_pid, (dt, "waiver_add", pair["manager"], pair.get("gw"), pair.get("bid"))
+        if drop_pid := pair.get("dropPid"):
+            yield drop_pid, (dt, "drop", None, pair.get("gw"), None)
+
+
+def _trade_events(state: SeasonState, names: PlayerNameIndex) -> Iterator[tuple[Pid, Event]]:
+    for evt in state.get("trade_events") or []:
+        for asset in evt.get("assets", []):
+            if asset.get("type") != "player":
+                continue
+            if pid := names.find(asset.get("player"), asset.get("team")):
+                yield pid, (evt.get("dt") or "", "trade_in", asset.get("to"), evt.get("gw"), None)
+
+
 def _ownership_events(
     state: SeasonState, known: Mapping[str, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
 ) -> dict[Pid, list[Event]]:
     """{pid: [(dt, kind, manager_or_None, gw, bid)]}: the auction, every waiver add/drop and every trade."""
     events: dict[Pid, list[Event]] = {}
-    names = PlayerNameIndex(known)
-
-    # The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
-    # taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted.
-    picks: Sequence[Mapping[str, Any]] = draft_picks or [
-        {"manager": p.get("owner"), "bid": p.get("bid"), "playerId": pid} for pid, p in known.items() if p.get("owned")
-    ]
-    for pick in picks:
-        events.setdefault(pick["playerId"], []).append(("", "auction", pick["manager"], None, pick["bid"]))
-
-    for pair in state.get("claim_pairs") or []:
-        dt = pair.get("dt") or ""
-        add_pid, drop_pid = pair.get("addPid"), pair.get("dropPid")
-        if add_pid:
-            events.setdefault(add_pid, []).append((dt, "waiver_add", pair["manager"], pair.get("gw"), pair.get("bid")))
-        if drop_pid:
-            events.setdefault(drop_pid, []).append((dt, "drop", None, pair.get("gw"), None))
-
-    for evt in state.get("trade_events") or []:
-        dt = evt.get("dt") or ""
-        for asset in evt.get("assets", []):
-            if asset.get("type") != "player":
-                continue
-            pid = names.find(asset.get("player"), asset.get("team"))
-            if pid:
-                events.setdefault(pid, []).append((dt, "trade_in", asset.get("to"), evt.get("gw"), None))
+    for pid, event in chain(
+        _auction_events(known, draft_picks), _claim_events(state), _trade_events(state, PlayerNameIndex(known))
+    ):
+        events.setdefault(pid, []).append(event)
     return events
 
 

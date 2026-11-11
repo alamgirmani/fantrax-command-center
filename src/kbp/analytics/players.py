@@ -195,6 +195,28 @@ ENGINE_MISMATCH_BIG_SPENDER_HINTS = ["Explosive Bidder", "Chases Big Names", "Pr
 ENGINE_MISMATCH_WAIVER_HINTS = ["Waiver Wizard", "Quietly Efficient", "Value Hunter", "Risk-Averse"]
 
 
+def _mentions(label: str, hints: Sequence[str]) -> bool:
+    return any(h.lower() in label.lower() for h in hints)
+
+
+def _engine_verdict(flag: str, premium_share: float, note: str) -> Row:
+    return {"flag": flag, "premiumShare": premium_share, "note": note}
+
+
+def _big_spender_mismatch(premium_share: float, buckets: Sequence[Row]) -> str | None:
+    """The note when a big-money label's points mostly come from cheaper tiers, else None."""
+    non_premium = [b for b in buckets if b["tier"] != "Premium" and b["fpts"] > 0]
+    top = max(non_premium, key=lambda b: b["share"]) if non_premium else None
+    if premium_share < 30 and top and top["share"] >= 35:
+        return (
+            f"Archetype leans on big-money/marquee buys, but only {premium_share:.0f}% of this "
+            f"season's live points are Premium-tier so far — the real engine right now is "
+            f"{top['label']} ({top['share']:.0f}%). Small early sample; "
+            f"worth re-checking as the season fills in."
+        )
+    return None
+
+
 def engine_archetype_mismatch(manager: Manager, engines_row: Row | None, archetype_label: str | None) -> Row | None:
     """Does a manager's live value-tier mix match what his preseason archetype label implies? A label about
     chasing big names whose points mostly come from cheap waiver finds (or a "waiver wizard" label driven by
@@ -205,48 +227,31 @@ def engine_archetype_mismatch(manager: Manager, engines_row: Row | None, archety
     if not engines_row or not engines_row.get("buckets"):
         return None
     buckets = engines_row["buckets"]
-    premium_share = round(sum(b["share"] for b in buckets if b["tier"] == "Premium"), 1)
-    non_premium = [b for b in buckets if b["tier"] != "Premium" and b["fpts"] > 0]
-    top_non_premium = max(non_premium, key=lambda b: b["share"]) if non_premium else None
+    share = round(sum(b["share"] for b in buckets if b["tier"] == "Premium"), 1)
     label = archetype_label or ""
-    implies_big = any(h.lower() in label.lower() for h in ENGINE_MISMATCH_BIG_SPENDER_HINTS)
-    implies_value = any(h.lower() in label.lower() for h in ENGINE_MISMATCH_WAIVER_HINTS)
+    implies_big = _mentions(label, ENGINE_MISMATCH_BIG_SPENDER_HINTS)
+    implies_value = _mentions(label, ENGINE_MISMATCH_WAIVER_HINTS)
 
-    if implies_big and premium_share < 30 and top_non_premium and top_non_premium["share"] >= 35:
-        return {
-            "flag": "mismatch",
-            "premiumShare": premium_share,
-            "note": (
-                f"Archetype leans on big-money/marquee buys, but only {premium_share:.0f}% of this "
-                f"season's live points are Premium-tier so far — the real engine right now is "
-                f"{top_non_premium['label']} ({top_non_premium['share']:.0f}%). Small early sample; "
-                f"worth re-checking as the season fills in."
-            ),
-        }
-    if implies_value and premium_share >= 45:
-        return {
-            "flag": "mismatch",
-            "premiumShare": premium_share,
-            "note": (
-                f"Archetype leans value/waiver, but {premium_share:.0f}% of live points are coming "
-                f"from Premium-tier picks so far — playing against type this season, or the label "
-                f"needs revisiting. Small early sample."
-            ),
-        }
+    if implies_big and (note := _big_spender_mismatch(share, buckets)):
+        return _engine_verdict("mismatch", share, note)
+    if implies_value and share >= 45:
+        return _engine_verdict(
+            "mismatch",
+            share,
+            f"Archetype leans value/waiver, but {share:.0f}% of live points are coming "
+            f"from Premium-tier picks so far — playing against type this season, or the label "
+            f"needs revisiting. Small early sample.",
+        )
     if not implies_big and not implies_value:
-        return {
-            "flag": "untested on this axis",
-            "premiumShare": premium_share,
-            "note": (
-                f"This archetype label doesn't make a clear spend-tier claim to test — Premium-tier "
-                f"share of live points is {premium_share:.0f}% for reference."
-            ),
-        }
-    return {
-        "flag": "no contradiction yet",
-        "premiumShare": premium_share,
-        "note": (
-            f"Premium-tier share of live points: {premium_share:.0f}%. Nothing here yet contradicts "
-            f"the preseason label — not the same as confirming it, just no mismatch detected so far."
-        ),
-    }
+        return _engine_verdict(
+            "untested on this axis",
+            share,
+            f"This archetype label doesn't make a clear spend-tier claim to test — Premium-tier "
+            f"share of live points is {share:.0f}% for reference.",
+        )
+    return _engine_verdict(
+        "no contradiction yet",
+        share,
+        f"Premium-tier share of live points: {share:.0f}%. Nothing here yet contradicts "
+        f"the preseason label — not the same as confirming it, just no mismatch detected so far.",
+    )

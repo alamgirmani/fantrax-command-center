@@ -44,6 +44,44 @@ def _counts_suffix(row: Row) -> str:
     return f" ({waiver}; {trades})"
 
 
+def _pace_outcome(expects_hot: bool, expects_cold: bool, ratio: float) -> tuple[str, str, str, str | None]:
+    """(tag, label, detail, direction) once the archetype makes a churn claim and a historical baseline exists."""
+    if expects_hot and ratio >= HOLDS_HOT_AT:
+        return (
+            "holding",
+            "archetype holding",
+            f"Labeled a high-churn archetype — running at {ratio:.1f}× their own historical waiver pace so far, which matches.",
+            None,
+        )
+    if expects_cold and ratio <= HOLDS_COLD_AT:
+        return (
+            "holding",
+            "archetype holding",
+            f"Labeled a low-churn archetype — running at {ratio:.1f}× their own historical pace, quieter than the league, which matches.",
+            None,
+        )
+    if expects_hot and ratio < DIVERGES_QUIET_BELOW:
+        return (
+            "diverging",
+            "diverging — quieter than usual",
+            f"Labeled a high-churn archetype, but only running at {ratio:.1f}× their own historical pace so far.",
+            "quieter",
+        )
+    if expects_cold and ratio > DIVERGES_BUSY_ABOVE:
+        return (
+            "diverging",
+            "diverging — busier than usual",
+            f"Labeled a low-churn archetype, but running at {ratio:.1f}× their own historical pace — well above their own history.",
+            "busier",
+        )
+    return (
+        "mixed",
+        "partial match",
+        f"Running at {ratio:.1f}× historical pace — not a clean confirm or diverge yet.",
+        None,
+    )
+
+
 def pace_verdict(row: Row, archetype: str | None) -> Row:
     """Does the archetype's implied churn frequency (if it makes one) match this manager's live waiver pace
     against their own two-season history, prorated to the gameweeks played? Returns tag, ratio and plain-text
@@ -66,35 +104,7 @@ def pace_verdict(row: Row, archetype: str | None) -> Row:
         )
     if ratio is None:
         return verdict("early", "too early to say", "No usable historical waiver baseline for this manager yet.")
-    if expects_hot and ratio >= HOLDS_HOT_AT:
-        return verdict(
-            "holding",
-            "archetype holding",
-            f"Labeled a high-churn archetype — running at {ratio:.1f}× their own historical waiver pace so far, which matches.",
-        )
-    if expects_cold and ratio <= HOLDS_COLD_AT:
-        return verdict(
-            "holding",
-            "archetype holding",
-            f"Labeled a low-churn archetype — running at {ratio:.1f}× their own historical pace, quieter than the league, which matches.",
-        )
-    if expects_hot and ratio < DIVERGES_QUIET_BELOW:
-        return verdict(
-            "diverging",
-            "diverging — quieter than usual",
-            f"Labeled a high-churn archetype, but only running at {ratio:.1f}× their own historical pace so far.",
-            "quieter",
-        )
-    if expects_cold and ratio > DIVERGES_BUSY_ABOVE:
-        return verdict(
-            "diverging",
-            "diverging — busier than usual",
-            f"Labeled a low-churn archetype, but running at {ratio:.1f}× their own historical pace — well above their own history.",
-            "busier",
-        )
-    return verdict(
-        "mixed", "partial match", f"Running at {ratio:.1f}× historical pace — not a clean confirm or diverge yet."
-    )
+    return verdict(*_pace_outcome(expects_hot, expects_cold, ratio))
 
 
 def most_lost_to(misses: Sequence[Row]) -> tuple[str, int, int] | None:
