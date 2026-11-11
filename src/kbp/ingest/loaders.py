@@ -18,13 +18,13 @@ from kbp.paths import API_DIR, RAW_SEASON, REFERENCE, SCORING_RULES
 from kbp.records import DraftPick, Manager, Row
 
 
-def load_mgr_txn(path: Path = REFERENCE / "manager_txn_summary.csv") -> dict[str, dict[str, float | None]]:
-    out: dict[str, dict[str, float | None]] = {}
+def load_mgr_txn(path: Path = REFERENCE / "manager_txn_summary.csv") -> dict[Manager, dict[str, float | None]]:
+    out: dict[Manager, dict[str, float | None]] = {}
     with open(path) as f:
         reader = csv.DictReader(f)
         first_key = (reader.fieldnames or [""])[0]  # blank header holding the manager name
         for r in reader:
-            out[r[first_key]] = {
+            out[Manager(r[first_key])] = {
                 "waiverMoves": float(r["waiver_moves"]) if r.get("waiver_moves") not in (None, "") else None,
                 "trades": float(r["trades"]) if r.get("trades") not in (None, "") else None,
             }
@@ -49,7 +49,7 @@ def load_scoring_rules() -> dict[str, Any]:
     return json.loads(Path(SCORING_RULES).read_text())
 
 
-def load_manager_profiles() -> dict[str, Row]:
+def load_manager_profiles() -> dict[Manager, Row]:
     """Each manager's pre-season archetype profile, by manager name."""
     return json.loads((REFERENCE / "manager_profiles_v2.json").read_text())
 

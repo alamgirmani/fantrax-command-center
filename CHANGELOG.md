@@ -9,7 +9,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [0.3.0] - 2026-11-11
 
 ### Added
-- **Schema versioning.** `meta.schema_version` is now 2. `kbp.ingest.migrations` upgrades an older state file on load
+- **Schema versioning.** `meta.schema_version` is now 3 (v1 added provenance; v2 to v3 dropped a leaked helper key). `kbp.ingest.migrations` upgrades an older state file on load
   and refuses a newer one; `kbp migrate` rewrites the live file in the current shape (previous copy kept as `.prev`).
 - **Provenance.** `state["provenance"]` records, for every stored lineup (per gameweek and manager) and every matchup
   week, how it arrived (`api_pull`, `roster_csv`, `matchups_csv`, `typed`, `lineup_log`) and from which file, and how
@@ -30,6 +30,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   diffed as text).
 
 ### Changed
+- **Schema v3**: every stored shape is a strict pydantic model (unknown keys are refused), and failed bids no longer
+  carry the parse-order helper `__i` (migrated by `kbp migrate`). `Pid`, `Manager` and `GwLabel` are distinct types
+  (ADR 0008).
 - `weekly.run_weekly_update(gw_label, inputs: WeekInputs, *, state_path, players, lg)` replaces the 14-parameter
   signature; `replay.week_inputs` returns a `WeekInputs`.
 - Matchup scores follow the standings (ADR 0003): the export's block replaces a stored week only for the run's own

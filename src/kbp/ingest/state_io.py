@@ -153,8 +153,8 @@ def _csv_rows(path: str | Path) -> Iterator[dict[str, str]]:
         yield from csv.DictReader(f)
 
 
-def _row_pid(r: Mapping[str, str]) -> str:
-    return r.get("PlayerID") or (r.get("ID") or "").strip("*")
+def _row_pid(r: Mapping[str, str]) -> Pid:
+    return Pid(r.get("PlayerID") or (r.get("ID") or "").strip("*"))
 
 
 def _unowned_player(pid: Pid, r: Mapping[str, str]) -> Player:

@@ -132,7 +132,7 @@ type Event = tuple[str, str, Manager | None, GwLabel | None, float | None]  # (d
 
 
 def _auction_events(
-    known: Mapping[str, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
+    known: Mapping[Pid, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
 ) -> Iterator[tuple[Pid, Event]]:
     """The auction. Fantrax's draft record is authoritative: the draft-day player index is built from rosters
     taken after the first cuts, so a player drafted and released before GW1 shows there as undrafted."""
@@ -162,7 +162,7 @@ def _trade_events(state: SeasonState, names: PlayerNameIndex) -> Iterator[tuple[
 
 
 def _ownership_events(
-    state: SeasonState, known: Mapping[str, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
+    state: SeasonState, known: Mapping[Pid, Mapping[str, Any]], draft_picks: Sequence[DraftPick] | None
 ) -> dict[Pid, list[Event]]:
     """{pid: [(dt, kind, manager_or_None, gw, bid)]}: the auction, every waiver add/drop and every trade."""
     events: dict[Pid, list[Event]] = {}

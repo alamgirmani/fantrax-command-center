@@ -24,7 +24,7 @@ from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
 from kbp.paths import API_DIR, RAW_SEASON
-from kbp.records import Pid, Row, SeasonState
+from kbp.records import GwLabel, Manager, Pid, Row, SeasonState
 
 # Required to replay a week; the other exports enrich it when present.
 REQUIRED = ("outfield.csv", "goalkeepers.csv")
@@ -44,11 +44,11 @@ def _letters(name: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", name).lower() if "a" <= c <= "z")
 
 
-def roster_paths(folder: Path, managers: Iterable[str]) -> dict[str, Path]:
+def roster_paths(folder: Path, managers: Iterable[Manager]) -> dict[Manager, Path]:
     """{manager: path} for the per-team roster exports in `folder`. Fantrax names them
     `<id>-FantraxTeamRosterKappaBetaPhi<team>.csv` with the team name as bare letters, sometimes cut short
     ("Goal Digger's XI" is `goaldiggers`), so a file belongs to the one manager whose name starts with that slug."""
-    out: dict[str, Path] = {}
+    out: dict[Manager, Path] = {}
     for f in sorted(folder.glob("*FantraxTeamRoster*.csv")):
         m = re.search(r"FantraxTeamRoster.*?Phi(.+)\.csv$", f.name)
         slug = m.group(1) if m else ""
@@ -137,8 +137,8 @@ def find_lineup_log(raw_dir: str | Path = RAW_SEASON) -> Path | None:
     return max(files, key=lambda f: (f.read_text().count("\n"), f.name), default=None)
 
 
-def _matchup_scores(state: SeasonState, label: str) -> dict[str, float]:
-    scores: dict[str, float] = {}
+def _matchup_scores(state: SeasonState, label: GwLabel) -> dict[Manager, float]:
+    scores: dict[Manager, float] = {}
     for m in state["matchups"].get(label, []):
         scores[m["away"]], scores[m["home"]] = m["awayFPts"], m["homeFPts"]
     return scores
@@ -146,9 +146,9 @@ def _matchup_scores(state: SeasonState, label: str) -> dict[str, float]:
 
 def _score_gap(
     state: SeasonState,
-    index: Mapping[str, Mapping[str, Any]],
-    label: str,
-    mgr: str,
+    index: Mapping[Pid, Mapping[str, Any]],
+    label: GwLabel,
+    mgr: Manager,
     roster: Iterable[Pid],
     xi: Iterable[Pid],
 ) -> float:
@@ -161,11 +161,11 @@ def _score_gap(
 
 def _adopt_better_lineups(
     result: Replay,
-    index: Mapping[str, Mapping[str, Any]],
-    label: str,
-    rebuilt: Mapping[str, lineup_log.Squad],
+    index: Mapping[Pid, Mapping[str, Any]],
+    label: GwLabel,
+    rebuilt: Mapping[Manager, lineup_log.Squad],
     log_file: str,
-) -> list[str]:
+) -> list[Manager]:
     """Store, for each manager with a valid rebuilt lineup, the rebuilt one unless the stored XI reproduces the
     official score at least as well. Returns the managers whose lineup came from the log."""
     state, taken = result.state, []
@@ -215,14 +215,16 @@ class LineupFix:
     """What `improve_lineups` changed: per week the managers whose XI now comes from the lineup log, the weeks still
     short of a manager's XI, and the mean gap to the official matchup score before and after."""
 
-    adopted: dict[str, list[str]]
-    missing: list[str]
-    before: dict[str, float]
-    after: dict[str, float]
+    adopted: dict[GwLabel, list[Manager]]
+    missing: list[GwLabel]
+    before: dict[GwLabel, float]
+    after: dict[GwLabel, float]
 
 
-def _mean_gaps(state: SeasonState, index: Mapping[str, Mapping[str, Any]], labels: Iterable[str]) -> dict[str, float]:
-    out: dict[str, float] = {}
+def _mean_gaps(
+    state: SeasonState, index: Mapping[Pid, Mapping[str, Any]], labels: Iterable[GwLabel]
+) -> dict[GwLabel, float]:
+    out: dict[GwLabel, float] = {}
     for label in labels:
         gaps = [
             _score_gap(state, index, label, mgr, state["team_rosters"].get(label, {}).get(mgr, []), xi)

@@ -15,3 +15,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0005](0005-incremental-build-by-content-hash.md) | The build is incremental by content hash and stamps what it was made from | Accepted |
 | [0006](0006-provenance-for-stored-values.md) | Every stored lineup and matchup week records where it came from | Accepted |
 | [0007](0007-quality-gates-and-test-strategy.md) | Quality gates: complexity grade B, branch coverage, properties, nightly mutation testing | Accepted |
+| [0008](0008-typed-ids-and-strict-state-models.md) | Distinct types for player, manager and gameweek ids; a strict model for every stored shape | Accepted |

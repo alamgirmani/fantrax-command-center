@@ -13,7 +13,7 @@ THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not assert
 VERIFY_TOL = 3.0  # a stored lineup this far from the real score is unverified
 
 
-def _sides(m: Matchup) -> tuple[tuple[str, float, str, float], tuple[str, float, str, float]]:
+def _sides(m: Matchup) -> tuple[tuple[Manager, float, Manager, float], tuple[Manager, float, Manager, float]]:
     """A matchup from each side: (manager, own score, opponent, opponent score)."""
     return (
         (m["away"], m["awayFPts"], m["home"], m["homeFPts"]),

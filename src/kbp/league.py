@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 from kbp.paths import CONFIG
+from kbp.records import Manager
 
 
 @dataclass(frozen=True)
@@ -15,11 +16,11 @@ class League:
     league_id: str
     season: str
     season_gws: int
-    user_team: str
-    managers: tuple[str, ...]
+    user_team: Manager
+    managers: tuple[Manager, ...]
     budgets: dict[str, float]
-    renames: dict[str, str]
-    team_ids: dict[str, str]  # Fantrax teamId -> canonical manager
+    renames: dict[str, Manager]  # as spelled in an export -> canonical manager
+    team_ids: dict[str, Manager]  # Fantrax teamId -> canonical manager
     model: dict[str, Any]
     projected: tuple[dict[str, Any], ...]
     departed: frozenset[str] = field(default_factory=frozenset)
@@ -38,21 +39,30 @@ class League:
         return self.budgets["waiver_base"]
 
 
+def _named(mapping: dict[str, str]) -> dict[str, Manager]:
+    """A config table whose values are manager names, with the names typed."""
+    return {key: Manager(name) for key, name in mapping.items()}
+
+
+def _read_overrides(path: Path) -> dict[str, Any]:
+    """The weekly facts file, or nothing when there is none (or it is empty)."""
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
+
+
 def load_league(league_path: str | Path | None = None, overrides_path: str | Path | None = None) -> League:
     league_path = Path(league_path or CONFIG / "league.yaml")
     overrides_path = Path(overrides_path or CONFIG / "overrides.yaml")
     cfg = yaml.safe_load(league_path.read_text(encoding="utf-8"))
-    ov = yaml.safe_load(overrides_path.read_text(encoding="utf-8")) if overrides_path.exists() else {}
-    ov = ov or {}
+    ov = _read_overrides(overrides_path)
     return League(
         league_id=cfg["league_id"],
         season=str(cfg["season"]),
         season_gws=int(cfg["season_gws"]),
-        user_team=cfg["user_team"],
-        managers=tuple(cfg["managers"]),
+        user_team=Manager(cfg["user_team"]),
+        managers=tuple(Manager(m) for m in cfg["managers"]),
         budgets=dict(cfg["budgets"]),
-        renames=dict(cfg["renames"]),
-        team_ids=dict(cfg["team_ids"]),
+        renames=_named(cfg["renames"]),
+        team_ids=_named(cfg["team_ids"]),
         model=dict(cfg["model"]),
         projected=tuple(dict(p) for p in cfg["projected"]),
         departed=frozenset(d["player"] for d in (ov.get("departed") or [])),

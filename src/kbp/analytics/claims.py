@@ -7,7 +7,7 @@ from typing import Any
 
 from kbp.domain.rules import SeasonFptsFn, classify_claim_pool
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
-from kbp.records import ClaimPair, FailedBid, Row
+from kbp.records import ClaimPair, FailedBid, Manager, Pid, Row
 
 
 def _failed_bids(rows: Sequence[Row]) -> list[Row]:
@@ -21,11 +21,11 @@ def _failed_bids(rows: Sequence[Row]) -> list[Row]:
 
 
 def _pair(
-    mgr: str,
+    mgr: Manager,
     claim: Row,
     drop: Row,
     names: PlayerNameIndex,
-    players_index: Mapping[str, Mapping[str, Any]],
+    players_index: Mapping[Pid, Mapping[str, Any]],
     season_fpts_fn: SeasonFptsFn,
 ) -> Row:
     """One executed claim joined with the drop that paid for it, with both players' ids, values and points."""
@@ -56,10 +56,10 @@ def _pair(
 
 
 def _pair_manager(
-    mgr: str,
+    mgr: Manager,
     rows: Sequence[Row],
     names: PlayerNameIndex,
-    players_index: Mapping[str, Mapping[str, Any]],
+    players_index: Mapping[Pid, Mapping[str, Any]],
     season_fpts_fn: SeasonFptsFn,
 ) -> tuple[list[Row], list[Row]]:
     """One manager's claims and drops, oldest first, paired in order. Returns (pairs, the claims and drops left
@@ -75,7 +75,7 @@ def _pair_manager(
 
 
 def pair_claims(
-    rows: Sequence[Row], players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
+    rows: Sequence[Row], players_index: Mapping[Pid, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> Row:
     """Pair each executed claim with the drop it paid for, manager by manager in date order.
 
@@ -83,7 +83,7 @@ def pair_claims(
     A claim with no gameweek lost the bid and goes to `failedBids`. Returns {'pairs' (newest first), 'unmatched'
     (a claim or a drop with no partner), 'failedBids'}."""
     names = PlayerNameIndex(players_index)
-    by_mgr: dict[str, list[Row]] = {}
+    by_mgr: dict[Manager, list[Row]] = {}
     for r in rows:
         if r["gw"] != "":
             by_mgr.setdefault(r["manager"], []).append(r)
@@ -120,7 +120,7 @@ def _find_winner(
     return best.get("manager"), best.get("bid")
 
 
-def _miss_row(fb: FailedBid, mgr: str, by_player: Mapping[str | None, Sequence[ClaimPair]]) -> Row:
+def _miss_row(fb: FailedBid, mgr: Manager, by_player: Mapping[str | None, Sequence[ClaimPair]]) -> Row:
     won_by, winning_bid = _find_winner(by_player, fb.get("player"), fb.get("dt"))
     others = won_by != mgr
     return {
@@ -133,7 +133,7 @@ def _miss_row(fb: FailedBid, mgr: str, by_player: Mapping[str | None, Sequence[C
     }
 
 
-def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair]) -> Row:
+def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair]) -> dict[Manager, Row]:
     """Per manager, the claims that lost the bid war (the export leaves their gameweek blank). They are not
     counted as adds or moves anywhere, since claim_pairs holds executed claims only; here they are a behavioural
     signal of their own: who is aggressive but losing, and who never tries.
@@ -142,7 +142,7 @@ def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Seq
     player name by date): "you bid $19 on Ola Aina, Emperors United got him at $21". Returns {manager:
     {numMisses, totalBidOnMisses, misses: [{name, pos, bid, dt, wonBy, winningBid}]}}, highest lost bid first."""
     by_player = _successful_claims_by_player(claim_pairs)
-    out: dict[str, Row] = {}
+    out: dict[Manager, Row] = {}
     for fb in failed_bids or []:
         mgr = canon_mgr(fb.get("manager"))
         d = out.setdefault(mgr, {"numMisses": 0, "totalBidOnMisses": 0.0, "misses": []})

@@ -15,7 +15,7 @@ from kbp.domain import players as dplayers
 from kbp.ingest import loaders, state_io
 from kbp.league import League
 from kbp.paths import STATE_PATH
-from kbp.records import DraftPick, PlayerIndex, PlayerWeek, Row, SeasonState, Timeline
+from kbp.records import DraftPick, Manager, PlayerIndex, PlayerWeek, Row, SeasonState, Timeline
 
 
 class Season:
@@ -56,7 +56,7 @@ class Season:
         return loaders.load_draft_picks(self.league.team_ids)
 
     @cached_property
-    def auction_spend(self) -> dict[str, float]:
+    def auction_spend(self) -> dict[Manager, float]:
         """What each manager bid at the live auction (a draft-day fact; the money is gone even if the player is cut)."""
         return loaders.load_auction_spend()
 
@@ -66,7 +66,7 @@ class Season:
         return timeline.build_asset_timeline(self.state, self.players_orig, self.players, self.draft_picks)
 
     @cached_property
-    def drop_summary(self) -> dict[str, Row]:
+    def drop_summary(self) -> dict[Manager, Row]:
         return timeline.drop_pattern_summary(self.timeline, self.league.departed)
 
     @cached_property

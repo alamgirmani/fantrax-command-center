@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from kbp.analytics import timeline, waivers
 from kbp.analytics.season import Season
 from kbp.domain import rules
-from kbp.records import Row, Timeline, TimelineEntry
+from kbp.records import Manager, Row, Timeline, TimelineEntry
 
 LIST_LIMIT = 20  # rows kept in the regret list and the reactive-pickups list
 LOW_BUDGET = 100  # budget remaining at or below this is priced out of contested claims
@@ -22,15 +22,17 @@ _NO_DROPS: Row = {
 }
 
 
-def cold_holds_by_manager(watch: Row) -> dict[str, int]:
+def cold_holds_by_manager(watch: Row) -> dict[Manager, int]:
     """How many rostered players each manager is holding that clear every bar of the holding-too-long watch."""
-    counts: dict[str, int] = {}
+    counts: dict[Manager, int] = {}
     for r in watch["rows"]:
         counts[r["owner"]] = counts.get(r["owner"], 0) + 1
     return counts
 
 
-def scorecard(summary: Mapping[str, Row], cold_holds: Mapping[str, int], managers: Sequence[str]) -> list[Row]:
+def scorecard(
+    summary: Mapping[Manager, Row], cold_holds: Mapping[Manager, int], managers: Sequence[Manager]
+) -> list[Row]:
     """One row per manager, biggest regret first (points their dropped players scored after leaving)."""
     rows = []
     for mgr in managers:

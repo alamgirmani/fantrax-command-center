@@ -10,13 +10,13 @@ for one template and is pinned by its golden file.
 """
 
 from collections.abc import Callable
-from typing import Any, Literal, NotRequired, TypedDict
+from typing import Any, Literal, NewType, NotRequired, TypedDict
 
 type Result = Literal["W", "L", "D"]
 type Row = dict[str, Any]  # one table row or document in a board; its keys are pinned by the golden files
-type Pid = str  # Fantrax player id
-type Manager = str  # canonical manager (team) name
-type GwLabel = str  # "GW7"
+Pid = NewType("Pid", str)  # Fantrax player id
+Manager = NewType("Manager", str)  # canonical manager (team) name
+GwLabel = NewType("GwLabel", str)  # "GW7"
 
 
 class PlayerStat(TypedDict):
@@ -76,7 +76,7 @@ class ClaimPair(TypedDict):
 
     manager: Manager
     dt: str
-    gw: str
+    gw: GwLabel
     bid: float
     pool: Literal["free_pickup", "paid_bid"]
     addPlayer: str
@@ -102,7 +102,7 @@ class FailedBid(TypedDict):
     manager: Manager
     bid: float
     dateRaw: str
-    gw: str
+    gw: GwLabel | Literal[""]  # empty: the claim lost its bid
     dt: str
 
 
@@ -124,7 +124,7 @@ TradeAsset = TypedDict(  # functional form: "from" is a keyword
 
 class TradeEvent(TypedDict):
     dt: str
-    gw: str
+    gw: GwLabel
     teams: list[Manager]
     assets: list[TradeAsset]
 

@@ -6,7 +6,18 @@ from collections.abc import Mapping, Sequence
 from kbp.domain.rules import POS_ORDER
 from kbp.ingest.csv_parsers import _parse_pos_eligible, to_float
 from kbp.league import League
-from kbp.records import ClaimPair, Manager, Player, PlayerIndex, PlayerStat, PlayerWeek, Row, StandingsWeek, TradeEvent
+from kbp.records import (
+    ClaimPair,
+    Manager,
+    Pid,
+    Player,
+    PlayerIndex,
+    PlayerStat,
+    PlayerWeek,
+    Row,
+    StandingsWeek,
+    TradeEvent,
+)
 
 
 def pace_chip(ratio: float | None) -> Row:
@@ -67,7 +78,7 @@ def waiver_pace_table(
     claim_pairs: Sequence[ClaimPair],
     trade_events: Sequence[TradeEvent],
     standings_weeks: Sequence[StandingsWeek],
-    mgr_txn: Mapping[str, Mapping[str, float | None]],
+    mgr_txn: Mapping[Manager, Mapping[str, float | None]],
     lg: League,
 ) -> list[Row]:
     """Per manager, live waiver and trade counts against the two-season historical average, prorated by the
@@ -206,7 +217,7 @@ def _waiver_candidates(
     stats = latest_week["stats"] if latest_week else {}
     out: list[Row] = []
     for r in free_agent_rows:
-        pid = r.get("PlayerID") or r.get("ID", "").strip("*")
+        pid = Pid(r.get("PlayerID") or r.get("ID", "").strip("*"))
         live = stats.get(pid)
         held = players_index.get(pid) if players_index is not None else None
         if live and live["GP"] >= 1 and live["FPts"] > 0 and not _excluded(r, held, lg):

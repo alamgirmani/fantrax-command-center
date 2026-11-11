@@ -32,7 +32,7 @@ def classify_claim_pool(bid: float | None) -> str:
 
 
 def _trade_asset(
-    r: Row, names: PlayerNameIndex, players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
+    r: Row, names: PlayerNameIndex, players_index: Mapping[Pid, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> TradeAsset:
     """One row of a trade as a budget transfer (its "player" cell reads "Budget Amount: $N") or a player."""
     budget = re.search(r"Budget Amount:?\s*\$?([\d.]+)", r["player"] or "", re.I)
@@ -53,7 +53,7 @@ def _trade_asset(
 
 
 def _build_trade_event(
-    rows: Sequence[Row], players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
+    rows: Sequence[Row], players_index: Mapping[Pid, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> TradeEvent:
     names = PlayerNameIndex(players_index)
     teams = [t for t in dict.fromkeys([r["from"] for r in rows] + [r["to"] for r in rows]) if t != "(Drop)"]
@@ -62,7 +62,7 @@ def _build_trade_event(
 
 
 def group_trades(
-    rows: Sequence[Row], players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
+    rows: Sequence[Row], players_index: Mapping[Pid, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> dict[str, list[TradeEvent]]:
     """Trade rows grouped into one event per timestamp: executed trades, and failed ones (no gameweek)."""
     executed = [r for r in rows if r["gw"] != ""]
@@ -84,7 +84,7 @@ POS_ORDER = ["G", "D", "M", "F"]
 
 
 def match_starters_to_pids(
-    starter_names: Sequence[str], players_index: Mapping[str, Mapping[str, Any]]
+    starter_names: Sequence[str], players_index: Mapping[Pid, Mapping[str, Any]]
 ) -> tuple[dict[Pid, str], list[str]]:
     """Resolve typed player names to ids: (matched {pid: name}, unmatched [name])."""
     names = PlayerNameIndex(players_index)
@@ -104,7 +104,7 @@ def starting_xi_report(
     roster_pids: Sequence[Pid],
     starter_pids: Collection[Pid],
     week_stats: Mapping[Pid, Any],
-    players_index: Mapping[str, Mapping[str, Any]],
+    players_index: Mapping[Pid, Mapping[str, Any]],
     prior_week_stats: Mapping[Pid, Any] | None = None,
 ) -> Row:
     """One manager's gameweek from the lineup lock: points from the started XI after auto-subs, which starters
@@ -167,7 +167,7 @@ def _xi_row(
     pid: Pid,
     week_stats: Mapping[Pid, Any],
     prior_week_stats: Mapping[Pid, Any] | None,
-    players_index: Mapping[str, Mapping[str, Any]],
+    players_index: Mapping[Pid, Mapping[str, Any]],
 ) -> Row:
     p = players_index.get(pid, {})
     return {

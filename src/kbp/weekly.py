@@ -57,7 +57,7 @@ from kbp.records import (
 
 log = logging.getLogger(__name__)
 
-type PlayerLookup = Mapping[str, Mapping[str, Any]]  # the draft-day index plus every player the live stats know
+type PlayerLookup = Mapping[Pid, Mapping[str, Any]]  # the draft-day index plus every player the live stats know
 
 
 @dataclass(frozen=True)

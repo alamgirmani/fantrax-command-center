@@ -11,7 +11,7 @@ from kbp.domain.rules import classify_claim_pool
 from kbp.ingest import loaders, state_io
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
-from kbp.records import DraftPick, SeasonState
+from kbp.records import DraftPick, Pid, SeasonState
 
 
 def matchups_tie_to_standings(state: SeasonState, tol: float = 0.01) -> list[str]:
@@ -77,7 +77,7 @@ def auction_matches_fantrax_draft(
     dropped = {(c["dropPid"], c["manager"]) for c in state["claim_pairs"] if c.get("dropPid")}
     problems: list[str] = []
     for pick in picks:
-        p = players.get(pick["playerId"] or "")
+        p = players.get(pick["playerId"] or Pid(""))
         if p is None:
             problems.append(f"pick {pick['pick']}: {pick['playerId']} not in the draft-day index")
         elif p.get("bid") != pick["bid"] and (pick["playerId"], pick["manager"]) not in dropped:

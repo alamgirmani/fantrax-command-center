@@ -6,19 +6,19 @@ from collections.abc import Mapping
 
 from kbp.analytics import fair_value, waivers
 from kbp.league import League
-from kbp.records import PlayerIndex, Row, SeasonState
+from kbp.records import Manager, PlayerIndex, Row, SeasonState
 
 TOP_N = 15  # rows in each cost-points list
 BIG_BID = 50  # a bid at or above this counts as a big bid in the "least to show" list
 
 
 def _team_row(
-    m: str,
+    m: Manager,
     state: SeasonState,
     players: PlayerIndex,
     lg: League,
-    auction_spend_fixed: Mapping[str, float],
-    budget_by_mgr: Mapping[str, Row],
+    auction_spend_fixed: Mapping[Manager, float],
+    budget_by_mgr: Mapping[Manager, Row],
 ) -> Row:
     """One manager's auction and waiver efficiency line."""
     latest_week = state["player_weeks"][-1]
@@ -76,7 +76,7 @@ def _steals_and_concerns(state: SeasonState, players: PlayerIndex) -> tuple[list
 
 
 def efficiency_board(
-    state: SeasonState, players: PlayerIndex, lg: League, auction_spend: Mapping[str, float]
+    state: SeasonState, players: PlayerIndex, lg: League, auction_spend: Mapping[Manager, float]
 ) -> Row | None:
     """{'teams': [...], 'steals': [...], 'concerns': [...], 'any_overspent': bool}, or None before any gameweek."""
     if not state["player_weeks"]:

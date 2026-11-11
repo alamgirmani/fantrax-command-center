@@ -8,27 +8,27 @@ import copy
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
-from kbp.records import ClaimPair, PlayerIndex, PlayerWeek, Row, SeasonState, TradeEvent
+from kbp.records import ClaimPair, Pid, PlayerIndex, PlayerWeek, Row, SeasonState, TradeEvent
 
 
-def live_identities(player_weeks: Sequence[PlayerWeek] | None) -> dict[str, Row]:
+def live_identities(player_weeks: Sequence[PlayerWeek] | None) -> dict[Pid, Row]:
     """{pid: name/pos/posEligible/team} from the loaded gameweek stats, latest week winning. The draft-day index
     comes from the draft-day files, so players who were never in them (waiver finds, new signings) are only
     known here."""
-    out: dict[str, Row] = {}
+    out: dict[Pid, Row] = {}
     for wk in player_weeks or []:
         for pid, d in wk["stats"].items():
             out[pid] = {k: d.get(k) for k in ("name", "pos", "posEligible", "team")}
     return out
 
 
-def with_live_players(index: PlayerIndex, player_weeks: Sequence[PlayerWeek] | None) -> dict[str, Mapping[str, Any]]:
+def with_live_players(index: PlayerIndex, player_weeks: Sequence[PlayerWeek] | None) -> dict[Pid, Mapping[str, Any]]:
     """The index plus every player the live stats know that it does not; the index's own entries win. This is the
     index to match names from the claims and trades logs against, since those exports carry no ids. Fantrax
     also spells one player differently across files ("Alysson Edward" in the pool, "Alysson" in the stats and
     logs), so a player known under both gets the live spelling as an alias."""
     live = live_identities(player_weeks)
-    merged: dict[str, Mapping[str, Any]] = {**live, **index}
+    merged: dict[Pid, Mapping[str, Any]] = {**live, **index}
     for pid, p in index.items():
         alias = live.get(pid, {}).get("name")
         if alias and alias != p.get("name"):
@@ -114,10 +114,10 @@ def _apply_trade(players: PlayerIndex, evt: TradeEvent) -> None:
             )
 
 
-def make_season_fpts_fn(latest_week: PlayerWeek | None) -> Callable[[str | None], float | None]:
+def make_season_fpts_fn(latest_week: PlayerWeek | None) -> Callable[[Pid | None], float | None]:
     """A pid -> cumulative season FPts lookup against one week's snapshot (None when he has no row)."""
 
-    def fn(pid: str | None) -> float | None:
+    def fn(pid: Pid | None) -> float | None:
         if not pid or not latest_week:
             return None
         row = latest_week["stats"].get(pid)

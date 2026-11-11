@@ -4,6 +4,8 @@ so every conversion goes through here instead of a private regex per module."""
 import re
 from typing import Any
 
+from kbp.records import GwLabel
+
 
 def number(label: Any) -> int | None:
     """The gameweek number in a label ("GW10", "gw10", "10", 10), or None when there is none."""
@@ -11,12 +13,12 @@ def number(label: Any) -> int | None:
     return int(m.group()) if m else None
 
 
-def label(n: int) -> str:
+def label(n: int) -> GwLabel:
     """The state's spelling of gameweek n: "GW10"."""
-    return f"GW{n}"
+    return GwLabel(f"GW{n}")
 
 
-def canonical(value: Any) -> str | None:
+def canonical(value: Any) -> GwLabel | None:
     """ "2" or 2 -> "GW2"; an existing label is returned in canonical form; blank/None -> None; text with no
     number comes back stripped and unchanged, so callers can tell it was not a gameweek."""
     if value is None:
@@ -25,7 +27,7 @@ def canonical(value: Any) -> str | None:
     if not text:
         return None
     n = number(text)
-    return label(n) if n is not None else text
+    return label(n) if n is not None else GwLabel(text)
 
 
 def sort_key(label_: Any) -> tuple[bool, int]:

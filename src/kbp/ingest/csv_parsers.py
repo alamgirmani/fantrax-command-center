@@ -11,7 +11,7 @@ from typing import Any, overload
 
 from kbp import gameweek
 from kbp.league import LEAGUE
-from kbp.records import Matchup, PlayerWeek, Result
+from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerWeek, Result
 
 STANDINGS_REQUIRED_SECTIONS = [
     "Standings",
@@ -27,9 +27,9 @@ STANDINGS_REQUIRED_SECTIONS = [
 # ---------------------------------------------------------------------------
 
 
-def canon_mgr(name: str | None) -> str:
+def canon_mgr(name: str | None) -> Manager:
     n = (name or "").replace("’", "'").strip()
-    return LEAGUE.renames.get(n, n)
+    return LEAGUE.renames.get(n) or Manager(n)
 
 
 # Letters Unicode does not decompose into base + accent, so NFKD alone leaves "Jørgensen" and "Jorgensen" apart
@@ -68,19 +68,19 @@ class PlayerNameIndex:
     sharing a name are told apart by club when the log gives one; a name that stays ambiguous resolves to
     None, so it surfaces as unmatched instead of silently attaching to whichever player was indexed last."""
 
-    def __init__(self, players_index: Mapping[str, Mapping[str, Any]]) -> None:
-        self._by_name: dict[str, list[tuple[str, str | None]]] = {}
+    def __init__(self, players_index: Mapping[Pid, Mapping[str, Any]]) -> None:
+        self._by_name: dict[str, list[tuple[Pid, str | None]]] = {}
         for pid, p in players_index.items():
             for name in [p.get("name"), *p.get("aliases", [])]:
                 self._by_name.setdefault(norm_name(name), []).append((pid, p.get("team")))
 
-    def find(self, name: str | None, team: str | None = None) -> str | None:
+    def find(self, name: str | None, team: str | None = None) -> Pid | None:
         cands = self._by_name.get(norm_name(name), [])
         if len(cands) > 1 and team:
             cands = [c for c in cands if c[1] == team]
         return cands[0][0] if len(cands) == 1 else None
 
-    def ambiguous(self) -> dict[str, list[str]]:
+    def ambiguous(self) -> dict[str, list[Pid]]:
         """{normalised name: [pid, ...]} for every name shared by more than one player."""
         return {k: [pid for pid, _ in v] for k, v in self._by_name.items() if len(v) > 1}
 
@@ -158,7 +158,7 @@ def _player_stat_line(r: Sequence[str], idx: Mapping[str, int], pid: str) -> dic
     }
 
 
-def parse_player_stats(text: str) -> dict[str, Any]:
+def parse_player_stats(text: str) -> dict[Pid, Any]:
     """Parses one FantraxPlayers...csv (GK or Outfielder export). Returns
     {pid: {FPts, FPG, GP, pos, posEligible, name, team, raw}} keyed by the
     bracketed player id Fantrax embeds in the ID column (e.g. "*05gcr*" ->
@@ -169,9 +169,9 @@ def parse_player_stats(text: str) -> dict[str, Any]:
     if not rows:
         return {}
     idx = {h: i for i, h in enumerate(rows[0])}
-    out: dict[str, Any] = {}
+    out: dict[Pid, Any] = {}
     for r in rows[1:]:
-        pid = (r[idx["ID"]] if "ID" in idx else "").strip("*")
+        pid = Pid((r[idx["ID"]] if "ID" in idx else "").strip("*"))
         if pid:
             out[pid] = _player_stat_line(r, idx, pid)
     return out
@@ -186,7 +186,7 @@ def _f(r: Sequence[str], idx: Mapping[str, int], key: str, default: float = 0.0)
         return default
 
 
-def load_week(outfield_text: str | None, gk_text: str | None, label: str) -> PlayerWeek:
+def load_week(outfield_text: str | None, gk_text: str | None, label: GwLabel) -> PlayerWeek:
     """Merge GK + Outfielder exports into one week snapshot."""
     a = parse_player_stats(outfield_text) if outfield_text else {}
     b = parse_player_stats(gk_text) if gk_text else {}
@@ -282,11 +282,11 @@ def _col_idx(header: Sequence[str], name: str) -> int:
     return header.index(name) if name in header else -1
 
 
-def _parse_standings_section(section: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+def _parse_standings_section(section: Mapping[str, Any]) -> dict[Manager, dict[str, Any]]:
     h = section["header"]
     i_rk, i_team, i_fpts, i_fpg = _col_idx(h, "Rk"), _col_idx(h, "Team"), _col_idx(h, "FPts"), _col_idx(h, "FP/G")
     i_gp, i_g, i_of, i_pbl = _col_idx(h, "GP"), _col_idx(h, "G"), _col_idx(h, "OF"), _col_idx(h, "PBL")
-    out: dict[str, dict[str, Any]] = {}
+    out: dict[Manager, dict[str, Any]] = {}
     for r in section["rows"]:
         team = canon_mgr(r[i_team])
         out[team] = {
@@ -301,11 +301,11 @@ def _parse_standings_section(section: Mapping[str, Any]) -> dict[str, dict[str, 
     return out
 
 
-def _parse_category_section(section: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+def _parse_category_section(section: Mapping[str, Any]) -> dict[Manager, dict[str, Any]]:
     h = section["header"]
     i_team, i_fpts = _col_idx(h, "Team"), _col_idx(h, "FPts")
     cat_cols = h[4:]
-    out: dict[str, dict[str, Any]] = {}
+    out: dict[Manager, dict[str, Any]] = {}
     for r in section["rows"]:
         team = canon_mgr(r[i_team])
         cats = {}
@@ -378,11 +378,11 @@ def parse_standings_file(text: str) -> dict[str, Any]:
 _GAMEWEEK_TITLE_RE = re.compile(r"^Gameweek\s+0*(\d+)\s*$", re.I)
 
 
-def _matchup_block_rows(raw_rows: Iterable[Sequence[str]]) -> Iterator[tuple[str, Sequence[str]]]:
+def _matchup_block_rows(raw_rows: Iterable[Sequence[str]]) -> Iterator[tuple[GwLabel, Sequence[str]]]:
     """(gameweek label, row) for every score line inside a "Gameweek N" block of the plain standings export. A
     single-cell row is a section title: "Gameweek N" opens a block, anything else (e.g. "Standings") closes it and
     everything up to the next title is ignored. The line after a title is the column header."""
-    cur_gw: str | None = None
+    cur_gw: GwLabel | None = None
     cur_header: Sequence[str] | None = None
     for r in raw_rows:
         if _is_blank(r):
@@ -430,7 +430,7 @@ def matchup_results(away_fpts: float, home_fpts: float) -> tuple[Result, Result]
     return "D", "D"
 
 
-def _matchup_row(gw: str, r: Sequence[str]) -> Matchup:
+def _matchup_row(gw: GwLabel, r: Sequence[str]) -> Matchup:
     away_fpts, home_fpts = to_float(r[1]), to_float(r[3])
     away_result, home_result = matchup_results(away_fpts, home_fpts)
     return {
@@ -476,10 +476,10 @@ def _roster_header(row: Sequence[str], header: list[str] | None) -> tuple[list[s
     return header, len(row) >= 2 and row[0] == "" and row[1] == "Totals"
 
 
-def _roster_player(row: Sequence[str], header: Sequence[str]) -> tuple[str, dict[str, Any]] | None:
+def _roster_player(row: Sequence[str], header: Sequence[str]) -> tuple[Pid, dict[str, Any]] | None:
     """(pid, player line) from one data row, or None when it carries no id."""
     idx = {h: i for i, h in enumerate(header)}
-    pid = _cell(row, idx, "ID").strip("*")
+    pid = Pid(_cell(row, idx, "ID").strip("*"))
     if not pid:
         return None
     return pid, {
@@ -493,12 +493,12 @@ def _roster_player(row: Sequence[str], header: Sequence[str]) -> tuple[str, dict
     }
 
 
-def parse_team_roster_file(text: str) -> dict[str, dict[str, Any]]:
+def parse_team_roster_file(text: str) -> dict[Pid, dict[str, Any]]:
     """Parses one FantraxTeamRoster<manager>.csv export. Returns
     {pid: {name, pos, team, status, FPts, FPG, GP}} for every player on that
     manager's roster (both Act/starting and Res/bench), skipping the
     "Totals" trailer rows and section-header rows."""
-    out: dict[str, dict[str, Any]] = {}
+    out: dict[Pid, dict[str, Any]] = {}
     header: list[str] | None = None
     for row in _read_rows(text):
         header, structural = _roster_header(row, header)

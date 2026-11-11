@@ -14,7 +14,7 @@ from kbp.analytics.season import Season
 from kbp.domain import standings
 from kbp.ingest import loaders
 from kbp.league import League
-from kbp.records import PlayerIndex, Row, SeasonState
+from kbp.records import Manager, PlayerIndex, Row, SeasonState
 
 # Words in an archetype label that claim a churn frequency. Whole distinctive words only: a substring hint once
 # matched "Star" inside "Fast Start". Check any new hint against every real label before adding it.
@@ -121,7 +121,7 @@ def most_lost_to(misses: Sequence[Row]) -> tuple[str, int, int] | None:
 # ---- headline findings: a tagged list; the template turns each into a sentence ----
 
 
-def _luck_headline(schedule_luck: Sequence[Row] | None, user: str) -> Row | None:
+def _luck_headline(schedule_luck: Sequence[Row] | None, user: Manager) -> Row | None:
     rivals = [r for r in schedule_luck or [] if r["manager"] != user]
     if not rivals:
         return None
@@ -139,7 +139,7 @@ def _luck_headline(schedule_luck: Sequence[Row] | None, user: str) -> Row | None
     }
 
 
-def _against_type_headline(pace_rows: Sequence[Row], profiles: Mapping[str, Row], user: str) -> Row | None:
+def _against_type_headline(pace_rows: Sequence[Row], profiles: Mapping[Manager, Row], user: Manager) -> Row | None:
     found = []
     for row in pace_rows:
         m = row["manager"]
@@ -160,7 +160,7 @@ def _against_type_headline(pace_rows: Sequence[Row], profiles: Mapping[str, Row]
     }
 
 
-def _ghost_headline(pace_rows: Sequence[Row], profiles: Mapping[str, Row], user: str) -> Row | None:
+def _ghost_headline(pace_rows: Sequence[Row], profiles: Mapping[Manager, Row], user: Manager) -> Row | None:
     for row in pace_rows:
         arch = profiles.get(row["manager"], {}).get("archetype", "")
         if row["manager"] != user and row["liveWaiver"] == 0 and "ghost" in arch.lower():
@@ -168,7 +168,7 @@ def _ghost_headline(pace_rows: Sequence[Row], profiles: Mapping[str, Row], user:
     return None
 
 
-def _trajectory_headlines(blended: Sequence[Row] | None, user: str) -> list[Row]:
+def _trajectory_headlines(blended: Sequence[Row] | None, user: Manager) -> list[Row]:
     rivals = [r for r in blended or [] if r["team"] != user and r.get("liveRank")]
     if not rivals:
         return []
@@ -205,7 +205,7 @@ def _reactive_headline(reactive_rows: Sequence[Row]) -> Row | None:
     }
 
 
-def _rival_headline(misses_summary: Mapping[str, Row]) -> Row | None:
+def _rival_headline(misses_summary: Mapping[Manager, Row]) -> Row | None:
     for m, d in (misses_summary or {}).items():
         lost = most_lost_to(d["misses"])
         if lost:
@@ -214,7 +214,7 @@ def _rival_headline(misses_summary: Mapping[str, Row]) -> Row | None:
 
 
 def _mismatch_headline(
-    engine_mismatches: Mapping[str, Row | None], profiles: Mapping[str, Row], user: str
+    engine_mismatches: Mapping[Manager, Row | None], profiles: Mapping[Manager, Row], user: Manager
 ) -> Row | None:
     for m, res in (engine_mismatches or {}).items():
         if m == user or not res or res.get("flag") != "mismatch":
@@ -232,13 +232,13 @@ def _mismatch_headline(
 
 def headlines(
     pace_rows: Sequence[Row],
-    profiles: Mapping[str, Row],
+    profiles: Mapping[Manager, Row],
     blended: Sequence[Row] | None,
     reactive_rows: Sequence[Row],
-    misses_summary: Mapping[str, Row],
-    engine_mismatches: Mapping[str, Row | None],
+    misses_summary: Mapping[Manager, Row],
+    engine_mismatches: Mapping[Manager, Row | None],
     schedule_luck: Sequence[Row] | None,
-    user: str,
+    user: Manager,
 ) -> list[Row]:
     """The sharpest findings across all managers, in a fixed priority order, at most MAX_HEADLINES."""
     found = [
@@ -256,7 +256,7 @@ def headlines(
 # ---- tables ----
 
 
-def _trajectory(blended_by_team: Mapping[str, Row], manager: str) -> Row | None:
+def _trajectory(blended_by_team: Mapping[Manager, Row], manager: Manager) -> Row | None:
     b = blended_by_team.get(manager)
     if not b or not b.get("liveRank"):
         return None
@@ -265,13 +265,13 @@ def _trajectory(blended_by_team: Mapping[str, Row], manager: str) -> Row | None:
 
 def scorecard(
     pace_rows: Sequence[Row],
-    profiles: Mapping[str, Row],
-    blended_by_team: Mapping[str, Row],
-    drop_summary: Mapping[str, Row],
-    engine_mismatches: Mapping[str, Row | None],
-    cold_holds: Mapping[str, int],
-    managers: Sequence[str],
-    user: str,
+    profiles: Mapping[Manager, Row],
+    blended_by_team: Mapping[Manager, Row],
+    drop_summary: Mapping[Manager, Row],
+    engine_mismatches: Mapping[Manager, Row | None],
+    cold_holds: Mapping[Manager, int],
+    managers: Sequence[Manager],
+    user: Manager,
 ) -> list[Row]:
     rows = []
     for row in pace_rows:
@@ -294,7 +294,7 @@ def scorecard(
     return rows
 
 
-def bid_loss(misses_summary: Mapping[str, Row], managers: Sequence[str], user: str) -> list[Row] | None:
+def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager], user: Manager) -> list[Row] | None:
     """None when nothing failed yet; otherwise a row per manager, the costliest losers first."""
     if not misses_summary:
         return None
@@ -322,7 +322,9 @@ def bid_loss(misses_summary: Mapping[str, Row], managers: Sequence[str], user: s
     return rows
 
 
-def engine_table(engine_mismatches: Mapping[str, Row | None], managers: Sequence[str], user: str) -> list[Row]:
+def engine_table(
+    engine_mismatches: Mapping[Manager, Row | None], managers: Sequence[Manager], user: Manager
+) -> list[Row]:
     rows = []
     for m in managers:
         res = engine_mismatches.get(m)
@@ -364,14 +366,14 @@ def outcome_flips(state: SeasonState, players: PlayerIndex) -> Row:
     }
 
 
-def _blended_ranks(state: SeasonState, lg: League, live: Mapping[str, Any]) -> list[Row]:
+def _blended_ranks(state: SeasonState, lg: League, live: Mapping[Manager, Any]) -> list[Row]:
     elapsed = state["meta"]["elapsed_gw"]
     if not elapsed:
         return []
     return standings.blended_team_ranks(lg.projected, live, elapsed, lg.model["team_rank_shrinkage_gw"])
 
 
-def _live_standings(state: SeasonState) -> Mapping[str, Any]:
+def _live_standings(state: SeasonState) -> Mapping[Manager, Any]:
     if not state["standings_weeks"]:
         return {}
     return standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))

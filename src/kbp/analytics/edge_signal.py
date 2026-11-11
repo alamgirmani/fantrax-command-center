@@ -10,7 +10,7 @@ import numpy as np
 from kbp import gameweek
 from kbp.analytics.edge_core import SEASON_WEEKS, WeekRow, by_player, corr, odd_even_rates
 from kbp.ingest import loaders
-from kbp.records import Pid, Row, SeasonState
+from kbp.records import GwLabel, Manager, Pid, Row, SeasonState
 
 
 # --------------------------------------------------------------------------
@@ -48,16 +48,18 @@ def league_signal(state: SeasonState) -> Row | None:
     }
 
 
-def _weekly_scores(state: SeasonState) -> tuple[list[str], dict[str, dict[str, float]], list[list[tuple[str, str]]]]:
+def _weekly_scores(
+    state: SeasonState,
+) -> tuple[list[GwLabel], dict[Manager, dict[GwLabel, float]], list[list[tuple[Manager, Manager]]]]:
     """(weeks, {team: {gw: score}}, [[(away, home), ...] per week]) from the real matchups."""
     weeks = sorted(state["matchups"].keys(), key=gameweek.sort_key)
-    sc: dict[str, dict[str, float]] = collections.defaultdict(dict)
-    pairs: list[list[tuple[str, str]]] = []
+    sc: dict[Manager, dict[GwLabel, float]] = collections.defaultdict(dict)
+    pairs: list[list[tuple[Manager, Manager]]] = []
     for g in weeks:
         wk_pairs = []
         for m in state["matchups"][g]:
-            a = m["away"].replace("’", "'")
-            h = m["home"].replace("’", "'")
+            a = Manager(m["away"].replace("’", "'"))
+            h = Manager(m["home"].replace("’", "'"))
             sc[a][g] = m["awayFPts"]
             sc[h][g] = m["homeFPts"]
             wk_pairs.append((a, h))
@@ -89,12 +91,12 @@ def _permutation_p(rng: np.random.Generator, M: np.ndarray, gm: float, icc: floa
 
 
 def _actual_win_sd(
-    weeks: Sequence[str],
-    pairs: Sequence[Sequence[tuple[str, str]]],
-    sc: Mapping[str, Mapping[str, float]],
-    teams: Sequence[str],
+    weeks: Sequence[GwLabel],
+    pairs: Sequence[Sequence[tuple[Manager, Manager]]],
+    sc: Mapping[Manager, Mapping[GwLabel, float]],
+    teams: Sequence[Manager],
 ) -> float:
-    wins: collections.Counter[str] = collections.Counter()
+    wins: collections.Counter[Manager] = collections.Counter()
     for g, wk_pairs in zip(weeks, pairs, strict=True):
         for a, h in wk_pairs:
             if sc[a][g] > sc[h][g]:
@@ -115,10 +117,10 @@ def _coin_flip_sd(rng: np.random.Generator, pairs: Sequence[Sequence[tuple[str, 
 
 def _wins_spread(
     rng: np.random.Generator,
-    weeks: Sequence[str],
-    pairs: Sequence[Sequence[tuple[str, str]]],
-    sc: Mapping[str, Mapping[str, float]],
-    teams: Sequence[str],
+    weeks: Sequence[GwLabel],
+    pairs: Sequence[Sequence[tuple[Manager, Manager]]],
+    sc: Mapping[Manager, Mapping[GwLabel, float]],
+    teams: Sequence[Manager],
     reps: int = 2000,
 ) -> tuple[float, float, float]:
     """Spread of team win totals: actual versus a coin-flip league on the same pairings."""
