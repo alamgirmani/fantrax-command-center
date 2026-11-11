@@ -1,0 +1,17 @@
+# Architecture decision records
+
+One short file per decision that shaped the design and that a newcomer would otherwise have to guess or re-argue:
+what we were facing, what we chose, what it costs. Records are not edited after the fact; a decision that changes
+gets a new record that supersedes the old one (and the old one's status line says so).
+
+Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequences**. Copy `0000-template.md`.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0001](0001-flat-file-state-with-schema-versions.md) | The season state is one validated JSON file, versioned and migrated on load | Accepted |
+| [0002](0002-layering-enforced-by-tests.md) | Layering, an acyclic import graph and pure analytics are enforced by tests | Accepted |
+| [0003](0003-standings-are-authoritative-for-matchups.md) | The standings, not the matchup page, decide a week's score | Accepted |
+| [0004](0004-lineups-rebuilt-from-the-lineup-log.md) | Starting XIs are rebuilt from the lineup-change log and kept only if they reproduce the score | Accepted |
+| [0005](0005-incremental-build-by-content-hash.md) | The build is incremental by content hash and stamps what it was made from | Accepted |
+| [0006](0006-provenance-for-stored-values.md) | Every stored lineup and matchup week records where it came from | Accepted |
+| [0007](0007-quality-gates-and-test-strategy.md) | Quality gates: complexity grade B, branch coverage, properties, nightly mutation testing | Accepted |

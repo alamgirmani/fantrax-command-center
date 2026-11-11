@@ -15,31 +15,39 @@ src/kbp/
                    come out as a plain-data board (kbp.boards.BOARDS), never HTML
   render/          Jinja templates (render/templates), thin tab builders, command-center shell
   build.py         hash-based incremental build, manifest, footer
-  weekly.py replay.py   fold a week's exports into the state; rebuild the state from raw to prove it can be
-  cli.py           kbp ingest | replay | build | release | check
+  weekly.py replay.py   fold a week's exports (a WeekInputs value) into the state; rebuild the state from raw to
+                   prove it can be
+  cli.py           kbp ingest | replay | lineups | migrate | build | release | check
 data/raw/2026-27/  exports exactly as received (gwNN/, api/), never edited
 data/reference/    projections, past seasons, fitted models
 data/state/        running season-state JSON (validated on every load and save)
 build/             generated HTML, JSON, manifest (gitignored)
 tests/             unit, golden-file, invariant, build and quality-ratchet tests on a frozen GW9 fixture
-research/          one-off studies (not part of the build)
-archive/           pre-season builders and note fragments kept for provenance (not run, not linted)
+docs/              architecture notes; docs/adr/ holds the decision records (read these first)
+auction-legacy/    pre-season auction builders, reports and data, kept for provenance and for lifting into the
+                   auction project (not run, not linted, not tested; nothing in src/ refers to it)
 ```
 
 Layering: `records/paths/league/gameweek -> ingest -> domain -> analytics -> render`, with the orchestrators (build,
 cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports upward and the import graph is acyclic
 (tests enforce both).
 
-## Quality gates (all enforced by `pytest`, and so by `kbp build`)
+## Quality gates (enforced by `pytest`, so by `kbp build` and CI)
 
-- Coverage floor 95% (`fail_under`, currently 97%); never lowered.
-- `mypy` is clean over the whole package with every function annotated (a test runs it).
-- `ruff` findings are zero; functions over 60 lines are zero; cyclomatic complexity is capped at 10.
-- Layering, acyclic imports, no dead code, and analytics modules never open a file themselves.
+- Branch coverage floor at 97% (`fail_under`; measured 97.5%); the floor only rises.
+- `mypy` is clean over the whole package with every function annotated; `ruff` findings are zero.
+- No function above radon grade B (cyclomatic complexity 10) and none over 60 lines of code. A hard limit, not a
+  ratchet: split the function.
+- Layering, an acyclic import graph, no dead code, and analytics modules never open a file themselves.
 - Golden files pin every board's numbers: `KBP_UPDATE_GOLDEN=1 pytest` approves an intended change.
-- `python -m tests.quality` re-baselines the ratchets after a genuine improvement.
+- Property tests (Hypothesis) state what must hold for any input; `HYPOTHESIS_PROFILE=deep` runs 3000 examples each.
+- Mutation testing (`mutmut run`, then `python tests/mutation_gate.py`) of the league rules and the lineup rebuild
+  runs nightly in CI, not in the normal suite.
+- Dependencies are locked (`requirements.lock`) and audited (`pip-audit`); CI installs from the lock.
+- `python -m tests.quality` re-baselines the lint and layering ratchets after a genuine improvement.
 
-See `docs/repo-architecture.md` for the board + template design, state safety and the known gaps.
+How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
+`CONTRIBUTING.md`. What changed: `CHANGELOG.md`.
 
 ## Weekly cycle
 
@@ -51,17 +59,23 @@ kbp check            # reconciliations: matchups tie to standings, every claim h
 kbp build            # pytest -> build what changed -> regression guards -> browser check
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state
 kbp lineups          # correct stored lineups from the lineup-change log (--apply to save)
+kbp migrate          # upgrade the stored state file to the current schema version
 kbp release          # the publishable page; refuses unless everything is committed
 ```
 
 Overrides that the data cannot detect (an injury, a departure) go in `config/overrides.yaml`, not in code.
 `KBP_ROOT` points the tool at another checkout or league tree. `build/manifest.json` records the commit, the
 data week and a hash of every input behind the page; the footer shows a one-line version of it.
-Setup: `pip install -e ".[dev]"`.
+Setup: `pip install -r requirements.lock && pip install -e . --no-deps` (exact versions), or
+`pip install -e ".[dev]"` to resolve fresh ones.
 
 ## Known gaps
 
-- `kbp replay` rebuilds GW1-GW9 from `data/raw` and reproduces the live state's player stats, standings, matchups,
-  claims and trades. Lineups are rebuilt from the lineup-change log; GW5 and GW6 still lack a valid XI for a manager
-  or two, and the live state's GW5-GW7 and GW9 lineups are stale pulls (see docs/repo-architecture.md).
+- CI is defined (`.github/workflows/`) but only runs once the repo is pushed to a host; until then the same gates run
+  locally with `pytest`.
+- `kbp replay` rebuilds GW1-GW9 from `data/raw` and reproduces stats, standings, matchups, claims and trades. Lineups
+  are rebuilt from the lineup-change log (ADR 0004); eleven manager-weeks stay more than three points off the
+  official score, and GW5/GW6 still lack a valid rebuild for a manager or two. A fresh claims/trades export and GW10
+  data improve it.
+- Lineups and matchups carry provenance (ADR 0006); values stored before schema v2 read `unrecorded`.
 - The ingest parsers' manager-name normaliser still reads the active league (`kbp.league.LEAGUE`) directly.

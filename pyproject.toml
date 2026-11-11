@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kbp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Kappa Beta Phi fantasy-league analytics"
 requires-python = ">=3.12"
 dependencies = ["numpy", "pandas", "pyyaml", "pydantic>=2", "jinja2"]
@@ -25,7 +25,7 @@ testpaths = ["tests"]
 target-version = "py312"
 line-length = 120
 src = ["src", "tests"]
-extend-exclude = ["archive", "research"]
+extend-exclude = ["auction-legacy"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "PERF", "BLE", "S110", "C90"]
@@ -35,10 +35,11 @@ ignore = ["E501"]          # long HTML f-strings are being replaced by templates
 max-complexity = 10
 
 [tool.coverage.run]
+branch = true            # a line that ran only down one side of an `if` is not covered
 concurrency = ["thread", "greenlet"]  # playwright's sync API runs the browser check on greenlets
 
 [tool.coverage.report]
-fail_under = 95          # a floor, raised as coverage grows; never lowered
+fail_under = 97          # a floor, raised as coverage grows; never lowered
 show_missing = true
 skip_covered = true
 
@@ -56,3 +57,21 @@ ignore_missing_imports = true
 module = ["kbp", "kbp.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
+
+[tool.mutmut]
+# Mutation testing is a manual / nightly job (`mutmut run`), not part of the normal suite: it re-runs the tests
+# once per mutant. These two modules carry the league rules and the lineup reconstruction, where a silent
+# wrong answer costs the most. Only the fast unit and property tests run per mutant; the quality gates cannot
+# (they lint the instrumented copy) and the browser and golden tests are too slow.
+source_paths = ["src/kbp/ingest/lineup_log.py", "src/kbp/domain/rules.py"]
+also_copy = ["src/", "tests/", "config/", "data/", "pyproject.toml"]
+pytest_add_cli_args = ["--no-cov", "-p", "no:cacheprovider"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_lineup_log.py",
+    "tests/test_properties.py",
+    "tests/test_rules.py",
+    "tests/test_domain_rules.py",
+    "tests/test_edge_cases.py",
+    "tests/test_replay.py",
+    "tests/test_state.py",
+]

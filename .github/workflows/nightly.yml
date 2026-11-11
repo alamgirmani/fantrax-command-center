@@ -1,0 +1,58 @@
+name: nightly
+
+# The slow checks that are too expensive for every push: a deep property-test run, and mutation testing of the two
+# modules where a silent wrong answer costs the most (domain/rules.py and ingest/lineup_log.py).
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep-properties:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - run: python -m pytest tests/test_properties.py -q --no-cov
+        env:
+          HYPOTHESIS_PROFILE: deep
+
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - run: kbp replay --strict
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - run: mutmut run
+      - run: python tests/mutation_gate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-results
+          path: mutants/mutmut-cicd-stats.json

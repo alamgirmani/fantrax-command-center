@@ -140,3 +140,57 @@ def test_outcome_flip_tally_counts_only_clear_cases_in_first_seen_order():
 def test_the_tally_is_in_the_board_as_manager_and_clear_cases(board):
     for t in board["outcome_flips"]["tally"]:
         assert set(t) == {"manager", "clear_cases"} and t["clear_cases"] > 0
+
+
+# ---- what each headline says when there is nothing to say yet ----
+
+
+def test_headline_helpers_return_nothing_when_their_input_is_empty():
+    assert bb._luck_headline(None, "me") is None
+    assert bb._luck_headline([{"manager": "me", "luckPts": 9}], "me") is None  # only the user: no rival to name
+    assert bb._trajectory_headlines(None, "me") == []
+    assert bb._reactive_headline([]) is None
+    assert bb._rival_headline({}) is None
+    assert bb._mismatch_headline({}, {}, "me") is None
+    assert bb._ghost_headline([], {}, "me") is None
+    assert bb._against_type_headline([], {}, "me") is None
+    assert bb.bid_loss({}, ["a"], "me") is None
+    assert bb._trajectory({}, "a") is None
+
+
+def test_the_mismatch_headline_skips_the_user_and_managers_without_a_mismatch():
+    note = "First sentence. The tail."
+    found = {
+        "me": {"flag": "mismatch", "premiumShare": 1.0, "note": note},
+        "x": {"flag": "untested on this axis", "premiumShare": 2.0, "note": note},
+        "y": None,
+        "z": {"flag": "mismatch", "premiumShare": 3.0, "note": note},
+    }
+    out = bb._mismatch_headline(found, {"z": {"archetype": "Value Hunter"}}, "me")
+    assert (out["manager"], out["premium_share"], out["tail"]) == ("z", 3.0, "The tail.")
+
+
+def test_the_pace_detail_omits_history_a_manager_does_not_have():
+    v = bb.pace_verdict({"liveWaiver": 4, "expected": 2, "liveTrades": 0}, HOT)
+    assert "historically" not in v["detail"] and "4 waiver move(s) this season" in v["detail"]
+
+
+def test_a_ghost_manager_with_no_waiver_moves_is_named_unless_he_is_the_user():
+    rows = [{"manager": "me", "liveWaiver": 0}, {"manager": "g", "liveWaiver": 0}]
+    profiles = {"me": {"archetype": "Ghost"}, "g": {"archetype": "Ghost Manager"}}
+    assert bb._ghost_headline(rows, profiles, "me") == {"kind": "ghost", "manager": "g"}
+
+
+def test_engine_table_marks_managers_without_live_data_and_tones_the_rest():
+    res = {
+        "a": {"flag": "mismatch", "premiumShare": 1.0, "note": "n"},
+        "b": {"flag": "untested on this axis", "premiumShare": 1.0, "note": "n"},
+        "c": {"flag": "no contradiction yet", "premiumShare": 1.0, "note": "n"},
+    }
+    rows = bb.engine_table(res, ["a", "b", "c", "d"], "a")
+    assert [(r["manager"], r["tone"], r["has_data"], r["is_user"]) for r in rows] == [
+        ("a", "bad", True, True),
+        ("b", "muted", True, False),
+        ("c", "good", True, False),
+        ("d", None, False, False),
+    ]

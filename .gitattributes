@@ -1,0 +1,12 @@
+# The season state is one large JSON file rewritten on every ingest: a text diff of it is noise.
+# Review changes with `kbp replay` / `kbp check` and the provenance record instead.
+data/state/*.json -diff
+data/state/*.json.prev -diff
+
+# Normalise line endings in text; exports are stored as received.
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+data/raw/** -text

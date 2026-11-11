@@ -115,3 +115,45 @@ def test_lineups_command_is_a_dry_run_unless_applied(monkeypatch, capsys):
     assert "8.00 ->  1.00" in out and "dry run" in out and "GW6" in out and not saved
     assert _run("lineups", "--apply") == 0
     assert saved and "saved" in capsys.readouterr().out
+
+
+def test_lineups_command_with_nothing_to_adopt_says_nothing_about_saving(monkeypatch, capsys):
+    fix = replay.LineupFix({}, [], {"GW5": 1.0}, {"GW5": 1.0})
+    monkeypatch.setattr(replay, "improve_lineups", lambda state, lg: fix)
+    assert _run("lineups", "--apply") == 0
+    out = capsys.readouterr().out
+    assert "dry run" not in out and "saved" not in out
+
+
+def _old_state_file(tmp_path, state):
+    import copy
+    import json
+
+    old = copy.deepcopy(state)
+    del old["provenance"]
+    old["meta"]["schema_version"] = 1
+    path = tmp_path / "live.json"
+    path.write_text(json.dumps(old))
+    return path
+
+
+def test_migrate_upgrades_an_old_state_file_and_keeps_the_previous_copy(monkeypatch, capsys, tmp_path, state):
+    import json
+
+    path = _old_state_file(tmp_path, state)
+    monkeypatch.setattr(cli, "STATE_PATH", path)
+    assert _run("migrate") == 0
+    assert "v1 -> v2" in capsys.readouterr().out
+    assert json.loads(path.read_text())["meta"]["schema_version"] == 2
+    assert json.loads((tmp_path / "live.json.prev").read_text())["meta"]["schema_version"] == 1
+
+
+def test_migrate_leaves_a_current_state_file_alone(monkeypatch, capsys, tmp_path, state):
+    import json
+
+    path = tmp_path / "live.json"
+    path.write_text(json.dumps(state))
+    monkeypatch.setattr(cli, "STATE_PATH", path)
+    assert _run("migrate") == 0
+    assert "already schema v2" in capsys.readouterr().out
+    assert not (tmp_path / "live.json.prev").exists()

@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to the repo. Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
+[SemVer](https://semver.org/) where the "public interface" is the `kbp` command line and the shape of the season
+state (a change to the state's shape is a minor version and ships with a migration).
+
+## [Unreleased]
+
+## [0.3.0] - 2026-11-11
+
+### Added
+- **Schema versioning.** `meta.schema_version` is now 2. `kbp.ingest.migrations` upgrades an older state file on load
+  and refuses a newer one; `kbp migrate` rewrites the live file in the current shape (previous copy kept as `.prev`).
+- **Provenance.** `state["provenance"]` records, for every stored lineup (per gameweek and manager) and every matchup
+  week, how it arrived (`api_pull`, `roster_csv`, `matchups_csv`, `typed`, `lineup_log`) and from which file, and how
+  many matchup scores the standings later overrode. Values stored before v2 read `unrecorded`.
+- **Lineup reconstruction** (`kbp.ingest.lineup_log`, `kbp lineups`): starting XIs for earlier gameweeks are rebuilt by
+  walking back from the latest roster pull through the lineup-change log, waiver pickups and trades, and kept per
+  manager-week only when they reproduce the official score better than the stored XI. Applied to the live state for
+  GW4-GW7 and GW9 (mean gap to the official score 8-14 points -> 0.6-2.4 where it had been stale).
+- `kbp replay` rebuilds GW1-GW9 from `data/raw` and reproduces stats, standings, matchups, claims and trades with zero
+  differences (`--strict` for CI).
+- **Property tests** (Hypothesis) for the parsers, matchup results, name matching and the lineup rebuild; a deeper
+  profile for nightly runs. **Mutation testing** (`mutmut`) of `domain/rules.py` and `ingest/lineup_log.py`.
+- **Branch coverage** is measured and gated.
+- CI on every push (`ruff`, `mypy`, `pip-audit`, the tests with coverage, `kbp check`, `kbp replay --strict`, the
+  build) and a nightly workflow (deep properties, replay, mutation). Dependabot for pip and Actions.
+- `requirements.lock` (uv, Python 3.13), audited with `pip-audit`; no known vulnerabilities at the time of locking.
+- `docs/adr/` decision records, `CONTRIBUTING.md`, a pull-request template, `.gitattributes` (the state file is not
+  diffed as text).
+
+### Changed
+- `weekly.run_weekly_update(gw_label, inputs: WeekInputs, *, state_path, players, lg)` replaces the 14-parameter
+  signature; `replay.week_inputs` returns a `WeekInputs`.
+- Matchup scores follow the standings (ADR 0003): the export's block replaces a stored week only for the run's own
+  gameweek, API pulls go in before the CSV, and every adjustment is logged.
+- Every function is at radon grade B or better (complexity <= 10), enforced by a test. Forty functions were split;
+  board outputs are unchanged (golden files).
+
+### Fixed
+- A bare carriage return in an export made the CSV readers raise (found by a property test); they now treat it as a
+  line break.
+- Stored lineups for GW5-GW7 and GW9 were stale roster pulls; corrected from the lineup log and `bench_watch` recounted.
+
+## [0.2.0] - 2026-11-05
+- Layered `src/kbp` package (`ingest -> domain -> analytics -> render`), plain-data boards with Jinja templates, atomic
+  validated state writes with a pydantic schema, hash-based incremental build with manifest and footer, the `kbp`
+  command line, 290-odd tests with golden files, mypy over the whole package, ruff, quality ratchets, an acyclic
+  import graph, `League` as an argument rather than a global.
+
+## [0.1.0] - 2026-09-08
+- Pre-season auction tools and the first live-season pipeline (kept in `archive/` and `research/` for provenance).

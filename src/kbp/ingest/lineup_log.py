@@ -62,7 +62,7 @@ def parse_lineup_log(text: str) -> list[Change]:
     """The Active/Reserve moves in the log, oldest first. Position-slot rows ("F" -> "M") are dropped, and the
     file lists newest first, so same-minute rows are reversed back into the order they happened."""
     out: list[Change] = []
-    for row in csv.reader(io.StringIO(text)):
+    for row in csv.reader(io.StringIO(text, newline="")):
         if len(row) <= _WEEK or row[_FROM].split(",")[0] not in ("Active", "Reserve"):
             continue
         out.append(

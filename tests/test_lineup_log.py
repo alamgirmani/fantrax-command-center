@@ -169,3 +169,61 @@ def test_anchor_from_a_roster_pull():
     }
     got = ll.anchor_from_pull(pull)["Emperors United"]
     assert got.roster == {"a", "b"} and got.starters == {"a"}
+
+
+# ---- cases found by mutation testing (mutmut on this module): behaviour no earlier test pinned down ----
+
+
+def test_a_row_with_the_week_column_missing_is_skipped_not_an_index_error():
+    seven_columns = '"Player","ARS","M","Emperors United","Reserve","Active","Mon Sep 14, 2026, 9:00AM"\n'
+    assert ll.parse_lineup_log(HEADER + seven_columns) == []
+
+
+def test_the_club_is_kept_so_two_players_with_one_name_can_be_told_apart():
+    changes = ll.parse_lineup_log(
+        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+    )
+    assert changes[0].club == "CHE"
+
+
+@pytest.fixture
+def twins():
+    """Two players called Pat Smith, one at ARS (p1) and one at CHE (p2), and ten others."""
+    index = {f"x{i}": {"name": f"Other{i}", "team": "ARS"} for i in range(10)}
+    index["p1"] = {"name": "Pat Smith", "team": "ARS"}
+    index["p2"] = {"name": "Pat Smith", "team": "CHE"}
+    return PlayerNameIndex(index)
+
+
+def test_an_edit_names_the_right_twin_by_club(twins):
+    roster = [f"x{i}" for i in range(10)] + ["p1", "p2"]
+    now = squad(roster, [f"x{i}" for i in range(10)] + ["p1"])  # p1 (ARS) started
+    log = ll.parse_lineup_log(
+        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+    )
+    before = ll.rebuild(3, {"Emperors United": now}, log, [], [], twins)[2]["Emperors United"]
+    assert before.starters == frozenset(f"x{i}" for i in range(10)) | {
+        "p1",
+        "p2",
+    }  # the CHE twin was benched by the edit
+
+
+def test_a_trade_asset_names_the_right_twin_by_club(twins):
+    roster = [f"x{i}" for i in range(10)] + ["p1"]  # p1 (ARS) arrived in the trade for x0
+    now = squad(roster, roster)
+    t = trade([], [])
+    t["assets"] = [
+        {"type": "player", "player": "Pat Smith", "team": "ARS", "from": "Grey Wardens", "to": "Emperors United"},
+        {"type": "player", "player": "Other0", "team": "ARS", "from": "Emperors United", "to": "Grey Wardens"},
+    ]
+    before = ll.rebuild(3, {"Emperors United": now}, [], [], [t], twins)[2]["Emperors United"]
+    assert "p1" not in before.roster and "x0" in before.roster
+
+
+def test_an_edit_for_a_player_no_longer_on_the_roster_is_ignored(world):
+    ids = [f"p{i}" for i in range(12)]
+    now = squad(ids, ids[:11])
+    log = ll.parse_lineup_log(
+        HEADER + row("Player13", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+    )
+    assert ll.rebuild(3, {"Emperors United": now}, log, [], [], world)[2]["Emperors United"] == now

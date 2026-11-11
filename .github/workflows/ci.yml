@@ -1,14 +1,48 @@
 name: ci
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  static:
+    name: lint, types, dependency audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
-      - run: pip install -e ".[dev]"
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - run: ruff check
+      - run: ruff format --check
+      - run: mypy
+      - run: pip-audit -r requirements.lock --no-deps --disable-pip
+
+  test:
+    name: tests, coverage, state check, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
       - run: python -m playwright install --with-deps chromium
-      - run: python -m pytest -q --cov=kbp # unit, golden, invariant and smoke tests; fails under the coverage floor
-      - run: kbp check                    # live-state invariants
-      - run: kbp build --force            # build, regression guards, browser check
+      # unit, golden, property, invariant, quality-gate (complexity, layering, dead code) and smoke tests;
+      # fails under the branch-coverage floor in pyproject.toml
+      - run: python -m pytest -q --cov=kbp
+      - run: kbp check # live-state invariants
+      - run: kbp replay --strict # the raw exports must still reproduce the live state
+      - run: kbp build --force --no-tests # build, regression guards, browser check (tests ran above)

@@ -29,3 +29,8 @@ data/state/*.prev
 coverage.xml
 htmlcov/
 build/
+
+# test tooling
+mutants/
+.hypothesis/
+.mutmut-cache/

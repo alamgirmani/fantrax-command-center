@@ -1,0 +1,47 @@
+# Working on this repo
+
+Small, single-maintainer project with production habits: everything that matters is enforced by a test, so the rules
+below are what the machine checks rather than what anyone has to remember.
+
+## Setup
+```
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.lock && pip install -e . --no-deps   # exact, audited versions
+python -m playwright install chromium                            # the browser check of the built page
+```
+`pip install -e ".[dev]"` resolves fresh versions instead; use it only when you mean to update the lock.
+
+## The loop
+```
+ruff check && ruff format --check && mypy     # static gates
+python -m pytest                              # unit, golden, property, quality gates; branch-coverage floor
+kbp check && kbp replay --strict              # the live state is sound and the raw files still reproduce it
+kbp build                                     # what changed, regression guards, browser check
+```
+Run the whole test suite before committing. It takes a few minutes; do not edit source files while it runs.
+
+## Rules
+- **Layering** (`records/paths/league/gameweek -> ingest -> domain -> analytics -> render`, orchestrators on top).
+  Nothing imports upward, the import graph is acyclic, analytics never touch the disk. See ADR 0002.
+- **Complexity**: no function above radon grade B (cyclomatic complexity 10). Split it; do not raise the limit.
+- **Types**: every function annotated; `mypy` clean. Data crossing the file boundary is validated by the pydantic
+  models in `kbp/ingest/schema.py`.
+- **State shape**: changing it means bumping `SCHEMA_VERSION`, writing a step in `kbp/ingest/migrations.py`, and a
+  test in `tests/test_migrations.py` with a state in the old shape. Never edit `data/state/*.json` by hand.
+- **Raw data** in `data/raw/` is exactly as received and is never edited. Fixes belong in code or in
+  `config/overrides.yaml`.
+- **Boards**: an analytics function returns plain data; a template renders it; golden files pin the numbers
+  (`KBP_UPDATE_GOLDEN=1 pytest` approves an intended change, and the diff is reviewed like code).
+- **A bug found in a page** gets a regression test and, if it was a string on the page, an entry in `kbp.guards`.
+- **Decisions** that others would otherwise re-argue get an ADR (`docs/adr/`).
+
+## Commits and releases
+Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unreleased* in the same commit. A
+release: move *Unreleased* under a new version heading, bump `version` in `pyproject.toml`, commit, and tag
+`vX.Y.Z`. `kbp release` builds the publishable page and refuses unless the tree is committed.
+
+## Slow checks (nightly in CI, or by hand)
+```
+HYPOTHESIS_PROFILE=deep pytest tests/test_properties.py --no-cov     # 3000 examples per property
+mutmut run && python tests/mutation_gate.py                          # mutation testing of rules.py and lineup_log.py
+```
