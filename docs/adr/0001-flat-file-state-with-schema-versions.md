@@ -24,3 +24,10 @@ A database would add a service, a driver and a migration tool to solve a problem
 - Costly: every change to the shape needs a version bump, a migration and a test in `tests/test_migrations.py`.
   The file is rewritten whole on every save, which is fine at this size and would not be at ten times it.
 - Revisit when the state outgrows tens of megabytes or a second writer appears.
+
+## Addendum (2026-11-11): the state file and repository size
+The state is ~6.7 MB of JSON and has been committed 16 times. After `git gc --aggressive` the whole repository,
+history included, is 4.3 MB: git stores the versions as deltas, and the file changes little from week to week. A
+history rewrite (filter-repo, release assets, snapshots outside git) would cost more than it saves, so the state
+stays in the tree. Revisit if the packed repository passes ~50 MB, or when a second season's state is added. Run
+`git gc` after a batch of state commits; `.gitattributes` keeps the file out of text diffs.
