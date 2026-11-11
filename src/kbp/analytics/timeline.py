@@ -32,6 +32,40 @@ from kbp.records import (
 SUNK_COST_MIN_BID = 5.0
 
 
+def _holding_row(
+    pid: Pid,
+    t: TimelineEntry,
+    trend: Mapping[str, Any],
+    player_weeks: Sequence[PlayerWeek],
+    replacement_fpg_by_pos: Mapping[str, float],
+) -> Row | None:
+    """One trending-down, currently held player as a "holding too long" finding, or None when no real money is
+    sunk in him or he still outproduces the best free agent at his position."""
+    last = t["stints"][-1]
+    cost = last.get("bid") or 0.0
+    if cost < SUNK_COST_MIN_BID:
+        return None  # nothing real sunk -- routine churn, not a bias to flag
+    repl = replacement_fpg_by_pos.get((t["pos"] or "").split(",")[0].strip())
+    recent_avg = recent_window_avg(pid, player_weeks, n=3)
+    if recent_avg is None or repl is None or recent_avg >= repl:
+        return None  # still outproducing the best thing available on waivers -- not a mistake yet
+    gap = repl - recent_avg
+    return {
+        "name": t["name"],
+        "pos": t["pos"],
+        "posEligible": t.get("posEligible") or [],
+        "owner": last["owner"],
+        "startGw": last["startGw"],
+        "cost": cost,
+        "recentAvg": round(recent_avg, 2),
+        "replacementFpg": round(repl, 2),
+        "gap": round(gap, 2),
+        "trendPct": trend["trendPct"],
+        "seasonAvg": trend["avg"],
+        "severity": round(cost * gap, 1),
+    }
+
+
 def holding_too_long_watch(
     timeline: Timeline,
     traits_result: Mapping[str, Any],
@@ -49,39 +83,16 @@ def holding_too_long_watch(
             "rows": [],
         }
     trending_down = {t["pid"]: t for t in traits_result["traits"] if "Trending down" in t["tags"]}
-    rows: list[Row] = []
-    for pid, t in timeline.items():
-        if not t["stints"]:
-            continue
-        last = t["stints"][-1]
-        if not (last["ongoing"] and pid in trending_down):
-            continue
-        cost = last.get("bid") or 0.0
-        if cost < SUNK_COST_MIN_BID:
-            continue  # nothing real sunk -- routine churn, not a bias to flag
-        pos_primary = (t["pos"] or "").split(",")[0].strip()
-        repl = replacement_fpg_by_pos.get(pos_primary)
-        recent_avg = recent_window_avg(pid, player_weeks, n=3)
-        if recent_avg is None or repl is None or recent_avg >= repl:
-            continue  # still outproducing the best thing available on waivers -- not a mistake yet
-        tr = trending_down[pid]
-        gap = repl - recent_avg
-        rows.append(
-            {
-                "name": t["name"],
-                "pos": t["pos"],
-                "posEligible": t.get("posEligible") or [],
-                "owner": last["owner"],
-                "startGw": last["startGw"],
-                "cost": cost,
-                "recentAvg": round(recent_avg, 2),
-                "replacementFpg": round(repl, 2),
-                "gap": round(gap, 2),
-                "trendPct": tr["trendPct"],
-                "seasonAvg": tr["avg"],
-                "severity": round(cost * gap, 1),
-            }
-        )
+    candidates = (
+        (pid, t, trending_down[pid])
+        for pid, t in timeline.items()
+        if t["stints"] and t["stints"][-1]["ongoing"] and pid in trending_down
+    )
+    rows = [
+        row
+        for pid, t, trend in candidates
+        if (row := _holding_row(pid, t, trend, player_weeks, replacement_fpg_by_pos)) is not None
+    ]
     rows.sort(key=lambda r: -r["severity"])
     return {"ready": True, "rows": rows}
 
@@ -202,6 +213,19 @@ def _attach_free_agent_gaps(pid: Pid, stints: list[Stint], player_weeks: Sequenc
         s["gapClaimedBy"] = nxt["owner"] if nxt else None
 
 
+def _total_pts(pid: Pid, player_weeks: Sequence[PlayerWeek]) -> float | None:
+    """The player's season total at the latest loaded week (0 if he has no line there), or None with no weeks."""
+    if not player_weeks:
+        return None
+    latest = player_weeks[-1]["stats"].get(pid)
+    return latest["FPts"] if latest else 0.0
+
+
+def _prefer(key: str, first: Mapping[str, Any], second: Mapping[str, Any], default: Any = None) -> Any:
+    """`key` from `first`, else from `second`, else `default` (a falsy value counts as absent)."""
+    return first.get(key) or second.get(key) or default
+
+
 def _timeline_entry(
     pid: Pid,
     stints: list[Stint],
@@ -209,11 +233,6 @@ def _timeline_entry(
     p_cur: Mapping[str, Any],
     player_weeks: Sequence[PlayerWeek],
 ) -> TimelineEntry:
-    total_pts = None
-    if player_weeks:
-        latest = player_weeks[-1]["stats"].get(pid)
-        total_pts = latest["FPts"] if latest else 0.0
-
     owner_now = stints[-1]["owner"] if stints and stints[-1]["ongoing"] else None
     # Currently unowned means the last stint is the completed one whose gapPts already is "points since
     # leaving" (nobody claimed him since, so it ran through the latest loaded week).
@@ -221,16 +240,53 @@ def _timeline_entry(
     return {
         # pos/team prefer the PATCHED/current index, kept live-refreshed by refresh_positions_from_live_stats;
         # reading the unpatched draft-day snapshot first made that refresh dead code (a midfielder tagged 'D').
-        "name": p_orig.get("name") or p_cur.get("name"),
-        "pos": p_cur.get("pos") or p_orig.get("pos"),
-        "posEligible": p_cur.get("posEligible") or p_orig.get("posEligible") or [],
-        "team": p_cur.get("team") or p_orig.get("team"),
+        "name": _prefer("name", p_orig, p_cur),
+        "pos": _prefer("pos", p_cur, p_orig),
+        "posEligible": _prefer("posEligible", p_cur, p_orig, []),
+        "team": _prefer("team", p_cur, p_orig),
         "currentOwner": owner_now,
         "currentStatus": f"Rostered by {owner_now}" if owner_now else "Free agent",
         "stints": stints,
-        "totalPts": total_pts,
+        "totalPts": _total_pts(pid, player_weeks),
         "postDropPts": post_drop_pts,
     }
+
+
+def _new_drop_tally() -> Row:
+    return {
+        "numDrops": 0,
+        "totalHeldPts": 0.0,
+        "totalPostDropPts": 0.0,
+        "regretDrops": [],
+        "numAdds": 0,
+        "totalAddedPts": 0.0,
+    }
+
+
+def _tally_ended_stint(d: Row, t: TimelineEntry, i: int, departed: Collection[str]) -> None:
+    """Count a stint that ended in a drop: what he scored while held, and what he scored afterwards (as a free
+    agent, then for the next owner). A player who left the league is no regret."""
+    stints, s = t["stints"], t["stints"][i]
+    d["numDrops"] += 1
+    held_pts = s["pts"] or 0.0
+    d["totalHeldPts"] += held_pts
+    gap_pts = s.get("gapPts") or 0.0
+    next_pts = (stints[i + 1]["pts"] if i + 1 < len(stints) else None) or 0.0
+    post_pts = gap_pts + next_pts
+    d["totalPostDropPts"] += post_pts
+    if post_pts > 0 and t["name"] not in departed:
+        d["regretDrops"].append(
+            {
+                "name": t["name"],
+                "pos": t["pos"],
+                "heldPts": round(held_pts, 1),
+                "gapPts": round(gap_pts, 1),
+                "nextOwnerPts": round(next_pts, 1),
+                "postPts": round(post_pts, 1),
+                "gw": s["endGw"],
+                "claimedBy": s.get("gapClaimedBy"),
+            }
+        )
 
 
 def drop_pattern_summary(timeline: Timeline, departed: Collection[str]) -> dict[Manager, Row]:
@@ -245,46 +301,15 @@ def drop_pattern_summary(timeline: Timeline, departed: Collection[str]) -> dict[
     heldPts, gapPts, nextOwnerPts, postPts, gw, claimedBy}] worst first, numAdds, totalAddedPts}}."""
     out: dict[Manager, Row] = {}
     for t in timeline.values():
-        stints = t["stints"]
-        for i, s in enumerate(stints):
+        for i, s in enumerate(t["stints"]):
             if s["owner"] is None:
                 continue
-            mgr = s["owner"]
-            d = out.setdefault(
-                mgr,
-                {
-                    "numDrops": 0,
-                    "totalHeldPts": 0.0,
-                    "totalPostDropPts": 0.0,
-                    "regretDrops": [],
-                    "numAdds": 0,
-                    "totalAddedPts": 0.0,
-                },
-            )
+            d = out.setdefault(s["owner"], _new_drop_tally())
             if s["type"] in ("waiver_add", "trade_in"):
                 d["numAdds"] += 1
                 d["totalAddedPts"] += s["pts"] or 0.0
             if not s["ongoing"]:
-                d["numDrops"] += 1
-                held_pts = s["pts"] or 0.0
-                d["totalHeldPts"] += held_pts
-                gap_pts = s.get("gapPts") or 0.0
-                next_pts = (stints[i + 1]["pts"] if i + 1 < len(stints) else None) or 0.0
-                post_pts = gap_pts + next_pts
-                d["totalPostDropPts"] += post_pts
-                if post_pts > 0 and t["name"] not in departed:
-                    d["regretDrops"].append(
-                        {
-                            "name": t["name"],
-                            "pos": t["pos"],
-                            "heldPts": round(held_pts, 1),
-                            "gapPts": round(gap_pts, 1),
-                            "nextOwnerPts": round(next_pts, 1),
-                            "postPts": round(post_pts, 1),
-                            "gw": s["endGw"],
-                            "claimedBy": s.get("gapClaimedBy"),
-                        }
-                    )
+                _tally_ended_stint(d, t, i, departed)
     for d in out.values():
         d["regretDrops"].sort(key=lambda r: -r["postPts"])
         d["avgPostDropPts"] = round(d["totalPostDropPts"] / d["numDrops"], 2) if d["numDrops"] else None

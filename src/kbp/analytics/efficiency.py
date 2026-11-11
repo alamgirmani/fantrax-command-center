@@ -66,13 +66,21 @@ def _pick_row(r: Row) -> Row:
     }
 
 
+def _steals_and_concerns(state: SeasonState, players: PlayerIndex) -> tuple[list[Row], list[Row]]:
+    """The best-value players (fewest dollars per point, among those who scored) and the biggest bids that have
+    returned the fewest points."""
+    all_priced = fair_value.cost_points_list(players, state["player_weeks"][-1], player_weeks=state["player_weeks"])
+    steals = sorted([r for r in all_priced if r["fpts"] > 0], key=lambda r: r["dollarsPerPt"])[:TOP_N]
+    concerns = sorted([r for r in all_priced if r["bid"] >= BIG_BID], key=lambda r: r["fpts"])[:TOP_N]
+    return [_pick_row(r) for r in steals], [_pick_row(r) for r in concerns]
+
+
 def efficiency_board(
     state: SeasonState, players: PlayerIndex, lg: League, auction_spend: Mapping[str, float]
 ) -> Row | None:
     """{'teams': [...], 'steals': [...], 'concerns': [...], 'any_overspent': bool}, or None before any gameweek."""
     if not state["player_weeks"]:
         return None
-    auction_spend_fixed = auction_spend
     # Trade-budget net per manager: reuse waiver_budget_remaining's netting rather than re-deriving it.
     budget_by_mgr = {
         r["manager"]: r
@@ -80,16 +88,13 @@ def efficiency_board(
             state["claim_pairs"], lg, auction_spend, trade_events=state.get("trade_events")
         )
     }
-    teams = [_team_row(m, state, players, lg, auction_spend_fixed, budget_by_mgr) for m in lg.managers]
+    teams = [_team_row(m, state, players, lg, auction_spend, budget_by_mgr) for m in lg.managers]
     teams.sort(key=lambda r: r["auction_dpp"] if r["auction_dpp"] is not None else float("inf"))
-
-    all_priced = fair_value.cost_points_list(players, state["player_weeks"][-1], player_weeks=state["player_weeks"])
-    steals = sorted([r for r in all_priced if r["fpts"] > 0], key=lambda r: r["dollarsPerPt"])[:TOP_N]
-    concerns = sorted([r for r in all_priced if r["bid"] >= BIG_BID], key=lambda r: r["fpts"])[:TOP_N]
+    steals, concerns = _steals_and_concerns(state, players)
     return {
         "teams": teams,
-        "steals": [_pick_row(r) for r in steals],
-        "concerns": [_pick_row(r) for r in concerns],
+        "steals": steals,
+        "concerns": concerns,
         "any_overspent": any(t["waiver_remaining"] < 0 for t in teams),
         "rules": {"top_n": TOP_N, "big_bid": BIG_BID, "waiver_base_budget": lg.waiver_base_budget},
     }

@@ -6,7 +6,21 @@ from collections.abc import Mapping, Sequence
 from kbp.domain.rules import owner_points
 from kbp.ingest import loaders
 from kbp.ingest.csv_parsers import to_float
-from kbp.records import Manager, PlayerIndex, PlayerWeek, Row
+from kbp.records import Manager, Player, PlayerIndex, PlayerWeek, Row
+
+
+def _cost_point_row(pid: str, p: Player, bid: float, acquisition: str, fpts: float) -> Row:
+    return {
+        "pid": pid,
+        "name": p.get("name"),
+        "pos": p.get("pos"),
+        "owner": p.get("owner"),
+        "posEligible": p.get("posEligible") or [],
+        "bid": bid,
+        "fpts": fpts,
+        "dollarsPerPt": (bid / fpts) if fpts > 0 else None,
+        "acquisition": acquisition,
+    }
 
 
 def cost_points_list(
@@ -27,29 +41,12 @@ def cost_points_list(
     window."""
     rows = []
     for pid, p in players_index.items():
-        bid = p.get("bid")
-        if not p.get("owned") or not bid:
-            continue
-        if manager_filter and p.get("owner") != manager_filter:
+        if not p.get("owned") or not (bid := p.get("bid")):
             continue
         acquisition = p.get("acquisition") or "auction"
-        if pool_filter and acquisition != pool_filter:
+        if (manager_filter and p.get("owner") != manager_filter) or (pool_filter and acquisition != pool_filter):
             continue
-        fpts = owner_points(pid, p, latest_week, player_weeks)
-        dollars_per_pt = (bid / fpts) if fpts > 0 else None
-        rows.append(
-            {
-                "pid": pid,
-                "name": p.get("name"),
-                "pos": p.get("pos"),
-                "owner": p.get("owner"),
-                "posEligible": p.get("posEligible") or [],
-                "bid": bid,
-                "fpts": fpts,
-                "dollarsPerPt": dollars_per_pt,
-                "acquisition": acquisition,
-            }
-        )
+        rows.append(_cost_point_row(pid, p, bid, acquisition, owner_points(pid, p, latest_week, player_weeks)))
     return rows
 
 
@@ -125,6 +122,14 @@ def historical_waiver_market_efficiency() -> Row:
     return {"rows": rows, "overall": overall, "byBucket": by_bucket}
 
 
+def _auction_sample(pid: str, season: str, bid: float | None, fpts: float | None) -> Row | None:
+    """One past auction pick as a $/pt sample, or None when it has no price, no points or falls in no tier."""
+    if not bid or bid <= 0 or not fpts or fpts <= 0:
+        return None
+    tier = next((label for label, lo, hi in AUCTION_PRICE_TIERS if lo <= bid <= hi), None)
+    return {"season": season, "pid": pid, "bid": bid, "fpts": fpts, "tier": tier} if tier else None
+
+
 def historical_auction_market_efficiency() -> Row:
     """$/pt of the 2024-25 and 2025-26 auction picks, bucketed by price tier (AUCTION_PRICE_TIERS). Source:
     fair_value_with_history.csv (each 2026-27 player's prior-season auction price) joined on PlayerID to
@@ -134,21 +139,20 @@ def historical_auction_market_efficiency() -> Row:
     who was never rostered again is missing. That should make every tier look better than the true market, so a
     finding that survives it (the premium tier still the worst value) is conservative."""
     fpts_hist, bid_hist = loaders.load_auction_history()
-    rows = []
-    for pid, fpts_by_season in fpts_hist.items():
-        bids_by_season = bid_hist.get(pid, {})
-        for season in ("2024-25", "2025-26"):
-            bid = bids_by_season.get(season)
-            fpts = fpts_by_season.get(season)
-            if not bid or bid <= 0 or not fpts or fpts <= 0:
-                continue
-            tier = next((label for label, lo, hi in AUCTION_PRICE_TIERS if lo <= bid <= hi), None)
-            if not tier:
-                continue
-            rows.append({"season": season, "pid": pid, "bid": bid, "fpts": fpts, "tier": tier})
+    samples = (
+        _auction_sample(pid, season, bid_hist.get(pid, {}).get(season), fpts_by_season.get(season))
+        for pid, fpts_by_season in fpts_hist.items()
+        for season in ("2024-25", "2025-26")
+    )
+    rows = [row for row in samples if row is not None]
     overall = _dpp(rows)
     by_tier = {label: _dpp([r for r in rows if r["tier"] == label]) for label, _, _ in AUCTION_PRICE_TIERS}
     return {"rows": rows, "overall": overall, "byTier": by_tier}
+
+
+def _priced(rows: Sequence[Row]) -> list[Row]:
+    """The rows that have both a price and points scored, as the {bid, fpts} pairs $/pt is computed from."""
+    return [{"bid": r["bid"], "fpts": r["fpts"]} for r in rows if r["fpts"] and r["fpts"] > 0 and r["bid"]]
 
 
 def current_season_auction_vs_waiver(
@@ -159,12 +163,7 @@ def current_season_auction_vs_waiver(
     points so far, not because the pickup was bad. A sharpening cross-check, not headline evidence."""
     auction_rows = cost_points_list(players_index, latest_week, player_weeks=player_weeks, pool_filter="auction")
     waiver_rows = cost_points_list(players_index, latest_week, player_weeks=player_weeks, pool_filter="waiver")
-    auction_priced = [
-        {"bid": r["bid"], "fpts": r["fpts"]} for r in auction_rows if r["fpts"] and r["fpts"] > 0 and r["bid"]
-    ]
-    waiver_priced = [
-        {"bid": r["bid"], "fpts": r["fpts"]} for r in waiver_rows if r["fpts"] and r["fpts"] > 0 and r["bid"]
-    ]
+    auction_priced, waiver_priced = _priced(auction_rows), _priced(waiver_rows)
     auction_by_tier = {
         label: _dpp([r for r in auction_priced if lo <= r["bid"] <= hi]) for label, lo, hi in AUCTION_PRICE_TIERS
     }

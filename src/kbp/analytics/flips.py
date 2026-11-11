@@ -5,12 +5,20 @@ from collections.abc import Collection, Sequence
 
 from kbp import gameweek
 from kbp.domain.rules import week_points
-from kbp.records import GwLabel, Manager, Pid, PlayerIndex, PlayerStat, Row, SeasonState
+from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerIndex, PlayerStat, Row, SeasonState
 
 THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not asserted
 
 
 VERIFY_TOL = 3.0  # a stored lineup this far from the real score is unverified
+
+
+def _sides(m: Matchup) -> tuple[tuple[str, float, str, float], tuple[str, float, str, float]]:
+    """A matchup from each side: (manager, own score, opponent, opponent score)."""
+    return (
+        (m["away"], m["awayFPts"], m["home"], m["homeFPts"]),
+        (m["home"], m["homeFPts"], m["away"], m["awayFPts"]),
+    )
 
 
 def outcome_flipping_decisions(
@@ -33,20 +41,7 @@ def outcome_flipping_decisions(
 
     Returns rows sorted by margin, largest first."""
     ctx = _FlipContext(state, players)
-    out: list[Row] = []
-    for i, gw in enumerate(ctx.labels):
-        rosters = (state.get("team_rosters") or {}).get(gw) or {}
-        xis = (state.get("starting_xi") or {}).get(gw) or {}
-        for m in (state.get("matchups") or {}).get(gw, []):
-            for mgr, own, opp_mgr, opp in (
-                (m["away"], m["awayFPts"], m["home"], m["homeFPts"]),
-                (m["home"], m["homeFPts"], m["away"], m["awayFPts"]),
-            ):
-                if own > opp:
-                    continue
-                flip = _week_flip(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
-                if flip:
-                    out.append(_flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol))
+    out = [row for i in range(len(ctx.labels)) for row in _week_flips(ctx, state, i, thin_margin, verify_tol)]
     out.sort(key=lambda r: -r["margin"])
     return out
 
@@ -68,6 +63,10 @@ class _FlipContext:
         self.names: dict[Pid, str] = {pid: p["name"] for pid, p in players.items()}
         self.poss: dict[Pid, str | None] = {pid: p["pos"] for pid, p in players.items()}
         self.elig = {pid: set(p.get("posEligible") or []) for pid, p in players.items()}
+        self._learn_players_from_stats()
+
+    def _learn_players_from_stats(self) -> None:
+        """Players the draft-day index never held (waiver finds, new signings) are named from their stats rows."""
         for w in self.pw:
             for pid, row in (w.get("stats") or {}).items():
                 self.names.setdefault(pid, row.get("name") or pid)
@@ -113,21 +112,36 @@ def _best_sub(ctx: _FlipContext, i: int, starter: Pid, bench: Sequence[Pid], use
     return max(cands, key=lambda b: ctx.delta(b, i)) if cands else None
 
 
+def _cover_absentees(ctx: _FlipContext, i: int, absent: Sequence[Pid], bench: Sequence[Pid]) -> list[tuple[Pid, Pid]]:
+    """Each starter who did not play paired with the bench player covering him, best cover first come first served."""
+    used: set[Pid] = set()
+    subs: list[tuple[Pid, Pid]] = []
+    for d in absent:
+        if (b := _best_sub(ctx, i, d, bench, used)) is not None:
+            used.add(b)
+            subs.append((d, b))
+    return subs
+
+
+def _split_roster(
+    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid]
+) -> tuple[list[Pid], list[Pid], list[Pid]]:
+    """(starters who played, starters who did not, bench) for gameweek i."""
+    starting = [pid for pid in roster if pid in starters]
+    bench = [pid for pid in roster if pid not in starters]
+    absent = [pid for pid in starting if ctx.gp_delta(pid, i) == 0]
+    return [pid for pid in starting if pid not in absent], absent, bench
+
+
 def _apply_autosubs(
     ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid]
 ) -> tuple[list[Pid], list[Pid], list[tuple[Pid, Pid]]]:
     """Like-for-like replacement of 0-game starters by the best same-position bench player who played.
     Returns (effective lineup, bench players not used, [(did-not-play starter, replacement)])."""
-    dnp = [pid for pid in roster if pid in starters and ctx.gp_delta(pid, i) == 0]
-    bench_all = [pid for pid in roster if pid not in starters]
-    used: set[Pid] = set()
-    subs: list[tuple[Pid, Pid]] = []
-    for d in dnp:
-        if (b := _best_sub(ctx, i, d, bench_all, used)) is not None:
-            used.add(b)
-            subs.append((d, b))
-    effective = [pid for pid in roster if pid in starters and pid not in dnp] + [b for _, b in subs]
-    return effective, [b for b in bench_all if b not in used], subs
+    playing, absent, bench = _split_roster(ctx, i, roster, starters)
+    subs = _cover_absentees(ctx, i, absent, bench)
+    covers = [b for _, b in subs]
+    return playing + covers, [b for b in bench if b not in covers], subs
 
 
 def _best_swap(ctx: _FlipContext, i: int, effective: Sequence[Pid], bench: Sequence[Pid]) -> Row | None:
@@ -155,6 +169,22 @@ def _week_flip(
     if not best or own + best["gain"] <= opp:
         return None
     return {**best, "subs": subs, "snapshot_gap": own - sum(ctx.delta(pid, i) for pid in effective)}
+
+
+def _week_flips(ctx: _FlipContext, state: SeasonState, i: int, thin_margin: float, verify_tol: float) -> list[Row]:
+    """Every lost or tied matchup of gameweek i that a different XI would have won."""
+    gw = ctx.labels[i]
+    rosters = (state.get("team_rosters") or {}).get(gw) or {}
+    xis = (state.get("starting_xi") or {}).get(gw) or {}
+    out: list[Row] = []
+    for m in (state.get("matchups") or {}).get(gw, []):
+        for mgr, own, opp_mgr, opp in _sides(m):
+            if own > opp:
+                continue
+            flip = _week_flip(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
+            if flip:
+                out.append(_flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol))
+    return out
 
 
 def _flip_row(

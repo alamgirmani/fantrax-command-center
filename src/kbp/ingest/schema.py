@@ -80,6 +80,14 @@ class TradeEvent(_Loose):
     assets: list[dict]
 
 
+def _check_labels(name: str, labels: list[str]) -> None:
+    """Every gameweek label is "GW<n>" and none repeats."""
+    if bad := [x for x in labels if not GW_LABEL.match(x)]:
+        raise ValueError(f"{name} has malformed labels {bad}")
+    if len(set(labels)) != len(labels):
+        raise ValueError(f"{name} has duplicate labels")
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -117,13 +125,8 @@ class SeasonStateModel(_Loose):
         # equal the number of standings snapshots, and every loaded week needs one.
         if self.meta.elapsed_gw != len(self.standings_weeks):
             raise ValueError(f"meta.elapsed_gw={self.meta.elapsed_gw} but {len(self.standings_weeks)} standings_weeks")
-        for name, seq in (("player_weeks", self.player_weeks), ("standings_weeks", self.standings_weeks)):
-            labels = [w.label for w in seq]
-            bad = [x for x in labels if not GW_LABEL.match(x)]
-            if bad:
-                raise ValueError(f"{name} has malformed labels {bad}")
-            if len(set(labels)) != len(labels):
-                raise ValueError(f"{name} has duplicate labels")
+        _check_labels("player_weeks", [w.label for w in self.player_weeks])
+        _check_labels("standings_weeks", [w.label for w in self.standings_weeks])
         if [w.label for w in self.standings_weeks] != self.meta.weeks_loaded:
             raise ValueError("meta.weeks_loaded does not match standings_weeks labels")
         return self

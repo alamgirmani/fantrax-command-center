@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from kbp.domain.rules import POS_ORDER
 from kbp.ingest.csv_parsers import _parse_pos_eligible, to_float
 from kbp.league import League
-from kbp.records import ClaimPair, Manager, PlayerIndex, PlayerStat, PlayerWeek, Row, StandingsWeek, TradeEvent
+from kbp.records import ClaimPair, Manager, Player, PlayerIndex, PlayerStat, PlayerWeek, Row, StandingsWeek, TradeEvent
 
 
 def pace_chip(ratio: float | None) -> Row:
@@ -106,6 +106,29 @@ def waiver_pace_table(
     return rows
 
 
+def _waiver_spend(claim_pairs: Sequence[ClaimPair]) -> dict[Manager, float]:
+    spend: dict[Manager, float] = {}
+    for p in claim_pairs:
+        if mgr := p.get("manager"):
+            spend[mgr] = spend.get(mgr, 0.0) + (p.get("bid") or 0.0)
+    return spend
+
+
+def _trade_budget_net(trade_events: Sequence[TradeEvent] | None) -> dict[Manager, float]:
+    """Budget each manager gained (+) or gave away (-) through trades."""
+    net: dict[Manager, float] = {}
+    for e in trade_events or []:
+        for a in e.get("assets", []):
+            if a.get("type") != "budget":
+                continue
+            amt = a.get("amount") or 0.0
+            if a.get("from"):
+                net[a["from"]] = net.get(a["from"], 0.0) - amt
+            if a.get("to"):
+                net[a["to"]] = net.get(a["to"], 0.0) + amt
+    return net
+
+
 def waiver_budget_remaining(
     claim_pairs: Sequence[ClaimPair],
     lg: League,
@@ -118,22 +141,7 @@ def waiver_budget_remaining(
 
     Returns [{manager, auctionSpend, waiverSpend, tradeBudgetNet, totalSpend, budgetRemaining}], tightest budget
     first: who is closest to being priced out."""
-    waiver_spend: dict[Manager, float] = {}
-    for p in claim_pairs:
-        mgr = p.get("manager")
-        if not mgr:
-            continue
-        waiver_spend[mgr] = waiver_spend.get(mgr, 0.0) + (p.get("bid") or 0.0)
-    trade_budget_net: dict[Manager, float] = {}
-    for e in trade_events or []:
-        for a in e.get("assets", []):
-            if a.get("type") != "budget":
-                continue
-            amt = a.get("amount") or 0.0
-            if a.get("from"):
-                trade_budget_net[a["from"]] = trade_budget_net.get(a["from"], 0.0) - amt
-            if a.get("to"):
-                trade_budget_net[a["to"]] = trade_budget_net.get(a["to"], 0.0) + amt
+    waiver_spend, trade_budget_net = _waiver_spend(claim_pairs), _trade_budget_net(trade_events)
     out: list[Row] = []
     for mgr in lg.managers:
         a_spend = round(auction_spend.get(mgr, 0.0), 2)
@@ -178,6 +186,11 @@ def _candidate_row(r: Mapping[str, str], live: PlayerStat) -> Row:
     }
 
 
+def _excluded(r: Mapping[str, str], held: Player | None, lg: League) -> bool:
+    """A free-agent row that should not be listed: already owned, left the league, or long-term injured."""
+    return bool(held and held["owned"]) or r.get("Player") in lg.departed or r.get("Player") in lg.injured
+
+
 def _waiver_candidates(
     free_agent_rows: Sequence[Mapping[str, str]],
     latest_week: PlayerWeek | None,
@@ -194,11 +207,9 @@ def _waiver_candidates(
     out: list[Row] = []
     for r in free_agent_rows:
         pid = r.get("PlayerID") or r.get("ID", "").strip("*")
-        held = players_index.get(pid) if players_index is not None else None
-        if (held and held["owned"]) or r.get("Player") in lg.departed or r.get("Player") in lg.injured:
-            continue
         live = stats.get(pid)
-        if live and live["GP"] >= 1 and live["FPts"] > 0:
+        held = players_index.get(pid) if players_index is not None else None
+        if live and live["GP"] >= 1 and live["FPts"] > 0 and not _excluded(r, held, lg):
             out.append(_candidate_row(r, live))
     out.sort(key=lambda r: r["actualFPG"], reverse=True)
     return out

@@ -95,24 +95,22 @@ def corr(x: Sequence[float], y: Sequence[float]) -> float | None:
     return float(np.corrcoef(xa, ya)[0, 1])
 
 
+def _half_rates(rs: Sequence[WeekRow], fn: Callable[[WeekRow], float], min_gp: float) -> tuple[float, float] | None:
+    """(per-game rate over odd gameweeks, over even gameweeks), or None when either half has under min_gp games."""
+    odd, even = ([r for r in rs if r["gw"] % 2 == parity] for parity in (1, 0))
+    go, ge = sum(r["gp"] for r in odd), sum(r["gp"] for r in even)
+    if min(go, ge) < min_gp:
+        return None
+    return sum(fn(r) for r in odd) / go, sum(fn(r) for r in even) / ge
+
+
 def odd_even_rates(
     bp: Mapping[Pid, Sequence[WeekRow]], posn: str, fn: Callable[[WeekRow], float], min_gp: float
 ) -> tuple[list[float], list[float]]:
     """Per-game rate of fn over odd and over even gameweeks, for each player at the position with at least
     min_gp games in both halves: the paired series a split-half reliability is computed from."""
-    xs: list[float] = []
-    ys: list[float] = []
-    for rs in bp.values():
-        if rs[0]["pos"] != posn:
-            continue
-        odd = [r for r in rs if r["gw"] % 2 == 1]
-        even = [r for r in rs if r["gw"] % 2 == 0]
-        go, ge = sum(r["gp"] for r in odd), sum(r["gp"] for r in even)
-        if go < min_gp or ge < min_gp:
-            continue
-        xs.append(sum(fn(r) for r in odd) / go)
-        ys.append(sum(fn(r) for r in even) / ge)
-    return xs, ys
+    pairs = [h for rs in bp.values() if rs[0]["pos"] == posn and (h := _half_rates(rs, fn, min_gp)) is not None]
+    return [p[0] for p in pairs], [p[1] for p in pairs]
 
 
 def by_player(rows: Sequence[WeekRow]) -> dict[Pid, list[WeekRow]]:

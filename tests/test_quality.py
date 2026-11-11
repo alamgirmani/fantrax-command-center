@@ -60,6 +60,21 @@ def test_functions_over_60_lines_match_baseline(baseline):
     assert now == baseline["long_functions"], "a long function shrank: run `python tests/quality.py`"
 
 
+def test_no_function_is_more_complex_than_radon_grade_b():
+    """Zero tolerance, not a ratchet: every function is at most 10 (radon's grade B). Split it, don't raise the limit."""
+    assert q.complex_functions() == []
+
+
+def test_the_complexity_gate_flags_a_tangle(tmp_path, monkeypatch):
+    pkg = tmp_path / "kbp"
+    pkg.mkdir()
+    branches = "\n".join(f"    if x == {i}:\n        return {i}" for i in range(12))
+    (pkg / "tangle.py").write_text(f"def f(x):\n{branches}\n    return -1\n\ndef g(x):\n    return x\n")
+    monkeypatch.setattr(q, "SRC", tmp_path)
+    monkeypatch.setattr(q, "PKG", pkg)
+    assert q.complex_functions() == ["kbp.tangle:f (13)"]
+
+
 def test_the_package_type_checks_with_every_function_annotated():
     result = subprocess.run([sys.executable, "-m", "mypy"], cwd=q.SRC.parent, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout[-2000:]

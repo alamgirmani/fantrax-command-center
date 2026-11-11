@@ -93,6 +93,41 @@ def pair_claims(
     return {"pairs": pairs, "unmatched": unmatched, "failedBids": _failed_bids(rows)}
 
 
+def _successful_claims_by_player(claim_pairs: Sequence[ClaimPair]) -> dict[str | None, list[ClaimPair]]:
+    """player name -> the successful claims for him, sorted by date, for the nearest-date winner lookup."""
+    by_player: dict[str | None, list[ClaimPair]] = {}
+    for p in claim_pairs:
+        by_player.setdefault(p.get("addPlayer"), []).append(p)
+    for claims_for in by_player.values():
+        claims_for.sort(key=lambda p: p.get("dt") or "")
+    return by_player
+
+
+def _find_winner(
+    by_player: Mapping[str | None, Sequence[ClaimPair]], player_name: str | None, miss_dt: str | None
+) -> tuple[str | None, float | None]:
+    """(manager, price) of the successful claim on this player nearest in time to the lost bid."""
+    candidates = by_player.get(player_name)
+    if not candidates:
+        return None, None
+    nearest = (lambda p: abs(_dt_diff_seconds(p.get("dt"), miss_dt))) if miss_dt else (lambda p: 0.0)
+    best = min(candidates, key=nearest)  # no date to go by: min of equal keys is the first, the earliest
+    return best.get("manager"), best.get("bid")
+
+
+def _miss_row(fb: FailedBid, mgr: str, by_player: Mapping[str | None, Sequence[ClaimPair]]) -> Row:
+    won_by, winning_bid = _find_winner(by_player, fb.get("player"), fb.get("dt"))
+    others = won_by != mgr
+    return {
+        "name": fb.get("player"),
+        "pos": fb.get("pos"),
+        "bid": fb.get("bid"),
+        "dt": fb.get("dt"),
+        "wonBy": won_by if others else None,
+        "winningBid": winning_bid if others else None,
+    }
+
+
 def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair]) -> Row:
     """Per manager, the claims that lost the bid war (the export leaves their gameweek blank). They are not
     counted as adds or moves anywhere, since claim_pairs holds executed claims only; here they are a behavioural
@@ -101,41 +136,14 @@ def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Seq
     Each miss names, best effort, who won the player and at what price (the nearest successful claim on that
     player name by date): "you bid $19 on Ola Aina, Emperors United got him at $21". Returns {manager:
     {numMisses, totalBidOnMisses, misses: [{name, pos, bid, dt, wonBy, winningBid}]}}, highest lost bid first."""
-    # player name -> successful claims for that player, sorted by date, for
-    # nearest-date winner lookup.
-    by_player: dict[str | None, list[ClaimPair]] = {}
-    for p in claim_pairs:
-        by_player.setdefault(p.get("addPlayer"), []).append(p)
-    for name in by_player:
-        by_player[name].sort(key=lambda p: p.get("dt") or "")
-
-    def find_winner(player_name: str | None, miss_dt: str | None) -> tuple[str | None, float | None]:
-        candidates = by_player.get(player_name)
-        if not candidates:
-            return None, None
-        if not miss_dt:
-            best = candidates[0]
-        else:
-            best = min(candidates, key=lambda p: abs(_dt_diff_seconds(p.get("dt"), miss_dt)))
-        return best.get("manager"), best.get("bid")
-
+    by_player = _successful_claims_by_player(claim_pairs)
     out: dict[str, Row] = {}
     for fb in failed_bids or []:
         mgr = canon_mgr(fb.get("manager"))
         d = out.setdefault(mgr, {"numMisses": 0, "totalBidOnMisses": 0.0, "misses": []})
-        won_by, winning_bid = find_winner(fb.get("player"), fb.get("dt"))
         d["numMisses"] += 1
         d["totalBidOnMisses"] += fb.get("bid") or 0.0
-        d["misses"].append(
-            {
-                "name": fb.get("player"),
-                "pos": fb.get("pos"),
-                "bid": fb.get("bid"),
-                "dt": fb.get("dt"),
-                "wonBy": won_by if won_by != mgr else None,
-                "winningBid": winning_bid if won_by != mgr else None,
-            }
-        )
+        d["misses"].append(_miss_row(fb, mgr, by_player))
     for d in out.values():
         d["misses"].sort(key=lambda m: -(m["bid"] or 0.0))
         d["totalBidOnMisses"] = round(d["totalBidOnMisses"], 2)

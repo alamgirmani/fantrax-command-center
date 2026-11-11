@@ -113,18 +113,32 @@ def _owner(pid: str, owned: Mapping[str, tuple[str, str]], waivers: Container[st
     return "WW" if pid in waivers else "FA"
 
 
+def _owned_by(snapshot: Mapping[str, Any]) -> dict[str, tuple[str, str]]:
+    """{player id: (manager's team name, roster status)} for everyone on a roster in the snapshot."""
+    return {r["id"]: (t["teamName"], r["status"]) for t in snapshot["rosters"].values() for r in t["rosterItems"]}
+
+
+def _gk_mean(rows: Mapping[str, Row]) -> float:
+    """Mean points per game of the goalkeepers with enough games to count."""
+    gks = [r["fpg"] for r in rows.values() if r["pos"] == "G" and r["gp"] >= 5]
+    return st.mean(gks) if gks else 0.0
+
+
+def _last_week(cum: Mapping[str, Mapping[str, Any]]) -> int:
+    return max(g for p in cum.values() for g in p["c"])
+
+
 def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     snapshot = loaders.load_wire_snapshot()
     if snapshot is None or not state.get("player_weeks"):
         return None
-    owned = {r["id"]: (t["teamName"], r["status"]) for t in snapshot["rosters"].values() for r in t["rosterItems"]}
+    owned = _owned_by(snapshot)
+    cum = _cum(state)
+    last = _last_week(cum)
     rules = loaders.load_scoring_rules()
-    C = _cum(state)
-    last = max(g for p in C.values() for g in p["c"])
-    rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in C.items()}
+    rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in cum.items()}
     fx_, _prm, _last = expectations or form_model.current_expectations(state)
     _attach_expectations(rows, fx_)
-    gks = [r["fpg"] for r in rows.values() if r["pos"] == "G" and r["gp"] >= 5]
     for pid, r in rows.items():
         r["owner"] = _owner(pid, owned, snapshot["ww"])
     return {
@@ -134,7 +148,7 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
         "last": last,
         "rosters_file": snapshot["rosters_file"],
         "wire_file": snapshot["wire_file"],
-        "gk_mean": st.mean(gks) if gks else 0.0,
+        "gk_mean": _gk_mean(rows),
     }
 
 

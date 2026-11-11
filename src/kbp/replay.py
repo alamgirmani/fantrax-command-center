@@ -264,9 +264,9 @@ def _only_fields_live_has(week: Mapping[str, Any], live_week: Mapping[str, Any] 
     return {**week, "stats": stats}
 
 
-def _week_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Sequence[str]) -> list[str]:
-    """Per-gameweek data: stat snapshots, standings, matchups, lineups and roster snapshots."""
-    out = []
+def _snapshot_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Sequence[str]) -> list[str]:
+    """Stat snapshots and standings, week by week."""
+    out: list[str] = []
     for key in ("player_weeks", "standings_weeks"):
         a, b = _labelled(replayed.get(key, [])), _labelled(live.get(key, []))
         if key == "player_weeks":
@@ -276,6 +276,12 @@ def _week_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Se
             for label in labels
             if a.get(label) != b.get(label)
         ]
+    return out
+
+
+def _week_diffs(replayed: Mapping[str, Any], live: Mapping[str, Any], labels: Sequence[str]) -> list[str]:
+    """Per-gameweek data: stat snapshots, standings, matchups, lineups and roster snapshots."""
+    out = _snapshot_diffs(replayed, live, labels)
     out += [
         f"matchups {label}: differs"
         for label in labels

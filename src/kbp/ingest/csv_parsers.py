@@ -5,7 +5,7 @@ import csv
 import io
 import re
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from datetime import datetime
 from typing import Any, overload
 
@@ -132,6 +132,32 @@ def _parse_pos_eligible(pos_field: str | None) -> list[str]:
     return [p.strip() for p in pos_field.split(",") if p.strip()]
 
 
+def _numeric_cells(r: Sequence[str], idx: Mapping[str, int]) -> dict[str, Any]:
+    """Every cell of a row by column name, as a float where it parses and as text where it does not."""
+    raw: dict[str, Any] = {}
+    for h, i in idx.items():
+        if i < len(r):
+            try:
+                raw[h] = float(r[i])
+            except (ValueError, TypeError):
+                raw[h] = r[i]
+    return raw
+
+
+def _player_stat_line(r: Sequence[str], idx: Mapping[str, int], pid: str) -> dict[str, Any]:
+    pos_field = r[idx["Position"]] if "Position" in idx else ""
+    return {
+        "FPts": _f(r, idx, "FPts"),
+        "FPG": _f(r, idx, "FP/G"),
+        "GP": int(_f(r, idx, "GP")),
+        "pos": (pos_field.split(",")[0] or "").strip(),
+        "posEligible": _parse_pos_eligible(pos_field),
+        "name": r[idx["Player"]] if "Player" in idx else pid,
+        "team": r[idx["Team"]] if "Team" in idx else None,
+        "raw": _numeric_cells(r, idx),
+    }
+
+
 def parse_player_stats(text: str) -> dict[str, Any]:
     """Parses one FantraxPlayers...csv (GK or Outfielder export). Returns
     {pid: {FPts, FPG, GP, pos, posEligible, name, team, raw}} keyed by the
@@ -142,36 +168,12 @@ def parse_player_stats(text: str) -> dict[str, Any]:
     rows = parse_csv(text)
     if not rows:
         return {}
-    header = rows[0]
-    idx = {h: i for i, h in enumerate(header)}
+    idx = {h: i for i, h in enumerate(rows[0])}
     out: dict[str, Any] = {}
     for r in rows[1:]:
-        raw_id = r[idx["ID"]] if "ID" in idx else ""
-        pid = raw_id.strip("*")
-        if not pid:
-            continue
-        name = r[idx["Player"]] if "Player" in idx else pid
-        team = r[idx["Team"]] if "Team" in idx else None
-        pos_field = r[idx["Position"]] if "Position" in idx else ""
-        primary_pos = (pos_field.split(",")[0] or "").strip()
-        pos_eligible = _parse_pos_eligible(pos_field)
-        raw: dict[str, Any] = {}
-        for h, i in idx.items():
-            if i < len(r):
-                try:
-                    raw[h] = float(r[i])
-                except (ValueError, TypeError):
-                    raw[h] = r[i]
-        out[pid] = {
-            "FPts": _f(r, idx, "FPts"),
-            "FPG": _f(r, idx, "FP/G"),
-            "GP": int(_f(r, idx, "GP")),
-            "pos": primary_pos,
-            "posEligible": pos_eligible,
-            "name": name,
-            "team": team,
-            "raw": raw,
-        }
+        pid = (r[idx["ID"]] if "ID" in idx else "").strip("*")
+        if pid:
+            out[pid] = _player_stat_line(r, idx, pid)
     return out
 
 
@@ -314,28 +316,28 @@ def _parse_category_section(section: Mapping[str, Any]) -> dict[str, dict[str, A
     return out
 
 
-def parse_standings_file(text: str) -> dict[str, Any]:
-    raw_rows = _parse_csv_raw(text)
+def _standings_sections(raw_rows: Iterable[Sequence[str]]) -> dict[str, dict[str, Any]]:
+    """Split a standings export into its titled sections: {title: {header, rows}}. A single-cell line is a title,
+    the line after it is the header, a blank line ends the section."""
     sections: dict[str, dict[str, Any]] = {}
     cur: str | None = None
     cur_header: list[str] | None = None
     for r in raw_rows:
-        if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
-            cur = None
-            cur_header = None
-            continue
-        if len(r) == 1:
-            cur = r[0].strip()
-            cur_header = None
+        if _is_blank(r):
+            cur = cur_header = None
+        elif len(r) == 1:
+            cur, cur_header = r[0].strip(), None
             sections.setdefault(cur, {"header": None, "rows": []})
-            continue
-        if cur and not cur_header:
-            cur_header = r
-            sections[cur]["header"] = r
-            continue
-        if cur and cur_header:
+        elif cur and not cur_header:
+            cur_header = list(r)
+            sections[cur]["header"] = cur_header
+        elif cur:
             sections[cur]["rows"].append(r)
+    return sections
 
+
+def parse_standings_file(text: str) -> dict[str, Any]:
+    sections = _standings_sections(_parse_csv_raw(text))
     missing = [s for s in STANDINGS_REQUIRED_SECTIONS if s not in sections or not sections[s]["header"]]
     if missing:
         return {
@@ -376,6 +378,27 @@ def parse_standings_file(text: str) -> dict[str, Any]:
 _GAMEWEEK_TITLE_RE = re.compile(r"^Gameweek\s+0*(\d+)\s*$", re.I)
 
 
+def _matchup_block_rows(raw_rows: Iterable[Sequence[str]]) -> Iterator[tuple[str, Sequence[str]]]:
+    """(gameweek label, row) for every score line inside a "Gameweek N" block of the plain standings export. A
+    single-cell row is a section title: "Gameweek N" opens a block, anything else (e.g. "Standings") closes it and
+    everything up to the next title is ignored. The line after a title is the column header."""
+    cur_gw: str | None = None
+    cur_header: Sequence[str] | None = None
+    for r in raw_rows:
+        if _is_blank(r):
+            continue
+        if len(r) == 1:
+            m = _GAMEWEEK_TITLE_RE.match(r[0].strip())
+            cur_gw = gameweek.label(int(m.group(1))) if m else None
+            cur_header = None
+        elif cur_gw is None:
+            continue
+        elif cur_header is None:
+            cur_header = r  # expected: Away, FPts, Home, FPts
+        elif len(r) >= 4:
+            yield cur_gw, r
+
+
 def parse_gameweek_matchups(text: str) -> list[Matchup]:
     """Parses the real per-gameweek Away/Home matchup blocks out of the
     PLAIN Standings export (FantraxStandingsKappaBetaPhi<gw>.csv — NOT the
@@ -392,29 +415,9 @@ def parse_gameweek_matchups(text: str) -> list[Matchup]:
     (a tie is a genuine possibility with fractional FPts, unlike the integer
     win/loss columns in the file's own ignored standings table, so it's
     computed here rather than trusted from a column that isn't parsed)."""
-    by_gw: dict[str, list[Matchup]] = {}
-    cur_gw: str | None = None
-    cur_header: list[str] | None = None
-    for r in _parse_csv_raw(text):
-        if len(r) == 0 or (len(r) == 1 and (r[0] or "").strip() == ""):
-            continue
-        if len(r) == 1:
-            # A single-cell row is a section title: "Gameweek N" opens a block, anything else (e.g.
-            # "Standings") closes it and everything up to the next title is ignored.
-            m = _GAMEWEEK_TITLE_RE.match(r[0].strip())
-            cur_gw = gameweek.label(int(m.group(1))) if m else None
-            cur_header = None
-            if cur_gw:
-                by_gw.setdefault(cur_gw, [])
-            continue
-        if cur_gw is None:
-            continue
-        if cur_header is None:
-            cur_header = r  # expected: Away, FPts, Home, FPts
-            continue
-        if len(r) >= 4:
-            by_gw[cur_gw].append(_matchup_row(cur_gw, r))
-    return [row for gw in sorted(by_gw, key=gameweek.sort_key) for row in by_gw[gw]]
+    rows = [(gw, _matchup_row(gw, r)) for gw, r in _matchup_block_rows(_parse_csv_raw(text))]
+    rows.sort(key=lambda gr: gameweek.sort_key(gr[0]))  # stable: a block keeps its own order
+    return [row for _, row in rows]
 
 
 def matchup_results(away_fpts: float, home_fpts: float) -> tuple[Result, Result]:
@@ -452,6 +455,11 @@ def _matchup_row(gw: str, r: Sequence[str]) -> Matchup:
 # ---------------------------------------------------------------------------
 
 
+def _is_blank(row: Sequence[str]) -> bool:
+    """A line with nothing in it (an empty row or a single empty cell): the separator between sections."""
+    return len(row) == 0 or (len(row) == 1 and (row[0] or "").strip() == "")
+
+
 def _cell(row: Sequence[str], idx: Mapping[str, int], column: str, default: str = "") -> str:
     """The cell under `column`, or `default` when the column is missing or the row is short."""
     i = idx.get(column)
@@ -461,15 +469,11 @@ def _cell(row: Sequence[str], idx: Mapping[str, int], column: str, default: str 
 def _roster_header(row: Sequence[str], header: list[str] | None) -> tuple[list[str] | None, bool]:
     """Track the column header through a roster export. Returns (header now in force, whether `row` was consumed
     as structure: a blank line, a section title, a header or a totals row)."""
-    if len(row) == 0 or (len(row) == 1 and (row[0] or "").strip() == ""):
-        return None, True
-    if len(row) >= 2 and row[0] == "" and row[1] in ("Goalkeeper", "Outfielder"):
+    if _is_blank(row) or (len(row) >= 2 and row[0] == "" and row[1] in ("Goalkeeper", "Outfielder")):
         return None, True
     if row[0] == "ID":
         return list(row), True
-    if row[0] == "" and len(row) >= 2 and row[1] == "Totals":
-        return header, True
-    return header, False
+    return header, len(row) >= 2 and row[0] == "" and row[1] == "Totals"
 
 
 def _roster_player(row: Sequence[str], header: Sequence[str]) -> tuple[str, dict[str, Any]] | None:

@@ -46,6 +46,36 @@ def _week_change(now: Mapping[Manager, Any], before: Mapping[Manager, Any] | Non
     return round(now[mgr]["fpts"] - (before[mgr]["fpts"] if before and mgr in before else 0.0), 2)
 
 
+def _settle(label: GwLabel, mgr: Manager, score: float, change: float | None, tol: float) -> tuple[float, str | None]:
+    """(the score to keep, a note if it changed): the standings' change wins when the two differ by more than tol."""
+    if change is None or abs(score - change) <= tol:
+        return score, None
+    return change, f"{label} {mgr}: matchup {score} -> {change} (standings change)"
+
+
+def _reconcile_week(
+    state: SeasonState,
+    label: GwLabel,
+    now: Mapping[Manager, Any],
+    before: Mapping[Manager, Any] | None,
+    tol: float,
+) -> list[str]:
+    notes: list[str] = []
+    for row in state["matchups"][label]:
+        row["awayFPts"], away = _settle(
+            label, row["away"], row["awayFPts"], _week_change(now, before, row["away"]), tol
+        )
+        row["homeFPts"], home = _settle(
+            label, row["home"], row["homeFPts"], _week_change(now, before, row["home"]), tol
+        )
+        changed = [n for n in (away, home) if n]
+        notes += changed
+        if changed:
+            provenance.note_adjusted(state, label, len(changed))
+        row["awayResult"], row["homeResult"] = matchup_results(row["awayFPts"], row["homeFPts"])
+    return notes
+
+
 def reconcile_matchups_with_standings(state: SeasonState, tol: float = 0.01) -> list[str]:
     """Make each stored week's matchup scores equal the standings' own week-on-week FPts change.
 
@@ -55,22 +85,11 @@ def reconcile_matchups_with_standings(state: SeasonState, tol: float = 0.01) -> 
     snapshot pair are left alone. Returns one note per score changed."""
     snapshots = {w["label"]: w["standings"] for w in state["standings_weeks"]}
     notes: list[str] = []
-    for label, rows in state["matchups"].items():
+    for label in state["matchups"]:
         number = gameweek.number(label)
         now, before = snapshots.get(label), snapshots.get(gameweek.label((number or 0) - 1))
-        if now is None or (before is None and number != 1):
-            continue
-        for row in rows:
-            away, home = _week_change(now, before, row["away"]), _week_change(now, before, row["home"])
-            if away is not None and abs(row["awayFPts"] - away) > tol:
-                notes.append(f"{label} {row['away']}: matchup {row['awayFPts']} -> {away} (standings change)")
-                row["awayFPts"] = away
-                provenance.note_adjusted(state, label)
-            if home is not None and abs(row["homeFPts"] - home) > tol:
-                notes.append(f"{label} {row['home']}: matchup {row['homeFPts']} -> {home} (standings change)")
-                row["homeFPts"] = home
-                provenance.note_adjusted(state, label)
-            row["awayResult"], row["homeResult"] = matchup_results(row["awayFPts"], row["homeFPts"])
+        if now is not None and (before is not None or number == 1):
+            notes += _reconcile_week(state, label, now, before, tol)
     return notes
 
 

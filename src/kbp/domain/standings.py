@@ -34,6 +34,13 @@ def _records(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> dict[Manage
     return out
 
 
+def _win_fraction(mine: float, others: Sequence[float]) -> float:
+    """Share of `others` that `mine` beats, a tie counting half."""
+    wins = sum(1 for v in others if v < mine)
+    ties = sum(1 for v in others if v == mine)
+    return (wins + ties * 0.5) / len(others)
+
+
 def _expected_wins(
     matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], deltas_by_gw: Mapping[GwLabel, Mapping[Manager, float]]
 ) -> dict[Manager, float]:
@@ -41,17 +48,13 @@ def _expected_wins(
     half) over the number of others, summed over every week with both a real matchup and standings data."""
     out: dict[Manager, float] = {}
     for gw, rows in matchups_by_gw.items():
-        per_team = deltas_by_gw.get(gw)
+        per_team = deltas_by_gw.get(gw) or {}
         for row in rows:
             for mgr in (row["away"], row["home"]):
                 out.setdefault(mgr, 0.0)
-                if per_team and mgr in per_team:
-                    mine = per_team[mgr]
-                    others = [v for t, v in per_team.items() if t != mgr]
-                    if others:
-                        wins = sum(1 for v in others if v < mine)
-                        ties = sum(1 for v in others if v == mine)
-                        out[mgr] += (wins + ties * 0.5) / len(others)
+                others = [v for t, v in per_team.items() if t != mgr]
+                if mgr in per_team and others:
+                    out[mgr] += _win_fraction(per_team[mgr], others)
     return out
 
 

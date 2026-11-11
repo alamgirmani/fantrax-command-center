@@ -18,7 +18,7 @@ carries a validity check (eleven starters, all on the roster) and callers use on
 
 import csv
 import io
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -103,22 +103,28 @@ def _undo_claim(claim: ClaimPair, roster: set[Pid], starters: set[Pid]) -> None:
             starters.add(drop)
 
 
-def _undo_trade(
-    trade: TradeEvent, manager: Manager, names: PlayerNameIndex, roster: set[Pid], starters: set[Pid]
-) -> None:
-    """Hand the traded players back: those received leave (taking their slots with them), those sent return."""
+def _trade_players(
+    trade: TradeEvent, manager: Manager, names: PlayerNameIndex, roster: Collection[Pid]
+) -> tuple[list[Pid], list[Pid]]:
+    """(players `manager` received and still has, players he sent), in the order the assets are listed."""
     received: list[Pid] = []
     sent: list[Pid] = []
     for asset in trade["assets"]:
-        if asset.get("type") != "player":
-            continue
-        pid = names.find(asset["player"], asset.get("team"))
+        pid = names.find(asset["player"], asset.get("team")) if asset.get("type") == "player" else None
         if pid is None:
             continue
         if asset["to"] == manager and pid in roster:
             received.append(pid)
         elif asset["from"] == manager:
             sent.append(pid)
+    return received, sent
+
+
+def _undo_trade(
+    trade: TradeEvent, manager: Manager, names: PlayerNameIndex, roster: set[Pid], starters: set[Pid]
+) -> None:
+    """Hand the traded players back: those received leave (taking their slots with them), those sent return."""
+    received, sent = _trade_players(trade, manager, names, roster)
     slots = [pid in starters for pid in received]
     for pid in received:
         roster.discard(pid)
@@ -128,6 +134,17 @@ def _undo_trade(
         if was_starter:
             starters.add(pid)
     roster.update(sent[len(slots) :])
+
+
+def _undo_lineup_edit(change: Change, names: PlayerNameIndex, roster: set[Pid], starters: set[Pid]) -> None:
+    """Put a player back where he was before the edit: into the XI if the edit benched him, out if it started him."""
+    pid = names.find(change.player, change.club)
+    if pid is None or pid not in roster:
+        return
+    if change.was_active:
+        starters.add(pid)
+    else:
+        starters.discard(pid)
 
 
 def _step_back(
@@ -146,12 +163,7 @@ def _step_back(
     events.sort(key=lambda e: (e[0], e[1]))  # stable: lineup edits keep their chronological order
     for _, kind, event in reversed(events):
         if kind == 1:
-            pid = names.find(event.player, event.club)
-            if pid is not None and pid in roster:
-                if event.was_active:
-                    starters.add(pid)
-                else:
-                    starters.discard(pid)
+            _undo_lineup_edit(event, names, roster, starters)
         elif "addPid" in event:
             _undo_claim(event, roster, starters)
         else:

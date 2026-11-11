@@ -70,11 +70,14 @@ def _trait_tags(avg: float, cv: float | None, ceiling: float, trend_pct: float) 
         tags.append("Game-changer")
     if avg < 4.0 and ceiling >= 8 and (cv is None or cv > 0.7):
         tags.append("Streamer")
-    if trend_pct >= 25:
-        tags.append("Trending up")
-    elif trend_pct <= -25:
-        tags.append("Trending down")
+    tags += _trend_tags(trend_pct)
     return tags or ["Steady, unremarkable"]
+
+
+def _trend_tags(trend_pct: float) -> list[str]:
+    if trend_pct >= 25:
+        return ["Trending up"]
+    return ["Trending down"] if trend_pct <= -25 else []
 
 
 def _trait_row(pid: Pid, p: Mapping[str, Any], arr: np.ndarray) -> Row:
@@ -217,32 +220,20 @@ def _big_spender_mismatch(premium_share: float, buckets: Sequence[Row]) -> str |
     return None
 
 
-def engine_archetype_mismatch(manager: Manager, engines_row: Row | None, archetype_label: str | None) -> Row | None:
-    """Does a manager's live value-tier mix match what his preseason archetype label implies? A label about
-    chasing big names whose points mostly come from cheap waiver finds (or a "waiver wizard" label driven by
-    Premium picks) is a finding: the label does not hold this season, or he is playing against type.
-
-    A deliberately simple keyword test on ten hand-written labels, not a fitted model. A label with neither
-    hint is reported as untested on this axis. Returns None when there is no live engine data for him."""
-    if not engines_row or not engines_row.get("buckets"):
-        return None
-    buckets = engines_row["buckets"]
-    share = round(sum(b["share"] for b in buckets if b["tier"] == "Premium"), 1)
-    label = archetype_label or ""
-    implies_big = _mentions(label, ENGINE_MISMATCH_BIG_SPENDER_HINTS)
-    implies_value = _mentions(label, ENGINE_MISMATCH_WAIVER_HINTS)
-
-    if implies_big and (note := _big_spender_mismatch(share, buckets)):
-        return _engine_verdict("mismatch", share, note)
-    if implies_value and share >= 45:
-        return _engine_verdict(
-            "mismatch",
-            share,
-            f"Archetype leans value/waiver, but {share:.0f}% of live points are coming "
+def _value_label_mismatch(premium_share: float) -> str | None:
+    """The note when a value/waiver label's points mostly come from Premium picks, else None."""
+    if premium_share >= 45:
+        return (
+            f"Archetype leans value/waiver, but {premium_share:.0f}% of live points are coming "
             f"from Premium-tier picks so far — playing against type this season, or the label "
-            f"needs revisiting. Small early sample.",
+            f"needs revisiting. Small early sample."
         )
-    if not implies_big and not implies_value:
+    return None
+
+
+def _engine_without_mismatch(share: float, makes_a_claim: bool) -> Row:
+    """The verdict for a label whose claim (if it makes one) the live mix does not contradict."""
+    if not makes_a_claim:
         return _engine_verdict(
             "untested on this axis",
             share,
@@ -255,3 +246,30 @@ def engine_archetype_mismatch(manager: Manager, engines_row: Row | None, archety
         f"Premium-tier share of live points: {share:.0f}%. Nothing here yet contradicts "
         f"the preseason label — not the same as confirming it, just no mismatch detected so far.",
     )
+
+
+def _label_mismatch(label: str, share: float, buckets: Sequence[Row]) -> str | None:
+    """The note when the live mix contradicts what the archetype label claims about spending, else None."""
+    if _mentions(label, ENGINE_MISMATCH_BIG_SPENDER_HINTS) and (note := _big_spender_mismatch(share, buckets)):
+        return note
+    return _value_label_mismatch(share) if _mentions(label, ENGINE_MISMATCH_WAIVER_HINTS) else None
+
+
+def engine_archetype_mismatch(manager: Manager, engines_row: Row | None, archetype_label: str | None) -> Row | None:
+    """Does a manager's live value-tier mix match what his preseason archetype label implies? A label about
+    chasing big names whose points mostly come from cheap waiver finds (or a "waiver wizard" label driven by
+    Premium picks) is a finding: the label does not hold this season, or he is playing against type.
+
+    A deliberately simple keyword test on ten hand-written labels, not a fitted model. A label with neither
+    hint is reported as untested on this axis. Returns None when there is no live engine data for him."""
+    if not engines_row or not engines_row.get("buckets"):
+        return None
+    buckets = engines_row["buckets"]
+    share = round(sum(b["share"] for b in buckets if b["tier"] == "Premium"), 1)
+    label = archetype_label or ""
+    if mismatch := _label_mismatch(label, share, buckets):
+        return _engine_verdict("mismatch", share, mismatch)
+    makes_a_claim = _mentions(label, ENGINE_MISMATCH_BIG_SPENDER_HINTS) or _mentions(
+        label, ENGINE_MISMATCH_WAIVER_HINTS
+    )
+    return _engine_without_mismatch(share, makes_a_claim)

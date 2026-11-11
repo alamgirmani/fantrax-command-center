@@ -5,6 +5,7 @@ template only chooses wording. No HTML in this module."""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 from kbp.analytics import claims, flips, movement_board, timeline, waivers
 from kbp.analytics import players as aplayers
@@ -12,6 +13,7 @@ from kbp.analytics.edge_lab import LUCK_PTS
 from kbp.analytics.season import Season
 from kbp.domain import standings
 from kbp.ingest import loaders
+from kbp.league import League
 from kbp.records import PlayerIndex, Row, SeasonState
 
 # Words in an archetype label that claim a churn frequency. Whole distinctive words only: a substring hint once
@@ -362,6 +364,19 @@ def outcome_flips(state: SeasonState, players: PlayerIndex) -> Row:
     }
 
 
+def _blended_ranks(state: SeasonState, lg: League, live: Mapping[str, Any]) -> list[Row]:
+    elapsed = state["meta"]["elapsed_gw"]
+    if not elapsed:
+        return []
+    return standings.blended_team_ranks(lg.projected, live, elapsed, lg.model["team_rank_shrinkage_gw"])
+
+
+def _live_standings(state: SeasonState) -> Mapping[str, Any]:
+    if not state["standings_weeks"]:
+        return {}
+    return standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
+
+
 def board(season: Season) -> Row:
     state, players = season.state, season.players
     lg = season.league
@@ -370,15 +385,7 @@ def board(season: Season) -> Row:
     pace_rows = waivers.waiver_pace_table(
         state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn(), lg
     )
-    elapsed = state["meta"]["elapsed_gw"]
-    live = (
-        standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
-        if state["standings_weeks"]
-        else {}
-    )
-    blended = (
-        standings.blended_team_ranks(lg.projected, live, elapsed, lg.model["team_rank_shrinkage_gw"]) if elapsed else []
-    )
+    blended = _blended_ranks(state, lg, _live_standings(state))
     misses = claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"])
     raw_engines = (
         aplayers.manager_engines(players, season.latest_week, player_weeks=state["player_weeks"])

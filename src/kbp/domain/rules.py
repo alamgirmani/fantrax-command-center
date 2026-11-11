@@ -31,31 +31,33 @@ def classify_claim_pool(bid: float | None) -> str:
     return "free_pickup" if not bid else "paid_bid"
 
 
+def _trade_asset(
+    r: Row, names: PlayerNameIndex, players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
+) -> TradeAsset:
+    """One row of a trade as a budget transfer (its "player" cell reads "Budget Amount: $N") or a player."""
+    budget = re.search(r"Budget Amount:?\s*\$?([\d.]+)", r["player"] or "", re.I)
+    if budget:
+        return {"type": "budget", "amount": float(budget.group(1)), "from": r["from"], "to": r["to"]}
+    pid = names.find(r["player"], r["playerTeam"])
+    pl = players_index.get(pid) if pid else None
+    return {
+        "type": "player",
+        "player": r["player"],
+        "team": r["playerTeam"],
+        "pos": r["pos"],
+        "from": r["from"],
+        "to": r["to"],
+        "fairValue": pl.get("fairValue") if pl else None,
+        "fpts": season_fpts_fn(pid) if pid else None,
+    }
+
+
 def _build_trade_event(
     rows: Sequence[Row], players_index: Mapping[str, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> TradeEvent:
     names = PlayerNameIndex(players_index)
     teams = [t for t in dict.fromkeys([r["from"] for r in rows] + [r["to"] for r in rows]) if t != "(Drop)"]
-    assets: list[TradeAsset] = []
-    for r in rows:
-        bm = re.search(r"Budget Amount:?\s*\$?([\d.]+)", r["player"] or "", re.I)
-        if bm:
-            assets.append({"type": "budget", "amount": float(bm.group(1)), "from": r["from"], "to": r["to"]})
-            continue
-        pid = names.find(r["player"], r["playerTeam"])
-        pl = players_index.get(pid) if pid else None
-        assets.append(
-            {
-                "type": "player",
-                "player": r["player"],
-                "team": r["playerTeam"],
-                "pos": r["pos"],
-                "from": r["from"],
-                "to": r["to"],
-                "fairValue": pl.get("fairValue") if pl else None,
-                "fpts": season_fpts_fn(pid) if pid else None,
-            }
-        )
+    assets = [_trade_asset(r, names, players_index, season_fpts_fn) for r in rows]
     return {"dt": rows[0]["dateRaw"], "gw": rows[0]["gw"], "teams": teams, "assets": assets}
 
 

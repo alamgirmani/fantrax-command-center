@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from kbp.analytics import timeline, waivers
 from kbp.analytics.season import Season
 from kbp.domain import rules
-from kbp.records import Row, Timeline
+from kbp.records import Row, Timeline, TimelineEntry
 
 LIST_LIMIT = 20  # rows kept in the regret list and the reactive-pickups list
 LOW_BUDGET = 100  # budget remaining at or below this is priced out of contested claims
@@ -53,32 +53,37 @@ def scorecard(summary: Mapping[str, Row], cold_holds: Mapping[str, int], manager
     return sorted(rows, key=lambda r: -r["regret_pts"])
 
 
+def _regret_entry(t: TimelineEntry, i: int) -> Row | None:
+    """The i-th stint of a timeline entry as a "dropped player" row, or None if it is still running or he scored
+    nothing after leaving."""
+    stints = t["stints"]
+    s = stints[i]
+    if s["owner"] is None or s["ongoing"]:
+        return None
+    gap_pts = s.get("gapPts") or 0.0
+    next_pts = (stints[i + 1]["pts"] if i + 1 < len(stints) else None) or 0.0
+    if gap_pts + next_pts <= 0:
+        return None
+    return {
+        "name": t["name"],
+        "pos": t["pos"],
+        "pos_eligible": t.get("posEligible") or [],
+        "dropped_by": s["owner"],
+        "dropped_at": rules.dropped_at_label(s["endGw"]) or "?",
+        "held_pts": s["pts"] or 0.0,
+        "gap_pts": gap_pts,
+        "claimed_by": s.get("gapClaimedBy"),
+        "next_pts": next_pts,
+        "post_pts": gap_pts + next_pts,
+        "status": t["currentStatus"],
+    }
+
+
 def regret_list(timeline: Timeline, limit: int = LIST_LIMIT) -> list[Row]:
     """Dropped players ranked by what they scored after leaving: the free-agent gap plus the next stint."""
-    entries: list[Row] = []
-    for t in timeline.values():
-        stints = t["stints"]
-        for i, s in enumerate(stints):
-            if s["owner"] is None or s["ongoing"]:
-                continue
-            gap_pts = s.get("gapPts") or 0.0
-            next_pts = (stints[i + 1]["pts"] if i + 1 < len(stints) else None) or 0.0
-            if gap_pts + next_pts > 0:
-                entries.append(
-                    {
-                        "name": t["name"],
-                        "pos": t["pos"],
-                        "pos_eligible": t.get("posEligible") or [],
-                        "dropped_by": s["owner"],
-                        "dropped_at": rules.dropped_at_label(s["endGw"]) or "?",
-                        "held_pts": s["pts"] or 0.0,
-                        "gap_pts": gap_pts,
-                        "claimed_by": s.get("gapClaimedBy"),
-                        "next_pts": next_pts,
-                        "post_pts": gap_pts + next_pts,
-                        "status": t["currentStatus"],
-                    }
-                )
+    entries = [
+        entry for t in timeline.values() for i in range(len(t["stints"])) if (entry := _regret_entry(t, i)) is not None
+    ]
     return sorted(entries, key=lambda r: -r["post_pts"])[:limit]
 
 

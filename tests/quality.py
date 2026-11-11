@@ -121,6 +121,22 @@ def long_functions(limit=60):
     )
 
 
+COMPLEXITY_LIMIT = 10  # radon grade B ends at 10; anything above is grade C or worse
+
+
+def complex_functions(limit=COMPLEXITY_LIMIT):
+    """['module:function (complexity)'] for functions or methods whose cyclomatic complexity exceeds `limit`, as radon
+    measures it (it counts boolean operators and comprehension conditions, which ruff's mccabe does not)."""
+    from radon.complexity import cc_visit
+
+    return sorted(
+        f"{name}:{b.name} ({b.complexity})"
+        for name, f in modules()
+        for b in cc_visit(f.read_text())
+        if b.complexity > limit
+    )
+
+
 def dead_code():
     r = subprocess.run(
         [sys.executable, "-m", "vulture", str(PKG), "--min-confidence", "80"],

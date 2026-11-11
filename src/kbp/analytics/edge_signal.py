@@ -10,7 +10,7 @@ import numpy as np
 from kbp import gameweek
 from kbp.analytics.edge_core import SEASON_WEEKS, WeekRow, by_player, corr, odd_even_rates
 from kbp.ingest import loaders
-from kbp.records import Row, SeasonState
+from kbp.records import Pid, Row, SeasonState
 
 
 # --------------------------------------------------------------------------
@@ -88,6 +88,31 @@ def _permutation_p(rng: np.random.Generator, M: np.ndarray, gm: float, icc: floa
     return hits / reps
 
 
+def _actual_win_sd(
+    weeks: Sequence[str],
+    pairs: Sequence[Sequence[tuple[str, str]]],
+    sc: Mapping[str, Mapping[str, float]],
+    teams: Sequence[str],
+) -> float:
+    wins: collections.Counter[str] = collections.Counter()
+    for g, wk_pairs in zip(weeks, pairs, strict=True):
+        for a, h in wk_pairs:
+            if sc[a][g] > sc[h][g]:
+                wins[a] += 1
+            elif sc[h][g] > sc[a][g]:
+                wins[h] += 1
+    return float(np.std([wins[t] for t in teams], ddof=1))
+
+
+def _coin_flip_sd(rng: np.random.Generator, pairs: Sequence[Sequence[tuple[str, str]]], teams: Sequence[str]) -> float:
+    """Spread of win totals when every game in `pairs` is decided by a fair coin."""
+    w_: collections.Counter[str] = collections.Counter()
+    for wk_pairs in pairs:
+        for a, h in wk_pairs:
+            w_[a if rng.random() < 0.5 else h] += 1
+    return float(np.std([w_[t] for t in teams], ddof=1))
+
+
 def _wins_spread(
     rng: np.random.Generator,
     weeks: Sequence[str],
@@ -97,21 +122,8 @@ def _wins_spread(
     reps: int = 2000,
 ) -> tuple[float, float, float]:
     """Spread of team win totals: actual versus a coin-flip league on the same pairings."""
-    wins: collections.Counter[str] = collections.Counter()
-    for g, wk_pairs in zip(weeks, pairs, strict=True):
-        for a, h in wk_pairs:
-            if sc[a][g] > sc[h][g]:
-                wins[a] += 1
-            elif sc[h][g] > sc[a][g]:
-                wins[h] += 1
-    actual_sd = float(np.std([wins[t] for t in teams], ddof=1))
-    sims: list[float] = []
-    for _ in range(reps):
-        w_: collections.Counter[str] = collections.Counter()
-        for wk_pairs in pairs:
-            for a, h in wk_pairs:
-                w_[a if rng.random() < 0.5 else h] += 1
-        sims.append(np.std([w_[t] for t in teams], ddof=1))
+    actual_sd = _actual_win_sd(weeks, pairs, sc, teams)
+    sims = [_coin_flip_sd(rng, pairs, teams) for _ in range(reps)]
     return actual_sd, float(np.mean(sims)), float(np.mean(np.array(sims) >= actual_sd))
 
 
@@ -129,6 +141,23 @@ def _category_points(cat: str) -> Callable[[WeekRow], float]:
     return lambda r: r["comps"].get(cat, 0.0)
 
 
+def _split_half(bp: Mapping[Pid, Sequence[WeekRow]], category: str) -> tuple[float, int] | None:
+    """The category's odd/even reliability averaged over D, M and F weighted by sample size, with the total sample,
+    or None when no position has enough players for a correlation."""
+    num = den = 0.0
+    for posn in ("D", "M", "F"):
+        xs, ys = odd_even_rates(bp, posn, _category_points(category), 3)
+        r_ = corr(xs, ys) if len(xs) >= 25 else None
+        if r_ is not None:
+            num += r_ * len(xs)
+            den += len(xs)
+    return (num / den, int(den)) if den else None
+
+
+def _reliability_verdict(r: float) -> str:
+    return "repeats" if r >= 0.5 else ("partly" if r >= 0.25 else "noise")
+
+
 def points_dna(rows: Sequence[WeekRow]) -> list[Row]:
     """Per scoring category (outfielders): share of category points and the
     odd/even-week split-half reliability of a player's per-game rate, computed
@@ -141,21 +170,12 @@ def points_dna(rows: Sequence[WeekRow]) -> list[Row]:
     total_abs = sum(cat_abs.values()) or 1
     out: list[Row] = []
     for c in cats:
-        num = den = 0.0
-        nn = 0
-        for posn in ("D", "M", "F"):
-            xs, ys = odd_even_rates(bp, posn, _category_points(c), 3)
-            r_ = corr(xs, ys) if len(xs) >= 25 else None
-            if r_ is not None:
-                num += r_ * len(xs)
-                den += len(xs)
-                nn += len(xs)
         share = cat_abs[c] / total_abs
-        if den == 0 or share < 0.01:
+        split = _split_half(bp, c)
+        if split is None or share < 0.01:
             continue
-        r_ = num / den
-        verdict = "repeats" if r_ >= 0.5 else ("partly" if r_ >= 0.25 else "noise")
-        out.append({"cat": c, "r": r_, "share": share, "verdict": verdict, "n": nn})
+        r_, n = split
+        out.append({"cat": c, "r": r_, "share": share, "verdict": _reliability_verdict(r_), "n": n})
     return sorted(out, key=lambda d: -d["share"])
 
 

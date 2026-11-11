@@ -9,7 +9,7 @@ import numpy as np
 
 from kbp import gameweek
 from kbp.analytics.edge_core import WeekRow, by_player, corr, odd_even_rates, player_week_table
-from kbp.records import Pid, Row, SeasonState
+from kbp.records import ClaimPair, Pid, Row, SeasonState
 
 _RECENCY_BUCKETS = (
     (-99, 0, "blank (0 or less)"),
@@ -21,25 +21,34 @@ _RECENCY_BUCKETS = (
 )
 
 
+def _recency_sample(
+    d: Mapping[int, tuple[float, float, str]], w: int
+) -> tuple[tuple[float, float], float, float] | None:
+    """(season average before week w and week w's score per game, games next week, points next week) for a player
+    who played in week w and had at least two games before it; None otherwise."""
+    if d.get(w, (0, 0, ""))[0] < 1:
+        return None
+    earlier = [(d[k][0], d[k][1]) for k in range(0, w) if k in d]
+    ge = sum(a for a, b in earlier)
+    if ge < 2:
+        return None
+    nx = d.get(w + 1)
+    return (sum(b for a, b in earlier) / ge, d[w][1] / d[w][0]), (nx[0] if nx else 0), (nx[1] if nx else 0.0)
+
+
 def _recency_samples(state: SeasonState) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """One sample per (player, week t) with >=2 prior games: season average, week-t score per game,
     next week's games and points. Returns (X[avg, last], games_next, points_next, player_ids)."""
     t = player_week_table(state)
-    nW = len(state["player_weeks"])
+    n_weeks = len(state["player_weeks"])
     X, gpn, ptn, ids = [], [], [], []
     for pid, d in t.items():
-        for w in range(3, nW - 1):
-            if d.get(w, (0, 0, ""))[0] < 1:
-                continue
-            earlier = [(d[k][0], d[k][1]) for k in range(0, w) if k in d]
-            ge = sum(a for a, b in earlier)
-            if ge < 2:
-                continue
-            nx = d.get(w + 1)
-            X.append((sum(b for a, b in earlier) / ge, d[w][1] / d[w][0]))
-            gpn.append(nx[0] if nx else 0)
-            ptn.append(nx[1] if nx else 0.0)
-            ids.append(pid)
+        for w in range(3, n_weeks - 1):
+            if (sample := _recency_sample(d, w)) is not None:
+                X.append(sample[0])
+                gpn.append(sample[1])
+                ptn.append(sample[2])
+                ids.append(pid)
     return np.array(X), np.array(gpn), np.array(ptn), np.array(ids)
 
 
@@ -153,6 +162,30 @@ def _matched_controls(
     ]
 
 
+def _claim_alpha_row(
+    state: SeasonState, tbl: _PointsTable, c: ClaimPair, owned: Mapping[int, set[Pid]], ctrl_band: float, min_ctrl: int
+) -> Row | None:
+    """One completed claim's alpha: the added player's points per week after the claim minus the matched free
+    agents', or None when there is no later week, no history before the claim or too few matched controls."""
+    g, pid = gameweek.number(c["gw"]), c.get("addPid")
+    if not pid or g is None or not 2 <= g <= tbl.weeks:
+        return None
+    gp, prefpg = tbl.pre_rate(pid, g)
+    if gp < 1:
+        return None
+    ctrl = _matched_controls(state, tbl, pid, g, prefpg, owned, ctrl_band)
+    if len(ctrl) < min_ctrl:
+        return None
+    return {
+        "mgr": c["manager"],
+        "alpha": tbl.per_week_after(pid, g) - float(np.mean(ctrl)),
+        "name": c["addPlayer"],
+        "gw": g,
+        "bid": c.get("bid") or 0,
+        "pool": c.get("pool"),
+    }
+
+
 def claim_alpha(state: SeasonState, ctrl_band: float = 2.0, min_ctrl: int = 5) -> Row | None:
     """For each completed claim with at least one later gameweek: points per week
     of the added player after the claim minus the average of matched free
@@ -163,27 +196,8 @@ def claim_alpha(state: SeasonState, ctrl_band: float = 2.0, min_ctrl: int = 5) -
         g: {p for ids in state["team_rosters"].get(gameweek.label(g), {}).values() for p in ids}
         for g in range(1, n_weeks + 1)
     }
-    out: list[Row] = []
-    for c in state["claim_pairs"]:
-        g = gameweek.number(c["gw"])
-        pid = c.get("addPid")
-        if not pid or g is None or not 2 <= g <= n_weeks:
-            continue
-        gp, prefpg = tbl.pre_rate(pid, g)
-        if gp < 1:
-            continue
-        ctrl = _matched_controls(state, tbl, pid, g, prefpg, owned, ctrl_band)
-        if len(ctrl) >= min_ctrl:
-            out.append(
-                {
-                    "mgr": c["manager"],
-                    "alpha": tbl.per_week_after(pid, g) - float(np.mean(ctrl)),
-                    "name": c["addPlayer"],
-                    "gw": g,
-                    "bid": c.get("bid") or 0,
-                    "pool": c.get("pool"),
-                }
-            )
+    rows = (_claim_alpha_row(state, tbl, c, owned, ctrl_band, min_ctrl) for c in state["claim_pairs"])
+    out = [row for row in rows if row is not None]
     return _alpha_summary(out) if out else None
 
 
