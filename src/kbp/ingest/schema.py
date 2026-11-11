@@ -9,15 +9,18 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from kbp.records import SeasonState
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 GW_LABEL = re.compile(r"^GW\d+$")
 
 
-class _Loose(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class _Strict(BaseModel):
+    """A stored shape with every field named: a key nobody declared is a bug (a typo, or a helper that leaked into
+    the state), so it fails validation instead of being carried along."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
-class Meta(_Loose):
+class Meta(_Strict):
     season: str
     last_updated: str | None = None
     elapsed_gw: int = Field(ge=0)
@@ -26,26 +29,47 @@ class Meta(_Loose):
     schema_version: int = SCHEMA_VERSION
 
 
-class PlayerStat(_Loose):
+class PlayerStat(_Strict):
     FPts: float
     FPG: float
     GP: float
     pos: str
     name: str
     team: str
-    raw: dict = Field(default_factory=dict)
+    raw: dict[str, Any] = Field(default_factory=dict)
+    posEligible: list[str] | None = None
 
 
-class PlayerWeek(_Loose):
+class PlayerWeek(_Strict):
     label: str
     stats: dict[str, PlayerStat]
 
 
-class StandingsWeek(_Loose):
+class StandingsLine(_Strict):
+    rank: int
+    fpts: float
+    fpg: float
+    gp: int
+    gPts: float
+    ofPts: float
+    pbl: float
+
+
+class CategoryPoints(_Strict):
+    fpts: float
+    cats: dict[str, float]
+
+
+class StandingsWeek(_Strict):
     label: str
+    standings: dict[str, StandingsLine]
+    pointsGk: dict[str, CategoryPoints]
+    pointsOf: dict[str, CategoryPoints]
+    statsGk: dict[str, CategoryPoints]
+    statsOf: dict[str, CategoryPoints]
 
 
-class Matchup(_Loose):
+class Matchup(_Strict):
     gw: str
     away: str
     home: str
@@ -55,29 +79,63 @@ class Matchup(_Loose):
     homeResult: Literal["W", "L", "D"]
 
 
-class ClaimPair(_Loose):
+class ClaimPair(_Strict):
     manager: str
     dt: str
-    gw: str | int
+    gw: str
     bid: float = Field(ge=0)
     pool: Literal["free_pickup", "paid_bid"]
     addPlayer: str
     addPid: str | None = None
     dropPlayer: str | None = None
     dropPid: str | None = None
+    addTeam: str | None = None
+    addPos: str | None = None
+    dropTeam: str | None = None
+    dropPos: str | None = None
+    addFairValue: float | None = None
+    addVerdict: str | None = None
+    dropFairValue: float | None = None
+    addFPts: float | None = None
+    dropFPts: float | None = None
 
 
-class FailedBid(_Loose):
+class FailedBid(_Strict):
     player: str
+    playerTeam: str
+    pos: str
+    type: str
     manager: str
     bid: float = Field(ge=0)
+    dateRaw: str
+    gw: str
     dt: str
 
 
-class TradeEvent(_Loose):
+class TradeAsset(_Strict):
+    type: Literal["player", "budget"]
+    from_: str = Field(alias="from")
+    to: str
+    player: str | None = None
+    team: str | None = None
+    pos: str | None = None
+    fairValue: float | None = None
+    fpts: float | None = None
+    amount: float | None = None
+
+
+class TradeEvent(_Strict):
     dt: str
+    gw: str
     teams: list[str]
-    assets: list[dict]
+    assets: list[TradeAsset]
+
+
+class BenchFlag(_Strict):
+    name: str
+    pos: str
+    weeksFlagged: int = Field(ge=0)
+    gws: list[str]
 
 
 def _check_labels(name: str, labels: list[str]) -> None:
@@ -86,10 +144,6 @@ def _check_labels(name: str, labels: list[str]) -> None:
         raise ValueError(f"{name} has malformed labels {bad}")
     if len(set(labels)) != len(labels):
         raise ValueError(f"{name} has duplicate labels")
-
-
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class Source(_Strict):
@@ -103,19 +157,19 @@ class Provenance(_Strict):
     matchups: dict[str, Source]
 
 
-class SeasonStateModel(_Loose):
+class SeasonStateModel(_Strict):
     meta: Meta
     player_weeks: list[PlayerWeek]
     standings_weeks: list[StandingsWeek]
     claim_pairs: list[ClaimPair]
-    unmatched_claims: list = Field(default_factory=list)
+    unmatched_claims: list[dict[str, Any]] = Field(default_factory=list)
     failed_bids: list[FailedBid] = Field(default_factory=list)
     trade_events: list[TradeEvent] = Field(default_factory=list)
-    failed_trade_events: list = Field(default_factory=list)
-    starting_xi: dict = Field(default_factory=dict)
-    starting_xi_unmatched: dict = Field(default_factory=dict)
-    team_rosters: dict = Field(default_factory=dict)
-    bench_watch: dict = Field(default_factory=dict)
+    failed_trade_events: list[TradeEvent] = Field(default_factory=list)
+    starting_xi: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
+    starting_xi_unmatched: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
+    team_rosters: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
+    bench_watch: dict[str, dict[str, BenchFlag]] = Field(default_factory=dict)
     matchups: dict[str, list[Matchup]] = Field(default_factory=dict)
     provenance: Provenance
 

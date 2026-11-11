@@ -4,6 +4,7 @@ import pytest
 
 from kbp import cli, replay
 from kbp.ingest import loaders
+from kbp.ingest.schema import SCHEMA_VERSION
 from kbp.paths import API_DIR
 
 
@@ -143,8 +144,8 @@ def test_migrate_upgrades_an_old_state_file_and_keeps_the_previous_copy(monkeypa
     path = _old_state_file(tmp_path, state)
     monkeypatch.setattr(cli, "STATE_PATH", path)
     assert _run("migrate") == 0
-    assert "v1 -> v2" in capsys.readouterr().out
-    assert json.loads(path.read_text())["meta"]["schema_version"] == 2
+    assert f"v1 -> v{SCHEMA_VERSION}" in capsys.readouterr().out
+    assert json.loads(path.read_text())["meta"]["schema_version"] == SCHEMA_VERSION
     assert json.loads((tmp_path / "live.json.prev").read_text())["meta"]["schema_version"] == 1
 
 
@@ -155,5 +156,5 @@ def test_migrate_leaves_a_current_state_file_alone(monkeypatch, capsys, tmp_path
     path.write_text(json.dumps(state))
     monkeypatch.setattr(cli, "STATE_PATH", path)
     assert _run("migrate") == 0
-    assert "already schema v2" in capsys.readouterr().out
+    assert f"already schema v{SCHEMA_VERSION}" in capsys.readouterr().out
     assert not (tmp_path / "live.json.prev").exists()

@@ -31,7 +31,13 @@ def _v1_to_v2(raw: Raw) -> None:
     }
 
 
-MIGRATIONS: dict[int, Callable[[Raw], None]] = {1: _v1_to_v2}  # keyed by the version they upgrade FROM
+def _v2_to_v3(raw: Raw) -> None:
+    """v3 drops `__i` from failed bids: the parse-order helper had leaked into the stored records."""
+    for bid in raw.get("failed_bids", []):
+        bid.pop("__i", None)
+
+
+MIGRATIONS: dict[int, Callable[[Raw], None]] = {1: _v1_to_v2, 2: _v2_to_v3}  # keyed by the version they upgrade FROM
 
 
 def migrate(raw: Raw) -> Raw:

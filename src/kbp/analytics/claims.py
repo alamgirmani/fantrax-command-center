@@ -11,8 +11,13 @@ from kbp.records import ClaimPair, FailedBid, Row
 
 
 def _failed_bids(rows: Sequence[Row]) -> list[Row]:
-    """A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores."""
-    return [{**r, "dt": str(r["dt"]) if r["dt"] else ""} for r in rows if r["gw"] == "" and r["type"] == "Claim"]
+    """A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores, and
+    the parse-order tiebreaker (`__i`) stays behind: it is a sorting helper, not part of the record."""
+    return [
+        {**{k: v for k, v in r.items() if k != "__i"}, "dt": str(r["dt"]) if r["dt"] else ""}
+        for r in rows
+        if r["gw"] == "" and r["type"] == "Claim"
+    ]
 
 
 def _pair(

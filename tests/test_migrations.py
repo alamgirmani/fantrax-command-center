@@ -140,3 +140,26 @@ def test_scores_overridden_by_the_standings_are_counted_against_that_weeks_match
     state_io.reconcile_matchups_with_standings(mutable_state)
     assert mutable_state["provenance"]["matchups"]["GW4"]["adjusted"] == 2
     assert "adjusted" not in mutable_state["provenance"]["matchups"]["GW5"]
+
+
+def test_a_v2_file_loses_the_parse_order_helper_that_had_leaked_into_its_failed_bids(state):
+    old = copy.deepcopy(state)
+    old["meta"]["schema_version"] = 2
+    for i, bid in enumerate(old["failed_bids"]):
+        bid["__i"] = i
+    assert old["failed_bids"], "the fixture has failed bids to carry the helper"
+    upgraded = migrations.migrate(old)
+    assert all("__i" not in bid for bid in upgraded["failed_bids"])
+    assert upgraded["meta"]["schema_version"] == SCHEMA_VERSION
+    validate_state(upgraded)
+
+
+def test_the_state_validator_refuses_a_key_nobody_declared(state):
+    stray = copy.deepcopy(state)
+    stray["failed_bids"][0]["__i"] = 0
+    with pytest.raises(StateError, match="failed_bids.0.__i"):
+        validate_state(stray)
+    stray = copy.deepcopy(state)
+    stray["meta"]["colour"] = "teal"
+    with pytest.raises(StateError, match="meta.colour"):
+        validate_state(stray)
