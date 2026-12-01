@@ -267,14 +267,40 @@ def points_since_acquisition(pid: Pid, acquired_gw: Any, player_weeks: Sequence[
     return round(max(latest_fpts, 0.0), 2)
 
 
-def week_points(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float | None:
-    """FPts a player scored in loaded week i (this snapshot's cumulative minus the previous one's), or None when
-    he has no row that week."""
+def week_span(player_weeks: Sequence[PlayerWeek], i: int) -> int:
+    """How many gameweeks loaded week i covers: 1 normally, more when the weeks before it were never exported
+    (the state goes from GW9 to GW12), in which case its change is a total over several gameweeks."""
+    return gameweek.spans(w["label"] for w in player_weeks[: i + 1])[i]
+
+
+def consecutive_weeks(player_weeks: Sequence[PlayerWeek]) -> list[PlayerWeek]:
+    """The loaded weeks up to the first skipped gameweek, each exactly one gameweek after the last. Analyses that
+    need one week's points at a time (week-to-week persistence, form studies) use only these: a snapshot after
+    a skipped week holds several weeks' points in one number and cannot be split."""
+    spans = gameweek.spans(w["label"] for w in player_weeks)
+    end = next((i for i, span in enumerate(spans) if span != 1), len(spans))
+    return list(player_weeks[:end])
+
+
+def _change(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float | None:
     row = player_weeks[i]["stats"].get(pid)
     if row is None:
         return None
     prior = player_weeks[i - 1]["stats"].get(pid) if i > 0 else None
     return row["FPts"] - (prior["FPts"] if prior else 0.0)
+
+
+def week_points(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float | None:
+    """FPts a player scored in loaded week i (this snapshot's cumulative minus the previous one's), or None when
+    he has no row that week or the week covers several gameweeks (its change is a total, not one week's)."""
+    return _change(player_weeks, i, pid) if week_span(player_weeks, i) == 1 else None
+
+
+def weekly_rate(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float | None:
+    """FPts a week averaged: the change in week i spread over the gameweeks it covers. For a normal week this is
+    `week_points`; across a skipped stretch it is the stretch's mean, which is all the data supports."""
+    change = _change(player_weeks, i, pid)
+    return None if change is None else change / week_span(player_weeks, i)
 
 
 def owner_points(

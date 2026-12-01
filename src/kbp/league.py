@@ -1,6 +1,7 @@
 """League configuration. config/league.yaml chooses the league; config/overrides.yaml
 holds the weekly facts the data cannot detect (injured / departed players)."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,7 @@ class League:
     projected: tuple[dict[str, Any], ...]
     departed: frozenset[str] = field(default_factory=frozenset)
     injured: dict[str, str] = field(default_factory=dict)  # name -> note
+    skipped_gameweeks: tuple[int, ...] = ()  # played, but never exported (see ADR 0009)
 
     @property
     def season_budget(self) -> float:
@@ -49,6 +51,11 @@ def _read_overrides(path: Path) -> dict[str, Any]:
     return (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
 
 
+def _skipped(cfg: Mapping[str, Any]) -> tuple[int, ...]:
+    """The gameweeks the league played but never exported (`skipped_gameweeks:` in league.yaml; usually none)."""
+    return tuple(int(n) for n in cfg.get("skipped_gameweeks") or ())
+
+
 def load_league(league_path: str | Path | None = None, overrides_path: str | Path | None = None) -> League:
     league_path = Path(league_path or CONFIG / "league.yaml")
     overrides_path = Path(overrides_path or CONFIG / "overrides.yaml")
@@ -67,6 +74,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         projected=tuple(dict(p) for p in cfg["projected"]),
         departed=frozenset(d["player"] for d in (ov.get("departed") or [])),
         injured={d["player"]: d.get("note", "") for d in (ov.get("injured") or [])},
+        skipped_gameweeks=_skipped(cfg),
     )
 
 

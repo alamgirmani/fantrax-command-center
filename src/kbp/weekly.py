@@ -12,8 +12,10 @@ Sources, by quality:
     every board), `claims_csv_path`, `trades_csv_path`, and `standings_csv_path` (the FP/G and category-split
     breakdown the API lacks).
 
-`meta.elapsed_gw` is `len(standings_weeks)` and gates every "through GW N" label, so a gameweek only counts as loaded
-once its standings snapshot lands; matchups and rosters for a later week may be ingested earlier without moving it.
+`meta.elapsed_gw` is the gameweek number of the latest standings snapshot and gates every "through GW N" label, so a
+gameweek only counts as loaded once its standings snapshot lands; matchups and rosters for a later week may be
+ingested earlier without moving it. Gameweeks listed in `League.skipped_gameweeks` were never exported: the next
+export after them covers them all (ADR 0009), and the only matchup it cannot give directly is derived from the table.
 A departed player that Fantrax still exports belongs in `config/overrides.yaml`, not in code.
 
 `kbp ingest GWn` (kbp.cli) is the normal entry point; `kbp.replay` drives the same function week by week.
@@ -87,6 +89,25 @@ class WeekInputs:
         return sorted(f.name for f in fields(self) if getattr(self, f.name))
 
 
+class GapError(ValueError):
+    """The gameweek to ingest would skip weeks that were not declared as never exported."""
+
+
+def _check_no_undeclared_gap(state: SeasonState, gw_label: GwLabel, lg: League) -> None:
+    """Refuse to jump over a gameweek that is neither loaded nor declared in `skipped_gameweeks`: a typo in the
+    label or a forgotten export would otherwise leave a hole that later reads as a week with no points."""
+    loaded = [n for w in (*state["player_weeks"], *state["standings_weeks"]) if (n := gameweek.number(w["label"]))]
+    if not loaded:
+        return  # the first export of a season (or of a fixture) may start anywhere
+    new = gameweek.number(gw_label) or 0
+    skipped = [n for n in range(max(loaded, default=0) + 1, new) if n not in lg.skipped_gameweeks]
+    if skipped:
+        raise GapError(
+            f"{gw_label} would skip {', '.join(gameweek.label(n) for n in skipped)}: ingest them first, or list them "
+            f"under skipped_gameweeks in config/league.yaml if no export of them exists"
+        )
+
+
 def run_weekly_update(
     gw_label: GwLabel,
     inputs: WeekInputs | None = None,
@@ -105,6 +126,7 @@ def run_weekly_update(
         players = state_io.build_players_index()
 
     state = state_io.load_state_or_empty(state_path)
+    _check_no_undeclared_gap(state, gw_label, lg)
 
     _ingest_player_stats(state, gw_label, inputs.of_csv, inputs.gk_csv)
     latest_week = state["player_weeks"][-1] if state["player_weeks"] else None
@@ -117,7 +139,7 @@ def run_weekly_update(
     _ingest_claims(state, inputs.claims_csv, known, season_fpts_fn)
     _ingest_trades(state, inputs.trades_csv, known, season_fpts_fn)
     _ingest_standings(state, gw_label, inputs.standings_csv)
-    _ingest_matchups(state, gw_label, inputs)
+    _ingest_matchups(state, gw_label, inputs, lg)
     for note in state_io.reconcile_matchups_with_standings(state):
         log.warning("matchup score reconciled with standings: %s", note)
     starting_xi_matched = _ingest_lineups(state, gw_label, inputs, players)
@@ -144,7 +166,7 @@ def run_weekly_update(
     return state, computed
 
 
-def _ingest_matchups(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs) -> None:
+def _ingest_matchups(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, lg: League) -> None:
     """The API pull goes in first, then the CSV on top. The API is often pulled before Fantrax finalises a
     week's scores (GW8's pull was up to 2.75 points off), and the CSV is exported later, so the CSV's block for
     the run's own gameweek replaces whatever the API said. The CSV also restates the previous gameweek,
@@ -161,12 +183,34 @@ def _ingest_matchups(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs) 
         provenance.record_matchups(
             state, {r["gw"] for r in taken}, {"kind": "matchups_csv", "file": inputs.matchups_csv.name}
         )
+        _derive_skipped_matchups(state, gw_label, inputs.matchups_csv, lg)
+
+
+def _derive_skipped_matchups(state: SeasonState, gw_label: GwLabel, table_csv: Path, lg: League) -> None:
+    """A skipped gameweek's own matchups were never exported; when exactly one is missing, work it out from the
+    league table in the same file (see `standings.derive_missing_matchups`) and say so in the provenance."""
+    latest = gameweek.number(gw_label) or 0
+    missing = [gameweek.label(n) for n in range(1, latest + 1) if gameweek.label(n) not in state["matchups"]]
+    declared = [g for g in missing if gameweek.number(g) in lg.skipped_gameweeks]
+    if len(missing) != 1 or not declared:
+        if declared:
+            log.warning("no matchups for %s: not derivable (only a single skipped week can be)", ", ".join(declared))
+        return
+    rows = standings.derive_missing_matchups(
+        missing[0], csvp.parse_league_table(table_csv.read_text()), state["matchups"]
+    )
+    if rows is None:
+        log.warning("%s matchups could not be derived from the league table", missing[0])
+        return
+    state_io.ingest_gameweek_matchups(state, rows)
+    provenance.record_matchups(state, [missing[0]], {"kind": "derived", "file": table_csv.name})
+    log.warning("%s matchups derived from the league table in %s (scores close, not exact)", missing[0], table_csv.name)
 
 
 def _mark_week_loaded(state: SeasonState, gw_label: GwLabel, had_data: bool) -> None:
     """weeks_loaded tracks actual DATA weeks (player stats and/or a standings snapshot landed under this label),
     not every run: a claims/trades-only refresh must not register a week with no data behind it."""
-    state["meta"]["elapsed_gw"] = len(state["standings_weeks"])
+    state["meta"]["elapsed_gw"] = max((gameweek.number(w["label"]) or 0 for w in state["standings_weeks"]), default=0)
     if had_data and gw_label not in state["meta"]["weeks_loaded"]:
         state["meta"]["weeks_loaded"].append(gw_label)
 
@@ -343,6 +387,14 @@ def rebuild_bench_watch(state: SeasonState, players: PlayerLookup) -> None:
         rules.update_bench_watch(state, label, _starting_xi_reports(state, label, players, xi, week, prior))
 
 
+def _is_single_week(state: SeasonState, gw_label: GwLabel) -> bool:
+    """Whether the gameweek's stats snapshot is one gameweek's points: it follows the previous gameweek's snapshot
+    (the first snapshot of a state has nothing before it and counts as one) or is not loaded at all."""
+    labels = [w["label"] for w in state["player_weeks"]]
+    i = labels.index(gw_label) if gw_label in labels else 0
+    return i == 0 or rules.week_span(state["player_weeks"], i) == 1
+
+
 def _starting_xi_reports(
     state: SeasonState,
     gw_label: GwLabel,
@@ -351,6 +403,8 @@ def _starting_xi_reports(
     latest_week: PlayerWeek | None,
     prior_week: PlayerWeek | None,
 ) -> dict[Manager, Row]:
+    if not _is_single_week(state, gw_label):
+        return {}  # several gameweeks' points in one number cannot be split into one lineup's week
     reports = {}
     team_rosters_this_gw = state.get("team_rosters", {}).get(gw_label, {})
     for mgr, starter_pids in starting_xi_matched.items():

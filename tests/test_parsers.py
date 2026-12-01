@@ -233,3 +233,26 @@ def test_a_player_known_under_two_spellings_resolves_from_either():
     assert idx.find("Alysson", "AVL") == idx.find("Alysson Edward") == "p1"
     assert idx.find("Joshua King") == "p2"  # never in the draft index, known from live stats
     assert idx.ambiguous() == {}
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [("1,215", 1215.0), ("1,145.75", 1145.75), ("-1,000", -1000.0), ("1,215,300.5", 1215300.5), ("994.75", 994.75)],
+)
+def test_a_total_with_a_thousands_comma_is_read_as_the_number_it_spells(text, expected):
+    assert c.to_float(text) == expected
+
+
+@pytest.mark.parametrize("text", ["1,2", "12,34,567", "1,2345", ",500", "1,", ""])
+def test_a_comma_that_is_not_a_thousands_separator_is_not_a_number(text):
+    assert c.to_float(text) == 0.0
+    assert c.to_float(text, None) is None
+
+
+def test_a_team_past_a_thousand_points_keeps_its_standings_total():
+    section = {
+        "header": ["Rk", "Team", "FPts", "+/-", "FP/G", "GP", "G", "OF", "PBL"],
+        "rows": [["1", "Alpha", "1,215", "", "9.2", "132", "69.25", "1,145.75", "0"]],
+    }
+    line = c._parse_standings_section(section)["Alpha"]
+    assert (line["fpts"], line["ofPts"], line["fpg"]) == (1215.0, 1145.75, 9.2)

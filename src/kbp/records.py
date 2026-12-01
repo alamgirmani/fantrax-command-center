@@ -149,9 +149,19 @@ class Source(TypedDict):
     """Where one stored value came from: how it arrived and, when it was a file, which one (API pull file names
     carry the pull date). `unrecorded` is what a value gets when it was stored before provenance existed."""
 
-    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "unrecorded"]
+    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "derived", "unrecorded"]
     file: str | None
     adjusted: NotRequired[int]  # matchup scores later overridden by the standings' own week-on-week change
+
+
+class TableLine(TypedDict):
+    """One team's row of the plain standings table: its league record and the points it scored and conceded."""
+
+    won: int
+    drawn: int
+    lost: int
+    pts_for: float
+    pts_against: float
 
 
 class Provenance(TypedDict):

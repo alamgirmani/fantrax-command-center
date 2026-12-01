@@ -1,6 +1,7 @@
 """Replay: rebuild the state from raw exports, stop honestly at gaps, and say what differs from the live state."""
 
 import copy
+import dataclasses
 import shutil
 from pathlib import Path
 
@@ -234,3 +235,18 @@ def test_improve_lineups_without_a_log_changes_nothing(with_log, lg, tmp_path):
     before = copy.deepcopy(result.state)
     fix = replay.improve_lineups(result.state, lg, tmp_path / "no_raw")
     assert fix.adopted == {} and fix.before == fix.after and result.state == before
+
+
+def test_weeks_the_league_declares_never_exported_are_stepped_over(raw, lg):
+    """GW1 and then GW4: GW2 and GW3 have no folder because no export of them exists (ADR 0009)."""
+    shutil.copytree(raw / "gw01", raw / "gw04")
+    declared = dataclasses.replace(lg, skipped_gameweeks=(2, 3))
+    result = replay.replay(declared, raw_dir=raw, through=4)
+    assert result.replayed == ["GW1", "GW4"] and result.stopped_at is None
+    assert result.state["meta"]["elapsed_gw"] == 4
+
+
+def test_a_missing_week_nobody_declared_still_stops_the_replay(raw, lg):
+    shutil.copytree(raw / "gw01", raw / "gw04")
+    result = replay.replay(lg, raw_dir=raw, through=4)
+    assert result.replayed == ["GW1"] and result.stopped_at == "GW2"

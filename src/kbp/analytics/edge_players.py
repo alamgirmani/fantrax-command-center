@@ -9,6 +9,7 @@ import numpy as np
 
 from kbp import gameweek
 from kbp.analytics.edge_core import WeekRow, by_player, corr, odd_even_rates, player_week_table
+from kbp.domain import rules
 from kbp.records import ClaimPair, Pid, Row, SeasonState
 
 _RECENCY_BUCKETS = (
@@ -40,7 +41,7 @@ def _recency_samples(state: SeasonState) -> tuple[np.ndarray, np.ndarray, np.nda
     """One sample per (player, week t) with >=2 prior games: season average, week-t score per game,
     next week's games and points. Returns (X[avg, last], games_next, points_next, player_ids)."""
     t = player_week_table(state)
-    n_weeks = len(state["player_weeks"])
+    n_weeks = len(rules.consecutive_weeks(state["player_weeks"]))
     X, gpn, ptn, ids = [], [], [], []
     for pid, d in t.items():
         for w in range(3, n_weeks - 1):
@@ -145,7 +146,7 @@ def _matched_controls(
 ) -> list[float]:
     """Points per week after gameweek g of the players who could have been claimed instead: same position,
     unowned at the prior lock, with a similar points-per-game before it."""
-    last_stats = state["player_weeks"][-1]["stats"]
+    last_stats = rules.consecutive_weeks(state["player_weeks"])[-1]["stats"]
 
     def pos_of(p: Pid) -> str | None:
         stat = last_stats.get(p)
@@ -190,7 +191,7 @@ def claim_alpha(state: SeasonState, ctrl_band: float = 2.0, min_ctrl: int = 5) -
     """For each completed claim with at least one later gameweek: points per week
     of the added player after the claim minus the average of matched free
     agents (same position, similar pre-claim FP/G, unowned at the prior lock)."""
-    n_weeks = len(state["player_weeks"])
+    n_weeks = len(rules.consecutive_weeks(state["player_weeks"]))
     tbl = _PointsTable(player_week_table(state), n_weeks)
     owned = {
         g: {p for ids in state["team_rosters"].get(gameweek.label(g), {}).values() for p in ids}

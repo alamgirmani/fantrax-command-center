@@ -6,24 +6,29 @@ from typing import Any
 
 import numpy as np
 
-from kbp.domain.rules import POS_ORDER, owner_points, week_points
+from kbp.domain.rules import POS_ORDER, owner_points, week_points, week_span, weekly_rate
 from kbp.records import Manager, Pid, PlayerIndex, PlayerWeek, Row
 
 PLAYER_TRAIT_MIN_WEEKS = 3
 
 
 def recent_window_avg(pid: Pid, player_weeks: Sequence[PlayerWeek] | None, n: int = 3) -> float | None:
-    """Average weekly FPts over the latest `n` loaded gameweeks, for "how is he playing right now" (comparable
-    to a replacement-level free agent's current output). Distinct from player_traits' season-long average, which
-    can hide a recent collapse behind a strong opening. None if he has no stats row anywhere in the window."""
+    """Average weekly FPts over the latest `n` gameweeks, for "how is he playing right now" (comparable to a
+    replacement-level free agent's current output). Distinct from player_traits' season-long average, which can
+    hide a recent collapse behind a strong opening. A snapshot after skipped gameweeks counts once per gameweek
+    it covers, at its mean. None if he has no stats row anywhere in the window."""
     if not player_weeks:
         return None
-    deltas = [
-        pts
-        for i in range(max(0, len(player_weeks) - n), len(player_weeks))
-        if (pts := week_points(player_weeks, i, pid)) is not None
-    ]
-    return (sum(deltas) / len(deltas)) if deltas else None
+    recent: list[float] = []
+    covered = 0
+    for i in range(len(player_weeks) - 1, -1, -1):
+        if covered >= n:
+            break
+        weight = min(week_span(player_weeks, i), n - covered)
+        covered += weight
+        if (rate := weekly_rate(player_weeks, i, pid)) is not None:
+            recent += [rate] * weight
+    return (sum(recent) / len(recent)) if recent else None
 
 
 def player_traits(

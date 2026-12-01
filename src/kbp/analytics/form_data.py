@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 
 from kbp import gameweek
+from kbp.domain import rules
 from kbp.ingest import loaders
 from kbp.records import SeasonState
 
@@ -22,7 +23,7 @@ def weekly_rows(state: SeasonState) -> pd.DataFrame:
     prev: dict[str, dict[str, float]] = {}
     rows: list[dict[str, Any]] = []
     weeks: list[int | None] = []
-    for wk in state["player_weeks"]:
+    for wk in rules.consecutive_weeks(state["player_weeks"]):
         g = gameweek.number(wk["label"])
         weeks.append(g)
         for pid, d in wk["stats"].items():
@@ -62,7 +63,7 @@ def fixtures(state: SeasonState) -> Fixtures:
         o, ha = _opp(str(r["Opponent"]))
         if o and ha:
             fx[1][r["Team"]] = (o, ha)
-    for wk in state["player_weeks"]:
+    for wk in rules.consecutive_weeks(state["player_weeks"]):
         g = gameweek.number(wk["label"])
         assert g is not None, wk["label"]
         fx[g + 1] = {}

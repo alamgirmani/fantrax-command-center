@@ -8,6 +8,7 @@ from typing import Any, TypedDict
 
 import numpy as np
 
+from kbp.domain import rules
 from kbp.domain.rules import stat_weight
 from kbp.ingest import loaders
 from kbp.records import Pid, SeasonState
@@ -61,7 +62,7 @@ def weekly_rows(state: SeasonState) -> list[WeekRow]:
     the cumulative category counts and the league's own scoring weights. For
     multi-position players the eligible position that reconciles best to the
     real weekly points is used (the league scores by the position played)."""
-    pw = state["player_weeks"]
+    pw = rules.consecutive_weeks(state["player_weeks"])
     scoring = loaders.load_scoring_rules()
     rows: list[WeekRow] = []
     for i in range(len(pw)):
@@ -122,7 +123,7 @@ def by_player(rows: Sequence[WeekRow]) -> dict[Pid, list[WeekRow]]:
 
 # --------------------------------------------------------------------------
 def player_week_table(state: SeasonState) -> dict[Pid, dict[int, tuple[float, float, str]]]:
-    pw = state["player_weeks"]
+    pw = rules.consecutive_weeks(state["player_weeks"])
     t: dict[Pid, dict[int, tuple[float, float, str]]] = {}
     for i in range(len(pw)):
         for pid, s in pw[i]["stats"].items():

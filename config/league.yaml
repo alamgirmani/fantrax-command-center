@@ -5,6 +5,11 @@ season: 2026-27
 season_gws: 38
 user_team: Emperors United
 
+# Gameweeks that were played but never exported, so no snapshot of their own exists. The next export after them
+# covers them all (GW12's covers GW10-GW12). Declared here so a gap is a decision on record, never an accident:
+# `kbp ingest` refuses to jump over a gameweek that is not listed.
+skipped_gameweeks: [10, 11]
+
 # Display/canonical manager order (also the team set).
 managers:
   - Emperors United

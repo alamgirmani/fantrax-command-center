@@ -73,7 +73,6 @@ def _player_row(pid: str, p: Mapping[str, Any], last: int, prev: int, rules: Map
         "fpg": (f9 / g9 if g9 else 0.0),
         "l3g": g9 - g6,
         "l3": ((f9 - f6) / (g9 - g6) if g9 - g6 > 0 else None),
-        "lastwk": int(g9 - _at(p["c"], last - 1)[1]),
         "rep": None,
         "rep3": None,
         "net": None,
@@ -137,7 +136,7 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     last = _last_week(cum)
     rules = loaders.load_scoring_rules()
     rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in cum.items()}
-    fx_, _prm, _last = expectations or form_model.current_expectations(state)
+    fx_, _prm, form_through = expectations or form_model.current_expectations(state)
     _attach_expectations(rows, fx_)
     for pid, r in rows.items():
         r["owner"] = _owner(pid, owned, snapshot["ww"])
@@ -146,6 +145,7 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
         "me": [rows[p] for p, v in owned.items() if v[0] == ME and p in rows],
         "owned": owned,
         "last": last,
+        "form_through": form_through,  # the form model only sees single gameweeks; short of `last` after a skip
         "rosters_file": snapshot["rosters_file"],
         "wire_file": snapshot["wire_file"],
         "gk_mean": _gk_mean(rows),

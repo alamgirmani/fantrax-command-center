@@ -3,6 +3,7 @@ much budget is left, and which undrafted free agents are beating their projectio
 
 from collections.abc import Mapping, Sequence
 
+from kbp import gameweek
 from kbp.domain.rules import POS_ORDER
 from kbp.ingest.csv_parsers import _parse_pos_eligible, to_float
 from kbp.league import League
@@ -74,6 +75,11 @@ def free_agent_sniper_summary(claim_pairs: Sequence[ClaimPair], managers: Sequen
     return out
 
 
+def _elapsed(standings_weeks: Sequence[StandingsWeek]) -> int:
+    """The gameweek of the latest standings snapshot: how much of the season the pace is prorated over."""
+    return gameweek.number(standings_weeks[-1]["label"]) or 0 if standings_weeks else 0
+
+
 def waiver_pace_table(
     claim_pairs: Sequence[ClaimPair],
     trade_events: Sequence[TradeEvent],
@@ -90,7 +96,7 @@ def waiver_pace_table(
     for e in trade_events:
         for t in e["teams"]:
             trades_by_mgr[t] = trades_by_mgr.get(t, 0) + 1
-    elapsed_gw = len(standings_weeks)
+    elapsed_gw = _elapsed(standings_weeks)
     rows = []
     for m in lg.managers:
         txn = mgr_txn.get(m, {})

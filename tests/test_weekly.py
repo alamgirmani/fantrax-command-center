@@ -86,7 +86,7 @@ def test_the_gw9_exports_rebuild_the_stored_week_claims_and_standings(ingested, 
 
 def test_a_data_week_is_recorded_once_and_the_saved_state_validates(ingested):
     fresh, _, path = ingested
-    assert fresh["meta"]["weeks_loaded"] == ["GW9"] and fresh["meta"]["elapsed_gw"] == 1
+    assert fresh["meta"]["weeks_loaded"] == ["GW9"] and fresh["meta"]["elapsed_gw"] == 9
     assert state_io.load_state(json_path=path)["meta"] == fresh["meta"]
 
 
@@ -143,7 +143,7 @@ def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, c
     assert len(state["claim_pairs"]) == len(fresh["claim_pairs"])
 
 
-def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingested):
+def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingested, lg):
     """Fantrax's season-to-date export restates the previous gameweek, sometimes a point off what the standings
     were built on. Only the run's own gameweek is replaced; earlier ones are filled in only when missing."""
     fresh, _, path = ingested
@@ -152,7 +152,7 @@ def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingeste
     fresh["matchups"][earlier][0]["awayFPts"] = 1234.5
     fresh["matchups"][own][0]["awayFPts"] = -1.0
     del fresh["matchups"][gws[1]]
-    weekly._ingest_matchups(fresh, own, weekly.WeekInputs(matchups_csv=GW9 / "standings.csv"))
+    weekly._ingest_matchups(fresh, own, weekly.WeekInputs(matchups_csv=GW9 / "standings.csv"), lg)
     assert fresh["matchups"][earlier][0]["awayFPts"] == 1234.5  # kept
     assert fresh["matchups"][own][0]["awayFPts"] != -1.0  # replaced
     assert gws[1] in fresh["matchups"]  # filled in

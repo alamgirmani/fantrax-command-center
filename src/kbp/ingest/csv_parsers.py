@@ -11,7 +11,7 @@ from typing import Any, overload
 
 from kbp import gameweek
 from kbp.league import LEAGUE
-from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerWeek, Result
+from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerWeek, Result, TableLine
 
 STANDINGS_REQUIRED_SECTIONS = [
     "Standings",
@@ -226,6 +226,9 @@ def parse_claims_file(text: str) -> dict[str, Any]:
     return {"ok": True, "rows": parsed}
 
 
+_THOUSANDS = re.compile(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$")
+
+
 @overload
 def to_float(s: Any) -> float: ...
 @overload
@@ -233,7 +236,10 @@ def to_float(s: Any, default: float) -> float: ...
 @overload
 def to_float(s: Any, default: None) -> float | None: ...
 def to_float(s: Any, default: float | None = 0.0) -> float | None:
-    """float(s), or `default` when s is blank or not a number."""
+    """float(s), or `default` when s is blank or not a number. Fantrax writes a total of a thousand or more
+    with a thousands comma ("1,215"), which `float` rejects: it is read as the number it spells."""
+    if isinstance(s, str) and _THOUSANDS.match(s.strip()):
+        s = s.strip().replace(",", "")
     try:
         return float(s)
     except (ValueError, TypeError):
@@ -397,6 +403,28 @@ def _matchup_block_rows(raw_rows: Iterable[Sequence[str]]) -> Iterator[tuple[GwL
             cur_header = r  # expected: Away, FPts, Home, FPts
         elif len(r) >= 4:
             yield cur_gw, r
+
+
+def parse_league_table(text: str) -> dict[Manager, TableLine]:
+    """The plain standings export's own table (`Rk,Team,W,D,L,Points,Win%,FPtsF,FPtsA,Streak`): each team's
+    record and the points it has scored and conceded over the season. Empty when the table is not there."""
+    rows = _parse_csv_raw(text)
+    start = next((i for i, r in enumerate(rows) if r and r[0] == "Rk" and "FPtsA" in r), None)
+    if start is None:
+        return {}
+    idx = {name: j for j, name in enumerate(rows[start])}
+    table: dict[Manager, TableLine] = {}
+    for r in rows[start + 1 :]:
+        if _is_blank(r) or len(r) < len(idx):
+            break
+        table[canon_mgr(r[idx["Team"]])] = {
+            "won": int(to_float(r[idx["W"]])),
+            "drawn": int(to_float(r[idx["D"]])),
+            "lost": int(to_float(r[idx["L"]])),
+            "pts_for": to_float(r[idx["FPtsF"]]),
+            "pts_against": to_float(r[idx["FPtsA"]]),
+        }
+    return table
 
 
 def parse_gameweek_matchups(text: str) -> list[Matchup]:

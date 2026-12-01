@@ -77,5 +77,5 @@ Setup: `pip install -r requirements.lock && pip install -e . --no-deps` (exact v
   are rebuilt from the lineup-change log (ADR 0004); eleven manager-weeks stay more than three points off the
   official score, and GW5/GW6 still lack a valid rebuild for a manager or two. A fresh claims/trades export and GW10
   data improve it.
-- Lineups and matchups carry provenance (ADR 0006); values stored before schema v2 read `unrecorded`.
+- Lineups and matchups carry provenance (ADR 0006; the `derived` kind marks a skipped week worked out from the league table, ADR 0009); values stored before schema v2 read `unrecorded`.
 - The ingest parsers' manager-name normaliser still reads the active league (`kbp.league.LEAGUE`) directly.

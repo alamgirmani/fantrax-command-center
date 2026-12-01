@@ -3,6 +3,8 @@ golden files alone left most of these rules' details unchecked: a changed key, b
 
 import pytest
 
+from kbp import gameweek
+from kbp.analytics import players as aplayers
 from kbp.domain import rules
 
 
@@ -307,3 +309,56 @@ def test_featuring_is_read_from_games_played():
     assert first_week("p", {"p": {"FPts": 1.0, "GP": 1}}, None) is True  # exactly one appearance is enough
     assert first_week("p", {"p": {"FPts": 1.0, "GP": 1}}, {"p": {"FPts": 0.0}}) is True  # prior row without GP: zero
     assert first_week("p", {"p": {"FPts": 1.0, "GP": 2}}, {"p": {"FPts": 0.0, "GP": 2}}) is False
+
+
+# ---- a snapshot taken after skipped gameweeks ----
+
+
+def gap_weeks():
+    """GW1-GW3 exported, GW4 and GW5 missing, GW6 exported: the last snapshot covers three gameweeks."""
+    return [
+        {"label": "GW1", "stats": {"a": {"FPts": 4.0, "GP": 1}}},
+        {"label": "GW2", "stats": {"a": {"FPts": 10.0, "GP": 2}}},
+        {"label": "GW3", "stats": {"a": {"FPts": 12.0, "GP": 3}}},
+        {"label": "GW6", "stats": {"a": {"FPts": 30.0, "GP": 6}}},
+    ]
+
+
+def test_each_snapshot_covers_the_gameweeks_since_the_one_before_it():
+    assert gameweek.spans(["GW1", "GW2", "GW3", "GW6"]) == [1, 1, 1, 3]
+    assert gameweek.spans(["GW3"]) == [3]  # the first snapshot counts from zero
+    assert gameweek.spans(["GW1", "pre", "GW2"]) == [1, 1, 1]  # an unnumbered label covers one
+    assert gameweek.spans([]) == []
+
+
+def test_rules_know_how_many_gameweeks_a_week_covers():
+    wk = gap_weeks()
+    assert [rules.week_span(wk, i) for i in range(4)] == [1, 1, 1, 3]
+
+
+def test_only_the_weeks_before_the_gap_are_consecutive():
+    wk = gap_weeks()
+    assert [w["label"] for w in rules.consecutive_weeks(wk)] == ["GW1", "GW2", "GW3"]
+    assert rules.consecutive_weeks(A) == A  # no gap: all of them
+    assert rules.consecutive_weeks([]) == []
+
+
+def test_a_week_covering_several_gameweeks_has_no_single_week_score():
+    wk = gap_weeks()
+    assert rules.week_points(wk, 2, "a") == 2.0
+    assert rules.week_points(wk, 3, "a") is None  # 18 points over three gameweeks, not one week's
+    assert rules.weekly_rate(wk, 3, "a") == 6.0  # what it averaged
+    assert rules.weekly_rate(wk, 1, "a") == 6.0
+    assert rules.weekly_rate(wk, 3, "nobody") is None
+
+
+def test_recent_form_counts_a_skipped_stretch_once_per_gameweek_at_its_mean():
+    wk = gap_weeks()
+    assert aplayers.recent_window_avg("a", wk, n=3) == 6.0  # the three gameweeks GW4-GW6, 18 points between them
+    assert aplayers.recent_window_avg("a", wk, n=4) == (2.0 + 6.0 * 3) / 4  # GW3's 2 points and the three at 6
+    assert aplayers.recent_window_avg("a", wk, n=1) == 6.0
+    assert aplayers.recent_window_avg("nobody", wk) is None
+
+
+def test_recent_form_is_unchanged_when_nothing_was_skipped():
+    assert aplayers.recent_window_avg("a", A, n=2) == (8.0 + 5.0) / 2  # GW3 +8, GW4 +5

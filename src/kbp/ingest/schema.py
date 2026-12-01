@@ -147,7 +147,7 @@ def _check_labels(name: str, labels: list[str]) -> None:
 
 
 class Source(_Strict):
-    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "unrecorded"]
+    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "derived", "unrecorded"]
     file: str | None
     adjusted: int | None = Field(default=None, ge=0)
 
@@ -175,10 +175,11 @@ class SeasonStateModel(_Strict):
 
     @model_validator(mode="after")
     def _consistent(self) -> "SeasonStateModel":
-        # elapsed_gw gates every "through GW N" label downstream (house rule): it must
-        # equal the number of standings snapshots, and every loaded week needs one.
-        if self.meta.elapsed_gw != len(self.standings_weeks):
-            raise ValueError(f"meta.elapsed_gw={self.meta.elapsed_gw} but {len(self.standings_weeks)} standings_weeks")
+        # elapsed_gw gates every "through GW N" label downstream (house rule): it must be the gameweek number of
+        # the latest standings snapshot (a catch-up snapshot after skipped weeks makes it exceed the snapshot count).
+        latest = max((int(w.label[2:]) for w in self.standings_weeks), default=0)
+        if self.meta.elapsed_gw != latest:
+            raise ValueError(f"meta.elapsed_gw={self.meta.elapsed_gw} but the latest standings snapshot is GW{latest}")
         _check_labels("player_weeks", [w.label for w in self.player_weeks])
         _check_labels("standings_weeks", [w.label for w in self.standings_weeks])
         if [w.label for w in self.standings_weeks] != self.meta.weeks_loaded:

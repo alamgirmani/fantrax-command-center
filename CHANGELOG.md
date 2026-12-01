@@ -6,6 +6,17 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Added
+- **Catch-up after skipped gameweeks** ([ADR 0009](docs/adr/0009-catch-up-after-skipped-gameweeks.md)): `skipped_gameweeks`
+  in `config/league.yaml`; `kbp ingest` refuses to jump over an undeclared gap; `gameweek.spans` and the rules that
+  read a multi-gameweek snapshot as a rate rather than one week; GW10 matchups derived from the league table (provenance
+  kind `derived`); replay steps over declared weeks; `meta.elapsed_gw` is the latest standings gameweek.
+- GW12 export loaded (GW10 and GW11 were never exported).
+
+### Fixed
+- `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.
+- Ties in the derived-pairing choice are no longer accepted (a best pairing must beat the runner-up outright).
+
 ## [0.3.0] - 2026-11-11
 
 ### Added

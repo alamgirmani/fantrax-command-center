@@ -11,7 +11,7 @@ could not be audited after the fact.
 
 ## Decision
 `state["provenance"]` holds, per gameweek and manager for lineups and per gameweek for matchups, a `Source`: its
-`kind` (`api_pull`, `roster_csv`, `matchups_csv`, `typed`, `lineup_log`, `unrecorded`), the file it came from (API
+`kind` (`api_pull`, `roster_csv`, `matchups_csv`, `typed`, `lineup_log`, `derived`, `unrecorded`; `derived` was added by ADR 0009 for a skipped week worked out from the league table), the file it came from (API
 pull file names carry the pull date) and, for matchups, how many scores the standings later overrode. Every ingest
 step records the source next to the value it stores. Values stored before schema v2 are marked `unrecorded` by the
 v1-to-v2 migration rather than guessed.

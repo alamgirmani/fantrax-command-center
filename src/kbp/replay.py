@@ -108,7 +108,8 @@ def replay(
     lg: League, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR, through: int | None = None
 ) -> Replay:
     """Fold the raw weeks into a fresh state, in order, stopping at the first week that cannot be replayed.
-    Week 1 up to `through` (a number) are considered; a week with no folder counts as a gap too."""
+    Week 1 up to `through` (a number) are considered; a week with no folder counts as a gap too, unless the league
+    declares it skipped."""
     nums = available_weeks(raw_dir)
     last = through or (nums[-1] if nums else 0)
     result = Replay(state_io.build_empty_state())
@@ -117,6 +118,8 @@ def replay(
         state_io.save_state(result.state, path)
         for n in range(1, last + 1):
             label = gameweek.label(n)
+            if n not in nums and n in lg.skipped_gameweeks:
+                continue  # never exported: the next week's catch-up export covers it (ADR 0009)
             if n not in nums:
                 result.stopped_at, result.reason = label, "no raw folder"
                 break
