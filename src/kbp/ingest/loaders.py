@@ -60,14 +60,80 @@ def latest_api(api_dir: str | Path, pattern: str) -> Path | None:
     return files[-1] if files else None
 
 
-def load_wire_snapshot(api_dir: Path = API_DIR) -> Row | None:
-    """The newest roster lock and waiver-wire pull: {rosters, ww, rosters_file, wire_file}, or None until both exist."""
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_WAIVER_STATUS = re.compile(r"^W\b(?:\s*<small>\((\w+)\)</small>)?")  # 'W <small>(Tue)</small>': claims clear Tuesday
+
+
+def _file_date(path: Path) -> str:
+    m = _DATE.search(path.name)
+    return m.group(0) if m else ""
+
+
+def load_players_export(path: Path) -> list[dict[str, str]]:
+    """The raw rows of a Fantrax Players export (every player in the league's pool with his Status)."""
+    with open(path) as f:
+        return list(csv.DictReader(f))
+
+
+def _team_for_each_code(owned: dict[str, list[str]], base: dict[str, Any]) -> dict[str, str]:
+    """Which roster in the last roster lock each Status code in a Players export is. The export names a team only
+    by a short code, so it is read off who owns whom: the code whose players overlap a roster the most is that
+    roster, one code per roster. Raises when a code cannot be placed with confidence, rather than guessing."""
+    held = {key: {i["id"] for i in team["rosterItems"]} for key, team in base.items()}
+    pairs = sorted(
+        ((len(set(ids) & held[key]), code, key) for code, ids in owned.items() for key in held), reverse=True
+    )
+    out: dict[str, str] = {}
+    for overlap, code, key in pairs:
+        if code not in out and key not in out.values():
+            if overlap * 3 < len(owned[code]):
+                raise ValueError(f"cannot place team code {code!r}: only {overlap} of {len(owned[code])} players match")
+            out[code] = key
+    return out
+
+
+def wire_snapshot_from_players(rows: list[dict[str, str]], base: dict[str, Any]) -> Row:
+    """Ownership and waivers from a Players export, on top of the last roster lock `base` (the lineup: which of a
+    roster's players were ACTIVE comes only from the API pull, so a player added since stays RESERVE)."""
+    owned: dict[str, list[str]] = {}
+    ww: dict[str, str | None] = {}
+    position = {}
+    for r in rows:
+        pid = r["ID"].strip("*")
+        position[pid] = r["Position"].split(",")[0]
+        if (w := _WAIVER_STATUS.match(r["Status"])) is not None:
+            ww[pid] = w.group(1)
+        elif r["Status"] != "FA":
+            owned.setdefault(r["Status"], []).append(pid)
+    team_of = _team_for_each_code(owned, base)
+    slot = {i["id"]: i["status"] for team in base.values() for i in team["rosterItems"]}
+    rosters = {
+        team_of[code]: {
+            "teamName": base[team_of[code]]["teamName"],
+            "rosterItems": [{"id": p, "position": position[p], "status": slot.get(p, "RESERVE")} for p in ids],
+        }
+        for code, ids in owned.items()
+    }
+    return {"rosters": rosters, "ww": set(ww), "ww_clear": {p: d for p, d in ww.items() if d}}
+
+
+def load_wire_snapshot(api_dir: Path = API_DIR, players_dir: Path | None = None) -> Row | None:
+    """The newest roster lock and waiver-wire pull: {rosters, ww, ww_clear, rosters_file, wire_file}, or None until
+    both exist. A Players export at least as new as the wire pull replaces it for who is owned and who is on
+    waivers; the lineup still comes from the roster lock."""
+    players_dir = players_dir or api_dir.parent / "players"
     rosters, wire = latest_api(api_dir, "rosters_gw*.json"), latest_api(api_dir, "wire_status_*.json")
     if rosters is None or wire is None:
         return None
+    base = json.loads(rosters.read_text())["rosters"]
+    export = latest_api(players_dir, "players_*.csv") if players_dir.is_dir() else None
+    if export is not None and _file_date(export) >= _file_date(wire):
+        snap = wire_snapshot_from_players(load_players_export(export), base)
+        return {**snap, "rosters_file": rosters.name, "wire_file": export.name}
     return {
-        "rosters": json.loads(rosters.read_text())["rosters"],
+        "rosters": base,
         "ww": set(json.loads(wire.read_text())["ww"]),
+        "ww_clear": {},
         "rosters_file": rosters.name,
         "wire_file": wire.name,
     }

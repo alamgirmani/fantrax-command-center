@@ -95,3 +95,10 @@ def test_expectations_follow_the_data_not_a_cached_count(state):
     changed["player_weeks"][-1]["stats"][pid]["FPts"] += 40
     second, _, _ = form_model.current_expectations(changed)
     assert first.loc[pid, "exp_play"] != second.loc[pid, "exp_play"]
+
+
+def test_a_lineup_lock_older_than_the_wire_status_is_not_scored():
+    d = lambda rosters, wire: {"rosters_file": rosters, "wire_file": wire}  # noqa: E731
+    assert wb._lock_is_current(d("rosters_gw10_2026-11-03.json", "wire_status_2026-11-03.json"))
+    assert not wb._lock_is_current(d("rosters_gw10_2026-11-03.json", "players_2026-12-01.csv"))
+    assert not wb._lock_is_current(d("rosters_gw7.json", "wire_status_2026-11-03.json"))  # an undated lock

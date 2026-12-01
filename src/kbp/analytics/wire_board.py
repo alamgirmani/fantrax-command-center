@@ -140,6 +140,7 @@ def compute(state: SeasonState, expectations: Any = None) -> Row | None:
     _attach_expectations(rows, fx_)
     for pid, r in rows.items():
         r["owner"] = _owner(pid, owned, snapshot["ww"])
+        r["clears"] = snapshot["ww_clear"].get(pid)
     return {
         "rows": rows,
         "me": [rows[p] for p, v in owned.items() if v[0] == ME and p in rows],
@@ -205,6 +206,13 @@ def _drop_room(me: Sequence[Row], xi: Sequence[Row], n: int = 3) -> list[Row]:
     return sorted(bench, key=lambda r: r["exp_play"])[:n]
 
 
+def _lock_is_current(d: Row) -> bool:
+    """Whether the lineup lock is at least as new as the ownership data (a Players export newer than the last
+    roster pull has no lineup, so a lock total would score a lineup that no longer exists)."""
+    lock, wire = (re.search(r"\d{4}-\d{2}-\d{2}", d[k]) for k in ("rosters_file", "wire_file"))
+    return lock is not None and wire is not None and lock.group(0) >= wire.group(0)
+
+
 def _current_lock_total(d: Row) -> float:
     """Expected points of the lineup as currently locked (ACTIVE slots), on the same basis as the best XI."""
     rows = d["rows"]
@@ -215,11 +223,16 @@ def _current_lock_total(d: Row) -> float:
     )
 
 
+def _lock_total_if_current(d: Row) -> float | None:
+    return _current_lock_total(d) if _lock_is_current(d) else None
+
+
 def _row(r: Row) -> Row:
     return {
         "name": r["name"],
         "team": r["team"],
-        "pool": r["owner"],  # "WW" waivers (Thursday clear) or "FA" free agent
+        "pool": r["owner"],  # "WW" waivers or "FA" free agent
+        "clears": r["clears"],  # the weekday a waiver claim clears, when the export says
         "pos": r["pos"],
         "gp": r["gp"],
         "fpg": r["fpg"],
@@ -257,7 +270,7 @@ def board(state: SeasonState, expectations: Any = None) -> Row | None:
         "wire_date": _first_match(r"\d{4}-\d{2}-\d{2}", d["wire_file"]),
         "lineup_gw": _first_match(r"gw\d+", d["rosters_file"]).upper(),
         "best_xi_total": base,
-        "current_lock_total": _current_lock_total(d),
+        "current_lock_total": _lock_total_if_current(d),
         "best_add": _row(top) if top else None,
         "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in _drop_room(d["me"], xi)],
         "tables": tables,
