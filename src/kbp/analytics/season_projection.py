@@ -101,20 +101,14 @@ def _current(
     return now, scored
 
 
-def project(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
-    """The projected end of the season for every table, or None until the fixture cycle is known and there are
-    enough weeks to estimate the noise."""
-    scores = luck_tables.week_scores(matchups_by_gw)
-    cycle = schedule.fixture_cycle(matchups_by_gw)
-    played = max((gameweek.number(gw) or 0 for gw in scores), default=0)
-    if cycle is None or len(scores) < luck_tables.MIN_WEEKS or played >= SEASON_WEEKS:
-        return None
-    managers = sorted(next(iter(scores.values())))
-    matrix = np.array([[scores[gw][m] for gw in scores] for m in managers], float)
-    level, keep = _shrink(matrix, luck_tables.CENTRAL_SPREAD)
-    noise = (matrix - matrix.mean(axis=1, keepdims=True)).ravel()
-    rest, rest_scored = _simulate_rest(level, noise, range(played + 1, SEASON_WEEKS + 1), cycle, managers)
-    results = {t: luck_tables.game_results(matchups_by_gw, scores, t) for t in (*luck_tables.TABLES, "allplay")}
+def _tables(
+    results: Mapping[str, Results],
+    scores: Scores,
+    managers: Sequence[Manager],
+    rest: Mapping[str, np.ndarray],
+    rest_scored: np.ndarray,
+) -> dict[str, list[Row]]:
+    """Every table's projected finish: the points so far plus the simulated rest, manager by manager."""
     now, scored_now = _current(results, scores, managers)
     tables: dict[str, list[Row]] = {}
     for table in results:
@@ -125,11 +119,33 @@ def project(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
             for i, m in enumerate(managers)
         ]
         tables[table] = sorted(rows, key=lambda r: r["rank_mean"])
+    return tables
+
+
+def _playable(scores: Scores, cycle: schedule.Cycle | None) -> bool:
+    played = max((gameweek.number(gw) or 0 for gw in scores), default=0)
+    return cycle is not None and len(scores) >= luck_tables.MIN_WEEKS and played < SEASON_WEEKS
+
+
+def project(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
+    """The projected end of the season for every table, or None until the fixture cycle is known and there are
+    enough weeks to estimate the noise."""
+    scores = luck_tables.week_scores(matchups_by_gw)
+    cycle = schedule.fixture_cycle(matchups_by_gw)
+    if cycle is None or not _playable(scores, cycle):
+        return None
+    managers = sorted(next(iter(scores.values())))
+    matrix = np.array([[scores[gw][m] for gw in scores] for m in managers], float)
+    level, keep = _shrink(matrix, luck_tables.CENTRAL_SPREAD)
+    noise = (matrix - matrix.mean(axis=1, keepdims=True)).ravel()
+    played = max(gameweek.number(gw) or 0 for gw in scores)
+    rest, rest_scored = _simulate_rest(level, noise, range(played + 1, SEASON_WEEKS + 1), cycle, managers)
+    results = {t: luck_tables.game_results(matchups_by_gw, scores, t) for t in (*luck_tables.TABLES, "allplay")}
     return {
         "weeks_left": SEASON_WEEKS - played,
         "sims": SIMS,
         "keep": round(keep, 2),
         "spread": luck_tables.CENTRAL_SPREAD,
         "level": {m: round(float(level[i]), 1) for i, m in enumerate(managers)},
-        "tables": tables,
+        "tables": _tables(results, scores, managers, rest, rest_scored),
     }
