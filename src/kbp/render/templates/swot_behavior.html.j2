@@ -169,7 +169,7 @@
 </tbody></table></div>
     <p class="card-sub" style="margin-top:8px;">
 {% if lt.verdict.decisive %}<strong>The {{ lt.verdict.best }} table is better:</strong> over {{ lt.season_weeks }} weeks it ranks by true skill {{ "%.3f" | format(lt.verdict.diff) }} better than the {{ 'median' if lt.verdict.best == 'mean' else 'mean' }} table, more than twice the simulation's own error.
-{% else %}<strong>The mean and median tables are not clearly different:</strong> the {{ lt.verdict.best }} table is ahead by {{ "%.3f" | format(lt.verdict.diff) }} in rank match, within twice the simulation's own error. Either removes most of the schedule luck; both beat the real head-to-head table.{% endif %}
+{% else %}<strong>The mean and median tables are not clearly different:</strong> the {{ lt.verdict.best }} table is ahead by {{ "%.3f" | format(lt.verdict.diff) }} in rank match, within twice the simulation's own error. Either removes most of the schedule luck.{% endif %}
 {% if lt.verdict.both_beat_real %} Both beat the real head-to-head table at every skill spread tried ({{ lt.spreads | join(", ") }} points a week) and at both horizons.{% else %} The ordering against the real table is not the same at every skill spread tried, so read it with care.{% endif %}</p>
 {% endif %}
   </div>

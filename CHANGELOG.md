@@ -16,6 +16,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - Weeks are kept in gameweek order however late they are ingested; the fixture reader accepts both the coming-fixture
   and the played-result Opponent formats; the form model's forecast window follows the season (it was fixed at GW3-GW8).
 
+- **Fairer league tables** ([ADR 0010](docs/adr/0010-ghost-opponent-tables-compared-by-simulation.md)): Edge Lab card with
+  the real table, the table where everyone also plays the week's mean, the same with the median (76 matches a season)
+  and the all-play reference, plus a simulation of seasons with a known best team to say which method ranks by skill best.
+
 ### Fixed
 - `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.
 - Ties in the derived-pairing choice are no longer accepted (a best pairing must beat the runner-up outright).
