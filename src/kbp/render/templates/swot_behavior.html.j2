@@ -144,5 +144,36 @@
 </div>
   </div>
 
+{% set lt = edge.luck_tables %}
+{% if lt %}
+  <div class="card">
+    <h2>Fairer league tables &mdash; everyone also plays the week's mean and the week's median</h2>
+    <p class="card-sub">Each gameweek every manager plays the real opponent <em>and</em> a ghost that scores the week's mean (or median) of all ten scores, so {{ lt.season_weeks }} gameweeks make {{ 2 * lt.season_weeks }} matches. Win 3, draw 1, loss 0, as in the real table. Loaded so far: {{ lt.weeks }} gameweeks ({{ 2 * lt.weeks }} matches). The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. &Delta; is places gained against the real table.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Real<br>pts</th><th class="num">+ Mean<br>W-D-L</th><th class="num">pts</th><th class="num">rank</th><th class="num">+ Median<br>W-D-L</th><th class="num">pts</th><th class="num">rank</th><th class="num">All-play<br>rank</th></tr></thead><tbody>
+{% for r in lt.rows %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.h2h.pts }} <span style="color:var(--text-muted);font-size:11px;">(#{{ r.h2h.rank }})</span></td>
+<td class="num">{{ r.mean.w }}-{{ r.mean.d }}-{{ r.mean.l }}</td><td class="num">{{ r.mean.pts }}</td><td class="num">#{{ r.mean.rank }} <span class="{{ 'pace-cold' if r.mean.vsRealRank > 0 else ('pace-hot' if r.mean.vsRealRank < 0 else 'pace-normal') }}">{{ ('+' ~ r.mean.vsRealRank) if r.mean.vsRealRank > 0 else (r.mean.vsRealRank if r.mean.vsRealRank < 0 else '=') }}</span></td>
+<td class="num">{{ r.median.w }}-{{ r.median.d }}-{{ r.median.l }}</td><td class="num">{{ r.median.pts }}</td><td class="num">#{{ r.median.rank }} <span class="{{ 'pace-cold' if r.median.vsRealRank > 0 else ('pace-hot' if r.median.vsRealRank < 0 else 'pace-normal') }}">{{ ('+' ~ r.median.vsRealRank) if r.median.vsRealRank > 0 else (r.median.vsRealRank if r.median.vsRealRank < 0 else '=') }}</span></td>
+<td class="num">#{{ r.allplay.rank }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if lt.verdict %}
+{% set sim = lt.simulation[lt.season_weeks | string][lt.central_spread | string] %}
+{% set now = lt.simulation[lt.weeks | string][lt.central_spread | string] %}
+    <h3 style="font-size:13px;margin:14px 0 4px;">Which method is better? Simulated seasons with a known best team</h3>
+    <p class="card-sub">Twelve weeks cannot tell the methods apart on their own: the managers' weekly points do not yet differ more between managers than within them (reliability: real {{ lt.observed.h2h.reliability | f2 }}, mean {{ lt.observed.mean.reliability | f2 }}, median {{ lt.observed.median.reliability | f2 }}). So the methods are compared where the truth is known: {{ lt.sim_seasons }} seasons played out with ten managers of known skill (a spread of {{ lt.central_spread | f1 }} points a week, about what the season averages show) and week-to-week noise drawn from this league's real scores, random pairings each week. <strong>Rank match</strong> is how well the table's order matches true skill (1 = perfect); <strong>Leader</strong> is how often the table's top team really is the best team.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Table</th><th class="num">Rank match, {{ lt.weeks }} weeks</th><th class="num">Rank match, {{ lt.season_weeks }} weeks</th><th class="num">Leader is the best team, {{ lt.season_weeks }} weeks</th><th class="num" title="Spread, in percent of available points, of how far each manager sits from the all-play read of the same weeks">Luck spread now</th></tr></thead><tbody>
+{% for key, label in [('h2h', lt.titles.h2h), ('mean', lt.titles.mean), ('median', lt.titles.median), ('allplay', lt.titles.allplay), ('points', 'Points scored (no schedule at all)')] %}
+<tr><td>{{ label }}</td><td class="num">{{ now[key].corr | f2 }}</td><td class="num"><b>{{ sim[key].corr | f2 }}</b> <span style="color:var(--text-muted);font-size:11px;">&plusmn;{{ sim[key].se | f2 }}</span></td><td class="num">{{ (sim[key].leader * 100) | round | int }}%</td><td class="num">{% if key in lt.luck_spread %}{{ lt.luck_spread[key] | f1 }}{% else %}&mdash;{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:8px;">
+{% if lt.verdict.decisive %}<strong>The {{ lt.verdict.best }} table is better:</strong> over {{ lt.season_weeks }} weeks it ranks by true skill {{ "%.3f" | format(lt.verdict.diff) }} better than the {{ 'median' if lt.verdict.best == 'mean' else 'mean' }} table, more than twice the simulation's own error.
+{% else %}<strong>The mean and median tables are not clearly different:</strong> the {{ lt.verdict.best }} table is ahead by {{ "%.3f" | format(lt.verdict.diff) }} in rank match, within twice the simulation's own error. Either removes most of the schedule luck; both beat the real head-to-head table.{% endif %}
+{% if lt.verdict.both_beat_real %} Both beat the real head-to-head table at every skill spread tried ({{ lt.spreads | join(", ") }} points a week) and at both horizons.{% else %} The ordering against the real table is not the same at every skill spread tried, so read it with care.{% endif %}</p>
+{% endif %}
+  </div>
+{% endif %}
+
   <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{{ negative_result_note }}</p>
 </section>
