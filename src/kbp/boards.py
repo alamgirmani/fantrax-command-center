@@ -16,9 +16,9 @@ from kbp.analytics import (
     edge_lab,
     efficiency,
     intelligence_board,
-    luck_tables,
     market_board,
     movement_board,
+    table_board,
     wire_board,
 )
 from kbp.analytics.season import Season
@@ -61,7 +61,7 @@ BOARDS = {
             ("data/raw/2026-27/api/*",),
         ),
         Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state, s.league)),
-        Board("luck_tables", "kbp.analytics.luck_tables", lambda s: luck_tables.board(s.state["matchups"])),
+        Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_intelligence", "kbp.analytics.intelligence_board", intelligence_board.board),
         Board("bias_map", "kbp.analytics.bias_board", bias_board.board),

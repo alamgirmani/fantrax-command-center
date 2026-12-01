@@ -127,6 +127,7 @@ UNIQUE_CARD_TITLES = [
     "Outcome-flipping decisions &mdash; lineup calls that changed a result",
     "Patient hunters &mdash; free-agent snipes vs. paid bids",
     "Place after every gameweek",
+    "Where each table finishes",
     "Player traits &mdash; streamer / game-changer / workhorse",
     "Reactive pickups &mdash; paid a premium for proven production",
     "Season budget remaining",

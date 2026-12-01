@@ -55,7 +55,7 @@ def test_a_score_equal_to_the_ghost_is_a_draw():
     week = _season(1, [(70.0, 70.0, 70.0, 70.0)])
     games = L.game_results(week, L.week_scores(week), "mean")
     assert games["A"]["GW1"] == ["d", "d"]
-    assert L._points(games["A"]) == 2
+    assert L.points(games["A"]) == 2
 
 
 def test_the_median_of_an_even_field_is_the_mean_of_the_two_middle_scores():
@@ -191,6 +191,7 @@ def test_the_league_tables_tab_has_every_gameweek_and_the_comparison(season, boa
 
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
     assert 'id="tab-leaguetables"' in html and "Which method is better?" in html and "Real<br>pts" in html
+    assert "Where each table finishes" in html and html.count('id="ltp-') == 4
     assert all(f'id="lt-GW{n}"' in html for n in range(1, 10))
     assert 'id="lt-GW9">' in html and 'id="lt-GW8" hidden>' in html  # the latest week shows, the others wait
     verdict = board_data["luck_tables"]["verdict"]

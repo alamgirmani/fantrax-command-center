@@ -95,7 +95,7 @@ def game_results(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], scores: Sc
     return out
 
 
-def _points(games: Mapping[GwLabel, list[str]], weeks: Sequence[GwLabel] | None = None) -> int:
+def points(games: Mapping[GwLabel, list[str]], weeks: Sequence[GwLabel] | None = None) -> int:
     return sum(POINTS[r] for gw, rs in games.items() if weeks is None or gw in weeks for r in rs)
 
 
@@ -115,9 +115,9 @@ def _record(games: Mapping[GwLabel, list[str]]) -> tuple[int, int, int]:
 
 def _table_rows(results: Results, scores: Scores, allplay: Results) -> list[Row]:
     pf = {m: sum(week[m] for week in scores.values() if m in week) for m in results}
-    pts = {m: float(_points(g)) for m, g in results.items()}
+    pts = {m: float(points(g)) for m, g in results.items()}
     rank = _rank({m: pts[m] + pf[m] / 1e6 for m in results})  # points, then points scored, as the league breaks ties
-    share = {m: _points(g) / (WIN_POINTS * max(_played(g), 1)) for m, g in allplay.items()}
+    share = {m: points(g) / (WIN_POINTS * max(_played(g), 1)) for m, g in allplay.items()}
     rows: list[Row] = []
     for mgr, games in results.items():
         w, d, lost = _record(games)
@@ -134,7 +134,7 @@ def _table_rows(results: Results, scores: Scores, allplay: Results) -> list[Row]
 
 def _weekly_points(results: Results, managers: Sequence[Manager], weeks: Sequence[GwLabel]) -> np.ndarray:
     """Points per game each manager took in each week, as a managers x weeks matrix."""
-    return np.array([[_points({gw: results[m][gw]}) / len(results[m][gw]) for gw in weeks] for m in managers], float)
+    return np.array([[points({gw: results[m][gw]}) / len(results[m][gw]) for gw in weeks] for m in managers], float)
 
 
 def _reliability(x: np.ndarray) -> float | None:
@@ -286,7 +286,7 @@ def luck_spread(results: Results, allplay: Results) -> float:
     """Spread (standard deviation, in percent of the points available) of how far each manager's table points sit
     from what the all-play read of the same weeks predicts. Smaller means the table leaves less to the schedule."""
     gaps = [
-        100 * (_points(g) / (WIN_POINTS * _played(g)) - _points(allplay[m]) / (WIN_POINTS * _played(allplay[m])))
+        100 * (points(g) / (WIN_POINTS * _played(g)) - points(allplay[m]) / (WIN_POINTS * _played(allplay[m])))
         for m, g in results.items()
     ]
     return round(statistics.pstdev(gaps), 2)
