@@ -126,11 +126,14 @@ UNIQUE_CARD_TITLES = [
     "Manager engines &mdash; who's gaining points using what type of players",
     "Outcome-flipping decisions &mdash; lineup calls that changed a result",
     "Patient hunters &mdash; free-agent snipes vs. paid bids",
+    "Place after every gameweek",
     "Player traits &mdash; streamer / game-changer / workhorse",
     "Reactive pickups &mdash; paid a premium for proven production",
     "Season budget remaining",
+    "Which method is better? Simulated seasons with a known best team",
     "Schedule luck &mdash; real head-to-head",
     "The regret list &mdash; biggest let-go's league-wide",
+    "The tables after any gameweek",
     "This week's sharpest findings",
 ]
 

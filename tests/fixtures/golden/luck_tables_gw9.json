@@ -3,6 +3,5219 @@
     "mean": 5.0,
     "median": 5.0
   },
+  "by_week": [
+    {
+      "ghost": {
+        "mean": 88.38,
+        "median": 85.12
+      },
+      "gw": "GW1",
+      "rows": [
+        {
+          "allplay": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 120.25,
+            "played": 9,
+            "pts": 27,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 120.25,
+            "played": 1,
+            "pts": 3,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 120.25,
+            "played": 2,
+            "pts": 6,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 120.25,
+            "played": 2,
+            "pts": 6,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 120.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 102.75,
+            "played": 9,
+            "pts": 24,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.33,
+            "manager": "Building Contrect",
+            "pf": 102.75,
+            "played": 1,
+            "pts": 3,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.67,
+            "manager": "Building Contrect",
+            "pf": 102.75,
+            "played": 2,
+            "pts": 6,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.67,
+            "manager": "Building Contrect",
+            "pf": 102.75,
+            "played": 2,
+            "pts": 6,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 102.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 101.0,
+            "played": 9,
+            "pts": 21,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.67,
+            "manager": "Grey Wardens",
+            "pf": 101.0,
+            "played": 1,
+            "pts": 3,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 1.33,
+            "manager": "Grey Wardens",
+            "pf": 101.0,
+            "played": 2,
+            "pts": 6,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 1.33,
+            "manager": "Grey Wardens",
+            "pf": 101.0,
+            "played": 2,
+            "pts": 6,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 101.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 96.5,
+            "played": 9,
+            "pts": 18,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 1.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 96.5,
+            "played": 1,
+            "pts": 3,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 2.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 96.5,
+            "played": 2,
+            "pts": 6,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 2.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 96.5,
+            "played": 2,
+            "pts": 6,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 96.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 79.25,
+            "played": 9,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 2.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 79.25,
+            "played": 1,
+            "pts": 3,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 79.25,
+            "played": 2,
+            "pts": 3,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 79.25,
+            "played": 2,
+            "pts": 3,
+            "rank": 6,
+            "vsRealRank": -1,
+            "w": 1
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 79.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 86.75,
+            "played": 9,
+            "pts": 15,
+            "rank": 5,
+            "vsRealRank": 1,
+            "w": 5
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 86.75,
+            "played": 1,
+            "pts": 0,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 86.75,
+            "played": 2,
+            "pts": 0,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 86.75,
+            "played": 2,
+            "pts": 3,
+            "rank": 5,
+            "vsRealRank": 1,
+            "w": 1
+          },
+          "week": {
+            "mean": "l",
+            "median": "w",
+            "real": "l",
+            "score": 86.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 83.5,
+            "played": 9,
+            "pts": 12,
+            "rank": 6,
+            "vsRealRank": 1,
+            "w": 4
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.33,
+            "manager": "Emperors United",
+            "pf": 83.5,
+            "played": 1,
+            "pts": 0,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -2.67,
+            "manager": "Emperors United",
+            "pf": 83.5,
+            "played": 2,
+            "pts": 0,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -2.67,
+            "manager": "Emperors United",
+            "pf": 83.5,
+            "played": 2,
+            "pts": 0,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 83.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 73.5,
+            "played": 9,
+            "pts": 6,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.67,
+            "manager": "Feviquick 11",
+            "pf": 73.5,
+            "played": 1,
+            "pts": 0,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 73.5,
+            "played": 2,
+            "pts": 0,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 73.5,
+            "played": 2,
+            "pts": 0,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 73.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 71.5,
+            "played": 9,
+            "pts": 3,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.33,
+            "manager": "Red Pichu1117",
+            "pf": 71.5,
+            "played": 1,
+            "pts": 0,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Red Pichu1117",
+            "pf": 71.5,
+            "played": 2,
+            "pts": 0,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Red Pichu1117",
+            "pf": 71.5,
+            "played": 2,
+            "pts": 0,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 71.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 9,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 68.75,
+            "played": 9,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 68.75,
+            "played": 1,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 68.75,
+            "played": 2,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 68.75,
+            "played": 2,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 68.75
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 97.7,
+        "median": 101.62
+      },
+      "gw": "GW2",
+      "rows": [
+        {
+          "allplay": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 212.25,
+            "played": 18,
+            "pts": 48,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 16
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 0.67,
+            "manager": "Building Contrect",
+            "pf": 212.25,
+            "played": 2,
+            "pts": 6,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 1.33,
+            "manager": "Building Contrect",
+            "pf": 212.25,
+            "played": 4,
+            "pts": 12,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 1.33,
+            "manager": "Building Contrect",
+            "pf": 212.25,
+            "played": 4,
+            "pts": 12,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 109.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 8,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 188.25,
+            "played": 18,
+            "pts": 28,
+            "rank": 6,
+            "vsRealRank": -4,
+            "w": 9
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 2.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 188.25,
+            "played": 2,
+            "pts": 6,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 2.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 188.25,
+            "played": 4,
+            "pts": 9,
+            "rank": 5,
+            "vsRealRank": -3,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 2.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 188.25,
+            "played": 4,
+            "pts": 9,
+            "rank": 5,
+            "vsRealRank": -3,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 109.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 2,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 229.25,
+            "played": 18,
+            "pts": 46,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 15
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -2.11,
+            "manager": "Goal Digger's XI",
+            "pf": 229.25,
+            "played": 2,
+            "pts": 3,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.22,
+            "manager": "Goal Digger's XI",
+            "pf": 229.25,
+            "played": 4,
+            "pts": 9,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.22,
+            "manager": "Goal Digger's XI",
+            "pf": 229.25,
+            "played": 4,
+            "pts": 9,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 109.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 205.25,
+            "played": 18,
+            "pts": 36,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 12
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.0,
+            "manager": "Grey Wardens",
+            "pf": 205.25,
+            "played": 2,
+            "pts": 3,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.0,
+            "manager": "Grey Wardens",
+            "pf": 205.25,
+            "played": 4,
+            "pts": 9,
+            "rank": 3,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.0,
+            "manager": "Grey Wardens",
+            "pf": 205.25,
+            "played": 4,
+            "pts": 9,
+            "rank": 3,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 104.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 201.5,
+            "played": 18,
+            "pts": 42,
+            "rank": 3,
+            "vsRealRank": 2,
+            "w": 14
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 201.5,
+            "played": 2,
+            "pts": 3,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 201.5,
+            "played": 4,
+            "pts": 6,
+            "rank": 6,
+            "vsRealRank": -1,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 201.5,
+            "played": 4,
+            "pts": 9,
+            "rank": 4,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 114.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 195.5,
+            "played": 18,
+            "pts": 30,
+            "rank": 5,
+            "vsRealRank": 1,
+            "w": 10
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 195.5,
+            "played": 2,
+            "pts": 3,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 2.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 195.5,
+            "played": 4,
+            "pts": 9,
+            "rank": 4,
+            "vsRealRank": 2,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 195.5,
+            "played": 4,
+            "pts": 6,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "l",
+            "real": "l",
+            "score": 99.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 15,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 161.75,
+            "played": 18,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": -1,
+            "w": 3
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 2.0,
+            "manager": "Masters xi",
+            "pf": 161.75,
+            "played": 2,
+            "pts": 3,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.0,
+            "manager": "Masters xi",
+            "pf": 161.75,
+            "played": 4,
+            "pts": 3,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.0,
+            "manager": "Masters xi",
+            "pf": 161.75,
+            "played": 4,
+            "pts": 3,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 93.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 15,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 156.5,
+            "played": 18,
+            "pts": 9,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 3
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 2.0,
+            "manager": "Red Pichu1117",
+            "pf": 156.5,
+            "played": 2,
+            "pts": 3,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.0,
+            "manager": "Red Pichu1117",
+            "pf": 156.5,
+            "played": 4,
+            "pts": 3,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.0,
+            "manager": "Red Pichu1117",
+            "pf": 156.5,
+            "played": 4,
+            "pts": 3,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 85.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 13,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 166.75,
+            "played": 18,
+            "pts": 15,
+            "rank": 7,
+            "vsRealRank": 2,
+            "w": 5
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.67,
+            "manager": "Emperors United",
+            "pf": 166.75,
+            "played": 2,
+            "pts": 0,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -3.33,
+            "manager": "Emperors United",
+            "pf": 166.75,
+            "played": 4,
+            "pts": 0,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -3.33,
+            "manager": "Emperors United",
+            "pf": 166.75,
+            "played": 4,
+            "pts": 0,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 83.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 16,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 143.75,
+            "played": 18,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Feviquick 11",
+            "pf": 143.75,
+            "played": 2,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 143.75,
+            "played": 4,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 143.75,
+            "played": 4,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 70.25
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 87.7,
+        "median": 89.12
+      },
+      "gw": "GW3",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 11,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 286.75,
+            "played": 27,
+            "pts": 46,
+            "rank": 3,
+            "vsRealRank": -2,
+            "w": 15
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 3.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 286.75,
+            "played": 3,
+            "pts": 9,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 4.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 286.75,
+            "played": 6,
+            "pts": 15,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 4.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 286.75,
+            "played": 6,
+            "pts": 15,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 5
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 98.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 4,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 329.25,
+            "played": 27,
+            "pts": 67,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 22
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 329.25,
+            "played": 3,
+            "pts": 6,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.11,
+            "manager": "Goal Digger's XI",
+            "pf": 329.25,
+            "played": 6,
+            "pts": 15,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.11,
+            "manager": "Goal Digger's XI",
+            "pf": 329.25,
+            "played": 6,
+            "pts": 15,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 5
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 100.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 298.25,
+            "played": 27,
+            "pts": 60,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 20
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.67,
+            "manager": "Building Contrect",
+            "pf": 298.25,
+            "played": 3,
+            "pts": 6,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.33,
+            "manager": "Building Contrect",
+            "pf": 298.25,
+            "played": 6,
+            "pts": 12,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.33,
+            "manager": "Building Contrect",
+            "pf": 298.25,
+            "played": 6,
+            "pts": 12,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 86.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 16,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 258.0,
+            "played": 27,
+            "pts": 33,
+            "rank": 8,
+            "vsRealRank": -4,
+            "w": 11
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 2.33,
+            "manager": "Red Pichu1117",
+            "pf": 258.0,
+            "played": 3,
+            "pts": 6,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.67,
+            "manager": "Red Pichu1117",
+            "pf": 258.0,
+            "played": 6,
+            "pts": 9,
+            "rank": 6,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.67,
+            "manager": "Red Pichu1117",
+            "pf": 258.0,
+            "played": 6,
+            "pts": 9,
+            "rank": 6,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 101.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 19,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 254.0,
+            "played": 27,
+            "pts": 24,
+            "rank": 9,
+            "vsRealRank": -4,
+            "w": 8
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 3.33,
+            "manager": "Masters xi",
+            "pf": 254.0,
+            "played": 3,
+            "pts": 6,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 3.67,
+            "manager": "Masters xi",
+            "pf": 254.0,
+            "played": 6,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 3.67,
+            "manager": "Masters xi",
+            "pf": 254.0,
+            "played": 6,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 92.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 13,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 282.25,
+            "played": 27,
+            "pts": 42,
+            "rank": 5,
+            "vsRealRank": 1,
+            "w": 14
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.67,
+            "manager": "Grey Wardens",
+            "pf": 282.25,
+            "played": 3,
+            "pts": 3,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.33,
+            "manager": "Grey Wardens",
+            "pf": 282.25,
+            "played": 6,
+            "pts": 9,
+            "rank": 4,
+            "vsRealRank": 2,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.33,
+            "manager": "Grey Wardens",
+            "pf": 282.25,
+            "played": 6,
+            "pts": 9,
+            "rank": 4,
+            "vsRealRank": 2,
+            "w": 3
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 77.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 13,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 281.25,
+            "played": 27,
+            "pts": 42,
+            "rank": 6,
+            "vsRealRank": 1,
+            "w": 14
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.67,
+            "manager": "Emperors United",
+            "pf": 281.25,
+            "played": 3,
+            "pts": 3,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -3.33,
+            "manager": "Emperors United",
+            "pf": 281.25,
+            "played": 6,
+            "pts": 6,
+            "rank": 8,
+            "vsRealRank": -1,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -3.33,
+            "manager": "Emperors United",
+            "pf": 281.25,
+            "played": 6,
+            "pts": 6,
+            "rank": 8,
+            "vsRealRank": -1,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 114.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 14,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 275.5,
+            "played": 27,
+            "pts": 39,
+            "rank": 7,
+            "vsRealRank": 1,
+            "w": 13
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -1.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 275.5,
+            "played": 3,
+            "pts": 3,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 0.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 275.5,
+            "played": 6,
+            "pts": 9,
+            "rank": 5,
+            "vsRealRank": 3,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -2.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 275.5,
+            "played": 6,
+            "pts": 6,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 2
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 80.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 12,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 265.5,
+            "played": 27,
+            "pts": 45,
+            "rank": 4,
+            "vsRealRank": 5,
+            "w": 15
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -2.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 265.5,
+            "played": 3,
+            "pts": 3,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -4.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 265.5,
+            "played": 6,
+            "pts": 6,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -1.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 265.5,
+            "played": 6,
+            "pts": 9,
+            "rank": 5,
+            "vsRealRank": 4,
+            "w": 3
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 64.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 25,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 207.0,
+            "played": 27,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.67,
+            "manager": "Feviquick 11",
+            "pf": 207.0,
+            "played": 3,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 207.0,
+            "played": 6,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 207.0,
+            "played": 6,
+            "pts": 0,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 0
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 63.25
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 98.45,
+        "median": 101.88
+      },
+      "gw": "GW4",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 14,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 407.5,
+            "played": 36,
+            "pts": 64,
+            "rank": 3,
+            "vsRealRank": -2,
+            "w": 21
+          },
+          "h2h": {
+            "d": 0,
+            "l": 0,
+            "luckPts": 4.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 407.5,
+            "played": 4,
+            "pts": 12,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 6.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 407.5,
+            "played": 8,
+            "pts": 21,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 6.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 407.5,
+            "played": 8,
+            "pts": 21,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 7
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 120.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 4,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 467.75,
+            "played": 36,
+            "pts": 94,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 31
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 467.75,
+            "played": 4,
+            "pts": 9,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.11,
+            "manager": "Goal Digger's XI",
+            "pf": 467.75,
+            "played": 8,
+            "pts": 21,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.11,
+            "manager": "Goal Digger's XI",
+            "pf": 467.75,
+            "played": 8,
+            "pts": 21,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 7
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 138.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 13,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 390.5,
+            "played": 36,
+            "pts": 69,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 23
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.33,
+            "manager": "Building Contrect",
+            "pf": 390.5,
+            "played": 4,
+            "pts": 9,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.33,
+            "manager": "Building Contrect",
+            "pf": 390.5,
+            "played": 8,
+            "pts": 15,
+            "rank": 4,
+            "vsRealRank": -1,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.33,
+            "manager": "Building Contrect",
+            "pf": 390.5,
+            "played": 8,
+            "pts": 15,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 92.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 16,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 397.25,
+            "played": 36,
+            "pts": 60,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 20
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 397.25,
+            "played": 4,
+            "pts": 6,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 397.25,
+            "played": 8,
+            "pts": 15,
+            "rank": 3,
+            "vsRealRank": 1,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -1.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 397.25,
+            "played": 8,
+            "pts": 12,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 121.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 20,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 378.75,
+            "played": 36,
+            "pts": 48,
+            "rank": 6,
+            "vsRealRank": -1,
+            "w": 16
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 0.67,
+            "manager": "Masters xi",
+            "pf": 378.75,
+            "played": 4,
+            "pts": 6,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 1.33,
+            "manager": "Masters xi",
+            "pf": 378.75,
+            "played": 8,
+            "pts": 12,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 1.33,
+            "manager": "Masters xi",
+            "pf": 378.75,
+            "played": 8,
+            "pts": 12,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 124.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 25,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 311.0,
+            "played": 36,
+            "pts": 33,
+            "rank": 9,
+            "vsRealRank": -3,
+            "w": 11
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 2.33,
+            "manager": "Red Pichu1117",
+            "pf": 311.0,
+            "played": 4,
+            "pts": 6,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 1.67,
+            "manager": "Red Pichu1117",
+            "pf": 311.0,
+            "played": 8,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 1.67,
+            "manager": "Red Pichu1117",
+            "pf": 311.0,
+            "played": 8,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 53.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 17,
+            "luckPts": -0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 365.25,
+            "played": 36,
+            "pts": 57,
+            "rank": 5,
+            "vsRealRank": 2,
+            "w": 19
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 365.25,
+            "played": 4,
+            "pts": 3,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -3.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 365.25,
+            "played": 8,
+            "pts": 9,
+            "rank": 6,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -3.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 365.25,
+            "played": 8,
+            "pts": 9,
+            "rank": 6,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "week": {
+            "mean": "w",
+            "median": "l",
+            "real": "l",
+            "score": 99.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 20,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 357.25,
+            "played": 36,
+            "pts": 48,
+            "rank": 7,
+            "vsRealRank": 1,
+            "w": 16
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -2.33,
+            "manager": "Grey Wardens",
+            "pf": 357.25,
+            "played": 4,
+            "pts": 3,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -1.67,
+            "manager": "Grey Wardens",
+            "pf": 357.25,
+            "played": 8,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -1.67,
+            "manager": "Grey Wardens",
+            "pf": 357.25,
+            "played": 8,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 75.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 21,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 336.0,
+            "played": 36,
+            "pts": 45,
+            "rank": 8,
+            "vsRealRank": 1,
+            "w": 15
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -2.0,
+            "manager": "Emperors United",
+            "pf": 336.0,
+            "played": 4,
+            "pts": 3,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -4.0,
+            "manager": "Emperors United",
+            "pf": 336.0,
+            "played": 8,
+            "pts": 6,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -4.0,
+            "manager": "Emperors United",
+            "pf": 336.0,
+            "played": 8,
+            "pts": 6,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 54.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 29,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 311.0,
+            "played": 36,
+            "pts": 21,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 0.67,
+            "manager": "Feviquick 11",
+            "pf": 311.0,
+            "played": 4,
+            "pts": 3,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 1.33,
+            "manager": "Feviquick 11",
+            "pf": 311.0,
+            "played": 8,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 1.33,
+            "manager": "Feviquick 11",
+            "pf": 311.0,
+            "played": 8,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 104.0
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 90.1,
+        "median": 84.62
+      },
+      "gw": "GW5",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 5,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 587.5,
+            "played": 45,
+            "pts": 118,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 39
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -1.11,
+            "manager": "Goal Digger's XI",
+            "pf": 587.5,
+            "played": 5,
+            "pts": 12,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.78,
+            "manager": "Goal Digger's XI",
+            "pf": 587.5,
+            "played": 10,
+            "pts": 27,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 0.78,
+            "manager": "Goal Digger's XI",
+            "pf": 587.5,
+            "played": 10,
+            "pts": 27,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 119.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 2,
+            "l": 22,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 478.25,
+            "played": 45,
+            "pts": 65,
+            "rank": 5,
+            "vsRealRank": -3,
+            "w": 21
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 4.78,
+            "manager": "Sutta_Vada_London",
+            "pf": 478.25,
+            "played": 5,
+            "pts": 12,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 6.56,
+            "manager": "Sutta_Vada_London",
+            "pf": 478.25,
+            "played": 10,
+            "pts": 21,
+            "rank": 3,
+            "vsRealRank": -1,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 6.56,
+            "manager": "Sutta_Vada_London",
+            "pf": 478.25,
+            "played": 10,
+            "pts": 21,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 70.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 16,
+            "luckPts": -0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 522.25,
+            "played": 45,
+            "pts": 87,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 29
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 522.25,
+            "played": 5,
+            "pts": 9,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 522.25,
+            "played": 10,
+            "pts": 21,
+            "rank": 2,
+            "vsRealRank": 1,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -1.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 522.25,
+            "played": 10,
+            "pts": 18,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 125.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 21,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 461.25,
+            "played": 45,
+            "pts": 70,
+            "rank": 3,
+            "vsRealRank": 1,
+            "w": 23
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 1.22,
+            "manager": "Building Contrect",
+            "pf": 461.25,
+            "played": 5,
+            "pts": 9,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -0.56,
+            "manager": "Building Contrect",
+            "pf": 461.25,
+            "played": 10,
+            "pts": 15,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -0.56,
+            "manager": "Building Contrect",
+            "pf": 461.25,
+            "played": 10,
+            "pts": 15,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 70.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 27,
+            "luckPts": -0.0,
+            "manager": "Red Pichu1117",
+            "pf": 409.5,
+            "played": 45,
+            "pts": 54,
+            "rank": 9,
+            "vsRealRank": -4,
+            "w": 18
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 3.0,
+            "manager": "Red Pichu1117",
+            "pf": 409.5,
+            "played": 5,
+            "pts": 9,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 3.0,
+            "manager": "Red Pichu1117",
+            "pf": 409.5,
+            "played": 10,
+            "pts": 15,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 3.0,
+            "manager": "Red Pichu1117",
+            "pf": 409.5,
+            "played": 10,
+            "pts": 15,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 98.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 27,
+            "luckPts": -0.0,
+            "manager": "Masters xi",
+            "pf": 455.5,
+            "played": 45,
+            "pts": 54,
+            "rank": 7,
+            "vsRealRank": -1,
+            "w": 18
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.0,
+            "manager": "Masters xi",
+            "pf": 455.5,
+            "played": 5,
+            "pts": 6,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -0.0,
+            "manager": "Masters xi",
+            "pf": 455.5,
+            "played": 10,
+            "pts": 12,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -0.0,
+            "manager": "Masters xi",
+            "pf": 455.5,
+            "played": 10,
+            "pts": 12,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 76.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 22,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 448.75,
+            "played": 45,
+            "pts": 69,
+            "rank": 4,
+            "vsRealRank": 3,
+            "w": 23
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -1.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 448.75,
+            "played": 5,
+            "pts": 6,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 448.75,
+            "played": 10,
+            "pts": 12,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 448.75,
+            "played": 10,
+            "pts": 12,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 83.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 32,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 401.0,
+            "played": 45,
+            "pts": 39,
+            "rank": 10,
+            "vsRealRank": -2,
+            "w": 13
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.67,
+            "manager": "Feviquick 11",
+            "pf": 401.0,
+            "played": 5,
+            "pts": 6,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 0.33,
+            "manager": "Feviquick 11",
+            "pf": 401.0,
+            "played": 10,
+            "pts": 9,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 3.33,
+            "manager": "Feviquick 11",
+            "pf": 401.0,
+            "played": 10,
+            "pts": 12,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "w",
+            "real": "w",
+            "score": 90.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 24,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 443.0,
+            "played": 45,
+            "pts": 63,
+            "rank": 6,
+            "vsRealRank": 3,
+            "w": 21
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -4.0,
+            "manager": "Grey Wardens",
+            "pf": 443.0,
+            "played": 5,
+            "pts": 3,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 7,
+            "luckPts": -5.0,
+            "manager": "Grey Wardens",
+            "pf": 443.0,
+            "played": 10,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -2.0,
+            "manager": "Grey Wardens",
+            "pf": 443.0,
+            "played": 10,
+            "pts": 12,
+            "rank": 8,
+            "vsRealRank": 1,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "w",
+            "real": "l",
+            "score": 85.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 27,
+            "luckPts": -0.0,
+            "manager": "Emperors United",
+            "pf": 416.25,
+            "played": 45,
+            "pts": 54,
+            "rank": 8,
+            "vsRealRank": 2,
+            "w": 18
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -3.0,
+            "manager": "Emperors United",
+            "pf": 416.25,
+            "played": 5,
+            "pts": 3,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 8,
+            "luckPts": -6.0,
+            "manager": "Emperors United",
+            "pf": 416.25,
+            "played": 10,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": -6.0,
+            "manager": "Emperors United",
+            "pf": 416.25,
+            "played": 10,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 80.25
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 87.2,
+        "median": 91.5
+      },
+      "gw": "GW6",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 6,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 686.25,
+            "played": 54,
+            "pts": 142,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 47
+          },
+          "h2h": {
+            "d": 0,
+            "l": 1,
+            "luckPts": -0.78,
+            "manager": "Goal Digger's XI",
+            "pf": 686.25,
+            "played": 6,
+            "pts": 15,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 686.25,
+            "played": 12,
+            "pts": 33,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 11
+          },
+          "median": {
+            "d": 0,
+            "l": 1,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 686.25,
+            "played": 12,
+            "pts": 33,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 11
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 98.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 16,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 648.75,
+            "played": 54,
+            "pts": 114,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 38
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 648.75,
+            "played": 6,
+            "pts": 12,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.67,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 648.75,
+            "played": 12,
+            "pts": 27,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -1.33,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 648.75,
+            "played": 12,
+            "pts": 24,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 126.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 25,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 554.5,
+            "played": 54,
+            "pts": 85,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 28
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 2.56,
+            "manager": "Building Contrect",
+            "pf": 554.5,
+            "played": 6,
+            "pts": 12,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 2.11,
+            "manager": "Building Contrect",
+            "pf": 554.5,
+            "played": 12,
+            "pts": 21,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 2.11,
+            "manager": "Building Contrect",
+            "pf": 554.5,
+            "played": 12,
+            "pts": 21,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 93.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 2,
+            "l": 30,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 544.0,
+            "played": 54,
+            "pts": 68,
+            "rank": 8,
+            "vsRealRank": -4,
+            "w": 22
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 4.44,
+            "manager": "Sutta_Vada_London",
+            "pf": 544.0,
+            "played": 6,
+            "pts": 12,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 5.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 544.0,
+            "played": 12,
+            "pts": 21,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 5.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 544.0,
+            "played": 12,
+            "pts": 21,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 65.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 29,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 503.0,
+            "played": 54,
+            "pts": 73,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 24
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 3.89,
+            "manager": "Red Pichu1117",
+            "pf": 503.0,
+            "played": 6,
+            "pts": 12,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 4.78,
+            "manager": "Red Pichu1117",
+            "pf": 503.0,
+            "played": 12,
+            "pts": 21,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 4.78,
+            "manager": "Red Pichu1117",
+            "pf": 503.0,
+            "played": 12,
+            "pts": 21,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 93.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 29,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 549.0,
+            "played": 54,
+            "pts": 73,
+            "rank": 4,
+            "vsRealRank": 2,
+            "w": 24
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 0.89,
+            "manager": "Masters xi",
+            "pf": 549.0,
+            "played": 6,
+            "pts": 9,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 1.78,
+            "manager": "Masters xi",
+            "pf": 549.0,
+            "played": 12,
+            "pts": 18,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 1.78,
+            "manager": "Masters xi",
+            "pf": 549.0,
+            "played": 12,
+            "pts": 18,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 93.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 31,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 511.75,
+            "played": 54,
+            "pts": 69,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 23
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": -1.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 511.75,
+            "played": 6,
+            "pts": 6,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 8,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 511.75,
+            "played": 12,
+            "pts": 12,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": -3.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 511.75,
+            "played": 12,
+            "pts": 12,
+            "rank": 8,
+            "vsRealRank": -1,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 63.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 39,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 472.75,
+            "played": 54,
+            "pts": 45,
+            "rank": 10,
+            "vsRealRank": -2,
+            "w": 15
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 1.0,
+            "manager": "Feviquick 11",
+            "pf": 472.75,
+            "played": 6,
+            "pts": 6,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -1.0,
+            "manager": "Feviquick 11",
+            "pf": 472.75,
+            "played": 12,
+            "pts": 9,
+            "rank": 10,
+            "vsRealRank": -2,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 2.0,
+            "manager": "Feviquick 11",
+            "pf": 472.75,
+            "played": 12,
+            "pts": 12,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 71.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 30,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 519.25,
+            "played": 54,
+            "pts": 72,
+            "rank": 6,
+            "vsRealRank": 3,
+            "w": 24
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -5.0,
+            "manager": "Grey Wardens",
+            "pf": 519.25,
+            "played": 6,
+            "pts": 3,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -7.0,
+            "manager": "Grey Wardens",
+            "pf": 519.25,
+            "played": 12,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": -4.0,
+            "manager": "Grey Wardens",
+            "pf": 519.25,
+            "played": 12,
+            "pts": 12,
+            "rank": 7,
+            "vsRealRank": 2,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 76.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 32,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 506.0,
+            "played": 54,
+            "pts": 66,
+            "rank": 9,
+            "vsRealRank": 1,
+            "w": 22
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -4.33,
+            "manager": "Emperors United",
+            "pf": 506.0,
+            "played": 6,
+            "pts": 3,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 1
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -5.67,
+            "manager": "Emperors United",
+            "pf": 506.0,
+            "played": 12,
+            "pts": 9,
+            "rank": 9,
+            "vsRealRank": 1,
+            "w": 3
+          },
+          "median": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -8.67,
+            "manager": "Emperors United",
+            "pf": 506.0,
+            "played": 12,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "week": {
+            "mean": "w",
+            "median": "l",
+            "real": "l",
+            "score": 89.75
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 89.42,
+        "median": 85.62
+      },
+      "gw": "GW7",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 15,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 744.25,
+            "played": 63,
+            "pts": 142,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 47
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": -0.78,
+            "manager": "Goal Digger's XI",
+            "pf": 744.25,
+            "played": 7,
+            "pts": 15,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 744.25,
+            "played": 14,
+            "pts": 33,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 11
+          },
+          "median": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 744.25,
+            "played": 14,
+            "pts": 33,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 11
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 58.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 26,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 663.5,
+            "played": 63,
+            "pts": 109,
+            "rank": 3,
+            "vsRealRank": -1,
+            "w": 36
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 2.89,
+            "manager": "Building Contrect",
+            "pf": 663.5,
+            "played": 7,
+            "pts": 15,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 2.78,
+            "manager": "Building Contrect",
+            "pf": 663.5,
+            "played": 14,
+            "pts": 27,
+            "rank": 3,
+            "vsRealRank": -1,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 2.78,
+            "manager": "Building Contrect",
+            "pf": 663.5,
+            "played": 14,
+            "pts": 27,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 109.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 31,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 605.75,
+            "played": 63,
+            "pts": 94,
+            "rank": 4,
+            "vsRealRank": -1,
+            "w": 31
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 4.56,
+            "manager": "Red Pichu1117",
+            "pf": 605.75,
+            "played": 7,
+            "pts": 15,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 6.11,
+            "manager": "Red Pichu1117",
+            "pf": 605.75,
+            "played": 14,
+            "pts": 27,
+            "rank": 4,
+            "vsRealRank": -1,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 6.11,
+            "manager": "Red Pichu1117",
+            "pf": 605.75,
+            "played": 14,
+            "pts": 27,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 102.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 21,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 731.25,
+            "played": 63,
+            "pts": 126,
+            "rank": 2,
+            "vsRealRank": 2,
+            "w": 42
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -2.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 731.25,
+            "played": 7,
+            "pts": 12,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -1.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 731.25,
+            "played": 14,
+            "pts": 27,
+            "rank": 2,
+            "vsRealRank": 2,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -4.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 731.25,
+            "played": 14,
+            "pts": 24,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 82.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 2,
+            "l": 33,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 645.0,
+            "played": 63,
+            "pts": 86,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 28
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 2.44,
+            "manager": "Sutta_Vada_London",
+            "pf": 645.0,
+            "played": 7,
+            "pts": 12,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 4.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 645.0,
+            "played": 14,
+            "pts": 24,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 4.89,
+            "manager": "Sutta_Vada_London",
+            "pf": 645.0,
+            "played": 14,
+            "pts": 24,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 101.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 37,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 617.5,
+            "played": 63,
+            "pts": 76,
+            "rank": 8,
+            "vsRealRank": -2,
+            "w": 25
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 0.56,
+            "manager": "Masters xi",
+            "pf": 617.5,
+            "played": 7,
+            "pts": 9,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 1.11,
+            "manager": "Masters xi",
+            "pf": 617.5,
+            "played": 14,
+            "pts": 18,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 1.11,
+            "manager": "Masters xi",
+            "pf": 617.5,
+            "played": 14,
+            "pts": 18,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 68.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 39,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 609.25,
+            "played": 63,
+            "pts": 72,
+            "rank": 10,
+            "vsRealRank": -3,
+            "w": 24
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 1.0,
+            "manager": "Feviquick 11",
+            "pf": 609.25,
+            "played": 7,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -1.0,
+            "manager": "Feviquick 11",
+            "pf": 609.25,
+            "played": 14,
+            "pts": 15,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 2.0,
+            "manager": "Feviquick 11",
+            "pf": 609.25,
+            "played": 14,
+            "pts": 18,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 136.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 36,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 594.75,
+            "played": 63,
+            "pts": 81,
+            "rank": 6,
+            "vsRealRank": 2,
+            "w": 27
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -3.0,
+            "manager": "Emperors United",
+            "pf": 594.75,
+            "played": 7,
+            "pts": 6,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -6.0,
+            "manager": "Emperors United",
+            "pf": 594.75,
+            "played": 14,
+            "pts": 12,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -6.0,
+            "manager": "Emperors United",
+            "pf": 594.75,
+            "played": 14,
+            "pts": 12,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "w",
+            "real": "w",
+            "score": 88.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 36,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 593.5,
+            "played": 63,
+            "pts": 81,
+            "rank": 7,
+            "vsRealRank": 2,
+            "w": 27
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -3.0,
+            "manager": "Grey Wardens",
+            "pf": 593.5,
+            "played": 7,
+            "pts": 6,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -6.0,
+            "manager": "Grey Wardens",
+            "pf": 593.5,
+            "played": 14,
+            "pts": 12,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -3.0,
+            "manager": "Grey Wardens",
+            "pf": 593.5,
+            "played": 14,
+            "pts": 15,
+            "rank": 8,
+            "vsRealRank": 1,
+            "w": 5
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 74.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 38,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 584.75,
+            "played": 63,
+            "pts": 75,
+            "rank": 9,
+            "vsRealRank": 1,
+            "w": 25
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -2.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 584.75,
+            "played": 7,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -4.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 584.75,
+            "played": 14,
+            "pts": 12,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -4.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 584.75,
+            "played": 14,
+            "pts": 12,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 73.0
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 95.65,
+        "median": 95.12
+      },
+      "gw": "GW8",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 32,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 721.25,
+            "played": 72,
+            "pts": 118,
+            "rank": 4,
+            "vsRealRank": -3,
+            "w": 39
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 4.89,
+            "manager": "Red Pichu1117",
+            "pf": 721.25,
+            "played": 8,
+            "pts": 18,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 6.78,
+            "manager": "Red Pichu1117",
+            "pf": 721.25,
+            "played": 16,
+            "pts": 33,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 11
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 6.78,
+            "manager": "Red Pichu1117",
+            "pf": 721.25,
+            "played": 16,
+            "pts": 33,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 11
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 115.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 27,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 820.0,
+            "played": 72,
+            "pts": 135,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 45
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 820.0,
+            "played": 8,
+            "pts": 15,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 820.0,
+            "played": 16,
+            "pts": 30,
+            "rank": 3,
+            "vsRealRank": -1,
+            "w": 10
+          },
+          "median": {
+            "d": 0,
+            "l": 7,
+            "luckPts": -3.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 820.0,
+            "played": 16,
+            "pts": 27,
+            "rank": 4,
+            "vsRealRank": -2,
+            "w": 9
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 88.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 24,
+            "luckPts": 0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 804.5,
+            "played": 72,
+            "pts": 142,
+            "rank": 1,
+            "vsRealRank": 2,
+            "w": 47
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.78,
+            "manager": "Goal Digger's XI",
+            "pf": 804.5,
+            "played": 8,
+            "pts": 15,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 804.5,
+            "played": 16,
+            "pts": 33,
+            "rank": 1,
+            "vsRealRank": 2,
+            "w": 11
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 804.5,
+            "played": 16,
+            "pts": 33,
+            "rank": 1,
+            "vsRealRank": 2,
+            "w": 11
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 60.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 2,
+            "l": 28,
+            "luckPts": 0.0,
+            "manager": "Building Contrect",
+            "pf": 764.5,
+            "played": 72,
+            "pts": 128,
+            "rank": 3,
+            "vsRealRank": 1,
+            "w": 42
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 0.78,
+            "manager": "Building Contrect",
+            "pf": 764.5,
+            "played": 8,
+            "pts": 15,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 1.56,
+            "manager": "Building Contrect",
+            "pf": 764.5,
+            "played": 16,
+            "pts": 30,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 10
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 1.56,
+            "manager": "Building Contrect",
+            "pf": 764.5,
+            "played": 16,
+            "pts": 30,
+            "rank": 3,
+            "vsRealRank": 1,
+            "w": 10
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 101.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 2,
+            "l": 38,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 735.75,
+            "played": 72,
+            "pts": 98,
+            "rank": 7,
+            "vsRealRank": -2,
+            "w": 32
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 4.11,
+            "manager": "Sutta_Vada_London",
+            "pf": 735.75,
+            "played": 8,
+            "pts": 15,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 5.22,
+            "manager": "Sutta_Vada_London",
+            "pf": 735.75,
+            "played": 16,
+            "pts": 27,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 5.22,
+            "manager": "Sutta_Vada_London",
+            "pf": 735.75,
+            "played": 16,
+            "pts": 27,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 90.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 41,
+            "luckPts": 0.0,
+            "manager": "Masters xi",
+            "pf": 717.0,
+            "played": 72,
+            "pts": 91,
+            "rank": 8,
+            "vsRealRank": -2,
+            "w": 30
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 1.89,
+            "manager": "Masters xi",
+            "pf": 717.0,
+            "played": 8,
+            "pts": 12,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 3.78,
+            "manager": "Masters xi",
+            "pf": 717.0,
+            "played": 16,
+            "pts": 24,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 3.78,
+            "manager": "Masters xi",
+            "pf": 717.0,
+            "played": 16,
+            "pts": 24,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 99.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 36,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 719.0,
+            "played": 72,
+            "pts": 108,
+            "rank": 5,
+            "vsRealRank": 2,
+            "w": 36
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -3.0,
+            "manager": "Grey Wardens",
+            "pf": 719.0,
+            "played": 8,
+            "pts": 9,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -6.0,
+            "manager": "Grey Wardens",
+            "pf": 719.0,
+            "played": 16,
+            "pts": 18,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "median": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -3.0,
+            "manager": "Grey Wardens",
+            "pf": 719.0,
+            "played": 16,
+            "pts": 21,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 125.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 46,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 697.75,
+            "played": 72,
+            "pts": 78,
+            "rank": 9,
+            "vsRealRank": -1,
+            "w": 26
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 0.33,
+            "manager": "Feviquick 11",
+            "pf": 697.75,
+            "played": 8,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 11,
+            "luckPts": -2.33,
+            "manager": "Feviquick 11",
+            "pf": 697.75,
+            "played": 16,
+            "pts": 15,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 10,
+            "luckPts": 0.67,
+            "manager": "Feviquick 11",
+            "pf": 697.75,
+            "played": 16,
+            "pts": 18,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 88.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 38,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 695.75,
+            "played": 72,
+            "pts": 100,
+            "rank": 6,
+            "vsRealRank": 3,
+            "w": 33
+          },
+          "h2h": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -5.11,
+            "manager": "Emperors United",
+            "pf": 695.75,
+            "played": 8,
+            "pts": 6,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 11,
+            "luckPts": -7.22,
+            "manager": "Emperors United",
+            "pf": 695.75,
+            "played": 16,
+            "pts": 15,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 11,
+            "luckPts": -7.22,
+            "manager": "Emperors United",
+            "pf": 695.75,
+            "played": 16,
+            "pts": 15,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 101.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 46,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 670.5,
+            "played": 72,
+            "pts": 78,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 26
+          },
+          "h2h": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -2.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 670.5,
+            "played": 8,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 12,
+            "luckPts": -5.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 670.5,
+            "played": 16,
+            "pts": 12,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "median": {
+            "d": 0,
+            "l": 12,
+            "luckPts": -5.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 670.5,
+            "played": 16,
+            "pts": 12,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 85.75
+          }
+        }
+      ]
+    },
+    {
+      "ghost": {
+        "mean": 90.88,
+        "median": 91.88
+      },
+      "gw": "GW9",
+      "rows": [
+        {
+          "allplay": {
+            "d": 1,
+            "l": 40,
+            "luckPts": 0.0,
+            "manager": "Red Pichu1117",
+            "pf": 786.75,
+            "played": 81,
+            "pts": 121,
+            "rank": 5,
+            "vsRealRank": -4,
+            "w": 40
+          },
+          "h2h": {
+            "d": 0,
+            "l": 2,
+            "luckPts": 7.56,
+            "manager": "Red Pichu1117",
+            "pf": 786.75,
+            "played": 9,
+            "pts": 21,
+            "rank": 1,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "manager": "Red Pichu1117",
+          "mean": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 9.11,
+            "manager": "Red Pichu1117",
+            "pf": 786.75,
+            "played": 18,
+            "pts": 36,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 12
+          },
+          "median": {
+            "d": 0,
+            "l": 6,
+            "luckPts": 9.11,
+            "manager": "Red Pichu1117",
+            "pf": 786.75,
+            "played": 18,
+            "pts": 36,
+            "rank": 2,
+            "vsRealRank": -1,
+            "w": 12
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "w",
+            "score": 65.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 24,
+            "luckPts": -0.0,
+            "manager": "Goal Digger's XI",
+            "pf": 938.5,
+            "played": 81,
+            "pts": 169,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 56
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": -0.78,
+            "manager": "Goal Digger's XI",
+            "pf": 938.5,
+            "played": 9,
+            "pts": 18,
+            "rank": 2,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "manager": "Goal Digger's XI",
+          "mean": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 938.5,
+            "played": 18,
+            "pts": 39,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 13
+          },
+          "median": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 1.44,
+            "manager": "Goal Digger's XI",
+            "pf": 938.5,
+            "played": 18,
+            "pts": 39,
+            "rank": 1,
+            "vsRealRank": 1,
+            "w": 13
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 134.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 3,
+            "l": 39,
+            "luckPts": 0.0,
+            "manager": "Sutta_Vada_London",
+            "pf": 843.5,
+            "played": 81,
+            "pts": 120,
+            "rank": 6,
+            "vsRealRank": -3,
+            "w": 39
+          },
+          "h2h": {
+            "d": 0,
+            "l": 3,
+            "luckPts": 4.67,
+            "manager": "Sutta_Vada_London",
+            "pf": 843.5,
+            "played": 9,
+            "pts": 18,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "manager": "Sutta_Vada_London",
+          "mean": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 6.33,
+            "manager": "Sutta_Vada_London",
+            "pf": 843.5,
+            "played": 18,
+            "pts": 33,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 11
+          },
+          "median": {
+            "d": 0,
+            "l": 7,
+            "luckPts": 6.33,
+            "manager": "Sutta_Vada_London",
+            "pf": 843.5,
+            "played": 18,
+            "pts": 33,
+            "rank": 3,
+            "vsRealRank": 0,
+            "w": 11
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 107.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 36,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 881.75,
+            "played": 81,
+            "pts": 135,
+            "rank": 2,
+            "vsRealRank": 2,
+            "w": 45
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 881.75,
+            "played": 9,
+            "pts": 15,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Pontifex \u269c\ufe0f",
+          "mean": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 0.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 881.75,
+            "played": 18,
+            "pts": 30,
+            "rank": 4,
+            "vsRealRank": 0,
+            "w": 10
+          },
+          "median": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -3.0,
+            "manager": "Pontifex \u269c\ufe0f",
+            "pf": 881.75,
+            "played": 18,
+            "pts": 27,
+            "rank": 5,
+            "vsRealRank": -1,
+            "w": 9
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 61.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 2,
+            "l": 35,
+            "luckPts": -0.0,
+            "manager": "Building Contrect",
+            "pf": 834.0,
+            "played": 81,
+            "pts": 134,
+            "rank": 3,
+            "vsRealRank": 2,
+            "w": 44
+          },
+          "h2h": {
+            "d": 0,
+            "l": 4,
+            "luckPts": 0.11,
+            "manager": "Building Contrect",
+            "pf": 834.0,
+            "played": 9,
+            "pts": 15,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "manager": "Building Contrect",
+          "mean": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 0.22,
+            "manager": "Building Contrect",
+            "pf": 834.0,
+            "played": 18,
+            "pts": 30,
+            "rank": 5,
+            "vsRealRank": 0,
+            "w": 10
+          },
+          "median": {
+            "d": 0,
+            "l": 8,
+            "luckPts": 0.22,
+            "manager": "Building Contrect",
+            "pf": 834.0,
+            "played": 18,
+            "pts": 30,
+            "rank": 4,
+            "vsRealRank": 1,
+            "w": 10
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 69.5
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 37,
+            "luckPts": 0.0,
+            "manager": "Grey Wardens",
+            "pf": 826.75,
+            "played": 81,
+            "pts": 130,
+            "rank": 4,
+            "vsRealRank": 2,
+            "w": 43
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": -2.44,
+            "manager": "Grey Wardens",
+            "pf": 826.75,
+            "played": 9,
+            "pts": 12,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Grey Wardens",
+          "mean": {
+            "d": 0,
+            "l": 10,
+            "luckPts": -4.89,
+            "manager": "Grey Wardens",
+            "pf": 826.75,
+            "played": 18,
+            "pts": 24,
+            "rank": 7,
+            "vsRealRank": -1,
+            "w": 8
+          },
+          "median": {
+            "d": 0,
+            "l": 9,
+            "luckPts": -1.89,
+            "manager": "Grey Wardens",
+            "pf": 826.75,
+            "played": 18,
+            "pts": 27,
+            "rank": 6,
+            "vsRealRank": 0,
+            "w": 9
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 107.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 46,
+            "luckPts": -0.0,
+            "manager": "Masters xi",
+            "pf": 808.25,
+            "played": 81,
+            "pts": 103,
+            "rank": 8,
+            "vsRealRank": -1,
+            "w": 34
+          },
+          "h2h": {
+            "d": 0,
+            "l": 5,
+            "luckPts": 0.56,
+            "manager": "Masters xi",
+            "pf": 808.25,
+            "played": 9,
+            "pts": 12,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 4
+          },
+          "manager": "Masters xi",
+          "mean": {
+            "d": 0,
+            "l": 9,
+            "luckPts": 4.11,
+            "manager": "Masters xi",
+            "pf": 808.25,
+            "played": 18,
+            "pts": 27,
+            "rank": 6,
+            "vsRealRank": 1,
+            "w": 9
+          },
+          "median": {
+            "d": 0,
+            "l": 10,
+            "luckPts": 1.11,
+            "manager": "Masters xi",
+            "pf": 808.25,
+            "played": 18,
+            "pts": 24,
+            "rank": 7,
+            "vsRealRank": 0,
+            "w": 8
+          },
+          "week": {
+            "mean": "w",
+            "median": "l",
+            "real": "l",
+            "score": 91.25
+          }
+        },
+        {
+          "allplay": {
+            "d": 1,
+            "l": 41,
+            "luckPts": 0.0,
+            "manager": "Emperors United",
+            "pf": 792.5,
+            "played": 81,
+            "pts": 118,
+            "rank": 7,
+            "vsRealRank": 1,
+            "w": 39
+          },
+          "h2h": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -4.11,
+            "manager": "Emperors United",
+            "pf": 792.5,
+            "played": 9,
+            "pts": 9,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Emperors United",
+          "mean": {
+            "d": 0,
+            "l": 11,
+            "luckPts": -5.22,
+            "manager": "Emperors United",
+            "pf": 792.5,
+            "played": 18,
+            "pts": 21,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "median": {
+            "d": 0,
+            "l": 11,
+            "luckPts": -5.22,
+            "manager": "Emperors United",
+            "pf": 792.5,
+            "played": 18,
+            "pts": 21,
+            "rank": 8,
+            "vsRealRank": 0,
+            "w": 7
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "w",
+            "score": 96.75
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 52,
+            "luckPts": 0.0,
+            "manager": "Feviquick 11",
+            "pf": 779.75,
+            "played": 81,
+            "pts": 87,
+            "rank": 10,
+            "vsRealRank": -1,
+            "w": 29
+          },
+          "h2h": {
+            "d": 0,
+            "l": 6,
+            "luckPts": -0.67,
+            "manager": "Feviquick 11",
+            "pf": 779.75,
+            "played": 9,
+            "pts": 9,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 3
+          },
+          "manager": "Feviquick 11",
+          "mean": {
+            "d": 0,
+            "l": 13,
+            "luckPts": -4.33,
+            "manager": "Feviquick 11",
+            "pf": 779.75,
+            "played": 18,
+            "pts": 15,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 12,
+            "luckPts": -1.33,
+            "manager": "Feviquick 11",
+            "pf": 779.75,
+            "played": 18,
+            "pts": 18,
+            "rank": 9,
+            "vsRealRank": 0,
+            "w": 6
+          },
+          "week": {
+            "mean": "l",
+            "median": "l",
+            "real": "l",
+            "score": 82.0
+          }
+        },
+        {
+          "allplay": {
+            "d": 0,
+            "l": 50,
+            "luckPts": 0.0,
+            "manager": "TrustTheProcessFC",
+            "pf": 763.0,
+            "played": 81,
+            "pts": 93,
+            "rank": 9,
+            "vsRealRank": 1,
+            "w": 31
+          },
+          "h2h": {
+            "d": 0,
+            "l": 7,
+            "luckPts": -4.33,
+            "manager": "TrustTheProcessFC",
+            "pf": 763.0,
+            "played": 9,
+            "pts": 6,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 2
+          },
+          "manager": "TrustTheProcessFC",
+          "mean": {
+            "d": 0,
+            "l": 13,
+            "luckPts": -5.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 763.0,
+            "played": 18,
+            "pts": 15,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "median": {
+            "d": 0,
+            "l": 13,
+            "luckPts": -5.67,
+            "manager": "TrustTheProcessFC",
+            "pf": 763.0,
+            "played": 18,
+            "pts": 15,
+            "rank": 10,
+            "vsRealRank": 0,
+            "w": 5
+          },
+          "week": {
+            "mean": "w",
+            "median": "w",
+            "real": "l",
+            "score": 92.5
+          }
+        }
+      ]
+    }
+  ],
   "central_spread": 6.0,
   "luck_spread": {
     "h2h": 12.93,
@@ -28,518 +5241,6 @@
       "validity": -0.123
     }
   },
-  "rows": [
-    {
-      "allplay": {
-        "d": 1,
-        "l": 40,
-        "luckPts": 0.0,
-        "manager": "Red Pichu1117",
-        "pf": 786.75,
-        "played": 81,
-        "pts": 121,
-        "rank": 5,
-        "vsRealRank": -4,
-        "w": 40
-      },
-      "h2h": {
-        "d": 0,
-        "l": 2,
-        "luckPts": 7.56,
-        "manager": "Red Pichu1117",
-        "pf": 786.75,
-        "played": 9,
-        "pts": 21,
-        "rank": 1,
-        "vsRealRank": 0,
-        "w": 7
-      },
-      "manager": "Red Pichu1117",
-      "mean": {
-        "d": 0,
-        "l": 6,
-        "luckPts": 9.11,
-        "manager": "Red Pichu1117",
-        "pf": 786.75,
-        "played": 18,
-        "pts": 36,
-        "rank": 2,
-        "vsRealRank": -1,
-        "w": 12
-      },
-      "median": {
-        "d": 0,
-        "l": 6,
-        "luckPts": 9.11,
-        "manager": "Red Pichu1117",
-        "pf": 786.75,
-        "played": 18,
-        "pts": 36,
-        "rank": 2,
-        "vsRealRank": -1,
-        "w": 12
-      }
-    },
-    {
-      "allplay": {
-        "d": 1,
-        "l": 24,
-        "luckPts": -0.0,
-        "manager": "Goal Digger's XI",
-        "pf": 938.5,
-        "played": 81,
-        "pts": 169,
-        "rank": 1,
-        "vsRealRank": 1,
-        "w": 56
-      },
-      "h2h": {
-        "d": 0,
-        "l": 3,
-        "luckPts": -0.78,
-        "manager": "Goal Digger's XI",
-        "pf": 938.5,
-        "played": 9,
-        "pts": 18,
-        "rank": 2,
-        "vsRealRank": 0,
-        "w": 6
-      },
-      "manager": "Goal Digger's XI",
-      "mean": {
-        "d": 0,
-        "l": 5,
-        "luckPts": 1.44,
-        "manager": "Goal Digger's XI",
-        "pf": 938.5,
-        "played": 18,
-        "pts": 39,
-        "rank": 1,
-        "vsRealRank": 1,
-        "w": 13
-      },
-      "median": {
-        "d": 0,
-        "l": 5,
-        "luckPts": 1.44,
-        "manager": "Goal Digger's XI",
-        "pf": 938.5,
-        "played": 18,
-        "pts": 39,
-        "rank": 1,
-        "vsRealRank": 1,
-        "w": 13
-      }
-    },
-    {
-      "allplay": {
-        "d": 3,
-        "l": 39,
-        "luckPts": 0.0,
-        "manager": "Sutta_Vada_London",
-        "pf": 843.5,
-        "played": 81,
-        "pts": 120,
-        "rank": 6,
-        "vsRealRank": -3,
-        "w": 39
-      },
-      "h2h": {
-        "d": 0,
-        "l": 3,
-        "luckPts": 4.67,
-        "manager": "Sutta_Vada_London",
-        "pf": 843.5,
-        "played": 9,
-        "pts": 18,
-        "rank": 3,
-        "vsRealRank": 0,
-        "w": 6
-      },
-      "manager": "Sutta_Vada_London",
-      "mean": {
-        "d": 0,
-        "l": 7,
-        "luckPts": 6.33,
-        "manager": "Sutta_Vada_London",
-        "pf": 843.5,
-        "played": 18,
-        "pts": 33,
-        "rank": 3,
-        "vsRealRank": 0,
-        "w": 11
-      },
-      "median": {
-        "d": 0,
-        "l": 7,
-        "luckPts": 6.33,
-        "manager": "Sutta_Vada_London",
-        "pf": 843.5,
-        "played": 18,
-        "pts": 33,
-        "rank": 3,
-        "vsRealRank": 0,
-        "w": 11
-      }
-    },
-    {
-      "allplay": {
-        "d": 0,
-        "l": 36,
-        "luckPts": 0.0,
-        "manager": "Pontifex \u269c\ufe0f",
-        "pf": 881.75,
-        "played": 81,
-        "pts": 135,
-        "rank": 2,
-        "vsRealRank": 2,
-        "w": 45
-      },
-      "h2h": {
-        "d": 0,
-        "l": 4,
-        "luckPts": 0.0,
-        "manager": "Pontifex \u269c\ufe0f",
-        "pf": 881.75,
-        "played": 9,
-        "pts": 15,
-        "rank": 4,
-        "vsRealRank": 0,
-        "w": 5
-      },
-      "manager": "Pontifex \u269c\ufe0f",
-      "mean": {
-        "d": 0,
-        "l": 8,
-        "luckPts": 0.0,
-        "manager": "Pontifex \u269c\ufe0f",
-        "pf": 881.75,
-        "played": 18,
-        "pts": 30,
-        "rank": 4,
-        "vsRealRank": 0,
-        "w": 10
-      },
-      "median": {
-        "d": 0,
-        "l": 9,
-        "luckPts": -3.0,
-        "manager": "Pontifex \u269c\ufe0f",
-        "pf": 881.75,
-        "played": 18,
-        "pts": 27,
-        "rank": 5,
-        "vsRealRank": -1,
-        "w": 9
-      }
-    },
-    {
-      "allplay": {
-        "d": 2,
-        "l": 35,
-        "luckPts": -0.0,
-        "manager": "Building Contrect",
-        "pf": 834.0,
-        "played": 81,
-        "pts": 134,
-        "rank": 3,
-        "vsRealRank": 2,
-        "w": 44
-      },
-      "h2h": {
-        "d": 0,
-        "l": 4,
-        "luckPts": 0.11,
-        "manager": "Building Contrect",
-        "pf": 834.0,
-        "played": 9,
-        "pts": 15,
-        "rank": 5,
-        "vsRealRank": 0,
-        "w": 5
-      },
-      "manager": "Building Contrect",
-      "mean": {
-        "d": 0,
-        "l": 8,
-        "luckPts": 0.22,
-        "manager": "Building Contrect",
-        "pf": 834.0,
-        "played": 18,
-        "pts": 30,
-        "rank": 5,
-        "vsRealRank": 0,
-        "w": 10
-      },
-      "median": {
-        "d": 0,
-        "l": 8,
-        "luckPts": 0.22,
-        "manager": "Building Contrect",
-        "pf": 834.0,
-        "played": 18,
-        "pts": 30,
-        "rank": 4,
-        "vsRealRank": 1,
-        "w": 10
-      }
-    },
-    {
-      "allplay": {
-        "d": 1,
-        "l": 37,
-        "luckPts": 0.0,
-        "manager": "Grey Wardens",
-        "pf": 826.75,
-        "played": 81,
-        "pts": 130,
-        "rank": 4,
-        "vsRealRank": 2,
-        "w": 43
-      },
-      "h2h": {
-        "d": 0,
-        "l": 5,
-        "luckPts": -2.44,
-        "manager": "Grey Wardens",
-        "pf": 826.75,
-        "played": 9,
-        "pts": 12,
-        "rank": 6,
-        "vsRealRank": 0,
-        "w": 4
-      },
-      "manager": "Grey Wardens",
-      "mean": {
-        "d": 0,
-        "l": 10,
-        "luckPts": -4.89,
-        "manager": "Grey Wardens",
-        "pf": 826.75,
-        "played": 18,
-        "pts": 24,
-        "rank": 7,
-        "vsRealRank": -1,
-        "w": 8
-      },
-      "median": {
-        "d": 0,
-        "l": 9,
-        "luckPts": -1.89,
-        "manager": "Grey Wardens",
-        "pf": 826.75,
-        "played": 18,
-        "pts": 27,
-        "rank": 6,
-        "vsRealRank": 0,
-        "w": 9
-      }
-    },
-    {
-      "allplay": {
-        "d": 1,
-        "l": 46,
-        "luckPts": -0.0,
-        "manager": "Masters xi",
-        "pf": 808.25,
-        "played": 81,
-        "pts": 103,
-        "rank": 8,
-        "vsRealRank": -1,
-        "w": 34
-      },
-      "h2h": {
-        "d": 0,
-        "l": 5,
-        "luckPts": 0.56,
-        "manager": "Masters xi",
-        "pf": 808.25,
-        "played": 9,
-        "pts": 12,
-        "rank": 7,
-        "vsRealRank": 0,
-        "w": 4
-      },
-      "manager": "Masters xi",
-      "mean": {
-        "d": 0,
-        "l": 9,
-        "luckPts": 4.11,
-        "manager": "Masters xi",
-        "pf": 808.25,
-        "played": 18,
-        "pts": 27,
-        "rank": 6,
-        "vsRealRank": 1,
-        "w": 9
-      },
-      "median": {
-        "d": 0,
-        "l": 10,
-        "luckPts": 1.11,
-        "manager": "Masters xi",
-        "pf": 808.25,
-        "played": 18,
-        "pts": 24,
-        "rank": 7,
-        "vsRealRank": 0,
-        "w": 8
-      }
-    },
-    {
-      "allplay": {
-        "d": 1,
-        "l": 41,
-        "luckPts": 0.0,
-        "manager": "Emperors United",
-        "pf": 792.5,
-        "played": 81,
-        "pts": 118,
-        "rank": 7,
-        "vsRealRank": 1,
-        "w": 39
-      },
-      "h2h": {
-        "d": 0,
-        "l": 6,
-        "luckPts": -4.11,
-        "manager": "Emperors United",
-        "pf": 792.5,
-        "played": 9,
-        "pts": 9,
-        "rank": 8,
-        "vsRealRank": 0,
-        "w": 3
-      },
-      "manager": "Emperors United",
-      "mean": {
-        "d": 0,
-        "l": 11,
-        "luckPts": -5.22,
-        "manager": "Emperors United",
-        "pf": 792.5,
-        "played": 18,
-        "pts": 21,
-        "rank": 8,
-        "vsRealRank": 0,
-        "w": 7
-      },
-      "median": {
-        "d": 0,
-        "l": 11,
-        "luckPts": -5.22,
-        "manager": "Emperors United",
-        "pf": 792.5,
-        "played": 18,
-        "pts": 21,
-        "rank": 8,
-        "vsRealRank": 0,
-        "w": 7
-      }
-    },
-    {
-      "allplay": {
-        "d": 0,
-        "l": 52,
-        "luckPts": 0.0,
-        "manager": "Feviquick 11",
-        "pf": 779.75,
-        "played": 81,
-        "pts": 87,
-        "rank": 10,
-        "vsRealRank": -1,
-        "w": 29
-      },
-      "h2h": {
-        "d": 0,
-        "l": 6,
-        "luckPts": -0.67,
-        "manager": "Feviquick 11",
-        "pf": 779.75,
-        "played": 9,
-        "pts": 9,
-        "rank": 9,
-        "vsRealRank": 0,
-        "w": 3
-      },
-      "manager": "Feviquick 11",
-      "mean": {
-        "d": 0,
-        "l": 13,
-        "luckPts": -4.33,
-        "manager": "Feviquick 11",
-        "pf": 779.75,
-        "played": 18,
-        "pts": 15,
-        "rank": 9,
-        "vsRealRank": 0,
-        "w": 5
-      },
-      "median": {
-        "d": 0,
-        "l": 12,
-        "luckPts": -1.33,
-        "manager": "Feviquick 11",
-        "pf": 779.75,
-        "played": 18,
-        "pts": 18,
-        "rank": 9,
-        "vsRealRank": 0,
-        "w": 6
-      }
-    },
-    {
-      "allplay": {
-        "d": 0,
-        "l": 50,
-        "luckPts": 0.0,
-        "manager": "TrustTheProcessFC",
-        "pf": 763.0,
-        "played": 81,
-        "pts": 93,
-        "rank": 9,
-        "vsRealRank": 1,
-        "w": 31
-      },
-      "h2h": {
-        "d": 0,
-        "l": 7,
-        "luckPts": -4.33,
-        "manager": "TrustTheProcessFC",
-        "pf": 763.0,
-        "played": 9,
-        "pts": 6,
-        "rank": 10,
-        "vsRealRank": 0,
-        "w": 2
-      },
-      "manager": "TrustTheProcessFC",
-      "mean": {
-        "d": 0,
-        "l": 13,
-        "luckPts": -5.67,
-        "manager": "TrustTheProcessFC",
-        "pf": 763.0,
-        "played": 18,
-        "pts": 15,
-        "rank": 10,
-        "vsRealRank": 0,
-        "w": 5
-      },
-      "median": {
-        "d": 0,
-        "l": 13,
-        "luckPts": -5.67,
-        "manager": "TrustTheProcessFC",
-        "pf": 763.0,
-        "played": 18,
-        "pts": 15,
-        "rank": 10,
-        "vsRealRank": 0,
-        "w": 5
-      }
-    }
-  ],
   "season_weeks": 38,
   "sim_seasons": 300,
   "simulation": {
@@ -744,6 +5445,456 @@
     "h2h": "Real head-to-head",
     "mean": "Head-to-head + the week's mean",
     "median": "Head-to-head + the week's median"
+  },
+  "trajectory": {
+    "allplay": {
+      "Building Contrect": [
+        2,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "Emperors United": [
+        6,
+        7,
+        6,
+        8,
+        8,
+        9,
+        6,
+        6,
+        7
+      ],
+      "Feviquick 11": [
+        8,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        9,
+        10
+      ],
+      "Goal Digger's XI": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "Grey Wardens": [
+        3,
+        4,
+        5,
+        7,
+        6,
+        6,
+        7,
+        5,
+        4
+      ],
+      "Masters xi": [
+        10,
+        8,
+        9,
+        6,
+        7,
+        4,
+        8,
+        8,
+        8
+      ],
+      "Pontifex \u269c\ufe0f": [
+        4,
+        5,
+        7,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "Red Pichu1117": [
+        9,
+        9,
+        8,
+        9,
+        9,
+        5,
+        4,
+        4,
+        5
+      ],
+      "Sutta_Vada_London": [
+        7,
+        6,
+        3,
+        3,
+        5,
+        8,
+        5,
+        7,
+        6
+      ],
+      "TrustTheProcessFC": [
+        5,
+        3,
+        4,
+        5,
+        4,
+        7,
+        9,
+        10,
+        9
+      ]
+    },
+    "h2h": {
+      "Building Contrect": [
+        2,
+        1,
+        3,
+        3,
+        4,
+        3,
+        2,
+        4,
+        5
+      ],
+      "Emperors United": [
+        7,
+        9,
+        7,
+        9,
+        10,
+        10,
+        8,
+        9,
+        8
+      ],
+      "Feviquick 11": [
+        8,
+        10,
+        10,
+        10,
+        8,
+        8,
+        7,
+        8,
+        9
+      ],
+      "Goal Digger's XI": [
+        1,
+        3,
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        2
+      ],
+      "Grey Wardens": [
+        3,
+        4,
+        6,
+        8,
+        9,
+        9,
+        9,
+        7,
+        6
+      ],
+      "Masters xi": [
+        10,
+        7,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7
+      ],
+      "Pontifex \u269c\ufe0f": [
+        4,
+        6,
+        8,
+        4,
+        3,
+        2,
+        4,
+        2,
+        4
+      ],
+      "Red Pichu1117": [
+        9,
+        8,
+        4,
+        6,
+        5,
+        5,
+        3,
+        1,
+        1
+      ],
+      "Sutta_Vada_London": [
+        5,
+        2,
+        1,
+        1,
+        2,
+        4,
+        5,
+        5,
+        3
+      ],
+      "TrustTheProcessFC": [
+        6,
+        5,
+        9,
+        7,
+        7,
+        7,
+        10,
+        10,
+        10
+      ]
+    },
+    "mean": {
+      "Building Contrect": [
+        2,
+        1,
+        3,
+        4,
+        4,
+        3,
+        3,
+        4,
+        5
+      ],
+      "Emperors United": [
+        7,
+        9,
+        8,
+        9,
+        10,
+        9,
+        8,
+        9,
+        8
+      ],
+      "Feviquick 11": [
+        8,
+        10,
+        10,
+        10,
+        9,
+        10,
+        7,
+        8,
+        9
+      ],
+      "Goal Digger's XI": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "Grey Wardens": [
+        3,
+        3,
+        4,
+        7,
+        8,
+        8,
+        9,
+        7,
+        7
+      ],
+      "Masters xi": [
+        10,
+        7,
+        7,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "Pontifex \u269c\ufe0f": [
+        4,
+        4,
+        5,
+        3,
+        2,
+        2,
+        2,
+        3,
+        4
+      ],
+      "Red Pichu1117": [
+        9,
+        8,
+        6,
+        8,
+        5,
+        5,
+        4,
+        2,
+        2
+      ],
+      "Sutta_Vada_London": [
+        5,
+        5,
+        2,
+        2,
+        3,
+        4,
+        5,
+        5,
+        3
+      ],
+      "TrustTheProcessFC": [
+        6,
+        6,
+        9,
+        6,
+        7,
+        7,
+        10,
+        10,
+        10
+      ]
+    },
+    "median": {
+      "Building Contrect": [
+        2,
+        1,
+        3,
+        3,
+        4,
+        3,
+        2,
+        3,
+        4
+      ],
+      "Emperors United": [
+        7,
+        9,
+        8,
+        9,
+        10,
+        10,
+        9,
+        9,
+        8
+      ],
+      "Feviquick 11": [
+        8,
+        10,
+        10,
+        10,
+        9,
+        9,
+        7,
+        8,
+        9
+      ],
+      "Goal Digger's XI": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "Grey Wardens": [
+        3,
+        3,
+        4,
+        7,
+        8,
+        7,
+        8,
+        7,
+        6
+      ],
+      "Masters xi": [
+        10,
+        7,
+        7,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7
+      ],
+      "Pontifex \u269c\ufe0f": [
+        4,
+        6,
+        9,
+        4,
+        3,
+        2,
+        4,
+        4,
+        5
+      ],
+      "Red Pichu1117": [
+        9,
+        8,
+        6,
+        8,
+        5,
+        5,
+        3,
+        2,
+        2
+      ],
+      "Sutta_Vada_London": [
+        6,
+        5,
+        2,
+        2,
+        2,
+        4,
+        5,
+        5,
+        3
+      ],
+      "TrustTheProcessFC": [
+        5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        10,
+        10
+      ]
+    }
   },
   "verdict": {
     "best": "mean",

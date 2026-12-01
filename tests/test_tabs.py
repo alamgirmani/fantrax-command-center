@@ -10,6 +10,7 @@ from kbp.boards import BOARDS
 
 TAB_IDS = {
     "swot_behavior": "tab-swot",
+    "league_tables": "tab-leaguetables",
     "fairvalue_efficiency": "tab-fairvalue",
     "player_intelligence": "tab-playerintel",
     "player_movement": "tab-playermovement",

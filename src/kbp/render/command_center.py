@@ -11,13 +11,14 @@ up themselves; this script only does the code-level split — the historical
 bundle (historical_draft_analysis.html, via build_historical_page.py) is the
 standalone deliverable for that content now.
 
-This shell is now LIVE TABS ONLY, five of them, all rebuilt together whenever
+This shell is now LIVE TABS ONLY, six of them, all rebuilt together whenever
 live-season-state.json changes:
   1. Edge Lab (was SWOT & Manager Behavior)         — tab_swot_behavior.html
-  2. Fair Value & Cost Efficiency     — tab_fairvalue_efficiency.html
-  3. Player Intelligence              — tab_player_intelligence.html
-  4. Player Movement                  — tab_player_movement.html
-  5. Bias Map                         — tab_bias.html, via build_bias_map_live.py (moved from static/
+  2. League Tables (ghost opponents, every gameweek) — tab_league_tables.html
+  3. Fair Value & Cost Efficiency     — tab_fairvalue_efficiency.html
+  4. Player Intelligence              — tab_player_intelligence.html
+  5. Player Movement                  — tab_player_movement.html
+  6. Bias Map                         — tab_bias.html, via build_bias_map_live.py (moved from static/
                                           historical to live 2026-09-03 — see that file's docstring;
                                           the OLD tab_bias.html content, and build_bias_map.py/
                                           bias_map.html, the original standalone preseason tool, are
@@ -50,6 +51,7 @@ from kbp.render.shared_css import extract_shared_css
 # card is ever added here again; for now every tab is live).
 NAV_TABS = [
     ("swot", "Edge Lab", "live"),
+    ("leaguetables", "League Tables", "live"),
     ("fairvalue", "Wire & Spend", "live"),
     ("playerintel", "Player Intelligence", "live"),
     ("playermovement", "Player Movement", "live"),
@@ -58,6 +60,7 @@ NAV_TABS = [
 
 LIVE_TAB_FILES = {
     "swot": "tab_swot_behavior.html",
+    "leaguetables": "tab_league_tables.html",
     "fairvalue": "tab_fairvalue_efficiency.html",
     "playerintel": "tab_player_intelligence.html",
     "playermovement": "tab_player_movement.html",
@@ -129,7 +132,7 @@ def _head(shared_css: str, groups_html: str) -> str:
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; Emperors United</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live 2026-27 only: Edge Lab, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div>
+      <div class="cc-sub">Live 2026-27 only: Edge Lab, League Tables, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>
@@ -218,7 +221,7 @@ def _tail(tab_keys: Sequence[str]) -> str:
 
 
 def build(out_path: str | Path | None = None) -> str:
-    """Assemble the shell from the five tab fragments in build/tabs. Returns the path written.
+    """Assemble the shell from the tab fragments in build/tabs. Returns the path written.
     The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
     body_fragments = ""
     for key, _, _grp in NAV_TABS:

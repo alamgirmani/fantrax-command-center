@@ -23,7 +23,6 @@ publish buy/sell lists built from component "luck".
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from kbp.analytics import luck_tables
 from kbp.analytics.edge_core import SEASON_WEEKS, weekly_rows
 from kbp.analytics.edge_players import claim_alpha, defense_reality, recency_table
 from kbp.analytics.edge_signal import CAT_NAMES, league_signal, points_dna
@@ -124,7 +123,6 @@ def board(state: SeasonState, lg: League) -> Row:
         "alpha": {**alpha, "managers": [{**m, "read": _alpha_read(m)} for m in alpha["managers"]]} if alpha else None,
         "defense": _defense_view(defense) if defense else None,
         "schedule_luck": _luck_view(schedule_luck),
-        "luck_tables": luck_tables.board(state["matchups"]) if state.get("matchups") else None,
     }
 
 

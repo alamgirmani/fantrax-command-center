@@ -16,9 +16,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - Weeks are kept in gameweek order however late they are ingested; the fixture reader accepts both the coming-fixture
   and the played-result Opponent formats; the form model's forecast window follows the season (it was fixed at GW3-GW8).
 
-- **Fairer league tables** ([ADR 0010](docs/adr/0010-ghost-opponent-tables-compared-by-simulation.md)): Edge Lab card with
-  the real table, the table where everyone also plays the week's mean, the same with the median (76 matches a season)
-  and the all-play reference, plus a simulation of seasons with a known best team to say which method ranks by skill best.
+- **Fairer league tables** ([ADR 0010](docs/adr/0010-ghost-opponent-tables-compared-by-simulation.md)): the real table,
+  the table where everyone also plays the week's mean, the same with the median (76 matches a season) and the all-play
+  reference, plus a simulation of seasons with a known best team to say which method ranks by skill best.
+- **League Tables tab** in the command center: the ghost tables as they stood after every gameweek (a GW picker, with each
+  manager's result that week against his opponent, the mean ghost and the median ghost), each manager's place in every
+  table after every gameweek, and the method comparison. The `luck_tables` board moved out of `edge_lab` for it; the
+  tab count is now six.
 
 ### Fixed
 - `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.

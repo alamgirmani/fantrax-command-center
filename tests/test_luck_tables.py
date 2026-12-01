@@ -149,7 +149,7 @@ def test_the_board_is_empty_without_matchups_and_skips_the_simulation_on_a_thin_
     assert L.board({}) is None
     thin = L.board(one_week)
     assert thin["weeks"] == 1 and thin["simulation"] is None and thin["verdict"] is None and thin["observed"] is None
-    assert [r["manager"] for r in thin["rows"]] == [
+    assert [r["manager"] for r in thin["by_week"][-1]["rows"]] == [
         "A",
         "C",
         "B",
@@ -163,15 +163,42 @@ def test_the_gw9_board(state, golden):
     golden("luck_tables_gw9", board)
 
 
-def test_the_edge_lab_carries_the_tables(state, lg):
-    assert edge_lab.board(state, lg)["luck_tables"]["weeks"] == 9
+def test_every_gameweek_has_its_own_tables_and_the_last_is_the_season_so_far(state):
+    board = L.board(state["matchups"])
+    assert [w["gw"] for w in board["by_week"]] == [f"GW{n}" for n in range(1, 10)]
+    first, last = board["by_week"][0], board["by_week"][-1]
+    assert all(r["mean"]["played"] == 2 and r["allplay"]["played"] == 9 for r in first["rows"])
+    assert all(r["mean"]["played"] == 18 for r in last["rows"])
+    for r in first["rows"]:  # a manager beat the mean ghost exactly when his week's score was above the mean
+        assert (r["week"]["mean"] == "w") == (r["week"]["score"] > first["ghost"]["mean"])
+    assert sum(r["week"]["median"] == "w" for r in first["rows"]) == 5
 
 
-def test_the_edge_lab_page_shows_both_tables_and_the_comparison(season, board_data):
+def test_the_places_path_ends_where_the_latest_table_stands(state):
+    board = L.board(state["matchups"])
+    last = {r["manager"]: r for r in board["by_week"][-1]["rows"]}
+    for table, paths in board["trajectory"].items():
+        assert all(len(p) == 9 for p in paths.values())
+        assert {m: p[-1] for m, p in paths.items()} == {m: last[m][table]["rank"] for m in last}
+
+
+def test_the_edge_lab_no_longer_carries_the_tables(state, lg):
+    assert "luck_tables" not in edge_lab.board(state, lg)
+
+
+def test_the_league_tables_tab_has_every_gameweek_and_the_comparison(season, board_data):
     import importlib
 
-    html = importlib.import_module("kbp.render.tabs.swot_behavior").build_page(season, board_data)
-    assert "everyone also plays the week" in html and "Which method is better?" in html
-    assert "Real<br>pts" in html and "All-play" in html
-    verdict = board_data["edge_lab"]["luck_tables"]["verdict"]
+    html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
+    assert 'id="tab-leaguetables"' in html and "Which method is better?" in html and "Real<br>pts" in html
+    assert all(f'id="lt-GW{n}"' in html for n in range(1, 10))
+    assert 'id="lt-GW9">' in html and 'id="lt-GW8" hidden>' in html  # the latest week shows, the others wait
+    verdict = board_data["luck_tables"]["verdict"]
     assert ("are not clearly different" in html) == (not verdict["decisive"])
+
+
+def test_the_league_tables_tab_without_matchups_says_so(season):
+    import importlib
+
+    html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, {"luck_tables": None})
+    assert "Needs one week of matchups" in html and "ltPicker" not in html

@@ -311,6 +311,42 @@ def _side_by_side(results: Mapping[str, Results], scores: Scores) -> list[Row]:
     return rows
 
 
+def _through(results: Results, weeks: Sequence[GwLabel]) -> Results:
+    return {m: {gw: g for gw, g in games.items() if gw in weeks} for m, games in results.items()}
+
+
+def _after_week(results: Mapping[str, Results], scores: Scores, upto: int) -> Row:
+    """Every table as it stood after the first `upto` gameweeks, with what each manager did in the last of them
+    (his score, and his result against the real opponent, the mean ghost and the median ghost)."""
+    weeks = list(scores)[:upto]
+    last = weeks[-1]
+    sofar = {name: _through(res, weeks) for name, res in results.items()}
+    rows = _side_by_side(sofar, {gw: scores[gw] for gw in weeks})
+    for r in rows:
+        mgr = r["manager"]
+        r["week"] = {
+            "score": scores[last][mgr],
+            "real": results["h2h"][mgr][last][0],
+            "mean": results["mean"][mgr][last][-1],
+            "median": results["median"][mgr][last][-1],
+        }
+    return {
+        "gw": last,
+        "ghost": {k: round(_ghost(k, scores[last]), 2) for k in ("mean", "median")},
+        "rows": rows,
+    }
+
+
+def _trajectory(by_week: Sequence[Row]) -> dict[str, dict[Manager, list[int]]]:
+    """Each manager's place in each table after every gameweek."""
+    out: dict[str, dict[Manager, list[int]]] = {t: {} for t in (*TABLES, "allplay")}
+    for week in by_week:
+        for r in week["rows"]:
+            for table, places in out.items():
+                places.setdefault(r["manager"], []).append(r[table]["rank"])
+    return out
+
+
 def _simulations(scores: Scores) -> Row | None:
     """The experiment at the current number of weeks and at a full season, at each skill spread; None while the
     season is too short to estimate how noisy a week is."""
@@ -320,18 +356,20 @@ def _simulations(scores: Scores) -> Row | None:
 
 
 def board(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
-    """The three tables, the all-play reference, what the loaded weeks show, and the simulation that compares the
-    methods. None until a week of matchups is loaded."""
+    """The three tables and the all-play reference after every gameweek loaded, how each manager's place moved,
+    what the weeks show, and the simulation that compares the methods. None until a week of matchups is loaded."""
     scores = week_scores(matchups_by_gw)
     if not scores:
         return None
     results: dict[str, Results] = {t: game_results(matchups_by_gw, scores, t) for t in (*TABLES, "allplay")}
     sim = _simulations(scores)
+    by_week = [_after_week(results, scores, k) for k in range(1, len(scores) + 1)]
     return {
         "weeks": len(scores),
         "season_weeks": SEASON_WEEKS,
         "titles": TITLES,
-        "rows": _side_by_side(results, scores),
+        "by_week": by_week,
+        "trajectory": _trajectory(by_week),
         "luck_spread": {t: luck_spread(results[t], results["allplay"]) for t in TABLES},
         "above_ghost": {k: _above_ghost(scores, k) for k in ("mean", "median")},
         "observed": observed(results, scores),

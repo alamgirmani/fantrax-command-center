@@ -142,6 +142,7 @@ DATA_OUT = BUILD / "data"
 
 TABS = [  # (module, output file, extra data patterns, boards the tab renders)
     ("swot_behavior", "tab_swot_behavior.html", ["@code/kbp/render/templates/*"], ["edge_lab", "edge_form"]),
+    ("league_tables", "tab_league_tables.html", ["@code/kbp/render/templates/*"], ["luck_tables"]),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",

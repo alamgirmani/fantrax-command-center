@@ -28,6 +28,6 @@ mean, or the week's median, each gameweek (76 matches in 38 gameweeks). The ques
   So: either fixes most of the problem; the mean is nominally better because it also uses margins.
 - Even the fairest table crowns the truly best team only about 60% of the time over a season: 38 weeks of noise
   this large cannot do better.
-- The simulation takes about five seconds and runs on every Edge Lab rebuild. The skill spread is an assumption
+- The simulation takes about five seconds and runs on every rebuild of the League Tables board. The skill spread is an assumption
   (the observed spread of season averages is an upper bound on it), which is why three spreads are shown.
 - A bug worth remembering: a Jinja `verdict.clear` reads dict.clear, not the key; the field is `decisive`.
