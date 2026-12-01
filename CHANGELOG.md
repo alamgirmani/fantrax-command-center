@@ -24,6 +24,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
   table after every gameweek, and the method comparison. The `luck_tables` board moved out of `edge_lab` for it; the
   tab count is now six.
 
+- **Season projection** ([ADR 0011](docs/adr/0011-fixture-cycle-season-projection-and-next-opponent-report.md)): the
+  League Tables tab simulates GW13-GW38 on the league's fixed nine-week fixture cycle and shows, for every table,
+  expected final points, an 80% range and the odds of each place.
+- **Next Opponent tab** (now the landing tab): scouting report on the opponent of the coming gameweek, from the
+  fixture cycle: squads and fixtures, projected XIs, win chance from the players and from the score history, the lineup
+  with the best chance of winning (judged on weeks it was not chosen on), and how the opponent runs a team.
+- Wire board: ownership and waivers now come from a Players export when it is newer than the wire pull, and the
+  board is rebuilt when that file changes. The tab count is seven.
+
 ### Fixed
 - `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.
 - Ties in the derived-pairing choice are no longer accepted (a best pairing must beat the runner-up outright).

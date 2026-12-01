@@ -18,3 +18,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0008](0008-typed-ids-and-strict-state-models.md) | Distinct types for player, manager and gameweek ids; a strict model for every stored shape | Accepted |
 | [0009](0009-catch-up-after-skipped-gameweeks.md) | Gameweeks nobody exported are declared, spanned and (for matchups) derived, never invented | Accepted |
 | [0010](0010-ghost-opponent-tables-compared-by-simulation.md) | Ghost-opponent (mean and median) league tables, compared by simulating seasons with a known best team | Accepted |
+| [0011](0011-fixture-cycle-season-projection-and-next-opponent-report.md) | The fixed fixture cycle, the end-of-season projection and the next-opponent report | Accepted |

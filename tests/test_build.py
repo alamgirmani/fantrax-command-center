@@ -68,7 +68,13 @@ def test_second_build_rebuilds_nothing_and_a_wire_change_rebuilds_only_its_depen
         rebuilt = set(_status(build.build_targets(log=quiet)))
     finally:
         wire.write_text(original)
-    assert rebuilt == {"data:wire_board", "tab:fairvalue_efficiency", "shell"}
+    assert rebuilt == {  # the wire pull feeds the wire board and the next-opponent report, and the tabs that show them
+        "data:wire_board",
+        "tab:fairvalue_efficiency",
+        "data:next_opponent",
+        "tab:next_opponent",
+        "shell",
+    }
 
 
 def test_every_target_writes_its_output():

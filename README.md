@@ -10,7 +10,7 @@ src/kbp/
   paths.py league.py gameweek.py   where things live, the league as a value, gameweek labels
   ingest/          the only layer that touches disk: CSV + API adapters, loaders, state schema, atomic state I/O
   domain/          league rules: claims, autosub / starting XI, standings, ownership
-  analytics/       pure functions of the state and what ingest hands them: form model, Edge Lab (edge_*), wire board,
+  analytics/       pure functions of the state and what ingest hands them: form model, Edge Lab (edge_*), wire board, next opponent,
                    fair value, claims / timeline / flips (player movement), waivers, efficiency. Each card's numbers
                    come out as a plain-data board (kbp.boards.BOARDS), never HTML
   render/          Jinja templates (render/templates), thin tab builders, command-center shell
