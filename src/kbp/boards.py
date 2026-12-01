@@ -18,6 +18,7 @@ from kbp.analytics import (
     intelligence_board,
     market_board,
     movement_board,
+    next_opponent,
     table_board,
     wire_board,
 )
@@ -58,7 +59,13 @@ BOARDS = {
             "wire_board",
             "kbp.analytics.wire_board",
             lambda s: wire_board.board(s.state, s.expectations),
-            ("data/raw/2026-27/api/*",),
+            ("data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
+        ),
+        Board(
+            "next_opponent",
+            "kbp.analytics.next_opponent",
+            next_opponent.board,
+            ("data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
         ),
         Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state, s.league)),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),

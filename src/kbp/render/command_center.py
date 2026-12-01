@@ -11,8 +11,9 @@ up themselves; this script only does the code-level split — the historical
 bundle (historical_draft_analysis.html, via build_historical_page.py) is the
 standalone deliverable for that content now.
 
-This shell is now LIVE TABS ONLY, six of them, all rebuilt together whenever
+This shell is now LIVE TABS ONLY, seven of them, all rebuilt together whenever
 live-season-state.json changes:
+  0. Next Opponent (scouting report for the coming gameweek) — tab_next_opponent.html
   1. Edge Lab (was SWOT & Manager Behavior)         — tab_swot_behavior.html
   2. League Tables (ghost opponents, every gameweek) — tab_league_tables.html
   3. Fair Value & Cost Efficiency     — tab_fairvalue_efficiency.html
@@ -50,6 +51,7 @@ from kbp.render.shared_css import extract_shared_css
 # and the grouped-nav rendering below kept, in case a historical link-back
 # card is ever added here again; for now every tab is live).
 NAV_TABS = [
+    ("opponent", "Next Opponent", "live"),
     ("swot", "Edge Lab", "live"),
     ("leaguetables", "League Tables", "live"),
     ("fairvalue", "Wire & Spend", "live"),
@@ -59,6 +61,7 @@ NAV_TABS = [
 ]
 
 LIVE_TAB_FILES = {
+    "opponent": "tab_next_opponent.html",
     "swot": "tab_swot_behavior.html",
     "leaguetables": "tab_league_tables.html",
     "fairvalue": "tab_fairvalue_efficiency.html",
@@ -67,7 +70,7 @@ LIVE_TAB_FILES = {
     "bias": "tab_bias.html",
 }
 
-DEFAULT_TAB = "swot"
+DEFAULT_TAB = "opponent"
 
 SHELL_CSS = """
   .cc-shell { max-width: 1400px; margin: 0 auto; padding: 14px 16px 40px; }
@@ -132,7 +135,7 @@ def _head(shared_css: str, groups_html: str) -> str:
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; Emperors United</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live 2026-27 only: Edge Lab, League Tables, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div>
+      <div class="cc-sub">Live 2026-27 only: Next Opponent, Edge Lab, League Tables, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>

@@ -16,7 +16,7 @@ def _squad():
 
 
 def test_best_xi_is_ten_outfielders_within_formation_limits():
-    total, xi = wb._best_xi(_squad())
+    total, xi = wb.best_xi(_squad())
     counts = {pos: sum(p["pos"] == pos for p in xi) for pos in "DMF"}
     assert len(xi) == 10
     assert all(counts[pos] <= wb.MAXPOS[pos] for pos in "DMF")
@@ -25,19 +25,19 @@ def test_best_xi_is_ten_outfielders_within_formation_limits():
 
 def test_best_xi_ignores_players_without_an_expectation():
     squad = _squad() + [_p("Ghost", "D", None)]
-    _, xi = wb._best_xi(squad)
+    _, xi = wb.best_xi(squad)
     assert "Ghost" not in {p["name"] for p in xi}
 
 
 def test_adding_a_better_player_never_lowers_the_best_xi():
     squad = _squad()
-    base, _ = wb._best_xi(squad)
-    assert wb._best_xi(squad + [_p("Star", "F", 9.0)])[0] >= base
+    base, _ = wb.best_xi(squad)
+    assert wb.best_xi(squad + [_p("Star", "F", 9.0)])[0] >= base
 
 
 def test_drop_room_skips_players_who_barely_play_and_players_in_the_xi():
     squad = _squad() + [_p("Injured", "M", 1.0, app3=0, exp_play=0.1)]
-    _, xi = wb._best_xi(squad)
+    _, xi = wb.best_xi(squad)
     names = {p["name"] for p in wb._drop_room(squad, xi)}
     assert "Injured" not in names
     assert not names & {p["name"] for p in xi}

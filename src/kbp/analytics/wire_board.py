@@ -173,7 +173,7 @@ def _pick_xi(ranked: Sequence[Row], formation: tuple[int, int, int]) -> list[Row
     return pick
 
 
-def _best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
+def best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
     ranked = sorted([p for p in players if p["exp"] is not None and p["pos"] in MAXPOS], key=lambda r: -r["exp"])
     best: tuple[float, list[Row]] = (0.0, [])
     for formation in _formations():
@@ -252,10 +252,10 @@ def board(state: SeasonState, expectations: Any = None) -> Row | None:
     d = compute(state, expectations)
     if not d:
         return None
-    base, xi = _best_xi(d["me"])
+    base, xi = best_xi(d["me"])
     pool = _candidates(d["rows"])
     for r in pool:
-        r["lift"] = _best_xi(d["me"] + [r])[0] - base
+        r["lift"] = best_xi(d["me"] + [r])[0] - base
     top = max(pool, key=lambda r: r["lift"], default=None)
     tables = {
         pos: [_row(r) for r in sorted((r for r in pool if r["pos"] == pos), key=lambda r: -r["exp"])[:n]]

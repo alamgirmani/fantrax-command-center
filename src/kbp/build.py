@@ -141,6 +141,12 @@ COMMON_DATA = [STATE_REL, "config/**/*", "data/reference/**/*", "data/raw/2026-2
 DATA_OUT = BUILD / "data"
 
 TABS = [  # (module, output file, extra data patterns, boards the tab renders)
+    (
+        "next_opponent",
+        "tab_next_opponent.html",
+        ["@code/kbp/render/templates/*"],
+        ["next_opponent", "bias_map", "player_movement", "efficiency"],
+    ),
     ("swot_behavior", "tab_swot_behavior.html", ["@code/kbp/render/templates/*"], ["edge_lab", "edge_form"]),
     ("league_tables", "tab_league_tables.html", ["@code/kbp/render/templates/*"], ["luck_tables"]),
     (
