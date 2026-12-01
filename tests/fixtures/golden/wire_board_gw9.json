@@ -1,6 +1,7 @@
 {
   "best_add": {
     "appearances_last3": 3,
+    "clears": null,
     "expected": 6.609855850364197,
     "expected_if_plays": 7.421783733055265,
     "fpg": 6.0,
@@ -65,6 +66,7 @@
     "D": [
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 6.609855850364197,
         "expected_if_plays": 7.421783733055265,
         "fpg": 6.0,
@@ -80,6 +82,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 6.098156636784286,
         "expected_if_plays": 6.847229463561581,
         "fpg": 8.375,
@@ -95,6 +98,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.864221129809484,
         "expected_if_plays": 6.584558267766296,
         "fpg": 3.9166666666666665,
@@ -110,6 +114,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.740314548720968,
         "expected_if_plays": 6.445431504829314,
         "fpg": 5.388888888888889,
@@ -125,6 +130,7 @@
       },
       {
         "appearances_last3": 2,
+        "clears": null,
         "expected": 5.428110505008123,
         "expected_if_plays": 8.818483733055267,
         "fpg": 10.15625,
@@ -140,6 +146,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.120288787378284,
         "expected_if_plays": 5.749244293824585,
         "fpg": 4.78125,
@@ -157,6 +164,7 @@
     "F": [
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 4.947004134305158,
         "expected_if_plays": 5.5546740568207955,
         "fpg": 5.722222222222222,
@@ -172,6 +180,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 4.2211467543353995,
         "expected_if_plays": 4.73965530041617,
         "fpg": 3.25,
@@ -187,6 +196,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 4.021038113741244,
         "expected_if_plays": 4.514966126063952,
         "fpg": 4.642857142857143,
@@ -202,6 +212,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 3.875221119116615,
         "expected_if_plays": 4.3512375632620195,
         "fpg": 4.8,
@@ -219,6 +230,7 @@
     "M": [
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.296473715125495,
         "expected_if_plays": 5.947071063479739,
         "fpg": 5.111111111111111,
@@ -234,6 +246,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.188232909892147,
         "expected_if_plays": 5.825534396762658,
         "fpg": 4.875,
@@ -249,6 +262,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.073823201175422,
         "expected_if_plays": 5.69707106347974,
         "fpg": 5.444444444444445,
@@ -264,6 +278,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.06057561083893,
         "expected_if_plays": 5.682196192879326,
         "fpg": 5.333333333333333,
@@ -279,6 +294,7 @@
       },
       {
         "appearances_last3": 3,
+        "clears": null,
         "expected": 5.027845985288269,
         "expected_if_plays": 5.645446192879326,
         "fpg": 4.666666666666667,
