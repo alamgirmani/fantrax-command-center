@@ -162,8 +162,14 @@ def tune(rows: pd.DataFrame, positions: Iterable[str] = ("D", "M", "F")) -> dict
     return best
 
 
-def nested_cv(df: pd.DataFrame, origins: Iterable[int] = range(3, 9)) -> pd.DataFrame:
-    rows = build_eval_frame(df, origins)
+def origins_for(df: pd.DataFrame) -> range:
+    """The forecast origins to score: from GW3 (enough games to have a form) to the last gameweek with a next week
+    to score against, so the test window grows with the season."""
+    return range(3, int(df.gw.max()))
+
+
+def nested_cv(df: pd.DataFrame, origins: Iterable[int] | None = None) -> pd.DataFrame:
+    rows = build_eval_frame(df, origins_for(df) if origins is None else origins)
     out = []
     for i, (f, base) in enumerate(rows):
         train = [r for j, r in enumerate(rows) if j != i]
@@ -177,9 +183,9 @@ def nested_cv(df: pd.DataFrame, origins: Iterable[int] = range(3, 9)) -> pd.Data
     return pd.concat(out)
 
 
-def p_play_table(df: pd.DataFrame, origins: Iterable[int] = range(3, 9)) -> dict[int, float]:
+def p_play_table(df: pd.DataFrame, origins: Iterable[int] | None = None) -> dict[int, float]:
     rec = []
-    for t in origins:
+    for t in origins_for(df) if origins is None else origins:
         a = df[df.gw <= t].groupby("pid").agg(app3=("played", lambda x: x.tail(3).sum()), n=("played", "size"))
         nx = df[df.gw == t + 1].set_index("pid").played
         a = a[a.index.isin(nx.index) & (a.n >= 3)]
@@ -189,9 +195,10 @@ def p_play_table(df: pd.DataFrame, origins: Iterable[int] = range(3, 9)) -> dict
     return A.groupby("app3").y.mean().to_dict()
 
 
-def holdout_gains(df: pd.DataFrame, origins: Sequence[int] = range(3, 9)) -> Row | None:
+def holdout_gains(df: pd.DataFrame, origins: Sequence[int] | None = None) -> Row | None:
     """How much better the current model's single-week miss (RMSE, points) is than two simpler predictors,
     each origin scored only on the next gameweek and tuned without it. None until there is data."""
+    origins = origins or origins_for(df)
     cv = nested_cv(df, origins)
     if cv.empty:
         return None
@@ -210,11 +217,12 @@ def holdout_gains(df: pd.DataFrame, origins: Sequence[int] = range(3, 9)) -> Row
 
 
 def current_expectations(
-    state: SeasonState, origins: Sequence[int] = range(3, 9)
+    state: SeasonState, origins: Sequence[int] | None = None
 ) -> tuple[pd.DataFrame, dict[str, dict[str, float]], int]:
     """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player."""
     df = prepared(weekly_rows(state))
     last = int(df.gw.max())
+    origins = origins or origins_for(df)
     rows = build_eval_frame(df, origins)
     prm = tune(rows)
     f = features(df, last)
@@ -330,7 +338,7 @@ def _club_feature_records(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> p
         return (v * t + lg * 3) / (t + 3) - lg
 
     recs = []
-    for t in range(3, 9):
+    for t in origins_for(df):
         f = features(df, t)
         base = base_levels(f)
         nxt = df[(df.gw == t + 1) & (df.played == 1)].set_index("pid").fp

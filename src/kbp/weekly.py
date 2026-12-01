@@ -22,7 +22,7 @@ A departed player that Fantrax still exports belongs in `config/overrides.yaml`,
 """
 
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
@@ -207,12 +207,18 @@ def _derive_skipped_matchups(state: SeasonState, gw_label: GwLabel, table_csv: P
     log.warning("%s matchups derived from the league table in %s (scores close, not exact)", missing[0], table_csv.name)
 
 
+def _in_gameweek_order[T](weeks: Sequence[T], label: Callable[[T], str]) -> list[T]:
+    """Weeks (or their labels) by gameweek number, so a week ingested late, once a later one is in, still lands
+    where its snapshot belongs: week-to-week changes are read off neighbouring snapshots. Unnumbered labels last."""
+    return sorted(weeks, key=lambda w: gameweek.number(label(w)) or 10**6)
+
+
 def _mark_week_loaded(state: SeasonState, gw_label: GwLabel, had_data: bool) -> None:
     """weeks_loaded tracks actual DATA weeks (player stats and/or a standings snapshot landed under this label),
     not every run: a claims/trades-only refresh must not register a week with no data behind it."""
     state["meta"]["elapsed_gw"] = max((gameweek.number(w["label"]) or 0 for w in state["standings_weeks"]), default=0)
     if had_data and gw_label not in state["meta"]["weeks_loaded"]:
-        state["meta"]["weeks_loaded"].append(gw_label)
+        state["meta"]["weeks_loaded"] = _in_gameweek_order([*state["meta"]["weeks_loaded"], gw_label], str)
 
 
 def _ingest_player_stats(
@@ -225,7 +231,7 @@ def _ingest_player_stats(
     gk_text = gk_csv_path.read_text() if gk_csv_path else None
     week = csvp.load_week(of_text, gk_text, gw_label)
     state["player_weeks"] = [w for w in state["player_weeks"] if w["label"] != gw_label]
-    state["player_weeks"].append(week)
+    state["player_weeks"] = _in_gameweek_order([*state["player_weeks"], week], lambda w: w["label"])
 
 
 def _ingest_claims(
@@ -297,7 +303,7 @@ def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path:
         "statsOf": sf["statsOf"],
     }
     state["standings_weeks"] = [w for w in state["standings_weeks"] if w["label"] != gw_label]
-    state["standings_weeks"].append(snap)
+    state["standings_weeks"] = _in_gameweek_order([*state["standings_weeks"], snap], lambda w: w["label"])
 
 
 def _ingest_lineups(

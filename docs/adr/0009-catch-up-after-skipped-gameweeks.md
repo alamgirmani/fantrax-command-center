@@ -26,10 +26,17 @@ so any season total over 999 in an export was stored as zero.
 - Replay steps over declared weeks rather than stopping at them.
 
 ## Consequences
-- GW10 matchups are approximate: the table's points-against disagrees with the opponents' scores by up to about
-  four points, so derived scores are close, not exact, and home/away is not known. The provenance says so.
-- GW10 and GW11 have no lineups and no per-week player points; the Edge Lab and the form model run on GW1 to GW9
-  until the real GW10 and GW11 exports arrive, at which point the lumped snapshot becomes three single weeks on
-  re-ingest and the derivation can be checked against the true matchups.
+- A derived week is only as good as the table it came from, and home/away is not known. The provenance says so.
+- While GW10 and GW11 were missing, the Edge Lab and the form model ran on GW1 to GW9 only.
 - Waiver claims are cumulative in the export, so GW10 to GW13 claims were recovered in full.
 - Only one missing week can be derived; two or more are reported and left empty.
+
+## Outcome
+The GW10 and GW11 exports arrived the next day, which allowed a backtest. The derived GW10 matchups were exactly
+right: 5 of 5 pairings and all 10 scores to the quarter point (error 0.0). The table's points-against column
+disagreeing with opponents' scores by a few points (seen in earlier weeks) did not matter for this week. One
+sample, so the method is trusted for a single missing week, not more. Loading them later also showed that the state
+appended weeks in arrival order, which put GW10 after GW12; weeks are now kept in gameweek order on ingest. The
+exports taken after a gameweek name the match just played ("BRF 0<br/>@BHA 2 F") where earlier ones named the
+next fixture, so the fixture reader takes both; and the form model's test window follows the data instead of
+being fixed at GW3 to GW8.

@@ -8,7 +8,7 @@ import dataclasses
 import pytest
 
 from kbp import league, weekly
-from kbp.analytics import edge_core, form_data, wire_board
+from kbp.analytics import edge_core, form_data, form_model, wire_board
 from kbp.domain import rules, standings
 from kbp.ingest import csv_parsers as csvp
 from kbp.ingest import schema, state_io
@@ -246,3 +246,60 @@ def test_the_wire_board_says_how_far_the_form_model_sees(caught_up):
     board = wire_board.compute(caught_up)
     if board is not None:  # needs the wire snapshot the repo may not carry
         assert board["last"] == 12 and board["form_through"] == 9
+
+
+# ---- weeks that arrive late land in order ------------------------------------------------------------------------
+
+
+def test_a_week_ingested_after_a_later_one_lands_in_gameweek_order():
+    order = weekly._in_gameweek_order
+    weeks = [{"label": "GW9"}, {"label": "GW12"}, {"label": "GW10"}, {"label": "GW11"}]
+    assert [w["label"] for w in order(weeks, lambda w: w["label"])] == ["GW9", "GW10", "GW11", "GW12"]
+    assert order(["GW12", "GW9", "GW10"], str) == ["GW9", "GW10", "GW12"]
+    assert order(["pre", "GW2", "GW1"], str) == ["GW1", "GW2", "pre"]  # unnumbered labels last
+
+
+def test_loading_the_missing_weeks_later_closes_the_gap(caught_up):
+    """GW10 and GW11 snapshots slotted in before GW12 turn its three-week change back into a single week."""
+    st = caught_up
+    for label in ("GW10", "GW11"):
+        pw = copy.deepcopy(st["player_weeks"][-2])  # the fixture's GW9 stands in for each
+        pw["label"] = label
+        st["player_weeks"] = weekly._in_gameweek_order([*st["player_weeks"], pw], lambda w: w["label"])
+    labels = [w["label"] for w in st["player_weeks"]]
+    assert labels[-4:] == ["GW9", "GW10", "GW11", "GW12"]
+    assert [rules.week_span(st["player_weeks"], i) for i in range(len(labels))][-4:] == [1, 1, 1, 1]
+    assert len(rules.consecutive_weeks(st["player_weeks"])) == len(labels)
+
+
+# ---- the two Opponent formats an export can carry -------------------------------------------------------------
+
+
+def test_an_export_before_a_week_names_the_coming_fixture():
+    assert form_data._fixture("BHA", "@BOU Wed 9:15PM") == (1, "BOU", "A")
+    assert form_data._fixture("BHA", "BRF Sun 3:00PM") == (1, "BRF", "H")
+    assert form_data._fixture("BHA", None) == (1, None, None)
+
+
+def test_an_export_after_a_week_shows_the_result_from_either_side():
+    result = "BRF 0<br/>@BHA 2 F"  # away side first
+    assert form_data._fixture("BHA", result) == (0, "BRF", "H")
+    assert form_data._fixture("BRF", result) == (0, "BHA", "A")
+    assert form_data._fixture("MCI", result) == (0, None, None)  # a club not in the match
+
+
+def test_fixtures_take_the_week_just_played_and_the_one_ahead(caught_up):
+    st = caught_up
+    st["player_weeks"] = st["player_weeks"][:-1]  # back to GW1-GW9, whose exports name the coming fixture
+    wk = st["player_weeks"][-1]
+    for d in wk["stats"].values():
+        d["raw"] = {"Opponent": "BRF 0<br/>@BHA 2 F" if d["team"] in ("BHA", "BRF") else "@LIV Sat"}
+    fx = form_data.fixtures(st)
+    assert fx[9]["BHA"] == ("BRF", "H") and fx[9]["BRF"] == ("BHA", "A")  # the result is week 9's match
+    assert fx[10].get("BHA") != ("BRF", "H")  # not carried into the next week
+
+
+def test_the_forecast_window_grows_with_the_season(state):
+    df = form_data.weekly_rows(state)
+    assert list(form_model.origins_for(df)) == list(range(3, int(df.gw.max())))
+    assert form_model.origins_for(df)[0] == 3

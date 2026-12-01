@@ -54,8 +54,21 @@ def _opp(s: str | None) -> tuple[str | None, str | None]:
     return (m.group(2), "A" if m.group(1) else "H") if m else (None, None)
 
 
+_PLAYED = re.compile(r"^([A-Z]{3}) \d+<br/>@([A-Z]{3}) \d+")
+
+
+def _fixture(team: str, s: str | None) -> tuple[int, str | None, str | None]:
+    """(gameweeks ahead of the export, opponent, 'H'/'A') for a club from the export's Opponent text. An export
+    taken before a gameweek names the coming fixture ("@BOU Wed 9:15PM": one ahead); one taken after it shows the
+    result ("BRF 0<br/>@BHA 2 F": away side first, the week just played, none ahead)."""
+    if m := _PLAYED.match(s or ""):
+        away, home = m.groups()
+        return 0, *{home: (away, "H"), away: (home, "A")}.get(team, (None, None))
+    return 1, *_opp(s)
+
+
 def fixtures(state: SeasonState) -> Fixtures:
-    """{gw: {club: (opp, 'H'/'A')}} for GW1..latest+1."""
+    """{gw: {club: (opp, 'H'/'A')}} for GW1..latest+1, from whichever of the two Opponent formats each export used."""
     fx: Fixtures = {}
     pre = loaders.load_live_fixtures_table()
     fx[1] = {}
@@ -66,11 +79,11 @@ def fixtures(state: SeasonState) -> Fixtures:
     for wk in rules.consecutive_weeks(state["player_weeks"]):
         g = gameweek.number(wk["label"])
         assert g is not None, wk["label"]
-        fx[g + 1] = {}
         for d in wk["stats"].values():
-            o, ha = _opp((d.get("raw") or {}).get("Opponent"))
+            ahead, o, ha = _fixture(d["team"], (d.get("raw") or {}).get("Opponent"))
             if o and ha:
-                fx[g + 1][d["team"]] = (o, ha)
+                fx.setdefault(g + ahead, {})[d["team"]] = (o, ha)
+        fx.setdefault(g + 1, {})
     return fx
 
 

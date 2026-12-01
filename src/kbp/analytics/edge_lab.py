@@ -127,7 +127,7 @@ def board(state: SeasonState, lg: League) -> Row:
 
 
 NEGATIVE_RESULT_NOTE = (
-    "Tested and not adopted: splitting every player score into stable and luck components and predicting next week from the "
+    "Tested at GW9 and not adopted: splitting every player score into stable and luck components and predicting next week from the "
     "stable part. Out of sample (origins GW4-GW8) it improved RMSE only from 6.21 to 6.15 (interval includes zero), so no "
     "buy/sell list is built on it. A single player-week is about 98% unexplained by anything in these exports."
 )

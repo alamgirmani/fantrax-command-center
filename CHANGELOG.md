@@ -11,7 +11,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   in `config/league.yaml`; `kbp ingest` refuses to jump over an undeclared gap; `gameweek.spans` and the rules that
   read a multi-gameweek snapshot as a rate rather than one week; GW10 matchups derived from the league table (provenance
   kind `derived`); replay steps over declared weeks; `meta.elapsed_gw` is the latest standings gameweek.
-- GW12 export loaded (GW10 and GW11 were never exported).
+- GW12 export loaded as a catch-up, then the GW10 and GW11 exports loaded afterwards. Backtest of the derived GW10
+  matchups against the real file: 5 of 5 pairings and 10 of 10 scores exact.
+- Weeks are kept in gameweek order however late they are ingested; the fixture reader accepts both the coming-fixture
+  and the played-result Opponent formats; the form model's forecast window follows the season (it was fixed at GW3-GW8).
 
 ### Fixed
 - `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.
