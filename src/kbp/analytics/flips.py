@@ -1,10 +1,11 @@
 """Lineup decisions that changed a result: for each matchup, would a different starting XI from the same roster
 have flipped the winner? Thin margins and unverifiable stored lineups are flagged, never asserted."""
 
-from collections.abc import Collection, Sequence
+import statistics
+from collections.abc import Collection, Iterator, Mapping, Sequence
 
 from kbp import gameweek
-from kbp.domain.rules import week_points
+from kbp.domain.rules import week_points, week_span
 from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerIndex, PlayerStat, Row, SeasonState
 
 THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not asserted
@@ -220,4 +221,98 @@ def _flip_row(
         "snapshot_gap": flip["snapshot_gap"],
         "unverified": unverified,
         "asserted": not (thin or unverified),
+    }
+
+
+# ---- lineup leak: points a manager's lineup choices leave on the bench -------------------------------------------
+
+LINEUP_CAPS = {"D": 5, "M": 5, "F": 3}  # the league's outfield limits; one keeper and ten outfielders
+OUTFIELD = 10
+
+
+def _primary_pos(ctx: _FlipContext, pid: Pid) -> str:
+    return str(ctx.poss.get(pid) or "").replace("/", ",").split(",")[0]
+
+
+def hindsight_best(points: Mapping[Pid, float], positions: Mapping[Pid, str], roster: Sequence[Pid]) -> float | None:
+    """The most a legal XI from `roster` could have scored (one keeper, ten outfielders within LINEUP_CAPS), or None
+    when no legal XI exists. Greedy is exact here: per-position caps under a total size form a matroid."""
+    keepers = [points[p] for p in roster if positions.get(p) == "G"]
+    if not keepers:
+        return None
+    taken: dict[str, int] = dict.fromkeys(LINEUP_CAPS, 0)
+    total, n = max(keepers), 0
+    for p in sorted((p for p in roster if positions.get(p) in LINEUP_CAPS), key=lambda p: -points[p]):
+        pos = positions[p]
+        if n < OUTFIELD and taken[pos] < LINEUP_CAPS[pos]:
+            taken[pos] += 1
+            total, n = total + points[p], n + 1
+    return total if n == OUTFIELD else None
+
+
+def _week_leak(ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float) -> float | None:
+    """Hindsight-best XI minus the real score for one manager-week, or None when the stored lineup does not reproduce
+    the real score (so the stored roster cannot be trusted for that week) or no legal XI exists."""
+    effective, _bench, _subs = _apply_autosubs(ctx, i, roster, starters)
+    if not roster or abs(own - sum(ctx.delta(p, i) for p in effective)) > VERIFY_TOL:
+        return None
+    best = hindsight_best({p: ctx.delta(p, i) for p in roster}, {p: _primary_pos(ctx, p) for p in roster}, roster)
+    return None if best is None else max(best - own, 0.0)
+
+
+def _week_leaks(ctx: _FlipContext, state: SeasonState, i: int) -> Iterator[tuple[Manager, float]]:
+    gw = ctx.labels[i]
+    rosters = (state.get("team_rosters") or {}).get(gw) or {}
+    xis = (state.get("starting_xi") or {}).get(gw) or {}
+    for m in (state.get("matchups") or {}).get(gw, []):
+        for mgr, own, _opp, _theirs in _sides(m):
+            leak = _week_leak(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own)
+            if leak is not None:
+                yield mgr, leak
+
+
+def lineup_leaks(state: SeasonState, players: PlayerIndex) -> dict[Manager, list[float]]:
+    """{manager: [points left on the bench, one per verified week]}: the best legal XI from the week's roster, in
+    hindsight, minus the real score. Nobody scores zero here, since lineups lock before the games; what tells
+    managers apart is how far each sits above the league's typical leak. Weeks whose stored lineup misses the real
+    score by more than VERIFY_TOL, or that span several gameweeks, are left out."""
+    ctx = _FlipContext(state, players)
+    out: dict[Manager, list[float]] = {}
+    for i in range(len(ctx.labels)):
+        if week_span(ctx.pw, i) == 1:
+            for mgr, leak in _week_leaks(ctx, state, i):
+                out.setdefault(mgr, []).append(leak)
+    return out
+
+
+MIN_LEAK_WEEKS = 3  # verified weeks before a manager's leak says anything
+
+
+def _leak_weight(leaks: Mapping[Manager, Sequence[float]], n: int) -> float:
+    """How much of a manager's distance from the league's leak, over n weeks, is his rather than noise: the
+    empirical-Bayes weight n*b / (n*b + w), with w the week-to-week variance within a manager and b the variance
+    between managers' true leaks (the spread of their means less what noise alone would put there)."""
+    series = [s for s in leaks.values() if len(s) > 1]
+    if len(series) < MIN_LEAK_WEEKS:
+        return 0.0
+    within = statistics.fmean(statistics.variance(s) for s in series)
+    means = [statistics.fmean(s) for s in series]
+    between = statistics.variance(means) - within / statistics.fmean(len(s) for s in series)
+    return n * between / (n * between + within) if between > 0 else 0.0
+
+
+def leak_gap(leaks: Mapping[Manager, Sequence[float]], mgr: Manager) -> Row | None:
+    """How many more points a week than the league's typical manager `mgr` leaves on his bench, shrunk toward
+    zero by how much of the difference the data can vouch for; None under MIN_LEAK_WEEKS verified weeks."""
+    mine = leaks.get(mgr) or []
+    if len(mine) < MIN_LEAK_WEEKS:
+        return None
+    league = statistics.fmean(v for s in leaks.values() for v in s)
+    weight = _leak_weight(leaks, len(mine))
+    return {
+        "weeks": len(mine),
+        "leak": round(statistics.fmean(mine), 1),
+        "league": round(league, 1),
+        "weight": round(weight, 2),
+        "gap": round((statistics.fmean(mine) - league) * weight, 1),
     }

@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stats", type=Path, default=STATS)
     args = ap.parse_args(argv)
     subprocess.run(["mutmut", "export-cicd-stats"], check=True)
-    stats = json.loads(args.stats.read_text())
+    stats = json.loads(args.stats.read_text(encoding="utf-8"))
     ratio = kill_ratio(stats)
     print(
         f"mutants: {stats.get('total', 0)} total, {stats.get('killed', 0)} killed, "

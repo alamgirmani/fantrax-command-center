@@ -62,12 +62,12 @@ def test_second_build_rebuilds_nothing_and_a_wire_change_rebuilds_only_its_depen
     assert set(build.build_targets(log=quiet).values()) == {"up to date"}
 
     wire = build.ROOT / "data/raw/2026-27/api/wire_status_2026-11-03.json"
-    original = wire.read_text()
+    original = wire.read_text(encoding="utf-8")
     try:
-        wire.write_text(original + " ")
+        wire.write_text(original + " ", encoding="utf-8")
         rebuilt = set(_status(build.build_targets(log=quiet)))
     finally:
-        wire.write_text(original)
+        wire.write_text(original, encoding="utf-8")
     assert rebuilt == {  # the wire pull feeds the wire board and the next-opponent report, and the tabs that show them
         "data:wire_board",
         "tab:fairvalue_efficiency",
@@ -86,7 +86,7 @@ def test_every_target_writes_its_output():
 def test_stamp_shell_writes_a_footer_and_a_manifest_and_leaves_no_token():
     build.build_targets(log=lambda *_: None)
     manifest = build.stamp_shell()
-    html = build.SHELL_PATH.read_text()
+    html = build.SHELL_PATH.read_text(encoding="utf-8")
     assert build.BUILD_STAMP_TOKEN not in html
     assert manifest["through_gw"] in range(1, 40) and f"data through GW{manifest['through_gw']}" in html
     assert build.MANIFEST.exists()
@@ -103,7 +103,7 @@ def test_the_built_shell_passes_the_guards():
 
     build.build_targets(log=lambda *_: None)
     build.stamp_shell()
-    assert check_guards(build.SHELL_PATH.read_text())
+    assert check_guards(build.SHELL_PATH.read_text(encoding="utf-8"))
 
 
 def _fast_run(force=False, log=print):
@@ -124,7 +124,7 @@ def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
     monkeypatch.setattr(build, "working_tree_changes", lambda: [])
     monkeypatch.setattr(build, "run", _fast_run)
     assert build.release(log=lambda *_: None) is True
-    html = build.RELEASE_PATH.read_text()
+    html = build.RELEASE_PATH.read_text(encoding="utf-8")
     assert html.startswith("<title>Season Command Center</title>")
     assert "<html" not in html and "<body" not in html and "<!DOCTYPE" not in html
 
@@ -198,12 +198,30 @@ def test_run_tests_reports_the_test_suite_exit_status(monkeypatch, tmp_path):
     monkeypatch.setattr(build.subprocess, "run", lambda *a, **k: Done(0))
     assert build.run_tests(lines.append) is True
     monkeypatch.setattr(build.subprocess, "run", lambda *a, **k: Done(1))
+    (tmp_path / "tests" / "test_new.py").write_text("def test_x(): pass\n", encoding="utf-8")  # the tests changed
     assert build.run_tests(lines.append) is False
     assert lines == ["  pytest", "  pytest"]
 
 
+def test_a_passing_suite_is_not_rerun_until_code_tests_or_dependencies_change(monkeypatch, tmp_path):
+    (tmp_path / "tests").mkdir()
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+    runs: list[int] = []
+
+    class Done:
+        returncode = 0
+
+    monkeypatch.setattr(build.subprocess, "run", lambda *a, **k: runs.append(1) or Done())
+    lines: list[str] = []
+    assert build.run_tests(lines.append) and build.run_tests(lines.append)
+    assert len(runs) == 1 and "skipped" in lines[-1]
+    assert build.run_tests(lines.append, force=True) and len(runs) == 2  # --force always runs them
+    (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    assert build.run_tests(lines.append) and len(runs) == 3  # a dependency change invalidates the pass
+
+
 def test_a_failing_test_suite_stops_the_build_before_anything_is_built(monkeypatch):
-    monkeypatch.setattr(build, "run_tests", lambda log=print: False)
+    monkeypatch.setattr(build, "run_tests", lambda log=print, force=False: False)
     monkeypatch.setattr(build, "build_targets", lambda **_: pytest.fail("must not build after failing tests"))
     lines: list[str] = []
     assert build.run(log=lines.append) is False
@@ -225,3 +243,10 @@ def test_run_checks_the_browser_only_when_the_page_changed_or_was_forced(monkeyp
     lines: list[str] = []
     assert build.run(force=True, tests=False, log=lines.append) is False
     assert lines[-1].startswith("=== build FAILED verification")
+
+
+def test_a_roster_lock_for_a_played_gameweek_is_flagged():
+    assert build.stale_lock_warning(None, 12) is None
+    assert build.stale_lock_warning(13, 12) is None  # the lock for the coming week: current
+    warning = build.stale_lock_warning(10, 12)
+    assert warning is not None and "GW10" in warning and "rosters_gw13" in warning

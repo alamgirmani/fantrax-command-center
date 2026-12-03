@@ -158,9 +158,21 @@ def watch_view(watch: Row) -> Row:
     }
 
 
+def stint_points(tl: Timeline) -> dict[waivers.StintKey, float | None]:
+    """{(player, owner, start gameweek): points scored in that stint} for every waiver-added stint."""
+    return {
+        (pid, s["owner"], s["startGw"]): s.get("pts")
+        for pid, entry in tl.items()
+        for s in entry["stints"]
+        if s["type"] == "waiver_add" and s["owner"]
+    }
+
+
 def board(season: Season) -> Row:
     state = season.state
-    sniper = waivers.free_agent_sniper_summary(state["claim_pairs"], season.league.managers)
+    sniper = waivers.free_agent_sniper_summary(
+        state["claim_pairs"], season.league.managers, stint_points(season.timeline)
+    )
     return {
         "scorecard": scorecard(
             season.drop_summary, cold_holds_by_manager(season.holding_watch), season.league.managers

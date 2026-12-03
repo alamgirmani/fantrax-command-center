@@ -7,7 +7,7 @@ from kbp.ingest import loaders
 
 
 def _write(path, header, rows):
-    path.write_text("\n".join([",".join(header), *(",".join(map(str, r)) for r in rows)]) + "\n")
+    path.write_text("\n".join([",".join(header), *(",".join(map(str, r)) for r in rows)]) + "\n", encoding="utf-8")
 
 
 @pytest.fixture

@@ -6,6 +6,7 @@ import pytest
 
 from kbp.analytics import claims, movement_board, timeline
 from kbp.domain import rules
+from kbp.records import Manager, Pid
 
 
 def test_every_player_in_the_timeline_has_a_name_and_position(season):
@@ -112,3 +113,16 @@ def test_without_a_draft_record_the_timeline_falls_back_to_the_index(season):
     fallback = timeline.build_asset_timeline(season.state, season.players_orig, season.players, draft_picks=[])
     assert fallback["05gcr"]["stints"][0]["type"] == "auction"  # an indexed pick is still found
     assert all(s["type"] != "auction" for s in fallback["0700p"]["stints"])  # a pre-GW1 cut is invisible to it
+
+
+def test_a_free_grab_counts_the_points_of_its_own_stint_not_the_season_total():
+    """Regression: Ben White, picked up twice by one manager, showed the same season total twice, and every
+    pick showed points scored before the pickup (addFPts is frozen when the claim is ingested)."""
+    from kbp.analytics import waivers
+
+    mgr, pid = Manager("TrustTheProcessFC"), Pid("bw")
+    pick = {"manager": mgr, "pool": "free_pickup", "addPlayer": "Ben White", "addPid": pid, "addFPts": 84.5}
+    claims = [{**pick, "gw": "8"}, {**pick, "gw": "12"}]
+    stints = {(pid, mgr, "8"): 30.25, (pid, mgr, "12"): 4.0}
+    (row,) = waivers.free_agent_sniper_summary(claims, [mgr], stints)
+    assert [(p["gw"], p["fPts"]) for p in row["picks"]] == [("8", 30.25), ("12", 4.0)]

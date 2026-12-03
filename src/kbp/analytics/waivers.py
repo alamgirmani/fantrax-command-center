@@ -31,10 +31,19 @@ def pace_chip(ratio: float | None) -> Row:
     return {"tag": "normal", "label": "on pace"}
 
 
-def free_agent_sniper_summary(claim_pairs: Sequence[ClaimPair], managers: Sequence[Manager]) -> list[Row]:
+type StintKey = tuple[Pid | None, Manager | None, str | None]  # (player, owner, gameweek the stint started)
+
+
+def free_agent_sniper_summary(
+    claim_pairs: Sequence[ClaimPair], managers: Sequence[Manager], stint_pts: Mapping[StintKey, float | None]
+) -> list[Row]:
     """Per manager, how many claims were free post-Friday pickups against paid bids. Heavy free-pickup use is
     either good timing (value grabbed the moment it is free) or slowness that got lucky; this reports the raw
-    split, and the `picks` list (every free pickup by addFPts, best first) is what separates skill from luck.
+    split, and the `picks` list (every free pickup, best first) is what separates skill from luck.
+
+    A pick's fPts is what the player scored for that manager in the stint that pickup started (`stint_pts`, from
+    the ownership timeline), not his season total: a season total credits the manager with points scored before
+    the pickup or for another team, and a player picked up twice would show the same total twice.
 
     Returns [{manager, freeCount, paidCount, freeSharePct, paidSpend, picks: [{player, gw, fPts}]}] by freeCount
     descending."""
@@ -44,13 +53,8 @@ def free_agent_sniper_summary(claim_pairs: Sequence[ClaimPair], managers: Sequen
         d = by_mgr.setdefault(mgr, {"free": 0, "paid": 0, "paidSpend": 0.0, "picks": []})
         if p.get("pool") == "free_pickup":
             d["free"] += 1
-            d["picks"].append(
-                {
-                    "player": p["addPlayer"],
-                    "gw": p["gw"],
-                    "fPts": p.get("addFPts"),
-                }
-            )
+            key = (p.get("addPid"), mgr, p.get("gw"))
+            d["picks"].append({"player": p["addPlayer"], "gw": p["gw"], "fPts": stint_pts.get(key)})
         else:
             d["paid"] += 1
             d["paidSpend"] += p.get("bid") or 0.0

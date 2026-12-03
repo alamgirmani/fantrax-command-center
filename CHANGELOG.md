@@ -7,6 +7,18 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Forecast record** ([ADR 0012](docs/adr/0012-forecast-log-and-opponent-lineup-habits.md)): every game of the
+  coming gameweek is forecast by both methods (players, score history) and logged to `data/forecasts/<season>.json`
+  before it is played: `kbp ingest` logs the next week, `kbp forecast` on demand, and the first forecast for a week
+  stands. The Next Opponent tab scores them (Brier score against a coin flip, how often the favourite won).
+- **Opponent lineup habits** (ADR 0012): the points each manager's real lineups leave on the bench, against the
+  league's typical manager and shrunk for sample size, lower the opponent's best-XI projection; the tab shows the win
+  chance with and without it.
+- `kbp build` warns when the newest roster lock is for a gameweek already played (the lineup-aware numbers would
+  describe an old lineup).
+- `kbp build` skips the test suite when it already passed on the same code, tests and dependencies (the tests run on
+  a frozen fixture, so new data cannot change them); `--force` runs it regardless.
+- A quality gate: every text-mode `open`/`read_text`/`write_text` names its encoding.
 - **Catch-up after skipped gameweeks** ([ADR 0009](docs/adr/0009-catch-up-after-skipped-gameweeks.md)): `skipped_gameweeks`
   in `config/league.yaml`; `kbp ingest` refuses to jump over an undeclared gap; `gameweek.spans` and the rules that
   read a multi-gameweek snapshot as a rate rather than one week; GW10 matchups derived from the league table (provenance
@@ -34,6 +46,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
   board is rebuilt when that file changes. The tab count is seven.
 
 ### Fixed
+- CI failed on every push: the Edge Lab golden test compared floats exactly, and a least-squares interval differs in
+  its last bits between machines (BLAS). Golden files now compare to 9 significant digits.
+- Windows: `kbp build` ran the tests with `python3`, which Windows does not have, and 106 file reads and writes used
+  the platform encoding (cp1252 on Windows), so an accented player name failed to load. Both fixed; the encoding gate
+  keeps it so.
+- Player Movement's best free grabs showed each player's season total as frozen when the claim was ingested (points
+  scored before the pickup), so a player picked up twice appeared twice with the same total. Each pick now shows the
+  points of its own stint.
+- GitHub Actions moved to checkout, setup-python and upload-artifact v7 (the v4/v5 actions ran on deprecated Node 20).
 - `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.
 - Ties in the derived-pairing choice are no longer accepted (a best pairing must beat the runner-up outright).
 

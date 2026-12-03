@@ -43,7 +43,7 @@ def layering_violations():
     """[(importer, imported)] where a module imports from a higher layer."""
     out = []
     for name, f in modules():
-        for n in ast.walk(ast.parse(f.read_text())):
+        for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             out.extend((name, t) for t in _kbp_imports(n) if layer_of(t) > layer_of(name))
     return sorted(set(out))
 
@@ -52,7 +52,7 @@ def _import_graph():
     """{module: {kbp modules it imports, anywhere in the file}}."""
     graph = {name: set() for name, _ in modules()}
     for name, f in modules():
-        for n in ast.walk(ast.parse(f.read_text())):
+        for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             graph[name].update(t for t in _kbp_imports(n) if t in graph)
     return graph
 
@@ -116,7 +116,7 @@ def long_functions(limit=60):
     return sorted(
         f"{name}:{n.name}"
         for name, f in modules()
-        for n in ast.walk(ast.parse(f.read_text()))
+        for n in ast.walk(ast.parse(f.read_text(encoding="utf-8")))
         if isinstance(n, ast.FunctionDef) and _code_lines(n) > limit
     )
 
@@ -132,9 +132,43 @@ def complex_functions(limit=COMPLEXITY_LIMIT):
     return sorted(
         f"{name}:{b.name} ({b.complexity})"
         for name, f in modules()
-        for b in cc_visit(f.read_text())
+        for b in cc_visit(f.read_text(encoding="utf-8"))
         if b.complexity > limit
     )
+
+
+TEXT_IO = {"open", "fdopen", "read_text", "write_text"}
+NOT_FILES = {"tarfile", "webbrowser", "gzip", "zipfile", "subprocess"}  # `.open` on these is not a text file
+
+
+def _binary_mode(call):
+    """True when the call's mode argument (keyword, or a string positional) contains 'b'."""
+    modes = [k.value for k in call.keywords if k.arg == "mode"] + list(call.args)
+    return any(isinstance(m, ast.Constant) and isinstance(m.value, str) and "b" in m.value for m in modes)
+
+
+def _unspecified_encoding(node):
+    """A text-mode open/read_text/write_text call that leaves the encoding to the platform: UTF-8 on macOS and
+    Linux, the ANSI code page (cp1252) on Windows, where an accented player name then fails to read."""
+    if not isinstance(node, ast.Call):
+        return False
+    f = node.func
+    name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+    receiver = f.value.id if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) else ""
+    if name not in TEXT_IO or receiver in NOT_FILES or _binary_mode(node):
+        return False
+    return not any(k.arg in ("encoding", None) for k in node.keywords)
+
+
+def unspecified_encodings(roots=None):
+    """['path:line'] for text file calls without an explicit encoding, in the package and the tests."""
+    files = sorted(p for r in roots or (PKG, Path(__file__).parent) for p in r.rglob("*.py"))
+    return [
+        f"{p.name}:{n.lineno}"
+        for p in files
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
+        if _unspecified_encoding(n)
+    ]
 
 
 def dead_code():
@@ -154,7 +188,7 @@ def _definitions_and_references():
     """({(module, name): node} for top-level functions/classes, Counter of every name/attribute/import used)."""
     defs, refs = {}, collections.Counter()
     for name, f in modules():
-        tree = ast.parse(f.read_text())
+        tree = ast.parse(f.read_text(encoding="utf-8"))
         for n in tree.body:
             if isinstance(n, ast.FunctionDef | ast.ClassDef):
                 defs[(name, n.name)] = n
@@ -188,5 +222,5 @@ def snapshot():
 
 
 if __name__ == "__main__":
-    BASELINE.write_text(json.dumps(snapshot(), indent=2, sort_keys=True) + "\n")
+    BASELINE.write_text(json.dumps(snapshot(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {BASELINE}")

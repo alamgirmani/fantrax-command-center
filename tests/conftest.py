@@ -68,18 +68,37 @@ def players(state):
     return pl
 
 
+GOLDEN_DIGITS = 9  # significant digits compared: far below anything shown, far above the last-bit noise of BLAS
+
+
+def settle_floats(obj):
+    """obj with every float rounded to GOLDEN_DIGITS significant digits. A least-squares fit or a summation
+    can differ in the last bits between machines (different BLAS, different SIMD), so exact equality on
+    floats fails on a computer that is not the one that wrote the golden file."""
+    if isinstance(obj, float):
+        return float(f"{obj:.{GOLDEN_DIGITS}g}")
+    if isinstance(obj, dict):
+        return {k: settle_floats(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [settle_floats(v) for v in obj]
+    return obj
+
+
 @pytest.fixture
 def golden():
-    """golden(name, obj): compare obj with tests/fixtures/golden/<name>.json. A changed number fails with a
-    diff you review; KBP_UPDATE_GOLDEN=1 rewrites the file to approve it."""
+    """golden(name, obj): compare obj with tests/fixtures/golden/<name>.json, floats to GOLDEN_DIGITS
+    significant digits. A changed number fails with a diff you review; KBP_UPDATE_GOLDEN=1 rewrites the
+    file to approve it."""
 
     def check(name, obj):
         path = GOLDEN / f"{name}.json"
         actual = json.loads(json.dumps(obj, sort_keys=True, default=str))
         if os.environ.get("KBP_UPDATE_GOLDEN") or not path.exists():
-            path.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
+            path.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             return
-        expected = json.loads(path.read_text())
-        assert actual == expected, f"{name} differs from golden; review the change, then rerun with KBP_UPDATE_GOLDEN=1"
+        expected = json.loads(path.read_text(encoding="utf-8"))
+        assert settle_floats(actual) == settle_floats(expected), (
+            f"{name} differs from golden; review the change, then rerun with KBP_UPDATE_GOLDEN=1"
+        )
 
     return check

@@ -32,7 +32,7 @@ def test_rerunning_is_idempotent(state_copy):
 
 
 def test_api_rosters_become_the_starting_xi_and_a_report_per_manager(state_copy, lg):
-    obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text())
+    obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text(encoding="utf-8"))
     rosters = fantrax_api.parse_api_team_rosters(obj, lg.team_ids)
     state, computed = weekly.run_weekly_update("GW10", weekly.WeekInputs(api_rosters=rosters), state_path=state_copy)
     assert set(computed["startingXiReports"]) == set(rosters)
@@ -41,10 +41,10 @@ def test_api_rosters_become_the_starting_xi_and_a_report_per_manager(state_copy,
 
 
 def test_a_corrupt_state_file_is_refused_rather_than_overwritten(state_copy):
-    state_copy.write_text("{}")
+    state_copy.write_text("{}", encoding="utf-8")
     with pytest.raises(Exception):  # noqa: B017 - any StateError/ValidationError is acceptable
         weekly.run_weekly_update("GW9", state_path=state_copy)
-    assert state_copy.read_text() == "{}"
+    assert state_copy.read_text(encoding="utf-8") == "{}"
 
 
 # ---- ingesting the raw exports themselves (GW9 files, from an empty state) ----
@@ -124,7 +124,7 @@ def test_team_roster_csv_becomes_the_starting_xi(ingested):
 
     _, _, path = ingested
     roster = path.parent / "roster.csv"
-    roster.write_text(ROSTER)
+    roster.write_text(ROSTER, encoding="utf-8")
     state, computed = weekly.run_weekly_update(
         "GW9", weekly.WeekInputs(team_roster_paths={"Emperors United": roster}), state_path=path
     )
@@ -134,7 +134,7 @@ def test_team_roster_csv_becomes_the_starting_xi(ingested):
 def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, caplog):
     fresh, _, path = ingested
     bad = path.parent / "bad.csv"
-    bad.write_text("a,b\n1,2\n")
+    bad.write_text("a,b\n1,2\n", encoding="utf-8")
     state, _ = weekly.run_weekly_update(
         "GW9", weekly.WeekInputs(claims_csv=bad, trades_csv=bad, standings_csv=bad), state_path=path
     )
@@ -159,9 +159,9 @@ def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingeste
 
 
 def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logged(state_copy, caplog):
-    stored = json.loads(state_copy.read_text())
+    stored = json.loads(state_copy.read_text(encoding="utf-8"))
     stored["matchups"]["GW4"][0]["awayFPts"] += 3
-    state_copy.write_text(json.dumps(stored))
+    state_copy.write_text(json.dumps(stored), encoding="utf-8")
     with caplog.at_level("WARNING", logger="kbp.weekly"):
         fixed, _ = weekly.run_weekly_update("GW9", state_path=state_copy)
     assert fixed["matchups"]["GW4"][0]["awayFPts"] == stored["matchups"]["GW4"][0]["awayFPts"] - 3

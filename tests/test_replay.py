@@ -73,7 +73,7 @@ def test_compare_names_what_differs(state):
 
 def test_latest_api_prefers_the_highest_dated_pull(tmp_path):
     for name in ("rosters_gw9_2026-10-25.json", "rosters_gw9_2026-10-29.json", "rosters_gw10_2026-11-03.json"):
-        (tmp_path / name).write_text("{}")
+        (tmp_path / name).write_text("{}", encoding="utf-8")
     assert loaders.latest_api(tmp_path, "rosters_gw9*.json").name == "rosters_gw9_2026-10-29.json"
     assert loaders.latest_api(tmp_path, "rosters_gw1*.json").name == "rosters_gw10_2026-11-03.json"
 
@@ -110,8 +110,8 @@ def test_compare_ignores_club_and_nested_totals_stamped_at_storage_time(state):
 
 def test_roster_exports_are_matched_to_managers_by_their_letters_only_slug(lg, tmp_path):
     for slug in ("goaldiggers", "masters", "pontifex", "redpichu", "suttavadalondon", "trusttheprocess", "nobody"):
-        (tmp_path / f"abc123-FantraxTeamRosterKappaBetaPhi{slug}.csv").write_text("")
-    (tmp_path / "notes.csv").write_text("")
+        (tmp_path / f"abc123-FantraxTeamRosterKappaBetaPhi{slug}.csv").write_text("", encoding="utf-8")
+    (tmp_path / "notes.csv").write_text("", encoding="utf-8")
     found = replay.roster_paths(tmp_path, lg.managers)
     assert set(found) == {
         "Goal Digger's XI",
@@ -127,7 +127,7 @@ def test_roster_exports_are_matched_to_managers_by_their_letters_only_slug(lg, t
 def test_week_inputs_passes_the_roster_exports_it_finds(lg, raw):
     folder = raw / "gw01" / "rosters"
     folder.mkdir()
-    (folder / "abc-FantraxTeamRosterKappaBetaPhifeviquick.csv").write_text("")
+    (folder / "abc-FantraxTeamRosterKappaBetaPhifeviquick.csv").write_text("", encoding="utf-8")
     inputs = replay.week_inputs(1, lg.team_ids, raw_dir=raw)
     assert set(inputs.team_roster_paths) == {"Feviquick 11"}
     assert not replay.week_inputs(9, lg.team_ids).team_roster_paths  # no rosters folder
@@ -167,8 +167,8 @@ def with_log(tmp_path, state):
 def test_the_lineup_log_with_the_most_rows_is_the_one_used(tmp_path):
     (tmp_path / "gw08").mkdir()
     (tmp_path / "gw09").mkdir()
-    (tmp_path / "gw08" / "lineup_log_cumulative.csv").write_text("a\nb\n")
-    (tmp_path / "gw09" / "lineup_log_cumulativeb.csv").write_text("a\nb\nc\n")
+    (tmp_path / "gw08" / "lineup_log_cumulative.csv").write_text("a\nb\n", encoding="utf-8")
+    (tmp_path / "gw09" / "lineup_log_cumulativeb.csv").write_text("a\nb\nc\n", encoding="utf-8")
     assert replay.find_lineup_log(tmp_path).name == "lineup_log_cumulativeb.csv"
     assert replay.find_lineup_log(tmp_path / "nowhere") is None
 

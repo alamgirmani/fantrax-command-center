@@ -149,7 +149,7 @@ def ingest_team_rosters_from_api(
 
 
 def _csv_rows(path: str | Path) -> Iterator[dict[str, str]]:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         yield from csv.DictReader(f)
 
 
@@ -267,7 +267,7 @@ def load_state(json_path: str | Path | None = None, json_text: str | None = None
     if json_text is not None:
         state = json.loads(json_text)
     elif json_path:
-        with open(json_path) as f:
+        with open(json_path, encoding="utf-8") as f:
             state = json.load(f)
     else:
         return build_empty_state()
@@ -285,11 +285,11 @@ def save_state(state: SeasonState, json_path: str | Path) -> str:
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(state, f, indent=2, default=str)
             f.flush()
             os.fsync(f.fileno())
-        with open(tmp) as f:
+        with open(tmp, encoding="utf-8") as f:
             validate_state(json.load(f))  # confirm what hit the disk parses and validates
         if os.path.exists(json_path):
             shutil.copy2(json_path, json_path + ".prev")

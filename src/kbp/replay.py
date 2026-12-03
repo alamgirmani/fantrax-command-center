@@ -81,9 +81,13 @@ def week_inputs(
         standings_csv=detailed or plain,
         matchups_csv=plain if detailed else None,
         team_roster_paths=roster_paths(d / "rosters", team_ids.values()),
-        api_matchups=fx.parse_api_matchups(json.loads(matchups.read_text()), label, team_ids) if matchups else (),
+        api_matchups=fx.parse_api_matchups(json.loads(matchups.read_text(encoding="utf-8")), label, team_ids)
+        if matchups
+        else (),
         api_matchups_file=matchups.name if matchups else None,
-        api_rosters=fx.parse_api_team_rosters(json.loads(rosters.read_text()), team_ids) if rosters else {},
+        api_rosters=fx.parse_api_team_rosters(json.loads(rosters.read_text(encoding="utf-8")), team_ids)
+        if rosters
+        else {},
         api_rosters_file=rosters.name if rosters else None,
     )
 
@@ -137,7 +141,7 @@ def replay(
 def find_lineup_log(raw_dir: str | Path = RAW_SEASON) -> Path | None:
     """The lineup-change log to use: the cumulative export with the most rows, wherever it sits under gwNN."""
     files = list(Path(raw_dir).glob("gw*/lineup_log_cumulative*.csv"))
-    return max(files, key=lambda f: (f.read_text().count("\n"), f.name), default=None)
+    return max(files, key=lambda f: (f.read_text(encoding="utf-8").count("\n"), f.name), default=None)
 
 
 def _matchup_scores(state: SeasonState, label: GwLabel) -> dict[Manager, float]:
@@ -194,12 +198,12 @@ def fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_d
     log, pull = find_lineup_log(raw_dir), loaders.latest_api(api_dir, "rosters_gw*.json")
     if log is None or pull is None or not result.replayed:
         return
-    raw, state = json.loads(pull.read_text()), result.state
+    raw, state = json.loads(pull.read_text(encoding="utf-8")), result.state
     index = dplayers.with_live_players(state_io.build_players_index(), state["player_weeks"])
     lineups = lineup_log.rebuild(
         int(raw["period"]),
         lineup_log.anchor_from_pull(fx.parse_api_team_rosters(raw, lg.team_ids)),
-        lineup_log.parse_lineup_log(log.read_text()),
+        lineup_log.parse_lineup_log(log.read_text(encoding="utf-8")),
         state["claim_pairs"],
         state["trade_events"],
         PlayerNameIndex(index),

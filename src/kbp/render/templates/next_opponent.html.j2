@@ -28,7 +28,7 @@
   <h1 style="font-size:19px;margin:0 0 10px;">{{ me.manager }} vs {{ op.manager }}</h1>
 
   <div class="kpi-row">
-    <div class="stat-tile"><div class="tile-label">Win chance, from the players</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated</div></div>
+    <div class="stat-tile"><div class="tile-label">Win chance, from the players</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated{% if r.odds.habits %}; {{ r.odds.habits.p | pct0 }} counting his real lineup habits{% endif %}</div></div>
     <div class="stat-tile"><div class="tile-label">Win chance, from the score history</div><div class="tile-value">{{ hi | pct0 }}</div><div class="tile-sub">each side scoring as its season has gone</div></div>
     <div class="stat-tile"><div class="tile-label">Projected XI score</div><div class="tile-value">{{ me.xi.total | f1 }} v {{ op.xi.total | f1 }}</div><div class="tile-sub">you v them, expected points of each best XI</div></div>
     <div class="stat-tile"><div class="tile-label">Last meeting</div><div class="tile-value">{% if r.meetings %}{% set m = r.meetings[-1] %}{{ m.mine | f1 }}&ndash;{{ m.theirs | f1 }}{% else %}&mdash;{% endif %}</div><div class="tile-sub">{% if r.meetings %}{{ r.meetings[-1].gw }}, {{ 'won' if r.meetings[-1].result == 'W' else ('lost' if r.meetings[-1].result == 'L' else 'drawn') }}{% else %}first meeting{% endif %}</div></div>
@@ -36,7 +36,7 @@
 
   <div class="card">
     <h2>The read on your next opponent</h2>
-    <p class="card-sub">Built from the squads and the score history; the opponent's real lineup is unknown, so he is assumed to field his best XI by expected points (the strongest assumption for him, so a cautious one for you).</p>
+    <p class="card-sub">Built from the squads and the score history; the opponent's real lineup is unknown, so the projection starts from his best XI by expected points (the strongest assumption for him, so a cautious one for you) and the lineup-habits line below says how far his real lineups have fallen short of that.</p>
 {% for x in r.reads %}
 {% if x.kind == 'lines' %}
     <p class="no-read"><b>By line,</b> your XI minus theirs in expected points: {% for pos, gap in x.gaps.items() %}{{ {'G': 'keeper', 'D': 'defence', 'M': 'midfield', 'F': 'attack'}[pos] }} <span class="{{ 'no-good' if gap > 0 else ('no-bad' if gap < 0 else '') }}">{{ gap | signed1 }}</span>{{ ', ' if not loop.last }}{% endfor %}.</p>
@@ -52,6 +52,10 @@
     <p class="no-read"><b>Where his points sit:</b> {{ (x.share * 100) | round | int }}% of his XI's expected points come from {{ x.names | join(' and ') }}. His week is largely theirs to make or break.</p>
 {% endif %}
 {% endfor %}
+{% set h = r.odds.habits %}
+{% if h %}
+    <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ h.gap | signed1 }} to {{ h.projected | f1 }}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}.</p>
+{% endif %}
   </div>
 
   <div class="card">
@@ -136,6 +140,22 @@
 {% endif %}
 {% if scout.opponent.misses and scout.opponent.misses.misses %}
     <p class="card-sub">Lost {{ scout.opponent.misses.misses }} bid{{ 's' if scout.opponent.misses.misses != 1 }} this season (his bids total {{ scout.opponent.misses.total_bid | fmt0 }}).</p>
+{% endif %}
+  </div>
+{% endif %}
+{% if record %}
+  <div class="card">
+    <h2>How these odds have done</h2>
+    <p class="card-sub">Every game of each coming gameweek is forecast before it is played (<code>kbp ingest</code> logs it for the next week, <code>kbp forecast</code> on demand) and scored once the result is in. Brier score: the mean squared gap between forecast and result (win 1, draw 0.5, loss 0); calling every game a coin flip scores 0.25, lower is better.</p>
+{% if not record.settled_games %}
+    <p class="no-read">{% if record.logged_weeks %}Logged so far: {{ record.logged_weeks | join(', ') }}. Nothing to score until {{ record.pending_weeks[0] }} is played and loaded.{% else %}No forecasts logged yet: run <code>kbp forecast</code> to log the coming gameweek.{% endif %}</p>
+{% else %}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Method</th><th class="num">Brier score</th><th class="num">vs coin flip</th><th class="num">Favourite won</th></tr></thead><tbody>
+{% for m in record.methods %}
+<tr><td>{{ 'From the players' if m.method == 'players' else 'From the score history' }}</td><td class="num">{{ '%.3f' | format(m.brier) }}</td><td class="num"><span class="{{ 'no-good' if m.brier < record.coin_flip_brier else 'no-bad' }}">{{ 'better' if m.brier < record.coin_flip_brier else 'no better' }}</span></td><td class="num">{{ m.right }} of {{ m.called }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub">{{ record.settled_games }} game{{ 's' if record.settled_games != 1 }} scored{% if record.pending_weeks %}; still to be played: {{ record.pending_weeks | join(', ') }}{% endif %}. A few weeks of games cannot separate a good method from a lucky one; read this as it grows.</p>
 {% endif %}
   </div>
 {% endif %}

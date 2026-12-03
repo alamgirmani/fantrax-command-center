@@ -142,7 +142,8 @@ def _csv(tmp_path):
         + "".join(
             f'"{i}","{m}","{t["won"]}","{t["drawn"]}","{t["lost"]}","0",".5","{t["pts_for"]}","{t["pts_against"]}","1 (W)"\n'
             for i, (m, t) in enumerate(_table().items(), 1)
-        )
+        ),
+        encoding="utf-8",
     )
     return p
 

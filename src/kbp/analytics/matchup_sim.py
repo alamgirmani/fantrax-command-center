@@ -119,3 +119,11 @@ def lineup_choice(squad: Sequence[Row], opponent_xi: Sequence[Row]) -> Row | Non
         "gain": round(max(gain, 0.0), 4),
         "meaningful": gain >= MIN_GAIN,
     }
+
+
+def win_chance(squad: Sequence[Row], xi: Sequence[int], opponent_xi: Sequence[Row]) -> float:
+    """How often the XI `xi` (indices into `squad`) beats `opponent_xi`, over SIMS_EVAL simulated weeks."""
+    rng = np.random.default_rng(SEED)
+    mine = draw_points(squad, SIMS_EVAL, rng)
+    theirs = draw_points(opponent_xi, SIMS_EVAL, rng).sum(axis=1)
+    return round(float(_win_rates(mine, [tuple(xi)], theirs)[0]), 4)

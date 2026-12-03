@@ -56,9 +56,11 @@ def test_an_empty_object_fails_validation_after_migration_not_with_a_key_error()
 
 def test_load_state_upgrades_a_v1_file_without_writing_it_back(tmp_path, state):
     path = tmp_path / "old.json"
-    path.write_text(json.dumps(_v1(state)))
+    path.write_text(json.dumps(_v1(state)), encoding="utf-8")
     assert state_io.load_state(json_path=path)["meta"]["schema_version"] == SCHEMA_VERSION
-    assert json.loads(path.read_text())["meta"]["schema_version"] == 1  # only a save writes the new shape
+    assert (
+        json.loads(path.read_text(encoding="utf-8"))["meta"]["schema_version"] == 1
+    )  # only a save writes the new shape
 
 
 def test_every_registered_migration_starts_at_a_version_below_the_current_one():
@@ -106,7 +108,7 @@ def test_a_roster_export_is_recorded_with_its_file_name(tmp_path):
     from tests.test_parsers import ROSTER
 
     roster = tmp_path / "team.csv"
-    roster.write_text(ROSTER)
+    roster.write_text(ROSTER, encoding="utf-8")
     state, _ = _fresh(tmp_path, team_roster_paths={"Emperors United": roster})
     assert state["provenance"]["lineups"]["GW9"]["Emperors United"] == {"kind": "roster_csv", "file": "team.csv"}
 
@@ -116,7 +118,7 @@ def test_an_api_pull_is_recorded_with_the_pull_it_came_from(tmp_path, lg):
     from kbp.paths import API_DIR
 
     pull = next(API_DIR.glob("rosters_gw10*.json"))
-    rosters = fantrax_api.parse_api_team_rosters(json.loads(pull.read_text()), lg.team_ids)
+    rosters = fantrax_api.parse_api_team_rosters(json.loads(pull.read_text(encoding="utf-8")), lg.team_ids)
     state, _ = _fresh(tmp_path, api_rosters=rosters, api_rosters_file=pull.name)
     sources = state["provenance"]["lineups"]["GW9"]
     assert set(sources) == set(rosters)

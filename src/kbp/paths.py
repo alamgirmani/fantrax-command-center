@@ -25,6 +25,7 @@ BUILD = ROOT / "build"
 TABS_DIR = BUILD / "tabs"
 
 STATE_PATH = STATE_DIR / "live-season-state.json"
+FORECAST_PATH = DATA / "forecasts" / "2026-27.json"  # each week's logged forecasts, scored once played
 SCORING_RULES = CONFIG / "scoring_rules.json"
 SHELL_PATH = BUILD / "kappa_beta_phi_command_center.html"
 DESIGN_CSS = Path(__file__).resolve().parent / "render" / "design_system.css"
