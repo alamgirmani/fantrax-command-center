@@ -250,11 +250,21 @@ def hindsight_best(points: Mapping[Pid, float], positions: Mapping[Pid, str], ro
     return total if n == OUTFIELD else None
 
 
+def _fielded(
+    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float
+) -> list[Pid] | None:
+    """The XI effectively fielded (stored XI after autosubs), or None when it misses the real score by over
+    VERIFY_TOL, which means the stored roster or lineup cannot be trusted for that week."""
+    effective, _bench, _subs = _apply_autosubs(ctx, i, roster, starters)
+    if not roster or abs(own - sum(ctx.delta(p, i) for p in effective)) > VERIFY_TOL:
+        return None
+    return effective
+
+
 def _week_leak(ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float) -> float | None:
     """Hindsight-best XI minus the real score for one manager-week, or None when the stored lineup does not reproduce
     the real score (so the stored roster cannot be trusted for that week) or no legal XI exists."""
-    effective, _bench, _subs = _apply_autosubs(ctx, i, roster, starters)
-    if not roster or abs(own - sum(ctx.delta(p, i) for p in effective)) > VERIFY_TOL:
+    if _fielded(ctx, i, roster, starters, own) is None:
         return None
     best = hindsight_best({p: ctx.delta(p, i) for p in roster}, {p: _primary_pos(ctx, p) for p in roster}, roster)
     return None if best is None else max(best - own, 0.0)
@@ -283,6 +293,25 @@ def lineup_leaks(state: SeasonState, players: PlayerIndex) -> dict[Manager, list
             for mgr, leak in _week_leaks(ctx, state, i):
                 out.setdefault(mgr, []).append(leak)
     return out
+
+
+def _verified_week(ctx: _FlipContext, state: SeasonState, i: int) -> dict[Manager, list[Pid]]:
+    gw = ctx.labels[i]
+    rosters = (state.get("team_rosters") or {}).get(gw) or {}
+    xis = (state.get("starting_xi") or {}).get(gw) or {}
+    out: dict[Manager, list[Pid]] = {}
+    for m in (state.get("matchups") or {}).get(gw, []):
+        for mgr, own, _opp, _theirs in _sides(m):
+            if (effective := _fielded(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own)) is not None:
+                out[mgr] = effective
+    return out
+
+
+def verified_lineups(state: SeasonState) -> dict[GwLabel, dict[Manager, list[Pid]]]:
+    """{gameweek: {manager: the XI he effectively fielded}}: the stored XI after autosubs, kept only where it
+    reproduces the real score within VERIFY_TOL and the week covers one gameweek."""
+    ctx = _FlipContext(state, {})
+    return {ctx.labels[i]: _verified_week(ctx, state, i) for i in range(len(ctx.labels)) if week_span(ctx.pw, i) == 1}
 
 
 MIN_LEAK_WEEKS = 3  # verified weeks before a manager's leak says anything

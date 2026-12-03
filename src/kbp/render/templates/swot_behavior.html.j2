@@ -96,6 +96,29 @@
 </div>
 {% endif %}
 
+{% set st = edge.stacks %}
+{% if st %}
+<div class="card">
+  <h2>Same-club keeper and defenders &mdash; one bet placed twice</h2>
+  <p class="card-sub">Clean sheets pay a keeper 8 and a defender 7 but a midfielder 1 and a forward 0, so a club's keeper and defenders are the one group whose weekly scores rise and fall together{% if ct %} (same-week correlation {{ "%.2f" | format(ct["co_D+G"][0]) }}, against {{ "%.2f" | format(ct["co_M+F"][0]) }} for midfielders and forwards; previous card){% endif %}. Fielding two or more of them is a single bet on that club's clean sheet: it widens the weekly swing without raising the average. {% if st.spread_gain is not none %} Widening the swing barely helps even the weaker side: at this league's weekly spread ({{ st.weekly_sd | f1 }} points), a team {{ st.gap }} points a week worse than its opponent gains only {{ (100 * st.spread_gain) | f1 }} points of win chance by doubling its own spread.{% endif %} So a pair is worth fielding only for its own points, not as a gamble. In the XIs stored for {{ st.gw }}, {{ st.holders }} of {{ st.managers | length }} managers field one.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th>Same-club keeper / defenders in the XI</th></tr></thead><tbody>
+  {% for m in st.managers %}<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}</td><td>{% for s in m.stacks %}{{ s.club }}: {{ s.players | join(", ") }}{% if not loop.last %}; {% endif %}{% else %}&ndash;{% endfor %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
+{% set ln = edge.lines %}
+{% if ln %}
+{% set top = ln.lines | selectattr("line", "equalto", ln.top) | first %}
+<div class="card">
+  <h2>Which line decides matches?</h2>
+  <p class="card-sub">Each game's official margin split into the points gap at keeper, defence, midfield and attack ({{ ln.games }} games where both stored lineups, after autosubs, reproduce the official scores). <strong>Share</strong> is how much of the difference between winning and losing that line carries; the four add up to about 100%. <strong>{{ top.name }}</strong> carries the most, {{ top.share | pct0 }} (90% interval {{ top.lo | pct0 }} to {{ top.hi | pct0 }}){% if top.won is not none %}, and the side that won that line won the game {{ top.won | pct0 }} of the time{% endif %}. A line with a small share is one where the two sides usually score about the same, so money spent there buys little difference; spend where the gaps are.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">Share of the margin</th><th class="num">90% interval</th><th class="num">Won the line, won the game</th><th class="num">Typical gap (sd, pts)</th></tr></thead><tbody>
+  {% for r in ln.lines %}<tr><td>{{ r.name }}</td><td class="num"><b>{{ r.share | pct0 }}</b></td><td class="num">{{ r.lo | pct0 }} to {{ r.hi | pct0 }}</td><td class="num">{% if r.won is not none %}{{ r.won | pct0 }}{% else %}&ndash;{% endif %}</td><td class="num">{{ "%.1f" | format(r.sd) }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
 {% set ca = edge.alpha %}
 {% if ca %}
 <div class="card">

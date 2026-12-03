@@ -258,6 +258,48 @@
     "record": "3-0-6",
     "season_weeks": 38
   },
+  "lines": {
+    "games": 23,
+    "lines": [
+      {
+        "hi": 0.18149328739288975,
+        "line": "G",
+        "lo": -0.019657748633549636,
+        "name": "Goalkeeper",
+        "sd": 9.837995381127834,
+        "share": 0.09244086082431063,
+        "won": 0.5652173913043478
+      },
+      {
+        "hi": 0.546354964658097,
+        "line": "D",
+        "lo": 0.19104567406360495,
+        "name": "Defence",
+        "sd": 22.096101752693993,
+        "share": 0.38101790032798116,
+        "won": 0.6956521739130435
+      },
+      {
+        "hi": 0.6321704131616209,
+        "line": "M",
+        "lo": 0.13087423449694435,
+        "name": "Midfield",
+        "sd": 25.805492447416814,
+        "share": 0.36475622530174423,
+        "won": 0.6521739130434783
+      },
+      {
+        "hi": 0.3479286582652294,
+        "line": "F",
+        "lo": -0.02318896977613231,
+        "name": "Attack",
+        "sd": 17.308361998902903,
+        "share": 0.16214440904949604,
+        "won": 0.43478260869565216
+      }
+    ],
+    "top": "D"
+  },
   "recency": {
     "ciLast": [
       0.08974389940653005,
@@ -473,6 +515,87 @@
         "winP": 0.7015264986708731
       }
     ]
+  },
+  "stacks": {
+    "gap": 5,
+    "gw": "GW10",
+    "holders": 4,
+    "managers": [
+      {
+        "manager": "Building Contrect",
+        "stacks": []
+      },
+      {
+        "manager": "Emperors United",
+        "stacks": []
+      },
+      {
+        "manager": "Feviquick 11",
+        "stacks": [
+          {
+            "club": "HUL",
+            "players": [
+              "Nobel Mendy",
+              "Ryan Giles"
+            ]
+          }
+        ]
+      },
+      {
+        "manager": "Goal Digger's XI",
+        "stacks": []
+      },
+      {
+        "manager": "Grey Wardens",
+        "stacks": [
+          {
+            "club": "BOU",
+            "players": [
+              "Antonio Silva",
+              "Djordje Petrovic"
+            ]
+          }
+        ]
+      },
+      {
+        "manager": "Masters xi",
+        "stacks": []
+      },
+      {
+        "manager": "Pontifex \u269c\ufe0f",
+        "stacks": []
+      },
+      {
+        "manager": "Red Pichu1117",
+        "stacks": []
+      },
+      {
+        "manager": "Sutta_Vada_London",
+        "stacks": [
+          {
+            "club": "ARS",
+            "players": [
+              "David Raya",
+              "Gabriel Magalhaes"
+            ]
+          }
+        ]
+      },
+      {
+        "manager": "TrustTheProcessFC",
+        "stacks": [
+          {
+            "club": "LEE",
+            "players": [
+              "James Trafford",
+              "Gabriel Gudmundsson"
+            ]
+          }
+        ]
+      }
+    ],
+    "spread_gain": 0.02709087214106809,
+    "weekly_sd": 18.91088588454469
   },
   "weeks_loaded": [
     "GW1",

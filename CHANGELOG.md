@@ -7,6 +7,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Edge Lab: which line decides matches.** Each verified game's official margin split by line (keeper, defence,
+  midfield, attack): each line's share of the margin variance with a bootstrap interval, and how often the side that
+  won the line won the game. Only games where both stored XIs, after autosubs, reproduce the official scores
+  (`flips.verified_lineups`, shared with the lineup-leak code).
+- **Edge Lab: same-club keeper and defenders.** Lists every manager's same-club keeper/defender pairs in the latest
+  stored XI (the one pairing whose weekly scores move together), and shows from the league's own weekly spread how
+  little a weaker side gains by doubling its swing.
 - **Forecast record** ([ADR 0012](docs/adr/0012-forecast-log-and-opponent-lineup-habits.md)): every game of the
   coming gameweek is forecast by both methods (players, score history) and logged to `data/forecasts/<season>.json`
   before it is played: `kbp ingest` logs the next week, `kbp forecast` on demand, and the first forecast for a week
