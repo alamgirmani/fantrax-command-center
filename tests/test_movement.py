@@ -6,6 +6,8 @@ import pytest
 
 from kbp.analytics import claims, movement_board, timeline
 from kbp.domain import rules
+from kbp.ingest import csv_parsers
+from kbp.paths import RAW_SEASON
 from kbp.records import Manager, Pid
 
 
@@ -92,6 +94,41 @@ def test_failed_bids_carry_string_dates_so_the_state_validates():
     ]
     failed = claims.pair_claims(rows, {}, lambda pid: None)["failedBids"]
     assert [f["dt"] for f in failed] == ["2026-11-03 18:30:00", ""]
+
+
+def _claim(gw, type_, player, run, bid=1.0):
+    return {"gw": gw, "type": type_, "player": player, "manager": "A", "bid": bid, "dateRaw": run, "dt": None, "__i": 0}
+
+
+def test_a_failed_bid_takes_the_gameweek_of_its_waiver_run():
+    """Regression: Fantrax leaves Gameweek blank on a lost bid, so every failed bid used to be stored with gw ''."""
+    tue, thu, empty = "Tue Dec 1, 2026, 6:30PM", "Thu Dec 3, 2026, 6:30PM", "Fri Dec 4, 2026, 6:30PM"
+    rows = [
+        _claim("13", "Claim", "Won", tue),
+        _claim("", "Claim", "Lost Tuesday", tue, bid=9.0),
+        _claim("14", "Claim", "Won Thursday", thu),
+        _claim("", "Claim", "Lost Thursday", thu),
+        _claim("", "Claim", "Lost alone", empty),  # nothing executed in this run: no gameweek to borrow
+        _claim("", "Drop", "Dropped for a lost bid", tue),
+    ]
+    failed = claims._failed_bids(rows)
+    assert [(f["player"], f["gw"]) for f in failed] == [
+        ("Lost Tuesday", "13"),
+        ("Lost Thursday", "14"),
+        ("Lost alone", ""),
+    ]
+
+
+def test_a_run_whose_executed_claims_disagree_lends_no_gameweek():
+    run = "Tue Dec 1, 2026, 6:30PM"
+    rows = [_claim("13", "Claim", "One", run), _claim("14", "Claim", "Two", run), _claim("", "Claim", "Lost", run)]
+    assert claims._failed_bids(rows)[0]["gw"] == ""
+
+
+def test_every_failed_bid_in_the_frozen_claims_export_gets_a_gameweek():
+    text = (RAW_SEASON / "gw09" / "claims_cumulative.csv").read_text(encoding="utf-8")
+    failed = claims._failed_bids(csv_parsers.parse_claims_file(text)["rows"])
+    assert failed and all(f["gw"] for f in failed)
 
 
 def test_players_cut_before_gw1_still_have_their_auction_stint(season):

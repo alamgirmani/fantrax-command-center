@@ -10,11 +10,27 @@ from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
 from kbp.records import ClaimPair, FailedBid, Manager, Pid, Row
 
 
+def _run_gameweeks(rows: Sequence[Row]) -> dict[str, str]:
+    """{waiver run (its raw date): gameweek}, from the executed rows; a run whose rows disagree is left out."""
+    seen: dict[str, set[str]] = {}
+    for r in rows:
+        if r["gw"] != "":
+            seen.setdefault(r.get("dateRaw", ""), set()).add(r["gw"])
+    return {run: next(iter(gws)) for run, gws in seen.items() if len(gws) == 1}
+
+
 def _failed_bids(rows: Sequence[Row]) -> list[Row]:
-    """A claim with no gameweek is one that lost the bid. Dates become strings here, the form the state stores, and
-    the parse-order tiebreaker (`__i`) stays behind: it is a sorting helper, not part of the record."""
+    """A claim with no gameweek is one that lost the bid: Fantrax leaves the Gameweek column blank for it. Its
+    gameweek is the one the executed claims of the same waiver run (same date and time) went to; it stays blank
+    when nothing in that run executed. Dates become strings here, the form the state stores, and the parse-order
+    tiebreaker (`__i`) stays behind: it is a sorting helper, not part of the record."""
+    runs = _run_gameweeks(rows)
     return [
-        {**{k: v for k, v in r.items() if k != "__i"}, "dt": str(r["dt"]) if r["dt"] else ""}
+        {
+            **{k: v for k, v in r.items() if k != "__i"},
+            "dt": str(r["dt"]) if r["dt"] else "",
+            "gw": runs.get(r.get("dateRaw", ""), ""),
+        }
         for r in rows
         if r["gw"] == "" and r["type"] == "Claim"
     ]

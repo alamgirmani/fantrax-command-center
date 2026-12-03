@@ -53,6 +53,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   board is rebuilt when that file changes. The tab count is seven.
 
 ### Fixed
+- Failed waiver bids are stored with their gameweek. Fantrax leaves the Gameweek column blank on a lost bid (that blank
+  is how a failed bid is recognised), so all 39 had `gw` empty; each now takes the gameweek of the executed claims in
+  the same waiver run, and stays blank only if nothing in that run executed. The live state was refreshed through the
+  same code; `kbp replay --strict` shows 0 differences.
 - CI failed on every push: the Edge Lab golden test compared floats exactly, and a least-squares interval differs in
   its last bits between machines (BLAS). Golden files now compare to 9 significant digits.
 - Windows: `kbp build` ran the tests with `python3`, which Windows does not have, and 106 file reads and writes used
