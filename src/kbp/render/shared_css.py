@@ -22,5 +22,5 @@ def extract_shared_css() -> str:
     source of truth every tab (live Command Center and the standalone Live
     Auction Assistant alike) reskins into. Both read this same file directly
     at build time, so it can never drift out of sync between the two."""
-    with open(DESIGN_CSS) as f:
+    with open(DESIGN_CSS, encoding="utf-8") as f:
         return f.read()

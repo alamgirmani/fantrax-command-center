@@ -16,6 +16,7 @@ import importlib
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -25,6 +26,7 @@ from pathlib import Path
 from kbp.analytics.season import Season
 from kbp.boards import BOARDS, Board, to_json
 from kbp.guards import check_guards
+from kbp.ingest import loaders
 from kbp.paths import BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
 from kbp.records import Log, Manifest
 from kbp.render import command_center
@@ -55,7 +57,7 @@ def write_atomic(path: str | Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())
@@ -110,7 +112,7 @@ def module_closure(module: str) -> list[Path]:
         seen.add(m)
         if (f := _module_file(m)) is not None:
             files.add(f)
-            todo += _kbp_imports(ast.parse(f.read_text()))
+            todo += _kbp_imports(ast.parse(f.read_text(encoding="utf-8")))
     return sorted(files)
 
 
@@ -145,7 +147,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "next_opponent",
         "tab_next_opponent.html",
         ["@code/kbp/render/templates/*"],
-        ["next_opponent", "bias_map", "player_movement", "efficiency"],
+        ["next_opponent", "forecast_record", "bias_map", "player_movement", "efficiency"],
     ),
     ("swot_behavior", "tab_swot_behavior.html", ["@code/kbp/render/templates/*"], ["edge_lab", "edge_form"]),
     ("league_tables", "tab_league_tables.html", ["@code/kbp/render/templates/*"], ["luck_tables"]),
@@ -170,7 +172,7 @@ def _board_fn(board: Board) -> Callable[[], str]:
 
 def _tab_fn(modname: str, needs: Sequence[str]) -> Callable[[], str]:
     def run() -> str:
-        boards = {n: json.loads((DATA_OUT / f"{n}.json").read_text()) for n in needs}
+        boards = {n: json.loads((DATA_OUT / f"{n}.json").read_text(encoding="utf-8")) for n in needs}
         return importlib.import_module(f"kbp.render.tabs.{modname}").build_page(Season(), boards)
 
     return run
@@ -178,7 +180,7 @@ def _tab_fn(modname: str, needs: Sequence[str]) -> Callable[[], str]:
 
 def _shell_fn() -> str:
     path = command_center.build(out_path=CORE)
-    return Path(path).read_text()
+    return Path(path).read_text(encoding="utf-8")
 
 
 def targets() -> list[Target]:
@@ -225,7 +227,7 @@ def build_targets(force: bool = False, log: Log = print) -> dict[str, str]:
         h = target_hash(t, hashes)
         hashes[t.name] = h
         stamp = STAMPS / (t.name.replace(":", "_") + ".sha")
-        if not force and t.out.exists() and stamp.exists() and stamp.read_text() == h:
+        if not force and t.out.exists() and stamp.exists() and stamp.read_text(encoding="utf-8") == h:
             result[t.name] = "up to date"
         else:
             text = t.fn()
@@ -257,7 +259,7 @@ def working_tree_changes() -> list[str]:
 
 
 def make_manifest(prev: Manifest | None = None) -> Manifest:
-    state = json.loads(STATE_PATH.read_text())
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     inputs = {str(p.relative_to(ROOT)): sha256_file(p) for p in expand(["data/raw/**/*", STATE_REL, "config/**/*"])}
     config_hash = hashlib.sha256(b"".join(sha256_file(p).encode() for p in expand(["config/**/*"]))).hexdigest()
     core: Manifest = {
@@ -284,26 +286,58 @@ def footer_line(m: Manifest) -> str:
 
 
 def stamp_shell() -> Manifest:
-    prev = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else None
+    prev = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else None
     m = make_manifest(prev)
     write_atomic(MANIFEST, json.dumps(m, indent=2, sort_keys=True))
-    html = CORE.read_text().replace(BUILD_STAMP_TOKEN, footer_line(m))
+    html = CORE.read_text(encoding="utf-8").replace(BUILD_STAMP_TOKEN, footer_line(m))
     write_atomic(SHELL_PATH, html)
     return m
 
 
-def run_tests(log: Log = print) -> bool:
+TEST_INPUTS = ["@code/**/*", "tests/**/*", "pyproject.toml", "requirements.lock"]
+
+
+def _tests_hash() -> str:
+    """What a test run depends on. The tests run on a frozen fixture, never the live data, so a new week of data
+    cannot change their outcome: only the code, the tests (with their fixtures) and the dependencies can."""
+    return hash_inputs(f for f in expand(TEST_INPUTS) if ".pytest_cache" not in f.parts)
+
+
+def run_tests(log: Log = print, force: bool = False) -> bool:
+    """Run the test suite, unless it already passed on exactly this code, these tests and these dependencies (the
+    weekly data-only rebuild then takes seconds, not the suite's minutes). `force` runs it regardless."""
     tests = ROOT / "tests"
     if not tests.is_dir():
         return True
+    stamp, h = ROOT / "build" / ".tests-passed", _tests_hash()
+    if not force and stamp.exists() and stamp.read_text(encoding="utf-8") == h:
+        log("  pytest: skipped, passed already on this code, these tests and these dependencies")
+        return True
     log("  pytest")
-    return subprocess.run(["python3", "-m", "pytest", "-q", "-x", "--cov=kbp", str(tests)], cwd=ROOT).returncode == 0
+    cmd = [sys.executable, "-m", "pytest", "-q", "-x", "--cov=kbp", str(tests)]
+    ok = subprocess.run(cmd, cwd=ROOT).returncode == 0
+    if ok:
+        write_atomic(stamp, h)
+    return ok
+
+
+def stale_lock_warning(lock_gw: int | None, through_gw: int) -> str | None:
+    """A warning when the newest roster lock is for a gameweek already played. Ownership can come from a newer
+    Players export, but the lineup (who is in the ACTIVE slots) only comes from a lock, so the lineup-aware
+    numbers would describe a lineup that no longer exists."""
+    if lock_gw is None or lock_gw > through_gw:
+        return None
+    nxt = through_gw + 1
+    return (
+        f"  WARNING: the newest roster lock is for GW{lock_gw} but the next gameweek is GW{nxt}; the lineup-aware "
+        f"numbers use an old lineup. Pull rosters_gw{nxt} into data/raw/<season>/api/."
+    )
 
 
 def run(force: bool = False, verify_browser: bool = True, tests: bool = True, log: Log = print) -> bool:
     """Order: tests, build, guards, browser check. Any failure stops delivery."""
     log("=== kbp build ===")
-    if tests and not run_tests(log):
+    if tests and not run_tests(log, force=force):
         log("=== tests FAILED; nothing built ===")
         return False
     build_targets(force=force, log=log)
@@ -311,7 +345,10 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     m = stamp_shell()
     changed = SHELL_PATH.read_bytes() != before
     log(f"  {footer_line(m).replace('&middot;', '-')}")
-    ok = check_guards(SHELL_PATH.read_text(), log)
+    stale = stale_lock_warning(loaders.roster_lock_gw(), m["through_gw"])
+    if stale:
+        log(stale)
+    ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log)
     if verify_browser and (changed or force):
         ok = verify(SHELL_PATH) and ok
     log("=== build OK ===" if ok else "=== build FAILED verification; do not deliver this file ===")
@@ -330,10 +367,10 @@ def release(log: Log = print) -> bool:
         return False
     if not run(force=False, log=log):
         return False
-    m = json.loads(MANIFEST.read_text())
+    m = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if m["git_dirty"]:  # the build itself must not have touched tracked files
         log("=== release REFUSED: the build left the tree dirty ===")
         return False
-    write_atomic(RELEASE_PATH, publishable(SHELL_PATH.read_text()))
+    write_atomic(RELEASE_PATH, publishable(SHELL_PATH.read_text(encoding="utf-8")))
     log(f"=== release OK: commit {m['git_commit']} -> {RELEASE_PATH} ===")
     return True

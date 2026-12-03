@@ -75,8 +75,10 @@ def test_ingest_folds_the_week_and_reports_where_the_state_now_stands(monkeypatc
         return {"meta": {"weeks_loaded": ["GW9"], "elapsed_gw": 9}}, {}
 
     monkeypatch.setattr(weekly, "run_weekly_update", fake)
+    monkeypatch.setattr(cli, "record_forecast", lambda: called.setdefault("forecast", True))
     assert _run("ingest", "GW9") == 0
     assert called["label"] == "GW9" and "of_csv" in called["inputs"]
+    assert called["forecast"], "a week's ingest logs the next week's forecast"
     assert "state now through GW9, elapsed_gw=9" in capsys.readouterr().out
 
 
@@ -134,7 +136,7 @@ def _old_state_file(tmp_path, state):
     del old["provenance"]
     old["meta"]["schema_version"] = 1
     path = tmp_path / "live.json"
-    path.write_text(json.dumps(old))
+    path.write_text(json.dumps(old), encoding="utf-8")
     return path
 
 
@@ -145,16 +147,40 @@ def test_migrate_upgrades_an_old_state_file_and_keeps_the_previous_copy(monkeypa
     monkeypatch.setattr(cli, "STATE_PATH", path)
     assert _run("migrate") == 0
     assert f"v1 -> v{SCHEMA_VERSION}" in capsys.readouterr().out
-    assert json.loads(path.read_text())["meta"]["schema_version"] == SCHEMA_VERSION
-    assert json.loads((tmp_path / "live.json.prev").read_text())["meta"]["schema_version"] == 1
+    assert json.loads(path.read_text(encoding="utf-8"))["meta"]["schema_version"] == SCHEMA_VERSION
+    assert json.loads((tmp_path / "live.json.prev").read_text(encoding="utf-8"))["meta"]["schema_version"] == 1
 
 
 def test_migrate_leaves_a_current_state_file_alone(monkeypatch, capsys, tmp_path, state):
     import json
 
     path = tmp_path / "live.json"
-    path.write_text(json.dumps(state))
+    path.write_text(json.dumps(state), encoding="utf-8")
     monkeypatch.setattr(cli, "STATE_PATH", path)
     assert _run("migrate") == 0
     assert f"already schema v{SCHEMA_VERSION}" in capsys.readouterr().out
     assert not (tmp_path / "live.json.prev").exists()
+
+
+def test_forecast_logs_the_coming_week_once(monkeypatch, capsys):
+    from kbp.ingest import forecast_log
+
+    logged = []
+
+    def fake_record(week):
+        logged.append(week)
+        return len(logged) == 1
+
+    monkeypatch.setattr(forecast_log, "record", fake_record)
+    assert _run("forecast") == 0 and _run("forecast") == 0
+    out = capsys.readouterr().out
+    assert "logged the GW10 forecast (5 games)" in out and "GW10 forecast already logged" in out
+    assert logged[0]["gw"] == "GW10" and logged[0]["made_on"]
+
+
+def test_forecast_without_a_fixture_cycle_says_what_it_needs(monkeypatch, capsys):
+    from kbp.analytics import forecasts
+
+    monkeypatch.setattr(forecasts, "week_forecast", lambda season: None)
+    assert cli.record_forecast() is False
+    assert "no forecast logged" in capsys.readouterr().out

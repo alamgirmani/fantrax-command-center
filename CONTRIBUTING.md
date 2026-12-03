@@ -9,6 +9,8 @@ python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.lock && pip install -e . --no-deps   # exact, audited versions
 python -m playwright install chromium                            # the browser check of the built page
 ```
+On Windows (PowerShell) the same, with `py -3.13 -m venv .venv` and `.venv\Scripts\Activate.ps1`. Every file the code
+reads or writes names `encoding="utf-8"` (a test enforces it), so nothing depends on the Windows code page.
 `pip install -e ".[dev]"` resolves fresh versions instead; use it only when you mean to update the lock.
 
 ## The loop

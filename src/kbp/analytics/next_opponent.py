@@ -25,7 +25,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
-from kbp.analytics import luck_tables, matchup_sim, wire_board
+from kbp.analytics import flips, luck_tables, matchup_sim, wire_board
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.season import Season
 from kbp.domain import schedule
@@ -290,7 +290,7 @@ def _lineup_view(me: Sequence[Row], expected: Row, choice: Row) -> Row:
     }
 
 
-def _projected(
+def projected_squads(
     state: SeasonState, wire: Mapping[str, Any], scores: Mapping[GwLabel, Mapping[Manager, float]]
 ) -> tuple[dict[Manager, list[Pid]], dict[Manager, list[Row]], dict[Manager, int], float]:
     """(who is on each roster, each squad's projected players at the league's level, how many players of each
@@ -310,6 +310,29 @@ def _projected(
     )
 
 
+def habit_odds(
+    season: Season, mine: Sequence[Row], my_xi: Sequence[int], their_xi: Sequence[Row], opp: Manager
+) -> Row | None:
+    """The win chance once the opponent's lineup habits are counted: his best XI's projection lowered by how many
+    more points a week than the league's typical manager his real lineups leave on the bench (flips.leak_gap,
+    shrunk for sample size). The level adjustment already sets the league's XIs to what the league really scores,
+    so only his distance from the typical leak moves his number. None until he has enough verified weeks."""
+    gap = flips.leak_gap(flips.lineup_leaks(season.state, season.players), opp)
+    plays = sum(p["p_play"] for p in their_xi)
+    if gap is None or not plays:
+        return None
+    shift = gap["gap"] / plays  # per point of chance-to-play, so the XI's expected total moves by exactly `gap`
+    adjusted = [{**p, "mean": p["mean"] - shift} for p in their_xi]
+    projected = sum(p["mean"] * p["p_play"] for p in adjusted)
+    # both on the same simulated weeks (one seed), so `change` is his habits and none of it simulation noise
+    p, p_best_xi = (matchup_sim.win_chance(mine, my_xi, xi) for xi in (adjusted, their_xi))
+    return {**gap, "p": p, "change": round(p - p_best_xi, 4), "projected": round(projected, 1)}
+
+
+def _pick(players: Sequence[Row], xi: Sequence[int]) -> list[Row]:
+    return [players[i] for i in xi]
+
+
 def board(season: Season) -> Row | None:
     """The scouting report for the user's team's next gameweek, or None until the fixture cycle, the squads and the
     form model are all available."""
@@ -321,11 +344,12 @@ def board(season: Season) -> Row | None:
         return None
     me, opp = lg.user_team, schedule.opponent(cycle, next_gw, lg.user_team)
     scores = luck_tables.week_scores(state["matchups"])
-    squads, players, unprojected, offset = _projected(state, wire, scores)
+    squads, players, unprojected, offset = projected_squads(state, wire, scores)
     xi_me, xi_opp = (matchup_sim.best_xi_indices(players[m]) for m in (me, opp))
     if xi_me is None or xi_opp is None:
         return None
-    choice = matchup_sim.lineup_choice(players[me], [players[opp][i] for i in xi_opp])
+    their_xi = _pick(players[opp], xi_opp)
+    choice = matchup_sim.lineup_choice(players[me], their_xi)
     if choice is None:
         return None
     own, theirs = scoreboard(scores, me), scoreboard(scores, opp)
@@ -348,6 +372,7 @@ def board(season: Season) -> Row | None:
         "odds": {
             "player_model": choice["p_expected"],
             "history": history_odds(own, theirs),
+            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp),
             "level_offset": round(offset, 2),
         },
         "lineup": _lineup_view(players[me], sides[0]["xi"], choice),

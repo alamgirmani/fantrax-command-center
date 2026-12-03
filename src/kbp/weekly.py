@@ -177,7 +177,7 @@ def _ingest_matchups(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, 
         weeks = {row["gw"] for row in inputs.api_matchups}
         provenance.record_matchups(state, weeks, {"kind": "api_pull", "file": inputs.api_matchups_file})
     if inputs.matchups_csv:
-        rows = csvp.parse_gameweek_matchups(inputs.matchups_csv.read_text())
+        rows = csvp.parse_gameweek_matchups(inputs.matchups_csv.read_text(encoding="utf-8"))
         taken = [r for r in rows if r["gw"] == gw_label or r["gw"] not in state["matchups"]]
         state_io.ingest_gameweek_matchups(state, taken)
         provenance.record_matchups(
@@ -197,7 +197,7 @@ def _derive_skipped_matchups(state: SeasonState, gw_label: GwLabel, table_csv: P
             log.warning("no matchups for %s: not derivable (only a single skipped week can be)", ", ".join(declared))
         return
     rows = standings.derive_missing_matchups(
-        missing[0], csvp.parse_league_table(table_csv.read_text()), state["matchups"]
+        missing[0], csvp.parse_league_table(table_csv.read_text(encoding="utf-8")), state["matchups"]
     )
     if rows is None:
         log.warning("%s matchups could not be derived from the league table", missing[0])
@@ -227,8 +227,8 @@ def _ingest_player_stats(
     """Cumulative season totals for this GW; re-running the same label overwrites rather than duplicates."""
     if not (of_csv_path or gk_csv_path):
         return
-    of_text = of_csv_path.read_text() if of_csv_path else None
-    gk_text = gk_csv_path.read_text() if gk_csv_path else None
+    of_text = of_csv_path.read_text(encoding="utf-8") if of_csv_path else None
+    gk_text = gk_csv_path.read_text(encoding="utf-8") if gk_csv_path else None
     week = csvp.load_week(of_text, gk_text, gw_label)
     state["player_weeks"] = [w for w in state["player_weeks"] if w["label"] != gw_label]
     state["player_weeks"] = _in_gameweek_order([*state["player_weeks"], week], lambda w: w["label"])
@@ -239,7 +239,7 @@ def _ingest_claims(
 ) -> None:
     if not claims_csv_path:
         return
-    cf = csvp.parse_claims_file(claims_csv_path.read_text())
+    cf = csvp.parse_claims_file(claims_csv_path.read_text(encoding="utf-8"))
     if not cf["ok"]:
         log.warning("claims file did not parse: %s", cf.get("error"))
         return
@@ -271,7 +271,7 @@ def _ingest_trades(
 ) -> None:
     if not trades_csv_path:
         return
-    tf = csvp.parse_trades_file(trades_csv_path.read_text())
+    tf = csvp.parse_trades_file(trades_csv_path.read_text(encoding="utf-8"))
     if not tf["ok"]:
         log.warning("trades file did not parse: %s", tf.get("error"))
         return
@@ -290,7 +290,7 @@ def _ingest_trades(
 def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path: Path | None) -> None:
     if not standings_csv_path:
         return
-    sf = csvp.parse_standings_file(standings_csv_path.read_text())
+    sf = csvp.parse_standings_file(standings_csv_path.read_text(encoding="utf-8"))
     if not sf["ok"]:
         log.warning("standings file did not parse: %s", sf.get("error"))
         return
@@ -335,7 +335,7 @@ def _lineups_from_api(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs)
 def _lineups_from_roster_files(
     state: SeasonState, gw_label: GwLabel, paths: Mapping[Manager, Path]
 ) -> dict[Manager, set[Pid]]:
-    by_manager = {mgr: csvp.parse_team_roster_file(path.read_text()) for mgr, path in paths.items()}
+    by_manager = {mgr: csvp.parse_team_roster_file(path.read_text(encoding="utf-8")) for mgr, path in paths.items()}
     state_io.ingest_team_rosters(state, gw_label, by_manager)
     for mgr, path in paths.items():
         provenance.record_lineups(state, gw_label, [mgr], {"kind": "roster_csv", "file": path.name})

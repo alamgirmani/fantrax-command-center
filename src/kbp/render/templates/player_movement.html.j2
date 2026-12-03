@@ -17,7 +17,7 @@
 {% else %}
 <div class="card">
   <h2>Patient hunters &mdash; free-agent snipes vs. paid bids</h2>
-  <p class="card-sub">A $0 bid is a free grab (the FA pool opens with no bid once Friday&rsquo;s clear leaves a player unclaimed). High free share is good timing or quick reflexes; check the right-hand column for whether the grabs produced.</p>
+  <p class="card-sub">A $0 bid is a free grab (the FA pool opens with no bid once Friday&rsquo;s clear leaves a player unclaimed). High free share is good timing or quick reflexes; check the right-hand column for whether the grabs produced: each pick shows only the points he scored for that manager after that pickup, so a player picked up twice is two separate stints.</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Free grabs</th><th class="num">Paid claims</th><th class="num">Free share</th><th class="num">$ spent on paid claims</th><th>Best free grabs so far</th></tr></thead><tbody>
 {% for r in board.snipers %}
 <tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.free }}</td><td class="num">{{ r.paid }}</td><td class="num">{{ r.free_share_pct | f1 }}%</td><td class="num">{{ r.paid_spend | money }}</td><td>{% for p in r.best_picks %}{{ p.player }} ({{ p.pts | f1 }}pt){{ ", " if not loop.last }}{% else %}&mdash;{% endfor %}</td></tr>

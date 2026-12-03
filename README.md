@@ -55,6 +55,7 @@ How the pieces fit, and why: `docs/repo-architecture.md` and the decision record
 # drop the week's exports into data/raw/2026-27/gwNN/ (outfield.csv, goalkeepers.csv, claims_cumulative.csv,
 # standings_detailed.csv, standings.csv, trades_cumulative.csv) and API pulls into data/raw/2026-27/api/
 kbp ingest GW10      # fold the week into data/state (validated, atomic, previous copy kept as .prev)
+kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
 kbp build            # pytest -> build what changed -> regression guards -> browser check
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state
@@ -67,12 +68,10 @@ Overrides that the data cannot detect (an injury, a departure) go in `config/ove
 `KBP_ROOT` points the tool at another checkout or league tree. `build/manifest.json` records the commit, the
 data week and a hash of every input behind the page; the footer shows a one-line version of it.
 Setup: `pip install -r requirements.lock && pip install -e . --no-deps` (exact versions), or
-`pip install -e ".[dev]"` to resolve fresh ones.
+`pip install -e ".[dev]"` to resolve fresh ones. Windows works the same way (see `CONTRIBUTING.md`).
 
 ## Known gaps
 
-- CI is defined (`.github/workflows/`) but only runs once the repo is pushed to a host; until then the same gates run
-  locally with `pytest`.
 - `kbp replay` rebuilds GW1-GW9 from `data/raw` and reproduces stats, standings, matchups, claims and trades. Lineups
   are rebuilt from the lineup-change log (ADR 0004); eleven manager-weeks stay more than three points off the
   official score, and GW5/GW6 still lack a valid rebuild for a manager or two. A fresh claims/trades export and GW10

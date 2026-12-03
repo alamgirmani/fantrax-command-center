@@ -49,7 +49,7 @@ def test_bad_state_never_replaces_a_good_file(tmp_path, state, mutable_state):
 
 def test_corrupt_json_fails_to_load(tmp_path):
     p = tmp_path / "s.json"
-    p.write_text('{"meta": ')
+    p.write_text('{"meta": ', encoding="utf-8")
     with pytest.raises(json.JSONDecodeError):
         load_state(json_path=p)
 

@@ -15,7 +15,7 @@ from tests import quality as q
 
 @pytest.fixture(scope="module")
 def baseline():
-    return json.loads(q.BASELINE.read_text())
+    return json.loads(q.BASELINE.read_text(encoding="utf-8"))
 
 
 def test_no_dead_code():
@@ -38,9 +38,9 @@ def test_the_import_graph_is_acyclic():
 def test_the_cycle_detector_finds_a_cycle(tmp_path, monkeypatch):
     pkg = tmp_path / "kbp"
     pkg.mkdir()
-    (pkg / "a.py").write_text("from kbp import b\n")
-    (pkg / "b.py").write_text("def f():\n    from kbp import a\n")
-    (pkg / "c.py").write_text("from kbp import a\n")
+    (pkg / "a.py").write_text("from kbp import b\n", encoding="utf-8")
+    (pkg / "b.py").write_text("def f():\n    from kbp import a\n", encoding="utf-8")
+    (pkg / "c.py").write_text("from kbp import a\n", encoding="utf-8")
     monkeypatch.setattr(q, "SRC", tmp_path)
     monkeypatch.setattr(q, "PKG", pkg)
     assert q.import_cycles() == [["kbp.a", "kbp.b"]]
@@ -69,10 +69,26 @@ def test_the_complexity_gate_flags_a_tangle(tmp_path, monkeypatch):
     pkg = tmp_path / "kbp"
     pkg.mkdir()
     branches = "\n".join(f"    if x == {i}:\n        return {i}" for i in range(12))
-    (pkg / "tangle.py").write_text(f"def f(x):\n{branches}\n    return -1\n\ndef g(x):\n    return x\n")
+    (pkg / "tangle.py").write_text(
+        f"def f(x):\n{branches}\n    return -1\n\ndef g(x):\n    return x\n", encoding="utf-8"
+    )
     monkeypatch.setattr(q, "SRC", tmp_path)
     monkeypatch.setattr(q, "PKG", pkg)
     assert q.complex_functions() == ["kbp.tangle:f (13)"]
+
+
+def test_every_text_file_call_names_its_encoding():
+    """The platform default is cp1252 on Windows: without encoding="utf-8" an accented name breaks the build there."""
+    assert q.unspecified_encodings() == []
+
+
+def test_the_encoding_gate_flags_a_platform_default(tmp_path):
+    (tmp_path / "m.py").write_text(
+        "open(p)\nopen(p, 'rb')\nopen(p, encoding='utf-8')\np.read_text()\np.write_text(s, **kw)\n"
+        "tarfile.open(p)\nos.fdopen(fd, 'w')\np.open(mode='wb')\n",
+        encoding="utf-8",
+    )
+    assert q.unspecified_encodings([tmp_path]) == ["m.py:1", "m.py:4", "m.py:7"]
 
 
 def test_the_package_type_checks_with_every_function_annotated():
@@ -95,7 +111,9 @@ def test_only_the_process_edges_read_the_active_league():
     """Analysis takes a League argument. Only the code that chooses the league may read the default."""
     allowed = {"kbp.cli", "kbp.weekly", "kbp.analytics.season", "kbp.ingest.csv_parsers", "kbp.league"}
     readers = {
-        name for name, f in q.modules() if any(_reads_active_league(n) for n in ast.walk(ast.parse(f.read_text())))
+        name
+        for name, f in q.modules()
+        if any(_reads_active_league(n) for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))))
     }
     assert readers <= allowed, f"read the active league directly: {sorted(readers - allowed)}"
 
@@ -108,7 +126,7 @@ def test_analytics_never_touches_the_disk_itself():
     dealt with in one place and every board can be tested from plain data."""
     offenders = []
     for path in sorted((q.PKG / "analytics").glob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call):
                 fn = node.func
                 name = fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else None

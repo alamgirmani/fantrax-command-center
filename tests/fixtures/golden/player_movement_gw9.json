@@ -751,16 +751,16 @@
     {
       "best_picks": [
         {
-          "player": "Ben White",
-          "pts": 52.5
+          "player": "Julio Enciso",
+          "pts": 92.0
         },
         {
-          "player": "Sven Botman",
-          "pts": 47.5
+          "player": "Charalampos Kostoulas",
+          "pts": 76.5
         },
         {
-          "player": "Jay da Silva",
-          "pts": 44.5
+          "player": "Oscar Bobb",
+          "pts": 44.0
         }
       ],
       "free": 28,
@@ -772,16 +772,16 @@
     {
       "best_picks": [
         {
-          "player": "Ben White",
-          "pts": 84.5
+          "player": "Anan Khalaili",
+          "pts": 31.5
         },
         {
           "player": "Lewis Dunk",
-          "pts": 43.0
+          "pts": 30.75
         },
         {
-          "player": "Alexis Mac Allister",
-          "pts": 42.0
+          "player": "Ruben Dias",
+          "pts": 27.0
         }
       ],
       "free": 13,
@@ -793,16 +793,16 @@
     {
       "best_picks": [
         {
-          "player": "Nobel Mendy",
-          "pts": 48.75
+          "player": "Zion Suzuki",
+          "pts": 51.75
         },
         {
-          "player": "Nilson Angulo",
-          "pts": 44.0
+          "player": "Jorgen Strand Larsen",
+          "pts": 29.5
         },
         {
           "player": "Mateus Fernandes",
-          "pts": 33.0
+          "pts": 24.5
         }
       ],
       "free": 11,
@@ -814,16 +814,16 @@
     {
       "best_picks": [
         {
-          "player": "Kristoffer Ajer",
-          "pts": 69.25
+          "player": "Emiliano Martinez",
+          "pts": 58.5
         },
         {
-          "player": "Senne Lammens",
-          "pts": 41.0
+          "player": "Kristoffer Ajer",
+          "pts": 26.5
         },
         {
           "player": "Djordje Petrovic",
-          "pts": 35.25
+          "pts": 15.5
         }
       ],
       "free": 10,
@@ -835,16 +835,16 @@
     {
       "best_picks": [
         {
-          "player": "Emiliano Martinez",
-          "pts": 58.5
+          "player": "Antonin Kinsky",
+          "pts": 48.25
         },
         {
-          "player": "Antonin Kinsky",
-          "pts": 33.5
+          "player": "Ibrahim Mbaye",
+          "pts": 24.0
         },
         {
           "player": "Mason Mount",
-          "pts": 17.5
+          "pts": 12.5
         }
       ],
       "free": 8,
@@ -856,16 +856,16 @@
     {
       "best_picks": [
         {
-          "player": "Malick Yalcouye",
-          "pts": 55.5
+          "player": "Jeremy Jacquet",
+          "pts": 76.75
         },
         {
-          "player": "Joe Willock",
-          "pts": 48.0
+          "player": "Ezri Konsa",
+          "pts": 75.5
         },
         {
           "player": "Pep Chavarr\u00eda",
-          "pts": 27.5
+          "pts": 15.25
         }
       ],
       "free": 8,
@@ -877,16 +877,16 @@
     {
       "best_picks": [
         {
-          "player": "Timothy Castagne",
-          "pts": 32.25
+          "player": "Emiliano Buendia",
+          "pts": 47.0
         },
         {
-          "player": "Emiliano Buendia",
-          "pts": 8.5
+          "player": "Timothy Castagne",
+          "pts": 12.5
         },
         {
           "player": "Louie Koumas",
-          "pts": 7.0
+          "pts": 2.5
         }
       ],
       "free": 4,
@@ -899,15 +899,15 @@
       "best_picks": [
         {
           "player": "Bart Verbruggen",
-          "pts": 95.75
+          "pts": 23.0
         },
         {
-          "player": "Conor Gallagher",
-          "pts": 3.5
+          "player": "Eli Kroupi",
+          "pts": 15.0
         },
         {
           "player": "Dejan Kulusevski",
-          "pts": 2.0
+          "pts": 7.0
         }
       ],
       "free": 4,
@@ -919,16 +919,16 @@
     {
       "best_picks": [
         {
-          "player": "Ehor Yarmolyuk",
-          "pts": 30.5
-        },
-        {
           "player": "Noah Sadiki",
-          "pts": 21.5
+          "pts": 5.5
         },
         {
           "player": "Rico Lewis",
           "pts": 1.0
+        },
+        {
+          "player": "Ehor Yarmolyuk",
+          "pts": 0.0
         }
       ],
       "free": 3,
@@ -941,7 +941,7 @@
       "best_picks": [
         {
           "player": "Tyrique George",
-          "pts": 38.5
+          "pts": 21.0
         }
       ],
       "free": 1,

@@ -12,7 +12,7 @@ from kbp import league as league_config
 from kbp.analytics import form_model, timeline, waivers
 from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
-from kbp.ingest import loaders, state_io
+from kbp.ingest import forecast_log, loaders, state_io
 from kbp.league import League
 from kbp.paths import STATE_PATH
 from kbp.records import DraftPick, Manager, PlayerIndex, PlayerWeek, Row, SeasonState, Timeline
@@ -26,6 +26,11 @@ class Season:
     @cached_property
     def state(self) -> SeasonState:
         return state_io.load_state_or_empty(self.state_path)
+
+    @cached_property
+    def forecast_log(self) -> list[Row]:
+        """Every gameweek's logged forecasts (kbp.ingest.forecast_log), oldest first."""
+        return forecast_log.load()
 
     @cached_property
     def players_orig(self) -> PlayerIndex:

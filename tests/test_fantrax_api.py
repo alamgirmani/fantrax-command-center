@@ -9,7 +9,7 @@ from kbp.paths import API_DIR
 
 
 def _load(name):
-    return json.loads((API_DIR / name).read_text())
+    return json.loads((API_DIR / name).read_text(encoding="utf-8"))
 
 
 def test_matchups_with_unknown_teams_are_skipped(lg):

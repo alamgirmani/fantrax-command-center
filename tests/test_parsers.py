@@ -12,7 +12,7 @@ GW9 = RAW_SEASON / "gw09"
 
 
 def _read(name):
-    return (GW9 / name).read_text()
+    return (GW9 / name).read_text(encoding="utf-8")
 
 
 # ---- the real exports round-trip into the stored state ----

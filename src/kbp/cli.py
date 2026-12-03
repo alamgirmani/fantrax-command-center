@@ -32,6 +32,32 @@ def cmd_ingest(args: argparse.Namespace) -> int:
         return 0
     state, _ = weekly.run_weekly_update(label, inputs)
     print(f"state now through {state['meta']['weeks_loaded'][-1]}, elapsed_gw={state['meta']['elapsed_gw']}")
+    record_forecast()
+    return 0
+
+
+def record_forecast() -> bool:
+    """Log the coming gameweek's forecast unless one is already logged; the first forecast for a week counts."""
+    from datetime import date
+
+    from kbp.analytics import forecasts
+    from kbp.analytics.season import Season
+    from kbp.ingest import forecast_log
+
+    week = forecasts.week_forecast(Season())
+    if week is None:
+        print("no forecast logged: needs the fixture cycle, a roster snapshot and the form model")
+        return False
+    if not forecast_log.record({**week, "made_on": date.today().isoformat()}):
+        print(f"{week['gw']} forecast already logged; the first one stands")
+        return False
+    print(f"logged the {week['gw']} forecast ({len(week['games'])} games)")
+    return True
+
+
+def cmd_forecast(args: argparse.Namespace) -> int:
+    """Log the coming gameweek's forecast for every game, to be scored once it is played."""
+    record_forecast()
     return 0
 
 
@@ -90,7 +116,7 @@ def cmd_migrate(args: argparse.Namespace) -> int:
     from kbp.ingest.schema import SCHEMA_VERSION
     from kbp.ingest.state_io import load_state, save_state
 
-    on_disk = json.loads(STATE_PATH.read_text())["meta"].get("schema_version", 1)
+    on_disk = json.loads(STATE_PATH.read_text(encoding="utf-8"))["meta"].get("schema_version", 1)
     if on_disk == SCHEMA_VERSION:
         print(f"{STATE_PATH.name} is already schema v{SCHEMA_VERSION}")
         return 0
@@ -153,6 +179,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_migrate)
     p = sub.add_parser("release", help="build the publishable page; refuses unless everything is committed")
     p.set_defaults(fn=cmd_release)
+    p = sub.add_parser("forecast", help="log the coming gameweek's forecasts, to be scored once it is played")
+    p.set_defaults(fn=cmd_forecast)
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)
     args = ap.parse_args(argv)
