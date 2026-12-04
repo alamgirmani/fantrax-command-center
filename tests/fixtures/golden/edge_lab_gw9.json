@@ -354,6 +354,91 @@
     "wLast": 0.1437677758858173,
     "wSeason": 0.28173344739211764
   },
+  "rescue": {
+    "league_per_week": 2.087719298245614,
+    "managers": [
+      {
+        "manager": "Masters xi",
+        "per_week": 4.6,
+        "pts": 23.0,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 5
+      },
+      {
+        "manager": "Sutta_Vada_London",
+        "per_week": 4.5,
+        "pts": 36.0,
+        "subs": 4,
+        "uncovered": 0,
+        "weeks": 8
+      },
+      {
+        "manager": "TrustTheProcessFC",
+        "per_week": 4.0,
+        "pts": 12.0,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 3
+      },
+      {
+        "manager": "Red Pichu1117",
+        "per_week": 3.6875,
+        "pts": 29.5,
+        "subs": 2,
+        "uncovered": 0,
+        "weeks": 8
+      },
+      {
+        "manager": "Pontifex \u269c\ufe0f",
+        "per_week": 1.7916666666666667,
+        "pts": 10.75,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 6
+      },
+      {
+        "manager": "Grey Wardens",
+        "per_week": 0.6,
+        "pts": 3.0,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 5
+      },
+      {
+        "manager": "Emperors United",
+        "per_week": 0.4166666666666667,
+        "pts": 2.5,
+        "subs": 1,
+        "uncovered": 1,
+        "weeks": 6
+      },
+      {
+        "manager": "Goal Digger's XI",
+        "per_week": 0.375,
+        "pts": 2.25,
+        "subs": 1,
+        "uncovered": 1,
+        "weeks": 6
+      },
+      {
+        "manager": "Feviquick 11",
+        "per_week": 0.0,
+        "pts": 0,
+        "subs": 0,
+        "uncovered": 0,
+        "weeks": 5
+      },
+      {
+        "manager": "Building Contrect",
+        "per_week": 0.0,
+        "pts": 0,
+        "subs": 0,
+        "uncovered": 0,
+        "weeks": 5
+      }
+    ]
+  },
   "schedule_luck": [
     {
       "actualPts": 21,
@@ -597,6 +682,7 @@
     "spread_gain": 0.02709087214106809,
     "weekly_sd": 18.91088588454469
   },
+  "swaps": null,
   "weeks_loaded": [
     "GW1",
     "GW2",

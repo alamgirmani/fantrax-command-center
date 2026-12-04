@@ -166,19 +166,30 @@ def run_weekly_update(
     return state, computed
 
 
+def _csv_matchups_to_take(state: SeasonState, gw_label: GwLabel, export: Path) -> list[Matchup]:
+    """The export's blocks to store: the run's own gameweek, and earlier ones not stored yet; never a later one."""
+    own = gameweek.number(gw_label) or 0
+    rows = csvp.parse_gameweek_matchups(export.read_text(encoding="utf-8"))
+    return [
+        r
+        for r in rows
+        if (gameweek.number(r["gw"]) or 0) <= own and (r["gw"] == gw_label or r["gw"] not in state["matchups"])
+    ]
+
+
 def _ingest_matchups(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, lg: League) -> None:
     """The API pull goes in first, then the CSV on top. The API is often pulled before Fantrax finalises a
     week's scores (GW8's pull was up to 2.75 points off), and the CSV is exported later, so the CSV's block for
     the run's own gameweek replaces whatever the API said. The CSV also restates the previous gameweek,
     sometimes a point off what the standings were built on (GW2-GW4), so earlier blocks are filled in only when
-    missing, never overwritten."""
+    missing, never overwritten. From GW13 the export also lists the coming gameweek's fixtures with 0-0 scores;
+    a block after the run's own gameweek has not been played, so it is never stored."""
     if inputs.api_matchups:
         state_io.ingest_gameweek_matchups(state, inputs.api_matchups)
         weeks = {row["gw"] for row in inputs.api_matchups}
         provenance.record_matchups(state, weeks, {"kind": "api_pull", "file": inputs.api_matchups_file})
     if inputs.matchups_csv:
-        rows = csvp.parse_gameweek_matchups(inputs.matchups_csv.read_text(encoding="utf-8"))
-        taken = [r for r in rows if r["gw"] == gw_label or r["gw"] not in state["matchups"]]
+        taken = _csv_matchups_to_take(state, gw_label, inputs.matchups_csv)
         state_io.ingest_gameweek_matchups(state, taken)
         provenance.record_matchups(
             state, {r["gw"] for r in taken}, {"kind": "matchups_csv", "file": inputs.matchups_csv.name}

@@ -123,6 +123,8 @@ UNIQUE_CARD_TITLES = [
     "How these odds have done",
     "Same-club keeper and defenders &mdash; one bet placed twice",
     "Which line decides matches?",
+    "Do lineup swaps pick the better player?",
+    "What does the bench give back? &mdash; autosub points",
     "Holding-too-long watch",
     "Live cost-points list &amp; auction/waiver efficiency",
     "Manager drop-pattern scorecard",

@@ -9,10 +9,11 @@ from pathlib import Path
 import pandas as pd
 
 from kbp import league as league_config
-from kbp.analytics import form_model, timeline, waivers
+from kbp.analytics import edge_edits, form_model, timeline, waivers
 from kbp.analytics import players as aplayers
 from kbp.domain import players as dplayers
 from kbp.ingest import forecast_log, loaders, state_io
+from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.league import League
 from kbp.paths import STATE_PATH
 from kbp.records import DraftPick, Manager, PlayerIndex, PlayerWeek, Row, SeasonState, Timeline
@@ -31,6 +32,12 @@ class Season:
     def forecast_log(self) -> list[Row]:
         """Every gameweek's logged forecasts (kbp.ingest.forecast_log), oldest first."""
         return forecast_log.load()
+
+    @cached_property
+    def lineup_swaps(self) -> list[edge_edits.Swap]:
+        """Every lineup swap in the newest lineup-change log, with both players named; empty without a log."""
+        names = PlayerNameIndex(dplayers.with_live_players(self.players_orig, self.state["player_weeks"]))
+        return edge_edits.pair_swaps(loaders.load_lineup_log(), names.find)
 
     @cached_property
     def players_orig(self) -> PlayerIndex:

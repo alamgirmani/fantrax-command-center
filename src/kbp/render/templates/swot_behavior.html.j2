@@ -119,6 +119,37 @@
 </div>
 {% endif %}
 
+{% set sw = edge.swaps %}
+{% if not sw %}
+<div class="card">
+  <h2>Do lineup swaps pick the better player?</h2>
+  <p class="card-sub">Waiting for Fantrax's lineup-change log (Transaction History &rarr; Lineup, saved as <code>gwNN/lineup_log_cumulative.csv</code>) with enough swaps where both players played to say anything.</p>
+</div>
+{% else %}
+{% set me = sw.managers | selectattr("manager", "equalto", user) | first %}
+<div class="card">
+  <h2>Do lineup swaps pick the better player?</h2>
+  <p class="card-sub">Every swap in Fantrax's lineup log (one player benched and one brought in by the same manager in the same minute), scored as the points of the player brought in minus the player benched that gameweek. Only swaps where <strong>both players played</strong> count ({{ sw.league.n }} swaps), so a swap is not credited for guessing who would play, only for choosing between two who did. Across the league a swap gains {{ sw.league.mean | signed1 }} points (90% interval {{ sw.league.lo | signed1 }} to {{ sw.league.hi | signed1 }}) and helps {{ sw.league.helped | pct0 }} of the time; a coin flip between the same two players does as well {{ sw.league.p | pct0 }} of the time.{% if me %} {{ user }}: {{ me.mean | signed1 }} per swap over {{ me.n }} swaps (90% interval {{ me.lo | signed1 }} to {{ me.hi | signed1 }}).{% endif %} Trust the interval, not the rank: a manager with a handful of swaps can top the table by chance.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Swaps</th><th class="num">Gain per swap</th><th class="num">90% interval</th><th class="num">Helped</th><th>Read</th></tr></thead><tbody>
+{% for r in sw.managers %}
+{% set tag = {'few': ('pace-normal', 'too few swaps to say'), 'gains': ('pace-cold', 'picks the better player'), 'loses': ('pace-hot', 'picks the worse player'), 'unclear': ('pace-normal', 'not separable from zero')}[r.read] %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.mean | signed1 }}</td><td class="num">{{ r.lo | signed1 }} to {{ r.hi | signed1 }}</td><td class="num">{{ r.helped | pct0 }}</td><td class="{{ tag[0] }}">{{ tag[1] }}</td></tr>
+{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
+{% set br = edge.rescue %}
+{% if br %}
+<div class="card">
+  <h2>What does the bench give back? &mdash; autosub points</h2>
+  <p class="card-sub">When a starter does not play, the league's autosub brings in the bench player with the most points who can play one of his listed positions. On weeks where the stored lineup, after autosubs, reproduces the official score, this is what each bench scored that way, and how many starters who did not play had nobody to cover them. The league average is {{ br.league_per_week | f1 }} points a week. A bench earns these points by holding players who play every week and can cover several positions, not by holding high scorers. Each manager has had only a few autosubs, so read this as what happened, not as a skill.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Weeks</th><th class="num">Autosubs</th><th class="num">Points from autosubs</th><th class="num">Per week</th><th class="num">Absent starters with no cover</th></tr></thead><tbody>
+  {% for r in br.managers %}<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.weeks }}</td><td class="num">{{ r.subs }}</td><td class="num">{{ r.pts | f1 }}</td><td class="num"><b>{{ r.per_week | f1 }}</b></td><td class="num">{{ r.uncovered }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
 {% set ca = edge.alpha %}
 {% if ca %}
 <div class="card">

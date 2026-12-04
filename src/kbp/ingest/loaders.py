@@ -11,7 +11,7 @@ from typing import Any
 
 import pandas as pd
 
-from kbp.ingest import fantrax_api
+from kbp.ingest import fantrax_api, lineup_log
 from kbp.ingest.csv_parsers import canon_mgr, norm_name, to_float
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.paths import API_DIR, RAW_SEASON, REFERENCE, SCORING_RULES
@@ -44,6 +44,12 @@ def load_draft_picks(team_ids: TeamIds, path: Path = API_DIR / "getDraftResults_
 
 
 @cache
+def load_lineup_log(raw_dir: str | Path = RAW_SEASON) -> list[lineup_log.Change]:
+    """Every move in the newest lineup-change log (lineup_log.find_log), oldest first; empty without a log."""
+    log = lineup_log.find_log(raw_dir)
+    return lineup_log.parse_lineup_log(log.read_text(encoding="utf-8")) if log else []
+
+
 def load_scoring_rules() -> dict[str, Any]:
     """The league's scoring rulebook (pulled from Fantrax's getLeagueInfo): {"OF": {pos: {cat: pts}}, "GK": ...}."""
     return json.loads(Path(SCORING_RULES).read_text(encoding="utf-8"))

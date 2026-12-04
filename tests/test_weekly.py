@@ -158,6 +158,19 @@ def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingeste
     assert gws[1] in fresh["matchups"]  # filled in
 
 
+def test_the_coming_gameweeks_zero_zero_block_is_not_stored(ingested, lg, tmp_path):
+    """Regression: from GW13 the standings export also lists the next gameweek's fixtures at 0-0. Stored, it read as
+    a played week of draws (Next Opponent's "last meeting" showed the coming game as 0-0)."""
+    fresh, _, _path = ingested
+    text = (GW9 / "standings.csv").read_text(encoding="utf-8")
+    coming = '"Gameweek 10"\n"Away","FPts","Home","FPts"\n"Feviquick 11","0","Emperors United","0"\n\n'
+    first_block = text.index('"Gameweek ')
+    export = tmp_path / "standings.csv"
+    export.write_text(text[:first_block] + coming + text[first_block:], encoding="utf-8")
+    weekly._ingest_matchups(fresh, "GW9", weekly.WeekInputs(matchups_csv=export), lg)
+    assert "GW10" not in fresh["matchups"] and "GW9" in fresh["matchups"]
+
+
 def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logged(state_copy, caplog):
     stored = json.loads(state_copy.read_text(encoding="utf-8"))
     stored["matchups"]["GW4"][0]["awayFPts"] += 3

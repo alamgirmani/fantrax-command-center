@@ -21,12 +21,14 @@ import io
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
 from kbp.records import ClaimPair, Manager, Pid, RosterItem, TradeEvent
 
 XI_SIZE = 11
+_BENCH = ("Reserve", "Bench")  # the export's word for the bench: "Reserve" until GW12, "Bench" from GW13
 _LOG_TIME = "%a %b %d, %Y, %I:%M%p"  # "Tue Nov 3, 2026, 4:54PM"; the same shape trade events use
 _PLAYER, _CLUB, _MANAGER, _FROM, _TO, _WHEN, _WEEK = 0, 1, 3, 4, 5, 6, 7  # the log has two "Team" columns
 
@@ -55,15 +57,22 @@ class Squad:
         return len(self.starters) == XI_SIZE and self.starters <= self.roster
 
 
+def find_log(raw_dir: str | Path) -> Path | None:
+    """The lineup-change log to use: the cumulative export with the most rows, wherever it sits under gwNN."""
+    files = list(Path(raw_dir).glob("gw*/lineup_log_cumulative*.csv"))
+    return max(files, key=lambda f: (f.read_text(encoding="utf-8").count("\n"), f.name), default=None)
+
+
 Lineups = dict[int, dict[Manager, Squad]]  # {gameweek: {manager: lineup at the end of that gameweek}}
 
 
 def parse_lineup_log(text: str) -> list[Change]:
-    """The Active/Reserve moves in the log, oldest first. Position-slot rows ("F" -> "M") are dropped, and the
-    file lists newest first, so same-minute rows are reversed back into the order they happened."""
+    """The Active/Reserve moves in the log, oldest first. Fantrax renamed "Reserve" to "Bench" in the export by
+    GW13, so both words mean the bench. Position-slot rows ("F" -> "M") are dropped, and the file lists newest
+    first, so same-minute rows are reversed back into the order they happened."""
     out: list[Change] = []
     for row in csv.reader(io.StringIO(text, newline="")):
-        if len(row) <= _WEEK or row[_FROM].split(",")[0] not in ("Active", "Reserve"):
+        if len(row) <= _WEEK or row[_FROM].split(",")[0] not in ("Active", *_BENCH):
             continue
         out.append(
             Change(
