@@ -271,12 +271,12 @@
         "won": 0.5652173913043478
       },
       {
-        "hi": 0.546354964658097,
+        "hi": 0.5448923955571622,
         "line": "D",
-        "lo": 0.19104567406360495,
+        "lo": 0.18863499624438804,
         "name": "Defence",
-        "sd": 22.096101752693993,
-        "share": 0.38101790032798116,
+        "sd": 22.053841573892555,
+        "share": 0.37842929999734237,
         "won": 0.6956521739130435
       },
       {
@@ -355,8 +355,16 @@
     "wSeason": 0.28173344739211764
   },
   "rescue": {
-    "league_per_week": 2.087719298245614,
+    "league_per_week": 2.1184210526315788,
     "managers": [
+      {
+        "manager": "Sutta_Vada_London",
+        "per_week": 4.71875,
+        "pts": 37.75,
+        "subs": 3,
+        "uncovered": 1,
+        "weeks": 8
+      },
       {
         "manager": "Masters xi",
         "per_week": 4.6,
@@ -364,14 +372,6 @@
         "subs": 1,
         "uncovered": 0,
         "weeks": 5
-      },
-      {
-        "manager": "Sutta_Vada_London",
-        "per_week": 4.5,
-        "pts": 36.0,
-        "subs": 4,
-        "uncovered": 0,
-        "weeks": 8
       },
       {
         "manager": "TrustTheProcessFC",

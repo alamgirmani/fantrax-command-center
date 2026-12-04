@@ -62,7 +62,8 @@ def week_inputs(
     n: int, team_ids: TeamIds, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR
 ) -> weekly.WeekInputs:
     """The inputs for gameweek n's ingest, from whatever files exist: the raw folder's exports and the newest API
-    pulls for that week. Anything missing is simply left out."""
+    pulls for that week. Anything missing is simply left out. A final lineup pull (`final_rosters_gwN`, taken after
+    the week) comes with the lineup log's autosub-batch rows for the week, so the ingest can undo them."""
     label, d = gameweek.label(n), Path(raw_dir) / f"gw{n:02d}"
 
     def pick(*names: str) -> Path | None:
@@ -70,8 +71,8 @@ def week_inputs(
 
     detailed, plain = pick(STANDINGS[0]), pick(STANDINGS[1])
     matchups, rosters = (
-        loaders.latest_api(api_dir, f"matchups_gw{n}*.json"),
-        loaders.latest_api(api_dir, f"rosters_gw{n}*.json"),
+        loaders.latest_api_for_week(api_dir, "matchups", n),
+        loaders.latest_api_for_week(api_dir, "rosters", n),
     )
     return weekly.WeekInputs(
         of_csv=pick("outfield.csv"),
@@ -89,7 +90,27 @@ def week_inputs(
         if rosters
         else {},
         api_rosters_file=rosters.name if rosters else None,
+        **_final_lineup_inputs(n, team_ids, raw_dir, api_dir),
     )
+
+
+def _final_lineup_inputs(n: int, team_ids: TeamIds, raw_dir: str | Path, api_dir: str | Path) -> dict[str, Any]:
+    """The week's final lineup pull and the lineup log's autosub rows for it, as WeekInputs fields; none without both."""
+    final = loaders.latest_api_for_week(api_dir, "final_rosters", n)
+    log = lineup_log.find_log(raw_dir) if final else None
+    if final is None or log is None:
+        return {}
+    return {
+        "api_final_rosters": fx.parse_api_team_rosters(json.loads(final.read_text(encoding="utf-8")), team_ids),
+        "api_final_rosters_file": final.name,
+        "lineup_batch": week_batch(log, n),
+    }
+
+
+def week_batch(log: Path, n: int) -> dict[Manager, list[lineup_log.LogRow]]:
+    """{manager: the rows Fantrax's autosub batch wrote for gameweek n} in the lineup log."""
+    rows = lineup_log.batch_rows(lineup_log.parse_log_rows(log.read_text(encoding="utf-8")))
+    return {mgr: found for (week, mgr), found in rows.items() if week == n}
 
 
 def missing_required(n: int, raw_dir: str | Path = RAW_SEASON) -> list[str]:
@@ -161,8 +182,17 @@ def _score_gap(
     """How far the XI's auto-subbed points are from the manager's official matchup score that gameweek."""
     weeks = {w["label"]: w["stats"] for w in state["player_weeks"]}
     prior = weeks.get(gameweek.label((gameweek.number(label) or 0) - 1))
-    report = rules.starting_xi_report(mgr, list(roster), set(xi), weeks[label], index, prior)
+    slots = state.get("lineup_slots", {}).get(label, {}).get(mgr)
+    report = rules.starting_xi_report(
+        mgr, list(roster), set(xi), weeks[label], index, prior, slots=slots, scoring=loaders.load_scoring_rules()
+    )
     return abs(report["teamPtsFromXI"] - _matchup_scores(state, label).get(mgr, 0.0))
+
+
+def _from_final_pull(state: SeasonState, label: GwLabel, mgr: Manager) -> bool:
+    """Whether the stored lineup is Fantrax's final one with the autosub batch undone: exact, never second-guessed."""
+    source = state["provenance"]["lineups"].get(label, {}).get(mgr)
+    return source is not None and source["kind"] == "api_final"
 
 
 def _adopt_better_lineups(
@@ -177,7 +207,7 @@ def _adopt_better_lineups(
     state, taken = result.state, []
     for mgr, squad in rebuilt.items():
         stored = state["starting_xi"].get(label, {}).get(mgr)
-        if not squad.valid:
+        if not squad.valid or _from_final_pull(state, label, mgr):
             continue
         if stored:
             kept = _score_gap(state, index, label, mgr, state["team_rosters"].get(label, {}).get(mgr, []), stored)

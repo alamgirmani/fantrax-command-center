@@ -576,14 +576,14 @@
   ],
   "odds": {
     "habits": {
-      "change": -0.0277,
-      "gap": -2.3,
-      "league": 17.5,
+      "change": -0.0302,
+      "gap": -2.5,
+      "league": 17.6,
       "leak": 12.2,
-      "p": 0.5115,
-      "projected": 86.5,
+      "p": 0.509,
+      "projected": 86.7,
       "weeks": 5,
-      "weight": 0.44
+      "weight": 0.46
     },
     "history": 0.4177700914333978,
     "level_offset": 1.61,

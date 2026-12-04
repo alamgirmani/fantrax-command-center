@@ -58,7 +58,37 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - Wire board: ownership and waivers now come from a Players export when it is newer than the wire pull, and the
   board is rebuilt when that file changes. The tab count is seven.
 
+- **Every gameweek's lineup, exactly as the managers set it.** Fantrax's getTeamRosters with a past `period` gives
+  the lineup *after* its end-of-week autosub batch (`final_rosters_gw<n>_2026-12-04.json`, GW1-13). The batch writes
+  every move into the lineup log at one minute in the small hours (GW6: Tue Oct 13 5:17AM, six teams), so undoing
+  those rows (`lineup_log.batch_rows`, `before_batch`) gives the XI each manager set, with the slot each player filled
+  (new state key `lineup_slots`). This is now the first lineup source (`WeekInputs.api_final_rosters`, provenance
+  `api_final`); 27 of the 130 stored team-weeks changed, all of them lineups captured before the manager's last edits.
+- getMatchupScores for GW1-13 and getLeagueInfo are kept as `final_matchups_gw<n>_2026-12-04.json` and
+  `league_info_2026-12-04.json`, for reference only (replay does not read them).
+- **Season tally.** From the set lineups, Fantrax's autosub rule and slot scoring reproduce 121 of 130 official
+  team scores to the cent. All 9 others are in GW3 and GW4, which Fantrax itself re-scored after the fact: the
+  scores stored then and the ones the API gives now differ in 12 team-weeks (results unchanged), and neither can be
+  rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
+
 ### Fixed
+- **Autosubs follow Fantrax's rule** (`domain.rules.autosub`, one rule for the lineup reports and the Edge Lab):
+  a starter who did not play is covered at his slot by the bench player who played and scored most there, only if
+  that player scored above zero; when nobody fits, a starter who played moves slot to make room; slots are filled
+  keeper, defence, midfield, attack; at most five a gameweek. It reproduces Fantrax's final lineup in 129 of the
+  130 team-weeks of GW1-13; the other is a tie on points (GW6, 4.5 each) that Fantrax broke the other way, which
+  scores the same. The old rule took any shared position, any score, in roster order.
+- **Players are scored at the slot they filled**, as Fantrax does ("Score Flex positions by the players' actual
+  positions: No"): a D/M player at M loses the defender's goal, assist, aerial and clearance bonuses. Where a week's
+  slots are stored, team totals are rebuilt from raw stats (`rules.slot_points`); the exports' FPts, used before,
+  matched 54 of 130 official scores.
+- The lineup rebuild from the log (`lineup_log.rebuild`) assumed autosubs never reach the log, so it stored
+  post-autosub lineups as the managers' own (it matched Fantrax's final lineup in 113 of 130 team-weeks). It is now a
+  fallback for weeks without a final pull and never overrides one.
+- The swap card counted Fantrax's autosub moves as manager swaps; batch rows are now left out.
+- Replay looked up a gameweek's API pull as `rosters_gw<n>*.json`, which for GW1 also matched GW10-GW19, so GW1
+  was replayed with GW14's lineup (8 starters off). Pulls are now matched to their exact gameweek
+  (`loaders.latest_api_for_week`).
 - The coming gameweek is no longer stored as played. From GW13 Fantrax's standings export also lists the next
   gameweek's fixtures at 0-0, and the GW13 ingest stored GW14 as a week of 0-0 draws: Next Opponent's "last
   meeting" showed the coming game, and score averages, the league tables, the season projection and the

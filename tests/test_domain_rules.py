@@ -362,3 +362,79 @@ def test_recent_form_counts_a_skipped_stretch_once_per_gameweek_at_its_mean():
 
 def test_recent_form_is_unchanged_when_nothing_was_skipped():
     assert aplayers.recent_window_avg("a", A, n=2) == (8.0 + 5.0) / 2  # GW3 +8, GW4 +5
+
+
+# ---- Fantrax's autosub rule and slot scoring ----------------------------------------------------------------------
+
+
+def _sub(lineup, bench, played, pts, elig):
+    after, subs = rules.autosub(
+        lineup, bench, lambda p: p in played, lambda p, _slot: pts.get(p, 0.0), lambda p: elig[p]
+    )
+    return after, [(s.out, s.into, s.slot, s.moved) for s in subs]
+
+
+def test_an_absent_starter_is_covered_at_his_slot_by_the_bench_player_who_scored_most_there():
+    after, subs = _sub(
+        {"d1": "D", "m1": "M"},
+        ["b1", "b2", "b3"],
+        {"m1", "b1", "b2", "b3"},
+        {"b1": 3, "b2": 6, "b3": 9},
+        {"d1": {"D"}, "m1": {"M"}, "b1": {"D"}, "b2": {"D", "M"}, "b3": {"M"}},
+    )
+    assert subs == [("d1", "b2", "D", None)]  # b3 scored most but cannot play D
+    assert after == {"m1": "M", "b2": "D"}
+
+
+def test_a_bench_player_who_scored_nothing_or_less_is_never_brought_in():
+    after, subs = _sub(
+        {"d1": "D"}, ["b1", "b2"], {"b1", "b2"}, {"b1": -2.25, "b2": 0.0}, {"d1": {"D"}, "b1": {"D"}, "b2": {"D"}}
+    )
+    assert subs == [] and after == {"d1": "D"}  # the absent starter keeps his zero
+
+
+def test_a_starter_moves_slot_to_make_room_when_no_bench_player_fits_the_gap():
+    # GW13: Solanke (F) did not play, no forward on the bench played; Lewis-Potter (D/F) moved to F, Vuskovic in at D
+    lineup = {"sol": "F", "lp": "D", "x": "M"}
+    elig = {"sol": {"F"}, "lp": {"D", "F"}, "x": {"M", "F"}, "vus": {"D"}, "gui": {"M"}}
+    after, subs = _sub(lineup, ["vus", "gui"], {"lp", "x", "vus", "gui"}, {"vus": 13.75, "gui": 4.5}, elig)
+    assert subs == [("sol", "vus", "D", ("lp", "F"))]  # the best cover of any move wins
+    assert after == {"lp": "F", "x": "M", "vus": "D"}
+
+
+def test_slots_are_filled_keeper_first_then_defence_midfield_attack():
+    # GW6: Elanga (F) and Szoboszlai (M) out; Madueke (M/F, 14) goes to midfield, Munoz (M/F, 7) up front
+    lineup = {"ela": "F", "szo": "M"}
+    elig = {"ela": {"F"}, "szo": {"M"}, "mad": {"M", "F"}, "mun": {"M", "F"}}
+    _after, subs = _sub(lineup, ["mad", "mun"], {"mad", "mun"}, {"mad": 14, "mun": 7}, elig)
+    assert subs == [("szo", "mad", "M", None), ("ela", "mun", "F", None)]
+
+
+def test_at_most_five_autosubs_a_gameweek():
+    lineup = {f"s{i}": "M" for i in range(7)}
+    bench = [f"b{i}" for i in range(7)]
+    elig = {p: {"M"} for p in [*lineup, *bench]}
+    after, subs = _sub(lineup, bench, set(bench), dict.fromkeys(bench, 1.0), elig)
+    assert len(subs) == rules.MAX_AUTOSUBS == 5 and len(after) == 7
+
+
+def test_a_player_is_scored_at_the_slot_he_filled():
+    scoring = {
+        "OF": {"default": {"G": 9, "CS": 7, "AER": 0.5}, "D": {"G": 10, "AER": 1}, "M": {"CS": 1}},
+        "GK": {"default": {"CS": 8, "Sv": 2}},
+    }
+    now = {"raw": {"G": "1", "CS": "1", "AER": "4", "Sv": "3"}}
+    before = {"raw": {"AER": "2"}}
+    assert rules.slot_points(scoring, now, before, "D") == 10 + 7 + 2  # a defender's goal, clean sheet, 2 aerials
+    assert rules.slot_points(scoring, now, before, "M") == 9 + 1 + 1  # the same week at M
+    assert rules.slot_points(scoring, now, None, "G") == 8 + 6
+    assert rules.slot_points(scoring, None, before, "D") == 0.0
+    assert rules.slot_points(scoring, {"raw": {"G": "n/a"}}, None, "M") == 0.0
+
+
+def test_the_report_scores_at_the_stored_slots_when_given_scoring():
+    scoring = {"OF": {"default": {"G": 9}, "D": {"G": 10}}, "GK": {"default": {}}}
+    week = {"s1": {"FPts": 9, "GP": 1, "raw": {"G": "1"}}, "b1": {"FPts": 9, "GP": 1, "raw": {"G": "1"}}}
+    players = {"s1": {"name": "S1", "pos": "D,M"}, "b1": {"name": "B1", "pos": "D"}}
+    r = rules.starting_xi_report("Me", ["s1", "b1"], {"s1"}, week, players, None, slots={"s1": "D"}, scoring=scoring)
+    assert r["teamPtsFromXI"] == 10.0 and r["starters"][0]["pts"] == 10.0  # a goal at D is worth 10, not 9

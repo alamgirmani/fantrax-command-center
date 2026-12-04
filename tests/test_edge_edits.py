@@ -123,3 +123,15 @@ def test_the_edge_lab_tab_shows_both_cards(season, board_data, swaps):
     html = swot_behavior.build_page(season, data)
     assert "Do lineup swaps pick the better player?" in html and "What does the bench give back?" in html
     assert "None<" not in html and ">None" not in html and "{{" not in html
+
+
+def test_moves_made_by_fantraxs_autosub_batch_are_not_swaps():
+    changes = lineup_log.parse_lineup_log(
+        HEADER
+        + row("SubIn", "Bench", "Active", when="Tue Sep 15, 2026, 5:11AM")  # the week's last minute, small hours
+        + row("SubOut", "Active", "Bench", when="Tue Sep 15, 2026, 5:11AM")
+        + row("In1", "Bench", "Active")
+        + row("Out1", "Active", "Bench")
+    )
+    names = {"SubIn": "s", "SubOut": "t", "In1": "a", "Out1": "b"}
+    assert edge_edits.pair_swaps(changes, lambda name, club: names.get(name)) == [("Emperors United", 3, "a", "b")]

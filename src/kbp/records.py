@@ -149,7 +149,7 @@ class Source(TypedDict):
     """Where one stored value came from: how it arrived and, when it was a file, which one (API pull file names
     carry the pull date). `unrecorded` is what a value gets when it was stored before provenance existed."""
 
-    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "derived", "unrecorded"]
+    kind: Literal["api_pull", "api_final", "roster_csv", "matchups_csv", "typed", "lineup_log", "derived", "unrecorded"]
     file: str | None
     adjusted: NotRequired[int]  # matchup scores later overridden by the standings' own week-on-week change
 
@@ -182,6 +182,7 @@ class SeasonState(TypedDict):
     failed_trade_events: list[TradeEvent]
     starting_xi: dict[GwLabel, dict[Manager, list[Pid]]]
     starting_xi_unmatched: dict[GwLabel, dict[Manager, list[str]]]
+    lineup_slots: NotRequired[dict[GwLabel, dict[Manager, dict[Pid, str]]]]  # the slot each player filled
     team_rosters: dict[GwLabel, dict[Manager, list[Pid]]]
     bench_watch: dict[Manager, dict[Pid, BenchFlag]]
     matchups: dict[GwLabel, list[Matchup]]

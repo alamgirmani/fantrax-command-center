@@ -66,6 +66,14 @@ def latest_api(api_dir: str | Path, pattern: str) -> Path | None:
     return files[-1] if files else None
 
 
+def latest_api_for_week(api_dir: str | Path, kind: str, n: int) -> Path | None:
+    """The newest `<kind>_gw<n>.json` or `<kind>_gw<n>_<date>.json` pull. A glob like `rosters_gw1*.json` would
+    also match gw10-gw19, so the gameweek number must end where the name says it does."""
+    exact = re.compile(rf"{re.escape(kind)}_gw{n}(?:_[^.]*)?\.json")
+    files = [f for f in Path(api_dir).glob(f"{kind}_gw{n}*.json") if exact.fullmatch(f.name)]
+    return max(files, key=lambda f: [int(x) for x in re.findall(r"\d+", f.name)], default=None)
+
+
 def roster_lock_gw(api_dir: str | Path = API_DIR) -> int | None:
     """The gameweek the newest roster lock (rosters_gwNN*.json) was pulled for, or None when there is none."""
     rosters = latest_api(api_dir, "rosters_gw*.json")

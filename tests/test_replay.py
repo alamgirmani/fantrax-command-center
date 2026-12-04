@@ -78,6 +78,21 @@ def test_latest_api_prefers_the_highest_dated_pull(tmp_path):
     assert loaders.latest_api(tmp_path, "rosters_gw1*.json").name == "rosters_gw10_2026-11-03.json"
 
 
+def test_a_weeks_pull_is_never_a_later_weeks_pull(tmp_path):
+    """Regression: replay looked up GW1's pull as `rosters_gw1*.json`, which also matches GW10-GW19, and took
+    GW14's lineup for GW1."""
+    for name in (
+        "rosters_gw1.json",
+        "rosters_gw1_2026-12-04.json",
+        "rosters_gw14_2026-12-04.json",
+        "rosters_gw10.json",
+    ):
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    assert loaders.latest_api_for_week(tmp_path, "rosters", 1).name == "rosters_gw1_2026-12-04.json"
+    assert loaders.latest_api_for_week(tmp_path, "rosters", 14).name == "rosters_gw14_2026-12-04.json"
+    assert loaders.latest_api_for_week(tmp_path, "rosters", 2) is None
+
+
 def test_compare_tolerates_keys_a_young_state_does_not_have_yet(state):
     young = {k: v for k, v in state.items() if k != "matchups"}
     assert "matchups GW2: differs" in replay.compare(young, state, ["GW2"])
@@ -250,3 +265,21 @@ def test_a_missing_week_nobody_declared_still_stops_the_replay(raw, lg):
     shutil.copytree(raw / "gw01", raw / "gw04")
     result = replay.replay(lg, raw_dir=raw, through=4)
     assert result.replayed == ["GW1"] and result.stopped_at == "GW2"
+
+
+def test_a_final_lineup_pull_comes_with_the_logs_autosub_rows_for_its_week(lg, tmp_path):
+    raw_dir, api_dir = tmp_path / "raw", tmp_path / "api"
+    shutil.copytree(RAW_SEASON / "gw09", raw_dir / "gw09")
+    api_dir.mkdir()
+    (api_dir / "final_rosters_gw9_2026-12-04.json").write_text('{"period": 9, "rosters": {}}', encoding="utf-8")
+    header = '"Player","Team","Position","Team","From","To","Date (CET)","Gameweek"\n'
+    (raw_dir / "gw09" / "lineup_log_cumulative.csv").write_text(
+        header
+        + '"A","ARS","M","Emperors United","Active","Bench","Tue Nov 3, 2026, 5:22AM","9"\n'
+        + '"B","ARS","M","Emperors United","Bench","Active","Sat Oct 31, 2026, 2:55PM","9"\n',
+        encoding="utf-8",
+    )
+    inputs = replay.week_inputs(9, lg.team_ids, raw_dir, api_dir)
+    assert inputs.api_final_rosters_file == "final_rosters_gw9_2026-12-04.json"
+    assert [r.player for r in inputs.lineup_batch["Emperors United"]] == ["A"]  # the manager's own edit is not batch
+    assert replay.week_inputs(9, lg.team_ids, raw_dir, tmp_path / "none").lineup_batch == {}  # no final pull, no batch

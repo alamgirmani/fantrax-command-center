@@ -5,7 +5,8 @@ import statistics
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 
 from kbp import gameweek
-from kbp.domain.rules import week_points, week_span
+from kbp.domain.rules import SlotScore, autosub, slot_points, week_points, week_span
+from kbp.ingest import loaders
 from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerIndex, PlayerStat, Row, SeasonState
 
 THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not asserted
@@ -28,11 +29,10 @@ def outcome_flipping_decisions(
     """Lost or tied matchups that a different starting XI from the same roster would have won: a bench player
     outscored the lowest-scoring same-position starter by enough to beat the opponent.
 
-    Autosub rule: a starter with zero games that week (raw GP unchanged between exports; there is no minutes
-    column) is replaced at the end of the gameweek by the best like-for-like bench player who played. The
-    effective lineup applies that first: non-playing starters are swapped out, autosubbed bench players are not
-    candidates, and a non-playing starter is never "started instead". Over 80 team-weeks, the plain snapshot
-    matched the real score 0 times where a starter did not play, the autosub version 5 times.
+    Autosub rule: Fantrax's own (`domain.rules.autosub`); a starter with zero games that week (raw GP unchanged
+    between exports; there is no minutes column) is the trigger. The effective lineup applies it first:
+    non-playing starters are swapped out, autosubbed bench players are not candidates, and a non-playing starter
+    is never "started instead". Where the week's slots are stored, every player is scored at his slot.
 
     Caveats are in the output, not hidden. starting_xi is the final snapshot of the week; mid-week swaps and
     the 5-minute lock before each player's own kickoff mean the manager could not always have known.
@@ -64,6 +64,8 @@ class _FlipContext:
         self.names: dict[Pid, str] = {pid: p["name"] for pid, p in players.items()}
         self.poss: dict[Pid, str | None] = {pid: p["pos"] for pid, p in players.items()}
         self.elig = {pid: set(p.get("posEligible") or []) for pid, p in players.items()}
+        self.slots = state.get("lineup_slots") or {}
+        self.scoring = loaders.load_scoring_rules()
         self._learn_players_from_stats()
 
     def _learn_players_from_stats(self) -> None:
@@ -82,6 +84,18 @@ class _FlipContext:
     def delta(self, pid: Pid, i: int) -> float:
         """Points scored in week i (FPts is cumulative)."""
         return week_points(self.pw, i, pid) or 0.0
+
+    def lineup_slots(self, i: int, mgr: Manager) -> dict[Pid, str]:
+        """Where each of the manager's players played in week i, or {} when the week's slots are not stored."""
+        return (self.slots.get(self.labels[i]) or {}).get(mgr) or {}
+
+    def scorer(self, i: int, slotted: bool) -> SlotScore:
+        """Points in week i at a slot: scored at the slot when the week's slots are known (Fantrax's way), else the
+        exports' FPts at the player's own position. A week spanning several gameweeks scores zero, like `delta`."""
+        if not slotted or week_span(self.pw, i) != 1:
+            return lambda pid, _slot: self.delta(pid, i)
+        now, before = self.pw[i]["stats"], self.pw[i - 1]["stats"] if i else {}
+        return lambda pid, slot: slot_points(self.scoring, now.get(pid), before.get(pid), slot)
 
     def gp_delta(self, pid: Pid, i: int) -> float | None:
         """Games played in week i (raw GP is cumulative); None if unreadable."""
@@ -102,47 +116,28 @@ class _FlipContext:
         return cur - prev
 
 
-def _best_sub(ctx: _FlipContext, i: int, starter: Pid, bench: Sequence[Pid], used: Collection[Pid]) -> Pid | None:
-    """The bench player who covers a starter that did not play: unused, played, shares a position with him, and the
-    highest scorer of those."""
-    cands = [
-        b
-        for b in bench
-        if b not in used and (ctx.gp_delta(b, i) or 0) > 0 and (ctx.eligible(b) & ctx.eligible(starter))
-    ]
-    return max(cands, key=lambda b: ctx.delta(b, i)) if cands else None
-
-
-def _cover_absentees(ctx: _FlipContext, i: int, absent: Sequence[Pid], bench: Sequence[Pid]) -> list[tuple[Pid, Pid]]:
-    """Each starter who did not play paired with the bench player covering him, best cover first come first served."""
-    used: set[Pid] = set()
-    subs: list[tuple[Pid, Pid]] = []
-    for d in absent:
-        if (b := _best_sub(ctx, i, d, bench, used)) is not None:
-            used.add(b)
-            subs.append((d, b))
-    return subs
-
-
-def _split_roster(
-    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid]
-) -> tuple[list[Pid], list[Pid], list[Pid]]:
-    """(starters who played, starters who did not, bench) for gameweek i."""
-    starting = [pid for pid in roster if pid in starters]
-    bench = [pid for pid in roster if pid not in starters]
-    absent = [pid for pid in starting if ctx.gp_delta(pid, i) == 0]
-    return [pid for pid in starting if pid not in absent], absent, bench
+type Fielded = tuple[dict[Pid, str], list[Pid], list[tuple[Pid, Pid]], SlotScore]
 
 
 def _apply_autosubs(
-    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid]
-) -> tuple[list[Pid], list[Pid], list[tuple[Pid, Pid]]]:
-    """Like-for-like replacement of 0-game starters by the best same-position bench player who played.
-    Returns (effective lineup, bench players not used, [(did-not-play starter, replacement)])."""
-    playing, absent, bench = _split_roster(ctx, i, roster, starters)
-    subs = _cover_absentees(ctx, i, absent, bench)
-    covers = [b for _, b in subs]
-    return playing + covers, [b for b in bench if b not in covers], subs
+    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], slots: Mapping[Pid, str]
+) -> Fielded:
+    """Fantrax's autosubs on the stored XI. Returns (effective lineup {pid: slot}, bench players not used,
+    [(did-not-play starter, replacement)], the week's points-at-a-slot)."""
+    lineup = {pid: slots.get(pid) or _primary_pos(ctx, pid) for pid in roster if pid in starters}
+    bench = [pid for pid in roster if pid not in starters]
+    score = ctx.scorer(i, bool(slots))
+
+    def played(pid: Pid) -> bool:  # a starter with unreadable games is left alone; a cover must have played
+        gp = ctx.gp_delta(pid, i)
+        return gp != 0 if pid in lineup else (gp or 0) > 0
+
+    after, subs = autosub(lineup, bench, played, score, ctx.eligible)
+    return after, [b for b in bench if b not in after], [(s.out, s.into) for s in subs], score
+
+
+def _points(lineup: Mapping[Pid, str], score: SlotScore) -> float:
+    return sum(score(pid, slot) for pid, slot in lineup.items())
 
 
 def _best_swap(ctx: _FlipContext, i: int, effective: Sequence[Pid], bench: Sequence[Pid]) -> Row | None:
@@ -162,14 +157,14 @@ def _best_swap(ctx: _FlipContext, i: int, effective: Sequence[Pid], bench: Seque
 
 
 def _week_flip(
-    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float, opp: float
+    ctx: _FlipContext, i: int, mgr: Manager, roster: Sequence[Pid], starters: Collection[Pid], own: float, opp: float
 ) -> Row | None:
     """The swap that would have turned this lost/tied week into a win, with the autosub context, or None."""
-    effective, bench, subs = _apply_autosubs(ctx, i, roster, starters)
-    best = _best_swap(ctx, i, effective, bench)
+    effective, bench, subs, score = _apply_autosubs(ctx, i, roster, starters, ctx.lineup_slots(i, mgr))
+    best = _best_swap(ctx, i, list(effective), bench)
     if not best or own + best["gain"] <= opp:
         return None
-    return {**best, "subs": subs, "snapshot_gap": own - sum(ctx.delta(pid, i) for pid in effective)}
+    return {**best, "subs": subs, "snapshot_gap": own - _points(effective, score)}
 
 
 def _week_flips(ctx: _FlipContext, state: SeasonState, i: int, thin_margin: float, verify_tol: float) -> list[Row]:
@@ -182,7 +177,7 @@ def _week_flips(ctx: _FlipContext, state: SeasonState, i: int, thin_margin: floa
         for mgr, own, opp_mgr, opp in _sides(m):
             if own > opp:
                 continue
-            flip = _week_flip(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
+            flip = _week_flip(ctx, i, mgr, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
             if flip:
                 out.append(_flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol))
     return out
@@ -251,20 +246,22 @@ def hindsight_best(points: Mapping[Pid, float], positions: Mapping[Pid, str], ro
 
 
 def _fielded(
-    ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float
+    ctx: _FlipContext, i: int, mgr: Manager, roster: Sequence[Pid], starters: Collection[Pid], own: float
 ) -> list[Pid] | None:
     """The XI effectively fielded (stored XI after autosubs), or None when it misses the real score by over
     VERIFY_TOL, which means the stored roster or lineup cannot be trusted for that week."""
-    effective, _bench, _subs = _apply_autosubs(ctx, i, roster, starters)
-    if not roster or abs(own - sum(ctx.delta(p, i) for p in effective)) > VERIFY_TOL:
+    effective, _bench, _subs, score = _apply_autosubs(ctx, i, roster, starters, ctx.lineup_slots(i, mgr))
+    if not roster or abs(own - _points(effective, score)) > VERIFY_TOL:
         return None
-    return effective
+    return list(effective)
 
 
-def _week_leak(ctx: _FlipContext, i: int, roster: Sequence[Pid], starters: Collection[Pid], own: float) -> float | None:
+def _week_leak(
+    ctx: _FlipContext, i: int, mgr: Manager, roster: Sequence[Pid], starters: Collection[Pid], own: float
+) -> float | None:
     """Hindsight-best XI minus the real score for one manager-week, or None when the stored lineup does not reproduce
     the real score (so the stored roster cannot be trusted for that week) or no legal XI exists."""
-    if _fielded(ctx, i, roster, starters, own) is None:
+    if _fielded(ctx, i, mgr, roster, starters, own) is None:
         return None
     best = hindsight_best({p: ctx.delta(p, i) for p in roster}, {p: _primary_pos(ctx, p) for p in roster}, roster)
     return None if best is None else max(best - own, 0.0)
@@ -276,7 +273,7 @@ def _week_leaks(ctx: _FlipContext, state: SeasonState, i: int) -> Iterator[tuple
     xis = (state.get("starting_xi") or {}).get(gw) or {}
     for m in (state.get("matchups") or {}).get(gw, []):
         for mgr, own, _opp, _theirs in _sides(m):
-            leak = _week_leak(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own)
+            leak = _week_leak(ctx, i, mgr, rosters.get(mgr, []), set(xis.get(mgr, [])), own)
             if leak is not None:
                 yield mgr, leak
 
@@ -302,7 +299,7 @@ def _verified_week(ctx: _FlipContext, state: SeasonState, i: int) -> dict[Manage
     out: dict[Manager, list[Pid]] = {}
     for m in (state.get("matchups") or {}).get(gw, []):
         for mgr, own, _opp, _theirs in _sides(m):
-            if (effective := _fielded(ctx, i, rosters.get(mgr, []), set(xis.get(mgr, [])), own)) is not None:
+            if (effective := _fielded(ctx, i, mgr, rosters.get(mgr, []), set(xis.get(mgr, [])), own)) is not None:
                 out[mgr] = effective
     return out
 
@@ -320,9 +317,9 @@ type Rescue = tuple[int, float, int]  # (autosubs, points the subs scored, start
 def _week_rescue(ctx: _FlipContext, state: SeasonState, i: int, mgr: Manager) -> Rescue:
     gw = ctx.labels[i]
     roster, xi = state["team_rosters"][gw][mgr], set(state["starting_xi"][gw][mgr])
-    _effective, _bench, subs = _apply_autosubs(ctx, i, roster, xi)
+    effective, _bench, subs, score = _apply_autosubs(ctx, i, roster, xi, ctx.lineup_slots(i, mgr))
     absent = sum(1 for p in roster if p in xi and ctx.gp_delta(p, i) == 0)
-    return len(subs), sum(ctx.delta(b, i) for _, b in subs), absent - len(subs)
+    return len(subs), sum(score(b, effective[b]) for _, b in subs), absent - len(subs)
 
 
 def autosub_record(state: SeasonState) -> dict[Manager, list[Rescue]]:

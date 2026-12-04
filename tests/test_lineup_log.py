@@ -239,3 +239,47 @@ def test_an_edit_for_a_player_no_longer_on_the_roster_is_ignored(world):
         HEADER + row("Player13", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
     )
     assert ll.rebuild(3, {"Emperors United": now}, log, [], [], world)[2]["Emperors United"] == now
+
+
+# ---- Fantrax's autosub batch in the log ----------------------------------------------------------------------------
+
+
+def test_a_from_or_to_cell_reads_as_status_and_slot():
+    assert ll._side("Bench, F") == ("Bench", "F")
+    assert ll._side("Reserve") == ("Bench", None)
+    assert ll._side("Active, M") == ("Active", "M")
+    assert ll._side("D") == (None, "D")
+
+
+def batch_log():
+    return HEADER + (
+        row("Out", "LIV", "Building Contrect", "Active", "Bench", "Tue Oct 13, 2026, 5:17AM", 6)
+        + row("In", "ARS", "Building Contrect", "Bench, F", "Active, M", "Tue Oct 13, 2026, 5:17AM", 6)
+        + row("Mover", "ARS", "Feviquick 11", "D", "F", "Tue Oct 13, 2026, 5:09AM", 6)
+        + row("Edit", "ARS", "Feviquick 11", "Active", "Bench", "Sat Oct 10, 2026, 3:13PM", 6)
+        + row("Day", "ARS", "Feviquick 11", "Active", "Bench", "Sun Oct 25, 2026, 2:26PM", 8)  # no batch in GW8
+        + '"short"\n'
+    )
+
+
+def test_the_batch_is_the_weeks_last_minute_in_the_small_hours_and_rows_just_before_it():
+    found = ll.batch_rows(ll.parse_log_rows(batch_log()))
+    assert sorted(found) == [(6, "Building Contrect"), (6, "Feviquick 11")]
+    assert sorted(r.player for r in found[(6, "Building Contrect")]) == ["In", "Out"]
+    assert [r.player for r in found[(6, "Feviquick 11")]] == ["Mover"]  # 8 minutes before: same run; the edit is not
+
+
+def test_undoing_the_batch_gives_the_lineup_the_manager_set():
+    names = PlayerNameIndex({"o": {"name": "Out", "team": "LIV"}, "i": {"name": "In", "team": "ARS"}})
+    final = [
+        {"playerId": "o", "pos": "M", "status": "RESERVE"},
+        {"playerId": "i", "pos": "M", "status": "ACTIVE"},
+    ]
+    rows = ll.batch_rows(ll.parse_log_rows(batch_log()))[(6, "Building Contrect")]
+    rows += [ll.LogRow("Building Contrect", "Nobody", "ARS", rows[0].at, 6, ("Active", None), ("Bench", None))]
+    before = ll.before_batch(final, rows, names)
+    assert before == [
+        {"playerId": "o", "pos": "M", "status": "ACTIVE"},
+        {"playerId": "i", "pos": "F", "status": "RESERVE"},
+    ]
+    assert final[1]["status"] == "ACTIVE"  # the final lineup itself is left alone

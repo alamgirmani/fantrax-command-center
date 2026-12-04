@@ -147,7 +147,7 @@ def _check_labels(name: str, labels: list[str]) -> None:
 
 
 class Source(_Strict):
-    kind: Literal["api_pull", "roster_csv", "matchups_csv", "typed", "lineup_log", "derived", "unrecorded"]
+    kind: Literal["api_pull", "api_final", "roster_csv", "matchups_csv", "typed", "lineup_log", "derived", "unrecorded"]
     file: str | None
     adjusted: int | None = Field(default=None, ge=0)
 
@@ -169,6 +169,7 @@ class SeasonStateModel(_Strict):
     starting_xi: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
     starting_xi_unmatched: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
     team_rosters: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
+    lineup_slots: dict[str, dict[str, dict[str, str]]] = Field(default_factory=dict)
     bench_watch: dict[str, dict[str, BenchFlag]] = Field(default_factory=dict)
     matchups: dict[str, list[Matchup]] = Field(default_factory=dict)
     provenance: Provenance
