@@ -406907,53 +406907,6 @@
         "awayResult": "L",
         "homeResult": "W"
       }
-    ],
-    "GW14": [
-      {
-        "gw": "GW14",
-        "away": "Feviquick 11",
-        "home": "Emperors United",
-        "awayFPts": 0.0,
-        "homeFPts": 0.0,
-        "awayResult": "D",
-        "homeResult": "D"
-      },
-      {
-        "gw": "GW14",
-        "away": "TrustTheProcessFC",
-        "home": "Building Contrect",
-        "awayFPts": 0.0,
-        "homeFPts": 0.0,
-        "awayResult": "D",
-        "homeResult": "D"
-      },
-      {
-        "gw": "GW14",
-        "away": "Sutta_Vada_London",
-        "home": "Pontifex \u269c\ufe0f",
-        "awayFPts": 0.0,
-        "homeFPts": 0.0,
-        "awayResult": "D",
-        "homeResult": "D"
-      },
-      {
-        "gw": "GW14",
-        "away": "Red Pichu1117",
-        "home": "Masters xi",
-        "awayFPts": 0.0,
-        "homeFPts": 0.0,
-        "awayResult": "D",
-        "homeResult": "D"
-      },
-      {
-        "gw": "GW14",
-        "away": "Grey Wardens",
-        "home": "Goal Digger's XI",
-        "awayFPts": 0.0,
-        "homeFPts": 0.0,
-        "awayResult": "D",
-        "homeResult": "D"
-      }
     ]
   },
   "provenance": {
@@ -407555,10 +407508,6 @@
         "file": "standings.csv"
       },
       "GW13": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
-      },
-      "GW14": {
         "kind": "matchups_csv",
         "file": "standings.csv"
       }

@@ -59,6 +59,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   board is rebuilt when that file changes. The tab count is seven.
 
 ### Fixed
+- The coming gameweek is no longer stored as played. From GW13 Fantrax's standings export also lists the next
+  gameweek's fixtures at 0-0, and the GW13 ingest stored GW14 as a week of 0-0 draws: Next Opponent's "last
+  meeting" showed the coming game, and score averages, the league tables, the season projection and the
+  forecast record counted it. Blocks after the run's own gameweek are now skipped, and GW14 was removed from the
+  live state.
 - Player-name matching folds a letter that only appears after decomposition (Ǣ -> Æ -> ae) in one pass, so
   normalising a name twice gives the same key (found by a property test).
 - The lineup-change log is read again. By GW13 Fantrax's export says "Bench" where it said "Reserve", and the
