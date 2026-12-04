@@ -4,6 +4,8 @@ league_id: kbp
 season: 2026-27
 season_gws: 38
 user_team: Emperors United
+# The league's id on Fantrax (the leagueId of its public fxea endpoints; `kbp pull-rosters` reads it).
+fantrax_league_id: jazf6k59ms4ko7x1
 
 # Gameweeks that were played but never exported, so no snapshot of their own exists (the next export after them
 # covers them all). Declared here so a gap is a decision on record, never an accident: `kbp ingest` refuses to jump

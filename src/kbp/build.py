@@ -334,6 +334,39 @@ def stale_lock_warning(lock_gw: int | None, through_gw: int) -> str | None:
     )
 
 
+def lineup_log_reach() -> int | None:
+    """The newest gameweek the lineup-change log has an edit for, or None without a log."""
+    from kbp.ingest import lineup_log
+    from kbp.replay import find_lineup_log
+
+    log = find_lineup_log()
+    if log is None:
+        return None
+    return max((c.week for c in lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"))), default=None)
+
+
+def stale_lineup_log_warning(log_gw: int | None, through_gw: int) -> str | None:
+    """A warning when the lineup-change log stops before the last gameweek played. Fantrax has no endpoint for it,
+    so it is exported by hand; without the week's edits that week's lineups cannot be rebuilt or checked."""
+    if log_gw is not None and log_gw >= through_gw:
+        return None
+    reach = f"only reaches GW{log_gw}" if log_gw is not None else "is missing"
+    return (
+        f"  WARNING: the lineup-change log {reach} but GW{through_gw} has been played. Export Fantrax's "
+        f"Transaction History -> Lineup to data/raw/<season>/gw{through_gw:02d}/lineup_log_cumulative.csv."
+    )
+
+
+def _log_stale_inputs(through_gw: int, log: Log) -> None:
+    """Warn about inputs that stop short of the season: the roster lock and the lineup-change log."""
+    for stale in (
+        stale_lock_warning(loaders.roster_lock_gw(), through_gw),
+        stale_lineup_log_warning(lineup_log_reach(), through_gw),
+    ):
+        if stale:
+            log(stale)
+
+
 def run(force: bool = False, verify_browser: bool = True, tests: bool = True, log: Log = print) -> bool:
     """Order: tests, build, guards, browser check. Any failure stops delivery."""
     log("=== kbp build ===")
@@ -345,9 +378,7 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     m = stamp_shell()
     changed = SHELL_PATH.read_bytes() != before
     log(f"  {footer_line(m).replace('&middot;', '-')}")
-    stale = stale_lock_warning(loaders.roster_lock_gw(), m["through_gw"])
-    if stale:
-        log(stale)
+    _log_stale_inputs(m["through_gw"], log)
     ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log)
     if verify_browser and (changed or force):
         ok = verify(SHELL_PATH) and ok
