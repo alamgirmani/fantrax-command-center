@@ -27,6 +27,7 @@ class League:
     departed: frozenset[str] = field(default_factory=frozenset)
     injured: dict[str, str] = field(default_factory=dict)  # name -> note
     skipped_gameweeks: tuple[int, ...] = ()  # played, but never exported (see ADR 0009)
+    fantrax_id: str = ""  # Fantrax's leagueId, for the public fxea endpoints
 
     @property
     def season_budget(self) -> float:
@@ -75,6 +76,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         departed=frozenset(d["player"] for d in (ov.get("departed") or [])),
         injured={d["player"]: d.get("note", "") for d in (ov.get("injured") or [])},
         skipped_gameweeks=_skipped(cfg),
+        fantrax_id=str(cfg.get("fantrax_league_id") or ""),
     )
 
 

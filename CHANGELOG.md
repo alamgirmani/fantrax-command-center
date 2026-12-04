@@ -7,6 +7,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **`kbp pull-rosters`**: saves the day's lineups from Fantrax's public getTeamRosters endpoint (no sign-in) as
+  `rosters_gw<period>_<date>.json`, after checking that every team is there with eleven ACTIVE players and no player
+  is on two rosters (a failing pull is not saved). Meant to run daily, so the newest pull before each lock is that
+  gameweek's lineup. The league's id is `fantrax_league_id` in `config/league.yaml`.
+- `kbp build` warns when the lineup-change log (exported by hand; Fantrax has no endpoint for it) stops before the
+  last gameweek played, and names the file to export.
 - **Edge Lab: which line decides matches.** Each verified game's official margin split by line (keeper, defence,
   midfield, attack): each line's share of the margin variance with a bootstrap interval, and how often the side that
   won the line won the game. Only games where both stored XIs, after autosubs, reproduce the official scores
