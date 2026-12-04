@@ -137,6 +137,26 @@ def cmd_release(args: argparse.Namespace) -> int:
     return 0 if build.release() else 1
 
 
+def cmd_pull_rosters(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from kbp.ingest import roster_pull
+    from kbp.paths import API_DIR
+
+    lg = league.LEAGUE
+    if not lg.fantrax_id:
+        print("no fantrax_league_id in config/league.yaml")
+        return 1
+    path, found = roster_pull.pull(lg.fantrax_id, lg.team_ids, API_DIR, date.today())
+    for p in found:
+        print(f"  {p}")
+    if path is None:
+        print("roster pull NOT saved")
+        return 1
+    print(f"saved {path.name}")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from kbp.ingest.state_io import load_state
 
@@ -181,6 +201,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_release)
     p = sub.add_parser("forecast", help="log the coming gameweek's forecasts, to be scored once it is played")
     p.set_defaults(fn=cmd_forecast)
+    p = sub.add_parser("pull-rosters", help="save today's lineups from Fantrax's public roster endpoint")
+    p.set_defaults(fn=cmd_pull_rosters)
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)
     args = ap.parse_args(argv)

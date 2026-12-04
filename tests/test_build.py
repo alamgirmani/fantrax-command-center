@@ -250,3 +250,29 @@ def test_a_roster_lock_for_a_played_gameweek_is_flagged():
     assert build.stale_lock_warning(13, 12) is None  # the lock for the coming week: current
     warning = build.stale_lock_warning(10, 12)
     assert warning is not None and "GW10" in warning and "rosters_gw13" in warning
+
+
+def test_a_lineup_log_short_of_the_last_gameweek_played_warns():
+    assert build.stale_lineup_log_warning(13, 13) is None
+    assert build.stale_lineup_log_warning(14, 13) is None  # edits for the coming week are already in
+    short = build.stale_lineup_log_warning(11, 13)
+    assert short is not None and "only reaches GW11" in short and "gw13/lineup_log_cumulative.csv" in short
+    missing = build.stale_lineup_log_warning(None, 13)
+    assert missing is not None and "is missing" in missing
+
+
+def test_the_lineup_log_reach_is_its_newest_gameweek(tmp_path, monkeypatch):
+    from kbp import replay
+
+    log = tmp_path / "gw09" / "lineup_log_cumulative.csv"
+    log.parent.mkdir()
+    log.write_text(
+        '"Player","Team","Position","Team","From","To","Date (CET)","Gameweek"\n'
+        '"A","ARS","M","Emperors United","Bench","Active","Mon Sep 14, 2026, 9:00AM","7"\n'
+        '"B","ARS","M","Emperors United","Active","Bench","Mon Sep 21, 2026, 9:00AM","8"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(replay, "find_lineup_log", lambda: log)
+    assert build.lineup_log_reach() == 8
+    monkeypatch.setattr(replay, "find_lineup_log", lambda: None)
+    assert build.lineup_log_reach() is None

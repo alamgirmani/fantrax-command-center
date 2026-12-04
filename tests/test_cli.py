@@ -184,3 +184,21 @@ def test_forecast_without_a_fixture_cycle_says_what_it_needs(monkeypatch, capsys
     monkeypatch.setattr(forecasts, "week_forecast", lambda season: None)
     assert cli.record_forecast() is False
     assert "no forecast logged" in capsys.readouterr().out
+
+
+def test_pull_rosters_saves_a_good_pull_and_refuses_a_bad_one(capsys, monkeypatch, tmp_path):
+    import dataclasses
+
+    from kbp import league
+    from kbp.ingest import roster_pull
+
+    monkeypatch.setattr(league, "LEAGUE", dataclasses.replace(league.LEAGUE, fantrax_id="abc"))
+    saved = tmp_path / "rosters_gw14_2026-12-05.json"
+    monkeypatch.setattr(roster_pull, "pull", lambda *a, **k: (saved, []))
+    assert _run("pull-rosters") == 0 and "saved rosters_gw14_2026-12-05.json" in capsys.readouterr().out
+    monkeypatch.setattr(roster_pull, "pull", lambda *a, **k: (None, ["Masters xi is missing"]))
+    assert _run("pull-rosters") == 1
+    out = capsys.readouterr().out
+    assert "Masters xi is missing" in out and "NOT saved" in out
+    monkeypatch.setattr(league, "LEAGUE", dataclasses.replace(league.LEAGUE, fantrax_id=""))
+    assert _run("pull-rosters") == 1 and "fantrax_league_id" in capsys.readouterr().out
