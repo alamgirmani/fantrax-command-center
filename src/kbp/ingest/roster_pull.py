@@ -13,7 +13,11 @@ no player is on two rosters. A pull that fails the check is not saved.
 (`final_rosters_gw<n>`, which the ingest turns back into the lineups the managers set) and its official scores
 (`final_matchups_gw<n>`). The batch runs about two hours after the week's last match and stat corrections count for
 six hours, so the finished week is pulled again every day while it is the latest one, and saved only when Fantrax's
-record of it changed."""
+record of it changed.
+
+It also keeps the waiver wire: getLeagueInfo lists every player's status (WW on waivers, FA free, T on a team), saved
+as `wire_status_<date>.json` whenever a status changed, and the whole league info (`league_info_<date>.json`) only when
+the league's settings changed (scoring, periods, rosters), not merely a player's status."""
 
 import json
 from collections import Counter
@@ -28,6 +32,7 @@ from kbp.ingest.fantrax_api import TeamIds
 
 URL = "https://www.fantrax.com/fxea/general/getTeamRosters?leagueId={league}"
 MATCHUPS_URL = "https://www.fantrax.com/fxea/general/getMatchupScores?leagueId={league}&period={period}"
+LEAGUE_INFO_URL = "https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId={league}"
 XI_SIZE = 11
 TIMEOUT_S = 30
 
@@ -122,13 +127,54 @@ def _pull_current(
     return save(raw, api_dir, day), [], period
 
 
+def wire_status(info: Mapping[str, Any], day: date) -> dict[str, Any]:
+    """The waiver wire from getLeagueInfo, in the shape `loaders.load_wire_snapshot` reads."""
+    status = {pid: p.get("status") for pid, p in info.get("playerInfo", {}).items()}
+    return {
+        "source": "fxea getLeagueInfo playerInfo, status WW (all other non-owned = FA)",
+        "pulled": day.isoformat(),
+        "counts": {
+            "FA": sum(s == "FA" for s in status.values()),
+            "WW": sum(s == "WW" for s in status.values()),
+            "owned": sum(s == "T" for s in status.values()),
+        },
+        "ww": sorted(pid for pid, s in status.items() if s == "WW"),
+    }
+
+
+def _newest(api_dir: Path, pattern: str) -> Mapping[str, Any] | None:
+    path = loaders.latest_api(api_dir, pattern)
+    return json.loads(path.read_text(encoding="utf-8")) if path else None
+
+
+def pull_wire(league: str, api_dir: Path, day: date, get: Fetch = fetch) -> tuple[list[Path], list[str]]:
+    """The waiver wire and, when the league's settings changed, the league info: (files saved, problems)."""
+    info = get(LEAGUE_INFO_URL.format(league=league))
+    if not info.get("playerInfo"):
+        return [], ["no player statuses in getLeagueInfo"]
+    wire = wire_status(info, day)
+    last = _newest(api_dir, "wire_status_*.json") or {}
+    wanted = {
+        "wire_status": (wire, (last.get("ww"), last.get("counts")) != (wire["ww"], wire["counts"])),
+        "league_info": (info, _settings(_newest(api_dir, "league_info_*.json")) != _settings(info)),
+    }
+    out = Path(api_dir)
+    return [_write(raw, out / f"{kind}_{day.isoformat()}.json") for kind, (raw, new) in wanted.items() if new], []
+
+
+def _settings(info: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The league info without the player statuses, which change daily."""
+    return None if info is None else {k: v for k, v in info.items() if k != "playerInfo"}
+
+
 def daily(league: str, team_ids: TeamIds, api_dir: Path, day: date, get: Fetch = fetch) -> tuple[list[Path], list[str]]:
-    """The day's run: the current lineups, and the finished gameweek before them. (files saved, problems found);
-    a problem with one does not stop the other."""
+    """The day's run: the current lineups, the finished gameweek before them, and the waiver wire. (files saved,
+    problems found); a problem with one does not stop the others."""
     path, found, period = _pull_current(league, team_ids, api_dir, day, get)
     saved = [path] if path else []
     if period and period > 1:
         more, wrong = pull_final(league, team_ids, api_dir, day, period - 1, get)
         saved += more
         found += [f"GW{period - 1} final: {w}" for w in wrong]
-    return saved, found
+    wire, wrong = pull_wire(league, api_dir, day, get)
+    return saved + wire, found + wrong

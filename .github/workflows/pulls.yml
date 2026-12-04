@@ -3,7 +3,8 @@ name: pulls
 # Fantrax's lineups every day at 11:00 UTC (12:00 CET, 13:00 CEST), so no computer has to be on: `kbp pull-rosters`
 # saves the coming gameweek's lineups as they stand, and the finished gameweek's final lineups and scores whenever
 # Fantrax's record of it changed (its autosub batch runs about two hours after the last match, and stat corrections
-# count for six hours). The endpoints are public: no sign-in and no secrets.
+# count for six hours), and the waiver wire (who is on waivers, who is free) whenever a status changed. The endpoints
+# are public: no sign-in and no secrets.
 #
 # Pulls are committed to the long-lived `data/pulls` branch, with one PR into dev kept open for review; main is never
 # touched. A pull that finds a problem (a team missing, not eleven starters, a player on two rosters) is not saved,

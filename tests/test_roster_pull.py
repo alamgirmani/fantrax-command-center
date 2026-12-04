@@ -52,7 +52,10 @@ def test_a_team_the_league_does_not_know_is_ignored():
     assert roster_pull.problems(raw, TEAMS) == []
 
 
-def fake_fantrax(current=None, finished=None, scores=None):
+INFO = {"name": "KBP", "playerInfo": {"p1": {"status": "WW"}, "p2": {"status": "FA"}, "p3": {"status": "T"}}}
+
+
+def fake_fantrax(current=None, finished=None, scores=None, info=None):
     """A stand-in for the endpoints: the current lineups, a finished period's lineups, and its matchup scores."""
     current = current if current is not None else good()
     finished = finished if finished is not None else {**good(), "period": 13}
@@ -63,6 +66,8 @@ def fake_fantrax(current=None, finished=None, scores=None):
         asked.append(url)
         if "getMatchupScores" in url:
             return scores
+        if "getLeagueInfo" in url:
+            return info if info is not None else INFO
         return finished if "&period=" in url else current
 
     return get, asked
@@ -76,10 +81,13 @@ def test_the_days_run_keeps_the_current_lineups_and_the_finished_weeks_record(tm
         "rosters_gw14_2026-12-05.json",
         "final_rosters_gw13_2026-12-05.json",
         "final_matchups_gw13_2026-12-05.json",
+        "wire_status_2026-12-05.json",
+        "league_info_2026-12-05.json",
     ]
     assert asked[1:] == [
         "https://www.fantrax.com/fxea/general/getTeamRosters?leagueId=abc&period=13",
         "https://www.fantrax.com/fxea/general/getMatchupScores?leagueId=abc&period=13",
+        "https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId=abc",
     ]
 
 
@@ -98,7 +106,11 @@ def test_a_bad_finished_week_is_reported_and_does_not_stop_the_current_pull(tmp_
     finished = {**good(), "period": 12}  # Fantrax answered for the wrong week
     get, _ = fake_fantrax(finished=finished, scores={"period": 13, "matchups": []})
     saved, found = roster_pull.daily("abc", TEAMS, tmp_path, date(2026, 12, 5), get)
-    assert [p.name for p in saved] == ["rosters_gw14_2026-12-05.json"]
+    assert [p.name for p in saved] == [
+        "rosters_gw14_2026-12-05.json",
+        "wire_status_2026-12-05.json",
+        "league_info_2026-12-05.json",
+    ]
     assert found == ["GW13 final: asked for GW13's lineups, got period 12", "GW13 final: no matchup scores for GW13"]
 
 
@@ -107,7 +119,30 @@ def test_a_bad_current_pull_still_pulls_the_finished_week_and_the_first_week_has
     current["rosters"].pop("t2")
     get, _ = fake_fantrax(current=current)
     saved, found = roster_pull.daily("abc", TEAMS, tmp_path, date(2026, 12, 5), get)
-    assert found == ["Grey Wardens is missing"] and len(saved) == 2
+    assert found == ["Grey Wardens is missing"] and len(saved) == 4
     get, asked = fake_fantrax(current={**good(), "period": 1})
     saved, _ = roster_pull.daily("abc", TEAMS, tmp_path, date(2026, 8, 20), get)
-    assert len(asked) == 1 and [p.name for p in saved] == ["rosters_gw1_2026-08-20.json"]
+    assert len(asked) == 2 and [p.name for p in saved] == ["rosters_gw1_2026-08-20.json"]
+
+
+def test_the_wire_is_saved_when_a_status_changes_and_the_league_info_only_when_its_settings_do(tmp_path):
+    day = date(2026, 12, 5)
+    get, _ = fake_fantrax()
+    saved, _ = roster_pull.pull_wire("abc", tmp_path, day, get)
+    wire = json.loads(saved[0].read_text(encoding="utf-8"))
+    assert wire["ww"] == ["p1"] and wire["counts"] == {"FA": 1, "WW": 1, "owned": 1} and wire["pulled"] == "2026-12-05"
+    claimed = {**INFO, "playerInfo": {**INFO["playerInfo"], "p1": {"status": "T"}}}
+    get, _ = fake_fantrax(info=claimed)
+    saved, _ = roster_pull.pull_wire("abc", tmp_path, date(2026, 12, 6), get)
+    assert [p.name for p in saved] == ["wire_status_2026-12-06.json"]  # a claim, not a settings change
+    get, _ = fake_fantrax(info={**claimed, "name": "KBP 2"})
+    saved, _ = roster_pull.pull_wire("abc", tmp_path, date(2026, 12, 7), get)
+    assert [p.name for p in saved] == ["league_info_2026-12-07.json"]
+
+
+def test_league_info_without_player_statuses_is_a_problem_and_saves_nothing(tmp_path):
+    get, _ = fake_fantrax(info={"name": "KBP"})
+    assert roster_pull.pull_wire("abc", tmp_path, date(2026, 12, 5), get) == (
+        [],
+        ["no player statuses in getLeagueInfo"],
+    )

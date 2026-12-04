@@ -70,8 +70,9 @@ def week_inputs(
         return next((d / x for x in names if (d / x).exists()), None)
 
     detailed, plain = pick(STANDINGS[0]), pick(STANDINGS[1])
-    matchups, rosters = (
-        loaders.latest_api_for_week(api_dir, "matchups", n),
+    matchups, rosters = (  # Fantrax's record taken after the week beats a pull taken during it
+        loaders.latest_api_for_week(api_dir, "final_matchups", n)
+        or loaders.latest_api_for_week(api_dir, "matchups", n),
         loaders.latest_api_for_week(api_dir, "rosters", n),
     )
     return weekly.WeekInputs(

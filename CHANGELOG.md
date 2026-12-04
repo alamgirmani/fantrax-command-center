@@ -15,7 +15,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   commits what it saved to the `data/pulls` branch, keeping one PR into dev open. `kbp pull-rosters` now also keeps
   Fantrax's record of the gameweek just finished (`final_rosters_gw<n>`, `final_matchups_gw<n>`), saved again only
   when Fantrax changed it (autosub batch, late stat corrections); `--final N` pulls one gameweek's record by hand. A
-  problem with either pull fails the run, so GitHub sends a notification.
+  problem with either pull fails the run, so GitHub sends a notification. It also keeps the waiver wire from
+  getLeagueInfo (`wire_status_<date>.json`, saved when a player's status changed), so the wire board's WW/FA labels
+  are at most a day old, and the league info itself (`league_info_<date>.json`) when the league's settings changed.
+- `kbp replay` scores a finished gameweek from Fantrax's record taken after it (`final_matchups_gw<n>`) when there
+  is one, rather than from a pull taken during the week.
 - `kbp build` warns when the lineup-change log (exported by hand; Fantrax has no endpoint for it) stops before the
   last gameweek played, and names the file to export.
 - **Edge Lab: which line decides matches.** Each verified game's official margin split by line (keeper, defence,
