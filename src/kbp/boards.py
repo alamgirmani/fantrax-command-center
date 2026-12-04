@@ -74,7 +74,12 @@ BOARDS = {
             lambda s: forecasts.score(s.forecast_log, s.state["matchups"], s.league.user_team),
             ("data/forecasts/*",),
         ),
-        Board("edge_lab", "kbp.analytics.edge_lab", lambda s: edge_lab.board(s.state, s.league)),
+        Board(
+            "edge_lab",
+            "kbp.analytics.edge_lab",
+            lambda s: edge_lab.board(s.state, s.league, s.lineup_swaps),
+            ("data/raw/2026-27/gw*/lineup_log_cumulative*.csv",),
+        ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_intelligence", "kbp.analytics.intelligence_board", intelligence_board.board),

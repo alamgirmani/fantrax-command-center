@@ -2,7 +2,7 @@
 have flipped the winner? Thin margins and unverifiable stored lineups are flagged, never asserted."""
 
 import statistics
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 
 from kbp import gameweek
 from kbp.domain.rules import week_points, week_span
@@ -312,6 +312,35 @@ def verified_lineups(state: SeasonState) -> dict[GwLabel, dict[Manager, list[Pid
     reproduces the real score within VERIFY_TOL and the week covers one gameweek."""
     ctx = _FlipContext(state, {})
     return {ctx.labels[i]: _verified_week(ctx, state, i) for i in range(len(ctx.labels)) if week_span(ctx.pw, i) == 1}
+
+
+type Rescue = tuple[int, float, int]  # (autosubs, points the subs scored, starters who did not play and had no cover)
+
+
+def _week_rescue(ctx: _FlipContext, state: SeasonState, i: int, mgr: Manager) -> Rescue:
+    gw = ctx.labels[i]
+    roster, xi = state["team_rosters"][gw][mgr], set(state["starting_xi"][gw][mgr])
+    _effective, _bench, subs = _apply_autosubs(ctx, i, roster, xi)
+    absent = sum(1 for p in roster if p in xi and ctx.gp_delta(p, i) == 0)
+    return len(subs), sum(ctx.delta(b, i) for _, b in subs), absent - len(subs)
+
+
+def autosub_record(state: SeasonState) -> dict[Manager, list[Rescue]]:
+    """{manager: [(autosubs, their points, uncovered absences), one per verified week]}: what the bench gave back
+    when a starter did not play."""
+    ctx = _FlipContext(state, {})
+    out: dict[Manager, list[Rescue]] = {}
+    for gw, lineups in verified_lineups(state).items():
+        i = ctx.labels.index(gw)
+        for mgr in lineups:
+            out.setdefault(mgr, []).append(_week_rescue(ctx, state, i, mgr))
+    return out
+
+
+def games_and_points(state: SeasonState) -> Callable[[Pid, int], tuple[float | None, float]]:
+    """(games played, points) for a player in loaded week i, as the flip search reads them."""
+    ctx = _FlipContext(state, {})
+    return lambda pid, i: (ctx.gp_delta(pid, i), ctx.delta(pid, i))
 
 
 MIN_LEAK_WEEKS = 3  # verified weeks before a manager's leak says anything

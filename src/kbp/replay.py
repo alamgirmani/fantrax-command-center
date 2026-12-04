@@ -139,9 +139,8 @@ def replay(
 
 
 def find_lineup_log(raw_dir: str | Path = RAW_SEASON) -> Path | None:
-    """The lineup-change log to use: the cumulative export with the most rows, wherever it sits under gwNN."""
-    files = list(Path(raw_dir).glob("gw*/lineup_log_cumulative*.csv"))
-    return max(files, key=lambda f: (f.read_text(encoding="utf-8").count("\n"), f.name), default=None)
+    """The lineup-change log to use (lineup_log.find_log)."""
+    return lineup_log.find_log(raw_dir)
 
 
 def _matchup_scores(state: SeasonState, label: GwLabel) -> dict[Manager, float]:

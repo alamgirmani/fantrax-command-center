@@ -14,6 +14,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **Edge Lab: same-club keeper and defenders.** Lists every manager's same-club keeper/defender pairs in the latest
   stored XI (the one pairing whose weekly scores move together), and shows from the league's own weekly spread how
   little a weaker side gains by doubling its swing.
+- **Edge Lab: do lineup swaps pick the better player?** Every swap in the lineup-change log (one player benched and
+  one brought in by the same manager in the same minute) scored as points in minus points out, counting only swaps
+  where both players played; each manager's mean with a bootstrap interval, and the league's tested against a coin
+  flip between the same two players. The board now reads the lineup log (`loaders.load_lineup_log`).
+- **Edge Lab: what the bench gives back.** On verified weeks, the points autosubs scored for starters who did not
+  play, per manager, and how many such starters had nobody to cover them (`flips.autosub_record`).
 - **Forecast record** ([ADR 0012](docs/adr/0012-forecast-log-and-opponent-lineup-habits.md)): every game of the
   coming gameweek is forecast by both methods (players, score history) and logged to `data/forecasts/<season>.json`
   before it is played: `kbp ingest` logs the next week, `kbp forecast` on demand, and the first forecast for a week
@@ -53,6 +59,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
   board is rebuilt when that file changes. The tab count is seven.
 
 ### Fixed
+- Player-name matching folds a letter that only appears after decomposition (Ǣ -> Æ -> ae) in one pass, so
+  normalising a name twice gives the same key (found by a property test).
+- The lineup-change log is read again. By GW13 Fantrax's export says "Bench" where it said "Reserve", and the
+  parser dropped every Bench -> Active move (half the log), so the lineup rebuild walked back from wrong lineups and
+  lost GW3-GW6. Both words now mean the bench; with the GW14 roster pull the GW10-GW13 lineups are rebuilt (mean gap
+  to the official score 0.9-2.0 points; GW10 was 12.4) and `kbp replay --strict` shows 0 differences.
 - Failed waiver bids are stored with their gameweek. Fantrax leaves the Gameweek column blank on a lost bid (that blank
   is how a failed bid is recognised), so all 39 had `gw` empty; each now takes the gameweek of the executed claims in
   the same waiver run, and stays blank only if nothing in that run executed. The live state was refreshed through the

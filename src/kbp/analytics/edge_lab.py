@@ -15,6 +15,8 @@ Tests (each was run out-of-sample or against a null before being adopted):
   defense_reality -- do clean sheets / goals-against persist for defenders, keepers, clubs?
   line_decider    -- which line of the XI (keeper, defence, midfield, attack) carries the winning margin?
   club_stacks     -- who fields a same-club keeper-defender pair, the one pairing that moves together?
+  swap_quality    -- when a manager swaps one player who plays for another, does he pick the better one?
+  bench_rescue    -- what does each bench give back, through autosubs, when a starter does not play?
 
 Also a tested NEGATIVE result kept in the page footer: decomposing player scores
 into stable/noise components did not beat plain shrinkage out-of-sample
@@ -26,6 +28,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from kbp.analytics.edge_core import SEASON_WEEKS, weekly_rows
+from kbp.analytics.edge_edits import Swap, bench_rescue, swap_quality
 from kbp.analytics.edge_lines import club_stacks, line_decider
 from kbp.analytics.edge_players import claim_alpha, defense_reality, recency_table
 from kbp.analytics.edge_signal import CAT_NAMES, league_signal, points_dna
@@ -104,7 +107,7 @@ def _kpis(state: SeasonState, lg: League) -> Row:
     }
 
 
-def board(state: SeasonState, lg: League) -> Row:
+def board(state: SeasonState, lg: League, swaps: Sequence[Swap] = ()) -> Row:
     """The quick Edge Lab tests (the slow out-of-sample form tests are `form_board`)."""
     rows = weekly_rows(state)
     sig = league_signal(state)
@@ -128,6 +131,8 @@ def board(state: SeasonState, lg: League) -> Row:
         "schedule_luck": _luck_view(schedule_luck),
         "lines": line_decider(state) if state.get("matchups") else None,
         "stacks": club_stacks(state),
+        "swaps": swap_quality(state, swaps),
+        "rescue": bench_rescue(state),
     }
 
 

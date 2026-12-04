@@ -86,6 +86,18 @@ def test_edits_for_other_weeks_and_managers_are_left_alone(world):
     assert lineups[2]["Emperors United"].starters == anchor()["Emperors United"].starters  # week 3 has no edits for him
 
 
+def test_bench_is_read_as_the_reserve_it_replaced():
+    """Regression: by GW13 Fantrax's export says "Bench" where it said "Reserve", and every Bench -> Active move
+    (half the log) was dropped, which broke the lineup rebuild."""
+    text = HEADER + (
+        row("A", "ARS", "Emperors United", "Bench", "Active", "Fri Dec 4, 2026, 1:02PM", 14)
+        + row("B", "ARS", "Emperors United", "Active", "Bench", "Fri Dec 4, 2026, 1:02PM", 14)
+        + row("C", "ARS", "Emperors United", "Bench, F", "Active, M", "Fri Dec 4, 2026, 1:01PM", 14)
+    )
+    changes = ll.parse_lineup_log(text)
+    assert sorted((c.player, c.was_active) for c in changes) == [("A", False), ("B", True), ("C", False)]
+
+
 def claim(add, drop, dt="2026-09-10T18:30:00", gw="3"):
     return {"manager": "Emperors United", "dt": dt, "gw": gw, "addPid": add, "dropPid": drop}
 

@@ -57,7 +57,7 @@ def norm_name(s: str | None) -> str:
     s = s or ""
     s = unicodedata.normalize("NFKD", s.translate(_FOLD))
     s = "".join(ch for ch in s if not unicodedata.combining(ch))
-    return s.lower().strip()
+    return s.translate(_FOLD).lower().strip()  # folded again: a letter like Ǣ only decomposes into one (Æ)
 
 
 class PlayerNameIndex:
