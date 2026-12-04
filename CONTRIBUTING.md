@@ -37,6 +37,12 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - **A bug found in a page** gets a regression test and, if it was a string on the page, an entry in `kbp.guards`.
 - **Decisions** that others would otherwise re-argue get an ADR (`docs/adr/`).
 
+## Branches
+- `main` is clean: it only moves when `dev` is merged into it (a release), never by a direct commit.
+- `dev` is the integration branch. Every change starts on a branch cut from `dev` (`feat/...`, `fix/...`,
+  `data/gwNN` for a gameweek's exports) and returns to `dev` by pull request once CI is green.
+- CI runs on every push and pull request, whatever the branch.
+
 ## Commits and releases
 Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unreleased* in the same commit. A
 release: move *Unreleased* under a new version heading, bump `version` in `pyproject.toml`, commit, and tag
