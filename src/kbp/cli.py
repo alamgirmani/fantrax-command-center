@@ -147,14 +147,17 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
     if not lg.fantrax_id:
         print("no fantrax_league_id in config/league.yaml")
         return 1
-    path, found = roster_pull.pull(lg.fantrax_id, lg.team_ids, API_DIR, date.today())
+    if args.final:
+        saved, found = roster_pull.pull_final(lg.fantrax_id, lg.team_ids, API_DIR, date.today(), args.final)
+    else:
+        saved, found = roster_pull.daily(lg.fantrax_id, lg.team_ids, API_DIR, date.today())
     for p in found:
         print(f"  {p}")
-    if path is None:
-        print("roster pull NOT saved")
-        return 1
-    print(f"saved {path.name}")
-    return 0
+    for path in saved:
+        print(f"saved {path.name}")
+    if not saved and not found:
+        print("nothing new: the finished week's record is unchanged since the last pull")
+    return 1 if found else 0
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -201,7 +204,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_release)
     p = sub.add_parser("forecast", help="log the coming gameweek's forecasts, to be scored once it is played")
     p.set_defaults(fn=cmd_forecast)
-    p = sub.add_parser("pull-rosters", help="save today's lineups from Fantrax's public roster endpoint")
+    p = sub.add_parser(
+        "pull-rosters",
+        help="save today's lineups, and the finished gameweek's final lineups and scores, from Fantrax's public API",
+    )
+    p.add_argument("--final", type=int, metavar="N", help="only pull gameweek N's final lineups and scores")
     p.set_defaults(fn=cmd_pull_rosters)
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)

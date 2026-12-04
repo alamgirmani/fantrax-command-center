@@ -11,6 +11,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   `rosters_gw<period>_<date>.json`, after checking that every team is there with eleven ACTIVE players and no player
   is on two rosters (a failing pull is not saved). Meant to run daily, so the newest pull before each lock is that
   gameweek's lineup. The league's id is `fantrax_league_id` in `config/league.yaml`.
+- **Daily pulls without a computer:** the `pulls` GitHub workflow runs `kbp pull-rosters` every day at 11:00 UTC and
+  commits what it saved to the `data/pulls` branch, keeping one PR into dev open. `kbp pull-rosters` now also keeps
+  Fantrax's record of the gameweek just finished (`final_rosters_gw<n>`, `final_matchups_gw<n>`), saved again only
+  when Fantrax changed it (autosub batch, late stat corrections); `--final N` pulls one gameweek's record by hand. A
+  problem with either pull fails the run, so GitHub sends a notification.
 - `kbp build` warns when the lineup-change log (exported by hand; Fantrax has no endpoint for it) stops before the
   last gameweek played, and names the file to export.
 - **Edge Lab: which line decides matches.** Each verified game's official margin split by line (keeper, defence,
