@@ -367499,7 +367499,7 @@
       "manager": "Building Contrect",
       "bid": 1.0,
       "dateRaw": "Tue Dec 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "13",
       "dt": "2026-12-01 18:30:00"
     },
     {
@@ -367510,7 +367510,7 @@
       "manager": "Building Contrect",
       "bid": 1.0,
       "dateRaw": "Tue Dec 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "13",
       "dt": "2026-12-01 18:30:00"
     },
     {
@@ -367521,7 +367521,7 @@
       "manager": "Red Pichu1117",
       "bid": 1.0,
       "dateRaw": "Tue Dec 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "13",
       "dt": "2026-12-01 18:30:00"
     },
     {
@@ -367532,7 +367532,7 @@
       "manager": "Grey Wardens",
       "bid": 1.0,
       "dateRaw": "Tue Nov 24, 2026, 6:30PM",
-      "gw": "",
+      "gw": "12",
       "dt": "2026-11-24 18:30:00"
     },
     {
@@ -367543,7 +367543,7 @@
       "manager": "Building Contrect",
       "bid": 2.0,
       "dateRaw": "Tue Nov 24, 2026, 6:30PM",
-      "gw": "",
+      "gw": "12",
       "dt": "2026-11-24 18:30:00"
     },
     {
@@ -367554,7 +367554,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 18.0,
       "dateRaw": "Tue Nov 24, 2026, 6:30PM",
-      "gw": "",
+      "gw": "12",
       "dt": "2026-11-24 18:30:00"
     },
     {
@@ -367565,7 +367565,7 @@
       "manager": "Masters xi",
       "bid": 33.0,
       "dateRaw": "Tue Nov 24, 2026, 6:30PM",
-      "gw": "",
+      "gw": "12",
       "dt": "2026-11-24 18:30:00"
     },
     {
@@ -367576,7 +367576,7 @@
       "manager": "Masters xi",
       "bid": 3.0,
       "dateRaw": "Tue Nov 10, 2026, 6:30PM",
-      "gw": "",
+      "gw": "11",
       "dt": "2026-11-10 18:30:00"
     },
     {
@@ -367587,7 +367587,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 18.0,
       "dateRaw": "Tue Nov 10, 2026, 6:30PM",
-      "gw": "",
+      "gw": "11",
       "dt": "2026-11-10 18:30:00"
     },
     {
@@ -367598,7 +367598,7 @@
       "manager": "Grey Wardens",
       "bid": 2.0,
       "dateRaw": "Thu Nov 5, 2026, 6:30PM",
-      "gw": "",
+      "gw": "10",
       "dt": "2026-11-05 18:30:00"
     },
     {
@@ -367609,7 +367609,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 27.0,
       "dateRaw": "Thu Nov 5, 2026, 6:30PM",
-      "gw": "",
+      "gw": "10",
       "dt": "2026-11-05 18:30:00"
     },
     {
@@ -367620,7 +367620,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 9.0,
       "dateRaw": "Tue Nov 3, 2026, 6:30PM",
-      "gw": "",
+      "gw": "10",
       "dt": "2026-11-03 18:30:00"
     },
     {
@@ -367631,7 +367631,7 @@
       "manager": "Grey Wardens",
       "bid": 1.0,
       "dateRaw": "Tue Oct 27, 2026, 5:30PM",
-      "gw": "",
+      "gw": "9",
       "dt": "2026-10-27 17:30:00"
     },
     {
@@ -367642,7 +367642,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 6.0,
       "dateRaw": "Tue Oct 20, 2026, 6:30PM",
-      "gw": "",
+      "gw": "8",
       "dt": "2026-10-20 18:30:00"
     },
     {
@@ -367653,7 +367653,7 @@
       "manager": "Grey Wardens",
       "bid": 7.0,
       "dateRaw": "Thu Sep 17, 2026, 6:30PM",
-      "gw": "",
+      "gw": "5",
       "dt": "2026-09-17 18:30:00"
     },
     {
@@ -367664,7 +367664,7 @@
       "manager": "Grey Wardens",
       "bid": 1.0,
       "dateRaw": "Thu Sep 17, 2026, 6:30PM",
-      "gw": "",
+      "gw": "5",
       "dt": "2026-09-17 18:30:00"
     },
     {
@@ -367675,7 +367675,7 @@
       "manager": "Masters xi",
       "bid": 1.0,
       "dateRaw": "Thu Sep 17, 2026, 6:30PM",
-      "gw": "",
+      "gw": "5",
       "dt": "2026-09-17 18:30:00"
     },
     {
@@ -367686,7 +367686,7 @@
       "manager": "Grey Wardens",
       "bid": 6.0,
       "dateRaw": "Tue Sep 15, 2026, 6:30PM",
-      "gw": "",
+      "gw": "5",
       "dt": "2026-09-15 18:30:00"
     },
     {
@@ -367697,7 +367697,7 @@
       "manager": "Red Pichu1117",
       "bid": 6.0,
       "dateRaw": "Tue Sep 8, 2026, 6:30PM",
-      "gw": "",
+      "gw": "4",
       "dt": "2026-09-08 18:30:00"
     },
     {
@@ -367708,7 +367708,7 @@
       "manager": "Pontifex \u269c\ufe0f",
       "bid": 9.0,
       "dateRaw": "Tue Sep 8, 2026, 6:30PM",
-      "gw": "",
+      "gw": "4",
       "dt": "2026-09-08 18:30:00"
     },
     {
@@ -367719,7 +367719,7 @@
       "manager": "Emperors United",
       "bid": 1.0,
       "dateRaw": "Tue Sep 8, 2026, 6:30PM",
-      "gw": "",
+      "gw": "4",
       "dt": "2026-09-08 18:30:00"
     },
     {
@@ -367730,7 +367730,7 @@
       "manager": "Masters xi",
       "bid": 7.0,
       "dateRaw": "Tue Sep 8, 2026, 6:30PM",
-      "gw": "",
+      "gw": "4",
       "dt": "2026-09-08 18:30:00"
     },
     {
@@ -367741,7 +367741,7 @@
       "manager": "Red Pichu1117",
       "bid": 3.0,
       "dateRaw": "Thu Sep 3, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-03 18:30:00"
     },
     {
@@ -367752,7 +367752,7 @@
       "manager": "Red Pichu1117",
       "bid": 30.0,
       "dateRaw": "Tue Sep 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-01 18:30:00"
     },
     {
@@ -367763,7 +367763,7 @@
       "manager": "Masters xi",
       "bid": 299.0,
       "dateRaw": "Tue Sep 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-01 18:30:00"
     },
     {
@@ -367774,7 +367774,7 @@
       "manager": "Emperors United",
       "bid": 391.0,
       "dateRaw": "Tue Sep 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-01 18:30:00"
     },
     {
@@ -367785,7 +367785,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 242.0,
       "dateRaw": "Tue Sep 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-01 18:30:00"
     },
     {
@@ -367796,7 +367796,7 @@
       "manager": "Goal Digger's XI",
       "bid": 510.0,
       "dateRaw": "Tue Sep 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-01 18:30:00"
     },
     {
@@ -367807,7 +367807,7 @@
       "manager": "Building Contrect",
       "bid": 488.0,
       "dateRaw": "Tue Sep 1, 2026, 6:30PM",
-      "gw": "",
+      "gw": "3",
       "dt": "2026-09-01 18:30:00"
     },
     {
@@ -367818,7 +367818,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 9.0,
       "dateRaw": "Fri Aug 28, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-28 18:30:00"
     },
     {
@@ -367829,7 +367829,7 @@
       "manager": "Grey Wardens",
       "bid": 16.0,
       "dateRaw": "Thu Aug 27, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-27 18:30:00"
     },
     {
@@ -367840,7 +367840,7 @@
       "manager": "Emperors United",
       "bid": 1.0,
       "dateRaw": "Thu Aug 27, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-27 18:30:00"
     },
     {
@@ -367851,7 +367851,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 1.0,
       "dateRaw": "Thu Aug 27, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-27 18:30:00"
     },
     {
@@ -367862,7 +367862,7 @@
       "manager": "Masters xi",
       "bid": 19.0,
       "dateRaw": "Tue Aug 25, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-25 18:30:00"
     },
     {
@@ -367873,7 +367873,7 @@
       "manager": "Emperors United",
       "bid": 21.0,
       "dateRaw": "Tue Aug 25, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-25 18:30:00"
     },
     {
@@ -367884,7 +367884,7 @@
       "manager": "Masters xi",
       "bid": 13.0,
       "dateRaw": "Tue Aug 25, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-25 18:30:00"
     },
     {
@@ -367895,7 +367895,7 @@
       "manager": "TrustTheProcessFC",
       "bid": 1.0,
       "dateRaw": "Tue Aug 25, 2026, 6:30PM",
-      "gw": "",
+      "gw": "2",
       "dt": "2026-08-25 18:30:00"
     },
     {
@@ -367906,7 +367906,7 @@
       "manager": "Red Pichu1117",
       "bid": 2.0,
       "dateRaw": "Wed Aug 19, 2026, 6:30PM",
-      "gw": "",
+      "gw": "1",
       "dt": "2026-08-19 18:30:00"
     },
     {
@@ -367917,7 +367917,7 @@
       "manager": "Masters xi",
       "bid": 1.0,
       "dateRaw": "Tue Aug 18, 2026, 6:30PM",
-      "gw": "",
+      "gw": "1",
       "dt": "2026-08-18 18:30:00"
     }
   ],
