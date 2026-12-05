@@ -36,12 +36,12 @@ class Season:
     def lineup_swaps(self) -> list[edge_edits.Swap]:
         """Every lineup swap in the newest lineup-change log, with both players named; empty without a log."""
         names = PlayerNameIndex(dplayers.with_live_players(self.players_orig, self.state["player_weeks"]))
-        return edge_edits.pair_swaps(loaders.load_lineup_log(), names.find)
+        return edge_edits.pair_swaps(loaders.load_lineup_log(self.league), names.find)
 
     @cached_property
     def players_orig(self) -> PlayerIndex:
         """Players as drafted (ownership before any waiver or trade)."""
-        return state_io.build_players_index()
+        return state_io.build_players_index(self.league)
 
     @cached_property
     def players(self) -> PlayerIndex:
@@ -69,4 +69,4 @@ class Season:
     @cached_property
     def auction_spend(self) -> dict[Manager, float]:
         """What each manager bid at the live auction (a draft-day fact; the money is gone even if the player is cut)."""
-        return loaders.load_auction_spend()
+        return loaders.load_auction_spend(self.league)

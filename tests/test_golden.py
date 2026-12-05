@@ -6,14 +6,14 @@ from kbp.ingest import loaders
 
 
 def test_efficiency_board_gw9(state, players, lg, golden):
-    golden("efficiency_gw9", efficiency.efficiency_board(state, players, lg, loaders.load_auction_spend()))
+    golden("efficiency_gw9", efficiency.efficiency_board(state, players, lg, loaders.load_auction_spend(lg)))
 
 
 def test_waiver_budget_remaining_gw9(state, lg, golden):
     golden(
         "waiver_budget_gw9",
         waivers.waiver_budget_remaining(
-            state["claim_pairs"], lg, loaders.load_auction_spend(), trade_events=state.get("trade_events")
+            state["claim_pairs"], lg, loaders.load_auction_spend(lg), trade_events=state.get("trade_events")
         ),
     )
 
@@ -23,7 +23,7 @@ def test_schedule_luck_gw9(state, lg, golden):
 
 
 def test_efficiency_dpp_is_not_rounded_to_whole_dollars(state, players, lg):
-    board = efficiency.efficiency_board(state, players, lg, loaders.load_auction_spend())
+    board = efficiency.efficiency_board(state, players, lg, loaders.load_auction_spend(lg))
     assert any(0 < t["auction_dpp"] < 1 for t in board["teams"]), "sub-$1 $/pt exists and must survive to the page"
 
 

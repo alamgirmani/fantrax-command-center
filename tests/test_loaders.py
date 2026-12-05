@@ -23,10 +23,10 @@ def test_wire_snapshot_needs_both_a_roster_lock_and_a_wire_pull(tmp_path):
     assert snap["ww"] == {"a", "b"} and set(snap["rosters"]) == {"t2"}
 
 
-def test_auction_spend_sums_each_managers_bids(tmp_path):
+def test_auction_spend_sums_each_managers_bids(lg, tmp_path):
     path = tmp_path / "rosters.csv"
     path.write_text("CurrentTeam,Bid\nEmperors United,30\nEmperors United,12\n,99\n", encoding="utf-8")
-    spend = loaders.load_auction_spend(path)
+    spend = loaders.load_auction_spend(lg, path)
     assert spend == {"Emperors United": 42.0}  # a row with no team is nobody's spend
 
 

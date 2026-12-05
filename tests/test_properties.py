@@ -9,6 +9,7 @@ from hypothesis import strategies as st
 
 from kbp.ingest import csv_parsers as c
 from kbp.ingest import lineup_log as ll
+from kbp.league import LEAGUE
 
 _QUIET = {"deadline": None, "suppress_health_check": [HealthCheck.too_slow]}
 settings.register_profile("kbp", max_examples=60, **_QUIET)  # every test run
@@ -25,7 +26,7 @@ csv_like = st.lists(st.lists(st.text(alphabet="abcXYZ 019.-*", max_size=8), max_
 
 @given(st.one_of(anything, csv_like))
 def test_the_standings_parser_accepts_or_rejects_any_text(text):
-    out = c.parse_standings_file(text)
+    out = c.parse_standings_file(text, LEAGUE)
     assert isinstance(out["ok"], bool) and (out["ok"] or "error" in out)
 
 
@@ -44,19 +45,19 @@ def test_the_player_stats_parser_returns_keyed_lines_for_any_text(text):
 @given(st.one_of(anything, csv_like))
 def test_the_claims_and_trades_parsers_accept_or_reject_any_text(text):
     for parse in (c.parse_claims_file, c.parse_trades_file):
-        out = parse(text)
+        out = parse(text, LEAGUE)
         assert isinstance(out["ok"], bool) and (out["ok"] or "error" in out)
 
 
 @given(st.one_of(anything, csv_like))
 def test_the_matchup_parser_returns_a_list_for_any_text(text):
-    assert isinstance(c.parse_gameweek_matchups(text), list)
+    assert isinstance(c.parse_gameweek_matchups(text, LEAGUE), list)
 
 
 @given(st.one_of(anything, csv_like))
 def test_the_lineup_log_parser_never_raises_on_short_or_odd_rows(text):
     try:
-        changes = ll.parse_lineup_log(text)
+        changes = ll.parse_lineup_log(text, LEAGUE)
     except ValueError:
         return  # a row that looks like a status move but has a malformed date or week is refused, not guessed at
     assert [x.at for x in changes] == sorted(x.at for x in changes)
@@ -82,7 +83,7 @@ def test_every_generated_matchup_block_is_read_back_exactly(weeks):
         text += f"Gameweek {n}\nAway,FPts,Home,FPts\n"
         text += "".join(f"A{i},{a},H{i},{h}\n" for i, (a, h) in enumerate(games))
         text += "\n"
-    rows = c.parse_gameweek_matchups(text)
+    rows = c.parse_gameweek_matchups(text, LEAGUE)
     expected = [
         (f"GW{n}", f"A{i}", a, f"H{i}", h) for n, games in enumerate(weeks, start=1) for i, (a, h) in enumerate(games)
     ]
@@ -159,4 +160,4 @@ def test_rebuild_recovers_every_earlier_lineup_from_the_latest_one_and_the_edits
 def test_a_bare_carriage_return_is_a_line_break_not_a_crash():
     """Found by the properties above: csv.reader refuses a lone CR unless the stream is opened with newline=''."""
     assert c.parse_csv("a,b\rc,d") == [["a", "b"], ["c", "d"]]
-    assert ll.parse_lineup_log("\r0") == []
+    assert ll.parse_lineup_log("\r0", LEAGUE) == []

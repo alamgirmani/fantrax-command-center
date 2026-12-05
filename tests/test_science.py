@@ -198,14 +198,14 @@ def test_habits_and_early_money():
     assert history_science.early_money(claims) == {M1: 0.6}  # M2 spent nothing
 
 
-def test_past_claims_use_the_league_renames_and_skip_failed_bids():
-    claims = history_science.past_claims("2425")
+def test_past_claims_use_the_league_renames_and_skip_failed_bids(lg):
+    claims = history_science.past_claims("2425", lg)
     assert claims and all(c["gw"] for c in claims)
     assert "BlackMamba" not in {c["manager"] for c in claims}
 
 
 def test_the_traits_board_compares_seasons_through_the_same_gameweek(state, lg):
-    t = history_science.traits(state, lg.managers)
+    t = history_science.traits(state, lg)
     assert t["through_gw"] == 9 and t["seasons"] == ["2024-25", "2025-26", "2026-27"]
     assert [s["from"] for s in t["stability"]["paid_share"]] == ["2024-25", "2025-26"]
     assert {r["manager"] for r in t["managers"]} == set(lg.managers)
@@ -234,12 +234,12 @@ def test_loyalty_finds_repeat_buys_and_the_favourite_club():
 
 
 def test_the_auction_board_needs_the_draft_history(state, lg, monkeypatch, tmp_path):
-    assert loaders.load_drafts(tmp_path / "none.csv") == [] and loaders.load_season_fpts("0000") is None
-    board = history_science.auction(state, lg.managers)
+    assert loaders.load_drafts(lg, tmp_path / "none.csv") == [] and loaders.load_season_fpts("0000") is None
+    board = history_science.auction(state, lg)
     assert board is not None and board["seasons"] == ["2024-25", "2025-26", "2026-27"]
     assert board["pricing"]["2024-25"]["top"] > board["pricing"]["2024-25"]["rest"]
-    monkeypatch.setattr(history_science.loaders, "load_drafts", lambda: [])
-    assert history_science.auction(state, lg.managers) is None
+    monkeypatch.setattr(history_science.loaders, "load_drafts", lambda lg: [])
+    assert history_science.auction(state, lg) is None
 
 
 # ---- boards and pages ------------------------------------------------------------------------------------

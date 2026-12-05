@@ -1,6 +1,7 @@
 from kbp.domain.rules import classify_claim_pool
 from kbp.domain.standings import weekly_deltas
 from kbp.ingest.csv_parsers import canon_mgr, norm_name
+from kbp.league import LEAGUE
 
 
 def test_zero_bid_is_free_pickup():
@@ -9,9 +10,9 @@ def test_zero_bid_is_free_pickup():
 
 
 def test_renamed_manager_maps_to_current_name():
-    assert canon_mgr("BlackMamba") == "TrustTheProcessFC"
-    assert canon_mgr("LiverBird") == "Goal Digger's XI"
-    assert canon_mgr("Emperors United") == "Emperors United"
+    assert canon_mgr("BlackMamba", LEAGUE) == "TrustTheProcessFC"
+    assert canon_mgr("LiverBird", LEAGUE) == "Goal Digger's XI"
+    assert canon_mgr("Emperors United", LEAGUE) == "Emperors United"
 
 
 def test_norm_name_ignores_case_and_accents():

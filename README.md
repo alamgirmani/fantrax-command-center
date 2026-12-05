@@ -76,9 +76,8 @@ Setup: `pip install -r requirements.lock && pip install -e . --no-deps` (exact v
 
 ## Known gaps
 
-- `kbp replay` rebuilds GW1-GW13 from `data/raw` and reproduces stats, standings, matchups, claims, trades and
-  lineups. A week's lineups are exact once its final lineup pull and a lineup log covering it are in: from them the
-  app reproduces 121 of 130 official scores to the cent. The 9 others are GW3 and GW4, which Fantrax re-scored after
-  the fact. Without a final pull, lineups fall back to the pre-week pull or the log walk-back (ADR 0004).
-- Lineups and matchups carry provenance (ADR 0006; the `derived` kind marks a skipped week worked out from the league table, ADR 0009); values stored before schema v2 read `unrecorded`.
-- The ingest parsers' manager-name normaliser still reads the active league (`kbp.league.LEAGUE`) directly.
+- Nine of 130 rebuilt lineups (all in GW3 and GW4) miss Fantrax's final score by 0.25 to 3 points. The lineups
+  themselves are right: player stats arrive as season-to-date snapshots, so a stat Fantrax corrected after the GW3
+  snapshot lands in GW4's numbers. Fantrax's final record shows which stat category moved for each team, but not for
+  which player, so the per-player split cannot be repaired from the data available. Matchup scores are unaffected:
+  they come from Fantrax's final record (ADR 0013), whose season totals equal the league table exactly.

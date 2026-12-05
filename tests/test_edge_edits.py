@@ -9,6 +9,7 @@ from kbp.analytics import edge_edits, flips
 from kbp.domain import players as dplayers
 from kbp.ingest import lineup_log
 from kbp.ingest.csv_parsers import PlayerNameIndex
+from kbp.league import LEAGUE
 
 LOG = Path(__file__).parent / "fixtures" / "lineup_log_cumulative.csv"
 HEADER = '"Player","Team","Position","Team","From","To","Date (CET)","Gameweek"\n'
@@ -27,7 +28,8 @@ def test_moves_in_the_same_minute_pair_into_swaps_in_the_logs_order():
         + row("Out2", "Active", "Reserve")
         + row("Lone", "Bench", "Active", when="Mon Sep 14, 2026, 9:05AM")  # nothing benched that minute
         + row("Ghost", "Bench", "Active", when="Mon Sep 14, 2026, 9:07AM")
-        + row("Out3", "Active", "Bench", when="Mon Sep 14, 2026, 9:07AM")
+        + row("Out3", "Active", "Bench", when="Mon Sep 14, 2026, 9:07AM"),
+        LEAGUE,
     )
     names = {"In1": "a", "Out1": "b", "In2": "c", "Out2": "d", "Lone": "e", "Out3": "f"}  # Ghost cannot be named
     swaps = edge_edits.pair_swaps(changes, lambda name, club: names.get(name))
@@ -58,7 +60,7 @@ def test_a_swap_counts_only_when_both_players_played(state):
 @pytest.fixture(scope="module")
 def swaps(season):
     names = PlayerNameIndex(dplayers.with_live_players(season.players_orig, season.state["player_weeks"]))
-    return edge_edits.pair_swaps(lineup_log.parse_lineup_log(LOG.read_text(encoding="utf-8")), names.find)
+    return edge_edits.pair_swaps(lineup_log.parse_lineup_log(LOG.read_text(encoding="utf-8"), LEAGUE), names.find)
 
 
 def test_swap_quality_reads_each_manager_with_an_interval(state, swaps):
@@ -102,13 +104,13 @@ def test_bench_rescue_is_none_before_any_week_is_verified():
     assert edge_edits.bench_rescue({"player_weeks": [], "matchups": {}, "starting_xi": {}, "team_rosters": {}}) is None
 
 
-def test_the_newest_lineup_log_is_loaded_and_none_is_empty(tmp_path):
+def test_the_newest_lineup_log_is_loaded_and_none_is_empty(lg, tmp_path):
     from kbp.ingest import loaders
 
     (tmp_path / "gw09").mkdir()
     shutil.copy(LOG, tmp_path / "gw09" / "lineup_log_cumulative.csv")
-    assert loaders.load_lineup_log(tmp_path)
-    assert loaders.load_lineup_log(tmp_path / "none") == []
+    assert loaders.load_lineup_log(lg, tmp_path)
+    assert loaders.load_lineup_log(lg, tmp_path / "none") == []
 
 
 def test_the_edge_lab_tab_shows_both_cards(season, board_data, swaps):
@@ -131,7 +133,8 @@ def test_moves_made_by_fantraxs_autosub_batch_are_not_swaps():
         + row("SubIn", "Bench", "Active", when="Tue Sep 15, 2026, 5:11AM")  # the week's last minute, small hours
         + row("SubOut", "Active", "Bench", when="Tue Sep 15, 2026, 5:11AM")
         + row("In1", "Bench", "Active")
-        + row("Out1", "Active", "Bench")
+        + row("Out1", "Active", "Bench"),
+        LEAGUE,
     )
     names = {"SubIn": "s", "SubOut": "t", "In1": "a", "Out1": "b"}
     assert edge_edits.pair_swaps(changes, lambda name, club: names.get(name)) == [("Emperors United", 3, "a", "b")]

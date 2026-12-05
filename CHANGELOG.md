@@ -108,6 +108,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Fixed
+- **A finished week's matchup scores are Fantrax's final record** (ADR 0013, superseding ADR 0003 for those weeks).
+  GW3 and GW4 had been shifted by up to 3.25 points per team to the standings' week-on-week change, which a
+  snapshot taken before GW3's stat corrections had misattributed between the two weeks. The `final_matchups` pull
+  is now stored as `api_final` and neither an export's restated block nor the standings override it. No result
+  changed, and the season totals still equal the league table to the hundredth.
+- **The manager-name normaliser takes the league as an argument.** `canon_mgr` and every parser and loader that
+  reads manager names now receive the `League`, so only the process edges read the active league (the quality test
+  no longer exempts `kbp.ingest.csv_parsers`).
 - **Autosubs follow Fantrax's rule** (`domain.rules.autosub`, one rule for the lineup reports and the Edge Lab):
   a starter who did not play is covered at his slot by the bench player who played and scored most there, only if
   that player scored above zero; when nobody fits, a starter who played moves slot to make room; slots are filled

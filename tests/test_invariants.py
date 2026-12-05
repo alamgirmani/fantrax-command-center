@@ -24,7 +24,7 @@ def test_gp_check_catches_a_decrease(mutable_state):
 
 
 def test_auction_check_passes_on_the_real_draft(state, lg):
-    assert inv.auction_matches_fantrax_draft(state, lg.team_ids) == []
+    assert inv.auction_matches_fantrax_draft(state, lg) == []
 
 
 def test_auction_check_catches_a_bid_that_disagrees(state, lg):
@@ -32,13 +32,13 @@ def test_auction_check_catches_a_bid_that_disagrees(state, lg):
 
     picks = loaders.load_draft_picks(lg.team_ids)
     picks[0] = {**picks[0], "bid": 1.0}
-    problems = inv.auction_matches_fantrax_draft(state, lg.team_ids, picks)
+    problems = inv.auction_matches_fantrax_draft(state, lg, picks)
     assert len(problems) == 1 and "pick 1" in problems[0]
 
 
 def test_a_missing_player_is_reported(state, lg):
     picks = [{"pick": 999, "manager": "X", "bid": 1.0, "playerId": "zzzzz"}]
-    assert "not in the draft-day index" in inv.auction_matches_fantrax_draft(state, lg.team_ids, picks)[0]
+    assert "not in the draft-day index" in inv.auction_matches_fantrax_draft(state, lg, picks)[0]
 
 
 def test_a_cut_before_the_index_explains_a_zero_bid(state, lg):
@@ -46,9 +46,9 @@ def test_a_cut_before_the_index_explains_a_zero_bid(state, lg):
     from kbp.ingest import loaders
 
     picks = [p for p in loaders.load_draft_picks(lg.team_ids) if p["playerId"] == "0784p"]
-    assert picks and inv.auction_matches_fantrax_draft(state, lg.team_ids, picks) == []
+    assert picks and inv.auction_matches_fantrax_draft(state, lg, picks) == []
     state = {**state, "claim_pairs": [c for c in state["claim_pairs"] if c.get("dropPid") != "0784p"]}
-    assert inv.auction_matches_fantrax_draft(state, lg.team_ids, picks)
+    assert inv.auction_matches_fantrax_draft(state, lg, picks)
 
 
 def test_checks_with_nothing_to_check_pass_quietly(mutable_state):

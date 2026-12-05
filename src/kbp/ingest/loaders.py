@@ -5,7 +5,6 @@ enforces that), so a missing or malformed file is handled here, once."""
 import csv
 import json
 import re
-from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +13,7 @@ import pandas as pd
 from kbp.ingest import fantrax_api, lineup_log
 from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.ingest.fantrax_api import TeamIds
+from kbp.league import League
 from kbp.paths import API_DIR, RAW_SEASON, REFERENCE, SCORING_RULES
 from kbp.records import DraftPick, Manager, Row
 
@@ -43,11 +43,10 @@ def load_draft_picks(team_ids: TeamIds, path: Path = API_DIR / "getDraftResults_
     return fantrax_api.parse_api_draft_results(json.loads(path.read_text(encoding="utf-8")), team_ids)
 
 
-@cache
-def load_lineup_log(raw_dir: str | Path = RAW_SEASON) -> list[lineup_log.Change]:
+def load_lineup_log(lg: League, raw_dir: str | Path = RAW_SEASON) -> list[lineup_log.Change]:
     """Every move in the newest lineup-change log (lineup_log.find_log), oldest first; empty without a log."""
     log = lineup_log.find_log(raw_dir)
-    return lineup_log.parse_lineup_log(log.read_text(encoding="utf-8")) if log else []
+    return lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"), lg) if log else []
 
 
 def load_scoring_rules() -> dict[str, Any]:
@@ -164,13 +163,15 @@ def load_historical_claims(fname: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def load_auction_spend(rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv") -> dict[Manager, float]:
+def load_auction_spend(
+    lg: League, rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv"
+) -> dict[Manager, float]:
     """Total each manager bid at the live auction: a draft-day fact that does not change when a pick is later
     dropped (the money is gone either way)."""
     spend: dict[Manager, float] = {}
     with open(rosters_csv_path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            mgr = canon_mgr(r.get("CurrentTeam"))
+            mgr = canon_mgr(r.get("CurrentTeam"), lg)
             if mgr:
                 spend[mgr] = spend.get(mgr, 0.0) + to_float(r.get("Bid"), 0.0)
     return spend
@@ -198,7 +199,7 @@ def load_prior_season_stats() -> pd.DataFrame:
     return prev.set_index("pid")
 
 
-def load_drafts(path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
+def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
     """Every auction pick of the three drafts: {season, manager, pid, pos, club, bid}; empty without the file."""
     if not path.exists():
         return []
@@ -206,7 +207,7 @@ def load_drafts(path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
         return [
             {
                 "season": r["Season"],
-                "manager": canon_mgr(r["Fantasy Team"]),
+                "manager": canon_mgr(r["Fantasy Team"], lg),
                 "pid": r["PlayerID"],
                 "pos": (r["Pos"] or "")[:1],
                 "club": r["Team"],

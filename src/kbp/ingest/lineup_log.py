@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
+from kbp.league import League
 from kbp.records import ClaimPair, Manager, Pid, RosterItem, TradeEvent
 
 XI_SIZE = 11
@@ -94,11 +95,11 @@ def _side(cell: str) -> tuple[str | None, str | None]:
     return ("Active" if status == "Active" else "Bench" if status else None), slot
 
 
-def parse_log_rows(text: str) -> list[LogRow]:
+def parse_log_rows(text: str, lg: League) -> list[LogRow]:
     """Every row of the log, newest first as the file lists them."""
     return [
         LogRow(
-            manager=canon_mgr(row[_MANAGER]),
+            manager=canon_mgr(row[_MANAGER], lg),
             player=row[_PLAYER],
             club=row[_CLUB],
             at=datetime.strptime(row[_WHEN], _LOG_TIME),
@@ -156,7 +157,7 @@ def before_batch(final: Sequence[RosterItem], rows: Iterable[LogRow], names: Pla
 Lineups = dict[int, dict[Manager, Squad]]  # {gameweek: {manager: lineup at the end of that gameweek}}
 
 
-def parse_lineup_log(text: str) -> list[Change]:
+def parse_lineup_log(text: str, lg: League) -> list[Change]:
     """The Active/Reserve moves in the log, oldest first. Fantrax renamed "Reserve" to "Bench" in the export by
     GW13, so both words mean the bench. Position-slot rows ("F" -> "M") are dropped, and the file lists newest
     first, so same-minute rows are reversed back into the order they happened."""
@@ -166,7 +167,7 @@ def parse_lineup_log(text: str) -> list[Change]:
             continue
         out.append(
             Change(
-                manager=canon_mgr(row[_MANAGER]),
+                manager=canon_mgr(row[_MANAGER], lg),
                 player=row[_PLAYER],
                 club=row[_CLUB],
                 at=datetime.strptime(row[_WHEN], _LOG_TIME),

@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from kbp.analytics import claims, flips
+from kbp.league import LEAGUE
 
 
 def test_failed_bid_with_no_date_or_no_winner_is_reported_without_a_rival():
@@ -15,7 +16,7 @@ def test_failed_bid_with_no_date_or_no_winner_is_reported_without_a_rival():
         {"manager": "C", "player": "Nobody", "bid": 3.0, "dt": "2026-09-02 10:00"},  # nobody won him
         {"manager": "C", "player": "X", "bid": 4.0, "dt": "2026-09-02 23:00"},  # nearest claim is B's
     ]
-    out = claims.failed_bid_summary(bids, pairs)["C"]
+    out = claims.failed_bid_summary(bids, pairs, LEAGUE)["C"]
     by_bid = {m["bid"]: m for m in out["misses"]}
     assert by_bid[7.0]["wonBy"] == "A" and by_bid[3.0]["wonBy"] is None and by_bid[4.0]["wonBy"] == "B"
     assert out["numMisses"] == 3 and out["totalBidOnMisses"] == 14.0
