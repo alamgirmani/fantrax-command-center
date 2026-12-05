@@ -24,4 +24,4 @@ def players(season: Season) -> Row:
 
 
 def auction(season: Season) -> Row | None:
-    return history_science.auction(season.state, season.league.managers)
+    return history_science.auction(season.state, season.league)

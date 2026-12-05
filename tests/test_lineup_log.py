@@ -4,6 +4,7 @@ import pytest
 
 from kbp.ingest import lineup_log as ll
 from kbp.ingest.csv_parsers import PlayerNameIndex
+from kbp.league import LEAGUE
 
 HEADER = '"Player","Team","Position","Team","From","To","Date (CET)","Gameweek"\n'
 
@@ -23,7 +24,7 @@ def test_the_log_is_read_oldest_first_with_same_minute_rows_in_the_order_they_ha
         )  # a position-slot row: not a status move
         + row("C", "CHE", "Feviquick 11", "Reserve, F", "Active, M", "Mon Nov 2, 2026, 1:05AM", 9)
     )
-    changes = ll.parse_lineup_log(text)
+    changes = ll.parse_lineup_log(text, LEAGUE)
     assert [(c.player, c.week) for c in changes] == [("C", 9), ("A", 10), ("B", 10)]
     assert changes[0].manager == "Feviquick 11" and not changes[0].was_active  # "Reserve, F" is a status move
     assert changes[1].manager == "Goal Digger's XI" and changes[1].was_active  # the curly apostrophe is normalised
@@ -31,7 +32,7 @@ def test_the_log_is_read_oldest_first_with_same_minute_rows_in_the_order_they_ha
 
 
 def test_short_rows_are_skipped():
-    assert ll.parse_lineup_log('"Player","Team"\n"x"\n') == []
+    assert ll.parse_lineup_log('"Player","Team"\n"x"\n', LEAGUE) == []
 
 
 def squad(roster, starters):
@@ -61,7 +62,8 @@ def test_an_edit_in_the_anchor_week_is_undone(world):
     log = ll.parse_lineup_log(
         HEADER
         + row("Player11", "ARS", "Emperors United", "Reserve", "Active", "Mon Sep 14, 2026, 9:00AM", 3)
-        + row("Player10", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+        + row("Player10", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3),
+        LEAGUE,
     )
     # the log is newest-first, so in the file the Active row came first: here Player11 was activated last
     lineups = ll.rebuild(
@@ -80,7 +82,8 @@ def test_edits_for_other_weeks_and_managers_are_left_alone(world):
     log = ll.parse_lineup_log(
         HEADER
         + row("Player11", "ARS", "Emperors United", "Reserve", "Active", "Mon Sep 14, 2026, 9:00AM", 2)
-        + row("Player0", "ARS", "Grey Wardens", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+        + row("Player0", "ARS", "Grey Wardens", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3),
+        LEAGUE,
     )
     lineups = ll.rebuild(3, anchor(), log, [], [], world)
     assert lineups[2]["Emperors United"].starters == anchor()["Emperors United"].starters  # week 3 has no edits for him
@@ -94,7 +97,7 @@ def test_bench_is_read_as_the_reserve_it_replaced():
         + row("B", "ARS", "Emperors United", "Active", "Bench", "Fri Dec 4, 2026, 1:02PM", 14)
         + row("C", "ARS", "Emperors United", "Bench, F", "Active, M", "Fri Dec 4, 2026, 1:01PM", 14)
     )
-    changes = ll.parse_lineup_log(text)
+    changes = ll.parse_lineup_log(text, LEAGUE)
     assert sorted((c.player, c.was_active) for c in changes) == [("A", False), ("B", True), ("C", False)]
 
 
@@ -188,12 +191,12 @@ def test_anchor_from_a_roster_pull():
 
 def test_a_row_with_the_week_column_missing_is_skipped_not_an_index_error():
     seven_columns = '"Player","ARS","M","Emperors United","Reserve","Active","Mon Sep 14, 2026, 9:00AM"\n'
-    assert ll.parse_lineup_log(HEADER + seven_columns) == []
+    assert ll.parse_lineup_log(HEADER + seven_columns, LEAGUE) == []
 
 
 def test_the_club_is_kept_so_two_players_with_one_name_can_be_told_apart():
     changes = ll.parse_lineup_log(
-        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
     )
     assert changes[0].club == "CHE"
 
@@ -211,7 +214,7 @@ def test_an_edit_names_the_right_twin_by_club(twins):
     roster = [f"x{i}" for i in range(10)] + ["p1", "p2"]
     now = squad(roster, [f"x{i}" for i in range(10)] + ["p1"])  # p1 (ARS) started
     log = ll.parse_lineup_log(
-        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
     )
     before = ll.rebuild(3, {"Emperors United": now}, log, [], [], twins)[2]["Emperors United"]
     assert before.starters == frozenset(f"x{i}" for i in range(10)) | {
@@ -236,7 +239,7 @@ def test_an_edit_for_a_player_no_longer_on_the_roster_is_ignored(world):
     ids = [f"p{i}" for i in range(12)]
     now = squad(ids, ids[:11])
     log = ll.parse_lineup_log(
-        HEADER + row("Player13", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3)
+        HEADER + row("Player13", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
     )
     assert ll.rebuild(3, {"Emperors United": now}, log, [], [], world)[2]["Emperors United"] == now
 
@@ -263,7 +266,7 @@ def batch_log():
 
 
 def test_the_batch_is_the_weeks_last_minute_in_the_small_hours_and_rows_just_before_it():
-    found = ll.batch_rows(ll.parse_log_rows(batch_log()))
+    found = ll.batch_rows(ll.parse_log_rows(batch_log(), LEAGUE))
     assert sorted(found) == [(6, "Building Contrect"), (6, "Feviquick 11")]
     assert sorted(r.player for r in found[(6, "Building Contrect")]) == ["In", "Out"]
     assert [r.player for r in found[(6, "Feviquick 11")]] == ["Mover"]  # 8 minutes before: same run; the edit is not
@@ -275,7 +278,7 @@ def test_undoing_the_batch_gives_the_lineup_the_manager_set():
         {"playerId": "o", "pos": "M", "status": "RESERVE"},
         {"playerId": "i", "pos": "M", "status": "ACTIVE"},
     ]
-    rows = ll.batch_rows(ll.parse_log_rows(batch_log()))[(6, "Building Contrect")]
+    rows = ll.batch_rows(ll.parse_log_rows(batch_log(), LEAGUE))[(6, "Building Contrect")]
     rows += [ll.LogRow("Building Contrect", "Nobody", "ARS", rows[0].at, 6, ("Active", None), ("Bench", None))]
     before = ll.before_batch(final, rows, names)
     assert before == [

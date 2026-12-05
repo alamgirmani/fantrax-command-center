@@ -1,6 +1,6 @@
 # 0003. The standings, not the matchup page, decide a week's score
 
-**Status:** Accepted
+**Status:** Superseded by [0013](0013-fantraxs-final-record-decides-a-finished-week.md) for weeks with a final record
 **Date:** 2026-11-06
 
 ## Context

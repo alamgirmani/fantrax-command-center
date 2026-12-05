@@ -9,7 +9,6 @@ from kbp import gameweek
 from kbp.analytics.form_data import club_results, fixtures, weekly_rows
 from kbp.domain.rules import classify_claim_pool
 from kbp.ingest import loaders, state_io
-from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
 from kbp.records import DraftPick, Pid, SeasonState
 
@@ -67,13 +66,13 @@ def club_goals_equal_player_goals(state: SeasonState, min_share: float = 0.99) -
 
 
 def auction_matches_fantrax_draft(
-    state: SeasonState, team_ids: TeamIds, picks: Sequence[DraftPick] | None = None
+    state: SeasonState, lg: League, picks: Sequence[DraftPick] | None = None
 ) -> list[str]:
     """The draft-day player index and Fantrax's own draft record are the same auction, bid for bid. The one
     legitimate difference: a player drafted and cut before the index was taken shows there as undrafted, so
     a disagreement must be explained by a recorded drop by the manager who drafted him."""
-    picks = loaders.load_draft_picks(team_ids) if picks is None else picks
-    players = state_io.build_players_index()
+    picks = loaders.load_draft_picks(lg.team_ids) if picks is None else picks
+    players = state_io.build_players_index(lg)
     dropped = {(c["dropPid"], c["manager"]) for c in state["claim_pairs"] if c.get("dropPid")}
     problems: list[str] = []
     for pick in picks:
@@ -113,6 +112,6 @@ def run_all(state: SeasonState, lg: League) -> dict[str, list[str]]:
         "every_claim_has_a_pool": every_claim_has_a_pool(state),
         "games_played_never_decrease": games_played_never_decrease(state),
         "club_goals_equal_player_goals": club_goals_equal_player_goals(state),
-        "auction_matches_fantrax_draft": auction_matches_fantrax_draft(state, lg.team_ids),
+        "auction_matches_fantrax_draft": auction_matches_fantrax_draft(state, lg),
         "every_logged_player_resolves_to_an_id": every_logged_player_resolves_to_an_id(state),
     }

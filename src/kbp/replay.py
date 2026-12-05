@@ -23,7 +23,6 @@ from kbp.domain import rules
 from kbp.ingest import fantrax_api as fx
 from kbp.ingest import lineup_log, loaders, state_io
 from kbp.ingest.csv_parsers import PlayerNameIndex
-from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
 from kbp.paths import API_DIR, CONFIG, RAW_SEASON, REFERENCE
 from kbp.records import GwLabel, Manager, Pid, Row, SeasonState
@@ -75,20 +74,20 @@ def roster_paths(folder: Path, managers: Iterable[Manager]) -> dict[Manager, Pat
 
 
 def week_inputs(
-    n: int, team_ids: TeamIds, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR
+    n: int, lg: League, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR
 ) -> weekly.WeekInputs:
     """The inputs for gameweek n's ingest, from whatever files exist: the raw folder's exports and the newest API
     pulls for that week. Anything missing is simply left out. A final lineup pull (`final_rosters_gwN`, taken after
     the week) comes with the lineup log's autosub-batch rows for the week, so the ingest can undo them."""
-    label, d = gameweek.label(n), Path(raw_dir) / f"gw{n:02d}"
+    label, d, team_ids = gameweek.label(n), Path(raw_dir) / f"gw{n:02d}", lg.team_ids
 
     def pick(*names: str) -> Path | None:
         return next((d / x for x in names if (d / x).exists()), None)
 
     detailed, plain = pick(STANDINGS[0]), pick(STANDINGS[1])
+    final = loaders.latest_api_for_week(api_dir, "final_matchups", n)
     matchups, rosters = (  # Fantrax's record taken after the week beats a pull taken during it
-        loaders.latest_api_for_week(api_dir, "final_matchups", n)
-        or loaders.latest_api_for_week(api_dir, "matchups", n),
+        final or loaders.latest_api_for_week(api_dir, "matchups", n),
         loaders.latest_api_for_week(api_dir, "rosters", n),
     )
     return weekly.WeekInputs(
@@ -103,30 +102,31 @@ def week_inputs(
         if matchups
         else (),
         api_matchups_file=matchups.name if matchups else None,
+        api_matchups_final=final is not None,
         api_rosters=fx.parse_api_team_rosters(json.loads(rosters.read_text(encoding="utf-8")), team_ids)
         if rosters
         else {},
         api_rosters_file=rosters.name if rosters else None,
-        **_final_lineup_inputs(n, team_ids, raw_dir, api_dir),
+        **_final_lineup_inputs(n, lg, raw_dir, api_dir),
     )
 
 
-def _final_lineup_inputs(n: int, team_ids: TeamIds, raw_dir: str | Path, api_dir: str | Path) -> dict[str, Any]:
+def _final_lineup_inputs(n: int, lg: League, raw_dir: str | Path, api_dir: str | Path) -> dict[str, Any]:
     """The week's final lineup pull and the lineup log's autosub rows for it, as WeekInputs fields; none without both."""
     final = loaders.latest_api_for_week(api_dir, "final_rosters", n)
     log = lineup_log.find_log(raw_dir) if final else None
     if final is None or log is None:
         return {}
     return {
-        "api_final_rosters": fx.parse_api_team_rosters(json.loads(final.read_text(encoding="utf-8")), team_ids),
+        "api_final_rosters": fx.parse_api_team_rosters(json.loads(final.read_text(encoding="utf-8")), lg.team_ids),
         "api_final_rosters_file": final.name,
-        "lineup_batch": week_batch(log, n),
+        "lineup_batch": week_batch(log, n, lg),
     }
 
 
-def week_batch(log: Path, n: int) -> dict[Manager, list[lineup_log.LogRow]]:
+def week_batch(log: Path, n: int, lg: League) -> dict[Manager, list[lineup_log.LogRow]]:
     """{manager: the rows Fantrax's autosub batch wrote for gameweek n} in the lineup log."""
-    rows = lineup_log.batch_rows(lineup_log.parse_log_rows(log.read_text(encoding="utf-8")))
+    rows = lineup_log.batch_rows(lineup_log.parse_log_rows(log.read_text(encoding="utf-8"), lg))
     return {mgr: found for (week, mgr), found in rows.items() if week == n}
 
 
@@ -222,7 +222,7 @@ def _plan(
             result.stopped_at = label
             result.reason = missing[0] if n not in nums else "missing " + ", ".join(missing)
             break
-        inputs = week_inputs(n, lg.team_ids, raw_dir, api_dir)
+        inputs = week_inputs(n, lg, raw_dir, api_dir)
         h = chain(h, label, week_fingerprint(inputs))
         weeks.append(_Week(label, inputs, h))
     return weeks
@@ -353,11 +353,11 @@ def fill_lineups_from_log(result: Replay, lg: League, raw_dir: str | Path, api_d
     if log is None or pull is None or not result.replayed:
         return
     raw, state = json.loads(pull.read_text(encoding="utf-8")), result.state
-    index = dplayers.with_live_players(state_io.build_players_index(), state["player_weeks"])
+    index = dplayers.with_live_players(state_io.build_players_index(lg), state["player_weeks"])
     lineups = lineup_log.rebuild(
         int(raw["period"]),
         lineup_log.anchor_from_pull(fx.parse_api_team_rosters(raw, lg.team_ids)),
-        lineup_log.parse_lineup_log(log.read_text(encoding="utf-8")),
+        lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"), lg),
         state["claim_pairs"],
         state["trade_events"],
         PlayerNameIndex(index),
@@ -402,7 +402,7 @@ def improve_lineups(
     """Apply `fill_lineups_from_log` to a stored state in place, for every gameweek with a standings snapshot, and
     measure how close the lineups are to the official scores before and after."""
     labels = [w["label"] for w in state["standings_weeks"]]
-    index = dplayers.with_live_players(state_io.build_players_index(), state["player_weeks"])
+    index = dplayers.with_live_players(state_io.build_players_index(lg), state["player_weeks"])
     before = _mean_gaps(state, index, labels)
     result = Replay(state, replayed=labels)
     fill_lineups_from_log(result, lg, raw_dir, api_dir)

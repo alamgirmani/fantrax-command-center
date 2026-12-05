@@ -182,14 +182,14 @@ def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logg
     assert any("reconciled with standings" in r.getMessage() for r in caplog.records)
 
 
-def test_bench_watch_is_recounted_from_the_stored_lineups(state):
+def test_bench_watch_is_recounted_from_the_stored_lineups(lg, state):
     import copy
 
     from kbp.domain import players as dplayers
 
     fresh = copy.deepcopy(state)
     fresh["bench_watch"] = {"Someone": {"x": {"name": "stale", "pos": "M", "weeksFlagged": 9, "gws": []}}}
-    index = dplayers.with_live_players(state_io.build_players_index(), fresh["player_weeks"])
+    index = dplayers.with_live_players(state_io.build_players_index(lg), fresh["player_weeks"])
     weekly.rebuild_bench_watch(fresh, index)
     assert "Someone" not in fresh["bench_watch"]
     flagged = [e for m in fresh["bench_watch"].values() for e in m.values()]
@@ -202,7 +202,7 @@ def test_a_final_lineup_with_its_autosub_batch_undone_beats_the_pre_week_pull(st
     obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text(encoding="utf-8"))
     rosters = fantrax_api.parse_api_team_rosters(obj, lg.team_ids)
     mgr, items = next(iter(rosters.items()))
-    index = state_io.build_players_index()
+    index = state_io.build_players_index(lg)
     out = next(i for i in items if i["status"] == "ACTIVE" and i["playerId"] in index)
     into = next(i for i in items if i["status"] == "RESERVE" and i["playerId"] in index)
     final = {
@@ -241,3 +241,21 @@ def test_a_final_lineup_with_its_autosub_batch_undone_beats_the_pre_week_pull(st
     assert out["playerId"] in xi and into["playerId"] not in xi and len(xi) == 11
     assert state["lineup_slots"]["GW10"][mgr][into["playerId"]] == "M"
     assert state["provenance"]["lineups"]["GW10"][mgr] == {"kind": "api_final", "file": "final_rosters_gw10.json"}
+
+
+def test_fantraxs_final_record_of_a_week_is_never_overridden(ingested, lg):
+    """A final_matchups pull is taken once stat corrections stopped counting, so it is the official score (ADR 0013).
+    Neither the export's restated block nor the standings' week-on-week change may replace it: a standings snapshot
+    taken before GW3's corrections landed moved up to three points into GW4."""
+    fresh, _, _path = ingested
+    official = [{**r, "awayFPts": r["awayFPts"] + 1.0} for r in fresh["matchups"]["GW9"]]
+    inputs = weekly.WeekInputs(
+        api_matchups=official,
+        api_matchups_file="final_matchups_gw9.json",
+        api_matchups_final=True,
+        matchups_csv=GW9 / "standings.csv",
+    )
+    weekly._ingest_matchups(fresh, "GW9", inputs, lg)
+    assert fresh["provenance"]["matchups"]["GW9"]["kind"] == "api_final"
+    assert not [n for n in state_io.reconcile_matchups_with_standings(fresh) if n.startswith("GW9 ")]
+    assert [r["awayFPts"] for r in fresh["matchups"]["GW9"]] == [r["awayFPts"] for r in official]

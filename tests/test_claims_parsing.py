@@ -4,6 +4,7 @@ from datetime import datetime
 
 from kbp.analytics import claims
 from kbp.ingest import csv_parsers
+from kbp.league import LEAGUE
 from kbp.paths import RAW_SEASON
 
 
@@ -55,5 +56,5 @@ def test_a_run_whose_executed_claims_disagree_lends_no_gameweek():
 
 def test_every_failed_bid_in_the_frozen_claims_export_gets_a_gameweek():
     text = (RAW_SEASON / "gw09" / "claims_cumulative.csv").read_text(encoding="utf-8")
-    failed = claims._failed_bids(csv_parsers.parse_claims_file(text)["rows"])
+    failed = claims._failed_bids(csv_parsers.parse_claims_file(text, LEAGUE)["rows"])
     assert failed and all(f["gw"] for f in failed)

@@ -9,7 +9,7 @@ import pytest
 
 from kbp import replay, weekly
 from kbp.ingest import loaders
-from kbp.paths import RAW_SEASON
+from kbp.paths import API_DIR, RAW_SEASON
 
 
 @pytest.fixture
@@ -21,15 +21,15 @@ def raw(tmp_path):
 
 
 def test_week_inputs_uses_the_files_that_exist_and_leaves_the_rest_empty(lg):
-    inputs = replay.week_inputs(9, lg.team_ids)
+    inputs = replay.week_inputs(9, lg)
     assert inputs.of_csv and inputs.gk_csv and inputs.claims_csv and inputs.standings_csv
     assert not inputs.api_rosters and inputs.api_rosters_file is None  # no pull for this week
     assert inputs.matchups_csv.name == "standings.csv"  # the plain export beside the detailed one
-    assert replay.week_inputs(99, lg.team_ids) == weekly.WeekInputs()
+    assert replay.week_inputs(99, lg) == weekly.WeekInputs()
 
 
 def test_week_inputs_names_the_api_pull_it_read(lg):
-    inputs = replay.week_inputs(10, lg.team_ids)
+    inputs = replay.week_inputs(10, lg)
     assert inputs.api_rosters and inputs.api_rosters_file.startswith("rosters_gw10")
 
 
@@ -143,9 +143,9 @@ def test_week_inputs_passes_the_roster_exports_it_finds(lg, raw):
     folder = raw / "gw01" / "rosters"
     folder.mkdir()
     (folder / "abc-FantraxTeamRosterKappaBetaPhifeviquick.csv").write_text("", encoding="utf-8")
-    inputs = replay.week_inputs(1, lg.team_ids, raw_dir=raw)
+    inputs = replay.week_inputs(1, lg, raw_dir=raw)
     assert set(inputs.team_roster_paths) == {"Feviquick 11"}
-    assert not replay.week_inputs(9, lg.team_ids).team_roster_paths  # no rosters folder
+    assert not replay.week_inputs(9, lg).team_roster_paths  # no rosters folder
 
 
 def test_compare_ignores_player_fields_the_live_week_predates(state):
@@ -279,10 +279,10 @@ def test_a_final_lineup_pull_comes_with_the_logs_autosub_rows_for_its_week(lg, t
         + '"B","ARS","M","Emperors United","Bench","Active","Sat Oct 31, 2026, 2:55PM","9"\n',
         encoding="utf-8",
     )
-    inputs = replay.week_inputs(9, lg.team_ids, raw_dir, api_dir)
+    inputs = replay.week_inputs(9, lg, raw_dir, api_dir)
     assert inputs.api_final_rosters_file == "final_rosters_gw9_2026-12-04.json"
     assert [r.player for r in inputs.lineup_batch["Emperors United"]] == ["A"]  # the manager's own edit is not batch
-    assert replay.week_inputs(9, lg.team_ids, raw_dir, tmp_path / "none").lineup_batch == {}  # no final pull, no batch
+    assert replay.week_inputs(9, lg, raw_dir, tmp_path / "none").lineup_batch == {}  # no final pull, no batch
 
 
 # ---- checkpoints: a run folds only the weeks whose inputs changed ----
@@ -341,7 +341,7 @@ def test_new_ingest_code_or_fold_files_refold_the_season(three_weeks, lg, tmp_pa
 
 
 def test_a_weeks_fingerprint_is_its_content_not_its_path(three_weeks, lg):
-    one, two = (replay.week_inputs(n, lg.team_ids, three_weeks, three_weeks / "no_api") for n in (1, 2))
+    one, two = (replay.week_inputs(n, lg, three_weeks, three_weeks / "no_api") for n in (1, 2))
     assert one.of_csv != two.of_csv and replay.week_fingerprint(one) == replay.week_fingerprint(two)
     assert replay.week_fingerprint(dataclasses.replace(one, lineup_batch=[{"row": 1}])) != replay.week_fingerprint(one)
 
@@ -359,3 +359,13 @@ def test_a_fold_that_reads_a_file_it_did_not_declare_fails(three_weeks, lg, monk
     monkeypatch.setattr(weekly, "run_weekly_update", sneaky)
     with pytest.raises(read_guard.UndeclaredRead, match="the GW1 fold read files it does not declare"):
         replay.replay(lg, raw_dir=three_weeks, api_dir=three_weeks / "no_api")
+
+
+@pytest.mark.parametrize(
+    ("name", "final"), [("final_matchups_gw2_2026-12-04.json", True), ("matchups_gw2.json", False)]
+)
+def test_week_inputs_says_whether_the_matchups_are_fantraxs_final_record(lg, tmp_path, name, final):
+    shutil.copy(API_DIR / "getMatchupScores_period2_2026-09-05.json", tmp_path / name)
+    inputs = replay.week_inputs(2, lg, api_dir=tmp_path)
+    assert inputs.api_matchups and inputs.api_matchups_file == name
+    assert inputs.api_matchups_final is final

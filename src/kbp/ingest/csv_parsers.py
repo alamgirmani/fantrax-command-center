@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Any, overload
 
 from kbp import gameweek
-from kbp.league import LEAGUE
+from kbp.league import League
 from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerWeek, Result, TableLine
 
 STANDINGS_REQUIRED_SECTIONS = [
@@ -27,9 +27,11 @@ STANDINGS_REQUIRED_SECTIONS = [
 # ---------------------------------------------------------------------------
 
 
-def canon_mgr(name: str | None) -> Manager:
+def canon_mgr(name: str | None, lg: League) -> Manager:
+    """The manager a name in an export means: curly apostrophes straightened, then the league's renames (a team
+    renamed mid-history, or spelt differently by an old export) applied."""
     n = (name or "").replace("’", "'").strip()
-    return LEAGUE.renames.get(n) or Manager(n)
+    return lg.renames.get(n) or Manager(n)
 
 
 # Letters Unicode does not decompose into base + accent, so NFKD alone leaves "Jørgensen" and "Jorgensen" apart
@@ -199,7 +201,7 @@ def load_week(outfield_text: str | None, gk_text: str | None, label: GwLabel) ->
 # ---------------------------------------------------------------------------
 
 
-def parse_claims_file(text: str) -> dict[str, Any]:
+def parse_claims_file(text: str, lg: League) -> dict[str, Any]:
     rows = parse_csv(text)
     if not rows:
         return {"ok": False, "error": "Empty file."}
@@ -215,7 +217,7 @@ def parse_claims_file(text: str) -> dict[str, Any]:
                 "playerTeam": r[1],
                 "pos": r[2],
                 "type": (r[3] or "").strip(),
-                "manager": canon_mgr(r[4]),
+                "manager": canon_mgr(r[4], lg),
                 "bid": to_float(r[5]),
                 "dateRaw": r[8],
                 "gw": (r[9].strip() if len(r) > 9 else ""),
@@ -251,7 +253,7 @@ def to_float(s: Any, default: float | None = 0.0) -> float | None:
 # ---------------------------------------------------------------------------
 
 
-def parse_trades_file(text: str) -> dict[str, Any]:
+def parse_trades_file(text: str, lg: League) -> dict[str, Any]:
     rows = parse_csv(text)
     if not rows:
         return {"ok": False, "error": "Empty file."}
@@ -263,8 +265,8 @@ def parse_trades_file(text: str) -> dict[str, Any]:
             "player": r[0],
             "playerTeam": r[1],
             "pos": r[2],
-            "from": canon_mgr(r[3]),
-            "to": canon_mgr(r[4]),
+            "from": canon_mgr(r[3], lg),
+            "to": canon_mgr(r[4], lg),
             "dateRaw": r[6],
             "gw": (r[7].strip() if len(r) > 7 else ""),
         }
@@ -288,13 +290,13 @@ def _col_idx(header: Sequence[str], name: str) -> int:
     return header.index(name) if name in header else -1
 
 
-def _parse_standings_section(section: Mapping[str, Any]) -> dict[Manager, dict[str, Any]]:
+def _parse_standings_section(section: Mapping[str, Any], lg: League) -> dict[Manager, dict[str, Any]]:
     h = section["header"]
     i_rk, i_team, i_fpts, i_fpg = _col_idx(h, "Rk"), _col_idx(h, "Team"), _col_idx(h, "FPts"), _col_idx(h, "FP/G")
     i_gp, i_g, i_of, i_pbl = _col_idx(h, "GP"), _col_idx(h, "G"), _col_idx(h, "OF"), _col_idx(h, "PBL")
     out: dict[Manager, dict[str, Any]] = {}
     for r in section["rows"]:
-        team = canon_mgr(r[i_team])
+        team = canon_mgr(r[i_team], lg)
         out[team] = {
             "rank": int(to_float(r[i_rk])) if i_rk != -1 else None,
             "fpts": to_float(r[i_fpts]) if i_fpts != -1 else 0.0,
@@ -307,13 +309,13 @@ def _parse_standings_section(section: Mapping[str, Any]) -> dict[Manager, dict[s
     return out
 
 
-def _parse_category_section(section: Mapping[str, Any]) -> dict[Manager, dict[str, Any]]:
+def _parse_category_section(section: Mapping[str, Any], lg: League) -> dict[Manager, dict[str, Any]]:
     h = section["header"]
     i_team, i_fpts = _col_idx(h, "Team"), _col_idx(h, "FPts")
     cat_cols = h[4:]
     out: dict[Manager, dict[str, Any]] = {}
     for r in section["rows"]:
-        team = canon_mgr(r[i_team])
+        team = canon_mgr(r[i_team], lg)
         cats = {}
         for j, c in enumerate(cat_cols):
             idx = 4 + j
@@ -342,7 +344,7 @@ def _standings_sections(raw_rows: Iterable[Sequence[str]]) -> dict[str, dict[str
     return sections
 
 
-def parse_standings_file(text: str) -> dict[str, Any]:
+def parse_standings_file(text: str, lg: League) -> dict[str, Any]:
     sections = _standings_sections(_parse_csv_raw(text))
     missing = [s for s in STANDINGS_REQUIRED_SECTIONS if s not in sections or not sections[s]["header"]]
     if missing:
@@ -354,11 +356,11 @@ def parse_standings_file(text: str) -> dict[str, Any]:
 
     return {
         "ok": True,
-        "standings": _parse_standings_section(sections["Standings"]),
-        "pointsGk": _parse_category_section(sections["Standings - Points - Goalkeeper"]),
-        "pointsOf": _parse_category_section(sections["Standings - Points - Outfielder"]),
-        "statsGk": _parse_category_section(sections["Standings - Statistics - Goalkeeper"]),
-        "statsOf": _parse_category_section(sections["Standings - Statistics - Outfielder"]),
+        "standings": _parse_standings_section(sections["Standings"], lg),
+        "pointsGk": _parse_category_section(sections["Standings - Points - Goalkeeper"], lg),
+        "pointsOf": _parse_category_section(sections["Standings - Points - Outfielder"], lg),
+        "statsGk": _parse_category_section(sections["Standings - Statistics - Goalkeeper"], lg),
+        "statsOf": _parse_category_section(sections["Standings - Statistics - Outfielder"], lg),
     }
 
 
@@ -405,7 +407,7 @@ def _matchup_block_rows(raw_rows: Iterable[Sequence[str]]) -> Iterator[tuple[GwL
             yield cur_gw, r
 
 
-def parse_league_table(text: str) -> dict[Manager, TableLine]:
+def parse_league_table(text: str, lg: League) -> dict[Manager, TableLine]:
     """The plain standings export's own table (`Rk,Team,W,D,L,Points,Win%,FPtsF,FPtsA,Streak`): each team's
     record and the points it has scored and conceded over the season. Empty when the table is not there."""
     rows = _parse_csv_raw(text)
@@ -417,7 +419,7 @@ def parse_league_table(text: str) -> dict[Manager, TableLine]:
     for r in rows[start + 1 :]:
         if _is_blank(r) or len(r) < len(idx):
             break
-        table[canon_mgr(r[idx["Team"]])] = {
+        table[canon_mgr(r[idx["Team"]], lg)] = {
             "won": int(to_float(r[idx["W"]])),
             "drawn": int(to_float(r[idx["D"]])),
             "lost": int(to_float(r[idx["L"]])),
@@ -427,7 +429,7 @@ def parse_league_table(text: str) -> dict[Manager, TableLine]:
     return table
 
 
-def parse_gameweek_matchups(text: str) -> list[Matchup]:
+def parse_gameweek_matchups(text: str, lg: League) -> list[Matchup]:
     """Parses the real per-gameweek Away/Home matchup blocks out of the
     PLAIN Standings export (FantraxStandingsKappaBetaPhi<gw>.csv — NOT the
     "detailed" export `parse_standings_file()` expects; this file's own
@@ -443,7 +445,7 @@ def parse_gameweek_matchups(text: str) -> list[Matchup]:
     (a tie is a genuine possibility with fractional FPts, unlike the integer
     win/loss columns in the file's own ignored standings table, so it's
     computed here rather than trusted from a column that isn't parsed)."""
-    rows = [(gw, _matchup_row(gw, r)) for gw, r in _matchup_block_rows(_parse_csv_raw(text))]
+    rows = [(gw, _matchup_row(gw, r, lg)) for gw, r in _matchup_block_rows(_parse_csv_raw(text))]
     rows.sort(key=lambda gr: gameweek.sort_key(gr[0]))  # stable: a block keeps its own order
     return [row for _, row in rows]
 
@@ -458,13 +460,13 @@ def matchup_results(away_fpts: float, home_fpts: float) -> tuple[Result, Result]
     return "D", "D"
 
 
-def _matchup_row(gw: GwLabel, r: Sequence[str]) -> Matchup:
+def _matchup_row(gw: GwLabel, r: Sequence[str], lg: League) -> Matchup:
     away_fpts, home_fpts = to_float(r[1]), to_float(r[3])
     away_result, home_result = matchup_results(away_fpts, home_fpts)
     return {
         "gw": gw,
-        "away": canon_mgr(r[0]),
-        "home": canon_mgr(r[2]),
+        "away": canon_mgr(r[0], lg),
+        "home": canon_mgr(r[2], lg),
         "awayFPts": away_fpts,
         "homeFPts": home_fpts,
         "awayResult": away_result,

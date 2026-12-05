@@ -30,6 +30,7 @@ from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.season import Season
 from kbp.domain import schedule
 from kbp.ingest.csv_parsers import canon_mgr
+from kbp.league import League
 from kbp.records import GwLabel, Manager, Matchup, Pid, Row, SeasonState
 
 RECENT: Final = 6  # weeks that define "recent" form and the league scoring level the projections are set to
@@ -97,10 +98,10 @@ def _fixture(raw: Mapping[str, Any] | None) -> Row | None:
     return {"venue": "A" if m.group(1) else "H", "club": m.group(2), "day": m.group(3)} if m else None
 
 
-def squads_by_manager(wire: Mapping[str, Any]) -> dict[Manager, list[Pid]]:
+def squads_by_manager(wire: Mapping[str, Any], lg: League) -> dict[Manager, list[Pid]]:
     out: dict[Manager, list[Pid]] = {}
     for pid, (team, _slot) in wire["owned"].items():
-        out.setdefault(canon_mgr(team), []).append(pid)
+        out.setdefault(canon_mgr(team, lg), []).append(pid)
     return out
 
 
@@ -291,7 +292,7 @@ def _lineup_view(me: Sequence[Row], expected: Row, choice: Row) -> Row:
 
 
 def projected_squads(
-    state: SeasonState, wire: Mapping[str, Any], scores: Mapping[GwLabel, Mapping[Manager, float]]
+    state: SeasonState, wire: Mapping[str, Any], scores: Mapping[GwLabel, Mapping[Manager, float]], lg: League
 ) -> tuple[dict[Manager, list[Pid]], dict[Manager, list[Row]], dict[Manager, int], float]:
     """(who is on each roster, each squad's projected players at the league's level, how many players of each
     squad have no projection, the level offset applied)."""
@@ -299,7 +300,7 @@ def projected_squads(
     by_pos = matchup_sim.position_spread(weekly)
     sd = matchup_sim.spreads(weekly, by_pos)
     latest = state["player_weeks"][-1]["stats"]
-    squads = squads_by_manager(wire)
+    squads = squads_by_manager(wire, lg)
     modelled = {m: _modelled(pids, wire, latest, sd, by_pos) for m, pids in squads.items()}
     offset = level_offset({m: v[0] for m, v in modelled.items()}, _recent_league_level(scores))
     return (
@@ -344,7 +345,7 @@ def board(season: Season) -> Row | None:
         return None
     me, opp = lg.user_team, schedule.opponent(cycle, next_gw, lg.user_team)
     scores = luck_tables.week_scores(state["matchups"])
-    squads, players, unprojected, offset = projected_squads(state, wire, scores)
+    squads, players, unprojected, offset = projected_squads(state, wire, scores, lg)
     xi_me, xi_opp = (matchup_sim.best_xi_indices(players[m]) for m in (me, opp))
     if xi_me is None or xi_opp is None:
         return None

@@ -419319,7 +419319,7 @@
         "away": "Sutta_Vada_London",
         "home": "Feviquick 11",
         "awayFPts": 98.5,
-        "homeFPts": 63.25,
+        "homeFPts": 64.25,
         "awayResult": "W",
         "homeResult": "L"
       },
@@ -419327,8 +419327,8 @@
         "gw": "GW3",
         "away": "TrustTheProcessFC",
         "home": "Red Pichu1117",
-        "awayFPts": 64.0,
-        "homeFPts": 101.5,
+        "awayFPts": 65.0,
+        "homeFPts": 101.0,
         "awayResult": "L",
         "homeResult": "W"
       },
@@ -419337,7 +419337,7 @@
         "away": "Emperors United",
         "home": "Grey Wardens",
         "awayFPts": 114.5,
-        "homeFPts": 77.0,
+        "homeFPts": 80.25,
         "awayResult": "W",
         "homeResult": "L"
       },
@@ -419345,8 +419345,8 @@
         "gw": "GW3",
         "away": "Building Contrect",
         "home": "Goal Digger's XI",
-        "awayFPts": 86.0,
-        "homeFPts": 100.0,
+        "awayFPts": 83.25,
+        "homeFPts": 99.0,
         "awayResult": "L",
         "homeResult": "W"
       },
@@ -419365,8 +419365,8 @@
         "gw": "GW4",
         "away": "Feviquick 11",
         "home": "TrustTheProcessFC",
-        "awayFPts": 104.0,
-        "homeFPts": 99.75,
+        "awayFPts": 103.0,
+        "homeFPts": 98.75,
         "awayResult": "W",
         "homeResult": "L"
       },
@@ -419383,8 +419383,8 @@
         "gw": "GW4",
         "away": "Red Pichu1117",
         "home": "Building Contrect",
-        "awayFPts": 53.0,
-        "homeFPts": 92.25,
+        "awayFPts": 53.5,
+        "homeFPts": 95.0,
         "awayResult": "L",
         "homeResult": "W"
       },
@@ -419392,7 +419392,7 @@
         "gw": "GW4",
         "away": "Grey Wardens",
         "home": "Pontifex \u269c\ufe0f",
-        "awayFPts": 75.0,
+        "awayFPts": 71.75,
         "homeFPts": 121.75,
         "awayResult": "L",
         "homeResult": "W"
@@ -419401,7 +419401,7 @@
         "gw": "GW4",
         "away": "Goal Digger's XI",
         "home": "Masters xi",
-        "awayFPts": 138.5,
+        "awayFPts": 139.5,
         "homeFPts": 124.75,
         "awayResult": "W",
         "homeResult": "L"
@@ -420382,58 +420382,56 @@
     },
     "matchups": {
       "GW1": {
-        "kind": "api_pull",
+        "kind": "api_final",
         "file": "final_matchups_gw1_2026-12-04.json"
       },
       "GW2": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw2_2026-12-04.json"
       },
       "GW3": {
-        "kind": "matchups_csv",
-        "file": "standings.csv",
-        "adjusted": 4
+        "kind": "api_final",
+        "file": "final_matchups_gw3_2026-12-04.json"
       },
       "GW4": {
-        "kind": "matchups_csv",
-        "file": "standings.csv",
-        "adjusted": 6
+        "kind": "api_final",
+        "file": "final_matchups_gw4_2026-12-04.json"
       },
       "GW5": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw5_2026-12-04.json"
       },
       "GW6": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw6_2026-12-04.json"
       },
       "GW7": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw7_2026-12-04.json"
       },
       "GW8": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw8_2026-12-04.json"
       },
       "GW9": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw9_2026-12-04.json"
       },
       "GW10": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw10_2026-12-04.json"
       },
       "GW11": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw11_2026-12-04.json"
       },
       "GW12": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw12_2026-12-04.json"
       },
       "GW13": {
-        "kind": "matchups_csv",
-        "file": "standings.csv"
+        "kind": "api_final",
+        "file": "final_matchups_gw13_2026-12-04.json"
       }
     }
   }

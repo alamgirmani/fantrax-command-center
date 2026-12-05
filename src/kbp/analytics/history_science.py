@@ -14,6 +14,7 @@ import numpy as np
 from kbp import gameweek
 from kbp.ingest import loaders
 from kbp.ingest.csv_parsers import canon_mgr
+from kbp.league import League
 from kbp.records import Manager, Row, SeasonState
 
 PAST = {"2024-25": "2425", "2025-26": "2526"}
@@ -48,13 +49,13 @@ def _avg_ties(xs: Sequence[float]) -> list[float]:
 # ---- waiver habits across seasons ----------------------------------------------------------
 
 
-def past_claims(code: str) -> list[Row]:
+def past_claims(code: str, lg: League) -> list[Row]:
     """A past season's executed claims: {manager, gw, bid}. Failed bids have no gameweek and are left out."""
     out = []
     for r in loaders.load_historical_claims(f"claims_{code}.csv"):
         gw = gameweek.number(r.get("Gameweek"))
         if r.get("Type") == "Claim" and gw:
-            out.append({"manager": canon_mgr(r.get("Team")), "gw": gw, "bid": loaders.to_float(r.get("Bid"), 0.0)})
+            out.append({"manager": canon_mgr(r.get("Team"), lg), "gw": gw, "bid": loaders.to_float(r.get("Bid"), 0.0)})
     return out
 
 
@@ -101,11 +102,11 @@ def _stability(seasons: Mapping[str, Mapping[Manager, Row]], key: str) -> list[R
     return out
 
 
-def traits(state: SeasonState, managers: Sequence[Manager]) -> Row:
+def traits(state: SeasonState, lg: League) -> Row:
     """Waiver habits in each season through the gameweek this season has reached, how stable each habit is from
     one season to the next (rank correlation across managers), and last season's early money."""
     upto = int(state["meta"]["elapsed_gw"])
-    past = {s: past_claims(code) for s, code in PAST.items()}
+    past = {s: past_claims(code, lg) for s, code in PAST.items()}
     seasons = {s: habits(c, upto) for s, c in past.items()} | {CURRENT: habits(current_claims(state), upto)}
     early = early_money(past["2025-26"])
     rows = [
@@ -116,7 +117,7 @@ def traits(state: SeasonState, managers: Sequence[Manager]) -> Row:
             "claims": {s: seasons[s].get(m, {}).get("claims") for s in seasons},
             "early_money_last": early.get(m),
         }
-        for m in managers
+        for m in lg.managers
     ]
     return {
         "through_gw": upto,
@@ -213,9 +214,9 @@ def _top_club(picks: Sequence[Row], spend: float) -> Row:
     return {"club": club, "share": round(by[club] / spend, 2)}
 
 
-def auction(state: SeasonState, managers: Sequence[Manager]) -> Row | None:
+def auction(state: SeasonState, lg: League) -> Row | None:
     """The auction board: each draft priced against its points, and each manager's loyalty."""
-    drafts = loaders.load_drafts()
+    drafts = loaders.load_drafts(lg)
     if not drafts:
         return None
     pts = season_points(state)
@@ -229,6 +230,6 @@ def auction(state: SeasonState, managers: Sequence[Manager]) -> Row | None:
         "current": CURRENT,
         "through_gw": int(state["meta"]["elapsed_gw"]),
         "pricing": priced,
-        "loyalty": loyalty(drafts, managers),
+        "loyalty": loyalty(drafts, lg.managers),
         "top_share": TOP_SHARE,
     }

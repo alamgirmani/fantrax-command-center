@@ -6,6 +6,7 @@ from datetime import datetime
 import pytest
 
 from kbp.ingest import csv_parsers as c
+from kbp.league import LEAGUE
 from kbp.paths import RAW_SEASON
 
 GW9 = RAW_SEASON / "gw09"
@@ -25,7 +26,7 @@ def test_weekly_stats_files_reproduce_the_stored_gw9_week(state):
 
 
 def test_standings_detail_file_reproduces_the_stored_gw9_standings(state):
-    parsed = c.parse_standings_file(_read("standings_detailed.csv"))
+    parsed = c.parse_standings_file(_read("standings_detailed.csv"), LEAGUE)
     stored = next(w for w in state["standings_weeks"] if w["label"] == "GW9")
     assert parsed["ok"]
     assert {k: parsed[k] for k in ("standings", "pointsGk", "pointsOf", "statsGk", "statsOf")} == {
@@ -34,7 +35,7 @@ def test_standings_detail_file_reproduces_the_stored_gw9_standings(state):
 
 
 def test_plain_standings_file_matchups_equal_the_stored_ones_for_the_gameweeks_it_carries(state):
-    rows = c.parse_gameweek_matchups(_read("standings.csv"))
+    rows = c.parse_gameweek_matchups(_read("standings.csv"), LEAGUE)
     assert {r["gw"] for r in rows} <= set(state["matchups"])
     for gw in {r["gw"] for r in rows}:
         parsed = [(r["away"], r["home"], r["awayFPts"], r["homeFPts"]) for r in rows if r["gw"] == gw]
@@ -43,20 +44,20 @@ def test_plain_standings_file_matchups_equal_the_stored_ones_for_the_gameweeks_i
 
 
 def test_claims_file_rows_without_a_gameweek_are_exactly_the_stored_failed_bids(state):
-    rows = c.parse_claims_file(_read("claims_cumulative.csv"))["rows"]
+    rows = c.parse_claims_file(_read("claims_cumulative.csv"), LEAGUE)["rows"]
     assert all(r["manager"] and r["type"] in ("Claim", "Drop") for r in rows)
     failed = [r for r in rows if r["gw"] == "" and r["type"] == "Claim"]
     assert len(failed) == len(state["failed_bids"])
 
 
 def test_executed_claim_rows_pair_up_into_the_stored_claim_pairs(state):
-    rows = c.parse_claims_file(_read("claims_cumulative.csv"))["rows"]
+    rows = c.parse_claims_file(_read("claims_cumulative.csv"), LEAGUE)["rows"]
     executed = [r for r in rows if r["gw"] != ""]
     assert len(executed) == 2 * len(state["claim_pairs"])  # one Claim row and one Drop row per pair
 
 
 def test_trades_file_parses():
-    parsed = c.parse_trades_file(_read("trades_cumulative.csv"))
+    parsed = c.parse_trades_file(_read("trades_cumulative.csv"), LEAGUE)
     assert parsed["ok"] and all(r["from"] != r["to"] for r in parsed["rows"])
 
 
@@ -84,8 +85,8 @@ def test_norm_name_folds_letters_unicode_does_not_decompose():
 
 
 def test_canon_mgr_straightens_quotes_and_applies_renames():
-    assert c.canon_mgr("Goal Digger’s XI") == "Goal Digger's XI"
-    assert c.canon_mgr(None) == ""
+    assert c.canon_mgr("Goal Digger’s XI", LEAGUE) == "Goal Digger's XI"
+    assert c.canon_mgr(None, LEAGUE) == ""
 
 
 def test_parse_date_accepts_both_fantrax_formats_and_rejects_junk():
@@ -131,13 +132,13 @@ def test_player_stats_of_an_empty_file_is_empty():
 
 @pytest.mark.parametrize("parser", [c.parse_claims_file, c.parse_trades_file])
 def test_empty_and_short_headers_are_refused_with_a_reason(parser):
-    assert parser("") == {"ok": False, "error": "Empty file."}
-    out = parser("a,b\n1,2\n")
+    assert parser("", LEAGUE) == {"ok": False, "error": "Empty file."}
+    out = parser("a,b\n1,2\n", LEAGUE)
     assert out["ok"] is False and "Expected" in out["error"]
 
 
 def test_standings_file_missing_sections_is_refused_naming_them():
-    out = c.parse_standings_file("Standings\nRk,Team\n1,A\n")
+    out = c.parse_standings_file("Standings\nRk,Team\n1,A\n", LEAGUE)
     assert out["ok"] is False and "Standings - Points - Goalkeeper" in out["error"]
 
 
@@ -159,7 +160,7 @@ A,80,B,40
 
 
 def test_matchups_are_sorted_by_gameweek_and_ties_are_draws():
-    rows = c.parse_gameweek_matchups(MATCHUPS)
+    rows = c.parse_gameweek_matchups(MATCHUPS, LEAGUE)
     assert [r["gw"] for r in rows] == ["GW1", "GW2", "GW2"]
     assert (rows[0]["awayResult"], rows[0]["homeResult"]) == ("W", "L")
     assert (rows[1]["awayResult"], rows[1]["homeResult"]) == ("D", "D")
@@ -167,7 +168,7 @@ def test_matchups_are_sorted_by_gameweek_and_ties_are_draws():
 
 
 def test_matchups_ignore_the_cumulative_table_above_the_blocks():
-    assert all(r["away"] in "ACD" for r in c.parse_gameweek_matchups(MATCHUPS))
+    assert all(r["away"] in "ACD" for r in c.parse_gameweek_matchups(MATCHUPS, LEAGUE))
 
 
 # ---- team roster export ----
@@ -254,5 +255,5 @@ def test_a_team_past_a_thousand_points_keeps_its_standings_total():
         "header": ["Rk", "Team", "FPts", "+/-", "FP/G", "GP", "G", "OF", "PBL"],
         "rows": [["1", "Alpha", "1,215", "", "9.2", "132", "69.25", "1,145.75", "0"]],
     }
-    line = c._parse_standings_section(section)["Alpha"]
+    line = c._parse_standings_section(section, LEAGUE)["Alpha"]
     assert (line["fpts"], line["ofPts"], line["fpg"]) == (1215.0, 1145.75, 9.2)

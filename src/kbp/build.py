@@ -262,7 +262,6 @@ def remove_orphans(ts: Sequence[Target]) -> list[Path]:
 
 def _build_one(t: Target, consumed: Sequence[Path]) -> None:
     """Run one target with its reads checked against its declared inputs, and write its output."""
-    loaders.load_lineup_log.cache_clear()  # a cached read would hide this target's dependency on the file
     with read_guard.declared(t.name, [*expand(t.data), *consumed, t.out]):
         text = t.fn()
     if t.name != "shell":
@@ -455,13 +454,16 @@ def stale_lock_warning(lock_gw: int | None, through_gw: int) -> str | None:
 
 def lineup_log_reach() -> int | None:
     """The newest gameweek the lineup-change log has an edit for, or None without a log."""
+    from kbp import league
     from kbp.ingest import lineup_log
     from kbp.replay import find_lineup_log
 
     log = find_lineup_log()
     if log is None:
         return None
-    return max((c.week for c in lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"))), default=None)
+    return max(
+        (c.week for c in lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"), league.LEAGUE)), default=None
+    )
 
 
 def stale_lineup_log_warning(log_gw: int | None, through_gw: int) -> str | None:

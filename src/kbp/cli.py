@@ -26,7 +26,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             f"standings_detailed.csv, standings.csv, trades_cumulative.csv)."
         )
 
-    inputs = replay.week_inputs(n, league.LEAGUE.team_ids)
+    inputs = replay.week_inputs(n, league.LEAGUE)
     print(f"{label}: ingesting {inputs.provided()} from {d}")
     if args.dry_run:
         return 0

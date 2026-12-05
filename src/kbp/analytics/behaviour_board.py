@@ -82,11 +82,11 @@ def board(season: Season) -> Row:
         ),
         "low_budget": LOW_BUDGET,
         "bid_loss": bid_loss(
-            claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"]), managers, lg.user_team
+            claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"], lg), managers, lg.user_team
         ),
         "hot_hand": science.hot_hand(history, managers),
         "moves": science.add_vs_drop(history, managers),
         "market": science.bid_market(state, managers),
-        "traits": history_science.traits(state, managers),
+        "traits": history_science.traits(state, lg),
         "min_claims": science.MIN_CLAIMS,
     }
