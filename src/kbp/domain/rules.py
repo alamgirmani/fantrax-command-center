@@ -448,13 +448,6 @@ def week_points(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float |
     return _change(player_weeks, i, pid) if week_span(player_weeks, i) == 1 else None
 
 
-def weekly_rate(player_weeks: Sequence[PlayerWeek], i: int, pid: Pid) -> float | None:
-    """FPts a week averaged: the change in week i spread over the gameweeks it covers. For a normal week this is
-    `week_points`; across a skipped stretch it is the stretch's mean, which is all the data supports."""
-    change = _change(player_weeks, i, pid)
-    return None if change is None else change / week_span(player_weeks, i)
-
-
 def owner_points(
     pid: Pid, player: Mapping[str, Any], latest_week: PlayerWeek | None, player_weeks: Sequence[PlayerWeek] | None
 ) -> float:
@@ -468,75 +461,8 @@ def owner_points(
     return live["FPts"] if live else 0.0
 
 
-def points_between(
-    pid: Pid,
-    start_gw: Any,
-    end_gw: Any,
-    player_weeks: Sequence[PlayerWeek] | None,
-    start_inclusive: bool = False,
-    end_inclusive: bool = False,
-) -> float | None:
-    """FPts a player scored inside a gameweek window, from the cumulative snapshots in player_weeks.
-
-    `start_gw` and `end_gw` are the gameweek labels on real transactions ("added for GW2", "dropped for GW2").
-    Every waiver or free-agent clear happens before that gameweek's own matches, so a transaction "for GW N"
-    takes effect before GW N is played. Both ends of a window are therefore exclusive of the labelled gameweek:
-    the baseline is cumulative FPts through N-1, an acquisition for N is credited with N's points, and a
-    departure for N is not. That makes a stint and the next owner's stint partition the points with no overlap
-    and no gap. Pass `*_inclusive=True` only for a boundary that is not a waiver-cycle transaction.
-    `end_gw=None` runs through the latest loaded week. Labels compare by number ("GW10" after "GW2").
-
-    A boundary ahead of every loaded week resolves to the latest loaded week (a transaction dated ahead of the
-    data has produced nothing yet, so 0 is the honest answer). Returns None only when nothing is loaded."""
-    if not player_weeks:
-        return None
-    nums = [gameweek.number(w["label"]) for w in player_weeks]
-
-    end_idx: int | None
-    if end_gw is None:
-        # No explicit end event (through the latest loaded week): always inclusive, there is no
-        # transaction boundary to be exclusive of.
-        end_idx = len(nums) - 1
-    else:
-        end_idx = _boundary_index(nums, gameweek.number(end_gw) if end_gw else None, end_inclusive)
-    start_num = gameweek.number(start_gw) if start_gw else None
-    start_idx = None if start_num is None else _boundary_index(nums, start_num, start_inclusive)
-
-    end_val = _cumulative_fpts(player_weeks, end_idx, pid)
-    start_val = _cumulative_fpts(player_weeks, start_idx, pid)
-    return round(max(end_val - start_val, 0.0), 2)
-
-
-def _boundary_index(nums: Sequence[int | None], target_num: int | None, inclusive: bool) -> int | None:
-    """Index of the last loaded week at or before (inclusive) / strictly before the target gameweek number.
-    An inclusive search with no target means the latest numbered week; an exclusive one finds nothing."""
-    best: int | None = None
-    for i, n in enumerate(nums):
-        if n is None:
-            continue
-        if inclusive:
-            if target_num is None or n <= target_num:
-                best = i
-        elif target_num is not None and n < target_num:
-            best = i
-    return best
-
-
 def _cumulative_fpts(player_weeks: Sequence[PlayerWeek], idx: int | None, pid: Pid) -> float:
     if idx is None:
         return 0.0
     row = player_weeks[idx]["stats"].get(pid)
     return row["FPts"] if row else 0.0
-
-
-def dropped_at_label(gw: Any) -> str | None:
-    """How to say when a drop took effect: "before GW1" for the first gameweek, else "between GW{x-1} and GW{x}".
-    A drop labelled "for GWx" happened before GWx's games (see points_between), so a bare "GWx" would read as
-    still his through GWx. Acquisitions need no such treatment: "for GWx" already means production counts from
-    GWx."""
-    if gw is None:
-        return None
-    n = gameweek.number(gw)
-    if n is None:
-        return str(gw)
-    return "before GW1" if n <= 1 else f"between GW{n - 1} and GW{n}"

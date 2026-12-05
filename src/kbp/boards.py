@@ -11,15 +11,13 @@ from typing import Any
 import numpy as np
 
 from kbp.analytics import (
-    bias_board,
+    behaviour_board,
     edge_form,
     edge_lab,
     efficiency,
     forecasts,
-    intelligence_board,
-    market_board,
-    movement_board,
     next_opponent,
+    science_board,
     table_board,
     wire_board,
 )
@@ -82,9 +80,18 @@ BOARDS = {
         ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
-        Board("player_intelligence", "kbp.analytics.intelligence_board", intelligence_board.board),
-        Board("bias_map", "kbp.analytics.bias_board", bias_board.board),
-        Board("market_efficiency", "kbp.analytics.market_board", market_board.board),
-        Board("player_movement", "kbp.analytics.movement_board", movement_board.board),
+        Board("player_science", "kbp.analytics.science_board", science_board.players),
+        Board(
+            "behaviour",
+            "kbp.analytics.behaviour_board",
+            behaviour_board.board,
+            ("data/reference/claims_*.csv",),
+        ),
+        Board(
+            "auction",
+            "kbp.analytics.science_board",
+            science_board.auction,
+            ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
+        ),
     ]
 }

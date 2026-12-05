@@ -1,0 +1,69 @@
+{
+  "positions": [
+    {
+      "blank": 0.22,
+      "haul": 0.18,
+      "mean": 7.17,
+      "n": 152,
+      "pos": "G",
+      "sd": 7.25
+    },
+    {
+      "blank": 0.22,
+      "haul": 0.15,
+      "mean": 7.15,
+      "n": 588,
+      "pos": "D",
+      "sd": 7.21
+    },
+    {
+      "blank": 0.18,
+      "haul": 0.13,
+      "mean": 7.17,
+      "n": 665,
+      "pos": "M",
+      "sd": 6.7
+    },
+    {
+      "blank": 0.23,
+      "haul": 0.15,
+      "mean": 6.63,
+      "n": 198,
+      "pos": "F",
+      "sd": 6.76
+    }
+  ],
+  "rotation": {
+    "absent": [
+      {
+        "apps": 4,
+        "name": "Benjamin Sesko",
+        "pos": "F"
+      }
+    ],
+    "after_missed": 0.68,
+    "after_played": 0.92,
+    "last_week": 9,
+    "pairs": 2168
+  },
+  "rules": {
+    "dual_apps": 5,
+    "regular": 8,
+    "rotation_apps": 6
+  },
+  "slot_edge": {
+    "dm": {
+      "better": null,
+      "gap": null,
+      "n": 0
+    },
+    "mf": {
+      "better": null,
+      "gap": null,
+      "n": 0
+    },
+    "misslots": [],
+    "yours": []
+  },
+  "through_gw": 9
+}

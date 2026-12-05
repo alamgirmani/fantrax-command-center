@@ -12,7 +12,6 @@ Tests (each was run out-of-sample or against a null before being adopted):
   points_dna      -- which scoring categories repeat (split-half reliability) and which don't
   recency_table   -- does last week's score carry information beyond the season average?
   claim_alpha     -- do a manager's waiver adds beat matched free agents?
-  defense_reality -- do clean sheets / goals-against persist for defenders, keepers, clubs?
   line_decider    -- which line of the XI (keeper, defence, midfield, attack) carries the winning margin?
   club_stacks     -- who fields a same-club keeper-defender pair, the one pairing that moves together?
   swap_quality    -- when a manager swaps one player who plays for another, does he pick the better one?
@@ -30,7 +29,7 @@ from typing import Any
 from kbp.analytics.edge_core import SEASON_WEEKS, weekly_rows
 from kbp.analytics.edge_edits import Swap, bench_rescue, swap_quality
 from kbp.analytics.edge_lines import club_stacks, line_decider
-from kbp.analytics.edge_players import claim_alpha, defense_reality, recency_table
+from kbp.analytics.edge_players import claim_alpha, recency_table
 from kbp.analytics.edge_signal import CAT_NAMES, league_signal, points_dna
 from kbp.domain import standings
 from kbp.league import League
@@ -64,18 +63,6 @@ def _alpha_read(m: Row) -> str:
     if m["lo"] > 0:
         return "beats"
     return "trails" if m["hi"] < 0 else "unclear"
-
-
-def _defense_view(d: Row) -> Row:
-    return {
-        "defender_net_share": d["D"]["netShare"],
-        "defender_defense": d["D_defense"],  # (repeat r, n)
-        "defender_total": d["D_total"],
-        "defender_actions": d["D_actions"],
-        "defender_goals": d["D_goals"],
-        "keeper_total": d["G_total"],
-        "club_clean_sheets": d["club_cs"],
-    }
 
 
 def _luck_view(rows: Sequence[Row]) -> list[Row]:
@@ -114,7 +101,6 @@ def board(state: SeasonState, lg: League, swaps: Sequence[Swap] = ()) -> Row:
     rec = recency_table(state)
     alpha = claim_alpha(state)
     dna = points_dna(rows)
-    defense = defense_reality(rows)
     schedule_luck = (
         standings.real_schedule_luck(state["matchups"], state["standings_weeks"], lg.managers)
         if state.get("matchups")
@@ -127,7 +113,6 @@ def board(state: SeasonState, lg: League, swaps: Sequence[Swap] = ()) -> Row:
         "dna": _dna_view(dna) if dna else None,
         "recency": {**rec, "significant": rec["ciLast"][0] > 0} if rec else None,
         "alpha": {**alpha, "managers": [{**m, "read": _alpha_read(m)} for m in alpha["managers"]]} if alpha else None,
-        "defense": _defense_view(defense) if defense else None,
         "schedule_luck": _luck_view(schedule_luck),
         "lines": line_decider(state) if state.get("matchups") else None,
         "stacks": club_stacks(state),

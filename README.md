@@ -11,10 +11,11 @@ src/kbp/
   ingest/          the only layer that touches disk: CSV + API adapters, loaders, state schema, atomic state I/O
   domain/          league rules: claims, autosub / starting XI, standings, ownership
   analytics/       pure functions of the state and what ingest hands them: form model, Edge Lab (edge_*), wire board, next opponent,
-                   fair value, claims / timeline / flips (player movement), waivers, efficiency. Each card's numbers
+                   fair value, claims / flips, waivers, efficiency, behaviour and player science. Each card's numbers
                    come out as a plain-data board (kbp.boards.BOARDS), never HTML
   render/          Jinja templates (render/templates), thin tab builders, command-center shell
-  build.py         hash-based incremental build, manifest, footer
+  build.py         incremental build: weekly checkpoints, cards rebuilt only when their inputs change, manifest, footer
+  read_guard.py    fails a build step that reads a data file it did not declare (what makes skipping safe)
   weekly.py replay.py   fold a week's exports (a WeekInputs value) into the state; rebuild the state from raw to
                    prove it can be
   cli.py           kbp ingest | replay | lineups | migrate | build | release | check
@@ -59,7 +60,8 @@ kbp pull-rosters     # the same pulls by hand: today's lineups, the finished wee
 kbp ingest GW10      # fold the week into data/state (validated, atomic, previous copy kept as .prev)
 kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
-kbp build            # pytest -> build what changed -> regression guards -> browser check
+kbp build            # pytest -> fold new weeks -> rebuild changed cards -> regression guards -> browser check
+                     #   (--force: ignore checkpoints and stamps, fold from GW1, rebuild everything)
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state
 kbp lineups          # correct stored lineups from the lineup-change log (--apply to save)
 kbp migrate          # upgrade the stored state file to the current schema version

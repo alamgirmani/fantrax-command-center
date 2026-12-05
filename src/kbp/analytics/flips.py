@@ -9,9 +9,6 @@ from kbp.domain.rules import SlotScore, autosub, slot_points, week_points, week_
 from kbp.ingest import loaders
 from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerIndex, PlayerStat, Row, SeasonState
 
-THIN_MARGIN = 2.5  # a flip smaller than this many points is thin and not asserted
-
-
 VERIFY_TOL = 3.0  # a stored lineup this far from the real score is unverified
 
 
@@ -21,30 +18,6 @@ def _sides(m: Matchup) -> tuple[tuple[Manager, float, Manager, float], tuple[Man
         (m["away"], m["awayFPts"], m["home"], m["homeFPts"]),
         (m["home"], m["homeFPts"], m["away"], m["awayFPts"]),
     )
-
-
-def outcome_flipping_decisions(
-    state: SeasonState, players: PlayerIndex, thin_margin: float = THIN_MARGIN, verify_tol: float = VERIFY_TOL
-) -> list[Row]:
-    """Lost or tied matchups that a different starting XI from the same roster would have won: a bench player
-    outscored the lowest-scoring same-position starter by enough to beat the opponent.
-
-    Autosub rule: Fantrax's own (`domain.rules.autosub`); a starter with zero games that week (raw GP unchanged
-    between exports; there is no minutes column) is the trigger. The effective lineup applies it first:
-    non-playing starters are swapped out, autosubbed bench players are not candidates, and a non-playing starter
-    is never "started instead". Where the week's slots are stored, every player is scored at his slot.
-
-    Caveats are in the output, not hidden. starting_xi is the final snapshot of the week; mid-week swaps and
-    the 5-minute lock before each player's own kickoff mean the manager could not always have known.
-    `snapshot_gap` = real score minus the snapshot lineup's points (after autosub); the flip is `unverified`
-    when abs(gap) > verify_tol. Only the single best same-position swap is tried and formation limits are not
-    re-validated, so `margin` is reported and a flip under `thin_margin` points is `thin`, not asserted.
-
-    Returns rows sorted by margin, largest first."""
-    ctx = _FlipContext(state, players)
-    out = [row for i in range(len(ctx.labels)) for row in _week_flips(ctx, state, i, thin_margin, verify_tol)]
-    out.sort(key=lambda r: -r["margin"])
-    return out
 
 
 def _raw_gp(row: PlayerStat) -> float | None:
@@ -138,85 +111,6 @@ def _apply_autosubs(
 
 def _points(lineup: Mapping[Pid, str], score: SlotScore) -> float:
     return sum(score(pid, slot) for pid, slot in lineup.items())
-
-
-def _best_swap(ctx: _FlipContext, i: int, effective: Sequence[Pid], bench: Sequence[Pid]) -> Row | None:
-    """The single bench player who most outscored the lowest-scoring same-position starter, or None."""
-    starts = [(pid, ctx.delta(pid, i), ctx.poss.get(pid)) for pid in effective]
-    best: Row | None = None
-    for pid in bench:
-        bd, bpos = ctx.delta(pid, i), ctx.poss.get(pid)
-        same = [s for s in starts if s[2] == bpos]
-        if not same:
-            continue
-        worst = min(same, key=lambda s: s[1])
-        gain = bd - worst[1]
-        if gain > 0 and (best is None or gain > best["gain"]):
-            best = {"gain": gain, "bench": pid, "bench_pts": bd, "started": worst[0], "started_pts": worst[1]}
-    return best
-
-
-def _week_flip(
-    ctx: _FlipContext, i: int, mgr: Manager, roster: Sequence[Pid], starters: Collection[Pid], own: float, opp: float
-) -> Row | None:
-    """The swap that would have turned this lost/tied week into a win, with the autosub context, or None."""
-    effective, bench, subs, score = _apply_autosubs(ctx, i, roster, starters, ctx.lineup_slots(i, mgr))
-    best = _best_swap(ctx, i, list(effective), bench)
-    if not best or own + best["gain"] <= opp:
-        return None
-    return {**best, "subs": subs, "snapshot_gap": own - _points(effective, score)}
-
-
-def _week_flips(ctx: _FlipContext, state: SeasonState, i: int, thin_margin: float, verify_tol: float) -> list[Row]:
-    """Every lost or tied matchup of gameweek i that a different XI would have won."""
-    gw = ctx.labels[i]
-    rosters = (state.get("team_rosters") or {}).get(gw) or {}
-    xis = (state.get("starting_xi") or {}).get(gw) or {}
-    out: list[Row] = []
-    for m in (state.get("matchups") or {}).get(gw, []):
-        for mgr, own, opp_mgr, opp in _sides(m):
-            if own > opp:
-                continue
-            flip = _week_flip(ctx, i, mgr, rosters.get(mgr, []), set(xis.get(mgr, [])), own, opp)
-            if flip:
-                out.append(_flip_row(ctx, gw, mgr, opp_mgr, own, opp, flip, thin_margin, verify_tol))
-    return out
-
-
-def _flip_row(
-    ctx: _FlipContext,
-    gw: GwLabel,
-    mgr: Manager,
-    opp_mgr: Manager,
-    own: float,
-    opp: float,
-    flip: Row,
-    thin_margin: float,
-    verify_tol: float,
-) -> Row:
-    new = own + flip["gain"]
-    thin = (new - opp) < thin_margin
-    unverified = abs(flip["snapshot_gap"]) > verify_tol
-    return {
-        "gw": gw,
-        "mgr": mgr,
-        "opp": opp_mgr,
-        "own": own,
-        "opp_score": opp,
-        "old_result": "T" if own == opp else "L",
-        "bench_player": ctx.name(flip["bench"]),
-        "bench_pts": flip["bench_pts"],
-        "started_player": ctx.name(flip["started"]),
-        "started_pts": flip["started_pts"],
-        "pos": ctx.poss.get(flip["bench"]),
-        "new_score": new,
-        "margin": new - opp,
-        "thin": thin,
-        "autosubs": [(ctx.name(d), ctx.name(b)) for d, b in flip["subs"]],
-        "snapshot_gap": flip["snapshot_gap"],
-        "unverified": unverified,
-        "asserted": not (thin or unverified),
-    }
 
 
 # ---- lineup leak: points a manager's lineup choices leave on the bench -------------------------------------------

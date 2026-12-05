@@ -283,3 +283,79 @@ def test_a_final_lineup_pull_comes_with_the_logs_autosub_rows_for_its_week(lg, t
     assert inputs.api_final_rosters_file == "final_rosters_gw9_2026-12-04.json"
     assert [r.player for r in inputs.lineup_batch["Emperors United"]] == ["A"]  # the manager's own edit is not batch
     assert replay.week_inputs(9, lg.team_ids, raw_dir, tmp_path / "none").lineup_batch == {}  # no final pull, no batch
+
+
+# ---- checkpoints: a run folds only the weeks whose inputs changed ----
+
+
+@pytest.fixture
+def three_weeks(tmp_path):
+    """Three replayable weeks (the fixture's GW9 export as GW1-GW3); the cumulative snapshots being equal is fine
+    for the fold's mechanics."""
+    d = tmp_path / "raw3"
+    for n in (1, 2, 3):
+        shutil.copytree(RAW_SEASON / "gw09", d / f"gw{n:02d}")
+    return d
+
+
+def _same(a, b):
+    import json
+
+    return json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)
+
+
+def test_a_second_run_resumes_from_the_last_checkpoint_and_matches_a_full_replay(three_weeks, lg, tmp_path):
+    cp, api = tmp_path / "cp", three_weeks / "no_api"
+    first = replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    assert first.resumed_from is None and first.folded == ["GW1", "GW2", "GW3"] and len(list(cp.iterdir())) == 3
+    again = replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    assert again.resumed_from == "GW3" and again.folded == [] and again.replayed == ["GW1", "GW2", "GW3"]
+    assert _same(again.state, replay.replay(lg, raw_dir=three_weeks, api_dir=api).state)
+
+
+def test_a_new_week_folds_only_that_week(three_weeks, lg, tmp_path):
+    cp, api = tmp_path / "cp", three_weeks / "no_api"
+    replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    shutil.copytree(three_weeks / "gw03", three_weeks / "gw04")
+    r = replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    assert r.resumed_from == "GW3" and r.folded == ["GW4"]
+    assert _same(r.state, replay.replay(lg, raw_dir=three_weeks, api_dir=api).state)
+
+
+def test_a_corrected_export_refolds_its_week_and_every_later_one_and_drops_the_old_checkpoints(
+    three_weeks, lg, tmp_path
+):
+    cp, api = tmp_path / "cp", three_weeks / "no_api"
+    replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    standings = three_weeks / "gw02" / "standings.csv"
+    standings.write_bytes(standings.read_bytes() + b"\n")  # a re-export, byte-different
+    r = replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    assert r.resumed_from == "GW1" and r.folded == ["GW2", "GW3"] and len(list(cp.iterdir())) == 3
+
+
+def test_new_ingest_code_or_fold_files_refold_the_season(three_weeks, lg, tmp_path):
+    cp, api = tmp_path / "cp", three_weeks / "no_api"
+    replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
+    r = replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="new code")
+    assert r.resumed_from is None and r.folded == ["GW1", "GW2", "GW3"] and len(list(cp.iterdir())) == 3
+
+
+def test_a_weeks_fingerprint_is_its_content_not_its_path(three_weeks, lg):
+    one, two = (replay.week_inputs(n, lg.team_ids, three_weeks, three_weeks / "no_api") for n in (1, 2))
+    assert one.of_csv != two.of_csv and replay.week_fingerprint(one) == replay.week_fingerprint(two)
+    assert replay.week_fingerprint(dataclasses.replace(one, lineup_batch=[{"row": 1}])) != replay.week_fingerprint(one)
+
+
+def test_a_fold_that_reads_a_file_it_did_not_declare_fails(three_weeks, lg, monkeypatch):
+    from kbp import read_guard
+    from kbp.paths import ROOT
+
+    real = weekly.run_weekly_update
+
+    def sneaky(*a, **k):
+        (ROOT / "data" / "reference" / "manager_profiles_v2.json").read_bytes()
+        return real(*a, **k)
+
+    monkeypatch.setattr(weekly, "run_weekly_update", sneaky)
+    with pytest.raises(read_guard.UndeclaredRead, match="the GW1 fold read files it does not declare"):
+        replay.replay(lg, raw_dir=three_weeks, api_dir=three_weeks / "no_api")

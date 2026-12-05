@@ -16,7 +16,7 @@ def page():
 
 def test_tabs_follow_the_aria_tab_pattern(page):
     buttons = re.findall(r'<button class="main-tab-btn"[^>]*>', page)
-    assert len(buttons) == 7
+    assert len(buttons) == 6
     assert 'role="tablist"' in page
     for b in buttons:
         key = re.search(r'data-tab="(\w+)"', b).group(1)
@@ -54,10 +54,10 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     from kbp import verify
 
     page = tmp_path / "good.html"
-    page.write_text("<html><body>" + "<button role=tab>t</button>" * 7 + "</body></html>", encoding="utf-8")
+    page.write_text("<html><body>" + "<button role=tab>t</button>" * 6 + "</body></html>", encoding="utf-8")
     lines: list[str] = []
     assert verify.verify(page, log=lines.append)
-    assert "PASS: 7 tabs" in lines[-1]
+    assert "PASS: 6 tabs" in lines[-1]
 
     page = tmp_path / "broken.html"
     page.write_text(
@@ -66,10 +66,10 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     )
     lines.clear()
     assert not verify.verify(page, log=lines.append)
-    assert "expected 7 nav tabs, found 1" in lines[0]
+    assert "expected 6 nav tabs, found 1" in lines[0]
 
     page.write_text(
-        "<html><body>" + "<button role=tab>t</button>" * 7 + "<script>throw new Error('boom')</script></body></html>",
+        "<html><body>" + "<button role=tab>t</button>" * 6 + "<script>throw new Error('boom')</script></body></html>",
         encoding="utf-8",
     )
     lines.clear()

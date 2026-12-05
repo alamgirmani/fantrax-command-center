@@ -138,6 +138,8 @@ def cmd_release(args: argparse.Namespace) -> int:
 
 
 def cmd_pull_rosters(args: argparse.Namespace) -> int:
+    """Pull from Fantrax, then (unless --no-build) log the coming week's forecast and run the full build: every
+    pull rebuilds the command center: new or corrected weeks are folded, changed cards rebuilt."""
     from datetime import date
 
     from kbp.ingest import roster_pull
@@ -157,7 +159,19 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
         print(f"saved {path.name}")
     if not saved and not found:
         print("nothing new: the finished week's record is unchanged since the last pull")
-    return 1 if found else 0
+    built = _rebuild_after_pull(args)  # also after a problem: whatever was saved is new data
+    return 1 if found or not built else 0
+
+
+def _rebuild_after_pull(args: argparse.Namespace) -> bool:
+    """Every pull rebuilds the command center: log the coming week's forecast, then build (new weeks folded,
+    changed cards rebuilt)."""
+    from kbp import build
+
+    if args.no_build:
+        return True
+    record_forecast()
+    return build.run(verify_browser=not args.no_verify, tests=not args.no_tests)
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -186,8 +200,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("gw", help="e.g. GW10")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(fn=cmd_ingest)
-    p = sub.add_parser("build", help="build what is out of date, then guard and browser-check")
-    p.add_argument("--force", action="store_true")
+    p = sub.add_parser("build", help="fold new weeks, rebuild changed cards, then guard and browser-check")
+    p.add_argument(
+        "--force",
+        action="store_true",
+        help="ignore checkpoints and stamps: rerun the tests, fold from GW1, rebuild every card",
+    )
     p.add_argument("--no-verify", action="store_true")
     p.add_argument("--no-tests", action="store_true", help="skip pytest")
     p.set_defaults(fn=cmd_build)
@@ -206,9 +224,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_forecast)
     p = sub.add_parser(
         "pull-rosters",
-        help="save today's lineups, and the finished gameweek's final lineups and scores, from Fantrax's public API",
+        help="save today's lineups, the finished gameweek's final record and the waiver wire from Fantrax's public API, "
+        "then rebuild everything",
     )
     p.add_argument("--final", type=int, metavar="N", help="only pull gameweek N's final lineups and scores")
+    p.add_argument("--no-build", action="store_true", help="pull only; skip the forecast and the full build")
+    p.add_argument("--no-verify", action="store_true", help="skip the browser check of the build")
+    p.add_argument("--no-tests", action="store_true", help="skip pytest in the build")
     p.set_defaults(fn=cmd_pull_rosters)
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)

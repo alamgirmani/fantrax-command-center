@@ -119,10 +119,6 @@
   <div class="card">
     <h2>How they run their team</h2>
     <p class="card-sub">What the claims, bids, trades and lineup history say about the opponent (and, for contrast, about you and the league median).</p>
-{% set sc = scout.opponent.scorecard %}
-{% if sc and sc.archetype %}
-    <p class="no-read"><b>Pre-season label:</b> {{ sc.archetype }}{% if sc.pace %}. {{ sc.pace.detail }}{% endif %}{% if sc.drop_verdict %} Drop habit: {{ sc.drop_verdict }}.{% endif %}</p>
-{% endif %}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th></th><th class="num">{{ op.manager }}</th><th class="num">{{ me.manager }}</th><th class="num">League median</th></tr></thead><tbody>
 <tr><td>Waiver and free-agent moves</td><td class="num">{{ bh.opponent.moves }}</td><td class="num">{{ bh.me.moves }}</td><td class="num">{{ bh.league.median_moves | fmt0 }}</td></tr>
 <tr><td>Paid bids / free pickups</td><td class="num">{{ bh.opponent.paid }} / {{ bh.opponent.free }}</td><td class="num">{{ bh.me.paid }} / {{ bh.me.free }}</td><td class="num">&mdash;</td></tr>
@@ -131,6 +127,12 @@
 <tr><td>Trades</td><td class="num">{{ bh.opponent.trades }}</td><td class="num">{{ bh.me.trades }}</td><td class="num">&mdash;</td></tr>
 <tr><td>Last move</td><td class="num">{{ bh.opponent.last_move[:10] if bh.opponent.last_move else 'none' }}</td><td class="num">{{ bh.me.last_move[:10] if bh.me.last_move else 'none' }}</td><td class="num">&mdash;</td></tr>
 <tr><td>Bench players who outscored a starter (player-weeks)</td><td class="num">{{ bh.opponent.bench_flags }}</td><td class="num">{{ bh.me.bench_flags }}</td><td class="num">{{ bh.league.median_bench_flags | fmt0 }}</td></tr>
+{% if scout.opponent.chase and scout.me.chase %}
+<tr><td>Chase index (points per appearance lost after a claim)</td><td class="num">{{ scout.opponent.chase.chase | signed1 }}</td><td class="num">{{ scout.me.chase.chase | signed1 }}</td><td class="num">&mdash;</td></tr>
+{% endif %}
+{% if scout.opponent.market and scout.me.market %}
+<tr><td>Paid above the best losing bid (contested claims won)</td><td class="num">{{ scout.opponent.market.overpaid | money }} ({{ scout.opponent.market.won }})</td><td class="num">{{ scout.me.market.overpaid | money }} ({{ scout.me.market.won }})</td><td class="num">&mdash;</td></tr>
+{% endif %}
 {% if scout.opponent.ledger and scout.me.ledger %}
 <tr><td>Waiver budget left</td><td class="num">{{ scout.opponent.ledger.waiver_remaining | fmt0 }}</td><td class="num">{{ scout.me.ledger.waiver_remaining | fmt0 }}</td><td class="num">&mdash;</td></tr>
 {% endif %}

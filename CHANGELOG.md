@@ -7,6 +7,27 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Incremental build that cannot go stale.** Every pull triggers `kbp build`, which no longer replays the season
+  from GW1 or rebuilds every card:
+  - The state is folded from weekly checkpoints (`build/.checkpoints`). Each week's inputs are fingerprinted by
+    content (its own exports byte for byte, and its slice of the API pulls and of the cumulative lineup log), and the
+    fingerprints are chained from a seed of the ingest code and the pre-season snapshots every fold reads. A new week
+    folds one week; a corrected export for week k refolds k onward; new ingest code refolds the season. A resumed
+    state is byte-identical to a replay from GW1 (tested).
+  - A card (board JSON, tab, shell) is rebuilt only when the hash of its declared inputs changed; outputs no current
+    card produces are deleted.
+  - `kbp.read_guard` watches every file a card or a fold opens, and a read it did not declare fails the build,
+    naming the file, so a skipped card can never be hiding a changed input.
+  - `--force` ignores checkpoints and stamps. The `pulls` workflow caches the checkpoints and stamps between runs;
+    CI starts without them and folds from GW1, and `kbp replay` stays an independent full replay.
+- **Manager Behaviour tab**: the hot-hand tax (claims after a hot fortnight, and each manager's chase index), adds
+  against drops over the next four weeks, the sealed-bid market (what winning a contested claim cost over the best
+  losing bid), season budget, bid-loss pattern, and the habits that hold across three seasons of claims.
+- **Auction tab**: three drafts priced against the points they bought (dollars per point by tier and position, and
+  how much of a season the price predicted), each manager's loyalty to their own players and clubs, and the draft-day
+  simulator.
+- **Edge Lab: what a slot is worth** (dual-position players and positions) and **rotation risk** (how often a missed
+  week is followed by another).
 - **`kbp pull-rosters`**: saves the day's lineups from Fantrax's public getTeamRosters endpoint (no sign-in) as
   `rosters_gw<period>_<date>.json`, after checking that every team is there with eleven ACTIVE players and no player
   is on two rosters (a failing pull is not saved). Meant to run daily, so the newest pull before each lock is that

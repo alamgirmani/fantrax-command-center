@@ -6,6 +6,8 @@ driver the weekly ingest uses, and reports every difference. A replay stops at t
 exports are missing, because the stats are cumulative snapshots and the analysis indexes weeks by position, so a
 hole would silently shift every later week."""
 
+import dataclasses
+import hashlib
 import json
 import re
 import tempfile
@@ -15,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from kbp import gameweek, weekly
+from kbp import gameweek, read_guard, weekly
 from kbp.domain import players as dplayers
 from kbp.domain import rules
 from kbp.ingest import fantrax_api as fx
@@ -23,7 +25,7 @@ from kbp.ingest import lineup_log, loaders, state_io
 from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
-from kbp.paths import API_DIR, RAW_SEASON
+from kbp.paths import API_DIR, CONFIG, RAW_SEASON, REFERENCE
 from kbp.records import GwLabel, Manager, Pid, Row, SeasonState
 
 # Required to replay a week; the other exports enrich it when present.
@@ -31,6 +33,20 @@ REQUIRED = ("outfield.csv", "goalkeepers.csv")
 STANDINGS = ("standings_detailed.csv", "standings.csv")
 CLAIMS = ("claims_cumulative.csv", "claims.csv", "claims_cumulative_waivers.csv")
 TRADES = ("trades_cumulative.csv", "trades.csv")
+
+
+def fold_files() -> list[Path]:
+    """What every week's fold reads besides that week's own inputs: the league config and scoring rules, and the
+    pre-season player snapshots the claims and trades logs are matched against (no pull rewrites these, so a new
+    week of data leaves them, and the checkpoints built on them, alone)."""
+    snapshots = [
+        RAW_SEASON / "current_rosters_v2.csv",
+        RAW_SEASON / "free_agent_pool_2627.csv",
+        RAW_SEASON / "players_2627_live.csv",
+        REFERENCE / "fair_value_v3_full.csv",
+        REFERENCE / "manager_txn_summary.csv",
+    ]
+    return sorted(f for f in [*CONFIG.rglob("*"), *snapshots] if f.is_file())
 
 
 def available_weeks(raw_dir: str | Path = RAW_SEASON) -> list[int]:
@@ -123,39 +139,147 @@ def missing_required(n: int, raw_dir: str | Path = RAW_SEASON) -> list[str]:
 @dataclass
 class Replay:
     state: SeasonState
-    replayed: list = field(default_factory=list)  # labels folded in
+    replayed: list = field(default_factory=list)  # labels in the state, resumed or folded
     stopped_at: str | None = None  # first label that could not be replayed, with the reason
     reason: str = ""
     rebuilt_lineups: dict = field(default_factory=dict)  # label -> managers whose XI came from the lineup log
     lineup_gaps: list = field(default_factory=list)  # labels still missing a manager's XI
+    resumed_from: str | None = None  # the checkpoint the fold started from, None when it started from GW1
+    folded: list = field(default_factory=list)  # labels actually folded on this run
+
+
+# ---- checkpoints: fold only the weeks whose inputs changed ------------------------------------------------------
+#
+# The exports are cumulative snapshots, so the state after gameweek n depends only on the state after n-1 and week
+# n's own inputs. Each week's inputs get a content fingerprint, and the fingerprints are chained from a seed (the
+# ingest code and the season's fixed files, supplied by the caller): h(n) = sha256(h(n-1), label, fingerprint(n)).
+# The state after each fold is kept as a checkpoint named by its chain hash. A run resumes from the newest
+# checkpoint still on the chain and folds only what follows: a new week folds one week, a corrected export for
+# week k refolds k onward, a change to the ingest code changes the seed and refolds everything.
+
+CHECKPOINT = "state_{label}_{h}.json"
+
+
+def _paths(x: Any) -> list[Path]:
+    """Every file named anywhere in week inputs."""
+    if isinstance(x, Path):
+        return [x]
+    if dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return _paths([getattr(x, f.name) for f in dataclasses.fields(x)])
+    if isinstance(x, Mapping):
+        return _paths(list(x.values()))
+    if isinstance(x, list | tuple):
+        return [p for v in x for p in _paths(v)]
+    return []
+
+
+def _canon(x: Any) -> Any:
+    """A JSON-ready form of week inputs in which a file is its content hash: two runs over the same data give the
+    same fingerprint whatever the file's path or timestamp."""
+    if isinstance(x, Path):
+        return hashlib.sha256(x.read_bytes()).hexdigest() if x.is_file() else None
+    if dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return {f.name: _canon(getattr(x, f.name)) for f in dataclasses.fields(x)}
+    if isinstance(x, Mapping):
+        return {str(k): _canon(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [_canon(v) for v in x]
+    return x
+
+
+def week_fingerprint(inputs: weekly.WeekInputs) -> str:
+    """The content of one week's inputs: its own exports byte for byte, and its slice of the API pulls and of the
+    cumulative lineup log (a longer log changes a week's fingerprint only if that week's rows changed)."""
+    return hashlib.sha256(json.dumps(_canon(inputs), sort_keys=True, default=str).encode()).hexdigest()
+
+
+def chain(prev: str, label: str, fingerprint: str) -> str:
+    return hashlib.sha256(f"{prev}|{label}|{fingerprint}".encode()).hexdigest()[:20]
+
+
+@dataclass
+class _Week:
+    label: GwLabel
+    inputs: weekly.WeekInputs
+    h: str
+
+
+def _plan(
+    lg: League, raw_dir: str | Path, api_dir: str | Path, through: int | None, seed: str, result: Replay
+) -> list[_Week]:
+    """The weeks to have in the state, in order, each with its inputs and chain hash, up to the first gap (recorded
+    on `result`). A week the league declares skipped (never exported, ADR 0009) is passed over."""
+    nums = available_weeks(raw_dir)
+    last = through or (nums[-1] if nums else 0)
+    weeks: list[_Week] = []
+    h = seed
+    for n in range(1, last + 1):
+        label = gameweek.label(n)
+        if n not in nums and n in lg.skipped_gameweeks:
+            continue
+        missing = ["no raw folder"] if n not in nums else missing_required(n, raw_dir)
+        if missing:
+            result.stopped_at = label
+            result.reason = missing[0] if n not in nums else "missing " + ", ".join(missing)
+            break
+        inputs = week_inputs(n, lg.team_ids, raw_dir, api_dir)
+        h = chain(h, label, week_fingerprint(inputs))
+        weeks.append(_Week(label, inputs, h))
+    return weeks
+
+
+def _checkpoint(folder: Path, w: _Week) -> Path:
+    return folder / CHECKPOINT.format(label=w.label, h=w.h)
+
+
+def _resume_point(weeks: Sequence[_Week], folder: Path | None) -> int:
+    """How many leading weeks a checkpoint already covers (0: start from an empty state)."""
+    if folder is None:
+        return 0
+    return max((i + 1 for i, w in enumerate(weeks) if _checkpoint(folder, w).exists()), default=0)
+
+
+def _prune(folder: Path, weeks: Sequence[_Week]) -> None:
+    """Delete checkpoints that are no longer on the chain (an older correction, older code)."""
+    keep = {_checkpoint(folder, w).name for w in weeks}
+    for f in folder.glob("state_*.json"):
+        if f.name not in keep:
+            f.unlink()
 
 
 def replay(
-    lg: League, raw_dir: str | Path = RAW_SEASON, api_dir: str | Path = API_DIR, through: int | None = None
+    lg: League,
+    raw_dir: str | Path = RAW_SEASON,
+    api_dir: str | Path = API_DIR,
+    through: int | None = None,
+    checkpoints: Path | None = None,
+    seed: str = "",
 ) -> Replay:
-    """Fold the raw weeks into a fresh state, in order, stopping at the first week that cannot be replayed.
-    Week 1 up to `through` (a number) are considered; a week with no folder counts as a gap too, unless the league
-    declares it skipped."""
-    nums = available_weeks(raw_dir)
-    last = through or (nums[-1] if nums else 0)
+    """Fold the raw weeks into a state, in order, stopping at the first week that cannot be replayed. Week 1 up
+    to `through` (a number) are considered; a week with no folder counts as a gap too, unless the league declares
+    it skipped. With a `checkpoints` folder the fold resumes from the newest checkpoint on the chain (see above)
+    and leaves one per week; without one it starts from an empty state (`kbp replay`, the independent check)."""
     result = Replay(state_io.build_empty_state())
+    weeks = _plan(lg, raw_dir, api_dir, through, seed, result)
+    start = _resume_point(weeks, checkpoints)
+    if start:
+        assert checkpoints is not None
+        result.state = state_io.load_state(json_path=_checkpoint(checkpoints, weeks[start - 1]))
+        result.resumed_from = weeks[start - 1].label
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "state.json"
         state_io.save_state(result.state, path)
-        for n in range(1, last + 1):
-            label = gameweek.label(n)
-            if n not in nums and n in lg.skipped_gameweeks:
-                continue  # never exported: the next week's catch-up export covers it (ADR 0009)
-            if n not in nums:
-                result.stopped_at, result.reason = label, "no raw folder"
-                break
-            if missing := missing_required(n, raw_dir):
-                result.stopped_at, result.reason = label, "missing " + ", ".join(missing)
-                break
-            result.state, _ = weekly.run_weekly_update(
-                label, week_inputs(n, lg.team_ids, raw_dir, api_dir), state_path=path, lg=lg
-            )
-            result.replayed.append(label)
+        allowed = [*fold_files(), path]
+        for w in weeks[start:]:
+            with read_guard.declared(f"the {w.label} fold", [*allowed, *_paths(w.inputs)]):
+                result.state, _ = weekly.run_weekly_update(w.label, w.inputs, state_path=path, lg=lg)
+            result.folded.append(w.label)
+            if checkpoints is not None:
+                checkpoints.mkdir(parents=True, exist_ok=True)
+                state_io.save_state(result.state, _checkpoint(checkpoints, w))
+    if checkpoints is not None and checkpoints.exists():
+        _prune(checkpoints, weeks)
+    result.replayed = [w.label for w in weeks]
     fill_lineups_from_log(result, lg, raw_dir, api_dir)
     return result
 

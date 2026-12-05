@@ -4,7 +4,6 @@ golden files alone left most of these rules' details unchecked: a changed key, b
 import pytest
 
 from kbp import gameweek
-from kbp.analytics import players as aplayers
 from kbp.domain import rules
 
 
@@ -23,33 +22,6 @@ def weeks(**cumulative):
 # ---- points inside a gameweek window ----
 
 A = weeks(a=[5, 12, 20, 25])  # +5, +7, +8, +5 a week
-
-
-@pytest.mark.parametrize(
-    "start, end, kwargs, expected",
-    [
-        ("GW2", "GW4", {}, 15.0),  # exclusive both ends: through GW3 (20) minus through GW1 (5)
-        ("GW2", "GW4", {"start_inclusive": True}, 8.0),  # baseline moves to GW2 (12): through GW3 (20) minus 12
-        ("GW2", "GW4", {"end_inclusive": True}, 20.0),  # through GW4 (25) minus through GW1 (5)
-        (None, "GW3", {}, 12.0),  # no start: from zero, through GW2
-        ("GW2", None, {}, 20.0),  # no end: through the latest loaded week (25) minus through GW1 (5)
-        ("GW9", "GW11", {}, 0.0),  # a window ahead of the data has produced nothing yet
-        ("GW3", "GW2", {}, 0.0),  # never negative
-    ],
-)
-def test_points_between_windows(start, end, kwargs, expected):
-    assert rules.points_between("a", start, end, A, **kwargs) == expected
-
-
-def test_points_between_has_nothing_to_say_without_weeks_and_zero_for_an_unknown_player():
-    assert rules.points_between("a", "GW1", "GW2", []) is None
-    assert rules.points_between("a", "GW1", "GW2", None) is None
-    assert rules.points_between("nobody", "GW1", "GW3", A) == 0.0
-
-
-def test_gameweek_labels_compare_by_number_not_by_text():
-    wk = weeks(a=list(range(10, 130, 10)))  # twelve weeks, +10 each
-    assert rules.points_between("a", "GW2", "GW10", wk) == 80.0  # through GW9 (90) minus through GW1 (10)
 
 
 def test_points_since_acquisition_counts_from_the_week_before_the_labelled_one():
@@ -242,7 +214,6 @@ def test_bench_watch_creates_an_empty_entry_for_a_manager_with_nobody_flagged():
 
 def test_points_are_rounded_to_two_places_everywhere_they_are_reported():
     frac = weeks(a=[1.111, 2.2222, 3.33333])
-    assert rules.points_between("a", "GW2", "GW4", frac) == 2.22  # 3.33333 - 1.111 = 2.22233
     assert rules.points_since_acquisition("a", "GW3", frac) == 1.11  # 3.33333 - 2.2222 = 1.11113
     assert rules.points_since_acquisition("a", None, frac) == 3.33  # the season total
     assert rules.points_since_acquisition("a", "GW9", [{"label": "GW1", "stats": {"a": {"FPts": 1.0, "GP": 1}}}]) == 0.0
@@ -257,20 +228,6 @@ def test_points_are_rounded_to_two_places_everywhere_they_are_reported():
 def test_the_team_total_keeps_its_fraction():
     r = report(week={"s1": {"FPts": 10.5, "GP": 4}, "s2": {"FPts": 4.25, "GP": 3}}, starters=("s1", "s2"), prior=None)
     assert r["teamPtsFromXI"] == 14.75
-
-
-def test_a_window_may_open_on_a_week_with_no_gameweek_number():
-    wk = [
-        {"label": "GW1", "stats": {"a": {"FPts": 5.0, "GP": 1}}},
-        {"label": "Preseason", "stats": {"a": {"FPts": 7.0, "GP": 1}}},
-        {"label": "GW3", "stats": {"a": {"FPts": 20.0, "GP": 2}}},
-    ]
-    assert rules.points_between("a", "GW2", "GW4", wk) == 15.0  # the unnumbered week is skipped, not a stopping point
-    assert rules.points_between("a", None, "GW4", wk) == 20.0
-
-
-def test_an_inclusive_start_without_a_start_gameweek_still_starts_from_zero():
-    assert rules.points_between("a", None, "GW3", A, start_inclusive=True) == 12.0
 
 
 def test_an_acquisition_for_gw2_is_credited_from_gw2():
@@ -347,21 +304,6 @@ def test_a_week_covering_several_gameweeks_has_no_single_week_score():
     wk = gap_weeks()
     assert rules.week_points(wk, 2, "a") == 2.0
     assert rules.week_points(wk, 3, "a") is None  # 18 points over three gameweeks, not one week's
-    assert rules.weekly_rate(wk, 3, "a") == 6.0  # what it averaged
-    assert rules.weekly_rate(wk, 1, "a") == 6.0
-    assert rules.weekly_rate(wk, 3, "nobody") is None
-
-
-def test_recent_form_counts_a_skipped_stretch_once_per_gameweek_at_its_mean():
-    wk = gap_weeks()
-    assert aplayers.recent_window_avg("a", wk, n=3) == 6.0  # the three gameweeks GW4-GW6, 18 points between them
-    assert aplayers.recent_window_avg("a", wk, n=4) == (2.0 + 6.0 * 3) / 4  # GW3's 2 points and the three at 6
-    assert aplayers.recent_window_avg("a", wk, n=1) == 6.0
-    assert aplayers.recent_window_avg("nobody", wk) is None
-
-
-def test_recent_form_is_unchanged_when_nothing_was_skipped():
-    assert aplayers.recent_window_avg("a", A, n=2) == (8.0 + 5.0) / 2  # GW3 +8, GW4 +5
 
 
 # ---- Fantrax's autosub rule and slot scoring ----------------------------------------------------------------------

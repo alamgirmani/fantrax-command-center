@@ -189,9 +189,12 @@ def test_forecast_without_a_fixture_cycle_says_what_it_needs(monkeypatch, capsys
 def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, monkeypatch, tmp_path):
     import dataclasses
 
-    from kbp import league
+    from kbp import build, league
     from kbp.ingest import roster_pull
 
+    builds: list[dict] = []
+    monkeypatch.setattr(build, "run", lambda **kw: builds.append(kw) or True)
+    monkeypatch.setattr(cli, "record_forecast", lambda: True)
     monkeypatch.setattr(league, "LEAGUE", dataclasses.replace(league.LEAGUE, fantrax_id="abc"))
     saved = [tmp_path / "rosters_gw14_2026-12-05.json", tmp_path / "final_rosters_gw13_2026-12-05.json"]
     monkeypatch.setattr(roster_pull, "daily", lambda *a, **k: (saved, []))
@@ -205,5 +208,9 @@ def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, mo
     asked = []
     monkeypatch.setattr(roster_pull, "pull_final", lambda *a, **k: asked.append(a[4]) or ([], []))
     assert _run("pull-rosters", "--final", "7") == 0 and asked == [7]
+    assert len(builds) == 4  # every pull reruns the full build
+    assert _run("pull-rosters", "--final", "7", "--no-build") == 0 and len(builds) == 4
+    monkeypatch.setattr(build, "run", lambda **kw: False)
+    assert _run("pull-rosters", "--final", "7", "--no-verify", "--no-tests") == 1  # a refused build fails the pull
     monkeypatch.setattr(league, "LEAGUE", dataclasses.replace(league.LEAGUE, fantrax_id=""))
     assert _run("pull-rosters") == 1 and "fantrax_league_id" in capsys.readouterr().out
