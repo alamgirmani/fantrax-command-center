@@ -97,3 +97,7 @@ unless it also held in past seasons.
 
     Favourite-club share of draft spend runs 27–65%: Building Contrect 65% on Liverpool, Masters xi 62% on Chelsea.
     These are bidding wars you can predict and provoke.
+
+## Reproducing these numbers
+
+The scripts are in `docs/research/scripts/`. Run them from one empty working folder, in this order, because each writes a pickle the next one reads: `base.py` (writes `weeks.pkl`), `behaviour.py`, `behaviour2.py`, `history.py`, `players.py`, `xpts.py`.
