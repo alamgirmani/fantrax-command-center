@@ -26,7 +26,8 @@ build/             generated HTML, JSON, manifest (gitignored)
 tests/             unit, golden-file, invariant, build and quality-ratchet tests on a frozen GW9 fixture
 docs/              architecture notes; docs/adr/ holds the decision records (read these first)
 auction-legacy/    pre-season auction builders, reports and data, kept for provenance and for lifting into the
-                   auction project (not run, not linted, not tested; nothing in src/ refers to it)
+                   auction project (not run, not linted, not tested; src/ reads only the simulator page, whose
+                   player pool the Auction tab re-projects from the live `projection` board)
 ```
 
 Layering: `records/paths/league/gameweek -> ingest -> domain -> analytics -> render`, with the orchestrators (build,

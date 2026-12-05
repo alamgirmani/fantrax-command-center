@@ -199,6 +199,24 @@ def load_prior_season_stats() -> pd.DataFrame:
     return prev.set_index("pid")
 
 
+def load_season_lines(code: str, folder: Path = REFERENCE / "stats_2627") -> dict[str, Row]:
+    """A past season (`2425`, `2526`) as {pid: {pts, gp, pos}}: each player's season points under this season's
+    scoring rules, games played and primary position, from the outfield and goalkeeper exports. Empty without them."""
+    out: dict[str, Row] = {}
+    for kind in ("outfield", "gk"):
+        path = folder / f"{kind}_{code}.csv"
+        if not path.exists():
+            continue
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                out[r["ID"].strip("*")] = {
+                    "pts": to_float(r.get("FPts"), 0.0),
+                    "gp": to_float(r.get("GP"), 0.0),
+                    "pos": (r.get("Position") or "M")[:1],
+                }
+    return out
+
+
 def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
     """Every auction pick of the three drafts: {season, manager, pid, pos, club, bid}; empty without the file."""
     if not path.exists():

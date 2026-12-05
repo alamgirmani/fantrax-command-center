@@ -7,6 +7,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Live next-season projection** (`projection` board, `kbp.analytics.projection`). Every player's 2027-28 points:
+  points per game pooled over this season and the two before (each season back worth a quarter of the next, steadied
+  by four games of the position average), times the share of gameweeks played. It is rebuilt on every pull. Tested
+  out of sample, from GW1-6 it predicted GW7-13 better than the pre-season projection did (error 19.8 points against
+  23.6; `docs/research/scripts/projection.py`). The Auction tab shows the biggest risers and fallers since the
+  pre-season. The draft-day simulator's player pool is re-projected from the board at build time: departed players
+  leave, newcomers join, and each reference price follows the new projection.
 - **Incremental build that cannot go stale.** Every pull triggers `kbp build`, which no longer replays the season
   from GW1 or rebuilds every card:
   - The state is folded from weekly checkpoints (`build/.checkpoints`). Each week's inputs are fingerprinted by

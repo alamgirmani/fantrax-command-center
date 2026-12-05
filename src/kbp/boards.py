@@ -17,11 +17,13 @@ from kbp.analytics import (
     efficiency,
     forecasts,
     next_opponent,
+    projection,
     science_board,
     table_board,
     wire_board,
 )
 from kbp.analytics.season import Season
+from kbp.ingest import loaders
 
 
 def _native(o: Any) -> Any:
@@ -36,6 +38,17 @@ def _native(o: Any) -> Any:
 def to_json(board: Any) -> str:
     """The one way a board becomes text, for the build and for tests."""
     return json.dumps(board, indent=2, sort_keys=True, default=_native)
+
+
+def _projection(s: Season) -> dict | None:
+    preseason = loaders.load_projections().set_index("PlayerID")["proj_Points"].dropna()
+    return projection.board(
+        s.state,
+        [loaders.load_season_lines(code) for code in projection.PAST_SEASONS],
+        {str(pid): float(v) for pid, v in preseason.items()},
+        s.league.season_gws,
+        s.league.departed,
+    )
 
 
 @dataclass(frozen=True)
@@ -92,6 +105,12 @@ BOARDS = {
             "kbp.analytics.science_board",
             science_board.auction,
             ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
+        ),
+        Board(
+            "projection",
+            "kbp.analytics.projection",
+            _projection,
+            ("data/reference/stats_2627/*.csv", "data/reference/projections_2627_v2.csv"),
         ),
     ]
 }

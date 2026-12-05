@@ -176,7 +176,12 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         ["wire_board", "efficiency"],
     ),
     ("behaviour", "tab_behaviour.html", ["@code/kbp/render/templates/*"], ["behaviour"]),
-    ("auction", "tab_auction.html", ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"], ["auction"]),
+    (
+        "auction",
+        "tab_auction.html",
+        ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"],
+        ["auction", "projection"],
+    ),
 ]
 
 
