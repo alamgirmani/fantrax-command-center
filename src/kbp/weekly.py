@@ -6,8 +6,9 @@ Every input is optional, so a run can carry only a claims log, or only an API pu
 
 Sources, by quality:
   - Matchups and real rank: `api_matchup_rows` (fxea API) beat `matchups_csv_path` (the plain Standings export).
-  - Rosters and who started: `api_rosters` (Fantrax's own ACTIVE/RESERVE lock) beat `team_roster_paths` (per-manager
-    CSVs), which beat `starting_xi` (names typed in chat, matched against the players index).
+  - Rosters and who started: `api_final_rosters` (Fantrax's lineup after the gameweek, with the autosub batch's rows
+    from the lineup log undone) beat `api_rosters` (a pull taken before the week, so the manager's later edits are
+    missing), which beat `team_roster_paths` (per-manager CSVs), which beat `starting_xi` (names typed in chat).
   - CSV only, no API equivalent: `of_csv_path` / `gk_csv_path` (per-player stats, the one hard dependency of almost
     every board), `claims_csv_path`, `trades_csv_path`, and `standings_csv_path` (the FP/G and category-split
     breakdown the API lacks).
@@ -37,7 +38,7 @@ from kbp.domain import rules as rules
 from kbp.domain import standings as standings
 from kbp.domain.rules import SeasonFptsFn
 from kbp.ingest import csv_parsers as csvp
-from kbp.ingest import loaders, provenance
+from kbp.ingest import lineup_log, loaders, provenance
 from kbp.ingest import state_io as state_io
 from kbp.league import League
 from kbp.paths import STATE_PATH
@@ -78,6 +79,9 @@ class WeekInputs:
     api_matchups_file: str | None = None  # the pull the rows came from, for provenance
     api_rosters: Mapping[Manager, list[RosterItem]] = field(default_factory=dict)
     api_rosters_file: str | None = None
+    api_final_rosters: Mapping[Manager, list[RosterItem]] = field(default_factory=dict)  # after the autosub batch
+    api_final_rosters_file: str | None = None
+    lineup_batch: Mapping[Manager, Sequence[lineup_log.LogRow]] = field(default_factory=dict)  # the batch's rows
 
     @property
     def has_player_data(self) -> bool:
@@ -142,7 +146,7 @@ def run_weekly_update(
     _ingest_matchups(state, gw_label, inputs, lg)
     for note in state_io.reconcile_matchups_with_standings(state):
         log.warning("matchup score reconciled with standings: %s", note)
-    starting_xi_matched = _ingest_lineups(state, gw_label, inputs, players)
+    starting_xi_matched = _ingest_lineups(state, gw_label, inputs, known)
     _mark_week_loaded(state, gw_label, had_data=inputs.has_player_data)
 
     state_io.save_state(state, state_path)
@@ -318,13 +322,15 @@ def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path:
 
 
 def _ingest_lineups(
-    state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, players: PlayerIndex
+    state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, players: PlayerLookup
 ) -> dict[Manager, set[Pid]]:
-    """Who started, per manager, as {manager: {playerId}}. Source order: the fxea API's getTeamRosters
-    (Fantrax's own ACTIVE/RESERVE lock), then per-manager Team Roster CSVs (Status=Act/Res), then names
-    typed in chat matched against the players index."""
+    """Who started, per manager, as {manager: {playerId}}. Source order: Fantrax's final lineup with the autosub
+    batch undone, then the fxea API's pre-week getTeamRosters pull, then per-manager Team Roster CSVs (Status=Act/Res),
+    then names typed in chat matched against the players index."""
     matched: dict[Manager, set[Pid]] = {}
-    if inputs.api_rosters:
+    if inputs.api_final_rosters:
+        matched = _lineups_from_final(state, gw_label, inputs, players)
+    elif inputs.api_rosters:
         matched = _lineups_from_api(state, gw_label, inputs)
     elif inputs.team_roster_paths:
         matched = _lineups_from_roster_files(state, gw_label, inputs.team_roster_paths)
@@ -333,14 +339,31 @@ def _ingest_lineups(
     return matched
 
 
+def _store_api_lineups(
+    state: SeasonState, gw_label: GwLabel, rosters: Mapping[Manager, list[RosterItem]], source: Source
+) -> dict[Manager, set[Pid]]:
+    state_io.ingest_team_rosters_from_api(state, gw_label, rosters)
+    provenance.record_lineups(state, gw_label, rosters, source)
+    return {mgr: {it["playerId"] for it in items if it.get("status") == "ACTIVE"} for mgr, items in rosters.items()}
+
+
 def _lineups_from_api(state: SeasonState, gw_label: GwLabel, inputs: WeekInputs) -> dict[Manager, set[Pid]]:
-    state_io.ingest_team_rosters_from_api(state, gw_label, inputs.api_rosters)
-    source: Source = {"kind": "api_pull", "file": inputs.api_rosters_file}
-    provenance.record_lineups(state, gw_label, inputs.api_rosters, source)
-    return {
-        mgr: {it["playerId"] for it in items if it.get("status") == "ACTIVE"}
-        for mgr, items in inputs.api_rosters.items()
+    return _store_api_lineups(
+        state, gw_label, inputs.api_rosters, {"kind": "api_pull", "file": inputs.api_rosters_file}
+    )
+
+
+def _lineups_from_final(
+    state: SeasonState, gw_label: GwLabel, inputs: WeekInputs, players: PlayerLookup
+) -> dict[Manager, set[Pid]]:
+    """The lineups the managers set, from Fantrax's final ones with the autosub batch's moves undone. Exact: it
+    gives eleven starters for every team-week of GW1-13, and the auto-sub rule then reproduces Fantrax's own subs."""
+    names = csvp.PlayerNameIndex(players)
+    rosters = {
+        mgr: lineup_log.before_batch(items, inputs.lineup_batch.get(mgr, ()), names)
+        for mgr, items in inputs.api_final_rosters.items()
     }
+    return _store_api_lineups(state, gw_label, rosters, {"kind": "api_final", "file": inputs.api_final_rosters_file})
 
 
 def _lineups_from_roster_files(
@@ -354,7 +377,7 @@ def _lineups_from_roster_files(
 
 
 def _lineups_typed(
-    state: SeasonState, gw_label: GwLabel, typed: Mapping[Manager, Sequence[str]], players: PlayerIndex
+    state: SeasonState, gw_label: GwLabel, typed: Mapping[Manager, Sequence[str]], players: PlayerLookup
 ) -> dict[Manager, set[Pid]]:
     """Starters given by name: matched to ids, with the names that matched nobody kept beside them."""
     matched: dict[Manager, set[Pid]] = {}
@@ -424,6 +447,7 @@ def _starting_xi_reports(
         return {}  # several gameweeks' points in one number cannot be split into one lineup's week
     reports = {}
     team_rosters_this_gw = state.get("team_rosters", {}).get(gw_label, {})
+    slots, scoring = state.get("lineup_slots", {}).get(gw_label, {}), loaders.load_scoring_rules()
     for mgr, starter_pids in starting_xi_matched.items():
         # The Team Roster export is a ground-truth snapshot of that week's roster; fall back to the
         # ownership-patched index only when none was sent for this manager/GW.
@@ -435,5 +459,7 @@ def _starting_xi_reports(
             latest_week["stats"] if latest_week else {},
             players,
             prior_week_stats=prior_week["stats"] if prior_week else None,
+            slots=slots.get(mgr),
+            scoring=scoring,
         )
     return reports

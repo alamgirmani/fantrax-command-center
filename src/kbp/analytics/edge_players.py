@@ -2,13 +2,13 @@
 manager's waiver adds beat matched free agents, and do clean sheets and goals against persist."""
 
 import collections
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
 from kbp import gameweek
-from kbp.analytics.edge_core import WeekRow, by_player, corr, odd_even_rates, player_week_table
+from kbp.analytics.edge_core import player_week_table
 from kbp.domain import rules
 from kbp.records import ClaimPair, Pid, Row, SeasonState
 
@@ -230,56 +230,3 @@ def _alpha_summary(out: Sequence[Row]) -> Row:
         "paid": float(np.mean([r["alpha"] for r in out if r["pool"] == "paid_bid"] or [np.nan])),
         "free": float(np.mean([r["alpha"] for r in out if r["pool"] == "free_pickup"] or [np.nan])),
     }
-
-
-# --------------------------------------------------------------------------
-def defense_reality(rows: Sequence[WeekRow]) -> Row:
-    """What do clean sheets and goals-against actually contribute, and do they repeat?"""
-    bp = by_player(rows)
-
-    def split(posn: str, fn: Callable[[WeekRow], float], min_gp: float = 3) -> tuple[float | None, int]:
-        xs, ys = odd_even_rates(bp, posn, fn, min_gp)
-        return (corr(xs, ys), len(xs))
-
-    def defense(r: WeekRow) -> float:
-        return r["comps"].get("CS", 0) + r["comps"].get("GAD", 0)
-
-    def actions(r: WeekRow) -> float:
-        return sum(r["comps"].get(c, 0) for c in ("Int", "TkW", "CLR", "AER", "KP"))
-
-    out: Row = {}
-    for pos in "DM":
-        tot = sum(r["real"] for r in rows if r["pos"] == pos)
-        net = sum(defense(r) for r in rows if r["pos"] == pos)
-        out[pos] = {"netShare": net / tot if tot else None}
-    out["D_total"] = split("D", lambda r: r["real"])
-    out["D_defense"] = split("D", defense)
-    out["D_goals"] = split("D", lambda r: r["comps"].get("G", 0))
-    out["D_actions"] = split("D", actions)
-    out["G_total"] = split("G", lambda r: r["real"])
-    out["G_cs"] = split("G", lambda r: r["comps"].get("CS", 0))
-    out["club_cs"] = _club_clean_sheet_persistence(rows)
-    return out
-
-
-def _club_clean_sheet_persistence(rows: Sequence[WeekRow]) -> tuple[float | None, int]:
-    """(correlation, n clubs) between a club's clean-sheet rate in odd and in even gameweeks, from keeper rows."""
-    cw: dict[tuple[str, int], list[float]] = collections.defaultdict(lambda: [0.0, 0.0])  # [clean sheets, games]
-    for r in rows:
-        if r["pos"] == "G":
-            cw[(r["team"], r["gw"])][0] += r["comps"].get("CS", 0) / 8.0
-            cw[(r["team"], r["gw"])][1] += r["gp"]
-
-    def rate(club: str, weeks: Iterable[int]) -> float | None:
-        have = [w for w in weeks if (club, w) in cw]
-        games = sum(cw[(club, w)][1] for w in have)
-        return sum(cw[(club, w)][0] for w in have) / games if games else None
-
-    xs: list[float] = []
-    ys: list[float] = []
-    for club in sorted({k[0] for k in cw}):
-        odd, even = rate(club, range(1, 20, 2)), rate(club, range(0, 20, 2))
-        if odd is not None and even is not None:
-            xs.append(odd)
-            ys.append(even)
-    return (corr(xs, ys), len(xs))

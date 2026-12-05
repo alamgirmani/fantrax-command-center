@@ -4,7 +4,6 @@ much budget is left, and which undrafted free agents are beating their projectio
 from collections.abc import Mapping, Sequence
 
 from kbp import gameweek
-from kbp.domain.rules import POS_ORDER
 from kbp.ingest.csv_parsers import _parse_pos_eligible, to_float
 from kbp.league import League
 from kbp.records import (
@@ -29,54 +28,6 @@ def pace_chip(ratio: float | None) -> Row:
     if ratio <= 0.5:
         return {"tag": "cold", "label": "quiet so far"}
     return {"tag": "normal", "label": "on pace"}
-
-
-type StintKey = tuple[Pid | None, Manager | None, str | None]  # (player, owner, gameweek the stint started)
-
-
-def free_agent_sniper_summary(
-    claim_pairs: Sequence[ClaimPair], managers: Sequence[Manager], stint_pts: Mapping[StintKey, float | None]
-) -> list[Row]:
-    """Per manager, how many claims were free post-Friday pickups against paid bids. Heavy free-pickup use is
-    either good timing (value grabbed the moment it is free) or slowness that got lucky; this reports the raw
-    split, and the `picks` list (every free pickup, best first) is what separates skill from luck.
-
-    A pick's fPts is what the player scored for that manager in the stint that pickup started (`stint_pts`, from
-    the ownership timeline), not his season total: a season total credits the manager with points scored before
-    the pickup or for another team, and a player picked up twice would show the same total twice.
-
-    Returns [{manager, freeCount, paidCount, freeSharePct, paidSpend, picks: [{player, gw, fPts}]}] by freeCount
-    descending."""
-    by_mgr: dict[Manager, Row] = {}
-    for p in claim_pairs:
-        mgr = p["manager"]
-        d = by_mgr.setdefault(mgr, {"free": 0, "paid": 0, "paidSpend": 0.0, "picks": []})
-        if p.get("pool") == "free_pickup":
-            d["free"] += 1
-            key = (p.get("addPid"), mgr, p.get("gw"))
-            d["picks"].append({"player": p["addPlayer"], "gw": p["gw"], "fPts": stint_pts.get(key)})
-        else:
-            d["paid"] += 1
-            d["paidSpend"] += p.get("bid") or 0.0
-    out: list[Row] = []
-    for mgr in managers:
-        if mgr not in by_mgr:
-            continue
-        d = by_mgr[mgr]
-        total = d["free"] + d["paid"]
-        d["picks"].sort(key=lambda r: r["fPts"] if r["fPts"] is not None else -1, reverse=True)
-        out.append(
-            {
-                "manager": mgr,
-                "freeCount": d["free"],
-                "paidCount": d["paid"],
-                "freeSharePct": round(100.0 * d["free"] / total, 1) if total else 0.0,
-                "paidSpend": d["paidSpend"],
-                "picks": d["picks"],
-            }
-        )
-    out.sort(key=lambda r: (-r["freeCount"], -r["freeSharePct"]))
-    return out
 
 
 def _elapsed(standings_weeks: Sequence[StandingsWeek]) -> int:
@@ -246,28 +197,3 @@ def waiver_value_finder(
     """The top `top_n` free agents outperforming their preseason projection (or with none): the "get ahead of
     the league" panel."""
     return _waiver_candidates(free_agent_rows, latest_week, lg, players_index)[:top_n]
-
-
-def waiver_value_by_position(
-    free_agent_rows: Sequence[Mapping[str, str]],
-    latest_week: PlayerWeek | None,
-    lg: League,
-    players_index: PlayerIndex | None = None,
-    per_pos_n: int = 10,
-) -> dict[str, list[Row]]:
-    """The top `per_pos_n` free agents at each of G/D/M/F. A flat list is swamped by attacking midfielders and
-    forwards and starves keeper and defender coverage."""
-    out = _waiver_candidates(free_agent_rows, latest_week, lg, players_index)
-    return {pos: [r for r in out if r["pos"] == pos][:per_pos_n] for pos in POS_ORDER}
-
-
-def replacement_fpg_by_position(
-    free_agent_rows: Sequence[Mapping[str, str]], latest_week: PlayerWeek | None, players_index: PlayerIndex, lg: League
-) -> dict[str, float]:
-    """The best available free agent's FPG at each position right now: the replacement level a rostered player
-    is measured against (holding_too_long_watch), from one source so every consumer reads the same number.
-    {} until a gameweek is loaded."""
-    if not latest_week:
-        return {}
-    by_pos = waiver_value_by_position(free_agent_rows, latest_week, lg, players_index=players_index, per_pos_n=1)
-    return {pos: rows[0]["actualFPG"] for pos, rows in by_pos.items() if rows}

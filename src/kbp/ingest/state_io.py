@@ -101,6 +101,7 @@ def _set_lineup(
     state["team_rosters"][gw_label][mgr] = roster_pids
     state["starting_xi"][gw_label][mgr] = starter_pids
     state["starting_xi_unmatched"][gw_label][mgr] = []
+    state.setdefault("lineup_slots", {}).setdefault(gw_label, {}).pop(mgr, None)  # stale once the lineup changes
 
 
 def ingest_rebuilt_lineups(
@@ -136,6 +137,9 @@ def ingest_team_rosters_from_api(
     for mgr, items in api_rosters.items():
         starters = [it["playerId"] for it in items if it.get("status") == "ACTIVE"]
         _set_lineup(state, gw_label, mgr, [it["playerId"] for it in items], starters)
+        slots = {it["playerId"]: pos for it in items if (pos := it.get("pos"))}
+        if slots:
+            state.setdefault("lineup_slots", {}).setdefault(gw_label, {})[mgr] = slots
     return state
 
 
@@ -250,6 +254,7 @@ def build_empty_state() -> SeasonState:
         "starting_xi": {},  # {gwLabel: {manager: [pid, ...]}}
         "starting_xi_unmatched": {},  # {gwLabel: {manager: [nameNotFound, ...]}}
         "team_rosters": {},  # {gwLabel: {manager: [pid, ...]}} full roster (Act+Res) from Team Roster exports
+        "lineup_slots": {},  # {gwLabel: {manager: {pid: slot}}} where each played (G/D/M/F), from API lineups
         "bench_watch": {},  # {manager: {pid: {name, pos, weeksFlagged, gws}}} — multi-week bench-outscored-starter tracker
         "matchups": {},  # {gwLabel: [Matchup, ...]}
         "provenance": provenance.empty(),  # where each lineup and matchup score came from

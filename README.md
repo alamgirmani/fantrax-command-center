@@ -11,10 +11,11 @@ src/kbp/
   ingest/          the only layer that touches disk: CSV + API adapters, loaders, state schema, atomic state I/O
   domain/          league rules: claims, autosub / starting XI, standings, ownership
   analytics/       pure functions of the state and what ingest hands them: form model, Edge Lab (edge_*), wire board, next opponent,
-                   fair value, claims / timeline / flips (player movement), waivers, efficiency. Each card's numbers
+                   fair value, claims / flips, waivers, efficiency, behaviour and player science. Each card's numbers
                    come out as a plain-data board (kbp.boards.BOARDS), never HTML
   render/          Jinja templates (render/templates), thin tab builders, command-center shell
-  build.py         hash-based incremental build, manifest, footer
+  build.py         incremental build: weekly checkpoints, cards rebuilt only when their inputs change, manifest, footer
+  read_guard.py    fails a build step that reads a data file it did not declare (what makes skipping safe)
   weekly.py replay.py   fold a week's exports (a WeekInputs value) into the state; rebuild the state from raw to
                    prove it can be
   cli.py           kbp ingest | replay | lineups | migrate | build | release | check
@@ -53,11 +54,14 @@ How the pieces fit, and why: `docs/repo-architecture.md` and the decision record
 
 ```
 # drop the week's exports into data/raw/2026-27/gwNN/ (outfield.csv, goalkeepers.csv, claims_cumulative.csv,
-# standings_detailed.csv, standings.csv, trades_cumulative.csv) and API pulls into data/raw/2026-27/api/
+# standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup_log_cumulative.csv) and API pulls into
+# data/raw/2026-27/api/ (the `pulls` GitHub workflow saves those daily; merge its PR into dev first)
+kbp pull-rosters     # the same pulls by hand: today's lineups, the finished week's final lineups and scores, the waiver wire
 kbp ingest GW10      # fold the week into data/state (validated, atomic, previous copy kept as .prev)
 kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
-kbp build            # pytest -> build what changed -> regression guards -> browser check
+kbp build            # pytest -> fold new weeks -> rebuild changed cards -> regression guards -> browser check
+                     #   (--force: ignore checkpoints and stamps, fold from GW1, rebuild everything)
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state
 kbp lineups          # correct stored lineups from the lineup-change log (--apply to save)
 kbp migrate          # upgrade the stored state file to the current schema version
@@ -72,9 +76,9 @@ Setup: `pip install -r requirements.lock && pip install -e . --no-deps` (exact v
 
 ## Known gaps
 
-- `kbp replay` rebuilds GW1-GW9 from `data/raw` and reproduces stats, standings, matchups, claims and trades. Lineups
-  are rebuilt from the lineup-change log (ADR 0004); eleven manager-weeks stay more than three points off the
-  official score, and GW5/GW6 still lack a valid rebuild for a manager or two. A fresh claims/trades export and GW10
-  data improve it.
+- `kbp replay` rebuilds GW1-GW13 from `data/raw` and reproduces stats, standings, matchups, claims, trades and
+  lineups. A week's lineups are exact once its final lineup pull and a lineup log covering it are in: from them the
+  app reproduces 121 of 130 official scores to the cent. The 9 others are GW3 and GW4, which Fantrax re-scored after
+  the fact. Without a final pull, lineups fall back to the pre-week pull or the log walk-back (ADR 0004).
 - Lineups and matchups carry provenance (ADR 0006; the `derived` kind marks a skipped week worked out from the league table, ADR 0009); values stored before schema v2 read `unrecorded`.
 - The ingest parsers' manager-name normaliser still reads the active league (`kbp.league.LEAGUE`) directly.

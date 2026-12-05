@@ -19,6 +19,11 @@ FILES = [
     "data/reference/projections_2627_v2.csv",
     "data/reference/stats_2627/outfield_2526.csv",
     "data/reference/stats_2627/gk_2526.csv",
+    "data/reference/claims_2425.csv",
+    "data/reference/claims_2526.csv",
+    "data/reference/players_2425.csv",
+    "data/reference/players_2526.csv",
+    "data/reference/drafts_2024_2027.csv",
     *[
         f"data/raw/2026-27/gw09/{n}.csv"
         for n in (

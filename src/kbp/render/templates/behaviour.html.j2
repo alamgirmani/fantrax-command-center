@@ -1,0 +1,91 @@
+<style>
+#tab-behaviour .good { color: var(--status-good); font-weight: 700; }
+#tab-behaviour .bad { color: var(--status-critical); font-weight: 700; }
+#tab-behaviour .muted { color: var(--text-muted); }
+</style>
+{% macro you(r) %}{% if r.is_user %} <span class="muted">(you)</span>{% endif %}{% endmacro %}
+{% macro thin(r) %}{% if not r.sample %} <span class="muted" title="Fewer than {{ b.min_claims }}: a sample, not a habit">*</span>{% endif %}{% endmacro %}
+<section id="tab-behaviour" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-behaviour" tabindex="0" hidden>
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Manager Behaviour &middot; measured from every claim and bid through GW{{ b.through_gw }}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">How each manager really uses the wire &mdash; and where that leaves money on the table</h1>
+
+{% set h = b.hot_hand %}
+  <div class="card">
+    <h2>The hot-hand tax &mdash; who buys players at their peak</h2>
+    <p class="card-sub">{% if h.hot %}{{ h.hot }} claims came after a hot fortnight ({{ h.threshold | fmt0 }}+ points per appearance in the two weeks before). Those players averaged <b>{{ h.before | f1 }}</b> per appearance before the claim and <b>{{ h.after | f1 }}</b> after it{% if h.earlier is not none %}, close to their earlier-season {{ h.earlier | f1 }}{% endif %}: a hot fortnight mostly does not carry over.{% else %}No hot claim with weeks after it to score yet.{% endif %} <b>Chase index</b>: across all of a manager's scored claims ({{ h.scored }} league-wide), the average drop in points per appearance from the fortnight before to the weeks after. High means they buy peaks, so sell to them after a spike; below zero means they buy before the rise. * fewer than {{ b.min_claims }} claims.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Chase index</th><th class="num">Claims scored</th></tr></thead><tbody>
+{% for r in h.managers %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}{{ thin(r) }}</td><td class="num {{ 'bad' if r.chase is not none and r.chase > 2 else ('good' if r.chase is not none and r.chase < 0) }}">{{ r.chase | signed1 }}</td><td class="num">{{ r.claims }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if h.recent %}
+    <p class="card-sub" style="margin-top:8px;">Latest hot claims: {% for c in h.recent %}{{ c.player }} ({{ c.manager }}, GW{{ c.gw }}, {{ c.bid | money }}: {{ c.before | f1 }} &rarr; {{ c.after | f1 if c.after is not none else 'no appearance yet' }}){{ '; ' if not loop.last }}{% endfor %}.</p>
+{% endif %}
+  </div>
+
+{% set mv = b.moves %}
+  <div class="card">
+    <h2>Adds against drops &mdash; did the move pay over the next four weeks?</h2>
+    <p class="card-sub">{% if mv.moves %}{{ mv.moves }} claims that dropped someone: the player added scored {{ mv.add | f1 }} a week over the next four weeks (blank weeks included), the player dropped {{ mv.drop | f1 }}; {{ mv.gained | pct0 }} of moves gained.{% else %}No move with weeks after it yet.{% endif %} Net is points a week gained per move. * fewer than {{ b.min_claims }} moves.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Net per move (pts/wk)</th><th class="num">Moves that gained</th><th class="num">Moves</th></tr></thead><tbody>
+{% for r in mv.managers %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}{{ thin(r) }}</td><td class="num {{ 'good' if r.net is not none and r.net > 0 else ('bad' if r.net is not none and r.net < 0) }}">{{ r.net | signed1 }}</td><td class="num">{{ r.gained | pct0 }}</td><td class="num">{{ r.moves }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+
+{% set mk = b.market %}
+  <div class="card">
+    <h2>The bid market &mdash; what winning a contested claim cost</h2>
+    <p class="card-sub">{% if mk.contested %}{{ mk.contested }} paid claims beat at least one losing bid. The winner paid a median <b>{{ mk.median_over | money }}</b> over the best losing bid, {{ mk.overpaid | money }} in all: {{ mk.share | pct0 }} of what those claims cost. That is money a sealed bid leaves on the table; bidding the second price plus a few dollars would have won most of them.{% else %}No contested claim yet.{% endif %} <b>Losing bid / winner</b>: the median share of the winning bid a manager's losing bids reached (low means they bid timidly when it was contested).</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Contested wins</th><th class="num">Paid above 2nd bid</th><th class="num">Median over</th><th class="num">Contested losses</th><th class="num">Losing bid / winner</th></tr></thead><tbody>
+{% for r in mk.managers %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.won }}</td><td class="num">{{ r.overpaid | money }}</td><td class="num">{{ r.median_over | money }}</td><td class="num">{{ r.lost }}</td><td class="num">{{ r.loss_ratio | pct0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Season budget remaining</h2>
+    <p class="card-sub">$1,500 season budget (auction spend + every waiver/FA bid, net of budget moved by trade). Red = ${{ b.low_budget }} or less: priced out of contested claims. Read it with the habits card below: last season most managers had spent their waiver money by GW{{ b.traits.early_gw }}.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction spend</th><th class="num">Waiver/FA spend</th><th class="num">Trade $ net</th><th class="num">Budget remaining</th></tr></thead><tbody>
+{% for r in b.budget %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.auction_spend | money }}</td><td class="num">{{ r.waiver_spend | money }}</td><td class="num">{{ r.trade_net | signed_money }}</td><td class="num" style="font-weight:700;{{ 'color:var(--status-critical);' if r.low }}">{{ r.remaining | money }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+
+{% if b.bid_loss is none %}
+  <div class="card"><h2>Bid-loss pattern &mdash; who keeps losing, and to whom</h2><p class="card-sub">No failed waiver claims on record yet.</p></div>
+{% else %}
+  <div class="card">
+    <h2>Bid-loss pattern &mdash; who keeps losing, and to whom</h2>
+    <p class="card-sub">Failed waiver claims. &ldquo;A real tell&rdquo; = 2+ contested losses to the same rival.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Misses</th><th class="num">$ bid on losses</th><th>Pattern</th></tr></thead><tbody>
+{% for r in b.bid_loss %}
+{% if r.tell.kind == "no_record" %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}{{ you(r) }}</td><td class="num">0</td><td class="num">$0</td><td class="muted" style="font-size:12px;">no misses on record</td></tr>
+{% else %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}{{ you(r) }}</td><td class="num">{{ r.misses }}</td><td class="num">{{ r.total_bid | money }}</td><td style="font-size:12px;">{% if r.tell.kind == "rival" %}{{ r.tell.count }} of {{ r.tell.total }} losses to <b>{{ r.tell.rival }}</b> &mdash; a real tell{% elif r.tell.kind == "no_repeat" %}no repeat rival yet{% else %}&mdash;{% endif %}</td></tr>
+{% endif %}
+{% endfor %}
+</tbody></table></div>
+  </div>
+{% endif %}
+
+{% set t = b.traits %}
+  <div class="card">
+    <h2>Habits that last &mdash; the same managers, three seasons</h2>
+    <p class="card-sub">Each season's claims through GW{{ t.through_gw }}, so the seasons compare like for like. <b>Stability</b> is the rank correlation across managers from one season to the next (1 = the same order every year, 0 = no carry-over; with ten managers anything under about 0.6 could be chance). A stable habit is one you can plan around; an unstable one is noise. <b>Early money</b>: the share of last season's whole waiver spend gone by GW{{ t.early_gw }}.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Habit</th>{% for s in t.stability.paid_share %}<th class="num">{{ s.from }} &rarr; {{ s.to }}</th>{% endfor %}</tr></thead><tbody>
+{% for key, label in [('paid_share', 'Share of claims that were paid bids'), ('big', 'Bids of $' ~ (t.big_bid | fmt0) ~ ' or more'), ('claims', 'Number of claims')] %}
+<tr><td>{{ label }}</td>{% for s in t.stability[key] %}<td class="num">{{ s.rho | f2 }} <span class="muted" style="font-size:11px;">(n {{ s.n }})</span></td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+    <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Manager</th>{% for s in t.seasons %}<th class="num">Paid share<br>{{ s }}</th>{% endfor %}{% for s in t.seasons %}<th class="num">${{ t.big_bid | fmt0 }}+ bids<br>{{ s }}</th>{% endfor %}<th class="num">Early money<br>last season</th></tr></thead><tbody>
+{% for r in t.managers %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>{% for s in t.seasons %}<td class="num">{{ r.paid_share[s] | pct0 }}</td>{% endfor %}{% for s in t.seasons %}<td class="num">{{ r.big[s] if r.big[s] is not none else '&mdash;' | safe }}</td>{% endfor %}<td class="num">{{ r.early_money_last | pct0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+</section>

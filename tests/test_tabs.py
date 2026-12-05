@@ -13,9 +13,8 @@ TAB_IDS = {
     "next_opponent": "tab-opponent",
     "league_tables": "tab-leaguetables",
     "fairvalue_efficiency": "tab-fairvalue",
-    "player_intelligence": "tab-playerintel",
-    "player_movement": "tab-playermovement",
-    "bias_map_live": "tab-bias",
+    "behaviour": "tab-behaviour",
+    "auction": "tab-auction",
 }
 LEAKS = (
     "None<",
@@ -51,33 +50,30 @@ def test_every_registered_board_was_computed_and_is_json(board_data):
 
 
 def test_thresholds_quoted_in_page_prose_are_the_ones_the_analytics_use(board_data):
-    from kbp.analytics import efficiency, flips, movement_board, timeline
+    from kbp.analytics import behaviour_board, efficiency, science
 
     assert board_data["efficiency"]["rules"]["top_n"] == efficiency.TOP_N
-    assert board_data["player_movement"]["rules"] == {
-        "season_budget": 1500,
-        "low_budget": movement_board.LOW_BUDGET,
-        "list_limit": movement_board.LIST_LIMIT,
-        "min_cost": timeline.SUNK_COST_MIN_BID,
+    b = board_data["behaviour"]
+    assert b["low_budget"] == behaviour_board.LOW_BUDGET and b["min_claims"] == science.MIN_CLAIMS
+    assert b["hot_hand"]["threshold"] == science.HOT
+    assert board_data["player_science"]["rules"] == {
+        "dual_apps": science.DUAL_APPS,
+        "rotation_apps": science.ROTATION_APPS,
+        "regular": science.REGULAR_APPS,
     }
-    assert board_data["bias_map"]["outcome_flips"]["rules"] == {
-        "thin_margin": flips.THIN_MARGIN,
-        "verify_tol": flips.VERIFY_TOL,
-    }
-    assert board_data["player_intelligence"]["traits"]["table_size"] >= 1
 
 
 def test_a_different_league_changes_who_is_the_user(season):
     """The user team is configuration, not a constant: the same data viewed as another manager flips the flag."""
     import dataclasses
 
-    from kbp.analytics import intelligence_board
+    from kbp.analytics import behaviour_board
     from kbp.analytics.season import Season
 
     other = "Grey Wardens"
     assert season.league.user_team != other
-    rows = intelligence_board.engines(Season(season.state_path, dataclasses.replace(season.league, user_team=other)))
-    assert [r["manager"] for r in rows if r["is_user"]] == [other]
+    board = behaviour_board.board(Season(season.state_path, dataclasses.replace(season.league, user_team=other)))
+    assert [r["manager"] for r in board["bid_loss"] if r["is_user"]] == [other]
 
 
 def test_user_row_marks_only_the_users_team():

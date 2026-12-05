@@ -6,7 +6,7 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 - `src/kbp/` code. Layering, nothing imports upward: `records/paths/league/gameweek -> ingest -> domain -> analytics -> render`; the orchestrators (`build`, `cli`, `weekly`, `replay`, `guards`, `verify`, `invariants`, `boards`) sit on top. Enforced by `tests/quality.py` (zero violations) and an acyclic-import test.
 - `ingest/` is the only layer that reads files: `csv_parsers`, `fantrax_api`, `state_io`, and `loaders` (reference tables, past seasons, API pulls, the scoring rules). Analytics take what they are handed; a test fails if an analytics module opens a file.
 - `records.py` holds the TypedDicts for the state and the rows (zero runtime cost). pydantic models in `ingest/schema.py` validate at the file boundary; the rest of the code is checked by mypy.
-- Analytics modules are small and single-purpose: `edge_core` / `edge_signal` / `edge_players` / `edge_form` (+ `edge_lab` board), `claims` / `timeline` / `flips` (player movement), `form_data` / `form_model`, `waivers`, `fair_value`, `players`, and one `*_board` or `efficiency` module per card.
+- Analytics modules are small and single-purpose: `edge_core` / `edge_signal` / `edge_players` / `edge_form` (+ `edge_lab` board), `claims` / `flips` (lineup leaks, verified lineups), `science` / `history_science` (behaviour, slot and auction science), `form_data` / `form_model`, `waivers`, `fair_value`, and one `*_board` or `efficiency` module per card.
 - `config/` `league.yaml` (league id, user team, managers, budgets, renames, model constants, preseason projections), `overrides.yaml` (injured / departed players; edit this, not code), `scoring_rules.json`.
 - `data/raw/2026-27/` exports exactly as received, never edited: `gwNN/` (outfield.csv, goalkeepers.csv, claims_cumulative.csv, standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup logs), `api/` (fxea pulls: rosters_gwN*.json, matchups_gwN*.json, wire_status_*.json), plus season-level files (current_rosters_v2.csv, free_agent_pool_2627.csv, players_2627_live.csv).
 - `data/reference/` projections, past seasons, fitted models, stats_2627. `data/state/live-season-state.json` the running state.
@@ -21,7 +21,7 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 - Needs `pip install -e ".[dev]"`. `KBP_ROOT` points at another tree. CI: `.github/workflows/ci.yml`.
 
 ## Cards: data board + template
-Every card is two parts. An analytics module returns a plain-data **board** (`kbp.boards.BOARDS` registry: efficiency, wire_board, edge_lab, edge_form, bias_map, player_intelligence, market_efficiency, player_movement), written to `build/data/<name>.json` (`to_json` is numpy-safe). A Jinja template in `render/templates/*.html.j2` (autoescape on; filters in `render/jinja_env.py`) turns it into markup. `render/tabs/*.py` are thin: `ENV.get_template(...).render(board=boards[...])`. Nothing in a template or tab computes a number; every threshold quoted in prose comes from the analytics constant. `kbp.analytics.season.Season` caches the shared derivations (state, players, timeline, traits, ...) so each is computed once per build.
+Every card is two parts. An analytics module returns a plain-data **board** (`kbp.boards.BOARDS` registry: efficiency, wire_board, next_opponent, forecast_record, edge_lab, luck_tables, edge_form, player_science, behaviour, auction), written to `build/data/<name>.json` (`to_json` is numpy-safe). A Jinja template in `render/templates/*.html.j2` (autoescape on; filters in `render/jinja_env.py`) turns it into markup. `render/tabs/*.py` are thin: `ENV.get_template(...).render(board=boards[...])`. Nothing in a template or tab computes a number; every threshold quoted in prose comes from the analytics constant. `kbp.analytics.season.Season` caches the shared derivations (state, players, lineup swaps, ...) so each is computed once per build.
 
 Jinja gotcha: an attribute that shares a name with a dict method (`clear`, `items`, `count`) resolves to the method. Tests scan every page for leaked `None`, `nan`, `{{`, `Undefined`, `<bound`, `object at 0x`.
 
@@ -37,12 +37,12 @@ Jinja gotcha: an attribute that shares a name with a dict method (`clear`, `item
 - `kbp.league`: AUCTION_BUDGET, DEPARTED_PLAYERS, INJURED_PLAYERS, MGR_ORDER, PROJECTED, PROJ_RANK, RENAME, SEASON_BUDGET, SEASON_GWS, TEAM_RANK_SHRINKAGE_GW, USER_MGR, WAIVER_BASE_BUDGET (loaded from the YAML)
 - `kbp.ingest.csv_parsers`: canon_mgr, norm_name, parse_csv/claims/trades/standings/gameweek_matchups/team_roster/player_stats, load_week
 - `kbp.ingest.state_io`: build_empty_state, load_state, save_state, build_players_index, ingest_gameweek_matchups, ingest_team_rosters(_from_api)
-- `kbp.domain.rules`: classify_claim_pool, starting_xi_report (autosub), update_bench_watch, match_starters_to_pids, points_between, points_since_acquisition, group_trades, POS_ORDER
-- `kbp.domain.standings`: weekly_deltas, real_schedule_luck, real_standings_rank, live_standings_with_real_rank, blended_team_ranks
+- `kbp.domain.rules`: classify_claim_pool, starting_xi_report (autosub), update_bench_watch, match_starters_to_pids, points_since_acquisition, group_trades, POS_ORDER
+- `kbp.domain.standings`: weekly_deltas, real_schedule_luck, real_standings_rank, live_standings_with_real_rank
 - `kbp.domain.players`: apply_ownership_updates, refresh_positions_from_live_stats, make_season_fpts_fn, load_players_index_reconciled
 - `kbp.analytics.waivers`: waiver_value_finder, free_agent_sniper_summary, waiver_pace_table, waiver_budget_remaining, auction_spend_by_manager, replacement_fpg_by_position
-- `kbp.analytics.fair_value`: cost_points_list, market_efficiency_summary, current_season_auction_vs_waiver, historical_*_market_efficiency
-- `kbp.analytics.claims`: pair_claims, failed_bid_summary. `kbp.analytics.timeline`: build_asset_timeline, drop_pattern_summary, reactive_pickup_watch, holding_too_long_watch, manager_verdict. `kbp.analytics.flips`: outcome_flipping_decisions
+- `kbp.analytics.fair_value`: cost_points_list
+- `kbp.analytics.claims`: pair_claims, failed_bid_summary. `kbp.analytics.flips`: lineup_leaks, verified_lineups, hindsight_best
 - `kbp.analytics.players`: manager_engines, engine_gems, engine_archetype_mismatch, player_traits, recent_window_avg
 - `kbp.analytics.*_board` / `efficiency` / `edge_lab.board` / `wire_board.board` (plain data) -> `build/data/<name>.json` -> `render/templates/<name>.html.j2`
 - `live_fair_value_list`, `copycat_watch`, `metrics_for`, `waiver_summary`, `implied_strength`, `guess_gw_label`, `parse_kickoff_order` were already uncalled and were deleted (git history has them).

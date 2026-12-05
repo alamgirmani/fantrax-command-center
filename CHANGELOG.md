@@ -7,10 +7,40 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Incremental build that cannot go stale.** Every pull triggers `kbp build`, which no longer replays the season
+  from GW1 or rebuilds every card:
+  - The state is folded from weekly checkpoints (`build/.checkpoints`). Each week's inputs are fingerprinted by
+    content (its own exports byte for byte, and its slice of the API pulls and of the cumulative lineup log), and the
+    fingerprints are chained from a seed of the ingest code and the pre-season snapshots every fold reads. A new week
+    folds one week; a corrected export for week k refolds k onward; new ingest code refolds the season. A resumed
+    state is byte-identical to a replay from GW1 (tested).
+  - A card (board JSON, tab, shell) is rebuilt only when the hash of its declared inputs changed; outputs no current
+    card produces are deleted.
+  - `kbp.read_guard` watches every file a card or a fold opens, and a read it did not declare fails the build,
+    naming the file, so a skipped card can never be hiding a changed input.
+  - `--force` ignores checkpoints and stamps. The `pulls` workflow caches the checkpoints and stamps between runs;
+    CI starts without them and folds from GW1, and `kbp replay` stays an independent full replay.
+- **Manager Behaviour tab**: the hot-hand tax (claims after a hot fortnight, and each manager's chase index), adds
+  against drops over the next four weeks, the sealed-bid market (what winning a contested claim cost over the best
+  losing bid), season budget, bid-loss pattern, and the habits that hold across three seasons of claims.
+- **Auction tab**: three drafts priced against the points they bought (dollars per point by tier and position, and
+  how much of a season the price predicted), each manager's loyalty to their own players and clubs, and the draft-day
+  simulator.
+- **Edge Lab: what a slot is worth** (dual-position players and positions) and **rotation risk** (how often a missed
+  week is followed by another).
 - **`kbp pull-rosters`**: saves the day's lineups from Fantrax's public getTeamRosters endpoint (no sign-in) as
   `rosters_gw<period>_<date>.json`, after checking that every team is there with eleven ACTIVE players and no player
   is on two rosters (a failing pull is not saved). Meant to run daily, so the newest pull before each lock is that
   gameweek's lineup. The league's id is `fantrax_league_id` in `config/league.yaml`.
+- **Daily pulls without a computer:** the `pulls` GitHub workflow runs `kbp pull-rosters` every day at 11:00 UTC and
+  commits what it saved to the `data/pulls` branch, keeping one PR into dev open. `kbp pull-rosters` now also keeps
+  Fantrax's record of the gameweek just finished (`final_rosters_gw<n>`, `final_matchups_gw<n>`), saved again only
+  when Fantrax changed it (autosub batch, late stat corrections); `--final N` pulls one gameweek's record by hand. A
+  problem with either pull fails the run, so GitHub sends a notification. It also keeps the waiver wire from
+  getLeagueInfo (`wire_status_<date>.json`, saved when a player's status changed), so the wire board's WW/FA labels
+  are at most a day old, and the league info itself (`league_info_<date>.json`) when the league's settings changed.
+- `kbp replay` scores a finished gameweek from Fantrax's record taken after it (`final_matchups_gw<n>`) when there
+  is one, rather than from a pull taken during the week.
 - `kbp build` warns when the lineup-change log (exported by hand; Fantrax has no endpoint for it) stops before the
   last gameweek played, and names the file to export.
 - **Edge Lab: which line decides matches.** Each verified game's official margin split by line (keeper, defence,
@@ -64,7 +94,37 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - Wire board: ownership and waivers now come from a Players export when it is newer than the wire pull, and the
   board is rebuilt when that file changes. The tab count is seven.
 
+- **Every gameweek's lineup, exactly as the managers set it.** Fantrax's getTeamRosters with a past `period` gives
+  the lineup *after* its end-of-week autosub batch (`final_rosters_gw<n>_2026-12-04.json`, GW1-13). The batch writes
+  every move into the lineup log at one minute in the small hours (GW6: Tue Oct 13 5:17AM, six teams), so undoing
+  those rows (`lineup_log.batch_rows`, `before_batch`) gives the XI each manager set, with the slot each player filled
+  (new state key `lineup_slots`). This is now the first lineup source (`WeekInputs.api_final_rosters`, provenance
+  `api_final`); 27 of the 130 stored team-weeks changed, all of them lineups captured before the manager's last edits.
+- getMatchupScores for GW1-13 and getLeagueInfo are kept as `final_matchups_gw<n>_2026-12-04.json` and
+  `league_info_2026-12-04.json`, for reference only (replay does not read them).
+- **Season tally.** From the set lineups, Fantrax's autosub rule and slot scoring reproduce 121 of 130 official
+  team scores to the cent. All 9 others are in GW3 and GW4, which Fantrax itself re-scored after the fact: the
+  scores stored then and the ones the API gives now differ in 12 team-weeks (results unchanged), and neither can be
+  rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
+
 ### Fixed
+- **Autosubs follow Fantrax's rule** (`domain.rules.autosub`, one rule for the lineup reports and the Edge Lab):
+  a starter who did not play is covered at his slot by the bench player who played and scored most there, only if
+  that player scored above zero; when nobody fits, a starter who played moves slot to make room; slots are filled
+  keeper, defence, midfield, attack; at most five a gameweek. It reproduces Fantrax's final lineup in 129 of the
+  130 team-weeks of GW1-13; the other is a tie on points (GW6, 4.5 each) that Fantrax broke the other way, which
+  scores the same. The old rule took any shared position, any score, in roster order.
+- **Players are scored at the slot they filled**, as Fantrax does ("Score Flex positions by the players' actual
+  positions: No"): a D/M player at M loses the defender's goal, assist, aerial and clearance bonuses. Where a week's
+  slots are stored, team totals are rebuilt from raw stats (`rules.slot_points`); the exports' FPts, used before,
+  matched 54 of 130 official scores.
+- The lineup rebuild from the log (`lineup_log.rebuild`) assumed autosubs never reach the log, so it stored
+  post-autosub lineups as the managers' own (it matched Fantrax's final lineup in 113 of 130 team-weeks). It is now a
+  fallback for weeks without a final pull and never overrides one.
+- The swap card counted Fantrax's autosub moves as manager swaps; batch rows are now left out.
+- Replay looked up a gameweek's API pull as `rosters_gw<n>*.json`, which for GW1 also matched GW10-GW19, so GW1
+  was replayed with GW14's lineup (8 starters off). Pulls are now matched to their exact gameweek
+  (`loaders.latest_api_for_week`).
 - The coming gameweek is no longer stored as played. From GW13 Fantrax's standings export also lists the next
   gameweek's fixtures at 0-0, and the GW13 ingest stored GW14 as a week of 0-0 draws: Next Opponent's "last
   meeting" showed the coming game, and score averages, the league tables, the season projection and the

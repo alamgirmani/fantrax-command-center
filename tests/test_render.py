@@ -51,10 +51,3 @@ def test_pos_badge_escapes_and_drops_the_displayed_position_from_the_extras():
     assert str(pos_badge("M")) == "M" and str(pos_badge("F", ["M", "F"])) == "F/M"
     assert str(pos_badge("M", ["F", "M"])) == "M/F"  # never the self-referencing "F/F"
     assert str(pos_badge("<b>")) == "&lt;b&gt;"
-
-
-def test_colour_filters_have_a_default_for_an_unknown_tag():
-    from kbp.render.jinja_env import pace_color, verdict_color
-
-    assert pace_color("holding") == "var(--status-good)" and pace_color("???") == "var(--text-secondary)"
-    assert verdict_color("???") == "var(--text-secondary)"

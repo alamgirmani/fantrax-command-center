@@ -15,9 +15,6 @@
 #tab-leaguetables .lt-l { color: var(--status-critical); font-weight: 700; }
 #tab-leaguetables .lt-d { color: var(--text-secondary); font-weight: 700; }
 #tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden] { display: none; }
-#tab-leaguetables .lt-grid td, #tab-leaguetables .lt-grid th { text-align: center; padding-left: 6px; padding-right: 6px; }
-#tab-leaguetables .lt-grid td:first-child, #tab-leaguetables .lt-grid th:first-child { text-align: left; }
-#tab-leaguetables .lt-top { background: var(--accent); color: #fff; font-weight: 700; }
 </style>
 <section id="tab-leaguetables" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-leaguetables" tabindex="0" hidden>
 {% if not lt %}
@@ -47,24 +44,11 @@
 {% endfor %}
   </div>
 
-  <div class="card">
-    <h2>Place after every gameweek</h2>
-    <p class="card-sub">Each manager's place in each table at the end of every gameweek, in the order of today's real table. A team that sits well above its real place in the mean and median tables has been beaten by the schedule rather than by the league; one that sits below has been carried by it. The leader of each table after each week is highlighted.</p>
-{% for key, label in [('h2h', lt.titles.h2h), ('mean', lt.titles.mean), ('median', lt.titles.median), ('allplay', lt.titles.allplay)] %}
-    <h3 style="font-size:13px;margin:12px 0 4px;">{{ label }}</h3>
-    <div style="overflow-x:auto;"><table class="data-table lt-grid"><thead><tr><th>Manager</th>{% for w in lt.by_week %}<th>{{ w.gw | replace('GW', '') }}</th>{% endfor %}</tr></thead><tbody>
-{% for r in lt.by_week[-1].rows %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>{% for p in lt.trajectory[key][r.manager] %}<td{{ ' class=lt-top' if p == 1 }}>{{ p }}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-{% endfor %}
-  </div>
-
 {% if lt.projection %}
 {% set pj = lt.projection %}
   <div class="card">
     <h2>Where each table finishes</h2>
-    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping {{ (pj.keep * 100) | round | int }}% of the gap: after {{ lt.weeks }} weeks an average is only partly skill (true skill spread assumed {{ pj.spread | f1 }} points a week, as in the comparison below). Scores around that level use this league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes; <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.</p>
+    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping {{ (pj.keep * 100) | round | int }}% of the gap: after {{ lt.weeks }} weeks an average is only partly skill (true skill spread assumed {{ pj.spread | f1 }} points a week, about the spread of the managers' season averages). Scores around that level use this league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes; <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.</p>
     <div class="chip-row" role="group" aria-label="Table" id="ltProjPicker" style="margin-bottom:10px;">
 {% for key, label in [('h2h', 'Real'), ('mean', '+ Mean'), ('median', '+ Median'), ('allplay', 'All-play')] %}
       <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-table="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
@@ -81,24 +65,6 @@
     </div>
 {% endfor %}
     <p class="card-sub" style="margin-top:8px;">Weekly levels used: {% for m, v in pj.level | dictsort(by='value', reverse=true) %}{{ m }} {{ v | f1 }}{{ ', ' if not loop.last }}{% endfor %}.</p>
-  </div>
-{% endif %}
-
-{% if lt.verdict %}
-{% set sim = lt.simulation[lt.season_weeks | string][lt.central_spread | string] %}
-{% set now = lt.simulation[lt.weeks | string][lt.central_spread | string] %}
-  <div class="card">
-    <h2>Which method is better? Simulated seasons with a known best team</h2>
-    <p class="card-sub">{{ lt.weeks }} weeks cannot tell the methods apart on their own: the managers' weekly points do not yet differ more between managers than within them (reliability: real {{ lt.observed.h2h.reliability | f2 }}, mean {{ lt.observed.mean.reliability | f2 }}, median {{ lt.observed.median.reliability | f2 }}). So the methods are compared where the truth is known: {{ lt.sim_seasons }} seasons played out with ten managers of known skill (a spread of {{ lt.central_spread | f1 }} points a week, about what the season averages show) and week-to-week noise drawn from this league's real scores, random pairings each week. <strong>Rank match</strong> is how well the table's order matches true skill (1 = perfect); <strong>Leader</strong> is how often the table's top team really is the best team.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Table</th><th class="num">Rank match, {{ lt.weeks }} weeks</th><th class="num">Rank match, {{ lt.season_weeks }} weeks</th><th class="num">Leader is the best team, {{ lt.season_weeks }} weeks</th><th class="num" title="Spread, in percent of available points, of how far each manager sits from the all-play read of the same weeks">Luck spread now</th></tr></thead><tbody>
-{% for key, label in [('h2h', lt.titles.h2h), ('mean', lt.titles.mean), ('median', lt.titles.median), ('allplay', lt.titles.allplay), ('points', 'Points scored (no schedule at all)')] %}
-<tr><td>{{ label }}</td><td class="num">{{ now[key].corr | f2 }}</td><td class="num"><b>{{ sim[key].corr | f2 }}</b> <span style="color:var(--text-muted);font-size:11px;">&plusmn;{{ sim[key].se | f2 }}</span></td><td class="num">{{ (sim[key].leader * 100) | round | int }}%</td><td class="num">{% if key in lt.luck_spread %}{{ lt.luck_spread[key] | f1 }}{% else %}&mdash;{% endif %}</td></tr>
-{% endfor %}
-</tbody></table></div>
-    <p class="card-sub" style="margin-top:8px;">
-{% if lt.verdict.decisive %}<strong>The {{ lt.verdict.best }} table is better:</strong> over {{ lt.season_weeks }} weeks it ranks by true skill {{ "%.3f" | format(lt.verdict.diff) }} better than the {{ 'median' if lt.verdict.best == 'mean' else 'mean' }} table, more than twice the simulation's own error.
-{% else %}<strong>The mean and median tables are not clearly different:</strong> the {{ lt.verdict.best }} table is ahead by {{ "%.3f" | format(lt.verdict.diff) }} in rank match, within twice the simulation's own error. Either removes most of the schedule luck.{% endif %}
-{% if lt.verdict.both_beat_real %} Both beat the real head-to-head table at every skill spread tried ({{ lt.spreads | join(", ") }} points a week) and at both horizons.{% else %} The ordering against the real table is not the same at every skill spread tried, so read it with care.{% endif %}</p>
   </div>
 {% endif %}
 

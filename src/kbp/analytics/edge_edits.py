@@ -19,7 +19,7 @@ import numpy as np
 from kbp import gameweek
 from kbp.analytics import flips
 from kbp.domain.rules import week_span
-from kbp.ingest.lineup_log import Change
+from kbp.ingest.lineup_log import Change, batch_times, is_batch
 from kbp.records import Manager, Pid, Row, SeasonState
 
 MIN_SWAPS = 30  # league swaps (both players played) before the card is shown
@@ -42,9 +42,13 @@ def _minutes(changes: Iterable[Change]) -> dict[tuple[Manager, int, object], tup
 
 
 def pair_swaps(changes: Iterable[Change], find: Find) -> list[Swap]:
-    """The log's moves paired into swaps: in the same minute, the k-th player moved in with the k-th moved out."""
+    """The log's moves paired into swaps: in the same minute, the k-th player moved in with the k-th moved out.
+    Fantrax's autosub batch writes its moves into the same log; those are not the manager's and are left out."""
+    changes = list(changes)
+    batches = batch_times((c.week, c.at) for c in changes)
     out: list[Swap] = []
-    for (mgr, week, _at), (ins, outs) in _minutes(changes).items():
+    manual = [c for c in changes if not is_batch(c.week, c.at, batches)]
+    for (mgr, week, _at), (ins, outs) in _minutes(manual).items():
         for a, b in zip(ins, outs, strict=False):
             pa, pb = find(a.player, a.club), find(b.player, b.club)
             if pa and pb:

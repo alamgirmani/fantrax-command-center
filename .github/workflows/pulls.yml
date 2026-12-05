@@ -1,0 +1,125 @@
+name: pulls
+
+# Fantrax's lineups every day at 11:00 UTC (12:00 CET, 13:00 CEST), so no computer has to be on: `kbp pull-rosters`
+# saves the coming gameweek's lineups as they stand, and the finished gameweek's final lineups and scores whenever
+# Fantrax's record of it changed (its autosub batch runs about two hours after the last match, and stat corrections
+# count for six hours), and the waiver wire (who is on waivers, who is free) whenever a status changed. The endpoints
+# are public: no sign-in and no secrets.
+#
+# Every pull reruns the command center (`kbp build`): the coming week's forecast is logged, the state is brought up
+# to date from the newest still-valid weekly checkpoint (only new or corrected weeks are folded), and every card whose
+# inputs changed is rebuilt. The checkpoints and card stamps are cached between runs; they are content-hashed, so a
+# missing or old cache only costs time (a fold from GW1), never correctness. The build refuses when an input is behind Fantrax (a finished
+# gameweek without its stat exports), so the run fails and GitHub notifies you which file to supply. The built page
+# is attached to the run as the `command-center` artifact.
+#
+# Pulls are committed to the long-lived `data/pulls` branch, with one PR into dev kept open for review; main is never
+# touched. A pull that finds a problem (a team missing, not eleven starters, a player on two rosters) is not saved,
+# and the run fails so GitHub sends a notification. Run it by hand from the Actions tab at any time.
+#
+# A scheduled workflow runs from the default branch, so the schedule starts once this file is on main. Commits pushed
+# with the workflow's own token do not start other workflows, so CI runs when the PR is merged into dev.
+
+on:
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pulls
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: data/pulls
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - run: python -m playwright install --with-deps chromium
+
+      - name: Start from the pulls branch, up to date with dev
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit origin/dev
+          else
+            git checkout -b "$BRANCH"
+          fi
+
+      - name: Pull from Fantrax
+        id: pull
+        continue-on-error: true # still commit whatever was saved; the last step fails the run
+        run: kbp pull-rosters --no-build
+
+      - name: Restore the weekly checkpoints and card stamps
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/.checkpoints
+            build/.stamps
+            build/.core
+            build/data
+            build/tabs
+          key: build-${{ github.run_id }}
+          restore-keys: build-
+
+      - name: Rebuild the command center
+        id: build
+        continue-on-error: true # still commit the pulls; the last step fails the run
+        run: |
+          kbp forecast
+          kbp build --no-tests
+
+      - name: Commit and push what was saved
+        run: |
+          git add data/raw data/state/live-season-state.json data/forecasts
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Fantrax pulls $(date -u +%F)"
+          fi
+          if [ "$(git rev-list --count "origin/dev..HEAD")" -gt 0 ]; then
+            git push origin "$BRANCH"
+          fi
+
+      - name: Keep one PR open into dev
+        run: |
+          if ! git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            exit 0 # nothing pushed yet
+          fi
+          open=$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq 'length')
+          ahead=$(git rev-list --count "origin/dev..origin/$BRANCH")
+          if [ "$open" = "0" ] && [ "$ahead" -gt 0 ]; then
+            gh pr create --head "$BRANCH" --base dev --title "Fantrax pulls" \
+              --body "Daily lineup pulls and finished-gameweek records from the \`pulls\` workflow. Merge whenever convenient; the next run starts a new PR."
+          fi
+
+      - name: Attach the built command center
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: command-center
+          path: build/kappa_beta_phi_command_center.html
+
+      - name: Fail the run when a pull or the build found a problem
+        if: steps.pull.outcome == 'failure' || steps.build.outcome == 'failure'
+        run: |
+          echo "pull: ${{ steps.pull.outcome }}, build: ${{ steps.build.outcome }}; see those steps for what to supply"
+          exit 1

@@ -1,42 +1,12 @@
-"""
-Assembles the "Kappa Beta Phi Season Command Center" — split back apart
-2026-09-03 per the user's request to separate the fixed, season-boundary-only
-content (Draft Tracker, Transactions & Auction Behavior, Live Auction
-Assistant) from the live weekly system, since none of it feeds anything
-downstream in the live pipeline (verified by grep — nothing in
-live_pipeline.py or the live tab builders reads tab_dashboard.html or
-tab_intel.html) and it only changes once a season, not weekly. The eventual
-home for that fixed content is a separate claude.ai Project the user will set
-up themselves; this script only does the code-level split — the historical
-bundle (historical_draft_analysis.html, via build_historical_page.py) is the
-standalone deliverable for that content now.
+"""Assembles the "Kappa Beta Phi Season Command Center": one page, six live tabs, every one rebuilt from GW1 on
+each build (kbp.build), so no card can show a number from older data:
 
-This shell is now LIVE TABS ONLY, seven of them, all rebuilt together whenever
-live-season-state.json changes:
-  0. Next Opponent (scouting report for the coming gameweek) — tab_next_opponent.html
-  1. Edge Lab (was SWOT & Manager Behavior)         — tab_swot_behavior.html
-  2. League Tables (ghost opponents, every gameweek) — tab_league_tables.html
-  3. Fair Value & Cost Efficiency     — tab_fairvalue_efficiency.html
-  4. Player Intelligence              — tab_player_intelligence.html
-  5. Player Movement                  — tab_player_movement.html
-  6. Bias Map                         — tab_bias.html, via build_bias_map_live.py (moved from static/
-                                          historical to live 2026-09-03 — see that file's docstring;
-                                          the OLD tab_bias.html content, and build_bias_map.py/
-                                          bias_map.html, the original standalone preseason tool, are
-                                          both left on disk untouched and simply no longer built/linked)
-
-To refresh: rerun build_live_state.py against the week's new files, then all
-5 of build_swot_behavior.py / build_fairvalue_efficiency.py /
-build_player_intelligence.py / build_player_movement.py / build_bias_map_live.py,
-then rerun this script.
-
-Draft Tracker and Transactions & Auction Behavior no longer live here at all
-— see build_historical_page.py for those (historical_draft_analysis.html),
-which itself no longer includes a Bias Map fragment (that content moved
-here, live, instead — build_historical_page.py's own NAV_TABS reflects this).
-
-live_auction_app.html remains completely separate — the draft is over, it's
-not part of this shell, and it is not rebuilt or touched by this script.
+  Next Opponent      the scouting report for the coming gameweek      tab_next_opponent.html
+  Edge Lab           what repeats, what is luck, slots and rotation    tab_swot_behavior.html
+  League Tables      the ghost-opponent tables and where they finish   tab_league_tables.html
+  Wire & Spend       who to add, and what the money has bought         tab_fairvalue_efficiency.html
+  Manager Behaviour  how each manager uses the wire, measured          tab_behaviour.html
+  Auction            three drafts priced, loyalty, and the simulator   tab_auction.html
 """
 
 import os
@@ -55,9 +25,8 @@ NAV_TABS = [
     ("swot", "Edge Lab", "live"),
     ("leaguetables", "League Tables", "live"),
     ("fairvalue", "Wire & Spend", "live"),
-    ("playerintel", "Player Intelligence", "live"),
-    ("playermovement", "Player Movement", "live"),
-    ("bias", "Bias Map", "live"),
+    ("behaviour", "Manager Behaviour", "live"),
+    ("auction", "Auction", "live"),
 ]
 
 LIVE_TAB_FILES = {
@@ -65,9 +34,8 @@ LIVE_TAB_FILES = {
     "swot": "tab_swot_behavior.html",
     "leaguetables": "tab_league_tables.html",
     "fairvalue": "tab_fairvalue_efficiency.html",
-    "playerintel": "tab_player_intelligence.html",
-    "playermovement": "tab_player_movement.html",
-    "bias": "tab_bias.html",
+    "behaviour": "tab_behaviour.html",
+    "auction": "tab_auction.html",
 }
 
 DEFAULT_TAB = "opponent"
@@ -135,7 +103,7 @@ def _head(shared_css: str, groups_html: str) -> str:
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; Emperors United</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live 2026-27 only: Next Opponent, Edge Lab, League Tables, Wire &amp; Spend, Player Intelligence, Player Movement, Bias Map. Rebuilt from each week&rsquo;s files.</div>
+      <div class="cc-sub">Live 2026-27: every tab is rebuilt from GW1 on each new pull or export, so nothing here is older than the data.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>

@@ -1,8 +1,8 @@
 """Next Opponent tab: the scouting report on whoever the user's team plays next, from the `next_opponent` board.
 
-The existing boards already describe every manager's habits (the pre-season archetype and its pace verdict in
-`bias_map`, budget left in `player_movement`, the auction/waiver ledger in `efficiency`); this page picks out the
-opponent's and the user's rows from them by name so nothing is computed twice. The markup is
+The existing boards already describe every manager's habits (budget left, failed bids, the chase index and the
+bid-market overpay in `behaviour`, the auction/waiver ledger in `efficiency`); this page picks out the opponent's
+and the user's rows from them by name so nothing is computed twice. The markup is
 templates/next_opponent.html.j2."""
 
 from collections.abc import Mapping, Sequence
@@ -18,12 +18,14 @@ def _row(rows: Sequence[Row] | None, manager: Manager, key: str = "manager") -> 
 
 
 def _scout(boards: Mapping[str, Any], manager: Manager) -> Row:
-    """What the league-wide boards say about one manager: archetype and pace verdict, budget, auction/waiver ledger."""
+    """What the league-wide boards say about one manager: budget, failed bids, chase index, bid overpay, ledger."""
+    b = boards["behaviour"]
     return {
-        "scorecard": _row(boards["bias_map"]["scorecard"], manager),
-        "budget": _row(boards["player_movement"]["budget"], manager),
+        "budget": _row(b["budget"], manager),
         "ledger": _row(boards["efficiency"]["teams"], manager),
-        "misses": _row(boards["bias_map"]["bid_loss"], manager),
+        "misses": _row(b["bid_loss"], manager),
+        "chase": _row(b["hot_hand"]["managers"], manager),
+        "market": _row(b["market"]["managers"], manager),
     }
 
 

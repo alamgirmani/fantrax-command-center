@@ -1,7 +1,7 @@
 """One loaded season: the validated state and the player indexes derived from it, computed once and shared.
 
-Boards and tabs ask the same Season for the same inputs, so two pages can never derive "the players" or
-"the timeline" differently (the drift the house rules warn about)."""
+Boards and tabs ask the same Season for the same inputs, so two pages can never derive "the players"
+differently (the drift the house rules warn about)."""
 
 from functools import cached_property
 from pathlib import Path
@@ -9,14 +9,13 @@ from pathlib import Path
 import pandas as pd
 
 from kbp import league as league_config
-from kbp.analytics import edge_edits, form_model, timeline, waivers
-from kbp.analytics import players as aplayers
+from kbp.analytics import edge_edits, form_model
 from kbp.domain import players as dplayers
 from kbp.ingest import forecast_log, loaders, state_io
 from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.league import League
 from kbp.paths import STATE_PATH
-from kbp.records import DraftPick, Manager, PlayerIndex, PlayerWeek, Row, SeasonState, Timeline
+from kbp.records import DraftPick, Manager, PlayerIndex, PlayerWeek, Row, SeasonState
 
 
 class Season:
@@ -71,33 +70,3 @@ class Season:
     def auction_spend(self) -> dict[Manager, float]:
         """What each manager bid at the live auction (a draft-day fact; the money is gone even if the player is cut)."""
         return loaders.load_auction_spend()
-
-    @cached_property
-    def timeline(self) -> Timeline:
-        """Every player's ownership history this season, stint by stint, with points per stint."""
-        return timeline.build_asset_timeline(self.state, self.players_orig, self.players, self.draft_picks)
-
-    @cached_property
-    def drop_summary(self) -> dict[Manager, Row]:
-        return timeline.drop_pattern_summary(self.timeline, self.league.departed)
-
-    @cached_property
-    def reactive_pickups(self) -> list[Row]:
-        return timeline.reactive_pickup_watch(self.timeline, self.state["player_weeks"])
-
-    @cached_property
-    def traits(self) -> Row:
-        return aplayers.player_traits(self.state["player_weeks"], self.players)
-
-    @cached_property
-    def replacement_fpg(self) -> dict[str, float]:
-        """Best free agent's FPts per game at each position right now: the bar a cold hold is judged against."""
-        return waivers.replacement_fpg_by_position(
-            loaders.load_free_agents(), self.latest_week, self.players, self.league
-        )
-
-    @cached_property
-    def holding_watch(self) -> Row:
-        return timeline.holding_too_long_watch(
-            self.timeline, self.traits, self.state["player_weeks"], self.replacement_fpg
-        )

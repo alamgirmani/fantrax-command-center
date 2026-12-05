@@ -45,4 +45,5 @@ jobs:
       - run: python -m pytest -q --cov=kbp
       - run: kbp check # live-state invariants
       - run: kbp replay --strict # the raw exports must still reproduce the live state
-      - run: kbp build --force --no-tests # build, regression guards, browser check (tests ran above)
+      - run: kbp build --no-tests # a fresh checkout has no checkpoints: folds from GW1, every card, guards, browser check
+      - run: git diff --exit-code data/state # the committed state must be exactly what the replay produces

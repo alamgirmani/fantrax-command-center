@@ -2,7 +2,7 @@
 
 The remaining gameweeks are known (the league's fixed fixture cycle, kbp.domain.schedule), so what is simulated is
 only the scores. Each manager's weekly score is his expected level plus a draw from this league's own week-to-week
-noise (what a manager scores relative to his own average, pooled over everyone, as in luck_tables.simulate). His
+noise (what a manager scores relative to his own average, pooled over everyone). His
 expected level is his season average pulled back toward the league's: after a dozen weeks an average carries only
 part of a manager's true level, so the pull is the share of the spread in managers' averages that is skill rather
 than noise, `n·t² / (n·t² + s²)` with n the weeks played, t the assumed spread of true skill (luck_tables
