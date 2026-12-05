@@ -12,6 +12,7 @@ from kbp.analytics import edge_core, form_data, form_model, wire_board
 from kbp.domain import rules, standings
 from kbp.ingest import csv_parsers as csvp
 from kbp.ingest import schema, state_io
+from kbp.league import LEAGUE
 
 
 def _lg(skipped=()):
@@ -86,14 +87,14 @@ STANDINGS_CSV = """"Standings"
 
 
 def test_the_league_table_is_read_with_thousands_separators():
-    table = csvp.parse_league_table(STANDINGS_CSV)
+    table = csvp.parse_league_table(STANDINGS_CSV, LEAGUE)
     assert set(table) == {"Alpha", "Beta"}
     assert table["Alpha"] == {"won": 8, "drawn": 0, "lost": 4, "pts_for": 1215.0, "pts_against": 994.75}
     assert table["Beta"]["drawn"] == 1
 
 
 def test_an_export_without_the_table_reads_as_empty():
-    assert csvp.parse_league_table('"Standings"\n"nothing","here"\n') == {}
+    assert csvp.parse_league_table('"Standings"\n"nothing","here"\n', LEAGUE) == {}
 
 
 def test_thousands_commas_do_not_read_as_zero():

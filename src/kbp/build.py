@@ -1,12 +1,22 @@
-"""Incremental build. Each output declares its inputs; the build hashes them and skips any
-target whose hash has not changed since it was last built.
+"""The build. Every pull triggers it, and no card may show a number from older data, but nothing is recomputed
+that cannot have changed:
 
-An input is one of: data/config files (globs), the code the target imports (the import
-closure of its module inside kbp, found from the source), or another target's output.
-A change to any of those rebuilds that target and everything downstream of it, nothing else.
+  state   The exports are cumulative, so the state after gameweek n is the state after n-1 plus week n's own
+          inputs. Each week's inputs are fingerprinted by content and chained (replay.py); the fold resumes from the
+          newest checkpoint still on the chain. A new week folds one week; a corrected export for week k refolds k
+          onward; new ingest code refolds the season.
+  cards   Each target (a board's JSON, a tab, the shell) declares its inputs: data files, its code's import
+          closure, and the targets it consumes. It is rebuilt when their hash differs from its stamp, and skipped
+          otherwise. While a target or a fold runs, every file it reads is checked against what it declared
+          (read_guard.py), and a read it did not declare fails the build: a skip can never hide a stale input.
+  outputs Anything in build/ no current target produces is deleted.
 
-    kbp build            build what is out of date, then stamp, guard and browser-check
-    kbp build --force    rebuild everything
+Before any card is built the inputs are checked for freshness: a gameweek Fantrax has finished whose stat exports
+are missing stops the build, with the file to supply, and deletes the outputs. The tests run on a frozen fixture,
+never the live data, so they only rerun when the code, the tests or the dependencies change.
+
+    kbp build            fold new weeks, check freshness, rebuild changed cards, stamp, guard and browser-check
+    kbp build --force    ignore every checkpoint and stamp: replay from GW1 and rebuild everything
 Nothing in build/ is ever edited by hand.
 """
 
@@ -15,6 +25,8 @@ import hashlib
 import importlib
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,11 +35,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from kbp import read_guard
 from kbp.analytics.season import Season
 from kbp.boards import BOARDS, Board, to_json
 from kbp.guards import check_guards
 from kbp.ingest import loaders
-from kbp.paths import BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
+from kbp.paths import API_DIR, BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
 from kbp.records import Log, Manifest
 from kbp.render import command_center
 from kbp.render.command_center import publishable
@@ -147,19 +160,23 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "next_opponent",
         "tab_next_opponent.html",
         ["@code/kbp/render/templates/*"],
-        ["next_opponent", "forecast_record", "bias_map", "player_movement", "efficiency"],
+        ["next_opponent", "forecast_record", "behaviour", "efficiency"],
     ),
-    ("swot_behavior", "tab_swot_behavior.html", ["@code/kbp/render/templates/*"], ["edge_lab", "edge_form"]),
+    (
+        "swot_behavior",
+        "tab_swot_behavior.html",
+        ["@code/kbp/render/templates/*"],
+        ["edge_lab", "edge_form", "player_science"],
+    ),
     ("league_tables", "tab_league_tables.html", ["@code/kbp/render/templates/*"], ["luck_tables"]),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
         ["@code/kbp/render/templates/*"],
-        ["wire_board", "efficiency", "market_efficiency"],
+        ["wire_board", "efficiency"],
     ),
-    ("player_intelligence", "tab_player_intelligence.html", ["@code/kbp/render/templates/*"], ["player_intelligence"]),
-    ("player_movement", "tab_player_movement.html", ["@code/kbp/render/templates/*"], ["player_movement"]),
-    ("bias_map_live", "tab_bias.html", ["@code/kbp/render/templates/*"], ["bias_map"]),
+    ("behaviour", "tab_behaviour.html", ["@code/kbp/render/templates/*"], ["behaviour"]),
+    ("auction", "tab_auction.html", ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"], ["auction"]),
 ]
 
 
@@ -218,25 +235,126 @@ def target_hash(t: Target, hashes: Mapping[str, str]) -> str:
     return hash_inputs(files, extra)
 
 
-def build_targets(force: bool = False, log: Log = print) -> dict[str, str]:
-    """Build every out-of-date target. Returns {name: 'built' | 'up to date'}."""
+CHECKPOINTS = BUILD / ".checkpoints"
+OUTPUTS = (DATA_OUT, TABS_DIR, STAMPS, CORE.parent)  # everything the targets derive
+
+
+def clean_outputs() -> None:
+    """Delete every derived output, so none can be read once its inputs are known to be stale."""
+    for d in OUTPUTS:
+        shutil.rmtree(d, ignore_errors=True)
+    SHELL_PATH.unlink(missing_ok=True)
+
+
+def _stamp(t: Target) -> Path:
+    return STAMPS / (t.name.replace(":", "_") + ".sha")
+
+
+def remove_orphans(ts: Sequence[Target]) -> list[Path]:
+    """Delete outputs and stamps no current target produces (a card that was cut, a board that was renamed), so
+    nothing left over from an older build can be shown or read. Returns what was deleted."""
+    keep = {t.out.resolve() for t in ts} | {_stamp(t).resolve() for t in ts}
+    gone = [f for d in OUTPUTS if d.is_dir() for f in d.rglob("*") if f.is_file() and f.resolve() not in keep]
+    for f in gone:
+        f.unlink()
+    return gone
+
+
+def _build_one(t: Target, consumed: Sequence[Path]) -> None:
+    """Run one target with its reads checked against its declared inputs, and write its output."""
+    with read_guard.declared(t.name, [*expand(t.data), *consumed, t.out]):
+        text = t.fn()
+    if t.name != "shell":
+        write_atomic(t.out, text)
+
+
+def build_targets(log: Log = print, force: bool = False) -> dict[str, str]:
+    """Build, in dependency order, every target whose inputs hash differently from its stamp (all of them with
+    `force`); skip the rest. Returns {name: 'built' | 'skipped'}."""
+    ts = targets()
+    for f in remove_orphans(ts):
+        log(f"  removed {f.relative_to(BUILD).as_posix()}: no current card produces it")
     STAMPS.mkdir(parents=True, exist_ok=True)
+    outs = {t.name: t.out for t in ts}
     result: dict[str, str] = {}
     hashes: dict[str, str] = {}
-    for t in targets():
-        h = target_hash(t, hashes)
-        hashes[t.name] = h
-        stamp = STAMPS / (t.name.replace(":", "_") + ".sha")
+    for t in ts:
+        hashes[t.name] = h = target_hash(t, hashes)
+        stamp = _stamp(t)
         if not force and t.out.exists() and stamp.exists() and stamp.read_text(encoding="utf-8") == h:
-            result[t.name] = "up to date"
-        else:
-            text = t.fn()
-            if t.name != "shell":
-                write_atomic(t.out, text)
-            write_atomic(stamp, h)
-            result[t.name] = "built"
-        log(f"  {t.name:28s} {result[t.name]}")
+            result[t.name] = "skipped"
+            continue
+        stamp.unlink(missing_ok=True)  # no stamp until the output is written: a failure here leaves no false record
+        _build_one(t, [outs[a] for a in t.after])
+        write_atomic(stamp, h)
+        result[t.name] = "built"
+        log(f"  {t.name:28s} built")
+    log(f"  {sum(v == 'skipped' for v in result.values())} card(s) unchanged, skipped")
     return result
+
+
+# ---- the state, folded from checkpoints, and the freshness of the inputs -----------------
+
+
+def finished_gw(api_dir: str | Path = API_DIR) -> int | None:
+    """The newest gameweek Fantrax has a final record of (a final_matchups_gwN pull), or None."""
+    weeks = [
+        int(m.group(1)) for f in Path(api_dir).glob("final_matchups_gw*.json") if (m := re.search(r"gw(\d+)", f.name))
+    ]
+    return max(weeks, default=None)
+
+
+def missing_week_problem(through_gw: int, finished: int | None) -> str | None:
+    """A problem when Fantrax has finished a gameweek the stat exports do not reach: every card would then be a
+    week behind."""
+    if finished is None or finished <= through_gw:
+        return None
+    n = finished
+    return (
+        f"GW{n} is finished on Fantrax but the stats stop at GW{through_gw}. Export the Players stats "
+        f"(outfield.csv, goalkeepers.csv; with claims, trades and standings) to data/raw/2026-27/gw{n:02d}/."
+    )
+
+
+def fold_seed() -> str:
+    """The start of the checkpoint chain: the ingest code and the files every fold reads. A change to either
+    makes every checkpoint stale."""
+    from kbp import replay
+
+    return hash_inputs([*module_closure("kbp.replay"), *replay.fold_files()])
+
+
+def rebuild_state(log: Log = print, force: bool = False) -> int:
+    """Bring the state every card reads up to the newest week in data/raw: resume from the newest checkpoint whose
+    chain still matches the inputs and fold only the weeks after it (`force`: drop the checkpoints, fold from GW1).
+    Returns the last gameweek in the state. A gap stops the build: weeks after it would be silently missing."""
+    from kbp import league, replay
+    from kbp.ingest import state_io
+
+    if force:
+        shutil.rmtree(CHECKPOINTS, ignore_errors=True)
+    result = replay.replay(league.LEAGUE, checkpoints=CHECKPOINTS, seed=fold_seed())
+    if result.stopped_at:
+        raise StaleInputs([f"the replay stopped at {result.stopped_at}: {result.reason}"])
+    state_io.save_state(result.state, STATE_PATH)
+    start = f"from the {result.resumed_from} checkpoint" if result.resumed_from else "from GW1"
+    folded = ", ".join(result.folded) or "nothing new"
+    log(f"  state: {len(result.replayed)} week(s), {start}; folded {folded}")
+    return int(result.state["meta"]["elapsed_gw"])
+
+
+class StaleInputs(Exception):
+    """Inputs that stop short of what Fantrax has already played; each item says which file to supply."""
+
+    def __init__(self, problems: list[str]):
+        super().__init__("; ".join(problems))
+        self.problems = problems
+
+
+def freshness_problems(through_gw: int) -> list[str]:
+    """Every input that would make a card describe an older week than the one Fantrax is on."""
+    found = [missing_week_problem(through_gw, finished_gw()), stale_lock_warning(loaders.roster_lock_gw(), through_gw)]
+    return [p.strip().removeprefix("WARNING: ") for p in found if p]
 
 
 # ---- manifest and footer ---------------------------------------------------------------
@@ -334,22 +452,74 @@ def stale_lock_warning(lock_gw: int | None, through_gw: int) -> str | None:
     )
 
 
+def lineup_log_reach() -> int | None:
+    """The newest gameweek the lineup-change log has an edit for, or None without a log."""
+    from kbp import league
+    from kbp.ingest import lineup_log
+    from kbp.replay import find_lineup_log
+
+    log = find_lineup_log()
+    if log is None:
+        return None
+    return max(
+        (c.week for c in lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"), league.LEAGUE)), default=None
+    )
+
+
+def stale_lineup_log_warning(log_gw: int | None, through_gw: int) -> str | None:
+    """A warning when the lineup-change log stops before the last gameweek played. Fantrax has no endpoint for it,
+    so it is exported by hand; without the week's edits that week's lineups cannot be rebuilt or checked."""
+    if log_gw is not None and log_gw >= through_gw:
+        return None
+    reach = f"only reaches GW{log_gw}" if log_gw is not None else "is missing"
+    return (
+        f"  WARNING: the lineup-change log {reach} but GW{through_gw} has been played. Export Fantrax's "
+        f"Transaction History -> Lineup to data/raw/<season>/gw{through_gw:02d}/lineup_log_cumulative.csv."
+    )
+
+
+def _log_stale_inputs(through_gw: int, log: Log) -> None:
+    """Warn about the lineup-change log falling behind. Lineups come from the daily API pulls, so the log only
+    cross-checks them; a lag is worth knowing, not worth refusing the build."""
+    if stale := stale_lineup_log_warning(lineup_log_reach(), through_gw):
+        log(stale)
+
+
+def _fresh_state(log: Log, force: bool = False) -> bool:
+    """Replay the state and check the inputs reach the gameweek Fantrax is on. False (with the reasons logged)
+    when a card would be built on stale data; the earlier outputs are deleted too, so none is left to mislead."""
+    try:
+        through = rebuild_state(log, force=force)
+        if problems := freshness_problems(through):
+            raise StaleInputs(problems)
+    except StaleInputs as e:
+        clean_outputs()
+        log("=== build REFUSED: stale inputs; no card is built on them ===")
+        for p in e.problems:
+            log(f"    {p}")
+        return False
+    return True
+
+
 def run(force: bool = False, verify_browser: bool = True, tests: bool = True, log: Log = print) -> bool:
-    """Order: tests, build, guards, browser check. Any failure stops delivery."""
+    """Order: tests, fold new weeks, freshness, changed cards, guards, browser check. Any failure stops delivery.
+    `force` reruns the tests and ignores every checkpoint and stamp."""
     log("=== kbp build ===")
     if tests and not run_tests(log, force=force):
         log("=== tests FAILED; nothing built ===")
         return False
-    build_targets(force=force, log=log)
-    before = SHELL_PATH.read_bytes() if SHELL_PATH.exists() else b""
+    if not _fresh_state(log, force=force):
+        return False
+    try:
+        build_targets(log=log, force=force)
+    except read_guard.UndeclaredRead as e:
+        log(f"=== build FAILED: {e}. Declare them on the target (build.TABS or the board's data) ===")
+        return False
     m = stamp_shell()
-    changed = SHELL_PATH.read_bytes() != before
     log(f"  {footer_line(m).replace('&middot;', '-')}")
-    stale = stale_lock_warning(loaders.roster_lock_gw(), m["through_gw"])
-    if stale:
-        log(stale)
+    _log_stale_inputs(m["through_gw"], log)
     ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log)
-    if verify_browser and (changed or force):
+    if verify_browser:
         ok = verify(SHELL_PATH) and ok
     log("=== build OK ===" if ok else "=== build FAILED verification; do not deliver this file ===")
     return ok
@@ -365,7 +535,7 @@ def release(log: Log = print) -> bool:
         for line in changes[:10]:
             log(f"    {line}")
         return False
-    if not run(force=False, log=log):
+    if not run(log=log):
         return False
     m = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if m["git_dirty"]:  # the build itself must not have touched tracked files

@@ -7,26 +7,25 @@ from kbp.paths import ROOT
 
 
 def test_module_closure_follows_imports():
-    names = {p.name for p in build.module_closure("kbp.analytics.bias_board")}
+    names = {p.name for p in build.module_closure("kbp.analytics.behaviour_board")}
     assert {
-        "bias_board.py",
-        "timeline.py",
-        "flips.py",
+        "behaviour_board.py",
+        "science.py",
+        "history_science.py",
         "waivers.py",
+        "claims.py",
         "season.py",
         "league.py",
-        "edge_lab.py",
-        "edge_core.py",
     } <= names
     assert "wire_board.py" not in names  # another board's code is not an input here
 
 
 def test_a_tab_depends_on_its_boards_not_their_code():
     tab = next(t for t in build.targets() if t.name == "tab:swot_behavior")
-    assert tab.after == ["data:edge_lab", "data:edge_form"]
+    assert tab.after == ["data:edge_lab", "data:edge_form", "data:player_science"]
     names = {p.name for p in build.module_closure(tab.module)}
     assert "swot_behavior.py" in names and "edge_lab.py" in names  # imported for its wording note
-    assert "bias_board.py" not in names
+    assert "behaviour_board.py" not in names
 
 
 def test_a_changed_file_changes_the_hash(tmp_path, monkeypatch):
@@ -48,33 +47,141 @@ def test_write_atomic_leaves_no_temp_file(tmp_path):
     assert [p.name for p in (tmp_path / "a").iterdir()] == ["x.json"]
 
 
-# ---- the incremental build itself, run on the frozen season in a temp root ----
+# ---- the full build itself, run on the frozen season in a temp root ----
 
 
-def _status(result):
-    return {k: v for k, v in result.items() if v == "built"}
+def _quiet(*_):
+    return None
 
 
-def test_second_build_rebuilds_nothing_and_a_wire_change_rebuilds_only_its_dependents():
-    quiet = lambda *_: None  # noqa: E731
-    first = build.build_targets(force=True, log=quiet)
-    assert set(first.values()) == {"built"}
-    assert set(build.build_targets(log=quiet).values()) == {"up to date"}
+def test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one():
+    build.build_targets(log=_quiet)
+    assert set(build.build_targets(log=_quiet).values()) == {"skipped"}
+    assert set(build.build_targets(log=_quiet, force=True).values()) == {"built"}
 
-    wire = build.ROOT / "data/raw/2026-27/api/wire_status_2026-11-03.json"
-    original = wire.read_text(encoding="utf-8")
+
+def test_a_changed_input_rebuilds_its_card_and_everything_built_on_it(monkeypatch):
+    build.build_targets(log=_quiet)
+    extra = ROOT / "data" / "forecasts" / "a_new_week.json"
+    extra.parent.mkdir(parents=True, exist_ok=True)
+    extra.write_text("{}", encoding="utf-8")
     try:
-        wire.write_text(original + " ", encoding="utf-8")
-        rebuilt = set(_status(build.build_targets(log=quiet)))
+        result = build.build_targets(log=_quiet)
     finally:
-        wire.write_text(original, encoding="utf-8")
-    assert rebuilt == {  # the wire pull feeds the wire board and the next-opponent report, and the tabs that show them
-        "data:wire_board",
-        "tab:fairvalue_efficiency",
-        "data:next_opponent",
-        "tab:next_opponent",
-        "shell",
-    }
+        extra.unlink()
+    built = {n for n, v in result.items() if v == "built"}
+    assert built == {"data:forecast_record", "tab:next_opponent", "shell"}
+
+
+def test_a_lost_output_is_rebuilt_even_when_its_stamp_matches():
+    build.build_targets(log=_quiet)
+    (build.DATA_OUT / "edge_lab.json").unlink()
+    assert build.build_targets(log=_quiet)["data:edge_lab"] == "built"
+
+
+def test_outputs_no_current_card_produces_are_deleted():
+    build.build_targets(log=_quiet)
+    leftover, stamp = build.DATA_OUT / "a_card_no_longer_built.json", build.STAMPS / "data_gone.sha"
+    build.write_atomic(leftover, "{}")
+    build.write_atomic(stamp, "x")
+    lines: list[str] = []
+    build.build_targets(log=lines.append)
+    assert not leftover.exists() and not stamp.exists()
+    assert "  removed data/a_card_no_longer_built.json: no current card produces it" in lines
+
+
+def test_a_card_that_reads_an_undeclared_file_fails_the_build_and_leaves_no_stamp(monkeypatch):
+    from kbp import read_guard
+
+    build.build_targets(log=_quiet)
+    real, sneaky = build.targets, ROOT / "data" / "undeclared.csv"
+    sneaky.write_text("x", encoding="utf-8")
+
+    def with_a_sneaky_board():
+        ts = real()
+        t = next(t for t in ts if t.name == "data:edge_lab")
+        t.fn = lambda: sneaky.read_text(encoding="utf-8") and "{}"
+        return ts
+
+    monkeypatch.setattr(build, "targets", with_a_sneaky_board)
+    with pytest.raises(read_guard.UndeclaredRead):
+        build.build_targets(log=_quiet, force=True)
+    assert not (build.STAMPS / "data_edge_lab.sha").exists()
+    monkeypatch.setattr(build, "_fresh_state", lambda log, force=False: True)
+    lines: list[str] = []
+    assert build.run(tests=False, verify_browser=False, log=lines.append, force=True) is False
+    sneaky.unlink()
+    assert any("build FAILED: data:edge_lab read files it does not declare: data/undeclared.csv" in x for x in lines)
+
+
+def test_a_finished_gameweek_without_stat_exports_is_a_problem(tmp_path):
+    assert build.finished_gw(tmp_path) is None
+    for n in (1, 9, 10):
+        (tmp_path / f"final_matchups_gw{n}_2026-12-04.json").write_text("{}", encoding="utf-8")
+    assert build.finished_gw(tmp_path) == 10
+    assert build.missing_week_problem(10, 10) is None and build.missing_week_problem(10, None) is None
+    problem = build.missing_week_problem(9, 10)
+    assert problem is not None and "GW10 is finished" in problem and "data/raw/2026-27/gw10/" in problem
+
+
+def test_freshness_names_a_finished_week_and_a_played_lock(monkeypatch):
+    monkeypatch.setattr(build, "finished_gw", lambda: 10)
+    monkeypatch.setattr(build.loaders, "roster_lock_gw", lambda: 9)
+    problems = build.freshness_problems(9)
+    assert len(problems) == 2 and "GW10 is finished" in problems[0] and "rosters_gw10" in problems[1]
+    monkeypatch.setattr(build, "finished_gw", lambda: 9)
+    monkeypatch.setattr(build.loaders, "roster_lock_gw", lambda: 10)
+    assert build.freshness_problems(9) == []
+
+
+def test_the_state_is_folded_from_checkpoints_and_force_drops_them(monkeypatch, state):
+    import copy
+
+    from kbp import replay
+    from kbp.ingest.state_io import load_state
+
+    replayed = copy.deepcopy(state)
+    replayed["meta"]["last_updated"] = "replayed"  # mark it, to see that the replay is what gets saved
+    asked = []
+
+    def fake(lg, **kw):
+        asked.append(kw)
+        return replay.Replay(replayed, replayed=["GW8", "GW9"], resumed_from="GW8", folded=["GW9"])
+
+    monkeypatch.setattr(replay, "replay", fake)
+    lines: list[str] = []
+    assert build.rebuild_state(log=lines.append) == state["meta"]["elapsed_gw"]
+    assert asked[0]["checkpoints"] == build.CHECKPOINTS and asked[0]["seed"] == build.fold_seed()
+    assert lines == ["  state: 2 week(s), from the GW8 checkpoint; folded GW9"]
+    assert load_state(json_path=build.STATE_PATH)["meta"]["last_updated"] == "replayed"
+    build.CHECKPOINTS.mkdir(parents=True, exist_ok=True)
+    build.rebuild_state(log=_quiet, force=True)
+    assert not build.CHECKPOINTS.exists()
+    build.write_atomic(build.STATE_PATH, json.dumps(state))  # leave the frozen state as it was
+
+
+def test_a_replay_gap_or_stale_input_refuses_the_build_and_deletes_old_cards(monkeypatch):
+    from kbp import replay
+
+    build.build_targets(log=lambda *_: None)
+    real = replay.replay
+
+    def gap(lg, **kw):
+        r = real(lg, through=1)
+        r.stopped_at, r.reason = "GW2", "no raw folder"
+        return r
+
+    monkeypatch.setattr(replay, "replay", gap)
+    monkeypatch.setattr(build, "build_targets", lambda **_: pytest.fail("must not build on stale inputs"))
+    lines: list[str] = []
+    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
+    assert any("REFUSED: stale inputs" in line for line in lines) and any("stopped at GW2" in line for line in lines)
+    assert not build.DATA_OUT.exists() and not build.SHELL_PATH.exists()
+    monkeypatch.setattr(build, "rebuild_state", lambda log=print, force=False: 9)
+    monkeypatch.setattr(build, "freshness_problems", lambda through: ["GW10 is finished"])
+    lines.clear()
+    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
+    assert "    GW10 is finished" in lines
 
 
 def test_every_target_writes_its_output():
@@ -106,7 +213,7 @@ def test_the_built_shell_passes_the_guards():
     assert check_guards(build.SHELL_PATH.read_text(encoding="utf-8"))
 
 
-def _fast_run(force=False, log=print):
+def _fast_run(log=print):
     build.build_targets(log=log)
     build.stamp_shell()
     return True
@@ -132,7 +239,7 @@ def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
 def test_release_refuses_when_the_manifest_reports_a_dirty_tree(monkeypatch):
     monkeypatch.setattr(build, "working_tree_changes", lambda: [])
 
-    def dirty_run(force=False, log=print):
+    def dirty_run(log=print):
         build.build_targets(log=log)
         m = build.stamp_shell()
         m["git_dirty"] = True
@@ -228,17 +335,17 @@ def test_a_failing_test_suite_stops_the_build_before_anything_is_built(monkeypat
     assert "=== tests FAILED; nothing built ===" in lines
 
 
-def test_run_checks_the_browser_only_when_the_page_changed_or_was_forced(monkeypatch):
+def test_run_checks_the_browser_on_every_build(monkeypatch):
     seen: list[str] = []
+    monkeypatch.setattr(build, "_fresh_state", lambda log, force=False: True)
     monkeypatch.setattr(build, "build_targets", lambda **_: {})
     monkeypatch.setattr(build, "stamp_shell", lambda: MANIFEST)
     monkeypatch.setattr(build, "check_guards", lambda html, log=print: True)
     monkeypatch.setattr(build, "verify", lambda path: seen.append("browser") or True)
     build.write_atomic(build.SHELL_PATH, "<html></html>")
     assert build.run(tests=False, log=lambda *_: None) is True
-    assert seen == []  # nothing changed on disk: no browser launch
-    assert build.run(force=True, tests=False, log=lambda *_: None) is True
-    assert seen == ["browser"]
+    assert build.run(tests=False, log=lambda *_: None) is True
+    assert seen == ["browser", "browser"]
     monkeypatch.setattr(build, "verify", lambda path: False)
     lines: list[str] = []
     assert build.run(force=True, tests=False, log=lines.append) is False
@@ -250,3 +357,29 @@ def test_a_roster_lock_for_a_played_gameweek_is_flagged():
     assert build.stale_lock_warning(13, 12) is None  # the lock for the coming week: current
     warning = build.stale_lock_warning(10, 12)
     assert warning is not None and "GW10" in warning and "rosters_gw13" in warning
+
+
+def test_a_lineup_log_short_of_the_last_gameweek_played_warns():
+    assert build.stale_lineup_log_warning(13, 13) is None
+    assert build.stale_lineup_log_warning(14, 13) is None  # edits for the coming week are already in
+    short = build.stale_lineup_log_warning(11, 13)
+    assert short is not None and "only reaches GW11" in short and "gw13/lineup_log_cumulative.csv" in short
+    missing = build.stale_lineup_log_warning(None, 13)
+    assert missing is not None and "is missing" in missing
+
+
+def test_the_lineup_log_reach_is_its_newest_gameweek(tmp_path, monkeypatch):
+    from kbp import replay
+
+    log = tmp_path / "gw09" / "lineup_log_cumulative.csv"
+    log.parent.mkdir()
+    log.write_text(
+        '"Player","Team","Position","Team","From","To","Date (CET)","Gameweek"\n'
+        '"A","ARS","M","Emperors United","Bench","Active","Mon Sep 14, 2026, 9:00AM","7"\n'
+        '"B","ARS","M","Emperors United","Active","Bench","Mon Sep 21, 2026, 9:00AM","8"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(replay, "find_lineup_log", lambda: log)
+    assert build.lineup_log_reach() == 8
+    monkeypatch.setattr(replay, "find_lineup_log", lambda: None)
+    assert build.lineup_log_reach() is None

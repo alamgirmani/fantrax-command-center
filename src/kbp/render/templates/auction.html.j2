@@ -1,0 +1,42 @@
+<style>
+#tab-auction .muted { color: var(--text-muted); }
+#tab-auction iframe.sim { width: 100%; height: 900px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+</style>
+<section id="tab-auction" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-auction" tabindex="0" hidden>
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Auction &middot; three drafts priced against the points they bought{% if a %} &middot; this season through GW{{ a.through_gw }}{% endif %}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">What a dollar buys at the auction, and who bids on what</h1>
+{% if not a %}
+  <div class="card"><p class="card-sub">No draft history loaded (data/reference/drafts_2024_2027.csv).</p></div>
+{% else %}
+  <div class="card">
+    <h2>Auction pricing &mdash; dollars per point by tier and position</h2>
+    <p class="card-sub">Every pick's bid against the points that player scored that season ({{ a.current }}: points so far, so its dollars per point fall as the season goes on). <b>Top {{ (a.top_share * 100) | round | int }}%</b> is the priciest fifth of bids in that draft. <b>r</b> is the correlation between bid and points: how much of a player's season the price predicted. Cheap per point is where the auction under-pays.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Picks</th><th class="num">Top {{ (a.top_share * 100) | round | int }}% bids</th><th class="num">The rest</th><th class="num">G</th><th class="num">D</th><th class="num">M</th><th class="num">F</th><th class="num">r(bid, pts)</th></tr></thead><tbody>
+{% for s in a.seasons %}
+{% set p = a.pricing[s] %}
+<tr><td>{{ s }}{% if s == a.current %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ p.picks }}</td><td class="num">{{ p.top | dpp }} <span class="muted" style="font-size:11px;">(${{ p.top_cut | fmt0 }}+)</span></td><td class="num">{{ p.rest | dpp }}</td>{% for pos in ['G', 'D', 'M', 'F'] %}<td class="num">{{ p.by_pos[pos] | dpp }}</td>{% endfor %}<td class="num">{{ p.r | f2 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Loyalty &mdash; who buys back their own players and their club</h2>
+    <p class="card-sub"><b>Repeat</b>: the share of a manager's draft spend on players they drafted the season before. <b>Club</b>: the club that took the largest share of their spend. Habits that hold across drafts are bidding wars you can predict, and provoke: nominate a player his old owner wants, early.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th>{% for s in a.seasons[1:] %}<th class="num">Repeat<br>{{ s }}</th>{% endfor %}{% for s in a.seasons %}<th>Top club<br>{{ s }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in a.loyalty %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>{% for s in a.seasons[1:] %}<td class="num">{{ r.repeat.get(s) | pct0 }}</td>{% endfor %}{% for s in a.seasons %}<td>{% if r.club.get(s) %}{{ r.club[s].club }} {{ r.club[s].share | pct0 }}{% else %}&mdash;{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+{% endif %}
+
+  <div class="card">
+    <h2>Draft-day simulator</h2>
+{% if simulator %}
+    <p class="card-sub">The live auction assistant, as built for the 2026-27 draft from that pre-season's player pool and projections. Its prices are draft-day reference until a 2027-28 pool exists to rebuild it on; use the two cards above for what the auction actually rewards.</p>
+    <iframe class="sim" title="Draft-day simulator" loading="lazy" srcdoc="{{ simulator }}"></iframe>
+{% else %}
+    <p class="card-sub">The simulator page (auction-legacy/reports/live_auction_app.html) is not in this checkout.</p>
+{% endif %}
+  </div>
+</section>

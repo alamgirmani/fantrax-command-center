@@ -5,15 +5,15 @@ enforces that), so a missing or malformed file is handled here, once."""
 import csv
 import json
 import re
-from functools import cache
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from kbp.ingest import fantrax_api
-from kbp.ingest.csv_parsers import canon_mgr, norm_name, to_float
+from kbp.ingest import fantrax_api, lineup_log
+from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.ingest.fantrax_api import TeamIds
+from kbp.league import League
 from kbp.paths import API_DIR, RAW_SEASON, REFERENCE, SCORING_RULES
 from kbp.records import DraftPick, Manager, Row
 
@@ -43,21 +43,29 @@ def load_draft_picks(team_ids: TeamIds, path: Path = API_DIR / "getDraftResults_
     return fantrax_api.parse_api_draft_results(json.loads(path.read_text(encoding="utf-8")), team_ids)
 
 
-@cache
+def load_lineup_log(lg: League, raw_dir: str | Path = RAW_SEASON) -> list[lineup_log.Change]:
+    """Every move in the newest lineup-change log (lineup_log.find_log), oldest first; empty without a log."""
+    log = lineup_log.find_log(raw_dir)
+    return lineup_log.parse_lineup_log(log.read_text(encoding="utf-8"), lg) if log else []
+
+
 def load_scoring_rules() -> dict[str, Any]:
     """The league's scoring rulebook (pulled from Fantrax's getLeagueInfo): {"OF": {pos: {cat: pts}}, "GK": ...}."""
     return json.loads(Path(SCORING_RULES).read_text(encoding="utf-8"))
-
-
-def load_manager_profiles() -> dict[Manager, Row]:
-    """Each manager's pre-season archetype profile, by manager name."""
-    return json.loads((REFERENCE / "manager_profiles_v2.json").read_text(encoding="utf-8"))
 
 
 def latest_api(api_dir: str | Path, pattern: str) -> Path | None:
     """The most recently dated API pull matching the pattern (highest numbers in the file name), or None."""
     files = sorted(Path(api_dir).glob(pattern), key=lambda f: [int(x) for x in re.findall(r"\d+", f.name)])
     return files[-1] if files else None
+
+
+def latest_api_for_week(api_dir: str | Path, kind: str, n: int) -> Path | None:
+    """The newest `<kind>_gw<n>.json` or `<kind>_gw<n>_<date>.json` pull. A glob like `rosters_gw1*.json` would
+    also match gw10-gw19, so the gameweek number must end where the name says it does."""
+    exact = re.compile(rf"{re.escape(kind)}_gw{n}(?:_[^.]*)?\.json")
+    files = [f for f in Path(api_dir).glob(f"{kind}_gw{n}*.json") if exact.fullmatch(f.name)]
+    return max(files, key=lambda f: [int(x) for x in re.findall(r"\d+", f.name)], default=None)
 
 
 def roster_lock_gw(api_dir: str | Path = API_DIR) -> int | None:
@@ -146,25 +154,6 @@ def load_wire_snapshot(api_dir: Path = API_DIR, players_dir: Path | None = None)
     }
 
 
-def player_key(name: str | None) -> str:
-    """Aggressive diacritic- and punctuation-insensitive name key, for joining exports that share only names."""
-    return re.sub(r"[^a-z]", "", norm_name(name))
-
-
-def load_historical_season_fpts(fname: str) -> dict[str, float]:
-    """{player_key: season-total FPts} from a players_20XX.csv end-of-season export; {} if the file is absent."""
-    path = REFERENCE / fname
-    out: dict[str, float] = {}
-    if not path.exists():
-        return out
-    with open(path, encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            fp = to_float(r.get("FPts"), None)
-            if fp is not None:
-                out[player_key(r.get("Player"))] = fp
-    return out
-
-
 def load_historical_claims(fname: str) -> list[dict[str, str]]:
     """The raw rows of a past season's claims export; [] if the file is absent."""
     path = REFERENCE / fname
@@ -174,33 +163,15 @@ def load_historical_claims(fname: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def load_auction_history() -> tuple[dict[str, dict[str, float | None]], dict[str, dict[str, float | None]]]:
-    """(season FPts, auction price) by PlayerID for the 2024-25 and 2025-26 seasons, from the pre-season history
-    exports; either is {} if its file is absent."""
-
-    def read(fname: str, prefix: str) -> dict[str, dict[str, float | None]]:
-        path = REFERENCE / fname
-        if not path.exists():
-            return {}
-        with open(path, encoding="utf-8") as f:
-            return {
-                r["PlayerID"]: {
-                    "2024-25": to_float(r.get(f"{prefix}_2425"), None),
-                    "2025-26": to_float(r.get(f"{prefix}_2526"), None),
-                }
-                for r in csv.DictReader(f)
-            }
-
-    return read("draft26_with_history.csv", "FPts"), read("fair_value_with_history.csv", "bid")
-
-
-def load_auction_spend(rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv") -> dict[Manager, float]:
+def load_auction_spend(
+    lg: League, rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv"
+) -> dict[Manager, float]:
     """Total each manager bid at the live auction: a draft-day fact that does not change when a pick is later
     dropped (the money is gone either way)."""
     spend: dict[Manager, float] = {}
     with open(rosters_csv_path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            mgr = canon_mgr(r.get("CurrentTeam"))
+            mgr = canon_mgr(r.get("CurrentTeam"), lg)
             if mgr:
                 spend[mgr] = spend.get(mgr, 0.0) + to_float(r.get("Bid"), 0.0)
     return spend
@@ -226,3 +197,30 @@ def load_prior_season_stats() -> pd.DataFrame:
     )
     prev["pid"] = prev["ID"].str.strip("*")
     return prev.set_index("pid")
+
+
+def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
+    """Every auction pick of the three drafts: {season, manager, pid, pos, club, bid}; empty without the file."""
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8") as f:
+        return [
+            {
+                "season": r["Season"],
+                "manager": canon_mgr(r["Fantasy Team"], lg),
+                "pid": r["PlayerID"],
+                "pos": (r["Pos"] or "")[:1],
+                "club": r["Team"],
+                "bid": to_float(r["Bid"], 0.0),
+            }
+            for r in csv.DictReader(f)
+        ]
+
+
+def load_season_fpts(code: str) -> dict[str, float] | None:
+    """{pid: final season points} for a past season (`2425`, `2526`), or None without its players file."""
+    path = REFERENCE / f"players_{code}.csv"
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as f:
+        return {r["PlayerID"]: to_float(r.get("FPts"), 0.0) for r in csv.DictReader(f)}

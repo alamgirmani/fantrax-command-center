@@ -109,7 +109,7 @@ def _reads_active_league(node):
 
 def test_only_the_process_edges_read_the_active_league():
     """Analysis takes a League argument. Only the code that chooses the league may read the default."""
-    allowed = {"kbp.cli", "kbp.weekly", "kbp.analytics.season", "kbp.ingest.csv_parsers", "kbp.league"}
+    allowed = {"kbp.cli", "kbp.build", "kbp.weekly", "kbp.analytics.season", "kbp.league"}
     readers = {
         name
         for name, f in q.modules()

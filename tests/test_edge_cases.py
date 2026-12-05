@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from kbp.analytics import claims, flips
+from kbp.league import LEAGUE
 
 
 def test_failed_bid_with_no_date_or_no_winner_is_reported_without_a_rival():
@@ -15,7 +16,7 @@ def test_failed_bid_with_no_date_or_no_winner_is_reported_without_a_rival():
         {"manager": "C", "player": "Nobody", "bid": 3.0, "dt": "2026-09-02 10:00"},  # nobody won him
         {"manager": "C", "player": "X", "bid": 4.0, "dt": "2026-09-02 23:00"},  # nearest claim is B's
     ]
-    out = claims.failed_bid_summary(bids, pairs)["C"]
+    out = claims.failed_bid_summary(bids, pairs, LEAGUE)["C"]
     by_bid = {m["bid"]: m for m in out["misses"]}
     assert by_bid[7.0]["wonBy"] == "A" and by_bid[3.0]["wonBy"] is None and by_bid[4.0]["wonBy"] == "B"
     assert out["numMisses"] == 3 and out["totalBidOnMisses"] == 14.0
@@ -50,16 +51,9 @@ def test_games_played_in_a_week_needs_both_cumulative_readings():
 
 
 def test_analyses_with_no_weeks_loaded_answer_empty_or_not_ready():
-    from kbp.analytics import players as ap
-    from kbp.analytics import timeline
     from kbp.domain import players as dp
     from kbp.domain import standings
 
-    assert ap.recent_window_avg("x", []) is None
-    assert ap.player_traits([], {}, min_weeks=3)["ready"] is False
-    assert ap.manager_engines({}, None) == {}
-    assert ap.engine_archetype_mismatch("m", None, "Chases Big Names") is None
-    assert timeline._total_pts("x", []) is None
     assert dp.make_season_fpts_fn(None)("x") is None
     index = {"x": {"pos": "D"}}
     dp.refresh_positions_from_live_stats(index, [])
@@ -68,47 +62,8 @@ def test_analyses_with_no_weeks_loaded_answer_empty_or_not_ready():
     assert standings.live_standings_with_real_rank([], {}) == {}
 
 
-def test_the_holding_watch_says_so_when_trait_data_is_not_ready():
-    from kbp.analytics import timeline
-
-    out = timeline.holding_too_long_watch({}, {"ready": False, "weeksLoaded": 1}, [], {})
-    assert out == {"ready": False, "weeksLoaded": 1, "weeksNeeded": 3, "rows": []}
-
-
 def test_a_standings_table_without_matchups_keeps_the_exports_own_rank():
     from kbp.domain import standings
 
     week = {"label": "GW1", "standings": {"A": {"rank": 3, "fpts": 1.0}}}
     assert standings.live_standings_with_real_rank([week], {}) == {"A": {"rank": 3, "fpts": 1.0}}
-
-
-def test_the_archetype_check_flags_a_label_against_the_live_mix_and_otherwise_stays_quiet():
-    from kbp.analytics import players as ap
-
-    def mix(premium, other):
-        return {
-            "buckets": [
-                {"tier": "Premium", "share": premium, "fpts": 10, "label": "Premium"},
-                {"tier": "Value", "share": other, "fpts": 10, "label": "Value MID"},
-            ]
-        }
-
-    big = ap.engine_archetype_mismatch("m", mix(10, 60), "Chases Big Names")
-    assert big["flag"] == "mismatch" and "Value MID" in big["note"]
-    value = ap.engine_archetype_mismatch("m", mix(60, 10), "Waiver Wizard")
-    assert value["flag"] == "mismatch" and "playing against type" in value["note"]
-    assert ap.engine_archetype_mismatch("m", mix(50, 50), "Chases Big Names")["flag"] == "no contradiction yet"
-    assert ap.engine_archetype_mismatch("m", mix(50, 50), "Calm Thinker")["flag"] == "untested on this axis"
-    assert ap.engine_archetype_mismatch("m", mix(50, 50), None)["flag"] == "untested on this axis"
-
-
-def test_manager_verdicts_cover_every_label_a_manager_can_get():
-    from kbp.analytics import timeline
-
-    tally = lambda drops, regrets: {"numDrops": drops, "regretDrops": [0] * regrets, "numAdds": 2}  # noqa: E731
-    assert timeline.manager_verdict(tally(0, 0), 0)[0] == "Passive"
-    assert timeline.manager_verdict(tally(5, 3), 1)[0] == "Impatient + sunk cost"
-    assert timeline.manager_verdict(tally(5, 3), 0)[0] == "Impatient cutter"
-    assert timeline.manager_verdict(tally(5, 0), 2)[0] == "Sunk-cost risk"
-    assert timeline.manager_verdict(tally(5, 0), 0)[0] == "Clean cutter"
-    assert timeline.manager_verdict(tally(0, 0), 1)[0] == "Barely churns"

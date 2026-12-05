@@ -54,6 +54,38 @@
 </div>
 {% endif %}
 
+{% set se = sci.slot_edge %}
+<div class="card">
+  <h2>What a slot is worth &mdash; dual-position players and positions</h2>
+  <p class="card-sub">Fantrax scores a player by the slot he fills, not his own position. A D/M player earns a defender's clean-sheet, goal, clearance and aerial points only in a D slot: across {{ se.dm.n }} D/M players with {{ sci.rules.dual_apps }}+ appearances he scored <b>{{ se.dm.gap | signed1 }}</b> points an appearance more at D than at M, better at D for {{ se.dm.better | pct0 }} of them. An M/F player gains {{ se.mf.gap | signed1 }} at M over F ({{ se.mf.better | pct0 }} of {{ se.mf.n }}). The table below is the points D/M players actually lost by being started at M (the five-defender cap may have forced some of these).</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">D/M players started at M</th><th class="num">Points lost</th></tr></thead><tbody>
+{% for r in se.misslots %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.starts }}</td><td class="num pace-hot">{{ r.cost | f1 }}</td></tr>
+{% else %}
+<tr><td colspan="3" style="color:var(--text-muted);">No D/M player has been started at M.</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if se.yours %}
+  <p class="card-sub" style="margin-top:8px;"><b>Your dual-position players</b> (points an appearance at the first slot minus the second): {% for r in se.yours %}{{ r.name }} {{ r.slots }} {{ r.gap | signed1 }} ({{ r.apps | fmt0 }} apps){{ '; ' if not loop.last }}{% endfor %}.</p>
+{% endif %}
+  <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Position (regulars, {{ sci.rules.regular }}+ apps)</th><th class="num">Points an appearance</th><th class="num">Spread (sd)</th><th class="num">Blank (1 pt or fewer)</th><th class="num">Haul (15+)</th><th class="num">Appearances</th></tr></thead><tbody>
+{% for p in sci.positions %}
+<tr><td>{{ p.pos }}</td><td class="num">{{ p.mean | f1 }}</td><td class="num">{{ p.sd | f1 }}</td><td class="num">{{ p.blank | pct0 }}</td><td class="num">{{ p.haul | pct0 }}</td><td class="num">{{ p.n | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</div>
+
+{% set ro = sci.rotation %}
+<div class="card">
+  <h2>Rotation risk &mdash; a missed week is close to a coin flip</h2>
+  <p class="card-sub">{% if ro.after_missed is not none %}For players with {{ sci.rules.rotation_apps }}+ appearances, one who played last week plays the next <b>{{ ro.after_played | pct0 }}</b> of the time; one who missed last week plays the next only <b>{{ ro.after_missed | pct0 }}</b> of the time ({{ ro.pairs | fmt0 }} week pairs). Fantrax shows no minutes, so a missed week is the earliest warning there is: start the alternative unless you know why he missed.{% else %}Needs two weeks of appearances.{% endif %}</p>
+{% if ro.absent %}
+  <p class="card-sub"><b>On your roster and missed GW{{ ro.last_week }}:</b> {% for r in ro.absent %}{{ r.name }} ({{ r.pos }}, {{ r.apps | fmt0 }} apps){{ ', ' if not loop.last }}{% endfor %}.</p>
+{% elif ro.last_week %}
+  <p class="card-sub">Everyone on your roster with an appearance this season played in GW{{ ro.last_week }}.</p>
+{% endif %}
+</div>
+
 {% set rec = edge.recency %}
 {% if rec %}
 <div class="card">
@@ -119,6 +151,37 @@
 </div>
 {% endif %}
 
+{% set sw = edge.swaps %}
+{% if not sw %}
+<div class="card">
+  <h2>Do lineup swaps pick the better player?</h2>
+  <p class="card-sub">Waiting for Fantrax's lineup-change log (Transaction History &rarr; Lineup, saved as <code>gwNN/lineup_log_cumulative.csv</code>) with enough swaps where both players played to say anything.</p>
+</div>
+{% else %}
+{% set me = sw.managers | selectattr("manager", "equalto", user) | first %}
+<div class="card">
+  <h2>Do lineup swaps pick the better player?</h2>
+  <p class="card-sub">Every swap in Fantrax's lineup log (one player benched and one brought in by the same manager in the same minute), scored as the points of the player brought in minus the player benched that gameweek. Only swaps where <strong>both players played</strong> count ({{ sw.league.n }} swaps), so a swap is not credited for guessing who would play, only for choosing between two who did. Across the league a swap gains {{ sw.league.mean | signed1 }} points (90% interval {{ sw.league.lo | signed1 }} to {{ sw.league.hi | signed1 }}) and helps {{ sw.league.helped | pct0 }} of the time; a coin flip between the same two players does as well {{ sw.league.p | pct0 }} of the time.{% if me %} {{ user }}: {{ me.mean | signed1 }} per swap over {{ me.n }} swaps (90% interval {{ me.lo | signed1 }} to {{ me.hi | signed1 }}).{% endif %} Trust the interval, not the rank: a manager with a handful of swaps can top the table by chance.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Swaps</th><th class="num">Gain per swap</th><th class="num">90% interval</th><th class="num">Helped</th><th>Read</th></tr></thead><tbody>
+{% for r in sw.managers %}
+{% set tag = {'few': ('pace-normal', 'too few swaps to say'), 'gains': ('pace-cold', 'picks the better player'), 'loses': ('pace-hot', 'picks the worse player'), 'unclear': ('pace-normal', 'not separable from zero')}[r.read] %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.mean | signed1 }}</td><td class="num">{{ r.lo | signed1 }} to {{ r.hi | signed1 }}</td><td class="num">{{ r.helped | pct0 }}</td><td class="{{ tag[0] }}">{{ tag[1] }}</td></tr>
+{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
+{% set br = edge.rescue %}
+{% if br %}
+<div class="card">
+  <h2>What does the bench give back? &mdash; autosub points</h2>
+  <p class="card-sub">When a starter does not play, the league's autosub brings in the bench player with the most points who can play one of his listed positions. On weeks where the stored lineup, after autosubs, reproduces the official score, this is what each bench scored that way, and how many starters who did not play had nobody to cover them. The league average is {{ br.league_per_week | f1 }} points a week. A bench earns these points by holding players who play every week and can cover several positions, not by holding high scorers. Each manager has had only a few autosubs, so read this as what happened, not as a skill.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Weeks</th><th class="num">Autosubs</th><th class="num">Points from autosubs</th><th class="num">Per week</th><th class="num">Absent starters with no cover</th></tr></thead><tbody>
+  {% for r in br.managers %}<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.weeks }}</td><td class="num">{{ r.subs }}</td><td class="num">{{ r.pts | f1 }}</td><td class="num"><b>{{ r.per_week | f1 }}</b></td><td class="num">{{ r.uncovered }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
 {% set ca = edge.alpha %}
 {% if ca %}
 <div class="card">
@@ -133,22 +196,6 @@
 </div>
 {% endif %}
 
-{% set d = edge.defense %}
-{% if d %}
-<div class="card">
-  <h2>Defender and keeper reality check</h2>
-  <p class="card-sub">Clean sheets pay 7 (defender), 8 (keeper), 1 (midfielder), 0 (forward); each goal against costs a defender 2. Tests whether those outcomes repeat, so you know whether to pay for last month's clean sheets.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Measure</th><th class="num">Value</th><th>Reading</th></tr></thead><tbody>
-<tr><td>Defender: clean sheets minus goals-against, as a share of his points</td><td class="num">{{ "%+.0f" | format(d.defender_net_share * 100) }}%</td><td>Near zero means the league-average defender earns his points from actions, not from his team keeping clean sheets.</td></tr>
-<tr><td>Defender: clean sheets + goals-against, week-to-week repeat r</td><td class="num">{{ d.defender_defense[0] | f2 }}</td><td>{{ d.defender_defense[1] }} defenders. Low means a defender's defensive outcomes do not carry from one stretch to the next.</td></tr>
-<tr><td>Defender: actions (interceptions, tackles, clearances, aerials, key passes), repeat r</td><td class="num">{{ d.defender_actions[0] | f2 }}</td><td>High means volume actions are a role and repeat.</td></tr>
-<tr><td>Defender: goals scored, repeat r</td><td class="num">{{ d.defender_goals[0] | f2 }}</td><td>Near zero means a defender's goals are luck.</td></tr>
-<tr><td>Defender: total points, repeat r</td><td class="num">{{ d.defender_total[0] | f2 }}</td><td>{{ d.defender_total[1] }} defenders.</td></tr>
-<tr><td>Goalkeeper: total points, repeat r</td><td class="num">{{ d.keeper_total[0] | f2 }}</td><td>{{ d.keeper_total[1] }} keepers. Low means keeper points barely repeat.</td></tr>
-<tr><td>Club clean-sheet rate, repeat r</td><td class="num">{{ d.club_clean_sheets[0] | f2 }}</td><td>{{ d.club_clean_sheets[1] }} clubs, odd vs even weeks. Low means a club's clean sheets this month tell you little about the next.</td></tr>
-</tbody></table></div>
-</div>
-{% endif %}
 
   <div class="card">
     <h2>Schedule luck &mdash; real head-to-head</h2>

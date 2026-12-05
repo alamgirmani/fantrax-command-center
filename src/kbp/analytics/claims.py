@@ -7,6 +7,7 @@ from typing import Any
 
 from kbp.domain.rules import SeasonFptsFn, classify_claim_pool
 from kbp.ingest.csv_parsers import PlayerNameIndex, canon_mgr
+from kbp.league import League
 from kbp.records import ClaimPair, FailedBid, Manager, Pid, Row
 
 
@@ -149,7 +150,9 @@ def _miss_row(fb: FailedBid, mgr: Manager, by_player: Mapping[str | None, Sequen
     }
 
 
-def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair]) -> dict[Manager, Row]:
+def failed_bid_summary(
+    failed_bids: Sequence[FailedBid] | None, claim_pairs: Sequence[ClaimPair], lg: League
+) -> dict[Manager, Row]:
     """Per manager, the claims that lost the bid war (the export leaves their gameweek blank). They are not
     counted as adds or moves anywhere, since claim_pairs holds executed claims only; here they are a behavioural
     signal of their own: who is aggressive but losing, and who never tries.
@@ -160,7 +163,7 @@ def failed_bid_summary(failed_bids: Sequence[FailedBid] | None, claim_pairs: Seq
     by_player = _successful_claims_by_player(claim_pairs)
     out: dict[Manager, Row] = {}
     for fb in failed_bids or []:
-        mgr = canon_mgr(fb.get("manager"))
+        mgr = canon_mgr(fb.get("manager"), lg)
         d = out.setdefault(mgr, {"numMisses": 0, "totalBidOnMisses": 0.0, "misses": []})
         d["numMisses"] += 1
         d["totalBidOnMisses"] += fb.get("bid") or 0.0

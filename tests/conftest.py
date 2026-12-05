@@ -59,11 +59,11 @@ def lg():
 
 
 @pytest.fixture(scope="session")
-def players(state):
+def players(state, lg):
     from kbp.domain import players as dplayers
     from kbp.ingest import state_io
 
-    pl = state_io.build_players_index()
+    pl = state_io.build_players_index(lg)
     pl = dplayers.current_index(pl, state)
     return pl
 

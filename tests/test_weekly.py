@@ -3,11 +3,12 @@ these run it end to end on a copy of the frozen state so that cannot happen agai
 
 import json
 import shutil
+from datetime import datetime
 
 import pytest
 
 from kbp import weekly
-from kbp.ingest import fantrax_api, state_io
+from kbp.ingest import fantrax_api, lineup_log, state_io
 from kbp.paths import API_DIR, STATE_PATH
 
 
@@ -158,6 +159,19 @@ def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingeste
     assert gws[1] in fresh["matchups"]  # filled in
 
 
+def test_the_coming_gameweeks_zero_zero_block_is_not_stored(ingested, lg, tmp_path):
+    """Regression: from GW13 the standings export also lists the next gameweek's fixtures at 0-0. Stored, it read as
+    a played week of draws (Next Opponent's "last meeting" showed the coming game as 0-0)."""
+    fresh, _, _path = ingested
+    text = (GW9 / "standings.csv").read_text(encoding="utf-8")
+    coming = '"Gameweek 10"\n"Away","FPts","Home","FPts"\n"Feviquick 11","0","Emperors United","0"\n\n'
+    first_block = text.index('"Gameweek ')
+    export = tmp_path / "standings.csv"
+    export.write_text(text[:first_block] + coming + text[first_block:], encoding="utf-8")
+    weekly._ingest_matchups(fresh, "GW9", weekly.WeekInputs(matchups_csv=export), lg)
+    assert "GW10" not in fresh["matchups"] and "GW9" in fresh["matchups"]
+
+
 def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logged(state_copy, caplog):
     stored = json.loads(state_copy.read_text(encoding="utf-8"))
     stored["matchups"]["GW4"][0]["awayFPts"] += 3
@@ -168,15 +182,80 @@ def test_a_matchup_score_that_disagrees_with_the_standings_is_corrected_and_logg
     assert any("reconciled with standings" in r.getMessage() for r in caplog.records)
 
 
-def test_bench_watch_is_recounted_from_the_stored_lineups(state):
+def test_bench_watch_is_recounted_from_the_stored_lineups(lg, state):
     import copy
 
     from kbp.domain import players as dplayers
 
     fresh = copy.deepcopy(state)
     fresh["bench_watch"] = {"Someone": {"x": {"name": "stale", "pos": "M", "weeksFlagged": 9, "gws": []}}}
-    index = dplayers.with_live_players(state_io.build_players_index(), fresh["player_weeks"])
+    index = dplayers.with_live_players(state_io.build_players_index(lg), fresh["player_weeks"])
     weekly.rebuild_bench_watch(fresh, index)
     assert "Someone" not in fresh["bench_watch"]
     flagged = [e for m in fresh["bench_watch"].values() for e in m.values()]
     assert all(e["weeksFlagged"] == len(e["gws"]) >= 1 for e in flagged)
+
+
+def test_a_final_lineup_with_its_autosub_batch_undone_beats_the_pre_week_pull(state_copy, lg):
+    """Fantrax's lineup after the gameweek has the autosubs in it; the batch's rows in the lineup log take them out,
+    and what is left is the XI the manager set, stored with the slot each player filled."""
+    obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text(encoding="utf-8"))
+    rosters = fantrax_api.parse_api_team_rosters(obj, lg.team_ids)
+    mgr, items = next(iter(rosters.items()))
+    index = state_io.build_players_index(lg)
+    out = next(i for i in items if i["status"] == "ACTIVE" and i["playerId"] in index)
+    into = next(i for i in items if i["status"] == "RESERVE" and i["playerId"] in index)
+    final = {
+        **rosters,
+        mgr: [{**i, "status": "RESERVE" if i is out else "ACTIVE" if i is into else i["status"]} for i in items],
+    }
+    at = datetime(2026, 11, 10, 5, 0)
+    batch = [
+        lineup_log.LogRow(
+            mgr,
+            index[out["playerId"]]["name"],
+            index[out["playerId"]]["team"],
+            at,
+            10,
+            ("Active", None),
+            ("Bench", None),
+        ),
+        lineup_log.LogRow(
+            mgr,
+            index[into["playerId"]]["name"],
+            index[into["playerId"]]["team"],
+            at,
+            10,
+            ("Bench", "M"),
+            ("Active", None),
+        ),
+    ]
+    inputs = weekly.WeekInputs(
+        api_rosters={mgr: []},  # a pull is there too, and loses
+        api_final_rosters=final,
+        api_final_rosters_file="final_rosters_gw10.json",
+        lineup_batch={mgr: batch},
+    )
+    state, _ = weekly.run_weekly_update("GW10", inputs, state_path=state_copy)
+    xi = set(state["starting_xi"]["GW10"][mgr])
+    assert out["playerId"] in xi and into["playerId"] not in xi and len(xi) == 11
+    assert state["lineup_slots"]["GW10"][mgr][into["playerId"]] == "M"
+    assert state["provenance"]["lineups"]["GW10"][mgr] == {"kind": "api_final", "file": "final_rosters_gw10.json"}
+
+
+def test_fantraxs_final_record_of_a_week_is_never_overridden(ingested, lg):
+    """A final_matchups pull is taken once stat corrections stopped counting, so it is the official score (ADR 0013).
+    Neither the export's restated block nor the standings' week-on-week change may replace it: a standings snapshot
+    taken before GW3's corrections landed moved up to three points into GW4."""
+    fresh, _, _path = ingested
+    official = [{**r, "awayFPts": r["awayFPts"] + 1.0} for r in fresh["matchups"]["GW9"]]
+    inputs = weekly.WeekInputs(
+        api_matchups=official,
+        api_matchups_file="final_matchups_gw9.json",
+        api_matchups_final=True,
+        matchups_csv=GW9 / "standings.csv",
+    )
+    weekly._ingest_matchups(fresh, "GW9", inputs, lg)
+    assert fresh["provenance"]["matchups"]["GW9"]["kind"] == "api_final"
+    assert not [n for n in state_io.reconcile_matchups_with_standings(fresh) if n.startswith("GW9 ")]
+    assert [r["awayFPts"] for r in fresh["matchups"]["GW9"]] == [r["awayFPts"] for r in official]

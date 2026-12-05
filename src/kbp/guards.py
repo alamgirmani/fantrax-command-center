@@ -9,6 +9,66 @@ from kbp.records import Log
 
 REGRESSION_GUARD = [
     (
+        "This week's sharpest findings",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- pre-season archetype labels tested with a keyword heuristic",
+    ),
+    (
+        "Archetype scorecard &mdash; all 10 managers",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- pre-season archetype labels tested with a keyword heuristic",
+    ),
+    (
+        "Engine vs. archetype &mdash; does the label match what's actually producing?",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- pre-season archetype labels tested with a keyword heuristic",
+    ),
+    (
+        "Outcome-flipping decisions &mdash; lineup calls that changed a result",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- hindsight; 'Do lineup swaps pick the better player?' measures lineup calls properly",
+    ),
+    (
+        "Manager engines &mdash; who's gaining points using what type of players",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- heuristic player-type labels; weekly points barely repeat (ICC 0.10-0.25)",
+    ),
+    (
+        "Player traits &mdash; streamer / game-changer / workhorse",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- heuristic labels on weekly points that are ~90% noise",
+    ),
+    (
+        "Manager drop-pattern scorecard",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- driven by claim volume, not decision quality; replaced by 'Adds against drops'",
+    ),
+    (
+        "Patient hunters &mdash; free-agent snipes vs. paid bids",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- descriptive tally; the bid-market card measures what bidding costs",
+    ),
+    (
+        "The regret list &mdash; biggest let-go's league-wide",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- hindsight list",
+    ),
+    (
+        "Reactive pickups &mdash; paid a premium for proven production",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- replaced by the hot-hand tax card (before/after rates, chase index)",
+    ),
+    (
+        "Holding-too-long watch",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- flagged injured stars as 0.0 holds; rotation risk covers missed weeks",
+    ),
+    (
+        "Place after every gameweek",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- methodology, not analysis",
+    ),
+    (
+        "Which method is better? Simulated seasons with a known best team",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- methodology, not analysis",
+    ),
+    (
+        "Defender and keeper reality check",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- duplicate of the points-DNA and club cards",
+    ),
+    (
+        "Auction $ vs waiver $: live cross-check",
+        "cut outright 2026-12-05 (user: trim the fat, more science) -- duplicate of the live cost-points list",
+    ),
+    (
         "Bias Map is now live &mdash; testing archetypes, not restating projections",
         "cut outright 2026-11-03 (user: only dynamic content) -- intro prose, static",
     ),
@@ -108,28 +168,7 @@ REGRESSION_GUARD = [
 ]
 
 UNIQUE_CARD_TITLES = [
-    "Archetype scorecard &mdash; all 10 managers",
-    "Auction $ vs waiver $: live cross-check",
-    "Bid-loss pattern &mdash; who keeps losing, and to whom",
-    "Engine vs. archetype &mdash; does the label match what's actually producing?",
-    "Wire board &mdash; best unowned players by expected points",
-    "Is the table skill or noise? &mdash; and what a point is worth",
-    "Where outfield points come from &mdash; what repeats and what is luck",
-    "Does last week's score predict next week?",
-    "Which stretch of games predicts next week? &mdash; windows, shrinkage and the pre-season model",
-    "Club and player &mdash; do they move together, and can you use it?",
-    "Who actually adds value on the wire? &mdash; claim alpha",
-    "Defender and keeper reality check",
-    "How these odds have done",
-    "Same-club keeper and defenders &mdash; one bet placed twice",
-    "Which line decides matches?",
-    "Holding-too-long watch",
-    "Live cost-points list &amp; auction/waiver efficiency",
-    "Manager drop-pattern scorecard",
-    "Manager engines &mdash; who's gaining points using what type of players",
-    "Outcome-flipping decisions &mdash; lineup calls that changed a result",
-    "Patient hunters &mdash; free-agent snipes vs. paid bids",
-    "Place after every gameweek",
+    # Next Opponent
     "The read on your next opponent",
     "Where the game is decided, line by line",
     "Your lineup against them",
@@ -137,15 +176,38 @@ UNIQUE_CARD_TITLES = [
     "Your squad",
     "How each side has scored",
     "How they run their team",
-    "Where each table finishes",
-    "Player traits &mdash; streamer / game-changer / workhorse",
-    "Reactive pickups &mdash; paid a premium for proven production",
-    "Season budget remaining",
-    "Which method is better? Simulated seasons with a known best team",
+    "How these odds have done",
+    # Edge Lab
+    "Is the table skill or noise? &mdash; and what a point is worth",
+    "Where outfield points come from &mdash; what repeats and what is luck",
+    "What a slot is worth &mdash; dual-position players and positions",
+    "Rotation risk &mdash; a missed week is close to a coin flip",
+    "Does last week's score predict next week?",
+    "Which stretch of games predicts next week? &mdash; windows, shrinkage and the pre-season model",
+    "Club and player &mdash; do they move together, and can you use it?",
+    "Same-club keeper and defenders &mdash; one bet placed twice",
+    "Which line decides matches?",
+    "Do lineup swaps pick the better player?",
+    "What does the bench give back? &mdash; autosub points",
+    "Who actually adds value on the wire? &mdash; claim alpha",
     "Schedule luck &mdash; real head-to-head",
-    "The regret list &mdash; biggest let-go's league-wide",
+    # League Tables
     "The tables after any gameweek",
-    "This week's sharpest findings",
+    "Where each table finishes",
+    # Wire & Spend
+    "Wire board &mdash; best unowned players by expected points",
+    "Live cost-points list &amp; auction/waiver efficiency",
+    # Manager Behaviour
+    "The hot-hand tax &mdash; who buys players at their peak",
+    "Adds against drops &mdash; did the move pay over the next four weeks?",
+    "The bid market &mdash; what winning a contested claim cost",
+    "Season budget remaining",
+    "Bid-loss pattern &mdash; who keeps losing, and to whom",
+    "Habits that last &mdash; the same managers, three seasons",
+    # Auction
+    "Auction pricing &mdash; dollars per point by tier and position",
+    "Loyalty &mdash; who buys back their own players and their club",
+    "Draft-day simulator",
 ]
 
 

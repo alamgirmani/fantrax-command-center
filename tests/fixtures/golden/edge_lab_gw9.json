@@ -89,33 +89,6 @@
     "n": 117,
     "paid": 1.626395288288253
   },
-  "defense": {
-    "club_clean_sheets": [
-      0.219825688948604,
-      20
-    ],
-    "defender_actions": [
-      0.5319871742736062,
-      88
-    ],
-    "defender_defense": [
-      0.32444107252140236,
-      88
-    ],
-    "defender_goals": [
-      -0.06205188977672233,
-      88
-    ],
-    "defender_net_share": -0.04311186019693072,
-    "defender_total": [
-      0.41568712048080525,
-      88
-    ],
-    "keeper_total": [
-      0.18830596402029914,
-      18
-    ]
-  },
   "dna": {
     "goals_r": 0.10784500099406084,
     "luck_share": 0.28243221852881983,
@@ -271,12 +244,12 @@
         "won": 0.5652173913043478
       },
       {
-        "hi": 0.546354964658097,
+        "hi": 0.5448923955571622,
         "line": "D",
-        "lo": 0.19104567406360495,
+        "lo": 0.18863499624438804,
         "name": "Defence",
-        "sd": 22.096101752693993,
-        "share": 0.38101790032798116,
+        "sd": 22.053841573892555,
+        "share": 0.37842929999734237,
         "won": 0.6956521739130435
       },
       {
@@ -302,8 +275,8 @@
   },
   "recency": {
     "ciLast": [
-      0.08974389940653005,
-      0.21335770038504587
+      0.08974389940653014,
+      0.21335770038504592
     ],
     "n": 1178,
     "rows": [
@@ -351,8 +324,93 @@
       }
     ],
     "significant": true,
-    "wLast": 0.1437677758858173,
+    "wLast": 0.14376777588581777,
     "wSeason": 0.28173344739211764
+  },
+  "rescue": {
+    "league_per_week": 2.1184210526315788,
+    "managers": [
+      {
+        "manager": "Sutta_Vada_London",
+        "per_week": 4.71875,
+        "pts": 37.75,
+        "subs": 3,
+        "uncovered": 1,
+        "weeks": 8
+      },
+      {
+        "manager": "Masters xi",
+        "per_week": 4.6,
+        "pts": 23.0,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 5
+      },
+      {
+        "manager": "TrustTheProcessFC",
+        "per_week": 4.0,
+        "pts": 12.0,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 3
+      },
+      {
+        "manager": "Red Pichu1117",
+        "per_week": 3.6875,
+        "pts": 29.5,
+        "subs": 2,
+        "uncovered": 0,
+        "weeks": 8
+      },
+      {
+        "manager": "Pontifex \u269c\ufe0f",
+        "per_week": 1.7916666666666667,
+        "pts": 10.75,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 6
+      },
+      {
+        "manager": "Grey Wardens",
+        "per_week": 0.6,
+        "pts": 3.0,
+        "subs": 1,
+        "uncovered": 0,
+        "weeks": 5
+      },
+      {
+        "manager": "Emperors United",
+        "per_week": 0.4166666666666667,
+        "pts": 2.5,
+        "subs": 1,
+        "uncovered": 1,
+        "weeks": 6
+      },
+      {
+        "manager": "Goal Digger's XI",
+        "per_week": 0.375,
+        "pts": 2.25,
+        "subs": 1,
+        "uncovered": 1,
+        "weeks": 6
+      },
+      {
+        "manager": "Feviquick 11",
+        "per_week": 0.0,
+        "pts": 0,
+        "subs": 0,
+        "uncovered": 0,
+        "weeks": 5
+      },
+      {
+        "manager": "Building Contrect",
+        "per_week": 0.0,
+        "pts": 0,
+        "subs": 0,
+        "uncovered": 0,
+        "weeks": 5
+      }
+    ]
   },
   "schedule_luck": [
     {
@@ -597,6 +655,7 @@
     "spread_gain": 0.02709087214106809,
     "weekly_sd": 18.91088588454469
   },
+  "swaps": null,
   "weeks_loaded": [
     "GW1",
     "GW2",

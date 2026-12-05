@@ -15,6 +15,7 @@ from kbp.ingest import provenance
 from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, matchup_results, to_float
 from kbp.ingest.migrations import migrate
 from kbp.ingest.schema import SCHEMA_VERSION, validate_state
+from kbp.league import League
 from kbp.paths import RAW_SEASON, REFERENCE
 from kbp.records import (
     GwLabel,
@@ -82,13 +83,15 @@ def reconcile_matchups_with_standings(state: SeasonState, tol: float = 0.01) -> 
     Fantrax's matchup page and its standings disagree after the fact (GW3 and GW4 differ by up to ~3 points per
     team), and the league table is what counts. So wherever two consecutive standings snapshots exist, the
     standings win: the score becomes the change in FPts and the result is recomputed from it. Weeks without a
-    snapshot pair are left alone. Returns one note per score changed."""
+    snapshot pair are left alone, and so are weeks whose scores are Fantrax's final record: a standings snapshot can be
+    taken before that week's stat corrections land, which moves a point or two into the next week's change, while the
+    final record has them where they belong (ADR 0013). Returns one note per score changed."""
     snapshots = {w["label"]: w["standings"] for w in state["standings_weeks"]}
     notes: list[str] = []
     for label in state["matchups"]:
         number = gameweek.number(label)
         now, before = snapshots.get(label), snapshots.get(gameweek.label((number or 0) - 1))
-        if now is not None and (before is not None or number == 1):
+        if now is not None and (before is not None or number == 1) and not provenance.is_final(state, label):
             notes += _reconcile_week(state, label, now, before, tol)
     return notes
 
@@ -101,6 +104,7 @@ def _set_lineup(
     state["team_rosters"][gw_label][mgr] = roster_pids
     state["starting_xi"][gw_label][mgr] = starter_pids
     state["starting_xi_unmatched"][gw_label][mgr] = []
+    state.setdefault("lineup_slots", {}).setdefault(gw_label, {}).pop(mgr, None)  # stale once the lineup changes
 
 
 def ingest_rebuilt_lineups(
@@ -136,6 +140,9 @@ def ingest_team_rosters_from_api(
     for mgr, items in api_rosters.items():
         starters = [it["playerId"] for it in items if it.get("status") == "ACTIVE"]
         _set_lineup(state, gw_label, mgr, [it["playerId"] for it in items], starters)
+        slots = {it["playerId"]: pos for it in items if (pos := it.get("pos"))}
+        if slots:
+            state.setdefault("lineup_slots", {}).setdefault(gw_label, {})[mgr] = slots
     return state
 
 
@@ -175,7 +182,7 @@ def _unowned_player(pid: Pid, r: Mapping[str, str]) -> Player:
     }
 
 
-def _owned_player(pid: Pid, r: Mapping[str, str], fair_value: Mapping[str, Any]) -> Player:
+def _owned_player(pid: Pid, r: Mapping[str, str], fair_value: Mapping[str, Any], lg: League) -> Player:
     """An auctioned player on a roster, with the preseason fair value if one was computed."""
     return {
         "id": pid,
@@ -184,7 +191,7 @@ def _owned_player(pid: Pid, r: Mapping[str, str], fair_value: Mapping[str, Any])
         "pos": r.get("PrimaryPos_now") or r.get("Pos") or r.get("Position") or "",
         "posEligible": _parse_pos_eligible(r.get("Position")),
         "owned": True,
-        "owner": canon_mgr(r.get("CurrentTeam")),
+        "owner": canon_mgr(r.get("CurrentTeam"), lg),
         "bid": to_float(r.get("Bid"), None),
         "fairValue": fair_value.get("fairValue"),
         "verdict": fair_value.get("verdict"),
@@ -194,6 +201,7 @@ def _owned_player(pid: Pid, r: Mapping[str, str], fair_value: Mapping[str, Any])
 
 
 def build_players_index(
+    lg: League,
     rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv",
     fair_value_csv_path: Path = REFERENCE / "fair_value_v3_full.csv",
     free_agents_csv_path: Path = RAW_SEASON / "free_agent_pool_2627.csv",
@@ -214,7 +222,7 @@ def build_players_index(
     for r in _csv_rows(rosters_csv_path):
         pid = _row_pid(r)
         if pid:
-            players[pid] = _owned_player(pid, r, fv_by_pid.get(pid, {}))
+            players[pid] = _owned_player(pid, r, fv_by_pid.get(pid, {}), lg)
     layers = [free_agents_csv_path]
     if os.path.exists(extra_universe_csv_path):
         layers.append(extra_universe_csv_path)
@@ -250,6 +258,7 @@ def build_empty_state() -> SeasonState:
         "starting_xi": {},  # {gwLabel: {manager: [pid, ...]}}
         "starting_xi_unmatched": {},  # {gwLabel: {manager: [nameNotFound, ...]}}
         "team_rosters": {},  # {gwLabel: {manager: [pid, ...]}} full roster (Act+Res) from Team Roster exports
+        "lineup_slots": {},  # {gwLabel: {manager: {pid: slot}}} where each played (G/D/M/F), from API lineups
         "bench_watch": {},  # {manager: {pid: {name, pos, weeksFlagged, gws}}} — multi-week bench-outscored-starter tracker
         "matchups": {},  # {gwLabel: [Matchup, ...]}
         "provenance": provenance.empty(),  # where each lineup and matchup score came from

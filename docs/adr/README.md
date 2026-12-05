@@ -10,7 +10,7 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 |---|----------|--------|
 | [0001](0001-flat-file-state-with-schema-versions.md) | The season state is one validated JSON file, versioned and migrated on load | Accepted |
 | [0002](0002-layering-enforced-by-tests.md) | Layering, an acyclic import graph and pure analytics are enforced by tests | Accepted |
-| [0003](0003-standings-are-authoritative-for-matchups.md) | The standings, not the matchup page, decide a week's score | Accepted |
+| [0003](0003-standings-are-authoritative-for-matchups.md) | The standings, not the matchup page, decide a week's score | Superseded by 0013 where a final record exists |
 | [0004](0004-lineups-rebuilt-from-the-lineup-log.md) | Starting XIs are rebuilt from the lineup-change log and kept only if they reproduce the score | Accepted |
 | [0005](0005-incremental-build-by-content-hash.md) | The build is incremental by content hash and stamps what it was made from | Accepted |
 | [0006](0006-provenance-for-stored-values.md) | Every stored lineup and matchup week records where it came from | Accepted |
@@ -20,3 +20,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0010](0010-ghost-opponent-tables-compared-by-simulation.md) | Ghost-opponent (mean and median) league tables, compared by simulating seasons with a known best team | Accepted |
 | [0011](0011-fixture-cycle-season-projection-and-next-opponent-report.md) | The fixed fixture cycle, the end-of-season projection and the next-opponent report | Accepted |
 | [0012](0012-forecast-log-and-opponent-lineup-habits.md) | Forecasts are logged before the games and scored after; the opponent's lineup habits adjust his projection | Accepted |
+| [0013](0013-fantraxs-final-record-decides-a-finished-week.md) | Fantrax's final record, when it exists, decides a finished week's score | Accepted |

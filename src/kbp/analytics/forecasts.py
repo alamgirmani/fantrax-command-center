@@ -47,7 +47,7 @@ def week_forecast(season: Season) -> Row | None:
     if cycle is None or wire is None or gw > season.league.season_gws:
         return None
     scores = luck_tables.week_scores(state["matchups"])
-    _squads, players, _unprojected, _offset = next_opponent.projected_squads(state, wire, scores)
+    _squads, players, _unprojected, _offset = next_opponent.projected_squads(state, wire, scores, season.league)
     games = [_game(players, scores, a, b) for a, b in schedule.pairings(cycle, gw)]
     return {"gw": gameweek.label(gw), "through_gw": gw - 1, "games": [g for g in games if g]}
 

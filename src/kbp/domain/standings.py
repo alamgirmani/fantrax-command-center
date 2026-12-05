@@ -157,37 +157,6 @@ def live_standings_with_real_rank(
     return {team: {**row, "rank": real_rank.get(team, row["rank"])} for team, row in base.items()}
 
 
-def blended_team_ranks(
-    projected: Sequence[Mapping[str, Any]], live_standings: Mapping[Manager, Any], elapsed_gw: int, k: float
-) -> list[Row]:
-    """Preseason rank (from projected win%) blended with the live rank, the live share growing with the games
-    played: elapsed / (k + elapsed). Each row has projRank, liveRank, blendedRank (lower is better), blendedPos
-    and liveWeightPct; rows come best first."""
-    proj_rank_by_team = {row["team"]: i + 1 for i, row in enumerate(sorted(projected, key=lambda r: -r["winPct"]))}
-    live_weight_pct = round(100 * elapsed_gw / (k + elapsed_gw), 0) if elapsed_gw else 0
-    out: list[Row] = []
-    for team, proj_rank in proj_rank_by_team.items():
-        live = live_standings.get(team)
-        live_rank = live.get("rank") if live else None
-        if live_rank and elapsed_gw:
-            blended = (k * proj_rank + elapsed_gw * live_rank) / (k + elapsed_gw)
-        else:
-            blended = float(proj_rank)
-        out.append(
-            {
-                "team": team,
-                "projRank": proj_rank,
-                "liveRank": live_rank,
-                "blendedRank": round(blended, 2),
-                "liveWeightPct": live_weight_pct if live_rank else 0,
-            }
-        )
-    out.sort(key=lambda r: r["blendedRank"])
-    for i, r in enumerate(out):
-        r["blendedPos"] = i + 1
-    return out
-
-
 # ---- a gameweek with no export of its own ----
 
 _MIRROR_TOL = 6.0  # most a pair's points scored and conceded may disagree by and still be one matchup

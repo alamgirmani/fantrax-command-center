@@ -1,0 +1,736 @@
+{
+  "bid_loss": [
+    {
+      "is_user": false,
+      "manager": "Goal Digger's XI",
+      "misses": 1,
+      "tell": {
+        "kind": "no_repeat"
+      },
+      "total_bid": 510.0
+    },
+    {
+      "is_user": false,
+      "manager": "Building Contrect",
+      "misses": 1,
+      "tell": {
+        "kind": "no_repeat"
+      },
+      "total_bid": 488.0
+    },
+    {
+      "is_user": true,
+      "manager": "Emperors United",
+      "misses": 4,
+      "tell": {
+        "kind": "no_repeat"
+      },
+      "total_bid": 414.0
+    },
+    {
+      "is_user": false,
+      "manager": "Masters xi",
+      "misses": 6,
+      "tell": {
+        "count": 2,
+        "kind": "rival",
+        "rival": "Emperors United",
+        "total": 6
+      },
+      "total_bid": 340.0
+    },
+    {
+      "is_user": false,
+      "manager": "TrustTheProcessFC",
+      "misses": 6,
+      "tell": {
+        "kind": "no_repeat"
+      },
+      "total_bid": 268.0
+    },
+    {
+      "is_user": false,
+      "manager": "Red Pichu1117",
+      "misses": 4,
+      "tell": {
+        "count": 2,
+        "kind": "rival",
+        "rival": "TrustTheProcessFC",
+        "total": 4
+      },
+      "total_bid": 41.0
+    },
+    {
+      "is_user": false,
+      "manager": "Grey Wardens",
+      "misses": 5,
+      "tell": {
+        "count": 2,
+        "kind": "rival",
+        "rival": "Feviquick 11",
+        "total": 5
+      },
+      "total_bid": 31.0
+    },
+    {
+      "is_user": false,
+      "manager": "Pontifex \u269c\ufe0f",
+      "misses": 1,
+      "tell": {
+        "kind": "no_repeat"
+      },
+      "total_bid": 9.0
+    },
+    {
+      "is_user": false,
+      "manager": "Feviquick 11",
+      "misses": 0,
+      "tell": {
+        "kind": "no_record"
+      },
+      "total_bid": 0
+    },
+    {
+      "is_user": false,
+      "manager": "Sutta_Vada_London",
+      "misses": 0,
+      "tell": {
+        "kind": "no_record"
+      },
+      "total_bid": 0
+    }
+  ],
+  "budget": [
+    {
+      "auction_spend": 919.0,
+      "low": false,
+      "manager": "Red Pichu1117",
+      "remaining": 33.0,
+      "trade_net": 0.0,
+      "waiver_spend": 548.0
+    },
+    {
+      "auction_spend": 995.0,
+      "low": false,
+      "manager": "Feviquick 11",
+      "remaining": 296.0,
+      "trade_net": -90.0,
+      "waiver_spend": 119.0
+    },
+    {
+      "auction_spend": 992.0,
+      "low": false,
+      "manager": "Masters xi",
+      "remaining": 301.0,
+      "trade_net": 0.0,
+      "waiver_spend": 207.0
+    },
+    {
+      "auction_spend": 996.0,
+      "low": false,
+      "manager": "Grey Wardens",
+      "remaining": 302.0,
+      "trade_net": 0.0,
+      "waiver_spend": 202.0
+    },
+    {
+      "auction_spend": 999.0,
+      "low": false,
+      "manager": "TrustTheProcessFC",
+      "remaining": 304.0,
+      "trade_net": 0.0,
+      "waiver_spend": 197.0
+    },
+    {
+      "auction_spend": 961.0,
+      "low": false,
+      "manager": "Pontifex \u269c\ufe0f",
+      "remaining": 319.0,
+      "trade_net": 0.0,
+      "waiver_spend": 220.0
+    },
+    {
+      "auction_spend": 999.0,
+      "low": false,
+      "manager": "Emperors United",
+      "remaining": 383.0,
+      "trade_net": 0.0,
+      "waiver_spend": 118.0
+    },
+    {
+      "auction_spend": 991.0,
+      "low": false,
+      "manager": "Sutta_Vada_London",
+      "remaining": 509.0,
+      "trade_net": 0.0,
+      "waiver_spend": 0.0
+    },
+    {
+      "auction_spend": 859.0,
+      "low": false,
+      "manager": "Goal Digger's XI",
+      "remaining": 515.0,
+      "trade_net": 90.0,
+      "waiver_spend": 216.0
+    },
+    {
+      "auction_spend": 885.0,
+      "low": false,
+      "manager": "Building Contrect",
+      "remaining": 597.0,
+      "trade_net": 0.0,
+      "waiver_spend": 18.0
+    }
+  ],
+  "hot_hand": {
+    "after": 5.57,
+    "before": 13.42,
+    "earlier": 4.27,
+    "hot": 39,
+    "managers": [
+      {
+        "chase": 5.11,
+        "claims": 16,
+        "manager": "TrustTheProcessFC",
+        "sample": true
+      },
+      {
+        "chase": 2.96,
+        "claims": 9,
+        "manager": "Masters xi",
+        "sample": true
+      },
+      {
+        "chase": 2.68,
+        "claims": 6,
+        "manager": "Goal Digger's XI",
+        "sample": true
+      },
+      {
+        "chase": 2.09,
+        "claims": 40,
+        "manager": "Grey Wardens",
+        "sample": true
+      },
+      {
+        "chase": 1.27,
+        "claims": 8,
+        "manager": "Building Contrect",
+        "sample": true
+      },
+      {
+        "chase": 0.83,
+        "claims": 3,
+        "manager": "Red Pichu1117",
+        "sample": true
+      },
+      {
+        "chase": 0.44,
+        "claims": 10,
+        "manager": "Pontifex \u269c\ufe0f",
+        "sample": true
+      },
+      {
+        "chase": 0.41,
+        "claims": 13,
+        "manager": "Feviquick 11",
+        "sample": true
+      },
+      {
+        "chase": -3.31,
+        "claims": 9,
+        "manager": "Emperors United",
+        "sample": true
+      },
+      {
+        "chase": -3.5,
+        "claims": 1,
+        "manager": "Sutta_Vada_London",
+        "sample": false
+      }
+    ],
+    "recent": [
+      {
+        "after": 9.875,
+        "before": 14.5,
+        "bid": 2.0,
+        "gw": 8,
+        "manager": "Grey Wardens",
+        "player": "Timothy Castagne"
+      },
+      {
+        "after": 8.5,
+        "before": 12.5,
+        "bid": 18.0,
+        "gw": 8,
+        "manager": "Grey Wardens",
+        "player": "Abdoul Ouattara"
+      },
+      {
+        "after": 4.25,
+        "before": 10.25,
+        "bid": 0.0,
+        "gw": 8,
+        "manager": "Feviquick 11",
+        "player": "Dominic Solanke"
+      },
+      {
+        "after": 10.0,
+        "before": 11.0,
+        "bid": 2.0,
+        "gw": 8,
+        "manager": "Masters xi",
+        "player": "Yasin Ayari"
+      },
+      {
+        "after": 3.25,
+        "before": 11.75,
+        "bid": 3.0,
+        "gw": 8,
+        "manager": "Grey Wardens",
+        "player": "Brandon Thomas-Asante"
+      },
+      {
+        "after": 7.5,
+        "before": 14.25,
+        "bid": 0.0,
+        "gw": 7,
+        "manager": "Grey Wardens",
+        "player": "Sven Botman"
+      },
+      {
+        "after": 1.5,
+        "before": 14.0,
+        "bid": 0.0,
+        "gw": 7,
+        "manager": "Grey Wardens",
+        "player": "Carl Rushworth"
+      },
+      {
+        "after": -4.5,
+        "before": 10.25,
+        "bid": 0.0,
+        "gw": 7,
+        "manager": "Masters xi",
+        "player": "Ehor Yarmolyuk"
+      }
+    ],
+    "scored": 115,
+    "threshold": 10.0
+  },
+  "low_budget": 25,
+  "market": {
+    "contested": 20,
+    "managers": [
+      {
+        "loss_ratio": 0.5,
+        "lost": 1,
+        "manager": "Pontifex \u269c\ufe0f",
+        "median_over": 37.0,
+        "overpaid": 124.0,
+        "won": 3
+      },
+      {
+        "loss_ratio": 0.96,
+        "lost": 1,
+        "manager": "Goal Digger's XI",
+        "median_over": 10.0,
+        "overpaid": 100.0,
+        "won": 4
+      },
+      {
+        "loss_ratio": 0.37,
+        "lost": 4,
+        "manager": "Grey Wardens",
+        "median_over": 12.0,
+        "overpaid": 42.0,
+        "won": 3
+      },
+      {
+        "loss_ratio": 0.21,
+        "lost": 4,
+        "manager": "Emperors United",
+        "median_over": 5.0,
+        "overpaid": 35.0,
+        "won": 3
+      },
+      {
+        "loss_ratio": 0.22,
+        "lost": 6,
+        "manager": "TrustTheProcessFC",
+        "median_over": 9.0,
+        "overpaid": 31.0,
+        "won": 3
+      },
+      {
+        "loss_ratio": null,
+        "lost": 0,
+        "manager": "Feviquick 11",
+        "median_over": 28.0,
+        "overpaid": 28.0,
+        "won": 1
+      },
+      {
+        "loss_ratio": 0.5,
+        "lost": 4,
+        "manager": "Red Pichu1117",
+        "median_over": 20.0,
+        "overpaid": 20.0,
+        "won": 1
+      },
+      {
+        "loss_ratio": 0.28,
+        "lost": 6,
+        "manager": "Masters xi",
+        "median_over": 1.0,
+        "overpaid": 1.0,
+        "won": 1
+      },
+      {
+        "loss_ratio": null,
+        "lost": 0,
+        "manager": "Sutta_Vada_London",
+        "median_over": null,
+        "overpaid": 0,
+        "won": 0
+      },
+      {
+        "loss_ratio": 0.92,
+        "lost": 1,
+        "manager": "Building Contrect",
+        "median_over": 0.0,
+        "overpaid": 0.0,
+        "won": 1
+      }
+    ],
+    "median_over": 10.0,
+    "overpaid": 381.0,
+    "share": 0.36
+  },
+  "min_claims": 3,
+  "moves": {
+    "add": 5.03,
+    "drop": 3.75,
+    "gained": 0.59,
+    "managers": [
+      {
+        "gained": 0.78,
+        "manager": "Masters xi",
+        "moves": 9,
+        "net": 4.34,
+        "sample": true
+      },
+      {
+        "gained": 0.77,
+        "manager": "Feviquick 11",
+        "moves": 13,
+        "net": 2.68,
+        "sample": true
+      },
+      {
+        "gained": 0.6,
+        "manager": "Pontifex \u269c\ufe0f",
+        "moves": 10,
+        "net": 2.62,
+        "sample": true
+      },
+      {
+        "gained": 0.6,
+        "manager": "Emperors United",
+        "moves": 10,
+        "net": 2.59,
+        "sample": true
+      },
+      {
+        "gained": 0.56,
+        "manager": "Building Contrect",
+        "moves": 9,
+        "net": 1.51,
+        "sample": true
+      },
+      {
+        "gained": 1.0,
+        "manager": "Sutta_Vada_London",
+        "moves": 1,
+        "net": 1.38,
+        "sample": false
+      },
+      {
+        "gained": 0.62,
+        "manager": "Grey Wardens",
+        "moves": 42,
+        "net": 0.83,
+        "sample": true
+      },
+      {
+        "gained": 0.38,
+        "manager": "Goal Digger's XI",
+        "moves": 8,
+        "net": 0.41,
+        "sample": true
+      },
+      {
+        "gained": 0.5,
+        "manager": "TrustTheProcessFC",
+        "moves": 22,
+        "net": 0.09,
+        "sample": true
+      },
+      {
+        "gained": 0.38,
+        "manager": "Red Pichu1117",
+        "moves": 8,
+        "net": -1.38,
+        "sample": true
+      }
+    ],
+    "moves": 132
+  },
+  "through_gw": 9,
+  "traits": {
+    "big_bid": 50.0,
+    "early_gw": 5,
+    "managers": [
+      {
+        "big": {
+          "2024-25": 1,
+          "2025-26": 1,
+          "2026-27": 0
+        },
+        "claims": {
+          "2024-25": 17,
+          "2025-26": 45,
+          "2026-27": 18
+        },
+        "early_money_last": 0.93,
+        "manager": "Emperors United",
+        "paid_share": {
+          "2024-25": 0.47,
+          "2025-26": 0.47,
+          "2026-27": 0.44
+        }
+      },
+      {
+        "big": {
+          "2024-25": 1,
+          "2025-26": 1,
+          "2026-27": 0
+        },
+        "claims": {
+          "2024-25": 22,
+          "2025-26": 32,
+          "2026-27": 20
+        },
+        "early_money_last": 0.99,
+        "manager": "Feviquick 11",
+        "paid_share": {
+          "2024-25": 0.73,
+          "2025-26": 0.62,
+          "2026-27": 0.45
+        }
+      },
+      {
+        "big": {
+          "2024-25": 3,
+          "2025-26": 2,
+          "2026-27": 1
+        },
+        "claims": {
+          "2024-25": 12,
+          "2025-26": 19,
+          "2026-27": 14
+        },
+        "early_money_last": 0.93,
+        "manager": "Goal Digger's XI",
+        "paid_share": {
+          "2024-25": 0.67,
+          "2025-26": 1.0,
+          "2026-27": 0.71
+        }
+      },
+      {
+        "big": {
+          "2024-25": 0,
+          "2025-26": 2,
+          "2026-27": 0
+        },
+        "claims": {
+          "2024-25": 27,
+          "2025-26": 55,
+          "2026-27": 57
+        },
+        "early_money_last": 0.47,
+        "manager": "Grey Wardens",
+        "paid_share": {
+          "2024-25": 0.22,
+          "2025-26": 0.62,
+          "2026-27": 0.51
+        }
+      },
+      {
+        "big": {
+          "2024-25": 2,
+          "2025-26": 2,
+          "2026-27": 1
+        },
+        "claims": {
+          "2024-25": 27,
+          "2025-26": 19,
+          "2026-27": 20
+        },
+        "early_money_last": 0.81,
+        "manager": "Masters xi",
+        "paid_share": {
+          "2024-25": 0.56,
+          "2025-26": 0.74,
+          "2026-27": 0.85
+        }
+      },
+      {
+        "big": {
+          "2024-25": 0,
+          "2025-26": 0,
+          "2026-27": 2
+        },
+        "claims": {
+          "2024-25": 14,
+          "2025-26": 10,
+          "2026-27": 14
+        },
+        "early_money_last": 0.66,
+        "manager": "Pontifex \u269c\ufe0f",
+        "paid_share": {
+          "2024-25": 0.71,
+          "2025-26": 1.0,
+          "2026-27": 0.71
+        }
+      },
+      {
+        "big": {
+          "2024-25": 1,
+          "2025-26": 2,
+          "2026-27": 1
+        },
+        "claims": {
+          "2024-25": 18,
+          "2025-26": 20,
+          "2026-27": 16
+        },
+        "early_money_last": 0.95,
+        "manager": "Red Pichu1117",
+        "paid_share": {
+          "2024-25": 0.5,
+          "2025-26": 0.4,
+          "2026-27": 0.5
+        }
+      },
+      {
+        "big": {
+          "2024-25": null,
+          "2025-26": 0,
+          "2026-27": 0
+        },
+        "claims": {
+          "2024-25": null,
+          "2025-26": 8,
+          "2026-27": 1
+        },
+        "early_money_last": 1.0,
+        "manager": "Sutta_Vada_London",
+        "paid_share": {
+          "2024-25": null,
+          "2025-26": 1.0,
+          "2026-27": 0.0
+        }
+      },
+      {
+        "big": {
+          "2024-25": 2,
+          "2025-26": 2,
+          "2026-27": 1
+        },
+        "claims": {
+          "2024-25": 34,
+          "2025-26": 15,
+          "2026-27": 34
+        },
+        "early_money_last": 0.4,
+        "manager": "TrustTheProcessFC",
+        "paid_share": {
+          "2024-25": 0.53,
+          "2025-26": 0.67,
+          "2026-27": 0.62
+        }
+      },
+      {
+        "big": {
+          "2024-25": null,
+          "2025-26": 0,
+          "2026-27": 0
+        },
+        "claims": {
+          "2024-25": null,
+          "2025-26": 8,
+          "2026-27": 17
+        },
+        "early_money_last": 0.55,
+        "manager": "Building Contrect",
+        "paid_share": {
+          "2024-25": null,
+          "2025-26": 0.62,
+          "2026-27": 0.53
+        }
+      }
+    ],
+    "seasons": [
+      "2024-25",
+      "2025-26",
+      "2026-27"
+    ],
+    "stability": {
+      "big": [
+        {
+          "from": "2024-25",
+          "n": 8,
+          "rho": 0.53,
+          "to": "2025-26"
+        },
+        {
+          "from": "2025-26",
+          "n": 10,
+          "rho": 0.3,
+          "to": "2026-27"
+        }
+      ],
+      "claims": [
+        {
+          "from": "2024-25",
+          "n": 8,
+          "rho": 0.13,
+          "to": "2025-26"
+        },
+        {
+          "from": "2025-26",
+          "n": 10,
+          "rho": 0.58,
+          "to": "2026-27"
+        }
+      ],
+      "paid_share": [
+        {
+          "from": "2024-25",
+          "n": 8,
+          "rho": 0.58,
+          "to": "2025-26"
+        },
+        {
+          "from": "2025-26",
+          "n": 10,
+          "rho": 0.44,
+          "to": "2026-27"
+        }
+      ]
+    },
+    "through_gw": 9
+  }
+}
