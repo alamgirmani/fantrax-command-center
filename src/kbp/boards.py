@@ -16,6 +16,7 @@ from kbp.analytics import (
     edge_lab,
     efficiency,
     forecasts,
+    matchup_backtest,
     next_opponent,
     projection,
     science_board,
@@ -77,6 +78,12 @@ BOARDS = {
             "next_opponent",
             "kbp.analytics.next_opponent",
             next_opponent.board,
+            ("data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
+        ),
+        Board(
+            "matchup_backtest",
+            "kbp.analytics.matchup_backtest",
+            lambda s: matchup_backtest.board(s.state, s.league, loaders.load_final_rosters()),
             ("data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
         ),
         Board(

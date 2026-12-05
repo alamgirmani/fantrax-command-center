@@ -177,6 +177,7 @@ UNIQUE_CARD_TITLES = [
     "How each side has scored",
     "How they run their team",
     "How these odds have done",
+    "The same odds on the weeks already played",
     # Edge Lab
     "Is the table skill or noise? &mdash; and what a point is worth",
     "Where outfield points come from &mdash; what repeats and what is luck",

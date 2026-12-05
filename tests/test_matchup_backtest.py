@@ -1,0 +1,107 @@
+"""Teammates linked through their club in the matchup simulation, and the odds tested on the weeks already played."""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from kbp.analytics import forecasts, form_model
+from kbp.analytics import matchup_backtest as mb
+from kbp.analytics import matchup_sim as ms
+from kbp.ingest import loaders
+
+
+def P(pos, club, rho, mean=5.0, sd=3.0):
+    return {"pos": pos, "club": club, "rho": rho, "mean": mean, "sd": sd, "p_play": 1.0, "name": f"{club}{pos}"}
+
+
+# ---- the club link -------------------------------------------------------------------------------------------
+
+
+def test_without_a_link_the_draws_are_exactly_the_independent_ones():
+    side = [P("D", "ARS", 0.0), P("G", "ARS", 0.0)]
+    assert ms.club_shocks([side, side], 100, np.random.default_rng(1)) is None
+    old = ms.draw_points(side, 100, np.random.default_rng(1))
+    mine, _ = ms.draw_game(side, side, 100, np.random.default_rng(1))
+    assert np.array_equal(old, mine)  # no club draw is taken, so the random stream is unchanged
+
+
+def test_teammates_move_together_on_either_side_of_the_game_and_strangers_do_not():
+    mine = [P("D", "ARS", 0.4), P("M", "ARS", 0.4)]
+    theirs = [P("G", "ARS", 0.4), P("D", "CHE", 0.4)]
+    a, b = ms.draw_game(mine, theirs, 40000, np.random.default_rng(3))
+    r = np.corrcoef(np.column_stack([a, b]).T)
+    assert r[0, 2] == pytest.approx(0.4, abs=0.02)  # Arsenal's defender and keeper, on opposite sides
+    assert abs(r[0, 1]) < 0.02  # a midfielder shares no clean sheet: his own line
+    assert abs(r[0, 3]) < 0.02  # another club
+    assert a[:, 0].std() == pytest.approx(3.0, rel=0.02)  # the link moves points together, not further apart
+
+
+def _weekly(rows):
+    return pd.DataFrame(rows, columns=["pid", "team", "pos", "gw", "fp", "played"])
+
+
+def test_the_link_is_measured_on_teammates_deviations_and_kept_in_bounds():
+    # two keeper/defender pairs whose weeks move exactly together, and one lone midfielder
+    rows = [(p, t, "D", gw, base + swing, 1) for p, t, base in (("a", "X", 5), ("b", "X", 8), ("c", "Y", 4),
+            ("d", "Y", 6)) for gw, swing in enumerate((3, -3, 3, -3, 1, -1), 1)]  # fmt: skip
+    rows += [("m", "X", "M", gw, 5 + gw % 2, 1) for gw in range(1, 7)]
+    link = ms.club_link(_weekly(rows))
+    assert link["D+G"] == ms.MAX_LINK  # a perfect correlation is a thin sample, capped
+    assert link["M+F"] == 0.0  # no teammate to pair with
+    assert form_model.pair_corr(_weekly([]).assign(res=[]), "team") == 0.0
+
+
+# ---- the backtest --------------------------------------------------------------------------------------------
+
+
+def test_rewinding_keeps_only_what_was_known_that_week(state):
+    before = mb.as_of(state, 6)
+    assert before["meta"]["elapsed_gw"] == 6 and before["meta"]["weeks_loaded"][-1] == "GW6"
+    assert [w["label"] for w in before["player_weeks"]][-1] == "GW6"
+    assert set(before["matchups"]) == {f"GW{n}" for n in range(1, 7)}
+    assert state["meta"]["elapsed_gw"] > 6  # the season itself is untouched
+
+
+def _game(p, outcome, method="players"):
+    return {method: p, "outcome": outcome}
+
+
+def test_calibration_reads_each_game_from_the_favourites_side():
+    games = [_game(0.6, 1.0), _game(0.4, 1.0), _game(0.7, 0.0), _game(0.52, 0.5)]
+    bands = {b["lo"]: b for b in mb.calibration(games, "players")}
+    assert bands[0.55]["games"] == 2 and bands[0.55]["won"] == 0.5  # 60% won; the 60% favourite (b) lost
+    assert bands[0.65]["won"] == 0.0 and bands[0.5]["won"] == 0.5  # a draw is half a win for either side
+
+
+def test_a_method_that_calls_every_game_right_beats_the_coin_by_more_than_luck():
+    games = [_game(0.9, 1.0), _game(0.1, 0.0)] * 10
+    row = mb._method(games, "players")
+    assert row["gap"] == pytest.approx(0.01 - 0.25) and row["gap_hi"] < 0
+    assert (row["right"], row["called"]) == (20, 20)
+
+
+def test_final_rosters_are_read_per_week_newest_pull_last(tmp_path):
+    for name, team in (("final_rosters_gw2_2026-09-01.json", "Old"), ("final_rosters_gw2_2026-09-03.json", "New")):
+        body = {"period": 2, "rosters": {"t1": {"teamName": team, "rosterItems": []}}}
+        (tmp_path / name).write_text(json.dumps(body), encoding="utf-8")
+    (tmp_path / "rosters_gw3.json").write_text("{}", encoding="utf-8")  # a live lock, not the final record
+    got = loaders.load_final_rosters(tmp_path)
+    assert list(got) == [2] and got[2]["rosters"]["t1"]["teamName"] == "New" and got[2]["ww"] == set()
+
+
+def test_a_past_week_is_forecast_from_the_week_before_with_its_locked_squads(state, lg):
+    locked = loaders.load_wire_snapshot()  # the frozen inputs predate Fantrax's final record: their own lock stands in
+    assert locked is not None
+    games = mb.week_games(state, 9, locked, lg)
+    assert {g["gw"] for g in games} == {"GW9"} and len(games) == len(state["matchups"]["GW9"])
+    for g in games:
+        assert 0 <= g["players"] <= 1 and 0 <= g["independent"] <= 1 and 0 <= g["history"] <= 1
+        assert g["outcome"] == forecasts.result(state["matchups"], "GW9", g["a"], g["b"])
+    b = mb.board(state, lg, {9: locked})
+    assert (
+        b["weeks"] == ["GW9"] and b["games"] == len(games) and [m["method"] for m in b["methods"]] == list(mb.METHODS)
+    )
+    assert [c["method"] for c in b["calibration"]] == ["players", "history"] and b["link_shift"] >= 0
+    assert mb.board(state, lg, {}) is None  # no locked rosters, nothing to test

@@ -154,6 +154,19 @@ def load_wire_snapshot(api_dir: Path = API_DIR, players_dir: Path | None = None)
     }
 
 
+def load_final_rosters(api_dir: Path = API_DIR) -> dict[int, Row]:
+    """{gameweek: who was on each roster when it locked}, from Fantrax's final record (final_rosters_gwN_*.json, the
+    newest pull of each week), in the shape load_wire_snapshot gives, with no waiver wire."""
+    out: dict[int, Row] = {}
+    for path in sorted(api_dir.glob("final_rosters_gw*.json")):  # dated names: the newest of a week sorts last
+        m = re.match(r"final_rosters_gw(\d+)_", path.name)
+        if m:
+            rosters = json.loads(path.read_text(encoding="utf-8"))["rosters"]
+            out[int(m.group(1))] = {"rosters": rosters, "ww": set(), "ww_clear": {}, "rosters_file": path.name,
+                                    "wire_file": path.name}  # fmt: skip
+    return out
+
+
 def load_historical_claims(fname: str) -> list[dict[str, str]]:
     """The raw rows of a past season's claims export; [] if the file is absent."""
     path = REFERENCE / fname
