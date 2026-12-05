@@ -30,10 +30,30 @@
   </div>
 {% endif %}
 
+{% if p %}
+  <div class="card">
+    <h2>Next season's projection &mdash; who has moved since the pre-season</h2>
+    <p class="card-sub">Every player's {{ p.season_gws }}-gameweek points from this season through GW{{ p.through_gw }} and the {{ p.seasons_back }} before it: points per game pooled across seasons (each season back worth {{ (p.model.decay * 100) | round | int }}% of the next, steadied by {{ p.model.shrink_games | fmt0 }} games of the position average) times the share of gameweeks played. Tested out of sample, from GW1-6 it predicted GW7-13 better than the pre-season projection did (error 19.8 points against 23.6; docs/research/scripts/projection.py). <b>Pre</b> is the 2026-27 pre-season projection the draft was priced on.</p>
+    <div class="grid2">
+{% for side, title in [('up', 'Risers'), ('down', 'Fallers')] %}
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>{{ title }}</th><th>Pos</th><th>Club</th><th class="num">Pre</th><th class="num">Now</th><th class="num">Change</th><th class="num">Pts/game</th><th class="num">Plays</th></tr></thead><tbody>
+{% for r in p.movers[side] %}
+<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.pre | fmt0 }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.change | signed1 }}</td><td class="num">{{ r.ppg | f1 }}</td><td class="num">{{ r.avail | pct0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endfor %}
+    </div>
+  </div>
+{% endif %}
+
   <div class="card">
     <h2>Draft-day simulator</h2>
 {% if simulator %}
-    <p class="card-sub">The live auction assistant, as built for the 2026-27 draft from that pre-season's player pool and projections. Its prices are draft-day reference until a 2027-28 pool exists to rebuild it on; use the two cards above for what the auction actually rewards.</p>
+{% if p %}
+    <p class="card-sub">The auction assistant with its player pool re-projected from the card above: the {{ p.players.values() | selectattr("points", "gt", 0) | list | length }} players in the league with games to project from, each projection and reference price live through GW{{ p.through_gw }}. Player traits and bidding history are still those built for the 2026-27 draft.</p>
+{% else %}
+    <p class="card-sub">The auction assistant as built for the 2026-27 draft, from that pre-season's projections: no live projection is available, so its prices are draft-day reference only.</p>
+{% endif %}
     <iframe class="sim" title="Draft-day simulator" loading="lazy" srcdoc="{{ simulator }}"></iframe>
 {% else %}
     <p class="card-sub">The simulator page (auction-legacy/reports/live_auction_app.html) is not in this checkout.</p>

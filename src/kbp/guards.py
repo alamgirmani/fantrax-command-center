@@ -207,6 +207,7 @@ UNIQUE_CARD_TITLES = [
     # Auction
     "Auction pricing &mdash; dollars per point by tier and position",
     "Loyalty &mdash; who buys back their own players and their club",
+    "Next season's projection &mdash; who has moved since the pre-season",
     "Draft-day simulator",
 ]
 
