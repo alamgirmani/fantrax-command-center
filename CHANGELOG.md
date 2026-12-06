@@ -122,6 +122,19 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The odds and the season projection trust only the skill the scores show** (`kbp.analytics.skill`). The skill
+  spread between managers is now measured each week from the season's scores: the spread of their averages less what
+  luck alone puts there. It is no longer assumed to be 6 points a week. That gives one weight, the share of any gap
+  between two managers that is skill:
+  - both Next Opponent win chances (and the lineup card, the habits line and the forecast log) keep that share of
+    the gap between the two sides;
+  - the League Tables projection keeps that share of each manager's distance from the league.
+
+  The tab still shows each chance on the whole gap. On the backtest (GW5-13), the adjustment takes the player odds
+  from a Brier score of 0.286 (worse than a coin flip beyond luck) to 0.257, and the score-history odds from 0.280
+  to 0.261. Both are now too close to a coin flip's 0.250 to call. Through GW13 the managers' averages are 5.3 points
+  apart, against 6.1 from luck alone, so the weight is 0: every game is even, and the table projects from the points
+  already won. The backtest card now compares each method adjusted and on the whole gap.
 - **Teammates linked in the matchup simulation.** A club's keeper and defenders share its clean sheet, so each
   player's simulated points are now split between a club draw and his own. The club draw is shared by every player
   of that club and line on either side of the game, and the split is the league's measured same-week correlation

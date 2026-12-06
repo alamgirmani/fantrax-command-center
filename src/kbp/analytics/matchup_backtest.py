@@ -6,8 +6,10 @@ matchups loaded by then, nothing later), the form model is refitted on that, the
 locked for the week (its final record, so no later claim leaks in), and the week's real pairings are forecast by:
 
   players      both best XIs simulated, teammates' points linked through their club (matchup_sim);
-  independent  the same, every player drawn on his own: what the club link adds;
-  history      each side scoring as its season had gone (a normal approximation).
+  history      each side scoring as its season had gone (a normal approximation);
+
+each twice: as the tab shows it, keeping the share of the gap between the two sides that the league's scores up to
+that week showed to be skill (kbp.analytics.skill, measured on the rewound season), and `_raw`, the whole gap.
 
 Calling every game a coin flip scores a Brier of 0.25. With a handful of weeks a method can beat or miss that by
 luck, so each method's gap to the coin flip carries a bootstrap interval over the games. The calibration rows ask
@@ -20,12 +22,12 @@ from collections.abc import Mapping, Sequence
 from typing import Final
 
 from kbp import gameweek
-from kbp.analytics import forecasts, form_model, luck_tables, next_opponent, wire_board
+from kbp.analytics import forecasts, form_model, luck_tables, next_opponent, skill, wire_board
 from kbp.league import League
-from kbp.records import Manager, Meta, Row, SeasonState
+from kbp.records import Meta, Row, SeasonState
 
 FIRST_FORECAST: Final = 5  # the form model tunes on past weeks: four are the fewest it needs
-METHODS: Final = ("players", "independent", "history")
+METHODS: Final = ("players", "players_raw", "history", "history_raw")
 BOOT: Final = 4000  # bootstrap resamples of the games for the interval on each method's gap to the coin flip
 SEED: Final = 11
 FAVOURITE_BINS: Final = ((0.5, 0.55), (0.55, 0.65), (0.65, 1.01))
@@ -51,29 +53,28 @@ def as_of(state: SeasonState, gw: int) -> SeasonState:
     }
 
 
-def _independent(players: Mapping[Manager, Sequence[Row]]) -> dict[Manager, list[Row]]:
-    return {m: [{**p, "rho": 0.0} for p in squad] for m, squad in players.items()}
-
-
-def week_games(state: SeasonState, gw: int, rosters: Row, lg: League) -> list[Row]:
-    """Gameweek `gw`'s real games, each forecast from the season as it stood the week before and settled."""
+def week_games(state: SeasonState, gw: int, rosters: Row, lg: League) -> tuple[list[Row], Row | None]:
+    """(gameweek `gw`'s real games, each forecast from the season as it stood the week before and settled; the skill
+    measured on that season)."""
     before = as_of(state, gw - 1)
     wire = wire_board.compute(before, form_model.current_expectations(before), rosters)
     if wire is None:
-        return []
+        return [], None
     scores = luck_tables.week_scores(before["matchups"])
+    measured = skill.measure(scores)
+    weight = float(measured["weight"]) if measured else 0.0
     _squads, players, _unprojected, _offset = next_opponent.projected_squads(before, wire, scores, lg)
     label = gameweek.label(gw)
     out = []
     for m in state["matchups"].get(label, []):
         a, b = m["home"], m["away"]
-        g = forecasts.game_odds(players, scores, a, b)
-        alone = forecasts.game_odds(_independent(players), scores, a, b)
+        g = forecasts.game_odds(players, scores, a, b, weight)
+        raw = forecasts.game_odds(players, scores, a, b, 1.0)
         outcome = forecasts.result(state["matchups"], label, a, b)
-        if g is None or alone is None or outcome is None:
+        if g is None or raw is None or outcome is None:
             continue
-        out.append({**g, "independent": alone["players"], "gw": label, "outcome": outcome})
-    return out
+        out.append({**g, "players_raw": raw["players"], "history_raw": raw["history"], "gw": label, "outcome": outcome})
+    return out, measured
 
 
 def _gap_interval(games: Sequence[Row], method: str) -> tuple[float, float]:
@@ -112,8 +113,14 @@ def calibration(games: Sequence[Row], method: str) -> list[Row]:
 def board(state: SeasonState, lg: League, rosters: Mapping[int, Row]) -> Row | None:
     """The backtest: every forecastable past week, each method's record, and the calibration. None until a week
     from FIRST_FORECAST on has been played and its locked rosters are on file."""
-    weeks = range(FIRST_FORECAST, state["meta"]["elapsed_gw"] + 1)
-    games = [g for gw in weeks if gw in rosters for g in week_games(state, gw, rosters[gw], lg)]
+    games: list[Row] = []
+    weights: list[Row] = []
+    for gw in range(FIRST_FORECAST, state["meta"]["elapsed_gw"] + 1):
+        if gw in rosters:
+            played, measured = week_games(state, gw, rosters[gw], lg)
+            games += played
+            if played and measured:
+                weights.append({"gw": gameweek.label(gw), **measured})
     if not games:
         return None
     return {
@@ -122,5 +129,5 @@ def board(state: SeasonState, lg: League, rosters: Mapping[int, Row]) -> Row | N
         "coin_flip_brier": forecasts.COIN_FLIP_BRIER,
         "methods": [_method(games, m) for m in METHODS],
         "calibration": [{"method": m, "bands": calibration(games, m)} for m in ("players", "history")],
-        "link_shift": round(statistics.fmean(abs(g["players"] - g["independent"]) for g in games), 4),
+        "skill": weights,
     }
