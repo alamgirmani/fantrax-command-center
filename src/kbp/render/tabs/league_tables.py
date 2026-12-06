@@ -5,9 +5,13 @@ kbp.analytics.luck_tables; the markup is templates/league_tables.html.j2. Nothin
 from collections.abc import Mapping
 from typing import Any
 
+from kbp.analytics import table_backtest
 from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 
 
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
-    return ENV.get_template("league_tables.html.j2").render(lt=boards["luck_tables"], user=season.league.user_team)
+    lt = boards["luck_tables"]
+    return ENV.get_template("league_tables.html.j2").render(
+        lt={**lt, "backtest_first": table_backtest.FIRST_ORIGIN} if lt else lt, user=season.league.user_team
+    )

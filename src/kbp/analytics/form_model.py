@@ -184,6 +184,9 @@ def nested_cv(df: pd.DataFrame, origins: Iterable[int] | None = None) -> pd.Data
 
 
 def p_play_table(df: pd.DataFrame, origins: Iterable[int] | None = None) -> dict[int, float]:
+    """{appearances in the last three weeks: share of such players who played the week after}, over every origin.
+    Three weeks is tested (docs/research/scripts/windows.py, out of sample on GW5-13): two and three tie, both well
+    ahead of one week, four to six, or the season's share of weeks played."""
     rec = []
     for t in origins_for(df) if origins is None else origins:
         a = df[df.gw <= t].groupby("pid").agg(app3=("played", lambda x: x.tail(3).sum()), n=("played", "size"))

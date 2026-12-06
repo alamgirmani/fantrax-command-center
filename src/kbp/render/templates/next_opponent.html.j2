@@ -63,7 +63,7 @@
 
   <div class="card">
     <h2>Where the game is decided, line by line</h2>
-    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league recently scores.</p>
+    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league has scored a week this season.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">{{ me.manager }}</th><th class="num">{{ op.manager }}</th><th class="num">You minus them</th></tr></thead><tbody>
 {% for pos, label in [('G', 'Keeper'), ('D', 'Defence'), ('M', 'Midfield'), ('F', 'Attack')] %}
 {% set gap = me.xi.lines[pos] - op.xi.lines[pos] %}

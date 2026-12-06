@@ -210,6 +210,7 @@ UNIQUE_CARD_TITLES = [
     "Loyalty &mdash; who buys back their own players and their club",
     "Next season's projection &mdash; who has moved since the pre-season",
     "Draft-day simulator",
+    "The projection tested on the weeks already played",
 ]
 
 

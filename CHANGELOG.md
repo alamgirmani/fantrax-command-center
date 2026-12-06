@@ -7,6 +7,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **The season projection tested on the weeks already played** (League Tables). From every week from GW6 on, the
+  season is rewound, the weeks after it up to the latest are simulated on the real fixture cycle, and each manager's
+  expected league points gained are set against what he actually gained, in all three tables. Four ways of setting
+  a manager's level are compared. On GW6-12 to GW13, the typical miss is 5.21 points for everyone at the league's
+  level, 5.67 for the old assumed 6-point skill spread, 5.73 for the measured skill and 6.67 for season averages.
+  The measured skill loses only at GW6, where six weeks of noise looked like skill (it kept 58% of each gap); from
+  GW7 it matches or beats every other variant except everyone-even, which it equals whenever its weight is 0.
 - **The matchup odds tested on the weeks already played** (`matchup_backtest` board, Next Opponent tab). Every
   gameweek from GW5 is forecast the way the tab would have forecast it the week before: the season rewound to that
   week, the form model refitted, and the squads Fantrax locked for the week (its `final_rosters` record, so no later
@@ -122,6 +129,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The Next Opponent projections are set to the whole season's scoring level, and actually reach it.** The level
+  offset divided each XI's shortfall by eleven players. But an XI's expected points rise by the offset times each
+  player's chance of playing, so the league's projected XIs came out about 2 points under the target. It now divides
+  by the XIs' summed chances of playing (bias -2.1 to -0.3 points). The target is the season's average instead of
+  the last six weeks': on GW5-13 the two miss each team's next score equally (24.1 against 24.2 points), because the
+  league's weekly average swings on luck. Projected XI scores rise by about 2 points; win chances move by under 0.1
+  points. The three-week window for a player's chance of playing was tested the same way and kept: two and three
+  weeks tie, ahead of every longer window and the season's share (`docs/research/scripts/windows.py`).
 - **The odds and the season projection trust only the skill the scores show** (`kbp.analytics.skill`). The skill
   spread between managers is now measured each week from the season's scores: the spread of their averages less what
   luck alone puts there. It is no longer assumed to be 6 points a week. That gives one weight, the share of any gap
