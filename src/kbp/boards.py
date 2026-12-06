@@ -102,6 +102,12 @@ BOARDS = {
         ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
         Board(
+            "past_tables",
+            "kbp.analytics.table_board",
+            lambda s: table_board.past(loaders.load_past_matchups()),
+            ("data/raw/*/api/matchups_gw*.json",),
+        ),
+        Board(
             "skill_history",
             "kbp.analytics.skill_history",
             lambda s: skill_history.board(RAW_SEASON.name, s.state["matchups"], loaders.load_past_matchups()),
