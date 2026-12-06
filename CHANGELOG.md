@@ -7,6 +7,23 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Next season's auction prices** (Auction tab, `auction_prices` board, `kbp.analytics.auction_prices`). Every
+  projected player priced for the next auction: his worth (projected points above his position's replacement under
+  the lineup caps, in this league's auction money), which is the walk-away bid; the price this league will likely
+  pay, fitted on every past buy from what the bidders could see (last season's worth, last price, position; rank
+  correlation 0.60, typical miss $14); and the edge between them. Shows how each draft's buys paid back by price band
+  and position (the $6-25 band and defenders over-deliver every season; $151+ and forwards under-deliver), the
+  squad the purse buys for the most projected XI points at expected prices plus 10% (`scipy.optimize.milp`), and what
+  each of the three dearest players does to that squad. Rebuilt on every pull; research in
+  docs/research/scripts/auction_value.py.
+- **The league across every season** (League Tables, `all_time` board, `kbp.analytics.all_time`). One card over
+  2024-25, 2025-26 and the live season: an all-time table (real, + mean, + median and all-play, points per week,
+  average score, titles), each manager's luck season by season (real points minus what the week's all-play record
+  earns against an average opponent), every head-to-head record, and the league's records (highest and lowest weeks,
+  biggest wins, longest winning and losing runs, best and worst finished seasons, title races). A renamed team is the
+  same manager (`renames` in config/league.yaml: BlackMamba is TrustTheProcessFC, LiverBird is Goal Digger's XI); a
+  team that left keeps its own name. Next Opponent adds your all-time record against the opponent. Rebuilt on every
+  pull.
 - **Past seasons on League Tables** (`past_tables` board, `table_board.past`). The tables-after-any-gameweek card
   has a season switcher: 2026-27 live, plus every past season saved in `data/raw` (2025-26, 2024-25), each with all
   38 gameweeks of the real, + mean, + median and all-play tables and who won each one. Teams are named as they were
@@ -143,6 +160,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- The skill card's carry-over follows renamed teams: 2025-26 to 2026-27 now compares all 10 managers (r 0.69), not
+  the 8 that kept their names.
+- Tested last season's averages as a starting point for this season's odds and projection: it made the odds worse in
+  both testable seasons at every strength tried, so each season's skill is still measured from its own scores
+  (docs/research/scripts/last_season_prior.py).
 - **Only the skill the scores can vouch for is trusted** (`kbp.analytics.skill`). The odds and the season
   projection now keep the share of each gap that the 90% lower bound of the skill spread supports, not its central
   estimate, which swings widely with ten managers. In 2024-25 and 2025-26 the lower bound projected the final table

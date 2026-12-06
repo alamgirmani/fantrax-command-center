@@ -30,6 +30,15 @@ def _scout(boards: Mapping[str, Any], manager: Manager) -> Row:
     }
 
 
+def _all_time(board: Row | None, report: Row | None) -> Row | None:
+    """The user's head-to-head record against this opponent over every season saved, or None."""
+    if not board or not report:
+        return None
+    me, opp = report["me"]["manager"], report["opponent"]["manager"]
+    rec = board["h2h"].get(me, {}).get(opp)
+    return {**rec, "seasons": board["seasons"]} if rec and rec["games"] else None
+
+
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     report = boards["next_opponent"]
     scout = {side: _scout(boards, report[side]["manager"]) for side in ("me", "opponent")} if report is not None else {}
@@ -38,6 +47,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         scout=scout,
         record=boards.get("forecast_record"),
         backtest=boards.get("matchup_backtest"),
+        alltime=_all_time(boards.get("all_time"), report),
         backtest_first=matchup_backtest.FIRST_FORECAST,
         user=season.league.user_team,
     )

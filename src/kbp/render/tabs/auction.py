@@ -79,5 +79,9 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     if simulator is not None and projection:
         simulator = with_projection(simulator, projection["players"])
     return ENV.get_template("auction.html.j2").render(
-        a=boards["auction"], p=projection, simulator=simulator, user=season.league.user_team
+        a=boards["auction"],
+        p=projection,
+        ap=boards.get("auction_prices"),
+        simulator=simulator,
+        user=season.league.user_team,
     )

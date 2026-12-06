@@ -55,6 +55,9 @@
     <p class="no-read"><b>Where his points sit:</b> {{ (x.share * 100) | round | int }}% of his XI's expected points come from {{ x.names | join(' and ') }}. His week is largely theirs to make or break.</p>
 {% endif %}
 {% endfor %}
+{% if alltime %}
+    <p class="no-read"><b>All-time ({{ alltime.seasons[0] }} on):</b> you are {{ alltime.w }}-{{ alltime.d }}-{{ alltime.l }} against him in {{ alltime.games }} meetings, {{ alltime.pf | f1 }} points to {{ alltime.pa | f1 }}.{% if alltime.best %} Biggest win {{ alltime.best.mine | f1 }}&ndash;{{ alltime.best.theirs | f1 }} ({{ alltime.best.season }} {{ alltime.best.gw }}){% if alltime.worst %}; biggest loss {{ alltime.worst.mine | f1 }}&ndash;{{ alltime.worst.theirs | f1 }} ({{ alltime.worst.season }} {{ alltime.worst.gw }}){% endif %}.{% elif alltime.worst %} Biggest loss {{ alltime.worst.mine | f1 }}&ndash;{{ alltime.worst.theirs | f1 }} ({{ alltime.worst.season }} {{ alltime.worst.gw }}).{% endif %} League Tables has every manager's record against every other.</p>
+{% endif %}
 {% set h = r.odds.habits %}
 {% if h %}
     <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ h.gap | signed1 }} to {{ h.projected | f1 }}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}.</p>

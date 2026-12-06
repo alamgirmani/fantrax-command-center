@@ -40,7 +40,7 @@
 #tab-leaguetables th[data-sort]:hover { color: var(--text-primary); }
 #tab-leaguetables th[aria-sort="descending"]::after { content: " \25BE"; }
 #tab-leaguetables th[aria-sort="ascending"]::after { content: " \25B4"; }
-#tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden], #tab-leaguetables .lt-season[hidden] { display: none; }
+#tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden], #tab-leaguetables .lt-all[hidden], #tab-leaguetables .lt-season[hidden] { display: none; }
 </style>
 <section id="tab-leaguetables" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-leaguetables" tabindex="0" hidden>
 {% if not lt %}
@@ -117,11 +117,69 @@
 </tbody></table></div>
 {% endif %}
 {% if sk.carry %}
-    <p class="card-sub" style="margin-top:10px;"><b>Does it carry over?</b> Only partly. The correlation of a team's season average with its next season's is{% for c in sk.carry %}{{ (', and' if loop.last else ',') if not loop.first }} {{ '%.2f' | format(c.r) }} from {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %} ({{ c.teams }} teams under the same name){% endfor %}. Last season's order is a weak guide to this one, so the skill is measured afresh from each season's own scores.</p>
+    <p class="card-sub" style="margin-top:10px;"><b>Does it carry over?</b> Only partly. The correlation of a team's season average with its next season's is{% for c in sk.carry %}{{ (', and' if loop.last else ',') if not loop.first }} {{ '%.2f' | format(c.r) }} from {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %} ({{ c.teams }} managers in both, a renamed team counted as the same manager){% endfor %}. Last season's order is a weak guide to this one, so the skill is measured afresh from each season's own scores.</p>
 {% endif %}
 {% endif %}
   </div>
 
+{% if not at %}
+  <div class="card">
+    <h2>The league across every season</h2>
+    <p class="no-read">Nothing to add up yet: this needs a past season's scores in data/raw (Fantrax's saved getMatchupScores responses) and a week of this season.</p>
+  </div>
+{% else %}
+{% set was = {} %}{% for x in at.renamed %}{% set _ = was.update({x.now: x.was}) %}{% endfor %}
+{% macro who(m) -%}{{ m }}{% if was[m] %} <span style="color:var(--text-muted);font-size:11px;">(was {{ was[m] }})</span>{% endif %}{% if m not in at.active %} <span style="color:var(--text-muted);font-size:11px;">(left)</span>{% endif %}{%- endmacro %}
+{% macro when(x) -%}{{ x.season }} {{ x.gw }}{%- endmacro %}
+  <div class="card">
+    <h2>The league across every season</h2>
+    <p class="card-sub">Every week of {% for s in at.seasons %}{{ s }}{% if s == at.current %} (through GW{{ at.through }}){% endif %}{{ ' and ' if loop.revindex == 2 else (', ' if not loop.last) }}{% endfor %}, from Fantrax's saved scores. A renamed team is the same manager{% if at.renamed %} ({% for x in at.renamed %}{{ x.was }} is {{ x.now }}{{ ', ' if not loop.last }}{% endfor %}){% endif %}; a team that left is shown under its own name. Managers have played different numbers of weeks, so <b>per week</b> is the fair comparison. <b>Luck</b> is the real points minus what each week's all-play record would earn against an average opponent (3 for each share of the league outscored): the points the fixture list gave (+) or took away (&minus;). Click a heading to sort.</p>
+    <div class="chip-row" role="group" aria-label="All-time view" id="ltAllPicker" style="margin-bottom:10px;">
+{% for key, label in [('table', 'All-time table'), ('luck', 'Luck by season'), ('h2h', 'Head-to-head'), ('records', 'Records')] %}
+      <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-view="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+{% endfor %}
+    </div>
+    <div class="lt-all" id="lta-table">
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th><th class="num" data-sort="desc">Weeks</th><th class="num">Real<br>W-D-L</th><th class="num" data-sort="desc">Real<br>pts</th><th class="num" data-sort="desc">Pts per<br>week</th><th class="num" data-sort="desc">+ Mean<br>pts</th><th class="num" data-sort="desc">+ Median<br>pts</th><th class="num" data-sort="desc">All-play<br>win %</th><th class="num" data-sort="desc">Average<br>score</th><th class="num" data-sort="desc">Luck<br>pts</th><th>Titles</th></tr></thead><tbody>
+{% for r in at.table %}
+<tr{{ r.manager | user_row(user) }}><td>{{ who(r.manager) }}</td><td class="num">{{ r.weeks }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.pts }}</td><td class="num"><b>{{ '%.2f' | format(r.per_week) }}</b></td><td class="num">{{ r.mean_pts }}</td><td class="num">{{ r.median_pts }}</td><td class="num">{{ (100 * r.ap_pct) | round(1) }}%</td><td class="num">{{ r.avg | f1 }}</td><td class="num">{{ '%+.1f' | format(r.luck) }}</td><td>{{ r.titles | join(', ') if r.titles else '' }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <div class="lt-all" id="lta-luck" hidden>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th>{% for s in at.seasons %}<th class="num" data-sort="desc">{{ s }}{% if s == at.current %}<br>so far{% endif %}</th>{% endfor %}<th class="num" data-sort="desc">Total</th></tr></thead><tbody>
+{% for r in at.ledger | sort(attribute='total', reverse=true) %}
+<tr{{ r.manager | user_row(user) }}><td>{{ who(r.manager) }}</td>{% for s in at.seasons %}<td class="num">{% if s in r.by_season %}<span class="{{ 'pace-cold' if r.by_season[s] >= 3 else ('pace-hot' if r.by_season[s] <= -3 else 'pace-normal') }}">{{ '%+.1f' | format(r.by_season[s]) }}</span>{% else %}&mdash;{% endif %}</td>{% endfor %}<td class="num"><b>{{ '%+.1f' | format(r.total) }}</b></td></tr>
+{% endfor %}
+</tbody></table></div>
+      <p class="card-sub" style="margin-top:8px;">A season's luck sums to about zero across the league: one manager's gift is the others' loss. Three points is one win.</p>
+    </div>
+    <div class="lt-all" id="lta-h2h" hidden>
+{% set names = at.table | map(attribute='manager') | list %}
+      <p class="card-sub">Each row's record against each column, real head-to-head games only, all seasons; hover a cell for the points.</p>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Record of &darr; against &rarr;</th>{% for o in names %}<th class="num" style="font-size:11px;">{{ o }}</th>{% endfor %}</tr></thead><tbody>
+{% for m in names %}
+<tr{{ m | user_row(user) }}><td>{{ m }}</td>{% for o in names %}{% set p = at.h2h[m].get(o) %}<td class="num">{% if m == o %}&middot;{% elif p and p.games %}<span class="{{ 'pace-cold' if p.w > p.l else ('pace-hot' if p.w < p.l else 'pace-normal') }}" title="{{ p.games }} games, {{ p.pf | f1 }} to {{ p.pa | f1 }}">{{ p.w }}-{% if p.d %}{{ p.d }}-{% endif %}{{ p.l }}</span>{% else %}&ndash;{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <div class="lt-all" id="lta-records" hidden>
+{% set R = at.records %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;">
+        <div><h3 style="font-size:13px;margin:4px 0;">Highest weekly scores</h3><table class="data-table"><tbody>{% for x in R.high %}<tr><td>{{ x.manager }}</td><td>{{ when(x) }}</td><td class="num"><b>{{ x.score | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Lowest weekly scores</h3><table class="data-table"><tbody>{% for x in R.low %}<tr><td>{{ x.manager }}</td><td>{{ when(x) }}</td><td class="num"><b>{{ x.score | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Biggest wins</h3><table class="data-table"><tbody>{% for x in R.margins %}<tr><td>{{ x.winner }} over {{ x.loser }}</td><td>{{ when(x) }}</td><td class="num">{{ x.high | f1 }}&ndash;{{ x.low | f1 }}</td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Longest winning runs</h3><table class="data-table"><tbody>{% for x in R.wins %}<tr><td>{{ x.manager }}</td><td>{{ x.season }} {{ x.from }}&ndash;{{ x.to }}</td><td class="num"><b>{{ x.length }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Longest losing runs</h3><table class="data-table"><tbody>{% for x in R.losses %}<tr><td>{{ x.manager }}</td><td>{{ x.season }} {{ x.from }}&ndash;{{ x.to }}</td><td class="num"><b>{{ x.length }}</b></td></tr>{% endfor %}</tbody></table></div>
+{% if R.best_season %}
+        <div><h3 style="font-size:13px;margin:4px 0;">Best finished seasons (average score)</h3><table class="data-table"><tbody>{% for x in R.best_season %}<tr><td>{{ x.manager }}</td><td>{{ x.season }}, #{{ x.rank }}</td><td class="num"><b>{{ x.avg | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Worst finished seasons (average score)</h3><table class="data-table"><tbody>{% for x in R.worst_season %}<tr><td>{{ x.manager }}</td><td>{{ x.season }}, #{{ x.rank }}</td><td class="num"><b>{{ x.avg | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Title races</h3><table class="data-table"><tbody>{% for x in R.races %}<tr><td>{{ x.season }}</td><td>{{ x.champion }} over {{ x.runner_up }}</td><td class="num">by {{ x.gap }} pt{{ 's' if x.gap != 1 }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
 {% if lt.projection %}
 {% set pj = lt.projection %}
   <div class="card">
@@ -204,6 +262,13 @@
       return sign * by || sign * (a.dataset.i - b.dataset.i) * -1;
     });
     rows.forEach(function(r){ body.appendChild(r); });
+  });
+  var views = root.querySelector('#ltAllPicker');
+  if (views) views.addEventListener('click', function(e){
+    var btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    pick(views, btn);
+    root.querySelectorAll('.lt-all').forEach(function(p){ p.hidden = (p.id !== 'lta-' + btn.dataset.view); });
   });
   var seasons = root.querySelector('#ltSeason');
   if (seasons) seasons.addEventListener('click', function(e){
