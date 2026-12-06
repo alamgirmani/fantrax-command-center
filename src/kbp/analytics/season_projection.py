@@ -28,7 +28,7 @@ SEED = 1
 LOW, HIGH = 10, 90  # percentiles of the range shown
 
 
-def _shrink(matrix: np.ndarray, keep: float) -> np.ndarray:
+def shrink(matrix: np.ndarray, keep: float) -> np.ndarray:
     """Each manager's expected weekly level: the league's, plus the share `keep` of his average's distance from it.
     `matrix` is managers x weeks."""
     level = matrix.mean()
@@ -75,7 +75,7 @@ def _ranks(points: np.ndarray, scored: np.ndarray) -> np.ndarray:
     return np.argsort(np.argsort(-(points + scored / 1e6), axis=1, kind="stable"), axis=1) + 1
 
 
-def _simulate_rest(
+def simulate_rest(
     level: np.ndarray, noise: np.ndarray, gws: Sequence[int], cycle: schedule.Cycle, managers: Sequence[Manager]
 ) -> tuple[dict[str, np.ndarray], np.ndarray]:
     """League points each table adds over the remaining gameweeks, and the points scored, for every simulated season."""
@@ -137,10 +137,10 @@ def project(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
     matrix = np.array([[scores[gw][m] for gw in scores] for m in managers], float)
     measured = skill.measure(scores)
     keep = float(measured["weight"]) if measured else 0.0
-    level = _shrink(matrix, keep)
+    level = shrink(matrix, keep)
     noise = (matrix - matrix.mean(axis=1, keepdims=True)).ravel()
     played = max(gameweek.number(gw) or 0 for gw in scores)
-    rest, rest_scored = _simulate_rest(level, noise, range(played + 1, SEASON_WEEKS + 1), cycle, managers)
+    rest, rest_scored = simulate_rest(level, noise, range(played + 1, SEASON_WEEKS + 1), cycle, managers)
     results = {t: luck_tables.game_results(matchups_by_gw, scores, t) for t in (*luck_tables.TABLES, "allplay")}
     return {
         "weeks_left": SEASON_WEEKS - played,

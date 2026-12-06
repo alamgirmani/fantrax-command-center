@@ -89,6 +89,13 @@ def test_the_level_offset_moves_every_player_by_the_same_amount():
     assert no.level_offset({}, 77.0) == 0.0
 
 
+def test_the_level_offset_lands_on_the_target_when_starters_may_not_play():
+    half = [_p(f"{pos}{i}", pos, 6.0, p=0.5) for pos, n in (("G", 1), ("D", 5), ("M", 5)) for i in range(n)]
+    offset = no.level_offset({"A": half}, 44.0)  # projects 11 * 6 * 0.5 = 33: 11 short, over 5.5 games played
+    assert offset == pytest.approx(2.0)
+    assert sum(p["exp"] for p in no._with_level(half, offset)) == pytest.approx(44.0)
+
+
 STATE = {
     "claim_pairs": [
         {"manager": OPP, "pool": "free_pickup", "bid": 0.0, "dt": "2026-10-09T15:28:00"},

@@ -44,11 +44,66 @@
 {% endfor %}
   </div>
 
+{% macro skill_line(path, x0, xs, y0, ys) -%}
+{%- for q in path %}{{ '%.1f' | format(x0 + (q.gw - 1) * xs) }},{{ '%.1f' | format(y0 - q.weight * ys) }}{{ ' ' if not loop.last }}{% endfor -%}
+{%- endmacro %}
+  <div class="card">
+    <h2>How much of the gap between managers is skill?</h2>
+{% if not sk %}
+    <p class="no-read">Nothing to measure yet: this needs two weeks of matchups.</p>
+{% else %}
+{% set n = sk.now %}
+    <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% if n.weight == 0 %}After {{ n.weeks }} weeks the managers' season averages are <b>{{ n.between_sd | f1 }} points a week apart</b>, {{ 'less than' if n.between_sd <= n.luck_sd else 'barely more than' }} the <b>{{ n.luck_sd | f1 }}</b> that luck alone would put between them. So <b>no gap is trusted yet</b>: every game starts even and every manager is projected at the league's level.{% else %}After {{ n.weeks }} weeks the managers' season averages are <b>{{ n.between_sd | f1 }} points a week apart</b>, against the <b>{{ n.luck_sd | f1 }}</b> that luck alone would put between them. The scores vouch for at least <b>{{ n.skill_low | f1 }} points a week</b> of skill, so <b>{{ (100 * n.weight) | round | int }}% of any gap is trusted</b>.{% endif %}{% if sk.seasons %} That is this season so far, not the league: in {% for p in sk.seasons %}{{ p.season }}{{ ' and ' if loop.revindex == 2 else (', ' if not loop.last) }}{% endfor %} the skill was real, about {{ (sk.seasons | map(attribute='skill_sd') | sum / sk.seasons | length) | f1 }} points a week.{% endif %}</p>
+    <p class="card-sub"><b>How it is measured.</b> Each week a manager scores his true level plus luck. Luck alone spreads the season averages by the week-to-week noise (about {{ n.noise_sd | round | int }} points this season) divided by the square root of the weeks played, so it shrinks as weeks add up; whatever spread the averages have beyond that is skill. With only ten managers that estimate swings widely, so the gaps are trusted only as far as the scores can vouch for: the skill spread's 90% lower bound (<b>at least</b> below), never its central estimate. The share trusted feeds the win odds on Next Opponent and the season projection below.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Season</th><th class="num">Weeks</th><th class="num">Averages<br>apart</th><th class="num">Luck<br>alone</th><th class="num">Skill<br>(central)</th><th class="num">Skill<br>(at least)</th><th class="num">Share of a<br>gap trusted</th></tr></thead><tbody>
+{% for r in sk.seasons + [dict(n, season=sk.season ~ ' (so far)')] %}
+<tr{% if loop.last %} style="font-weight:700;"{% endif %}><td>{{ r.season }}</td><td class="num">{{ r.weeks }}</td><td class="num">{{ r.between_sd | f1 }}</td><td class="num">{{ r.luck_sd | f1 }}</td><td class="num">{{ r.skill_sd | f1 }}</td><td class="num">{{ r.skill_low | f1 }}</td><td class="num">{{ (100 * r.weight) | round | int }}%</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:10px;"><b>The share trusted, week by week.</b> How fast real skill shows through the luck: each line is the share of a gap the scores could vouch for after that many weeks of its season.</p>
+{% set x0, xs, y0, ys = 44, 15.4, 186, 160 %}
+    <svg viewBox="0 0 700 214" role="img" aria-label="Share of a gap trusted as skill after each week, by season" style="width:100%;max-width:700px;height:auto;display:block;">
+{% for v in [0, 0.25, 0.5, 0.75, 1] %}
+      <line x1="{{ x0 }}" x2="{{ x0 + 37 * xs }}" y1="{{ y0 - v * ys }}" y2="{{ y0 - v * ys }}" stroke="var(--gridline)" stroke-width="1"/>
+      <text x="{{ x0 - 6 }}" y="{{ y0 - v * ys + 4 }}" text-anchor="end" font-size="11" fill="var(--text-muted)">{{ (100 * v) | int }}%</text>
+{% endfor %}
+{% for g in [1, 10, 19, 28, 38] %}
+      <text x="{{ x0 + (g - 1) * xs }}" y="{{ y0 + 18 }}" text-anchor="middle" font-size="11" fill="var(--text-muted)">GW{{ g }}</text>
+{% endfor %}
+{% for p in sk.seasons %}
+      <polyline fill="none" stroke="var(--gray-mark)" stroke-width="2" points="{{ skill_line(p.path, x0, xs, y0, ys) }}"/>
+{% endfor %}
+{% set lab = namespace(y=-100) %}
+{% for p in sk.seasons | sort(attribute='weight', reverse=true) %}{% set e = p.path[-1] %}{% set lab.y = [y0 - e.weight * ys + 4, lab.y + 13] | max %}
+      <text x="{{ x0 + (e.gw - 1) * xs + 6 }}" y="{{ '%.1f' | format(lab.y) }}" font-size="11" fill="var(--text-secondary)">{{ p.season }}</text>
+{% endfor %}
+{% if n.path %}
+      <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="{{ skill_line(n.path, x0, xs, y0, ys) }}"/>
+{% set e = n.path[-1] %}<circle cx="{{ x0 + (e.gw - 1) * xs }}" cy="{{ y0 - e.weight * ys }}" r="4" fill="var(--accent)"/>
+      <text x="{{ x0 + (e.gw - 1) * xs + 8 }}" y="{{ y0 - e.weight * ys - 6 }}" font-size="12" font-weight="700" fill="var(--accent-ink)">{{ sk.season }}: {{ (100 * e.weight) | round | int }}%</text>
+{% endif %}
+    </svg>
+{% set tested = sk.seasons | selectattr('tested') | list %}
+{% if tested %}
+    <p class="card-sub" style="margin-top:10px;"><b>Why the lower bound.</b> Tested on the past seasons: from every week of each, the share was set from the season as it stood, and the rest of it played out against what really happened. <b>Final table</b>: the typical miss on each manager's final league points, projecting from every week from GW6 (lower is better). <b>Next week</b>: the Brier score of the win odds from each side's scores so far (a coin flip scores 0.250).</p>
+{% set names = {'measured': 'Lower bound (used)', 'central': 'Central estimate', 'even': 'Everyone even', 'averages': 'Averages as they stand'} %}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Share of a gap set from</th>{% for p in tested %}<th class="num">{{ p.season }}<br>final table</th>{% endfor %}{% for p in tested %}<th class="num">{{ p.season }}<br>next week</th>{% endfor %}</tr></thead><tbody>
+{% for v in ['measured', 'central', 'even', 'averages'] %}
+<tr{% if v == 'measured' %} style="font-weight:700;"{% endif %}><td>{{ names[v] }}</td>{% for p in tested %}<td class="num">{{ '%.2f' | format(p.tested.table[v]) }}</td>{% endfor %}{% for p in tested %}<td class="num">{{ '%.3f' | format(p.tested.odds[v]) }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if sk.carry %}
+    <p class="card-sub" style="margin-top:10px;"><b>Does it carry over?</b> Only partly. The correlation of a team's season average with its next season's is{% for c in sk.carry %}{{ (', and' if loop.last else ',') if not loop.first }} {{ '%.2f' | format(c.r) }} from {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %} ({{ c.teams }} teams under the same name){% endfor %}. Last season's order is a weak guide to this one, so the skill is measured afresh from each season's own scores.</p>
+{% endif %}
+{% endif %}
+  </div>
+
 {% if lt.projection %}
 {% set pj = lt.projection %}
   <div class="card">
     <h2>Where each table finishes</h2>
-    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping {{ (pj.keep * 100) | round | int }}% of the gap: after {{ lt.weeks }} weeks an average is only partly skill. How much is measured from the scores themselves: the managers' season averages are {{ pj.skill.between_sd | f1 }} points a week apart, against {{ (pj.skill.noise_sd / (pj.skill.weeks ** 0.5)) | f1 }} that {{ pj.skill.weeks }} weeks of luck alone would put between them, which leaves a true skill spread of {{ pj.skill.skill_sd | f1 }} points a week{% if pj.keep == 0 %}: so far the averages show no skill at all, and every manager is simulated at the league's level{% endif %}. Scores around that level use this league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes; <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.</p>
+    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping {{ (pj.keep * 100) | round | int }}% of the gap: after {{ lt.weeks }} weeks an average is only partly skill. That share is the skill the scores can vouch for (the card above){% if pj.keep == 0 %}: so far none, and every manager is simulated at the league's level{% endif %}. Scores around that level use this league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes; <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.</p>
     <div class="chip-row" role="group" aria-label="Table" id="ltProjPicker" style="margin-bottom:10px;">
 {% for key, label in [('h2h', 'Real'), ('mean', '+ Mean'), ('median', '+ Median'), ('allplay', 'All-play')] %}
       <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-table="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
@@ -67,6 +122,24 @@
     <p class="card-sub" style="margin-top:8px;">Weekly levels used: {% for m, v in pj.level | dictsort(by='value', reverse=true) %}{{ m }} {{ v | f1 }}{{ ', ' if not loop.last }}{% endfor %}.</p>
   </div>
 {% endif %}
+{% set bt = lt.backtest %}
+  <div class="card">
+    <h2>The projection tested on the weeks already played</h2>
+{% if not bt %}
+    <p class="no-read">Nothing to test yet: this needs the fixture cycle (one full round of matchups) and a played week after GW{{ lt.backtest_first }}.</p>
+{% else %}
+{% set names = {'measured': 'Skill the scores can vouch for (what the projection uses)', 'central': 'Skill at its central estimate', 'averages': 'Season averages as they stand', 'even': "Everyone at the league's level"} %}
+{% set best = bt.variants | sort(attribute='rmse') | first %}
+{% set mine = bt.variants | selectattr('variant', 'eq', 'measured') | first %}
+    <p class="card-sub">The end of the season cannot be checked yet, but every week already played can. From each of {{ bt.origins[0] }} to {{ bt.origins[-1] }}, the season is rewound to that week and the weeks after it, up to {{ bt.through }}, are simulated on the real fixture cycle; each manager's expected league points gained over those weeks is set against what he actually gained, in the real head-to-head and both ghost tables. <b>Error</b>: the typical miss in league points (root mean square, over every manager, table and starting week); <b>bias</b>: the average miss, above zero when the projection expected too much.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Each manager's level set from</th><th class="num">Error</th><th class="num">Bias</th></tr></thead><tbody>
+{% for v in bt.variants %}
+<tr><td>{{ names[v.variant] }}</td><td class="num">{{ '%.2f' | format(v.rmse) }}</td><td class="num">{{ '%+.2f' | format(v.bias) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub">{% if best.variant == 'measured' %}Measuring the skill does best on these weeks.{% else %}Best on these weeks: {{ names[best.variant] | lower }}, {{ '%.2f' | format(mine.rmse - best.rmse) }} points under the measured skill.{% endif %} The share of each manager's distance from the league that the measured skill kept, by starting week: {% for w in bt.weights %}{{ w.gw }} {{ (100 * w.weight) | round | int }}%{{ ', ' if not loop.last }}{% endfor %}. The starting weeks share their later weeks, so they are not independent tests.</p>
+{% endif %}
+  </div>
 
 <script>
 (function(){

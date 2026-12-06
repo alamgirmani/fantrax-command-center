@@ -45,10 +45,10 @@
   "lineup": {
     "expected": {
       "lines": {
-        "D": 29.4,
-        "F": 6.8,
-        "G": 7.5,
-        "M": 43.4
+        "D": 30.2,
+        "F": 7.0,
+        "G": 7.7,
+        "M": 44.4
       },
       "players": [
         "070hl",
@@ -64,14 +64,14 @@
         "05o6h"
       ],
       "risks": [],
-      "total": 87.1
+      "total": 89.2
     },
     "gain": 0.0,
     "in": [],
     "meaningful": false,
     "out": [],
-    "p_expected": 0.4946,
-    "p_win_xi": 0.4946,
+    "p_expected": 0.4948,
+    "p_win_xi": 0.4948,
     "win_xi": [
       "070hl",
       "06clt",
@@ -93,7 +93,7 @@
       {
         "app3": 3,
         "club": "MUN",
-        "exp": 7.469439331134436,
+        "exp": 7.663405377091696,
         "fixture": {
           "club": "AVL",
           "day": "Sun",
@@ -104,7 +104,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 6.166666666666667,
-        "mean": 8.386954962081699,
+        "mean": 8.604747010386554,
         "name": "Senne Lammens",
         "p_play": 0.8906020558002937,
         "pid": "070hl",
@@ -116,7 +116,7 @@
       {
         "app3": 3,
         "club": "BRF",
-        "exp": 8.56396742317944,
+        "exp": 8.7579334691367,
         "fixture": {
           "club": "BHA",
           "day": "Sun",
@@ -127,7 +127,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 8.833333333333334,
-        "mean": 9.615930445482602,
+        "mean": 9.833722493787457,
         "name": "Kristoffer Ajer",
         "p_play": 0.8906020558002937,
         "pid": "05uel",
@@ -139,7 +139,7 @@
       {
         "app3": 3,
         "club": "LIV",
-        "exp": 7.307408886268479,
+        "exp": 7.5013749322257395,
         "fixture": {
           "club": "CRY",
           "day": "Sun",
@@ -150,7 +150,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 9.916666666666666,
-        "mean": 8.20502135457351,
+        "mean": 8.422813402878365,
         "name": "Milos Kerkez",
         "p_play": 0.8906020558002937,
         "pid": "06do9",
@@ -162,7 +162,7 @@
       {
         "app3": 3,
         "club": "LEE",
-        "exp": 7.186367970502895,
+        "exp": 7.380334016460155,
         "fixture": {
           "club": "TOT",
           "day": "Sat",
@@ -173,7 +173,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 5.416666666666667,
-        "mean": 8.06911226366442,
+        "mean": 8.286904311969275,
         "name": "Ethan Ampadu",
         "p_play": 0.8906020558002937,
         "pid": "04lav",
@@ -185,7 +185,7 @@
       {
         "app3": 3,
         "club": "TOT",
-        "exp": 6.370153865800633,
+        "exp": 6.564119911757894,
         "fixture": {
           "club": "LEE",
           "day": "Sat",
@@ -196,7 +196,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 10.0,
-        "mean": 7.15263772895339,
+        "mean": 7.370429777258245,
         "name": "Micky van de Ven",
         "p_play": 0.8906020558002937,
         "pid": "06ezb",
@@ -208,7 +208,7 @@
       {
         "app3": 3,
         "club": "MCI",
-        "exp": 11.704613110275107,
+        "exp": 11.898579156232367,
         "fixture": {
           "club": "NOT",
           "day": "Sat",
@@ -219,7 +219,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 15.166666666666666,
-        "mean": 13.142360310135775,
+        "mean": 13.36015235844063,
         "name": "Jeremy Doku",
         "p_play": 0.8906020558002937,
         "pid": "06fup",
@@ -231,7 +231,7 @@
       {
         "app3": 3,
         "club": "EVE",
-        "exp": 9.188341577817214,
+        "exp": 9.382307623774475,
         "fixture": {
           "club": "COV",
           "day": "Fri",
@@ -242,7 +242,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 6.5,
-        "mean": 10.317000188777449,
+        "mean": 10.534792237082304,
         "name": "Kiernan Dewsbury-Hall",
         "p_play": 0.8906020558002937,
         "pid": "05gcc",
@@ -254,7 +254,7 @@
       {
         "app3": 3,
         "club": "CHE",
-        "exp": 7.858670299243947,
+        "exp": 8.052636345201208,
         "fixture": {
           "club": "NOT",
           "day": "Sat",
@@ -265,7 +265,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 5.333333333333333,
-        "mean": 8.823997483569872,
+        "mean": 9.041789531874727,
         "name": "Enzo Fernandez",
         "p_play": 0.8906020558002937,
         "pid": "068ym",
@@ -277,7 +277,7 @@
       {
         "app3": 3,
         "club": "BOU",
-        "exp": 7.425745748803309,
+        "exp": 7.619711794760569,
         "fixture": {
           "club": "IPS",
           "day": "Sun",
@@ -288,7 +288,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 8.0,
-        "mean": 8.33789423732078,
+        "mean": 8.555686285625635,
         "name": "Justin Kluivert",
         "p_play": 0.8906020558002937,
         "pid": "06clt",
@@ -300,7 +300,7 @@
       {
         "app3": 3,
         "club": "MCI",
-        "exp": 7.255106394911972,
+        "exp": 7.449072440869232,
         "fixture": {
           "club": "NOT",
           "day": "Sat",
@@ -311,7 +311,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 7.333333333333333,
-        "mean": 8.14629423732078,
+        "mean": 8.364086285625634,
         "name": "Phil Foden",
         "p_play": 0.8906020558002937,
         "pid": "04abb",
@@ -323,7 +323,7 @@
       {
         "app3": 3,
         "club": "ARS",
-        "exp": 6.781605974239357,
+        "exp": 6.975572020196617,
         "fixture": {
           "club": "HUL",
           "day": "Sat",
@@ -334,7 +334,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 5.5,
-        "mean": 7.6146309455185515,
+        "mean": 7.832422993823407,
         "name": "Kai Havertz",
         "p_play": 0.8906020558002937,
         "pid": "05o6h",
@@ -346,7 +346,7 @@
       {
         "app3": 2,
         "club": "ARS",
-        "exp": 3.1156145597026517,
+        "exp": 3.249673808559624,
         "fixture": {
           "club": "HUL",
           "day": "Sat",
@@ -357,7 +357,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 5.625,
-        "mean": 5.061613297639907,
+        "mean": 5.279405345944761,
         "name": "Myles Lewis-Skelly",
         "p_play": 0.6155378486055777,
         "pid": "066sd",
@@ -369,7 +369,7 @@
       {
         "app3": 3,
         "club": "BRF",
-        "exp": 7.126375168125584,
+        "exp": 7.320341214082844,
         "fixture": {
           "club": "BHA",
           "day": "Sun",
@@ -380,7 +380,7 @@
         "hot": false,
         "in_xi": false,
         "last3": -0.16666666666666666,
-        "mean": 8.001750188777448,
+        "mean": 8.219542237082303,
         "name": "Kevin Schade",
         "p_play": 0.8906020558002937,
         "pid": "067zv",
@@ -392,7 +392,7 @@
       {
         "app3": 2,
         "club": "LIV",
-        "exp": 6.876354420980321,
+        "exp": 7.010413669837293,
         "fixture": {
           "club": "CRY",
           "day": "Sun",
@@ -403,7 +403,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 6.75,
-        "mean": 11.17129423732078,
+        "mean": 11.389086285625634,
         "name": "Cody Gakpo",
         "p_play": 0.6155378486055777,
         "pid": "067yv",
@@ -415,7 +415,7 @@
       {
         "app3": 3,
         "club": "BRF",
-        "exp": 6.549029134504182,
+        "exp": 6.742995180461443,
         "fixture": {
           "club": "BHA",
           "day": "Sun",
@@ -426,7 +426,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 3.3333333333333335,
-        "mean": 7.353485310135776,
+        "mean": 7.57127735844063,
         "name": "Mathias Jensen",
         "p_play": 0.8906020558002937,
         "pid": "05tr9",
@@ -438,7 +438,7 @@
       {
         "app3": 3,
         "club": "BHA",
-        "exp": 6.505065882629098,
+        "exp": 6.699031928586358,
         "fixture": {
           "club": "BRF",
           "day": "Sun",
@@ -449,7 +449,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 3.8333333333333335,
-        "mean": 7.304121790717915,
+        "mean": 7.521913839022769,
         "name": "Jack Hinshelwood",
         "p_play": 0.8906020558002937,
         "pid": "067ys",
@@ -461,7 +461,7 @@
       {
         "app3": 2,
         "club": "SUN",
-        "exp": 5.699554403060527,
+        "exp": 5.833613651917499,
         "fixture": {
           "club": "CHE",
           "day": "Sun",
@@ -472,7 +472,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 4.0,
-        "mean": 9.2594702599883,
+        "mean": 9.477262308293154,
         "name": "Brian Brobbey",
         "p_play": 0.6155378486055777,
         "pid": "070hc",
@@ -484,7 +484,7 @@
       {
         "app3": 0,
         "club": "MUN",
-        "exp": 0.4210950056943542,
+        "exp": 0.4349371825253916,
         "fixture": {
           "club": "AVL",
           "day": "Sun",
@@ -495,7 +495,7 @@
         "hot": false,
         "in_xi": false,
         "last3": null,
-        "mean": 6.6254856400533715,
+        "mean": 6.843277688358226,
         "name": "Benjamin Sesko",
         "p_play": 0.06355685131195335,
         "pid": "06zxy",
@@ -562,10 +562,10 @@
     "unprojected": 0,
     "xi": {
       "lines": {
-        "D": 29.4,
-        "F": 6.8,
-        "G": 7.5,
-        "M": 43.4
+        "D": 30.2,
+        "F": 7.0,
+        "G": 7.7,
+        "M": 44.4
       },
       "players": [
         "070hl",
@@ -581,7 +581,7 @@
         "05o6h"
       ],
       "risks": [],
-      "total": 87.1
+      "total": 89.2
     }
   },
   "meetings": [
@@ -594,23 +594,25 @@
   ],
   "odds": {
     "habits": {
-      "change": -0.0006,
+      "change": -0.0002,
       "gap": -2.5,
       "league": 17.6,
       "leak": 12.2,
-      "p": 0.5041,
-      "projected": 86.7,
+      "p": 0.5038,
+      "projected": 88.8,
       "weeks": 5,
       "weight": 0.46
     },
     "history": 0.5,
     "history_raw": 0.4177700914333978,
-    "level_offset": 1.61,
-    "player_model": 0.4946,
-    "player_model_raw": 0.5384,
+    "level_offset": 1.82,
+    "player_model": 0.4948,
+    "player_model_raw": 0.5394,
     "skill": {
       "between_sd": 5.88,
+      "central_weight": 0.0,
       "noise_sd": 20.06,
+      "skill_low": 0.0,
       "skill_sd": 0.0,
       "weeks": 9,
       "weight": 0.0
@@ -623,7 +625,7 @@
       {
         "app3": 3,
         "club": "FUL",
-        "exp": 7.469439331134436,
+        "exp": 7.663405377091696,
         "fixture": {
           "club": "NEW",
           "day": "Sat",
@@ -634,7 +636,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 7.916666666666667,
-        "mean": 8.386954962081699,
+        "mean": 8.604747010386554,
         "name": "Bernd Leno",
         "p_play": 0.8906020558002937,
         "pid": "04qor",
@@ -646,7 +648,7 @@
       {
         "app3": 3,
         "club": "BHA",
-        "exp": 10.925196364575783,
+        "exp": 11.119162410533043,
         "fixture": {
           "club": "BRF",
           "day": "Sun",
@@ -657,7 +659,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 16.0,
-        "mean": 12.26720317275533,
+        "mean": 12.484995221060185,
         "name": "Maxim De Cuyper",
         "p_play": 0.8906020558002937,
         "pid": "06y9m",
@@ -669,7 +671,7 @@
       {
         "app3": 3,
         "club": "LIV",
-        "exp": 8.066898580710602,
+        "exp": 8.260864626667862,
         "fixture": {
           "club": "CRY",
           "day": "Sun",
@@ -680,7 +682,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 9.083333333333334,
-        "mean": 9.057803682545622,
+        "mean": 9.275595730850476,
         "name": "Jeremy Jacquet",
         "p_play": 0.8906020558002937,
         "pid": "0784z",
@@ -692,7 +694,7 @@
       {
         "app3": 3,
         "club": "CRY",
-        "exp": 7.743043287692314,
+        "exp": 7.9370093336495735,
         "fixture": {
           "club": "LIV",
           "day": "Sun",
@@ -703,7 +705,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 5.5,
-        "mean": 8.694167318909258,
+        "mean": 8.911959367214113,
         "name": "Anan Khalaili",
         "p_play": 0.8906020558002937,
         "pid": "078qg",
@@ -715,7 +717,7 @@
       {
         "app3": 3,
         "club": "ARS",
-        "exp": 7.183184482540721,
+        "exp": 7.377150528497981,
         "fixture": {
           "club": "HUL",
           "day": "Sat",
@@ -726,7 +728,7 @@
         "hot": true,
         "in_xi": true,
         "last3": 15.5,
-        "mean": 8.06553772895339,
+        "mean": 8.283329777258244,
         "name": "Ezri Konsa",
         "p_play": 0.8906020558002937,
         "pid": "052ca",
@@ -738,7 +740,7 @@
       {
         "app3": 3,
         "club": "HUL",
-        "exp": 7.158079664678028,
+        "exp": 7.352045710635289,
         "fixture": {
           "club": "ARS",
           "day": "Sat",
@@ -749,7 +751,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 4.5,
-        "mean": 8.037349137091075,
+        "mean": 8.25514118539593,
         "name": "Semi Ajayi",
         "p_play": 0.8906020558002937,
         "pid": "03ksl",
@@ -761,7 +763,7 @@
       {
         "app3": 3,
         "club": "LIV",
-        "exp": 9.108038959119222,
+        "exp": 9.30200500507648,
         "fixture": {
           "club": "CRY",
           "day": "Sun",
@@ -772,7 +774,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 12.833333333333334,
-        "mean": 10.226833522110782,
+        "mean": 10.444625570415637,
         "name": "Florian Wirtz",
         "p_play": 0.8906020558002937,
         "pid": "06v21",
@@ -784,7 +786,7 @@
       {
         "app3": 3,
         "club": "ARS",
-        "exp": 7.431966534029149,
+        "exp": 7.62593257998641,
         "fixture": {
           "club": "HUL",
           "day": "Sat",
@@ -795,7 +797,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 6.333333333333333,
-        "mean": 8.344879158571889,
+        "mean": 8.562671206876743,
         "name": "Noni Madueke",
         "p_play": 0.8906020558002937,
         "pid": "068n8",
@@ -807,7 +809,7 @@
       {
         "app3": 3,
         "club": "TOT",
-        "exp": 6.5786549038084035,
+        "exp": 6.772620949765665,
         "fixture": {
           "club": "LEE",
           "day": "Sat",
@@ -818,7 +820,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 6.666666666666667,
-        "mean": 7.386750188777449,
+        "mean": 7.604542237082304,
         "name": "Sandro Tonali",
         "p_play": 0.8906020558002937,
         "pid": "06cms",
@@ -830,7 +832,7 @@
       {
         "app3": 3,
         "club": "BHA",
-        "exp": 6.429516052637309,
+        "exp": 6.623482098594569,
         "fixture": {
           "club": "BRF",
           "day": "Sun",
@@ -841,7 +843,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 2.3333333333333335,
-        "mean": 7.2192917260445295,
+        "mean": 7.437083774349384,
         "name": "Malick Yalcouye",
         "p_play": 0.8906020558002937,
         "pid": "06msb",
@@ -853,7 +855,7 @@
       {
         "app3": 2,
         "club": "LIV",
-        "exp": 6.114995656040081,
+        "exp": 6.249054904897053,
         "fixture": {
           "club": "CRY",
           "day": "Sun",
@@ -864,7 +866,7 @@
         "hot": false,
         "in_xi": true,
         "last3": 1.75,
-        "mean": 9.93439423732078,
+        "mean": 10.152186285625634,
         "name": "Dominik Szoboszlai",
         "p_play": 0.6155378486055777,
         "pid": "06cmm",
@@ -876,7 +878,7 @@
       {
         "app3": 3,
         "club": "CHE",
-        "exp": 7.469439331134436,
+        "exp": 7.663405377091696,
         "fixture": {
           "club": "SUN",
           "day": "Sun",
@@ -887,7 +889,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 5.166666666666667,
-        "mean": 8.386954962081699,
+        "mean": 8.604747010386554,
         "name": "Mike Penders",
         "p_play": 0.8906020558002937,
         "pid": "06uzt",
@@ -899,7 +901,7 @@
       {
         "app3": 2,
         "club": "SUN",
-        "exp": 6.232356259569849,
+        "exp": 6.366415508426822,
         "fixture": {
           "club": "CHE",
           "day": "Sun",
@@ -910,7 +912,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 3.875,
-        "mean": 10.125057742084351,
+        "mean": 10.342849790389206,
         "name": "Nordi Mukiele",
         "p_play": 0.6155378486055777,
         "pid": "0703c",
@@ -922,7 +924,7 @@
       {
         "app3": 2,
         "club": "CHE",
-        "exp": 4.620354974852388,
+        "exp": 4.754414223709361,
         "fixture": {
           "club": "SUN",
           "day": "Sun",
@@ -933,7 +935,7 @@
         "hot": true,
         "in_xi": false,
         "last3": 15.25,
-        "mean": 7.506207758498054,
+        "mean": 7.72399980680291,
         "name": "Jorrel Hato",
         "p_play": 0.6155378486055777,
         "pid": "06zqq",
@@ -945,7 +947,7 @@
       {
         "app3": 3,
         "club": "NEW",
-        "exp": 5.498577260636598,
+        "exp": 5.692543306593859,
         "fixture": {
           "club": "FUL",
           "day": "Sat",
@@ -956,7 +958,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 3.1666666666666665,
-        "mean": 6.174000188777449,
+        "mean": 6.391792237082305,
         "name": "Joe Willock",
         "p_play": 0.8906020558002937,
         "pid": "04ge6",
@@ -968,7 +970,7 @@
       {
         "app3": 2,
         "club": "LIV",
-        "exp": 5.110090967887237,
+        "exp": 5.244150216744209,
         "fixture": {
           "club": "CRY",
           "day": "Sun",
@@ -979,7 +981,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 9.5,
-        "mean": 8.301830633913893,
+        "mean": 8.519622682218747,
         "name": "Victor Munoz",
         "p_play": 0.6155378486055777,
         "pid": "076qg",
@@ -991,7 +993,7 @@
       {
         "app3": 2,
         "club": "NEW",
-        "exp": 4.482949367715366,
+        "exp": 4.617008616572338,
         "fixture": {
           "club": "FUL",
           "day": "Sat",
@@ -1002,7 +1004,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 2.0,
-        "mean": 7.2829792316929245,
+        "mean": 7.50077127999778,
         "name": "Anthony Elanga",
         "p_play": 0.6155378486055777,
         "pid": "05ogb",
@@ -1014,7 +1016,7 @@
       {
         "app3": 3,
         "club": "CHE",
-        "exp": 4.417397286631496,
+        "exp": 4.611363332588756,
         "fixture": {
           "club": "MCI",
           "day": "Sat",
@@ -1025,7 +1027,7 @@
         "hot": false,
         "in_xi": false,
         "last3": 1.8333333333333333,
-        "mean": 4.960012452095711,
+        "mean": 5.1778045004005655,
         "name": "Liam Delap",
         "p_play": 0.8906020558002937,
         "pid": "05oig",
@@ -1092,10 +1094,10 @@
     "unprojected": 0,
     "xi": {
       "lines": {
-        "D": 41.1,
+        "D": 42.0,
         "F": 0,
-        "G": 7.5,
-        "M": 35.7
+        "G": 7.7,
+        "M": 36.6
       },
       "players": [
         "04qor",
@@ -1113,16 +1115,16 @@
       "risks": [
         "06cmm"
       ],
-      "total": 84.2
+      "total": 86.3
     }
   },
   "reads": [
     {
       "gaps": {
-        "D": -11.7,
-        "F": 6.8,
+        "D": -11.8,
+        "F": 7.0,
         "G": 0.0,
-        "M": 7.7
+        "M": 7.8
       },
       "kind": "lines"
     },
@@ -1156,7 +1158,7 @@
         "Maxim De Cuyper",
         "Florian Wirtz"
       ],
-      "share": 0.238
+      "share": 0.237
     }
   ],
   "rosters_file": "rosters_gw10_2026-11-03.json",

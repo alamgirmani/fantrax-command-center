@@ -15,8 +15,10 @@ played and moves on by itself as weeks load. The report has five parts:
 
 Projections are level-adjusted: the form model is shrunk toward each player's mean, so ten best XIs average well
 below what the league actually scores. A single constant per player moves every squad up by the same amount so the
-league's projected XIs average the league's recent real scores. Differences between squads, which is what decides a
-game, are untouched. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
+league's projected XIs average what the league has scored a week this season. Differences between squads, which is
+what decides a game, are untouched. Tested on GW5-13 (each week from the season before it), the whole season's level
+misses each team's next score as narrowly as the last three or six weeks' (the league's weekly average swings on
+luck), and so needs no window to be chosen. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
 his best XI by expected points, which is the strongest assumption for him and so the conservative one for the user."""
 
 import math
@@ -33,7 +35,7 @@ from kbp.ingest.csv_parsers import canon_mgr
 from kbp.league import League
 from kbp.records import GwLabel, Manager, Matchup, Pid, Row, SeasonState
 
-RECENT: Final = 6  # weeks that define "recent" form and the league scoring level the projections are set to
+RECENT: Final = 6  # weeks that define a side's "recent" form on its scoreboard
 RISKY_P_PLAY: Final = 0.75  # below this chance of playing a starter is a rotation or injury risk
 HOT_GAP: Final = 4.0  # points a game above his season rate over the last three: likely to cool
 _FIXTURE = re.compile(r"^(@?)([A-Z]{3}) (Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b")
@@ -151,14 +153,18 @@ def _with_level(players: Sequence[Row], offset: float) -> list[Row]:
 
 
 def level_offset(squads: Mapping[Manager, Sequence[Row]], target: float) -> float:
-    """The constant to add to every player's expected points so the league's best XIs average `target`, the
-    league's recent real score. One constant, so no difference between squads changes."""
-    totals = []
+    """The constant to add to every player's expected points so the league's best XIs average `target`, what the
+    league scores a week. One constant, so no difference between squads changes. A player's expected points rise by
+    the constant times his chance of playing, so the shortfall is spread over the XIs' summed chances of playing
+    (dividing by eleven left the XIs about two points short of the target)."""
+    totals, plays = [], []
     for players in squads.values():
         xi = matchup_sim.best_xi_indices(players)
         if xi is not None:
             totals.append(sum(players[i]["mean"] * players[i]["p_play"] for i in xi))
-    return (target - statistics.fmean(totals)) / matchup_sim.XI_SIZE if totals else 0.0
+            plays.append(sum(players[i]["p_play"] for i in xi))
+    played = statistics.fmean(plays) if plays else 0.0
+    return (target - statistics.fmean(totals)) / played if played else 0.0
 
 
 # ---- the two XIs --------------------------------------------------------------------------------------------
@@ -259,9 +265,9 @@ def reads(me: Row, opp: Row, meets: Sequence[Row], behave: Row) -> list[Row]:
 # ---- assembly -----------------------------------------------------------------------------------------------
 
 
-def _recent_league_level(scores: Mapping[GwLabel, Mapping[Manager, float]]) -> float:
-    weeks = list(scores.values())[-RECENT:]
-    return statistics.fmean(v for week in weeks for v in week.values())
+def _league_level(scores: Mapping[GwLabel, Mapping[Manager, float]]) -> float:
+    """What the league has scored a week this season, over every manager and week."""
+    return statistics.fmean(v for week in scores.values() for v in week.values())
 
 
 def _side(
@@ -305,7 +311,7 @@ def projected_squads(
     latest = state["player_weeks"][-1]["stats"]
     squads = squads_by_manager(wire, lg)
     modelled = {m: _modelled(pids, wire, latest, spread) for m, pids in squads.items()}
-    offset = level_offset({m: v[0] for m, v in modelled.items()}, _recent_league_level(scores))
+    offset = level_offset({m: v[0] for m, v in modelled.items()}, _league_level(scores))
     return (
         squads,
         {m: _with_level(v[0], offset) for m, v in modelled.items()},

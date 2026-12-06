@@ -34,7 +34,7 @@
     <div class="stat-tile"><div class="tile-label">Last meeting</div><div class="tile-value">{% if r.meetings %}{% set m = r.meetings[-1] %}{{ m.mine | f1 }}&ndash;{{ m.theirs | f1 }}{% else %}&mdash;{% endif %}</div><div class="tile-sub">{% if r.meetings %}{{ r.meetings[-1].gw }}, {{ 'won' if r.meetings[-1].result == 'W' else ('lost' if r.meetings[-1].result == 'L' else 'drawn') }}{% else %}first meeting{% endif %}</div></div>
   </div>
 {% if sk %}
-  <div class="card"><p class="card-sub" style="margin:0;"><b>Both win chances keep {{ (100 * sk.weight) | round | int }}% of the gap between the two sides</b>: the share of the gaps between managers that this season's scores show to be skill. The managers' season averages are {{ sk.between_sd | f1 }} points a week apart, against {{ (sk.noise_sd / (sk.weeks ** 0.5)) | f1 }} that {{ sk.weeks }} weeks of luck alone would put between them{% if sk.weight == 0 %}, so no gap is trusted yet and only the shape of each side's weeks moves the odds{% endif %}. "On the whole gap" is the chance before that adjustment; the card at the foot of the page tests both on the weeks already played.</p></div>
+  <div class="card"><p class="card-sub" style="margin:0;"><b>Both win chances keep {{ (100 * sk.weight) | round | int }}% of the gap between the two sides</b>: the share of the gaps between managers that this season's scores can vouch for as skill. The managers' season averages are {{ sk.between_sd | f1 }} points a week apart, against {{ (sk.noise_sd / (sk.weeks ** 0.5)) | f1 }} that {{ sk.weeks }} weeks of luck alone would put between them: a skill spread of {{ sk.skill_sd | f1 }} points a week at the central estimate and {{ sk.skill_low | f1 }} at the least, with 90% confidence, and only that least is trusted{% if sk.weight == 0 %}, so no gap is trusted yet and only the shape of each side's weeks moves the odds{% endif %}. "On the whole gap" is the chance before that adjustment; the card at the foot of the page tests both on the weeks already played, and League Tables shows how much of the gap between managers is skill, this season and the last two.</p></div>
 {% endif %}
 
   <div class="card">
@@ -63,7 +63,7 @@
 
   <div class="card">
     <h2>Where the game is decided, line by line</h2>
-    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league recently scores.</p>
+    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league has scored a week this season.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">{{ me.manager }}</th><th class="num">{{ op.manager }}</th><th class="num">You minus them</th></tr></thead><tbody>
 {% for pos, label in [('G', 'Keeper'), ('D', 'Defence'), ('M', 'Midfield'), ('F', 'Attack')] %}
 {% set gap = me.xi.lines[pos] - op.xi.lines[pos] %}

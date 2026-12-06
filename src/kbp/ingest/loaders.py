@@ -10,12 +10,13 @@ from typing import Any
 
 import pandas as pd
 
+from kbp import gameweek
 from kbp.ingest import fantrax_api, lineup_log
 from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
-from kbp.paths import API_DIR, RAW_SEASON, REFERENCE, SCORING_RULES
-from kbp.records import DraftPick, Manager, Row
+from kbp.paths import API_DIR, RAW, RAW_SEASON, REFERENCE, SCORING_RULES
+from kbp.records import DraftPick, GwLabel, Manager, Matchup, Row
 
 
 def load_mgr_txn(path: Path = REFERENCE / "manager_txn_summary.csv") -> dict[Manager, dict[str, float | None]]:
@@ -165,6 +166,24 @@ def load_final_rosters(api_dir: Path = API_DIR) -> dict[int, Row]:
             out[int(m.group(1))] = {"rosters": rosters, "ww": set(), "ww_clear": {}, "rosters_file": path.name,
                                     "wire_file": path.name}  # fmt: skip
     return out
+
+
+def load_past_matchups(raw: Path = RAW, current: str = RAW_SEASON.name) -> dict[str, dict[GwLabel, list[Matchup]]]:
+    """{season: {GWn: matchup rows}} for every past season saved as Fantrax's getMatchupScores responses
+    (data/raw/<season>/api/matchups_gw<n>.json, pulled with that season's league id), each team named as it was
+    that season. The current season's own folder is left out: its weeks come from the season state."""
+    out: dict[str, dict[GwLabel, list[Matchup]]] = {}
+    for path in sorted(raw.glob("*/api/matchups_gw*.json")):
+        season, m = path.parent.parent.name, re.fullmatch(r"matchups_gw(\d+)\.json", path.name)
+        if season == current or not m:
+            continue
+        raw_week = json.loads(path.read_text(encoding="utf-8"))
+        names = {
+            side["teamId"]: side["teamName"] for g in raw_week.get("matchups", []) for side in (g["away"], g["home"])
+        }
+        label = gameweek.label(int(m.group(1)))
+        out.setdefault(season, {})[label] = fantrax_api.parse_api_matchups(raw_week, label, names)
+    return {s: dict(sorted(w.items(), key=lambda kv: int(kv[0][2:]))) for s, w in out.items()}
 
 
 def load_historical_claims(fname: str) -> list[dict[str, str]]:

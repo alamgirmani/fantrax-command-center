@@ -7,6 +7,22 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **How much of the gap between managers is skill?** (League Tables, `skill_history` board). One card explains the
+  share of each gap the odds and the projection trust: this season's averages against what luck alone would make,
+  the skill at its central estimate and its 90% lower bound, the same for every past season saved in `data/raw`, a
+  chart of the share trusted week by week for each season, the past-season test that chose the lower bound (final
+  table and next-week odds), and how far a team's average carries over to its next season. Rebuilt on every pull;
+  past seasons are read from Fantrax's saved getMatchupScores responses (`loaders.load_past_matchups`).
+- **The season projection tested on the weeks already played** (League Tables). From every week from GW6 on, the
+  season is rewound, the weeks after it up to the latest are simulated on the real fixture cycle, and each manager's
+  expected league points gained are set against what he actually gained, in all three tables. Four ways of setting
+  a manager's level are compared. On GW6-12 to GW13, the typical miss is 5.21 points for everyone at the league's
+  level, 5.42 for the skill the scores can vouch for (what the projection uses), 5.73 for the central estimate of
+  the skill and 6.67 for season averages. All of the gap to everyone-even comes from GW6, where six weeks of noise
+  still looked a little like skill.
+- **Past seasons' scores** (`data/raw/2024-25`, `data/raw/2025-26`): every week's matchup scores for both seasons,
+  pulled from Fantrax's public getMatchupScores with each season's league id. Both seasons show real skill, about 8
+  points a week (`docs/research/scripts/past_seasons.py`), and they settle which estimate of it to trust (below).
 - **The matchup odds tested on the weeks already played** (`matchup_backtest` board, Next Opponent tab). Every
   gameweek from GW5 is forecast the way the tab would have forecast it the week before: the season rewound to that
   week, the form model refitted, and the squads Fantrax locked for the week (its `final_rosters` record, so no later
@@ -122,6 +138,20 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **Only the skill the scores can vouch for is trusted** (`kbp.analytics.skill`). The odds and the season
+  projection now keep the share of each gap that the 90% lower bound of the skill spread supports, not its central
+  estimate, which swings widely with ten managers. In 2024-25 and 2025-26 the lower bound projected the final table
+  best of the estimates tried, from GW6-37 missing each manager's final points by 11.6 and 14.1 against 12.4 and
+  14.8 for the central estimate, and tied it on next week's odds. This season both are still 0. The cards show the
+  central estimate and the lower bound side by side; the League Tables test compares the two.
+- **The Next Opponent projections are set to the whole season's scoring level, and actually reach it.** The level
+  offset divided each XI's shortfall by eleven players. But an XI's expected points rise by the offset times each
+  player's chance of playing, so the league's projected XIs came out about 2 points under the target. It now divides
+  by the XIs' summed chances of playing (bias -2.1 to -0.3 points). The target is the season's average instead of
+  the last six weeks': on GW5-13 the two miss each team's next score equally (24.1 against 24.2 points), because the
+  league's weekly average swings on luck. Projected XI scores rise by about 2 points; win chances move by under 0.1
+  points. The three-week window for a player's chance of playing was tested the same way and kept: two and three
+  weeks tie, ahead of every longer window and the season's share (`docs/research/scripts/windows.py`).
 - **The odds and the season projection trust only the skill the scores show** (`kbp.analytics.skill`). The skill
   spread between managers is now measured each week from the season's scores: the spread of their averages less what
   luck alone puts there. It is no longer assumed to be 6 points a week. That gives one weight, the share of any gap
