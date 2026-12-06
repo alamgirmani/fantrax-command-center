@@ -7,6 +7,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Past seasons on League Tables** (`past_tables` board, `table_board.past`). The tables-after-any-gameweek card
+  has a season switcher: 2026-27 live, plus every past season saved in `data/raw` (2025-26, 2024-25), each with all
+  38 gameweeks of the real, + mean, + median and all-play tables and who won each one. Teams are named as they were
+  that season. Every score, points and place column on League Tables sorts with a click (again to reverse).
+  Rebuilt on every pull from Fantrax's saved getMatchupScores responses.
 - **How much of the gap between managers is skill?** (League Tables, `skill_history` board). One card explains the
   share of each gap the odds and the projection trust: this season's averages against what luck alone would make,
   the skill at its central estimate and its 90% lower bound, the same for every past season saved in `data/raw`, a

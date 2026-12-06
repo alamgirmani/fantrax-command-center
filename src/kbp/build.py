@@ -168,7 +168,12 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         ["@code/kbp/render/templates/*"],
         ["edge_lab", "edge_form", "player_science"],
     ),
-    ("league_tables", "tab_league_tables.html", ["@code/kbp/render/templates/*"], ["luck_tables", "skill_history"]),
+    (
+        "league_tables",
+        "tab_league_tables.html",
+        ["@code/kbp/render/templates/*"],
+        ["luck_tables", "past_tables", "skill_history"],
+    ),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
