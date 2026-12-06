@@ -1,4 +1,5 @@
-"""Teammates linked through their club in the matchup simulation, and the odds tested on the weeks already played."""
+"""Teammates linked through their club in the matchup simulation, the odds scaled by the skill the scores show, and
+both tested on the weeks already played."""
 
 import json
 
@@ -6,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from kbp.analytics import forecasts, form_model
+from kbp.analytics import forecasts, form_model, next_opponent, skill
 from kbp.analytics import matchup_backtest as mb
 from kbp.analytics import matchup_sim as ms
 from kbp.ingest import loaders
@@ -53,6 +54,33 @@ def test_the_link_is_measured_on_teammates_deviations_and_kept_in_bounds():
     assert form_model.pair_corr(_weekly([]).assign(res=[]), "team") == 0.0
 
 
+# ---- the skill the scores show ------------------------------------------------------------------------------
+
+
+def _scores(rows):
+    """{GWn: {manager: score}} from one list of weekly scores per manager."""
+    weeks = len(next(iter(rows.values())))
+    return {f"GW{w + 1}": {m: s[w] for m, s in rows.items()} for w in range(weeks)}
+
+
+def test_skill_is_what_the_spread_of_averages_leaves_after_luck():
+    luck = skill.measure(_scores({"A": [90, 110, 90, 110], "B": [110, 90, 110, 90]}))
+    assert luck["skill_sd"] == 0.0 and luck["weight"] == 0.0  # equal averages: nothing to trust
+    steady = skill.measure(_scores({"A": [120, 121, 119, 120], "B": [80, 79, 81, 80]}))
+    assert steady["weight"] > 0.99 and steady["between_sd"] == pytest.approx(28.28, abs=0.01)
+    assert skill.measure(_scores({"A": [90], "B": [80]})) is None and skill.weight({}) == 0.0
+
+
+def test_a_gap_with_no_skill_behind_it_is_an_even_game():
+    strong = [{"pos": "M", "mean": 9.0, "sd": 3.0, "p_play": 1.0}] * 11
+    weak = [{"pos": "M", "mean": 6.0, "sd": 3.0, "p_play": 1.0}] * 11
+    assert ms.win_chance(strong, range(11), weak) > 0.95
+    assert ms.win_chance(strong, range(11), weak, 0.0) == pytest.approx(0.5, abs=0.01)
+    assert ms.skill_shift(strong, weak, 0.25) == pytest.approx(-0.75 * 33.0)
+    sides = {"average": 100.0, "spread": 10.0}, {"average": 90.0, "spread": 10.0}
+    assert next_opponent.history_odds(*sides) > 0.7 and next_opponent.history_odds(*sides, 0.0) == 0.5
+
+
 # ---- the backtest --------------------------------------------------------------------------------------------
 
 
@@ -94,14 +122,16 @@ def test_final_rosters_are_read_per_week_newest_pull_last(tmp_path):
 def test_a_past_week_is_forecast_from_the_week_before_with_its_locked_squads(state, lg):
     locked = loaders.load_wire_snapshot()  # the frozen inputs predate Fantrax's final record: their own lock stands in
     assert locked is not None
-    games = mb.week_games(state, 9, locked, lg)
+    games, measured = mb.week_games(state, 9, locked, lg)
+    assert measured is not None and 0 <= measured["weight"] <= 1
     assert {g["gw"] for g in games} == {"GW9"} and len(games) == len(state["matchups"]["GW9"])
     for g in games:
-        assert 0 <= g["players"] <= 1 and 0 <= g["independent"] <= 1 and 0 <= g["history"] <= 1
+        assert all(0 <= g[m] <= 1 for m in mb.METHODS)
         assert g["outcome"] == forecasts.result(state["matchups"], "GW9", g["a"], g["b"])
     b = mb.board(state, lg, {9: locked})
     assert (
         b["weeks"] == ["GW9"] and b["games"] == len(games) and [m["method"] for m in b["methods"]] == list(mb.METHODS)
     )
-    assert [c["method"] for c in b["calibration"]] == ["players", "history"] and b["link_shift"] >= 0
+    assert [c["method"] for c in b["calibration"]] == ["players", "history"]
+    assert [w["gw"] for w in b["skill"]] == ["GW9"] and b["skill"][0]["weight"] == measured["weight"]
     assert mb.board(state, lg, {}) is None  # no locked rosters, nothing to test

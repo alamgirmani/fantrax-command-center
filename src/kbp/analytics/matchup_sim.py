@@ -11,7 +11,11 @@ zero for midfielders and forwards), so a squad stacked on one defence swings as 
 Two lineups are compared. The *expected-points* lineup is the best XI by expected points. The *win-probability*
 lineup is the XI, out of every legal one, that wins most often against the opponent's best XI. It is chosen on one set
 of random weeks and judged on another so that picking the best of thousands of near-equal lineups cannot flatter it:
-when the gain is within what the simulation can resolve, the answer is to play the expected-points lineup."""
+when the gain is within what the simulation can resolve, the answer is to play the expected-points lineup.
+
+The odds keep only the share of the gap between the two XIs' expected points that the league's scores show to be
+skill (`weight`, kbp.analytics.skill): my side's simulated totals move by (weight - 1) x the gap, so at weight 0 both
+sides expect the same score and only the shape of their weeks can separate them."""
 
 import collections
 import itertools
@@ -115,18 +119,30 @@ def candidate_lineups(players: Sequence[Row]) -> list[tuple[int, ...]]:
 
 
 def _win_rates(
-    draws: np.ndarray, lineups: Sequence[tuple[int, ...]], rival: np.ndarray, chunk: int = 1000
+    draws: np.ndarray, lineups: Sequence[tuple[int, ...]], rival: np.ndarray, shift: float = 0.0, chunk: int = 1000
 ) -> np.ndarray:
-    """Share of the simulated weeks each lineup beats `rival` (a tie counting half), in chunks to bound memory."""
+    """Share of the simulated weeks each lineup, `shift` points added, beats `rival` (a tie counting half), in chunks
+    to bound memory."""
     out = np.empty(len(lineups))
     for start in range(0, len(lineups), chunk):
         part = lineups[start : start + chunk]
         pick = np.zeros((draws.shape[1], len(part)), dtype=np.float32)
         for j, lineup in enumerate(part):
             pick[list(lineup), j] = 1.0
-        totals = draws.astype(np.float32) @ pick
+        totals = draws.astype(np.float32) @ pick + np.float32(shift)
         out[start : start + chunk] = ((totals > rival[:, None]) + 0.5 * (totals == rival[:, None])).mean(axis=0)
     return out
+
+
+def expected_total(players: Sequence[Row]) -> float:
+    """Expected points of a group of players: each one's points for a game he plays times his chance of playing."""
+    return float(sum(r["mean"] * r["p_play"] for r in players))
+
+
+def skill_shift(mine: Sequence[Row], theirs: Sequence[Row], weight: float) -> float:
+    """Points to add to `mine` so the gap in expected points between the two XIs keeps only the share `weight` of
+    itself that the league's scores show to be skill (kbp.analytics.skill); 0.0 at weight 1."""
+    return (weight - 1.0) * (expected_total(mine) - expected_total(theirs))
 
 
 def best_xi_indices(players: Sequence[Row]) -> tuple[int, ...] | None:
@@ -138,19 +154,21 @@ def best_xi_indices(players: Sequence[Row]) -> tuple[int, ...] | None:
     return max(lineups, key=lambda lineup: float(value[list(lineup)].sum()))
 
 
-def lineup_choice(squad: Sequence[Row], opponent_xi: Sequence[Row]) -> Row | None:
+def lineup_choice(squad: Sequence[Row], opponent_xi: Sequence[Row], weight: float = 1.0) -> Row | None:
     """The two lineups for `squad` against a fixed opposing XI, and their win probabilities judged on weeks the
-    choice never saw. `squad` is every player available; None when no legal XI exists."""
+    choice never saw. `squad` is every player available; None when no legal XI exists. `weight` scales the gap
+    between the expected-points XI and the opponent's (skill_shift); every lineup is judged with the same shift."""
     expected = best_xi_indices(squad)
     lineups = candidate_lineups(squad)
     if expected is None:
         return None
+    shift = skill_shift([squad[i] for i in expected], opponent_xi, weight)
     rng = np.random.default_rng(SEED)
     pick_mine, pick_theirs = draw_game(squad, opponent_xi, SIMS_PICK, rng)
-    chosen = lineups[int(np.argmax(_win_rates(pick_mine, lineups, pick_theirs.sum(axis=1))))]
+    chosen = lineups[int(np.argmax(_win_rates(pick_mine, lineups, pick_theirs.sum(axis=1), shift)))]
     eval_mine, eval_theirs = draw_game(squad, opponent_xi, SIMS_EVAL, rng)
     eval_theirs = eval_theirs.sum(axis=1)
-    p_expected, p_chosen = (float(_win_rates(eval_mine, [x], eval_theirs)[0]) for x in (expected, chosen))
+    p_expected, p_chosen = (float(_win_rates(eval_mine, [x], eval_theirs, shift)[0]) for x in (expected, chosen))
     gain = p_chosen - p_expected
     return {
         "expected_xi": [int(i) for i in expected],
@@ -162,7 +180,9 @@ def lineup_choice(squad: Sequence[Row], opponent_xi: Sequence[Row]) -> Row | Non
     }
 
 
-def win_chance(squad: Sequence[Row], xi: Sequence[int], opponent_xi: Sequence[Row]) -> float:
-    """How often the XI `xi` (indices into `squad`) beats `opponent_xi`, over SIMS_EVAL simulated weeks."""
+def win_chance(squad: Sequence[Row], xi: Sequence[int], opponent_xi: Sequence[Row], weight: float = 1.0) -> float:
+    """How often the XI `xi` (indices into `squad`) beats `opponent_xi`, over SIMS_EVAL simulated weeks, with the gap
+    in expected points between them scaled by `weight` (skill_shift)."""
+    shift = skill_shift([squad[i] for i in xi], opponent_xi, weight)
     mine, theirs = draw_game(squad, opponent_xi, SIMS_EVAL, np.random.default_rng(SEED))
-    return round(float(_win_rates(mine, [tuple(xi)], theirs.sum(axis=1))[0]), 4)
+    return round(float(_win_rates(mine, [tuple(xi)], theirs.sum(axis=1), shift)[0]), 4)

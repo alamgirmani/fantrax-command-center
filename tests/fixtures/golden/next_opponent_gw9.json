@@ -70,8 +70,8 @@
     "in": [],
     "meaningful": false,
     "out": [],
-    "p_expected": 0.5331,
-    "p_win_xi": 0.5331,
+    "p_expected": 0.4946,
+    "p_win_xi": 0.4946,
     "win_xi": [
       "070hl",
       "06clt",
@@ -594,18 +594,27 @@
   ],
   "odds": {
     "habits": {
-      "change": -0.0285,
+      "change": -0.0006,
       "gap": -2.5,
       "league": 17.6,
       "leak": 12.2,
-      "p": 0.5099,
+      "p": 0.5041,
       "projected": 86.7,
       "weeks": 5,
       "weight": 0.46
     },
-    "history": 0.4177700914333978,
+    "history": 0.5,
+    "history_raw": 0.4177700914333978,
     "level_offset": 1.61,
-    "player_model": 0.5331
+    "player_model": 0.4946,
+    "player_model_raw": 0.5384,
+    "skill": {
+      "between_sd": 5.88,
+      "noise_sd": 20.06,
+      "skill_sd": 0.0,
+      "weeks": 9,
+      "weight": 0.0
+    }
   },
   "opponent": {
     "manager": "Building Contrect",

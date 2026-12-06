@@ -25,7 +25,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
-from kbp.analytics import flips, luck_tables, matchup_sim, wire_board
+from kbp.analytics import flips, luck_tables, matchup_sim, skill, wire_board
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.season import Season
 from kbp.domain import schedule
@@ -85,10 +85,11 @@ def meetings(matchups: Mapping[GwLabel, Sequence[Matchup]], me: Manager, opp: Ma
     return out
 
 
-def history_odds(mine: Row, theirs: Row) -> float:
-    """Chance of winning if each side scores as its own season has gone (independent normals)."""
+def history_odds(mine: Row, theirs: Row, weight: float = 1.0) -> float:
+    """Chance of winning if each side scores as its own season has gone (independent normals), keeping the share
+    `weight` of the gap between the two averages that the league's scores show to be skill (kbp.analytics.skill)."""
     sd = math.hypot(mine["spread"] or 0.0, theirs["spread"] or 0.0)
-    return 0.5 if sd == 0 else _norm_cdf((mine["average"] - theirs["average"]) / sd)
+    return 0.5 if sd == 0 else _norm_cdf(weight * (mine["average"] - theirs["average"]) / sd)
 
 
 # ---- squads -------------------------------------------------------------------------------------------------
@@ -314,7 +315,7 @@ def projected_squads(
 
 
 def habit_odds(
-    season: Season, mine: Sequence[Row], my_xi: Sequence[int], their_xi: Sequence[Row], opp: Manager
+    season: Season, mine: Sequence[Row], my_xi: Sequence[int], their_xi: Sequence[Row], opp: Manager, weight: float
 ) -> Row | None:
     """The win chance once the opponent's lineup habits are counted: his best XI's projection lowered by how many
     more points a week than the league's typical manager his real lineups leave on the bench (flips.leak_gap,
@@ -328,7 +329,7 @@ def habit_odds(
     adjusted = [{**p, "mean": p["mean"] - shift} for p in their_xi]
     projected = sum(p["mean"] * p["p_play"] for p in adjusted)
     # both on the same simulated weeks (one seed), so `change` is his habits and none of it simulation noise
-    p, p_best_xi = (matchup_sim.win_chance(mine, my_xi, xi) for xi in (adjusted, their_xi))
+    p, p_best_xi = (matchup_sim.win_chance(mine, my_xi, xi, weight) for xi in (adjusted, their_xi))
     return {**gap, "p": p, "change": round(p - p_best_xi, 4), "projected": round(projected, 1)}
 
 
@@ -352,7 +353,9 @@ def board(season: Season) -> Row | None:
     if xi_me is None or xi_opp is None:
         return None
     their_xi = _pick(players[opp], xi_opp)
-    choice = matchup_sim.lineup_choice(players[me], their_xi)
+    measured = skill.measure(scores)
+    weight = float(measured["weight"]) if measured else 0.0
+    choice = matchup_sim.lineup_choice(players[me], their_xi, weight)
     if choice is None:
         return None
     own, theirs = scoreboard(scores, me), scoreboard(scores, opp)
@@ -374,8 +377,11 @@ def board(season: Season) -> Row | None:
         "reads": reads(*sides, met, behave),
         "odds": {
             "player_model": choice["p_expected"],
-            "history": history_odds(own, theirs),
-            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp),
+            "history": history_odds(own, theirs, weight),
+            "player_model_raw": matchup_sim.win_chance(players[me], choice["expected_xi"], their_xi),
+            "history_raw": history_odds(own, theirs),
+            "skill": measured,
+            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp, weight),
             "level_offset": round(offset, 2),
         },
         "lineup": _lineup_view(players[me], sides[0]["xi"], choice),

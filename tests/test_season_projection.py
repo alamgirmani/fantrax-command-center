@@ -60,8 +60,8 @@ def test_the_best_team_is_projected_first_and_the_worst_last():
 
 def test_levels_are_pulled_toward_the_league_but_keep_their_order():
     matrix = np.array([[120.0, 118.0, 122.0], [80.0, 82.0, 78.0], [100.0, 99.0, 101.0]])
-    level, keep = sp._shrink(matrix, 6.0)
-    assert 0 < keep < 1
+    level = sp._shrink(matrix, 0.5)
+    assert sp._shrink(matrix, 0.0) == pytest.approx([100.0] * 3)  # no skill shown: everyone at the league's level
     assert level.mean() == pytest.approx(matrix.mean())  # the league's level is unchanged
     raw = matrix.mean(axis=1)
     assert list(np.argsort(level)) == list(np.argsort(raw)) and np.all(

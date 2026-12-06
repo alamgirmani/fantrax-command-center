@@ -6,6 +6,10 @@ Two methods are forecast and scored side by side, the same two the Next Opponent
   players  both best XIs, simulated (matchup_sim.win_chance on the level-adjusted form model);
   history  each side scoring as its season has gone (next_opponent.history_odds, a normal approximation).
 
+Both keep only the share of the gap between the two sides that the league's scores show to be skill
+(kbp.analytics.skill): what the Next Opponent tab shows. Weeks logged before that adjustment (GW14) carry the
+unadjusted odds the tab showed then.
+
 A forecast is made for all five games of a week, not only the user's, so the record fills five times as fast. The
 log is written by `kbp ingest` (right after a week lands, for the next one) and `kbp forecast`; the build only reads
 it, so building never changes a tracked file. The score is the Brier score, the mean squared gap between the
@@ -16,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from typing import Final
 
 from kbp import gameweek
-from kbp.analytics import luck_tables, matchup_sim, next_opponent, wire_board
+from kbp.analytics import luck_tables, matchup_sim, next_opponent, skill, wire_board
 from kbp.analytics.season import Season
 from kbp.domain import schedule
 from kbp.records import GwLabel, Manager, Matchup, Row
@@ -26,14 +30,21 @@ COIN_FLIP_BRIER: Final = 0.25
 
 
 def game_odds(
-    players: Mapping[Manager, Sequence[Row]], scores: Mapping[GwLabel, Mapping[Manager, float]], a: Manager, b: Manager
+    players: Mapping[Manager, Sequence[Row]],
+    scores: Mapping[GwLabel, Mapping[Manager, float]],
+    a: Manager,
+    b: Manager,
+    weight: float,
 ) -> Row | None:
-    """The forecast that `a` beats `b`, both ways, or None when either side has no legal XI."""
+    """The forecast that `a` beats `b`, both ways, keeping the share `weight` of each gap that the league's scores
+    show to be skill (kbp.analytics.skill; 1.0 keeps all of it), or None when either side has no legal XI."""
     xa, xb = (matchup_sim.best_xi_indices(players.get(m, [])) for m in (a, b))
     if xa is None or xb is None:
         return None
-    p_players = matchup_sim.win_chance(players[a], xa, [players[b][i] for i in xb])
-    p_history = next_opponent.history_odds(next_opponent.scoreboard(scores, a), next_opponent.scoreboard(scores, b))
+    p_players = matchup_sim.win_chance(players[a], xa, [players[b][i] for i in xb], weight)
+    p_history = next_opponent.history_odds(
+        next_opponent.scoreboard(scores, a), next_opponent.scoreboard(scores, b), weight
+    )
     return {"a": a, "b": b, "players": p_players, "history": round(p_history, 4)}
 
 
@@ -48,7 +59,8 @@ def week_forecast(season: Season) -> Row | None:
         return None
     scores = luck_tables.week_scores(state["matchups"])
     _squads, players, _unprojected, _offset = next_opponent.projected_squads(state, wire, scores, season.league)
-    games = [game_odds(players, scores, a, b) for a, b in schedule.pairings(cycle, gw)]
+    weight = skill.weight(scores)
+    games = [game_odds(players, scores, a, b, weight) for a, b in schedule.pairings(cycle, gw)]
     return {"gw": gameweek.label(gw), "through_gw": gw - 1, "games": [g for g in games if g]}
 
 

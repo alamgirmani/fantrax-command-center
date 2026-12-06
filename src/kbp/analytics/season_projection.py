@@ -5,8 +5,9 @@ only the scores. Each manager's weekly score is his expected level plus a draw f
 noise (what a manager scores relative to his own average, pooled over everyone). His
 expected level is his season average pulled back toward the league's: after a dozen weeks an average carries only
 part of a manager's true level, so the pull is the share of the spread in managers' averages that is skill rather
-than noise, `n·t² / (n·t² + s²)` with n the weeks played, t the assumed spread of true skill (luck_tables
-CENTRAL_SPREAD) and s the weekly noise. Every table is then totalled from the current points plus the simulated
+than noise, `n·t² / (n·t² + s²)` with n the weeks played, t the spread of true skill and s the weekly noise, both
+measured from the season's scores (kbp.analytics.skill). When the averages are no more spread than luck alone would
+make them, t is zero and every manager is simulated at the league's level. Every table is then totalled from the current points plus the simulated
 rest, all on the same simulated scores: the real head-to-head (the real pairings), the mean ghost, the median
 ghost and the all-play reference. The answer is a distribution (expected points, an 80% range, the chance of each
 place), not a forecast of one table."""
@@ -16,7 +17,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from kbp import gameweek
-from kbp.analytics import luck_tables
+from kbp.analytics import luck_tables, skill
 from kbp.analytics.luck_tables import SEASON_WEEKS, Results, Scores
 from kbp.domain import schedule
 from kbp.domain.standings import DRAW_POINTS, WIN_POINTS
@@ -27,13 +28,11 @@ SEED = 1
 LOW, HIGH = 10, 90  # percentiles of the range shown
 
 
-def _shrink(matrix: np.ndarray, spread: float) -> tuple[np.ndarray, float]:
-    """(each manager's expected weekly level, the share of his average that is kept). `matrix` is managers x weeks."""
-    n, weeks = matrix.shape
-    noise_var = float(((matrix - matrix.mean(axis=1, keepdims=True)) ** 2).sum() / (n * (weeks - 1)))
-    keep = weeks * spread**2 / (weeks * spread**2 + noise_var)
+def _shrink(matrix: np.ndarray, keep: float) -> np.ndarray:
+    """Each manager's expected weekly level: the league's, plus the share `keep` of his average's distance from it.
+    `matrix` is managers x weeks."""
     level = matrix.mean()
-    return level + keep * (matrix.mean(axis=1) - level), keep
+    return level + keep * (matrix.mean(axis=1) - level)
 
 
 def _week_points(week: np.ndarray, pairs: Sequence[tuple[int, int]]) -> dict[str, np.ndarray]:
@@ -136,7 +135,9 @@ def project(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
         return None
     managers = sorted(next(iter(scores.values())))
     matrix = np.array([[scores[gw][m] for gw in scores] for m in managers], float)
-    level, keep = _shrink(matrix, luck_tables.CENTRAL_SPREAD)
+    measured = skill.measure(scores)
+    keep = float(measured["weight"]) if measured else 0.0
+    level = _shrink(matrix, keep)
     noise = (matrix - matrix.mean(axis=1, keepdims=True)).ravel()
     played = max(gameweek.number(gw) or 0 for gw in scores)
     rest, rest_scored = _simulate_rest(level, noise, range(played + 1, SEASON_WEEKS + 1), cycle, managers)
@@ -145,7 +146,7 @@ def project(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
         "weeks_left": SEASON_WEEKS - played,
         "sims": SIMS,
         "keep": round(keep, 2),
-        "spread": luck_tables.CENTRAL_SPREAD,
+        "skill": measured,
         "level": {m: round(float(level[i]), 1) for i, m in enumerate(managers)},
         "tables": _tables(results, scores, managers, rest, rest_scored),
     }

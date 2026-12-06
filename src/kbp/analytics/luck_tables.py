@@ -25,7 +25,6 @@ Scores = dict[GwLabel, dict[Manager, float]]
 Results = dict[Manager, dict[GwLabel, list[str]]]  # "w" / "d" / "l" per game, by week
 
 SEASON_WEEKS: Final = 38
-CENTRAL_SPREAD: Final = 6.0  # true skill spread between managers, points a week: about the spread of season averages
 MIN_WEEKS: Final = 6  # weeks needed before the season is projected
 POINTS: Final = {"w": WIN_POINTS, "d": DRAW_POINTS, "l": 0}
 
