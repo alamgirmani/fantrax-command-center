@@ -9,9 +9,9 @@ actually gained, in every table (the real head-to-head and the mean and median g
 
 Four ways of setting a manager's level are compared, each from the season as it stood at t:
 
-  measured  his average keeps the share of its distance from the league that the scores show to be skill
-            (kbp.analytics.skill): what the projection uses;
-  assumed   the same with the skill spread assumed to be ASSUMED_SPREAD points a week, as before it was measured;
+  measured  his average keeps the share of its distance from the league that the scores can vouch for as skill
+            (the 90% lower bound of the skill spread, kbp.analytics.skill): what the projection uses;
+  central   the same at the central estimate of the skill spread;
   averages  his season average as it stands;
   even      everyone at the league's level.
 
@@ -29,18 +29,15 @@ from kbp.domain import schedule
 from kbp.records import GwLabel, Manager, Matchup, Row
 
 FIRST_ORIGIN: Final = luck_tables.MIN_WEEKS
-ASSUMED_SPREAD: Final = 6.0  # the skill spread the projection assumed until it was measured, kept to compare against
-VARIANTS: Final = ("measured", "assumed", "averages", "even")
+VARIANTS: Final = ("measured", "central", "averages", "even")
 
 
-def _keeps(scores: luck_tables.Scores) -> dict[str, float]:
+def keeps(scores: luck_tables.Scores) -> dict[str, float]:
     """The share of each average's distance from the league that every variant keeps."""
     m = skill.measure(scores)
     if m is None:
         return {}
-    n, noise_var = m["weeks"], m["noise_sd"] ** 2
-    assumed = n * ASSUMED_SPREAD**2 / (n * ASSUMED_SPREAD**2 + noise_var)
-    return {"measured": float(m["weight"]), "assumed": assumed, "averages": 1.0, "even": 0.0}
+    return {"measured": float(m["weight"]), "central": float(m["central_weight"]), "averages": 1.0, "even": 0.0}
 
 
 def gained(
@@ -62,8 +59,8 @@ def origin_errors(
     from `origin` to `last`; both empty when the season as it stood then cannot be projected."""
     known = {g: rows for g, rows in matchups_by_gw.items() if (gameweek.number(g) or 0) <= origin}
     scores = luck_tables.week_scores(known)
-    keeps = _keeps(scores)
-    if not keeps:
+    kept = keeps(scores)
+    if not kept:
         return {}, {}
     managers = sorted(next(iter(scores.values())))
     matrix = np.array([[scores[gw][m] for gw in scores] for m in managers], float)
@@ -71,12 +68,12 @@ def origin_errors(
     actual = gained(matchups_by_gw, [gameweek.label(w) for w in range(origin + 1, last + 1)])
     weeks = range(origin + 1, last + 1)
     out = {}
-    for variant, keep in keeps.items():
+    for variant, keep in kept.items():
         rest, _scored = season_projection.simulate_rest(
             season_projection.shrink(matrix, keep), noise, weeks, cycle, managers
         )
         out[variant] = _misses(rest, actual, managers)
-    return out, keeps
+    return out, kept
 
 
 def _misses(rest: Mapping[str, np.ndarray], actual: Mapping[str, Mapping[Manager, int]], managers: list) -> list:

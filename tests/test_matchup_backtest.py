@@ -71,6 +71,18 @@ def test_skill_is_what_the_spread_of_averages_leaves_after_luck():
     assert skill.measure(_scores({"A": [90], "B": [80]})) is None and skill.weight({}) == 0.0
 
 
+def test_only_the_skill_the_scores_can_vouch_for_is_trusted():
+    assert skill.chi2_quantile(9) == pytest.approx(14.684, abs=0.05)  # ten managers
+    assert skill.chi2_quantile(1) == pytest.approx(2.706, abs=0.1)
+    # ten managers, levels 4 points apart: some spread, but not one that ten managers can vouch for after 6 weeks
+    rows = {
+        m: [100 + 4 * (i - 4.5) + 20 * ((w * (i + 2)) % 5 - 2) for w in range(6)] for i, m in enumerate("ABCDEFGHIJ")
+    }
+    m = skill.measure(_scores(rows))
+    assert m["skill_low"] < m["skill_sd"] and m["weight"] < m["central_weight"]
+    assert skill.weight(_scores(rows)) == m["weight"]
+
+
 def test_a_gap_with_no_skill_behind_it_is_an_even_game():
     strong = [{"pos": "M", "mean": 9.0, "sd": 3.0, "p_play": 1.0}] * 11
     weak = [{"pos": "M", "mean": 6.0, "sd": 3.0, "p_play": 1.0}] * 11

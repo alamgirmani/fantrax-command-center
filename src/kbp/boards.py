@@ -20,11 +20,13 @@ from kbp.analytics import (
     next_opponent,
     projection,
     science_board,
+    skill_history,
     table_board,
     wire_board,
 )
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
+from kbp.paths import RAW_SEASON
 
 
 def _native(o: Any) -> Any:
@@ -99,6 +101,12 @@ BOARDS = {
             ("data/raw/2026-27/gw*/lineup_log_cumulative*.csv",),
         ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
+        Board(
+            "skill_history",
+            "kbp.analytics.skill_history",
+            lambda s: skill_history.board(RAW_SEASON.name, s.state["matchups"], loaders.load_past_matchups()),
+            ("data/raw/*/api/matchups_gw*.json",),
+        ),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_science", "kbp.analytics.science_board", science_board.players),
         Board(

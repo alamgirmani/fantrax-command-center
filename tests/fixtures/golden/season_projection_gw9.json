@@ -15,7 +15,9 @@
   "sims": 2000,
   "skill": {
     "between_sd": 5.88,
+    "central_weight": 0.0,
     "noise_sd": 20.06,
+    "skill_low": 0.0,
     "skill_sd": 0.0,
     "weeks": 9,
     "weight": 0.0

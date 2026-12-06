@@ -13,5 +13,7 @@ from kbp.render.jinja_env import ENV
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     lt = boards["luck_tables"]
     return ENV.get_template("league_tables.html.j2").render(
-        lt={**lt, "backtest_first": table_backtest.FIRST_ORIGIN} if lt else lt, user=season.league.user_team
+        lt={**lt, "backtest_first": table_backtest.FIRST_ORIGIN} if lt else lt,
+        sk=boards.get("skill_history"),
+        user=season.league.user_team,
     )
