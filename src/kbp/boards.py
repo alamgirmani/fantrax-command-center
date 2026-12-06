@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from kbp.analytics import (
+    all_time,
     behaviour_board,
     edge_form,
     edge_lab,
@@ -102,6 +103,14 @@ BOARDS = {
         ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
         Board(
+            "all_time",
+            "kbp.analytics.all_time",
+            lambda s: all_time.board(
+                RAW_SEASON.name, s.state["matchups"], loaders.load_past_matchups(), s.league.renames
+            ),
+            ("data/raw/*/api/matchups_gw*.json",),
+        ),
+        Board(
             "past_tables",
             "kbp.analytics.table_board",
             lambda s: table_board.past(loaders.load_past_matchups()),
@@ -110,7 +119,9 @@ BOARDS = {
         Board(
             "skill_history",
             "kbp.analytics.skill_history",
-            lambda s: skill_history.board(RAW_SEASON.name, s.state["matchups"], loaders.load_past_matchups()),
+            lambda s: skill_history.board(
+                RAW_SEASON.name, s.state["matchups"], loaders.load_past_matchups(), s.league.renames
+            ),
             ("data/raw/*/api/matchups_gw*.json",),
         ),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),

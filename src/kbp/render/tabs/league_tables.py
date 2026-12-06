@@ -18,5 +18,6 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         past=(boards.get("past_tables") or {}).get("seasons", []),
         this_season=RAW_SEASON.name,
         sk=boards.get("skill_history"),
+        at=boards.get("all_time"),
         user=season.league.user_team,
     )

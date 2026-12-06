@@ -93,7 +93,8 @@ def _averages(matchups_by_gw: Weeks) -> dict[str, float]:
 
 
 def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
-    """[{from, to, teams, r}]: the correlation of team averages between each season and the next, by team name."""
+    """[{from, to, teams, r}]: the correlation of team averages between each season and the next, for every
+    manager in both (a renamed team is the same manager: `averages` are keyed by the current name)."""
     names = list(averages)
     out = []
     for a, b in zip(names, names[1:], strict=False):
@@ -104,7 +105,9 @@ def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
     return out
 
 
-def board(season: str, current: Weeks, past: Mapping[str, Weeks]) -> Row | None:
+def board(
+    season: str, current: Weeks, past: Mapping[str, Weeks], renames: Mapping[str, str] | None = None
+) -> Row | None:
     """This season's skill and path, each past season's with its test, and the carry-over between seasons; None
     until this season's skill can be measured."""
     now = summary(current)
@@ -115,5 +118,7 @@ def board(season: str, current: Weeks, past: Mapping[str, Weeks]) -> Row | None:
         measured = summary(weeks)
         if measured:
             seasons.append({"season": label, **measured, "tested": tested(weeks)})
+    name = lambda m: (renames or {}).get(m, m)  # noqa: E731
     averages = {s["season"]: _averages(past[s["season"]]) for s in seasons} | {season: _averages(current)}
+    averages = {s: {name(m): v for m, v in avg.items()} for s, avg in averages.items()}
     return {"season": season, "now": now, "seasons": seasons, "carry": carry_over(averages)}

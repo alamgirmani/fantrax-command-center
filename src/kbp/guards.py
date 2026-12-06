@@ -194,6 +194,7 @@ UNIQUE_CARD_TITLES = [
     "Schedule luck &mdash; real head-to-head",
     # League Tables
     "The tables after any gameweek",
+    "The league across every season",
     "Where each table finishes",
     # Wire & Spend
     "Wire board &mdash; best unowned players by expected points",
