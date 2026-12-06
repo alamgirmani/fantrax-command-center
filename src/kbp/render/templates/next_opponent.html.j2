@@ -161,4 +161,29 @@
 {% endif %}
   </div>
 {% endif %}
+{% if not backtest %}
+  <div class="card">
+    <h2>The same odds on the weeks already played</h2>
+    <p class="no-read">Nothing to test yet: this needs a played gameweek from GW{{ backtest_first }} on and Fantrax's record of the rosters locked for it (<code>final_rosters_gwN</code>, which <code>kbp pull-rosters</code> keeps once a week is finished, or <code>kbp pull-rosters --final N</code> for week N).</p>
+  </div>
+{% else %}
+{% set names = {'players': 'From the players, teammates linked', 'independent': 'From the players, each drawn alone', 'history': 'From the score history'} %}
+{% set beaten = backtest.methods | selectattr('gap_hi', 'lt', 0) | list %}
+{% set worse = backtest.methods | selectattr('gap_lo', 'gt', 0) | list %}
+  <div class="card">
+    <h2>The same odds on the weeks already played</h2>
+    <p class="card-sub">{{ backtest.games }} games, {{ backtest.weeks[0] }} to {{ backtest.weeks[-1] }}, each forecast the way this tab would have forecast it the week before: the season rewound to that week, the form model refitted on it, and the squads Fantrax locked for the week. <b>Gap</b>: the method's Brier score less the coin flip's 0.25, with the range that 90% of resamples of these games fall in; below zero is better than calling every game 50-50.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Method</th><th class="num">Brier score</th><th class="num">Gap</th><th class="num">90% range</th><th class="num">vs coin flip</th><th class="num">Favourite won</th></tr></thead><tbody>
+{% for m in backtest.methods %}
+<tr><td>{{ names[m.method] }}</td><td class="num">{{ '%.3f' | format(m.brier) }}</td><td class="num">{{ '%+.3f' | format(m.gap) }}</td><td class="num">{{ '%+.3f' | format(m.gap_lo) }} to {{ '%+.3f' | format(m.gap_hi) }}</td><td class="num">{% if m.gap_hi < 0 %}<span class="no-good">better</span>{% elif m.gap_lo > 0 %}<span class="no-bad">worse</span>{% else %}too close to tell{% endif %}</td><td class="num">{{ m.right }} of {{ m.called }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Method</th><th class="num">Favourite given</th><th class="num">Games</th><th class="num">Forecast</th><th class="num">Favourite won</th></tr></thead><tbody>
+{% for c in backtest.calibration %}{% for b in c.bands %}
+<tr><td>{{ names[c.method] if loop.first else '' }}</td><td class="num">{{ (100 * b.lo) | round | int }}-{{ (100 * b.hi) | round | int }}%</td><td class="num">{{ b.games }}</td><td class="num">{{ (100 * b.forecast) | round | int }}%</td><td class="num">{{ (100 * b.won) | round | int }}%</td></tr>
+{% endfor %}{% endfor %}
+</tbody></table></div>
+    <p class="card-sub">{% if worse %}Worse than a coin flip on these weeks, by more than luck over {{ backtest.games }} games explains: {% for m in worse %}{{ names[m.method] | lower }}{{ ', ' if not loop.last }}{% endfor %}. The favourites named won less often than the odds said: the odds are too sure of themselves.{% elif beaten %}Better than a coin flip by more than luck explains: {% for m in beaten %}{{ names[m.method] | lower }}{{ ', ' if not loop.last }}{% endfor %}.{% else %}No method is yet clearly better or worse than a coin flip.{% endif %} Linking teammates through their club (a club's keeper and defenders share clean sheets) moved a forecast by {{ '%.1f' | format(100 * backtest.link_shift) }} points of win chance on average{% if backtest.link_shift < 0.01 %}, too little to change a game's odds{% endif %}.</p>
+  </div>
+{% endif %}
 </section>

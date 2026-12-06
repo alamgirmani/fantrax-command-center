@@ -38,6 +38,7 @@ RISKY_P_PLAY: Final = 0.75  # below this chance of playing a starter is a rotati
 HOT_GAP: Final = 4.0  # points a game above his season rate over the last three: likely to cool
 _FIXTURE = re.compile(r"^(@?)([A-Z]{3}) (Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b")
 LINES: Final = ("G", "D", "M", "F")
+Spread = tuple[Mapping[Pid, float], Mapping[str, float], Mapping[str, float]]  # own sd, position sd, club link
 
 
 # ---- how each side has scored -------------------------------------------------------------------------------
@@ -105,8 +106,9 @@ def squads_by_manager(wire: Mapping[str, Any], lg: League) -> dict[Manager, list
     return out
 
 
-def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], sd: Mapping[Pid, float], by_pos: Mapping[str, float]) -> Row:
+def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], spread: Spread) -> Row:
     """One player as the report and the simulation see him."""
+    sd, by_pos, link = spread
     exp_play = row["exp_play"]
     risky = row["p_play"] is not None and row["p_play"] < RISKY_P_PLAY
     hot = row["l3"] is not None and row["l3g"] >= 2 and row["l3"] - row["fpg"] >= HOT_GAP
@@ -123,6 +125,7 @@ def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], sd: Mapping[Pid, float
         "mean": exp_play,
         "exp": row["exp"],
         "sd": sd.get(pid, by_pos.get(row["pos"], 6.0)),
+        "rho": link.get(matchup_sim.LINE_GROUP.get(row["pos"], ""), 0.0),
         "fixture": _fixture((stats.get(pid) or {}).get("raw")),
         "risky": risky,
         "hot": hot,
@@ -133,12 +136,11 @@ def _modelled(
     pids: Sequence[Pid],
     wire: Mapping[str, Any],
     latest: Mapping[Pid, Any],
-    sd: Mapping[Pid, float],
-    by_pos: Mapping[str, float],
+    spread: Spread,
 ) -> tuple[list[Row], int]:
     """(the players of one squad who have a projection, the number who have none yet)."""
     rows = wire["rows"]
-    players = [_player(p, rows[p], latest, sd, by_pos) for p in pids if p in rows]
+    players = [_player(p, rows[p], latest, spread) for p in pids if p in rows]
     modelled = [p for p in players if p["mean"] is not None and p["p_play"] is not None]
     return modelled, len(pids) - len(modelled)
 
@@ -298,10 +300,10 @@ def projected_squads(
     squad have no projection, the level offset applied)."""
     weekly = weekly_rows(state)
     by_pos = matchup_sim.position_spread(weekly)
-    sd = matchup_sim.spreads(weekly, by_pos)
+    spread = (matchup_sim.spreads(weekly, by_pos), by_pos, matchup_sim.club_link(weekly))
     latest = state["player_weeks"][-1]["stats"]
     squads = squads_by_manager(wire, lg)
-    modelled = {m: _modelled(pids, wire, latest, sd, by_pos) for m, pids in squads.items()}
+    modelled = {m: _modelled(pids, wire, latest, spread) for m, pids in squads.items()}
     offset = level_offset({m: v[0] for m, v in modelled.items()}, _recent_league_level(scores))
     return (
         squads,

@@ -8,6 +8,7 @@ templates/next_opponent.html.j2."""
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from kbp.analytics import matchup_backtest
 from kbp.analytics.season import Season
 from kbp.records import Manager, Row
 from kbp.render.jinja_env import ENV
@@ -33,5 +34,10 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     report = boards["next_opponent"]
     scout = {side: _scout(boards, report[side]["manager"]) for side in ("me", "opponent")} if report is not None else {}
     return ENV.get_template("next_opponent.html.j2").render(
-        r=report, scout=scout, record=boards.get("forecast_record"), user=season.league.user_team
+        r=report,
+        scout=scout,
+        record=boards.get("forecast_record"),
+        backtest=boards.get("matchup_backtest"),
+        backtest_first=matchup_backtest.FIRST_FORECAST,
+        user=season.league.user_team,
     )

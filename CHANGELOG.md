@@ -7,6 +7,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **The matchup odds tested on the weeks already played** (`matchup_backtest` board, Next Opponent tab). Every
+  gameweek from GW5 is forecast the way the tab would have forecast it the week before: the season rewound to that
+  week, the form model refitted, and the squads Fantrax locked for the week (its `final_rosters` record, so no later
+  claim leaks in). Each method's Brier score is set against a coin flip's, with a bootstrap interval, plus a
+  calibration table. On GW5-13 (45 games), the odds from the players scored 0.286, worse than a coin flip by more
+  than luck explains: the favourites it named won 14 of 45. The score-history odds scored 0.280, too close to call.
+  This season, the spread of managers' averages is no wider than luck alone would make it.
 - **Live next-season projection** (`projection` board, `kbp.analytics.projection`). Every player's 2027-28 points:
   points per game pooled over this season and the two before (each season back worth a quarter of the next, steadied
   by four games of the position average), times the share of gameweeks played. It is rebuilt on every pull. Tested
@@ -113,6 +120,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
   team scores to the cent. All 9 others are in GW3 and GW4, which Fantrax itself re-scored after the fact: the
   scores stored then and the ones the API gives now differ in 12 team-weeks (results unchanged), and neither can be
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
+
+### Changed
+- **Teammates linked in the matchup simulation.** A club's keeper and defenders share its clean sheet, so each
+  player's simulated points are now split between a club draw and his own. The club draw is shared by every player
+  of that club and line on either side of the game, and the split is the league's measured same-week correlation
+  between teammates (0.38 for keepers and defenders, 0.07 for midfielders and forwards). It moves a game's win
+  chance by 0.35 points on average (at most 1.1), so it is measured and kept, but it is not what the odds were
+  missing.
 
 ### Fixed
 - **A finished week's matchup scores are Fantrax's final record** (ADR 0013, superseding ADR 0003 for those weeks).

@@ -25,7 +25,7 @@ METHODS: Final = ("players", "history")
 COIN_FLIP_BRIER: Final = 0.25
 
 
-def _game(
+def game_odds(
     players: Mapping[Manager, Sequence[Row]], scores: Mapping[GwLabel, Mapping[Manager, float]], a: Manager, b: Manager
 ) -> Row | None:
     """The forecast that `a` beats `b`, both ways, or None when either side has no legal XI."""
@@ -48,7 +48,7 @@ def week_forecast(season: Season) -> Row | None:
         return None
     scores = luck_tables.week_scores(state["matchups"])
     _squads, players, _unprojected, _offset = next_opponent.projected_squads(state, wire, scores, season.league)
-    games = [_game(players, scores, a, b) for a, b in schedule.pairings(cycle, gw)]
+    games = [game_odds(players, scores, a, b) for a, b in schedule.pairings(cycle, gw)]
     return {"gw": gameweek.label(gw), "through_gw": gw - 1, "games": [g for g in games if g]}
 
 
@@ -72,7 +72,7 @@ def _settled(log: Sequence[Row], matchups: Mapping[GwLabel, Sequence[Matchup]]) 
     return out
 
 
-def _method(games: Sequence[Row], method: str) -> Row:
+def method_score(games: Sequence[Row], method: str) -> Row:
     """How one method has done: Brier score, and how often its favourite won (draws and 50% calls left out)."""
     called = [g for g in games if g[method] != 0.5 and g["outcome"] != 0.5]
     return {
@@ -93,6 +93,6 @@ def score(log: Sequence[Row], matchups: Mapping[GwLabel, Sequence[Matchup]], use
         "pending_weeks": [w["gw"] for w in log if w["gw"] not in settled_weeks],
         "settled_games": len(games),
         "coin_flip_brier": COIN_FLIP_BRIER,
-        "methods": [_method(games, m) for m in METHODS] if games else [],
+        "methods": [method_score(games, m) for m in METHODS] if games else [],
         "mine": [g for g in games if user in (g["a"], g["b"])],
     }
