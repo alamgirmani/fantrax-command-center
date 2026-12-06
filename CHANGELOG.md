@@ -7,6 +7,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Next season's auction prices** (Auction tab, `auction_prices` board, `kbp.analytics.auction_prices`). Every
+  projected player priced for the next auction: his worth (projected points above his position's replacement under
+  the lineup caps, in this league's auction money), which is the walk-away bid; the price this league will likely
+  pay, fitted on every past buy from what the bidders could see (last season's worth, last price, position; rank
+  correlation 0.60, typical miss $14); and the edge between them. Shows how each draft's buys paid back by price band
+  and position (the $6-25 band and defenders over-deliver every season; $151+ and forwards under-deliver), the
+  squad the purse buys for the most projected XI points at expected prices plus 10% (`scipy.optimize.milp`), and what
+  each of the three dearest players does to that squad. Rebuilt on every pull; research in
+  docs/research/scripts/auction_value.py.
 - **The league across every season** (League Tables, `all_time` board, `kbp.analytics.all_time`). One card over
   2024-25, 2025-26 and the live season: an all-time table (real, + mean, + median and all-play, points per week,
   average score, titles), each manager's luck season by season (real points minus what the week's all-play record

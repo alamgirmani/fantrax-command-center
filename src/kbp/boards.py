@@ -12,11 +12,13 @@ import numpy as np
 
 from kbp.analytics import (
     all_time,
+    auction_prices,
     behaviour_board,
     edge_form,
     edge_lab,
     efficiency,
     forecasts,
+    history_science,
     matchup_backtest,
     next_opponent,
     projection,
@@ -52,6 +54,24 @@ def _projection(s: Season) -> dict | None:
         {str(pid): float(v) for pid, v in preseason.items()},
         s.league.season_gws,
         s.league.departed,
+    )
+
+
+def _auction_prices(s: Season) -> dict | None:
+    """Next season's auction prices from the drafts, each season's points and the live projection."""
+    current = projection.current_lines(s.state, s.league.departed)
+    seasons = {
+        season: pts for season, code in history_science.PAST.items() if (pts := loaders.load_season_players(code))
+    }
+    seasons[history_science.CURRENT] = {pid: (r["pos"], r["pts"]) for pid, r in current.items()}
+    return auction_prices.board(
+        loaders.load_drafts(s.league),
+        seasons,
+        _projection(s),
+        current,
+        history_science.CURRENT,
+        len(s.league.managers),
+        s.league.auction_budget,
     )
 
 
@@ -143,6 +163,17 @@ BOARDS = {
             "kbp.analytics.projection",
             _projection,
             ("data/reference/stats_2627/*.csv", "data/reference/projections_2627_v2.csv"),
+        ),
+        Board(
+            "auction_prices",
+            "kbp.analytics.auction_prices",
+            _auction_prices,
+            (
+                "data/reference/drafts_*.csv",
+                "data/reference/players_*.csv",
+                "data/reference/stats_2627/*.csv",
+                "data/reference/projections_2627_v2.csv",
+            ),
         ),
     ]
 }
