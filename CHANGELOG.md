@@ -7,6 +7,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Form against the season rate** (Wire & Spend, `player_form` board, `kbp.analytics.player_form`). Measures, every
+  pull, how much of a player's four-week run carries on: through GW14, hot runs (+4.3 a game above the season rate)
+  came in +0.1 over the next four weeks and cold runs (-4.5) at -0.8, so the season rate and last season's rate
+  predict better than recent form. Lists who is running hot and cold now with the rate the fit expects of them.
+- **Players new to the league on the auction price card** (`auction_prices.newcomers`). The projection cannot price a
+  player with no points the season before (signings, promoted clubs), yet about one in five starting-calibre players
+  each season is one. The card shows what the league's newcomers cost and returned: $25 or less returned $5.53 of
+  worth a dollar, dearer ones $0.24 (all buys $0.76); the best newcomer buys; and how many newcomer starters were
+  bought at auction. Research in docs/research/scripts/player_form.py.
 - **Next season's auction prices** (Auction tab, `auction_prices` board, `kbp.analytics.auction_prices`). Every
   projected player priced for the next auction: his worth (projected points above his position's replacement under
   the lineup caps, in this league's auction money), which is the walk-away bid; the price this league will likely

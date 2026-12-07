@@ -240,6 +240,114 @@ POOL: Final = 250  # the most projected players the squad is chosen from (the re
 SHOWN: Final = 150  # rows in the price list
 
 
+NEW_EXAMPLES: Final = 8  # the newcomers who returned the most, listed
+CHEAP: Final = 25  # newcomers at or under this price against those over it
+
+
+def _played(points: Points) -> set[str]:
+    return {pid for pid, (_, pts) in points.items() if pts}
+
+
+def _valued(picks: Sequence[Row], w: Mapping[str, float]) -> list[Row]:
+    """Each pick with its worth and its value (worth plus the $1 any pick is worth)."""
+    return [{**d, "value": w.get(d["pid"], 0.0) + 1, "worth": w.get(d["pid"], 0.0)} for d in picks]
+
+
+def _newcomer_season(drafts: Sequence[Row], seasons: Mapping[str, Points], prev: str, s: str, teams: int) -> Row | None:
+    """One draft's newcomers (no points the season before): what the ones bought cost and returned, against the
+    draft's average return, and how many of the season's starters were newcomers."""
+    picks = _drafted(drafts, s)
+    if not picks:
+        return None
+    seen = _played(seasons[prev])
+    w = worth(seasons[s], teams, _money(picks))[0]
+    valued = _valued(picks, w)
+    new = [d for d in valued if d["pid"] not in seen]
+    base = _ratio(valued) or 1.0
+    found = {pid for pid, v in w.items() if v > 0} - seen
+    bought = {d["pid"] for d in picks}
+    return {
+        "season": s, "bought": len(new), "paid": sum(d["bid"] for d in new), "rel": _rel(new, base),
+        "starters": len(w), "new_starters": len(found), "new_starters_bought": len(bought.intersection(found)),
+        "picks": new, "all": valued,
+    }  # fmt: skip
+
+
+def _rel(picks: Sequence[Row], base: float) -> float | None:
+    ratio = _ratio(picks)
+    return ratio / base if ratio is not None else None
+
+
+def _by_pos(picks: Sequence[Row]) -> dict[str, Row]:
+    out = {}
+    for pos in POS:
+        group = [d for d in picks if d["pos"] == pos]
+        if group:
+            out[pos] = {
+                "n": len(group),
+                "paid": round(float(np.mean([d["bid"] for d in group])), 1),
+                "value": round(float(np.mean([d["value"] for d in group])), 1),
+                "paid_off": round(sum(d["value"] >= d["bid"] for d in group) / len(group), 2),
+            }
+    return out
+
+
+def _by_price(picks: Sequence[Row]) -> list[Row]:
+    """Newcomers at or under CHEAP dollars against the dearer ones: count, spend, and worth returned per dollar."""
+    out = []
+    for label, group in ((f"$1-{CHEAP}", [d for d in picks if d["bid"] <= CHEAP]),
+                         (f"${CHEAP + 1}+", [d for d in picks if d["bid"] > CHEAP])):  # fmt: skip
+        if group:
+            out.append(
+                {
+                    "band": label,
+                    "n": len(group),
+                    "paid": sum(d["bid"] for d in group),
+                    "per_dollar": round(_ratio(group) or 0.0, 2),
+                }
+            )
+    return out
+
+
+def _best(picks: Sequence[Row], names: Mapping[str, str]) -> list[Row]:
+    """The newcomers whose worth beat their price by the most."""
+    best = sorted((d for d in picks if d["value"] > d["bid"]), key=lambda d: -(d["value"] - d["bid"]))[:NEW_EXAMPLES]
+    return [{"season": d["season"], "name": names.get(d["pid"], d["pid"]), "pos": d["pos"], "club": d["club"],
+             "bid": d["bid"], "worth": round(d["worth"]), "manager": d["manager"]} for d in best]  # fmt: skip
+
+
+def _flat(rows: Sequence[Row], key: str) -> list[Row]:
+    """Every season's `key` picks in one list, each marked with its season."""
+    return [{**d, "season": r["season"]} for r in rows for d in r[key]]
+
+
+def _per_dollar(picks: Sequence[Row]) -> float:
+    return round(_ratio(picks) or 0.0, 2)
+
+
+def _shown_season(r: Row) -> Row:
+    return {k: v for k, v in r.items() if k not in ("picks", "all")}
+
+
+def newcomers(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int, names: Mapping[str, str]) -> Row | None:
+    """Players new to the league (no points the season before: signings, promoted clubs) in every draft that has a
+    season before it. The projection cannot price them, having no games to project from; this is what the league's
+    newcomers have cost and been worth. None without such a draft."""
+    order = sorted(seasons)
+    found = (_newcomer_season(drafts, seasons, prev, s, teams) for prev, s in zip(order, order[1:], strict=False))
+    rows = [r for r in found if r]
+    if not rows:
+        return None
+    picks = _flat(rows, "picks")
+    return {
+        "seasons": [_shown_season(r) for r in rows],
+        "pos": _by_pos(picks),
+        "price": _by_price(picks),
+        "all_per_dollar": _per_dollar(_flat(rows, "all")),
+        "best": _best(picks, names),
+    }  # fmt: skip
+
+
 def _stars(pool: Sequence[Row], budget: float, size: int) -> list[Row]:
     """The STARS dearest expected players, each with the best XI a squad built around him reaches."""
     out = []
@@ -280,4 +388,5 @@ def board(drafts: Sequence[Row], seasons: Mapping[str, Points], projection: Row 
         "players": _shown(rows),
         "squad": squad(pool, budget, size), "stars": _stars(pool, budget, size), "buffer": BUFFER,
         "bands": list(BANDS),
+        "newcomers": newcomers(drafts, seasons, teams, {pid: p["name"] for pid, p in projection["players"].items()}),
     }  # fmt: skip

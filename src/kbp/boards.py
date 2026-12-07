@@ -21,6 +21,7 @@ from kbp.analytics import (
     history_science,
     matchup_backtest,
     next_opponent,
+    player_form,
     projection,
     science_board,
     skill_history,
@@ -163,6 +164,16 @@ BOARDS = {
             "kbp.analytics.projection",
             _projection,
             ("data/reference/stats_2627/*.csv", "data/reference/projections_2627_v2.csv"),
+        ),
+        Board(
+            "player_form",
+            "kbp.analytics.player_form",
+            lambda s: player_form.board(
+                [w["stats"] for w in s.state["player_weeks"]],
+                loaders.load_season_lines(projection.PAST_SEASONS[0]),
+                [w["label"] for w in s.state["player_weeks"]],
+            ),
+            ("data/reference/stats_2627/*.csv",),
         ),
         Board(
             "auction_prices",

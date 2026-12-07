@@ -1,0 +1,87 @@
+"""Form against the season rate (kbp.analytics.player_form): runs measured from the cumulative weekly exports, the
+fit of what carried on, and the card on Wire & Spend."""
+
+import pytest
+
+from kbp.analytics import player_form as pf
+from kbp.render.jinja_env import ENV
+
+
+def _weeks(n=14):
+    """Cumulative exports for 60 players. Each has a steady level; odd players run 12 points hot in weeks 3-6 and 11-14,
+    which says nothing about the weeks after: a hot run that does not last."""
+    out, tot = [], {f"p{i}": [0.0, 0.0] for i in range(60)}
+    for w in range(1, n + 1):
+        for i in range(60):
+            level = 4 + (i % 10)
+            hot = 12 if i % 2 and w in (3, 4, 5, 6, 11, 12, 13, 14) else 0
+            tot[f"p{i}"][0] += level + hot + ((i * w) % 5 - 2)
+            tot[f"p{i}"][1] += 1
+        out.append({p: {"FPts": v[0], "GP": v[1], "name": p, "team": "X", "pos": "M", "raw": {"Status": "W (Tue)" if p == "p1" else "ABC"}}
+                    for p, v in tot.items()})  # fmt: skip
+    return out
+
+
+WEEKS = _weeks()
+LAST = {f"p{i}": {"pts": 38.0 * (4 + i % 10), "gp": 38.0} for i in range(30)}
+
+
+@pytest.fixture(scope="module")
+def b():
+    return pf.board(WEEKS, LAST, [f"GW{w}" for w in range(1, 15)])
+
+
+def test_a_span_is_the_difference_of_two_cumulative_exports():
+    assert pf._span(WEEKS, "p0", 0, 2) == (WEEKS[1]["p0"]["FPts"], 2.0)  # noqa: SLF001
+    assert pf._span(WEEKS, "p0", 2, 4)[1] == 2.0 and pf._span(WEEKS, "nobody", 0, 4) is None  # noqa: SLF001
+
+
+def test_cases_need_a_run_behind_and_the_weeks_after_played():
+    rows = pf.cases(WEEKS, {})
+    assert {r["t"] for r in rows} == set(range(pf.FIRST, 14 - pf.AHEAD + 1)) and len(rows) == 60 * 5
+    assert all(r["last"] is None for r in rows)
+
+
+def test_the_fit_finds_runs_do_not_carry_on(b):
+    assert b["cases"] == 300 and b["weeks"] == [6, 10] and b["through"] == "GW14"
+    assert b["coef"]["prior"] is not None and len(b["coef"]["prior"]) == 4
+    assert b["coef"]["base"][2] < 0.5  # under half of a run carries on
+    assert b["hot"]["gap"] >= pf.HOT and b["hot"]["after"] < b["hot"]["gap"] / 2
+    assert b["holdout"]["season"] > 0 and b["holdout"]["fit_through"] in range(6, 11)
+
+
+def test_the_lists_hold_the_runs_now_biggest_first(b):
+    hot = b["hot_now"]
+    assert (
+        hot
+        and all(r["gap"] >= pf.HOT for r in hot)
+        and [r["gap"] for r in hot] == sorted((r["gap"] for r in hot), reverse=True)
+    )
+    assert all(r["gap"] <= -pf.HOT for r in b["cold_now"])
+    p1 = (
+        next(r for r in hot + b["cold_now"] if r["pid"] == "p1")
+        if any(r["pid"] == "p1" for r in hot + b["cold_now"])
+        else None
+    )
+    assert p1 is None or p1["owner"] == "wire"
+    assert all(
+        r["expected"] == pytest.approx(pf.expect(b["coef"], r["season"], r["form"], r["last"]), abs=0.05) for r in hot
+    )
+
+
+def test_no_board_before_a_run_can_be_tested():
+    assert pf.board(WEEKS[:8], LAST, []) is None
+
+
+def _card(f):
+    return ENV.get_template("player_form.html.j2").render(f=f)
+
+
+def test_the_card_shows_the_measure_and_the_runs(b):
+    html = _card(b)
+    assert "is the run real?" in html and "Running hot now" in html and "Running cold now" in html
+    assert f"{b['cases']} cases" in html
+
+
+def test_the_card_has_an_empty_state():
+    assert "Nothing to test yet" in _card(None)
