@@ -42,6 +42,12 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - `dev` is the integration branch. Every change starts on a branch cut from `dev` (`feat/...`, `fix/...`,
   `data/gwNN` for a gameweek's exports) and returns to `dev` by pull request once CI is green.
 - CI runs on every push and pull request, whatever the branch.
+- **How each lands.** A pull request into `dev` is squash-merged: one commit per change, and its branch is deleted.
+  A release (`dev` into `main`) is merged with a **merge commit**, never squashed: `dev` lives on, and a squash cuts
+  `main` off from its history so the next release conflicts. Rebase merging is turned off for the repo. The plan has
+  no branch protection, so `.github/workflows/release-guard.yml` checks instead: it fails a pull request into `main`
+  from any branch but `dev`, and fails any commit that lands on `main` without being a merge commit (its error says
+  how to repair the history).
 
 ## Commits and releases
 Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unreleased* in the same commit. A
