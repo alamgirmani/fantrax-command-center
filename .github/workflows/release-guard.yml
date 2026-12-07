@@ -1,0 +1,44 @@
+name: release guard
+
+# The private repo's plan has no branch protection, so the release rules are checked here instead (CONTRIBUTING.md,
+# Branches): a pull request into main comes from dev, and lands as a merge commit, never a squash. A squashed release
+# cuts main off from dev's history and the next release conflicts. This cannot stop the click; it fails loudly after.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: releases come from dev as merge commits
+    runs-on: ubuntu-latest
+    steps:
+      - name: A pull request into main comes from dev
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "dev" ]; then
+            echo "::error::Pull requests into main come from dev, not '$HEAD_REF'. Target dev instead."
+            exit 1
+          fi
+          echo "::notice::Merge this release with 'Create a merge commit', not 'Squash and merge'."
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 2
+      - name: What landed on main is a merge commit
+        if: github.event_name == 'push'
+        run: |
+          parents=$(git rev-list --parents -n 1 HEAD | wc -w)
+          if [ "$parents" -lt 3 ]; then
+            echo "::error::$(git log -1 --format='%h %s') landed on main without a merge commit (squashed or pushed directly)."
+            echo "::error::Fix: on dev, 'git merge -s ours origin/main' (keeps dev's files), push dev, then release again as a merge commit."
+            exit 1
+          fi
+          echo "Merge commit with $((parents - 1)) parents: main stays in dev's history."

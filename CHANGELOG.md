@@ -176,6 +176,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **Release guard** (`.github/workflows/release-guard.yml`). The plan has no branch protection, so CI checks the
+  release rules: a pull request into `main` must come from `dev`, and whatever lands on `main` must be a merge
+  commit, not a squash. Rebase merging is turned off for the repo. Rules in CONTRIBUTING.md, Branches.
 - The skill card's carry-over follows renamed teams: 2025-26 to 2026-27 now compares all 10 managers (r 0.69), not
   the 8 that kept their names.
 - Tested last season's averages as a starting point for this season's odds and projection: it made the odds worse in
