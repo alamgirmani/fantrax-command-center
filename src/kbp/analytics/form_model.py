@@ -16,7 +16,7 @@ Keepers: nothing predicts a keeper's next week better than the keeper average
 
 import itertools
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 import pandas as pd
@@ -184,6 +184,9 @@ def nested_cv(df: pd.DataFrame, origins: Iterable[int] | None = None) -> pd.Data
 
 
 def p_play_table(df: pd.DataFrame, origins: Iterable[int] | None = None) -> dict[int, float]:
+    """{appearances in the last three weeks: share of such players who played the week after}, over every origin.
+    Three weeks is tested (docs/research/scripts/windows.py, out of sample on GW5-13): two and three tie, both well
+    ahead of one week, four to six, or the season's share of weeks played."""
     rec = []
     for t in origins_for(df) if origins is None else origins:
         a = df[df.gw <= t].groupby("pid").agg(app3=("played", lambda x: x.tail(3).sum()), n=("played", "size"))
@@ -247,10 +250,7 @@ def current_expectations(
 def club_tests(df: pd.DataFrame, fx: Fixtures, seed: int = 0) -> Row:
     """Do clubs and their players move together, and does club form predict player points?"""
     cr = club_results(df, fx)
-    P = df[df.played == 1].copy()
-    P["n"] = P.groupby("pid").fp.transform("size")
-    P = P[P.n >= 4]
-    P["res"] = (P.fp - P.groupby("pid").fp.transform("mean")) * np.sqrt(P.n / (P.n - 1))
+    P = teammate_residuals(df)
     out = _teammate_correlation(P, np.random.default_rng(seed))
     out["swing"] = _result_swing(P, cr)
     out["persist"] = _club_persistence(df, cr)
@@ -262,8 +262,27 @@ def club_tests(df: pd.DataFrame, fx: Fixtures, seed: int = 0) -> Row:
     return out
 
 
-def _pair_corr(fr: pd.DataFrame, by: Any) -> float:
-    """Mean pairwise correlation of same-week deviations among players grouped by `by`."""
+LINE_GROUPS: Final = (("D+G", ("D", "G")), ("M+F", ("M", "F")))  # keepers and defenders share clean sheets
+
+
+def teammate_residuals(df: pd.DataFrame) -> pd.DataFrame:
+    """Every appearance of a player with four or more, with `res`: his points less his own mean (scaled so the
+    deviations are unbiased), the series teammates' same-week correlation is measured on."""
+    P = df[df.played == 1].copy()
+    P["n"] = P.groupby("pid").fp.transform("size")
+    P = P[P.n >= 4]
+    P["res"] = (P.fp - P.groupby("pid").fp.transform("mean")) * np.sqrt(P.n / (P.n - 1))
+    return P
+
+
+def teammate_link(df: pd.DataFrame) -> dict[str, float]:
+    """{line group: mean same-week correlation between teammates' deviations}, 0.0 for a group with no pairs."""
+    P = teammate_residuals(df)
+    return {name: pair_corr(P[P.pos.isin(poss)], "team") for name, poss in LINE_GROUPS}
+
+
+def pair_corr(fr: pd.DataFrame, by: Any) -> float:
+    """Mean pairwise correlation of same-week deviations among players grouped by `by` (0.0 without any pair)."""
     num = den = 0.0
     for _, g in fr.groupby([by, "gw"]):
         r = g.res.values
@@ -272,20 +291,20 @@ def _pair_corr(fr: pd.DataFrame, by: Any) -> float:
             continue
         num += (r.sum() ** 2 - (r**2).sum()) / (n * (n - 1))
         den += (r**2).mean()
-    return num / den
+    return num / den if den else 0.0
 
 
 def _teammate_correlation(P: pd.DataFrame, rng: np.random.Generator) -> Row:
     """Teammates' same-week deviations (after removing each player's own mean) against a null where the club
     labels are shuffled within each gameweek. {co_<group>: (observed, null mean, null sd)}."""
     out = {}
-    for name, poss in (("D+G", ["D", "G"]), ("M+F", ["M", "F"])):
+    for name, poss in LINE_GROUPS:
         sub = P[P.pos.isin(poss)].copy()
         nulls = []
         for _ in range(60):
             sub["fake"] = sub.groupby("gw")["team"].transform(lambda x: rng.permutation(x.values))
-            nulls.append(_pair_corr(sub, "fake"))
-        out["co_" + name] = (_pair_corr(sub, "team"), float(np.mean(nulls)), float(np.std(nulls)))
+            nulls.append(pair_corr(sub, "fake"))
+        out["co_" + name] = (pair_corr(sub, "team"), float(np.mean(nulls)), float(np.std(nulls)))
     return out
 
 

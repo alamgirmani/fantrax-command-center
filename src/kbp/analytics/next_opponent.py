@@ -15,8 +15,10 @@ played and moves on by itself as weeks load. The report has five parts:
 
 Projections are level-adjusted: the form model is shrunk toward each player's mean, so ten best XIs average well
 below what the league actually scores. A single constant per player moves every squad up by the same amount so the
-league's projected XIs average the league's recent real scores. Differences between squads, which is what decides a
-game, are untouched. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
+league's projected XIs average what the league has scored a week this season. Differences between squads, which is
+what decides a game, are untouched. Tested on GW5-13 (each week from the season before it), the whole season's level
+misses each team's next score as narrowly as the last three or six weeks' (the league's weekly average swings on
+luck), and so needs no window to be chosen. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
 his best XI by expected points, which is the strongest assumption for him and so the conservative one for the user."""
 
 import math
@@ -25,7 +27,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
-from kbp.analytics import flips, luck_tables, matchup_sim, wire_board
+from kbp.analytics import flips, luck_tables, matchup_sim, skill, wire_board
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.season import Season
 from kbp.domain import schedule
@@ -33,11 +35,12 @@ from kbp.ingest.csv_parsers import canon_mgr
 from kbp.league import League
 from kbp.records import GwLabel, Manager, Matchup, Pid, Row, SeasonState
 
-RECENT: Final = 6  # weeks that define "recent" form and the league scoring level the projections are set to
+RECENT: Final = 6  # weeks that define a side's "recent" form on its scoreboard
 RISKY_P_PLAY: Final = 0.75  # below this chance of playing a starter is a rotation or injury risk
 HOT_GAP: Final = 4.0  # points a game above his season rate over the last three: likely to cool
 _FIXTURE = re.compile(r"^(@?)([A-Z]{3}) (Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b")
 LINES: Final = ("G", "D", "M", "F")
+Spread = tuple[Mapping[Pid, float], Mapping[str, float], Mapping[str, float]]  # own sd, position sd, club link
 
 
 # ---- how each side has scored -------------------------------------------------------------------------------
@@ -84,10 +87,11 @@ def meetings(matchups: Mapping[GwLabel, Sequence[Matchup]], me: Manager, opp: Ma
     return out
 
 
-def history_odds(mine: Row, theirs: Row) -> float:
-    """Chance of winning if each side scores as its own season has gone (independent normals)."""
+def history_odds(mine: Row, theirs: Row, weight: float = 1.0) -> float:
+    """Chance of winning if each side scores as its own season has gone (independent normals), keeping the share
+    `weight` of the gap between the two averages that the league's scores show to be skill (kbp.analytics.skill)."""
     sd = math.hypot(mine["spread"] or 0.0, theirs["spread"] or 0.0)
-    return 0.5 if sd == 0 else _norm_cdf((mine["average"] - theirs["average"]) / sd)
+    return 0.5 if sd == 0 else _norm_cdf(weight * (mine["average"] - theirs["average"]) / sd)
 
 
 # ---- squads -------------------------------------------------------------------------------------------------
@@ -105,8 +109,9 @@ def squads_by_manager(wire: Mapping[str, Any], lg: League) -> dict[Manager, list
     return out
 
 
-def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], sd: Mapping[Pid, float], by_pos: Mapping[str, float]) -> Row:
+def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], spread: Spread) -> Row:
     """One player as the report and the simulation see him."""
+    sd, by_pos, link = spread
     exp_play = row["exp_play"]
     risky = row["p_play"] is not None and row["p_play"] < RISKY_P_PLAY
     hot = row["l3"] is not None and row["l3g"] >= 2 and row["l3"] - row["fpg"] >= HOT_GAP
@@ -123,6 +128,7 @@ def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], sd: Mapping[Pid, float
         "mean": exp_play,
         "exp": row["exp"],
         "sd": sd.get(pid, by_pos.get(row["pos"], 6.0)),
+        "rho": link.get(matchup_sim.LINE_GROUP.get(row["pos"], ""), 0.0),
         "fixture": _fixture((stats.get(pid) or {}).get("raw")),
         "risky": risky,
         "hot": hot,
@@ -133,12 +139,11 @@ def _modelled(
     pids: Sequence[Pid],
     wire: Mapping[str, Any],
     latest: Mapping[Pid, Any],
-    sd: Mapping[Pid, float],
-    by_pos: Mapping[str, float],
+    spread: Spread,
 ) -> tuple[list[Row], int]:
     """(the players of one squad who have a projection, the number who have none yet)."""
     rows = wire["rows"]
-    players = [_player(p, rows[p], latest, sd, by_pos) for p in pids if p in rows]
+    players = [_player(p, rows[p], latest, spread) for p in pids if p in rows]
     modelled = [p for p in players if p["mean"] is not None and p["p_play"] is not None]
     return modelled, len(pids) - len(modelled)
 
@@ -148,14 +153,18 @@ def _with_level(players: Sequence[Row], offset: float) -> list[Row]:
 
 
 def level_offset(squads: Mapping[Manager, Sequence[Row]], target: float) -> float:
-    """The constant to add to every player's expected points so the league's best XIs average `target`, the
-    league's recent real score. One constant, so no difference between squads changes."""
-    totals = []
+    """The constant to add to every player's expected points so the league's best XIs average `target`, what the
+    league scores a week. One constant, so no difference between squads changes. A player's expected points rise by
+    the constant times his chance of playing, so the shortfall is spread over the XIs' summed chances of playing
+    (dividing by eleven left the XIs about two points short of the target)."""
+    totals, plays = [], []
     for players in squads.values():
         xi = matchup_sim.best_xi_indices(players)
         if xi is not None:
             totals.append(sum(players[i]["mean"] * players[i]["p_play"] for i in xi))
-    return (target - statistics.fmean(totals)) / matchup_sim.XI_SIZE if totals else 0.0
+            plays.append(sum(players[i]["p_play"] for i in xi))
+    played = statistics.fmean(plays) if plays else 0.0
+    return (target - statistics.fmean(totals)) / played if played else 0.0
 
 
 # ---- the two XIs --------------------------------------------------------------------------------------------
@@ -256,9 +265,9 @@ def reads(me: Row, opp: Row, meets: Sequence[Row], behave: Row) -> list[Row]:
 # ---- assembly -----------------------------------------------------------------------------------------------
 
 
-def _recent_league_level(scores: Mapping[GwLabel, Mapping[Manager, float]]) -> float:
-    weeks = list(scores.values())[-RECENT:]
-    return statistics.fmean(v for week in weeks for v in week.values())
+def _league_level(scores: Mapping[GwLabel, Mapping[Manager, float]]) -> float:
+    """What the league has scored a week this season, over every manager and week."""
+    return statistics.fmean(v for week in scores.values() for v in week.values())
 
 
 def _side(
@@ -298,11 +307,11 @@ def projected_squads(
     squad have no projection, the level offset applied)."""
     weekly = weekly_rows(state)
     by_pos = matchup_sim.position_spread(weekly)
-    sd = matchup_sim.spreads(weekly, by_pos)
+    spread = (matchup_sim.spreads(weekly, by_pos), by_pos, matchup_sim.club_link(weekly))
     latest = state["player_weeks"][-1]["stats"]
     squads = squads_by_manager(wire, lg)
-    modelled = {m: _modelled(pids, wire, latest, sd, by_pos) for m, pids in squads.items()}
-    offset = level_offset({m: v[0] for m, v in modelled.items()}, _recent_league_level(scores))
+    modelled = {m: _modelled(pids, wire, latest, spread) for m, pids in squads.items()}
+    offset = level_offset({m: v[0] for m, v in modelled.items()}, _league_level(scores))
     return (
         squads,
         {m: _with_level(v[0], offset) for m, v in modelled.items()},
@@ -312,7 +321,7 @@ def projected_squads(
 
 
 def habit_odds(
-    season: Season, mine: Sequence[Row], my_xi: Sequence[int], their_xi: Sequence[Row], opp: Manager
+    season: Season, mine: Sequence[Row], my_xi: Sequence[int], their_xi: Sequence[Row], opp: Manager, weight: float
 ) -> Row | None:
     """The win chance once the opponent's lineup habits are counted: his best XI's projection lowered by how many
     more points a week than the league's typical manager his real lineups leave on the bench (flips.leak_gap,
@@ -326,7 +335,7 @@ def habit_odds(
     adjusted = [{**p, "mean": p["mean"] - shift} for p in their_xi]
     projected = sum(p["mean"] * p["p_play"] for p in adjusted)
     # both on the same simulated weeks (one seed), so `change` is his habits and none of it simulation noise
-    p, p_best_xi = (matchup_sim.win_chance(mine, my_xi, xi) for xi in (adjusted, their_xi))
+    p, p_best_xi = (matchup_sim.win_chance(mine, my_xi, xi, weight) for xi in (adjusted, their_xi))
     return {**gap, "p": p, "change": round(p - p_best_xi, 4), "projected": round(projected, 1)}
 
 
@@ -350,7 +359,9 @@ def board(season: Season) -> Row | None:
     if xi_me is None or xi_opp is None:
         return None
     their_xi = _pick(players[opp], xi_opp)
-    choice = matchup_sim.lineup_choice(players[me], their_xi)
+    measured = skill.measure(scores)
+    weight = float(measured["weight"]) if measured else 0.0
+    choice = matchup_sim.lineup_choice(players[me], their_xi, weight)
     if choice is None:
         return None
     own, theirs = scoreboard(scores, me), scoreboard(scores, opp)
@@ -372,8 +383,11 @@ def board(season: Season) -> Row | None:
         "reads": reads(*sides, met, behave),
         "odds": {
             "player_model": choice["p_expected"],
-            "history": history_odds(own, theirs),
-            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp),
+            "history": history_odds(own, theirs, weight),
+            "player_model_raw": matchup_sim.win_chance(players[me], choice["expected_xi"], their_xi),
+            "history_raw": history_odds(own, theirs),
+            "skill": measured,
+            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp, weight),
             "level_offset": round(offset, 2),
         },
         "lineup": _lineup_view(players[me], sides[0]["xi"], choice),

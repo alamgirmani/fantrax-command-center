@@ -10,12 +10,13 @@ from typing import Any
 
 import pandas as pd
 
+from kbp import gameweek
 from kbp.ingest import fantrax_api, lineup_log
 from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
-from kbp.paths import API_DIR, RAW_SEASON, REFERENCE, SCORING_RULES
-from kbp.records import DraftPick, Manager, Row
+from kbp.paths import API_DIR, RAW, RAW_SEASON, REFERENCE, SCORING_RULES
+from kbp.records import DraftPick, GwLabel, Manager, Matchup, Row
 
 
 def load_mgr_txn(path: Path = REFERENCE / "manager_txn_summary.csv") -> dict[Manager, dict[str, float | None]]:
@@ -154,6 +155,37 @@ def load_wire_snapshot(api_dir: Path = API_DIR, players_dir: Path | None = None)
     }
 
 
+def load_final_rosters(api_dir: Path = API_DIR) -> dict[int, Row]:
+    """{gameweek: who was on each roster when it locked}, from Fantrax's final record (final_rosters_gwN_*.json, the
+    newest pull of each week), in the shape load_wire_snapshot gives, with no waiver wire."""
+    out: dict[int, Row] = {}
+    for path in sorted(api_dir.glob("final_rosters_gw*.json")):  # dated names: the newest of a week sorts last
+        m = re.match(r"final_rosters_gw(\d+)_", path.name)
+        if m:
+            rosters = json.loads(path.read_text(encoding="utf-8"))["rosters"]
+            out[int(m.group(1))] = {"rosters": rosters, "ww": set(), "ww_clear": {}, "rosters_file": path.name,
+                                    "wire_file": path.name}  # fmt: skip
+    return out
+
+
+def load_past_matchups(raw: Path = RAW, current: str = RAW_SEASON.name) -> dict[str, dict[GwLabel, list[Matchup]]]:
+    """{season: {GWn: matchup rows}} for every past season saved as Fantrax's getMatchupScores responses
+    (data/raw/<season>/api/matchups_gw<n>.json, pulled with that season's league id), each team named as it was
+    that season. The current season's own folder is left out: its weeks come from the season state."""
+    out: dict[str, dict[GwLabel, list[Matchup]]] = {}
+    for path in sorted(raw.glob("*/api/matchups_gw*.json")):
+        season, m = path.parent.parent.name, re.fullmatch(r"matchups_gw(\d+)\.json", path.name)
+        if season == current or not m:
+            continue
+        raw_week = json.loads(path.read_text(encoding="utf-8"))
+        names = {
+            side["teamId"]: side["teamName"] for g in raw_week.get("matchups", []) for side in (g["away"], g["home"])
+        }
+        label = gameweek.label(int(m.group(1)))
+        out.setdefault(season, {})[label] = fantrax_api.parse_api_matchups(raw_week, label, names)
+    return {s: dict(sorted(w.items(), key=lambda kv: int(kv[0][2:]))) for s, w in out.items()}
+
+
 def load_historical_claims(fname: str) -> list[dict[str, str]]:
     """The raw rows of a past season's claims export; [] if the file is absent."""
     path = REFERENCE / fname
@@ -199,6 +231,43 @@ def load_prior_season_stats() -> pd.DataFrame:
     return prev.set_index("pid")
 
 
+def load_season_lines(code: str, folder: Path = REFERENCE / "stats_2627") -> dict[str, Row]:
+    """A past season (`2425`, `2526`) as {pid: {pts, gp, pos}}: each player's season points under this season's
+    scoring rules, games played and primary position, from the outfield and goalkeeper exports. Empty without them."""
+    out: dict[str, Row] = {}
+    for kind in ("outfield", "gk"):
+        path = folder / f"{kind}_{code}.csv"
+        if not path.exists():
+            continue
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                out[r["ID"].strip("*")] = {
+                    "pts": to_float(r.get("FPts"), 0.0),
+                    "gp": to_float(r.get("GP"), 0.0),
+                    "pos": (r.get("Position") or "M")[:1],
+                }
+    return out
+
+
+def load_season_categories(code: str, folder: Path = REFERENCE / "stats_2627") -> dict[str, Row]:
+    """A past season's outfielders (`2425`, `2526`) as {pid: {pos, gp, pts, <every scoring category's total>}}, under
+    this season's scoring rules, from the outfield export. Empty without it."""
+    path = folder / f"outfield_{code}.csv"
+    if not path.exists():
+        return {}
+    skip = {"ID", "Player", "Team", "Position", "RkOv", "Status", "Opponent", "FPts", "FP/G", "Ros", "+/-", "GP"}
+    with open(path, encoding="utf-8") as f:
+        return {
+            r["ID"].strip("*"): {
+                "pos": (r.get("Position") or "M")[:1],
+                "gp": to_float(r.get("GP"), 0.0),
+                "pts": to_float(r.get("FPts"), 0.0),
+                **{k: to_float(v, 0.0) for k, v in r.items() if k not in skip},
+            }
+            for r in csv.DictReader(f)
+        }
+
+
 def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
     """Every auction pick of the three drafts: {season, manager, pid, pos, club, bid}; empty without the file."""
     if not path.exists():
@@ -215,6 +284,18 @@ def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> 
             }
             for r in csv.DictReader(f)
         ]
+
+
+def load_season_players(code: str, folder: Path = REFERENCE) -> dict[str, tuple[str, float]] | None:
+    """{pid: (position, final season points)} for a past season (`2425`, `2526`) as that season scored it, or None
+    without its players file."""
+    path = folder / f"players_{code}.csv"
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as f:
+        return {
+            r["PlayerID"]: ((r.get("Position") or "M")[:1], to_float(r.get("FPts"), 0.0)) for r in csv.DictReader(f)
+        }
 
 
 def load_season_fpts(code: str) -> dict[str, float] | None:

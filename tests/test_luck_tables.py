@@ -128,3 +128,54 @@ def test_the_league_tables_tab_without_matchups_says_so(season):
 
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, {"luck_tables": None})
     assert "Needs one week of matchups" in html and "ltPicker" not in html
+
+
+def test_past_seasons_get_every_gameweek_newest_first_with_each_tables_winner(state):
+    from kbp.analytics import table_board
+
+    old = {"2024-25": state["matchups"], "2025-26": state["matchups"], "2023-24": {}}
+    past = table_board.past(old)["seasons"]
+    assert table_board.past({}) is None and table_board.past({"2023-24": {}}) is None
+    assert [p["season"] for p in past] == ["2025-26", "2024-25"]  # a season with no weeks is left out
+    final = L.board(state["matchups"])["by_week"][-1]["rows"]
+    assert past[0]["winners"]["h2h"] == next(r["manager"] for r in final if r["h2h"]["rank"] == 1)
+    assert set(past[0]["winners"]) == {"h2h", "mean", "median", "allplay"}
+    assert "projection" not in past[0]  # a finished season has nothing left to project
+
+
+def test_the_league_tables_tab_switches_between_this_season_and_past_ones(season, board_data, state):
+    import importlib
+
+    from kbp.analytics import table_board
+
+    tab = importlib.import_module("kbp.render.tabs.league_tables")
+    bare = tab.build_page(season, board_data)
+    assert 'id="ltSeason"' not in bare and bare.count('class="lt-season"') == 1
+    past = table_board.past({"2025-26": state["matchups"]})
+    assert past is not None
+    html = tab.build_page(season, {**board_data, "past_tables": past})
+    assert 'id="ltSeason"' in html and 'data-season="2025-26" hidden>' in html
+    assert 'id="lt-GW9">' in html and 'id="lt-2025-26-GW9">' in html and 'id="lt-2025-26-GW8" hidden>' in html
+    assert "2025-26, final after GW9." in html
+    split = {**past["seasons"][0], "winners": {"h2h": "A", "mean": "B", "median": "A", "allplay": "C"}}
+    mixed = tab.build_page(season, {**board_data, "past_tables": {"seasons": [split]}})
+    assert "Won the real table: <b>A</b>; + mean: <b>B</b>" in mixed and "won all four" not in mixed
+    same = tab.build_page(
+        season, {**board_data, "past_tables": {"seasons": [{**split, "winners": dict.fromkeys(split["winners"], "A")}]}}
+    )
+    assert "<b>A</b> won all four tables." in same
+
+
+def test_the_points_and_place_columns_sort(season, board_data):
+    import importlib
+    import re
+
+    html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
+    week = re.search(r"<thead><tr>(.*?)</tr></thead>", html).group(1)
+    sortable = re.findall(r'<th[^>]*data-sort="(asc|desc)"[^>]*>(.*?)</th>', week)
+    assert [label for _, label in sortable] == [
+        "Manager", "GW1<br>score", "Real<br>pts", "pts", "place", "pts", "place", "All-play<br>place"
+    ]  # fmt: skip
+    assert all(d == "desc" for d, label in sortable if "pts" in label or "score" in label)  # most points first
+    assert all(d == "asc" for d, label in sortable if "place" in label)  # first place first
+    assert 'data-sort="desc">Expected<br>final pts' in html and "th[data-sort]" in html

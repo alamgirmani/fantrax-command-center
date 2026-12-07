@@ -2,5 +2,6 @@
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Wire &amp; Spend</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Who to add this week, and what the money has bought</h1>
 {% with board = boards.wire_board %}{% include "wire_board.html.j2" %}{% endwith %}
+{% with f = boards.player_form %}{% include "player_form.html.j2" %}{% endwith %}
 {% with board = boards.efficiency %}{% include "efficiency.html.j2" %}{% endwith %}
 </section>

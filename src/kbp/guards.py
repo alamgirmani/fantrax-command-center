@@ -177,6 +177,7 @@ UNIQUE_CARD_TITLES = [
     "How each side has scored",
     "How they run their team",
     "How these odds have done",
+    "The same odds on the weeks already played",
     # Edge Lab
     "Is the table skill or noise? &mdash; and what a point is worth",
     "Where outfield points come from &mdash; what repeats and what is luck",
@@ -193,9 +194,11 @@ UNIQUE_CARD_TITLES = [
     "Schedule luck &mdash; real head-to-head",
     # League Tables
     "The tables after any gameweek",
+    "The league across every season",
     "Where each table finishes",
     # Wire & Spend
     "Wire board &mdash; best unowned players by expected points",
+    "Form against the season rate &mdash; is the run real?",
     "Live cost-points list &amp; auction/waiver efficiency",
     # Manager Behaviour
     "The hot-hand tax &mdash; who buys players at their peak",
@@ -207,7 +210,11 @@ UNIQUE_CARD_TITLES = [
     # Auction
     "Auction pricing &mdash; dollars per point by tier and position",
     "Loyalty &mdash; who buys back their own players and their club",
+    "Next season's projection &mdash; who has moved since the pre-season",
+    "Next season's prices &mdash; worth, expected price and the walk-away bid",
     "Draft-day simulator",
+    "How much of the gap between managers is skill?",
+    "The projection tested on the weeks already played",
 ]
 
 

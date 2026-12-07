@@ -7,6 +7,28 @@
 {% macro line(t) -%}
 <td class="num">{{ t.w }}-{{ t.d }}-{{ t.l }}</td><td class="num">{{ t.pts }}</td><td class="num">#{{ t.rank }} {{ places(t.vsRealRank) }}</td>
 {%- endmacro %}
+{% macro weeks(t, key, shown) -%}
+    <div class="lt-season" data-season="{{ key or this_season }}"{{ '' if shown else ' hidden' }}>
+{% if key %}
+      <p class="card-sub"><strong>{{ key }}, final after {{ t.by_week[-1].gw }}.</strong> {% if t.winners.values() | unique | list | length == 1 %}<b>{{ t.winners.h2h }}</b> won all four tables.{% else %}Won the real table: <b>{{ t.winners.h2h }}</b>; + mean: <b>{{ t.winners.mean }}</b>; + median: <b>{{ t.winners.median }}</b>; all-play: <b>{{ t.winners.allplay }}</b>.{% endif %} Teams are named as they were that season.</p>
+{% endif %}
+    <div class="chip-row lt-picker" role="group" aria-label="Gameweek"{% if not key %} id="ltPicker"{% endif %} style="margin-bottom:10px;">
+{% for w in t.by_week %}
+      <button type="button" class="chip-btn{{ ' on' if loop.last }}" data-gw="{{ w.gw }}" aria-pressed="{{ 'true' if loop.last else 'false' }}">{{ w.gw }}</button>
+{% endfor %}
+    </div>
+{% for w in t.by_week %}
+    <div class="lt-week" id="lt-{{ (key ~ '-') if key }}{{ w.gw }}"{{ '' if loop.last else ' hidden' }}>
+      <p class="card-sub"><strong>After {{ w.gw }}</strong> ({{ loop.index }} gameweek{{ 's' if loop.index > 1 }}, {{ 2 * loop.index }} matches each). This week the mean ghost scored {{ w.ghost.mean | f1 }} and the median ghost {{ w.ghost.median | f1 }}.</p>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th><th class="num" data-sort="desc">{{ w.gw }}<br>score</th><th class="num">vs<br>opponent</th><th class="num">vs<br>mean</th><th class="num">vs<br>median</th><th class="num" data-sort="desc">Real<br>pts</th><th class="num">+ Mean<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th><th class="num">+ Median<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th><th class="num" data-sort="asc">All-play<br>place</th></tr></thead><tbody>
+{% for r in w.rows %}
+<tr{{ (r.manager | user_row(user)) if not key }}><td>{{ r.manager }}</td><td class="num">{{ r.week.score | f1 }}</td><td class="num">{{ result(r.week.real) }}</td><td class="num">{{ result(r.week.mean) }}</td><td class="num">{{ result(r.week.median) }}</td><td class="num">{{ r.h2h.pts }} <span style="color:var(--text-muted);font-size:11px;">(#{{ r.h2h.rank }})</span></td>{{ line(r.mean) }}{{ line(r.median) }}<td class="num">#{{ r.allplay.rank }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+{% endfor %}
+    </div>
+{%- endmacro %}
 <style>
 #tab-leaguetables .pace-hot { color: var(--status-critical); font-weight: 700; }
 #tab-leaguetables .pace-cold { color: var(--status-good); font-weight: 700; }
@@ -14,7 +36,11 @@
 #tab-leaguetables .lt-w { color: var(--status-good); font-weight: 700; }
 #tab-leaguetables .lt-l { color: var(--status-critical); font-weight: 700; }
 #tab-leaguetables .lt-d { color: var(--text-secondary); font-weight: 700; }
-#tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden] { display: none; }
+#tab-leaguetables th[data-sort] { cursor: pointer; user-select: none; }
+#tab-leaguetables th[data-sort]:hover { color: var(--text-primary); }
+#tab-leaguetables th[aria-sort="descending"]::after { content: " \25BE"; }
+#tab-leaguetables th[aria-sort="ascending"]::after { content: " \25B4"; }
+#tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden], #tab-leaguetables .lt-all[hidden], #tab-leaguetables .lt-season[hidden] { display: none; }
 </style>
 <section id="tab-leaguetables" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-leaguetables" tabindex="0" hidden>
 {% if not lt %}
@@ -26,29 +52,139 @@
 
   <div class="card">
     <h2>The tables after any gameweek</h2>
-    <p class="card-sub">Each gameweek every manager plays the real opponent <em>and</em> a ghost that scores the week's mean (or median) of all ten scores, so {{ lt.season_weeks }} gameweeks make {{ 2 * lt.season_weeks }} matches. Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places gained (+) or lost (&minus;) against the real table. Pick a gameweek to see the tables as they stood after it, and what each manager did that week.</p>
-    <div class="chip-row" role="group" aria-label="Gameweek" id="ltPicker" style="margin-bottom:10px;">
-{% for w in lt.by_week %}
-      <button type="button" class="chip-btn{{ ' on' if loop.last }}" data-gw="{{ w.gw }}" aria-pressed="{{ 'true' if loop.last else 'false' }}">{{ w.gw }}</button>
+    <p class="card-sub">Each gameweek every manager plays the real opponent <em>and</em> a ghost that scores the week's mean (or median) of all ten scores, so {{ lt.season_weeks }} gameweeks make {{ 2 * lt.season_weeks }} matches. Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places gained (+) or lost (&minus;) against the real table. Click a score, points or place heading to sort the table by it; click again to reverse. Pick a gameweek to see the tables as they stood after it, and what each manager did that week{% if past %}; pick a season to see {% for p in past %}{{ p.season }}{{ ' and ' if loop.revindex == 2 else (', ' if not loop.last) }}{% endfor %} from Fantrax's saved scores, every week through the final table{% endif %}.</p>
+{% if past %}
+    <div class="chip-row" role="group" aria-label="Season" id="ltSeason" style="margin-bottom:8px;">
+      <button type="button" class="chip-btn on" data-season="{{ this_season }}" aria-pressed="true">{{ this_season }} (live)</button>
+{% for p in past %}
+      <button type="button" class="chip-btn" data-season="{{ p.season }}" aria-pressed="false">{{ p.season }}</button>
 {% endfor %}
     </div>
-{% for w in lt.by_week %}
-    <div class="lt-week" id="lt-{{ w.gw }}"{{ '' if loop.last else ' hidden' }}>
-      <p class="card-sub"><strong>After {{ w.gw }}</strong> ({{ loop.index }} gameweek{{ 's' if loop.index > 1 }}, {{ 2 * loop.index }} matches each). This week the mean ghost scored {{ w.ghost.mean | f1 }} and the median ghost {{ w.ghost.median | f1 }}.</p>
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">{{ w.gw }}<br>score</th><th class="num">vs<br>opponent</th><th class="num">vs<br>mean</th><th class="num">vs<br>median</th><th class="num">Real<br>pts</th><th class="num">+ Mean<br>W-D-L</th><th class="num">pts</th><th class="num">place</th><th class="num">+ Median<br>W-D-L</th><th class="num">pts</th><th class="num">place</th><th class="num">All-play<br>place</th></tr></thead><tbody>
-{% for r in w.rows %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.week.score | f1 }}</td><td class="num">{{ result(r.week.real) }}</td><td class="num">{{ result(r.week.mean) }}</td><td class="num">{{ result(r.week.median) }}</td><td class="num">{{ r.h2h.pts }} <span style="color:var(--text-muted);font-size:11px;">(#{{ r.h2h.rank }})</span></td>{{ line(r.mean) }}{{ line(r.median) }}<td class="num">#{{ r.allplay.rank }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-    </div>
+{% endif %}
+{{ weeks(lt, '', true) }}
+{% for p in past %}
+{{ weeks(p, p.season, false) }}
 {% endfor %}
   </div>
 
+{% macro skill_line(path, x0, xs, y0, ys) -%}
+{%- for q in path %}{{ '%.1f' | format(x0 + (q.gw - 1) * xs) }},{{ '%.1f' | format(y0 - q.weight * ys) }}{{ ' ' if not loop.last }}{% endfor -%}
+{%- endmacro %}
+  <div class="card">
+    <h2>How much of the gap between managers is skill?</h2>
+{% if not sk %}
+    <p class="no-read">Nothing to measure yet: this needs two weeks of matchups.</p>
+{% else %}
+{% set n = sk.now %}
+    <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% if n.weight == 0 %}After {{ n.weeks }} weeks the managers' season averages are <b>{{ n.between_sd | f1 }} points a week apart</b>, {{ 'less than' if n.between_sd <= n.luck_sd else 'barely more than' }} the <b>{{ n.luck_sd | f1 }}</b> that luck alone would put between them. So <b>no gap is trusted yet</b>: every game starts even and every manager is projected at the league's level.{% else %}After {{ n.weeks }} weeks the managers' season averages are <b>{{ n.between_sd | f1 }} points a week apart</b>, against the <b>{{ n.luck_sd | f1 }}</b> that luck alone would put between them. The scores vouch for at least <b>{{ n.skill_low | f1 }} points a week</b> of skill, so <b>{{ (100 * n.weight) | round | int }}% of any gap is trusted</b>.{% endif %}{% if sk.seasons %} That is this season so far, not the league: in {% for p in sk.seasons %}{{ p.season }}{{ ' and ' if loop.revindex == 2 else (', ' if not loop.last) }}{% endfor %} the skill was real, about {{ (sk.seasons | map(attribute='skill_sd') | sum / sk.seasons | length) | f1 }} points a week.{% endif %}</p>
+    <p class="card-sub"><b>How it is measured.</b> Each week a manager scores his true level plus luck. Luck alone spreads the season averages by the week-to-week noise (about {{ n.noise_sd | round | int }} points this season) divided by the square root of the weeks played, so it shrinks as weeks add up; whatever spread the averages have beyond that is skill. With only ten managers that estimate swings widely, so the gaps are trusted only as far as the scores can vouch for: the skill spread's 90% lower bound (<b>at least</b> below), never its central estimate. The share trusted feeds the win odds on Next Opponent and the season projection below.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Season</th><th class="num">Weeks</th><th class="num">Averages<br>apart</th><th class="num">Luck<br>alone</th><th class="num">Skill<br>(central)</th><th class="num">Skill<br>(at least)</th><th class="num">Share of a<br>gap trusted</th></tr></thead><tbody>
+{% for r in sk.seasons + [dict(n, season=sk.season ~ ' (so far)')] %}
+<tr{% if loop.last %} style="font-weight:700;"{% endif %}><td>{{ r.season }}</td><td class="num">{{ r.weeks }}</td><td class="num">{{ r.between_sd | f1 }}</td><td class="num">{{ r.luck_sd | f1 }}</td><td class="num">{{ r.skill_sd | f1 }}</td><td class="num">{{ r.skill_low | f1 }}</td><td class="num">{{ (100 * r.weight) | round | int }}%</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:10px;"><b>The share trusted, week by week.</b> How fast real skill shows through the luck: each line is the share of a gap the scores could vouch for after that many weeks of its season.</p>
+{% set x0, xs, y0, ys = 44, 15.4, 186, 160 %}
+    <svg viewBox="0 0 700 214" role="img" aria-label="Share of a gap trusted as skill after each week, by season" style="width:100%;max-width:700px;height:auto;display:block;">
+{% for v in [0, 0.25, 0.5, 0.75, 1] %}
+      <line x1="{{ x0 }}" x2="{{ x0 + 37 * xs }}" y1="{{ y0 - v * ys }}" y2="{{ y0 - v * ys }}" stroke="var(--gridline)" stroke-width="1"/>
+      <text x="{{ x0 - 6 }}" y="{{ y0 - v * ys + 4 }}" text-anchor="end" font-size="11" fill="var(--text-muted)">{{ (100 * v) | int }}%</text>
+{% endfor %}
+{% for g in [1, 10, 19, 28, 38] %}
+      <text x="{{ x0 + (g - 1) * xs }}" y="{{ y0 + 18 }}" text-anchor="middle" font-size="11" fill="var(--text-muted)">GW{{ g }}</text>
+{% endfor %}
+{% for p in sk.seasons %}
+      <polyline fill="none" stroke="var(--gray-mark)" stroke-width="2" points="{{ skill_line(p.path, x0, xs, y0, ys) }}"/>
+{% endfor %}
+{% set lab = namespace(y=-100) %}
+{% for p in sk.seasons | sort(attribute='weight', reverse=true) %}{% set e = p.path[-1] %}{% set lab.y = [y0 - e.weight * ys + 4, lab.y + 13] | max %}
+      <text x="{{ x0 + (e.gw - 1) * xs + 6 }}" y="{{ '%.1f' | format(lab.y) }}" font-size="11" fill="var(--text-secondary)">{{ p.season }}</text>
+{% endfor %}
+{% if n.path %}
+      <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="{{ skill_line(n.path, x0, xs, y0, ys) }}"/>
+{% set e = n.path[-1] %}<circle cx="{{ x0 + (e.gw - 1) * xs }}" cy="{{ y0 - e.weight * ys }}" r="4" fill="var(--accent)"/>
+      <text x="{{ x0 + (e.gw - 1) * xs + 8 }}" y="{{ y0 - e.weight * ys - 6 }}" font-size="12" font-weight="700" fill="var(--accent-ink)">{{ sk.season }}: {{ (100 * e.weight) | round | int }}%</text>
+{% endif %}
+    </svg>
+{% set tested = sk.seasons | selectattr('tested') | list %}
+{% if tested %}
+    <p class="card-sub" style="margin-top:10px;"><b>Why the lower bound.</b> Tested on the past seasons: from every week of each, the share was set from the season as it stood, and the rest of it played out against what really happened. <b>Final table</b>: the typical miss on each manager's final league points, projecting from every week from GW6 (lower is better). <b>Next week</b>: the Brier score of the win odds from each side's scores so far (a coin flip scores 0.250).</p>
+{% set names = {'measured': 'Lower bound (used)', 'central': 'Central estimate', 'even': 'Everyone even', 'averages': 'Averages as they stand'} %}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Share of a gap set from</th>{% for p in tested %}<th class="num">{{ p.season }}<br>final table</th>{% endfor %}{% for p in tested %}<th class="num">{{ p.season }}<br>next week</th>{% endfor %}</tr></thead><tbody>
+{% for v in ['measured', 'central', 'even', 'averages'] %}
+<tr{% if v == 'measured' %} style="font-weight:700;"{% endif %}><td>{{ names[v] }}</td>{% for p in tested %}<td class="num">{{ '%.2f' | format(p.tested.table[v]) }}</td>{% endfor %}{% for p in tested %}<td class="num">{{ '%.3f' | format(p.tested.odds[v]) }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if sk.carry %}
+    <p class="card-sub" style="margin-top:10px;"><b>Does it carry over?</b> Only partly. The correlation of a team's season average with its next season's is{% for c in sk.carry %}{{ (', and' if loop.last else ',') if not loop.first }} {{ '%.2f' | format(c.r) }} from {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %} ({{ c.teams }} managers in both, a renamed team counted as the same manager){% endfor %}. Last season's order is a weak guide to this one, so the skill is measured afresh from each season's own scores.</p>
+{% endif %}
+{% endif %}
+  </div>
+
+{% if not at %}
+  <div class="card">
+    <h2>The league across every season</h2>
+    <p class="no-read">Nothing to add up yet: this needs a past season's scores in data/raw (Fantrax's saved getMatchupScores responses) and a week of this season.</p>
+  </div>
+{% else %}
+{% set was = {} %}{% for x in at.renamed %}{% set _ = was.update({x.now: x.was}) %}{% endfor %}
+{% macro who(m) -%}{{ m }}{% if was[m] %} <span style="color:var(--text-muted);font-size:11px;">(was {{ was[m] }})</span>{% endif %}{% if m not in at.active %} <span style="color:var(--text-muted);font-size:11px;">(left)</span>{% endif %}{%- endmacro %}
+{% macro when(x) -%}{{ x.season }} {{ x.gw }}{%- endmacro %}
+  <div class="card">
+    <h2>The league across every season</h2>
+    <p class="card-sub">Every week of {% for s in at.seasons %}{{ s }}{% if s == at.current %} (through GW{{ at.through }}){% endif %}{{ ' and ' if loop.revindex == 2 else (', ' if not loop.last) }}{% endfor %}, from Fantrax's saved scores. A renamed team is the same manager{% if at.renamed %} ({% for x in at.renamed %}{{ x.was }} is {{ x.now }}{{ ', ' if not loop.last }}{% endfor %}){% endif %}; a team that left is shown under its own name. Managers have played different numbers of weeks, so <b>per week</b> is the fair comparison. <b>Luck</b> is the real points minus what each week's all-play record would earn against an average opponent (3 for each share of the league outscored): the points the fixture list gave (+) or took away (&minus;). Click a heading to sort.</p>
+    <div class="chip-row" role="group" aria-label="All-time view" id="ltAllPicker" style="margin-bottom:10px;">
+{% for key, label in [('table', 'All-time table'), ('luck', 'Luck by season'), ('h2h', 'Head-to-head'), ('records', 'Records')] %}
+      <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-view="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+{% endfor %}
+    </div>
+    <div class="lt-all" id="lta-table">
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th><th class="num" data-sort="desc">Weeks</th><th class="num">Real<br>W-D-L</th><th class="num" data-sort="desc">Real<br>pts</th><th class="num" data-sort="desc">Pts per<br>week</th><th class="num" data-sort="desc">+ Mean<br>pts</th><th class="num" data-sort="desc">+ Median<br>pts</th><th class="num" data-sort="desc">All-play<br>win %</th><th class="num" data-sort="desc">Average<br>score</th><th class="num" data-sort="desc">Luck<br>pts</th><th>Titles</th></tr></thead><tbody>
+{% for r in at.table %}
+<tr{{ r.manager | user_row(user) }}><td>{{ who(r.manager) }}</td><td class="num">{{ r.weeks }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.pts }}</td><td class="num"><b>{{ '%.2f' | format(r.per_week) }}</b></td><td class="num">{{ r.mean_pts }}</td><td class="num">{{ r.median_pts }}</td><td class="num">{{ (100 * r.ap_pct) | round(1) }}%</td><td class="num">{{ r.avg | f1 }}</td><td class="num">{{ '%+.1f' | format(r.luck) }}</td><td>{{ r.titles | join(', ') if r.titles else '' }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <div class="lt-all" id="lta-luck" hidden>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th>{% for s in at.seasons %}<th class="num" data-sort="desc">{{ s }}{% if s == at.current %}<br>so far{% endif %}</th>{% endfor %}<th class="num" data-sort="desc">Total</th></tr></thead><tbody>
+{% for r in at.ledger | sort(attribute='total', reverse=true) %}
+<tr{{ r.manager | user_row(user) }}><td>{{ who(r.manager) }}</td>{% for s in at.seasons %}<td class="num">{% if s in r.by_season %}<span class="{{ 'pace-cold' if r.by_season[s] >= 3 else ('pace-hot' if r.by_season[s] <= -3 else 'pace-normal') }}">{{ '%+.1f' | format(r.by_season[s]) }}</span>{% else %}&mdash;{% endif %}</td>{% endfor %}<td class="num"><b>{{ '%+.1f' | format(r.total) }}</b></td></tr>
+{% endfor %}
+</tbody></table></div>
+      <p class="card-sub" style="margin-top:8px;">A season's luck sums to about zero across the league: one manager's gift is the others' loss. Three points is one win.</p>
+    </div>
+    <div class="lt-all" id="lta-h2h" hidden>
+{% set names = at.table | map(attribute='manager') | list %}
+      <p class="card-sub">Each row's record against each column, real head-to-head games only, all seasons; hover a cell for the points.</p>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Record of &darr; against &rarr;</th>{% for o in names %}<th class="num" style="font-size:11px;">{{ o }}</th>{% endfor %}</tr></thead><tbody>
+{% for m in names %}
+<tr{{ m | user_row(user) }}><td>{{ m }}</td>{% for o in names %}{% set p = at.h2h[m].get(o) %}<td class="num">{% if m == o %}&middot;{% elif p and p.games %}<span class="{{ 'pace-cold' if p.w > p.l else ('pace-hot' if p.w < p.l else 'pace-normal') }}" title="{{ p.games }} games, {{ p.pf | f1 }} to {{ p.pa | f1 }}">{{ p.w }}-{% if p.d %}{{ p.d }}-{% endif %}{{ p.l }}</span>{% else %}&ndash;{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <div class="lt-all" id="lta-records" hidden>
+{% set R = at.records %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;">
+        <div><h3 style="font-size:13px;margin:4px 0;">Highest weekly scores</h3><table class="data-table"><tbody>{% for x in R.high %}<tr><td>{{ x.manager }}</td><td>{{ when(x) }}</td><td class="num"><b>{{ x.score | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Lowest weekly scores</h3><table class="data-table"><tbody>{% for x in R.low %}<tr><td>{{ x.manager }}</td><td>{{ when(x) }}</td><td class="num"><b>{{ x.score | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Biggest wins</h3><table class="data-table"><tbody>{% for x in R.margins %}<tr><td>{{ x.winner }} over {{ x.loser }}</td><td>{{ when(x) }}</td><td class="num">{{ x.high | f1 }}&ndash;{{ x.low | f1 }}</td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Longest winning runs</h3><table class="data-table"><tbody>{% for x in R.wins %}<tr><td>{{ x.manager }}</td><td>{{ x.season }} {{ x.from }}&ndash;{{ x.to }}</td><td class="num"><b>{{ x.length }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Longest losing runs</h3><table class="data-table"><tbody>{% for x in R.losses %}<tr><td>{{ x.manager }}</td><td>{{ x.season }} {{ x.from }}&ndash;{{ x.to }}</td><td class="num"><b>{{ x.length }}</b></td></tr>{% endfor %}</tbody></table></div>
+{% if R.best_season %}
+        <div><h3 style="font-size:13px;margin:4px 0;">Best finished seasons (average score)</h3><table class="data-table"><tbody>{% for x in R.best_season %}<tr><td>{{ x.manager }}</td><td>{{ x.season }}, #{{ x.rank }}</td><td class="num"><b>{{ x.avg | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Worst finished seasons (average score)</h3><table class="data-table"><tbody>{% for x in R.worst_season %}<tr><td>{{ x.manager }}</td><td>{{ x.season }}, #{{ x.rank }}</td><td class="num"><b>{{ x.avg | f1 }}</b></td></tr>{% endfor %}</tbody></table></div>
+        <div><h3 style="font-size:13px;margin:4px 0;">Title races</h3><table class="data-table"><tbody>{% for x in R.races %}<tr><td>{{ x.season }}</td><td>{{ x.champion }} over {{ x.runner_up }}</td><td class="num">by {{ x.gap }} pt{{ 's' if x.gap != 1 }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
 {% if lt.projection %}
 {% set pj = lt.projection %}
   <div class="card">
     <h2>Where each table finishes</h2>
-    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping {{ (pj.keep * 100) | round | int }}% of the gap: after {{ lt.weeks }} weeks an average is only partly skill (true skill spread assumed {{ pj.spread | f1 }} points a week, about the spread of the managers' season averages). Scores around that level use this league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes; <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.</p>
+    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping {{ (pj.keep * 100) | round | int }}% of the gap: after {{ lt.weeks }} weeks an average is only partly skill. That share is the skill the scores can vouch for (the card above){% if pj.keep == 0 %}: so far none, and every manager is simulated at the league's level{% endif %}. Scores around that level use this league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes; <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.</p>
     <div class="chip-row" role="group" aria-label="Table" id="ltProjPicker" style="margin-bottom:10px;">
 {% for key, label in [('h2h', 'Real'), ('mean', '+ Mean'), ('median', '+ Median'), ('allplay', 'All-play')] %}
       <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-table="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
@@ -57,7 +193,7 @@
 {% for key, label in [('h2h', lt.titles.h2h), ('mean', lt.titles.mean), ('median', lt.titles.median), ('allplay', lt.titles.allplay)] %}
     <div class="lt-proj" id="ltp-{{ key }}"{{ '' if loop.first else ' hidden' }}>
       <h3 style="font-size:13px;margin:4px 0;">{{ label }} &mdash; projected final</h3>
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Now</th><th class="num">Expected<br>final pts</th><th class="num">80% range</th><th class="num">Average<br>place</th><th class="num">Wins the<br>table</th><th class="num">Top 3</th><th class="num">Bottom 3</th></tr></thead><tbody>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th><th class="num" data-sort="desc">Now</th><th class="num" data-sort="desc">Expected<br>final pts</th><th class="num">80% range</th><th class="num" data-sort="asc">Average<br>place</th><th class="num" data-sort="desc">Wins the<br>table</th><th class="num" data-sort="desc">Top 3</th><th class="num" data-sort="desc">Bottom 3</th></tr></thead><tbody>
 {% for r in pj.tables[key] %}
 <tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.now | fmt0 }}</td><td class="num"><b>{{ r.expected | f1 }}</b></td><td class="num">{{ r.low | f1 }}&ndash;{{ r.high | f1 }}</td><td class="num">{{ r.rank_mean | f1 }}</td><td class="num">{{ r.p_first | pct0 }}</td><td class="num">{{ r.p_top3 | pct0 }}</td><td class="num">{{ r.p_bottom3 | pct0 }}</td></tr>
 {% endfor %}
@@ -67,20 +203,79 @@
     <p class="card-sub" style="margin-top:8px;">Weekly levels used: {% for m, v in pj.level | dictsort(by='value', reverse=true) %}{{ m }} {{ v | f1 }}{{ ', ' if not loop.last }}{% endfor %}.</p>
   </div>
 {% endif %}
+{% set bt = lt.backtest %}
+  <div class="card">
+    <h2>The projection tested on the weeks already played</h2>
+{% if not bt %}
+    <p class="no-read">Nothing to test yet: this needs the fixture cycle (one full round of matchups) and a played week after GW{{ lt.backtest_first }}.</p>
+{% else %}
+{% set names = {'measured': 'Skill the scores can vouch for (what the projection uses)', 'central': 'Skill at its central estimate', 'averages': 'Season averages as they stand', 'even': "Everyone at the league's level"} %}
+{% set best = bt.variants | sort(attribute='rmse') | first %}
+{% set mine = bt.variants | selectattr('variant', 'eq', 'measured') | first %}
+    <p class="card-sub">The end of the season cannot be checked yet, but every week already played can. From each of {{ bt.origins[0] }} to {{ bt.origins[-1] }}, the season is rewound to that week and the weeks after it, up to {{ bt.through }}, are simulated on the real fixture cycle; each manager's expected league points gained over those weeks is set against what he actually gained, in the real head-to-head and both ghost tables. <b>Error</b>: the typical miss in league points (root mean square, over every manager, table and starting week); <b>bias</b>: the average miss, above zero when the projection expected too much.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Each manager's level set from</th><th class="num">Error</th><th class="num">Bias</th></tr></thead><tbody>
+{% for v in bt.variants %}
+<tr><td>{{ names[v.variant] }}</td><td class="num">{{ '%.2f' | format(v.rmse) }}</td><td class="num">{{ '%+.2f' | format(v.bias) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub">{% if best.variant == 'measured' %}Measuring the skill does best on these weeks.{% else %}Best on these weeks: {{ names[best.variant] | lower }}, {{ '%.2f' | format(mine.rmse - best.rmse) }} points under the measured skill.{% endif %} The share of each manager's distance from the league that the measured skill kept, by starting week: {% for w in bt.weights %}{{ w.gw }} {{ (100 * w.weight) | round | int }}%{{ ', ' if not loop.last }}{% endfor %}. The starting weeks share their later weeks, so they are not independent tests.</p>
+{% endif %}
+  </div>
 
 <script>
 (function(){
   var root = document.getElementById('tab-leaguetables');
-  var buttons = root.querySelectorAll('#ltPicker .chip-btn');
-  root.querySelector('#ltPicker').addEventListener('click', function(e){
-    var btn = e.target.closest('.chip-btn');
-    if (!btn) return;
-    buttons.forEach(function(b){
+  function pick(group, btn){
+    group.querySelectorAll('.chip-btn').forEach(function(b){
       var on = b === btn;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    root.querySelectorAll('.lt-week').forEach(function(p){ p.hidden = (p.id !== 'lt-' + btn.dataset.gw); });
+  }
+  root.querySelectorAll('.lt-season').forEach(function(panel){
+    var picker = panel.querySelector('.lt-picker');
+    picker.addEventListener('click', function(e){
+      var btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      pick(picker, btn);
+      panel.querySelectorAll('.lt-week').forEach(function(p){ p.hidden = !p.id.endsWith('-' + btn.dataset.gw); });
+    });
+  });
+  function value(cell){
+    var t = cell.textContent.trim(), n = t.replace(/^#/, '').match(/^[<>]?(-?\d+(\.\d+)?)/);
+    return n ? parseFloat(n[1]) : t.toLowerCase();
+  }
+  root.addEventListener('click', function(e){
+    var th = e.target.closest('th[data-sort]');
+    if (!th) return;
+    var table = th.closest('table'), col = Array.prototype.indexOf.call(th.parentNode.children, th);
+    var now = th.getAttribute('aria-sort');
+    var dir = now === 'descending' ? 'ascending' : now === 'ascending' ? 'descending'
+      : (th.dataset.sort === 'asc' ? 'ascending' : 'descending');
+    table.querySelectorAll('th[aria-sort]').forEach(function(h){ h.removeAttribute('aria-sort'); });
+    th.setAttribute('aria-sort', dir);
+    var body = table.tBodies[0], rows = Array.prototype.slice.call(body.rows), sign = dir === 'ascending' ? 1 : -1;
+    rows.forEach(function(r, i){ if (r.dataset.i === undefined) r.dataset.i = i; });
+    rows.sort(function(a, b){  // ties keep the table's own order, reversed when sorting up
+      var x = value(a.cells[col]), y = value(b.cells[col]);
+      var by = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+      return sign * by || sign * (a.dataset.i - b.dataset.i) * -1;
+    });
+    rows.forEach(function(r){ body.appendChild(r); });
+  });
+  var views = root.querySelector('#ltAllPicker');
+  if (views) views.addEventListener('click', function(e){
+    var btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    pick(views, btn);
+    root.querySelectorAll('.lt-all').forEach(function(p){ p.hidden = (p.id !== 'lta-' + btn.dataset.view); });
+  });
+  var seasons = root.querySelector('#ltSeason');
+  if (seasons) seasons.addEventListener('click', function(e){
+    var btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    pick(seasons, btn);
+    root.querySelectorAll('.lt-season').forEach(function(p){ p.hidden = (p.dataset.season !== btn.dataset.season); });
   });
   var proj = root.querySelector('#ltProjPicker');
   if (proj) proj.addEventListener('click', function(e){

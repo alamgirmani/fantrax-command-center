@@ -160,7 +160,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "next_opponent",
         "tab_next_opponent.html",
         ["@code/kbp/render/templates/*"],
-        ["next_opponent", "forecast_record", "behaviour", "efficiency"],
+        ["next_opponent", "forecast_record", "matchup_backtest", "behaviour", "efficiency", "all_time"],
     ),
     (
         "swot_behavior",
@@ -168,15 +168,25 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         ["@code/kbp/render/templates/*"],
         ["edge_lab", "edge_form", "player_science"],
     ),
-    ("league_tables", "tab_league_tables.html", ["@code/kbp/render/templates/*"], ["luck_tables"]),
+    (
+        "league_tables",
+        "tab_league_tables.html",
+        ["@code/kbp/render/templates/*"],
+        ["luck_tables", "past_tables", "all_time", "skill_history"],
+    ),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
         ["@code/kbp/render/templates/*"],
-        ["wire_board", "efficiency"],
+        ["wire_board", "player_form", "efficiency"],
     ),
     ("behaviour", "tab_behaviour.html", ["@code/kbp/render/templates/*"], ["behaviour"]),
-    ("auction", "tab_auction.html", ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"], ["auction"]),
+    (
+        "auction",
+        "tab_auction.html",
+        ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"],
+        ["auction", "projection", "auction_prices"],
+    ),
 ]
 
 

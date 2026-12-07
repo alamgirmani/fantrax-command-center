@@ -23,16 +23,19 @@
   <div class="card"><p class="card-sub">Needs the fixture cycle (one full round of matchups), a roster snapshot and the form model.</p></div>
 {% else %}
 {% set me = r.me %}{% set op = r.opponent %}
-{% set pm = r.odds.player_model %}{% set hi = r.odds.history %}
+{% set pm = r.odds.player_model %}{% set hi = r.odds.history %}{% set sk = r.odds.skill %}
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Next Opponent &middot; {{ r.gw }} &middot; ownership from {{ r.wire_file }}, lineup lock {{ r.rosters_file }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">{{ me.manager }} vs {{ op.manager }}</h1>
 
   <div class="kpi-row">
-    <div class="stat-tile"><div class="tile-label">Win chance, from the players</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated{% if r.odds.habits %}; {{ r.odds.habits.p | pct0 }} counting his real lineup habits{% endif %}</div></div>
-    <div class="stat-tile"><div class="tile-label">Win chance, from the score history</div><div class="tile-value">{{ hi | pct0 }}</div><div class="tile-sub">each side scoring as its season has gone</div></div>
+    <div class="stat-tile"><div class="tile-label">Win chance, from the players</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated{% if r.odds.habits %}; {{ r.odds.habits.p | pct0 }} counting his real lineup habits{% endif %}; {{ r.odds.player_model_raw | pct0 }} on the whole gap</div></div>
+    <div class="stat-tile"><div class="tile-label">Win chance, from the score history</div><div class="tile-value">{{ hi | pct0 }}</div><div class="tile-sub">each side scoring as its season has gone; {{ r.odds.history_raw | pct0 }} on the whole gap</div></div>
     <div class="stat-tile"><div class="tile-label">Projected XI score</div><div class="tile-value">{{ me.xi.total | f1 }} v {{ op.xi.total | f1 }}</div><div class="tile-sub">you v them, expected points of each best XI</div></div>
     <div class="stat-tile"><div class="tile-label">Last meeting</div><div class="tile-value">{% if r.meetings %}{% set m = r.meetings[-1] %}{{ m.mine | f1 }}&ndash;{{ m.theirs | f1 }}{% else %}&mdash;{% endif %}</div><div class="tile-sub">{% if r.meetings %}{{ r.meetings[-1].gw }}, {{ 'won' if r.meetings[-1].result == 'W' else ('lost' if r.meetings[-1].result == 'L' else 'drawn') }}{% else %}first meeting{% endif %}</div></div>
   </div>
+{% if sk %}
+  <div class="card"><p class="card-sub" style="margin:0;"><b>Both win chances keep {{ (100 * sk.weight) | round | int }}% of the gap between the two sides</b>: the share of the gaps between managers that this season's scores can vouch for as skill. The managers' season averages are {{ sk.between_sd | f1 }} points a week apart, against {{ (sk.noise_sd / (sk.weeks ** 0.5)) | f1 }} that {{ sk.weeks }} weeks of luck alone would put between them: a skill spread of {{ sk.skill_sd | f1 }} points a week at the central estimate and {{ sk.skill_low | f1 }} at the least, with 90% confidence, and only that least is trusted{% if sk.weight == 0 %}, so no gap is trusted yet and only the shape of each side's weeks moves the odds{% endif %}. "On the whole gap" is the chance before that adjustment; the card at the foot of the page tests both on the weeks already played, and League Tables shows how much of the gap between managers is skill, this season and the last two.</p></div>
+{% endif %}
 
   <div class="card">
     <h2>The read on your next opponent</h2>
@@ -52,6 +55,9 @@
     <p class="no-read"><b>Where his points sit:</b> {{ (x.share * 100) | round | int }}% of his XI's expected points come from {{ x.names | join(' and ') }}. His week is largely theirs to make or break.</p>
 {% endif %}
 {% endfor %}
+{% if alltime %}
+    <p class="no-read"><b>All-time ({{ alltime.seasons[0] }} on):</b> you are {{ alltime.w }}-{{ alltime.d }}-{{ alltime.l }} against him in {{ alltime.games }} meetings, {{ alltime.pf | f1 }} points to {{ alltime.pa | f1 }}.{% if alltime.best %} Biggest win {{ alltime.best.mine | f1 }}&ndash;{{ alltime.best.theirs | f1 }} ({{ alltime.best.season }} {{ alltime.best.gw }}){% if alltime.worst %}; biggest loss {{ alltime.worst.mine | f1 }}&ndash;{{ alltime.worst.theirs | f1 }} ({{ alltime.worst.season }} {{ alltime.worst.gw }}){% endif %}.{% elif alltime.worst %} Biggest loss {{ alltime.worst.mine | f1 }}&ndash;{{ alltime.worst.theirs | f1 }} ({{ alltime.worst.season }} {{ alltime.worst.gw }}).{% endif %} League Tables has every manager's record against every other.</p>
+{% endif %}
 {% set h = r.odds.habits %}
 {% if h %}
     <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ h.gap | signed1 }} to {{ h.projected | f1 }}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}.</p>
@@ -60,7 +66,7 @@
 
   <div class="card">
     <h2>Where the game is decided, line by line</h2>
-    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league recently scores.</p>
+    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league has scored a week this season.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">{{ me.manager }}</th><th class="num">{{ op.manager }}</th><th class="num">You minus them</th></tr></thead><tbody>
 {% for pos, label in [('G', 'Keeper'), ('D', 'Defence'), ('M', 'Midfield'), ('F', 'Attack')] %}
 {% set gap = me.xi.lines[pos] - op.xi.lines[pos] %}
@@ -159,6 +165,31 @@
 </tbody></table></div>
     <p class="card-sub">{{ record.settled_games }} game{{ 's' if record.settled_games != 1 }} scored{% if record.pending_weeks %}; still to be played: {{ record.pending_weeks | join(', ') }}{% endif %}. A few weeks of games cannot separate a good method from a lucky one; read this as it grows.</p>
 {% endif %}
+  </div>
+{% endif %}
+{% if not backtest %}
+  <div class="card">
+    <h2>The same odds on the weeks already played</h2>
+    <p class="no-read">Nothing to test yet: this needs a played gameweek from GW{{ backtest_first }} on and Fantrax's record of the rosters locked for it (<code>final_rosters_gwN</code>, which <code>kbp pull-rosters</code> keeps once a week is finished, or <code>kbp pull-rosters --final N</code> for week N).</p>
+  </div>
+{% else %}
+{% set names = {'players': 'From the players, adjusted for skill', 'players_raw': 'From the players, whole gap', 'history': 'From the score history, adjusted for skill', 'history_raw': 'From the score history, whole gap'} %}
+{% set beaten = backtest.methods | selectattr('gap_hi', 'lt', 0) | list %}
+{% set worse = backtest.methods | selectattr('gap_lo', 'gt', 0) | list %}
+  <div class="card">
+    <h2>The same odds on the weeks already played</h2>
+    <p class="card-sub">{{ backtest.games }} games, {{ backtest.weeks[0] }} to {{ backtest.weeks[-1] }}, each forecast the way this tab would have forecast it the week before: the season rewound to that week, the form model refitted on it, and the squads Fantrax locked for the week. <b>Gap</b>: the method's Brier score less the coin flip's 0.25, with the range that 90% of resamples of these games fall in; below zero is better than calling every game 50-50.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Method</th><th class="num">Brier score</th><th class="num">Gap</th><th class="num">90% range</th><th class="num">vs coin flip</th><th class="num">Favourite won</th></tr></thead><tbody>
+{% for m in backtest.methods %}
+<tr><td>{{ names[m.method] }}</td><td class="num">{{ '%.3f' | format(m.brier) }}</td><td class="num">{{ '%+.3f' | format(m.gap) }}</td><td class="num">{{ '%+.3f' | format(m.gap_lo) }} to {{ '%+.3f' | format(m.gap_hi) }}</td><td class="num">{% if m.gap_hi < 0 %}<span class="no-good">better</span>{% elif m.gap_lo > 0 %}<span class="no-bad">worse</span>{% else %}too close to tell{% endif %}</td><td class="num">{{ m.right }} of {{ m.called }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Method</th><th class="num">Favourite given</th><th class="num">Games</th><th class="num">Forecast</th><th class="num">Favourite won</th></tr></thead><tbody>
+{% for c in backtest.calibration %}{% for b in c.bands %}
+<tr><td>{{ names[c.method] if loop.first else '' }}</td><td class="num">{{ (100 * b.lo) | round | int }}-{{ (100 * b.hi) | round | int }}%</td><td class="num">{{ b.games }}</td><td class="num">{{ (100 * b.forecast) | round | int }}%</td><td class="num">{{ (100 * b.won) | round | int }}%</td></tr>
+{% endfor %}{% endfor %}
+</tbody></table></div>
+    <p class="card-sub">{% if worse %}Worse than a coin flip on these weeks, by more than luck over {{ backtest.games }} games explains: {% for m in worse %}{{ names[m.method] | lower }}{{ ', ' if not loop.last }}{% endfor %}. The favourites named won less often than the odds said: the odds are too sure of themselves.{% elif beaten %}Better than a coin flip by more than luck explains: {% for m in beaten %}{{ names[m.method] | lower }}{{ ', ' if not loop.last }}{% endfor %}.{% else %}No method is yet clearly better or worse than a coin flip.{% endif %} Adjusted for skill: each week's odds keep the share of each gap that the scores up to that week showed to be skill{% if backtest.skill %}, {{ (100 * backtest.skill[0].weight) | round | int }}% before {{ backtest.skill[0].gw }} and {{ (100 * backtest.skill[-1].weight) | round | int }}% before {{ backtest.skill[-1].gw }}{% endif %}; whole gap: the odds as they were before that adjustment.</p>
   </div>
 {% endif %}
 </section>

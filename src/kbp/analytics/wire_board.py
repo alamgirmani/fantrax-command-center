@@ -127,8 +127,10 @@ def _last_week(cum: Mapping[str, Mapping[str, Any]]) -> int:
     return max(g for p in cum.values() for g in p["c"])
 
 
-def compute(state: SeasonState, expectations: Any = None) -> Row | None:
-    snapshot = loaders.load_wire_snapshot()
+def compute(state: SeasonState, expectations: Any = None, snapshot: Row | None = None) -> Row | None:
+    """The board's rows. `snapshot` (who is owned) defaults to the newest roster lock and wire pull; a past week's
+    rosters can be passed instead, to see the league as it stood then."""
+    snapshot = snapshot or loaders.load_wire_snapshot()
     if snapshot is None or not state.get("player_weeks"):
         return None
     owned = _owned_by(snapshot)

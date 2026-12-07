@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
+from kbp.analytics import luck_tables, table_backtest, table_board
 from kbp.analytics import season_projection as sp
-from kbp.analytics import table_board
 
 TEAMS = ["A", "B", "C", "D"]
 ROUND = [[("A", "B"), ("C", "D")], [("A", "C"), ("B", "D")], [("A", "D"), ("B", "C")]]
@@ -60,8 +60,8 @@ def test_the_best_team_is_projected_first_and_the_worst_last():
 
 def test_levels_are_pulled_toward_the_league_but_keep_their_order():
     matrix = np.array([[120.0, 118.0, 122.0], [80.0, 82.0, 78.0], [100.0, 99.0, 101.0]])
-    level, keep = sp._shrink(matrix, 6.0)
-    assert 0 < keep < 1
+    level = sp.shrink(matrix, 0.5)
+    assert sp.shrink(matrix, 0.0) == pytest.approx([100.0] * 3)  # no skill shown: everyone at the league's level
     assert level.mean() == pytest.approx(matrix.mean())  # the league's level is unchanged
     raw = matrix.mean(axis=1)
     assert list(np.argsort(level)) == list(np.argsort(raw)) and np.all(
@@ -90,3 +90,28 @@ def test_the_table_board_carries_the_projection_and_is_none_without_matchups(sta
     board = table_board.board(state["matchups"])
     assert board["projection"]["weeks_left"] == 29 and board["weeks"] == 9
     assert table_board.board({}) is None
+
+
+# ---- the projection tested on the weeks already played --------------------------------------------------------
+
+
+def test_points_gained_count_only_the_weeks_asked_for():
+    league = _league(9)
+    got = table_backtest.gained(league, ["GW8", "GW9"])
+    assert set(got) == set(luck_tables.TABLES)
+    assert got["h2h"]["A"] == 6 and got["h2h"]["D"] == 0  # A wins both weeks, D loses both
+    assert sum(got["h2h"].values()) == 2 * 2 * 3  # two games a week, three points each, no draws
+
+
+def test_a_league_with_real_skill_is_best_projected_from_its_averages():
+    b = table_backtest.board(_league(12))
+    assert b["origins"] == [f"GW{n}" for n in range(table_backtest.FIRST_ORIGIN, 12)] and b["through"] == "GW12"
+    err = {v["variant"]: v["rmse"] for v in b["variants"]}
+    assert set(err) == set(table_backtest.VARIANTS)
+    assert err["measured"] < err["even"] and err["averages"] < err["even"]  # the gaps are skill: trusting them pays
+    assert all(w["weight"] > 0.9 for w in b["weights"])  # and the measurement sees it
+
+
+def test_nothing_to_test_without_a_cycle_or_a_week_after_the_first_origin():
+    assert table_backtest.board(_league(2)) is None  # no full round: no fixture cycle
+    assert table_backtest.board(_league(table_backtest.FIRST_ORIGIN)) is None  # no week after the first origin

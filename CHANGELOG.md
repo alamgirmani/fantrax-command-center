@@ -7,6 +7,74 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Form against the season rate** (Wire & Spend, `player_form` board, `kbp.analytics.player_form`). Measures, every
+  pull, how much of a player's four-week run carries on: through GW14, hot runs (+4.3 a game above the season rate)
+  came in +0.1 over the next four weeks and cold runs (-4.5) at -0.8, so the season rate and last season's rate
+  predict better than recent form. Lists who is running hot and cold now with the rate the fit expects of them.
+- **What a player's stats say** (on the form card, `kbp.analytics.stat_signals`). Volume repeats and conversion does
+  not: clearances, aerials, key passes, crosses and interceptions a game hold their rank season to season far better
+  than points; goals, assists and clean sheets do not. A ridge fit on every category (2024-25 to 2025-26) lists the
+  players whose stats say most above and below their points, flags hot and cold finishers and creators without
+  assists, and is tested on every pull at the season's middle week: through GW14 the top fifth went on +0.9 a game,
+  the bottom fifth -1.7 (p = 0.002), hot finishers -2.5. Across a summer the stats add nothing, so it is a read for
+  the waiver wire, not the auction. Research in docs/research/scripts/stat_signals.py.
+- **Players new to the league on the auction price card** (`auction_prices.newcomers`). The projection cannot price a
+  player with no points the season before (signings, promoted clubs), yet about one in five starting-calibre players
+  each season is one. The card shows what the league's newcomers cost and returned: $25 or less returned $5.53 of
+  worth a dollar, dearer ones $0.24 (all buys $0.76); the best newcomer buys; and how many newcomer starters were
+  bought at auction. Research in docs/research/scripts/player_form.py.
+- **Next season's auction prices** (Auction tab, `auction_prices` board, `kbp.analytics.auction_prices`). Every
+  projected player priced for the next auction: his worth (projected points above his position's replacement under
+  the lineup caps, in this league's auction money), which is the walk-away bid; the price this league will likely
+  pay, fitted on every past buy from what the bidders could see (last season's worth, last price, position; rank
+  correlation 0.60, typical miss $14); and the edge between them. Shows how each draft's buys paid back by price band
+  and position (the $6-25 band and defenders over-deliver every season; $151+ and forwards under-deliver), the
+  squad the purse buys for the most projected XI points at expected prices plus 10% (`scipy.optimize.milp`), and what
+  each of the three dearest players does to that squad. Rebuilt on every pull; research in
+  docs/research/scripts/auction_value.py.
+- **The league across every season** (League Tables, `all_time` board, `kbp.analytics.all_time`). One card over
+  2024-25, 2025-26 and the live season: an all-time table (real, + mean, + median and all-play, points per week,
+  average score, titles), each manager's luck season by season (real points minus what the week's all-play record
+  earns against an average opponent), every head-to-head record, and the league's records (highest and lowest weeks,
+  biggest wins, longest winning and losing runs, best and worst finished seasons, title races). A renamed team is the
+  same manager (`renames` in config/league.yaml: BlackMamba is TrustTheProcessFC, LiverBird is Goal Digger's XI); a
+  team that left keeps its own name. Next Opponent adds your all-time record against the opponent. Rebuilt on every
+  pull.
+- **Past seasons on League Tables** (`past_tables` board, `table_board.past`). The tables-after-any-gameweek card
+  has a season switcher: 2026-27 live, plus every past season saved in `data/raw` (2025-26, 2024-25), each with all
+  38 gameweeks of the real, + mean, + median and all-play tables and who won each one. Teams are named as they were
+  that season. Every score, points and place column on League Tables sorts with a click (again to reverse).
+  Rebuilt on every pull from Fantrax's saved getMatchupScores responses.
+- **How much of the gap between managers is skill?** (League Tables, `skill_history` board). One card explains the
+  share of each gap the odds and the projection trust: this season's averages against what luck alone would make,
+  the skill at its central estimate and its 90% lower bound, the same for every past season saved in `data/raw`, a
+  chart of the share trusted week by week for each season, the past-season test that chose the lower bound (final
+  table and next-week odds), and how far a team's average carries over to its next season. Rebuilt on every pull;
+  past seasons are read from Fantrax's saved getMatchupScores responses (`loaders.load_past_matchups`).
+- **The season projection tested on the weeks already played** (League Tables). From every week from GW6 on, the
+  season is rewound, the weeks after it up to the latest are simulated on the real fixture cycle, and each manager's
+  expected league points gained are set against what he actually gained, in all three tables. Four ways of setting
+  a manager's level are compared. On GW6-12 to GW13, the typical miss is 5.21 points for everyone at the league's
+  level, 5.42 for the skill the scores can vouch for (what the projection uses), 5.73 for the central estimate of
+  the skill and 6.67 for season averages. All of the gap to everyone-even comes from GW6, where six weeks of noise
+  still looked a little like skill.
+- **Past seasons' scores** (`data/raw/2024-25`, `data/raw/2025-26`): every week's matchup scores for both seasons,
+  pulled from Fantrax's public getMatchupScores with each season's league id. Both seasons show real skill, about 8
+  points a week (`docs/research/scripts/past_seasons.py`), and they settle which estimate of it to trust (below).
+- **The matchup odds tested on the weeks already played** (`matchup_backtest` board, Next Opponent tab). Every
+  gameweek from GW5 is forecast the way the tab would have forecast it the week before: the season rewound to that
+  week, the form model refitted, and the squads Fantrax locked for the week (its `final_rosters` record, so no later
+  claim leaks in). Each method's Brier score is set against a coin flip's, with a bootstrap interval, plus a
+  calibration table. On GW5-13 (45 games), the odds from the players scored 0.286, worse than a coin flip by more
+  than luck explains: the favourites it named won 14 of 45. The score-history odds scored 0.280, too close to call.
+  This season, the spread of managers' averages is no wider than luck alone would make it.
+- **Live next-season projection** (`projection` board, `kbp.analytics.projection`). Every player's 2027-28 points:
+  points per game pooled over this season and the two before (each season back worth a quarter of the next, steadied
+  by four games of the position average), times the share of gameweeks played. It is rebuilt on every pull. Tested
+  out of sample, from GW1-6 it predicted GW7-13 better than the pre-season projection did (error 19.8 points against
+  23.6; `docs/research/scripts/projection.py`). The Auction tab shows the biggest risers and fallers since the
+  pre-season. The draft-day simulator's player pool is re-projected from the board at build time: departed players
+  leave, newcomers join, and each reference price follows the new projection.
 - **Incremental build that cannot go stale.** Every pull triggers `kbp build`, which no longer replays the season
   from GW1 or rebuilds every card:
   - The state is folded from weekly checkpoints (`build/.checkpoints`). Each week's inputs are fingerprinted by
@@ -106,6 +174,46 @@ state (a change to the state's shape is a minor version and ships with a migrati
   team scores to the cent. All 9 others are in GW3 and GW4, which Fantrax itself re-scored after the fact: the
   scores stored then and the ones the API gives now differ in 12 team-weeks (results unchanged), and neither can be
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
+
+### Changed
+- The skill card's carry-over follows renamed teams: 2025-26 to 2026-27 now compares all 10 managers (r 0.69), not
+  the 8 that kept their names.
+- Tested last season's averages as a starting point for this season's odds and projection: it made the odds worse in
+  both testable seasons at every strength tried, so each season's skill is still measured from its own scores
+  (docs/research/scripts/last_season_prior.py).
+- **Only the skill the scores can vouch for is trusted** (`kbp.analytics.skill`). The odds and the season
+  projection now keep the share of each gap that the 90% lower bound of the skill spread supports, not its central
+  estimate, which swings widely with ten managers. In 2024-25 and 2025-26 the lower bound projected the final table
+  best of the estimates tried, from GW6-37 missing each manager's final points by 11.6 and 14.1 against 12.4 and
+  14.8 for the central estimate, and tied it on next week's odds. This season both are still 0. The cards show the
+  central estimate and the lower bound side by side; the League Tables test compares the two.
+- **The Next Opponent projections are set to the whole season's scoring level, and actually reach it.** The level
+  offset divided each XI's shortfall by eleven players. But an XI's expected points rise by the offset times each
+  player's chance of playing, so the league's projected XIs came out about 2 points under the target. It now divides
+  by the XIs' summed chances of playing (bias -2.1 to -0.3 points). The target is the season's average instead of
+  the last six weeks': on GW5-13 the two miss each team's next score equally (24.1 against 24.2 points), because the
+  league's weekly average swings on luck. Projected XI scores rise by about 2 points; win chances move by under 0.1
+  points. The three-week window for a player's chance of playing was tested the same way and kept: two and three
+  weeks tie, ahead of every longer window and the season's share (`docs/research/scripts/windows.py`).
+- **The odds and the season projection trust only the skill the scores show** (`kbp.analytics.skill`). The skill
+  spread between managers is now measured each week from the season's scores: the spread of their averages less what
+  luck alone puts there. It is no longer assumed to be 6 points a week. That gives one weight, the share of any gap
+  between two managers that is skill:
+  - both Next Opponent win chances (and the lineup card, the habits line and the forecast log) keep that share of
+    the gap between the two sides;
+  - the League Tables projection keeps that share of each manager's distance from the league.
+
+  The tab still shows each chance on the whole gap. On the backtest (GW5-13), the adjustment takes the player odds
+  from a Brier score of 0.286 (worse than a coin flip beyond luck) to 0.257, and the score-history odds from 0.280
+  to 0.261. Both are now too close to a coin flip's 0.250 to call. Through GW13 the managers' averages are 5.3 points
+  apart, against 6.1 from luck alone, so the weight is 0: every game is even, and the table projects from the points
+  already won. The backtest card now compares each method adjusted and on the whole gap.
+- **Teammates linked in the matchup simulation.** A club's keeper and defenders share its clean sheet, so each
+  player's simulated points are now split between a club draw and his own. The club draw is shared by every player
+  of that club and line on either side of the game, and the split is the league's measured same-week correlation
+  between teammates (0.38 for keepers and defenders, 0.07 for midfielders and forwards). It moves a game's win
+  chance by 0.35 points on average (at most 1.1), so it is measured and kept, but it is not what the odds were
+  missing.
 
 ### Fixed
 - **A finished week's matchup scores are Fantrax's final record** (ADR 0013, superseding ADR 0003 for those weeks).
