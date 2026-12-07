@@ -35,5 +35,42 @@
         "history": 0.5096
       }
     ]
+  },
+  {
+    "gw": "GW15",
+    "through_gw": 14,
+    "made_on": "2026-12-07",
+    "games": [
+      {
+        "a": "Building Contrect",
+        "b": "Feviquick 11",
+        "players": 0.5009,
+        "history": 0.5
+      },
+      {
+        "a": "Emperors United",
+        "b": "Pontifex \u269c\ufe0f",
+        "players": 0.4988,
+        "history": 0.5
+      },
+      {
+        "a": "Masters xi",
+        "b": "TrustTheProcessFC",
+        "players": 0.5009,
+        "history": 0.5
+      },
+      {
+        "a": "Goal Digger's XI",
+        "b": "Sutta_Vada_London",
+        "players": 0.4995,
+        "history": 0.5
+      },
+      {
+        "a": "Grey Wardens",
+        "b": "Red Pichu1117",
+        "players": 0.5028,
+        "history": 0.5
+      }
+    ]
   }
 ]
