@@ -198,6 +198,7 @@ UNIQUE_CARD_TITLES = [
     "Where each table finishes",
     # Wire & Spend
     "Wire board &mdash; best unowned players by expected points",
+    "Form against the season rate &mdash; is the run real?",
     "Live cost-points list &amp; auction/waiver efficiency",
     # Manager Behaviour
     "The hot-hand tax &mdash; who buys players at their peak",
