@@ -249,6 +249,25 @@ def load_season_lines(code: str, folder: Path = REFERENCE / "stats_2627") -> dic
     return out
 
 
+def load_season_categories(code: str, folder: Path = REFERENCE / "stats_2627") -> dict[str, Row]:
+    """A past season's outfielders (`2425`, `2526`) as {pid: {pos, gp, pts, <every scoring category's total>}}, under
+    this season's scoring rules, from the outfield export. Empty without it."""
+    path = folder / f"outfield_{code}.csv"
+    if not path.exists():
+        return {}
+    skip = {"ID", "Player", "Team", "Position", "RkOv", "Status", "Opponent", "FPts", "FP/G", "Ros", "+/-", "GP"}
+    with open(path, encoding="utf-8") as f:
+        return {
+            r["ID"].strip("*"): {
+                "pos": (r.get("Position") or "M")[:1],
+                "gp": to_float(r.get("GP"), 0.0),
+                "pts": to_float(r.get("FPts"), 0.0),
+                **{k: to_float(v, 0.0) for k, v in r.items() if k not in skip},
+            }
+            for r in csv.DictReader(f)
+        }
+
+
 def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
     """Every auction pick of the three drafts: {season, manager, pid, pos, club, bid}; empty without the file."""
     if not path.exists():

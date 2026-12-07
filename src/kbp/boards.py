@@ -25,6 +25,7 @@ from kbp.analytics import (
     projection,
     science_board,
     skill_history,
+    stat_signals,
     table_board,
     wire_board,
 )
@@ -56,6 +57,25 @@ def _projection(s: Season) -> dict | None:
         s.league.season_gws,
         s.league.departed,
     )
+
+
+def _player_form(s: Season) -> dict | None:
+    """Form against the season rate, with what the stat categories say (kbp.analytics.stat_signals)."""
+    weeks = s.state["player_weeks"]
+    form = player_form.board(
+        [w["stats"] for w in weeks], loaders.load_season_lines(projection.PAST_SEASONS[0]), [w["label"] for w in weeks]
+    )
+    if form is None or not weeks:
+        return form
+    middle = weeks[len(weeks) // 2 - 1]
+    names = {
+        pid: {"name": st.get("name"), "team": st.get("team"), "owner": player_form.owner(st)}
+        for pid, st in weeks[-1]["stats"].items()
+    }
+    past = [loaders.load_season_categories(code) for code in reversed(projection.PAST_SEASONS)]
+    snap = stat_signals.snapshot
+    form["stats"] = stat_signals.board(past, snap(middle["stats"]), snap(weeks[-1]["stats"]), middle["label"], names)
+    return form
 
 
 def _auction_prices(s: Season) -> dict | None:
@@ -168,11 +188,7 @@ BOARDS = {
         Board(
             "player_form",
             "kbp.analytics.player_form",
-            lambda s: player_form.board(
-                [w["stats"] for w in s.state["player_weeks"]],
-                loaders.load_season_lines(projection.PAST_SEASONS[0]),
-                [w["label"] for w in s.state["player_weeks"]],
-            ),
+            _player_form,
             ("data/reference/stats_2627/*.csv",),
         ),
         Board(

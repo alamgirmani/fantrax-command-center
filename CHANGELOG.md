@@ -11,6 +11,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
   pull, how much of a player's four-week run carries on: through GW14, hot runs (+4.3 a game above the season rate)
   came in +0.1 over the next four weeks and cold runs (-4.5) at -0.8, so the season rate and last season's rate
   predict better than recent form. Lists who is running hot and cold now with the rate the fit expects of them.
+- **What a player's stats say** (on the form card, `kbp.analytics.stat_signals`). Volume repeats and conversion does
+  not: clearances, aerials, key passes, crosses and interceptions a game hold their rank season to season far better
+  than points; goals, assists and clean sheets do not. A ridge fit on every category (2024-25 to 2025-26) lists the
+  players whose stats say most above and below their points, flags hot and cold finishers and creators without
+  assists, and is tested on every pull at the season's middle week: through GW14 the top fifth went on +0.9 a game,
+  the bottom fifth -1.7 (p = 0.002), hot finishers -2.5. Across a summer the stats add nothing, so it is a read for
+  the waiver wire, not the auction. Research in docs/research/scripts/stat_signals.py.
 - **Players new to the league on the auction price card** (`auction_prices.newcomers`). The projection cannot price a
   player with no points the season before (signings, promoted clubs), yet about one in five starting-calibre players
   each season is one. The card shows what the league's newcomers cost and returned: $25 or less returned $5.53 of

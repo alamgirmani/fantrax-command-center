@@ -142,7 +142,7 @@ def _holdout(rows: Sequence[Row]) -> Row | None:
     }
 
 
-def _status(st: Mapping[str, Any]) -> str:
+def owner(st: Mapping[str, Any]) -> str:
     raw = str((st.get("raw") or {}).get("Status") or "")
     return "wire" if raw.startswith(("W", "FA")) else raw
 
@@ -156,7 +156,7 @@ def _now(weeks: Weeks, pid: str, st: Mapping[str, Any], coef: Row, last: Mapping
     prev = last.get(pid)
     return {
         "pid": pid, "name": st.get("name") or pid, "team": st.get("team") or "", "pos": st.get("pos") or "",
-        "owner": _status(st), "gp": float(st["GP"]), "season": round(season, 2), "form": round(form, 2),
+        "owner": owner(st), "gp": float(st["GP"]), "season": round(season, 2), "form": round(form, 2),
         "gap": round(form - season, 2), "last": round(prev, 2) if prev is not None else None,
         "expected": round(expect(coef, season, form, prev), 2),
     }  # fmt: skip
