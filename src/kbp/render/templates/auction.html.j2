@@ -47,6 +47,36 @@
 {% endif %}
 
   <div class="card">
+    <h2>Next season's prices &mdash; worth, expected price and the walk-away bid</h2>
+{% if not ap %}
+    <p class="card-sub">Nothing to price yet: this needs the live projection and a draft with a season of points before it (data/reference/drafts_2024_2027.csv, players_*.csv).</p>
+{% else %}
+    <p class="card-sub">Priced for the {{ ap.season }} auction from the projection above (through GW{{ ap.through_gw }}). <b>Worth</b> is what a player's projected points above his position's replacement are worth in this league's money: the {{ ap.teams }} teams' starting places (a keeper and ten outfielders, at most 5 defenders, 5 midfielders, 3 forwards) filled with the best the caps allow, and the ${{ ap.money | fmt0 }} a draft spends beyond $1 a pick shared by how far each starter is above replacement (G {{ ap.replacement.G }}, D {{ ap.replacement.D }}, M {{ ap.replacement.M }}, F {{ ap.replacement.F }} points). Worth is the <b>walk-away bid</b>: past it the same dollars buy more points elsewhere. <b>Expected</b> is what this league will likely pay, fitted on {{ ap.market.examples }} past buys from what the bidders could see (last season's worth, last price, position; rank correlation {{ ap.market.rank_corr | f2 }}, typical miss ${{ ap.market.typical_miss | fmt0 }}). <b>Edge</b> is worth less expected: where the room under-pays.</p>
+    <p class="card-sub">Why it pays: each draft's buys, their worth on the points they scored against what they cost, relative to that draft's average (above 1 beat the market). The order has held every season: $6-25 buys and defenders over-deliver, $151+ buys and forwards under-deliver.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Picks</th><th class="num">Avg</th>{% for b in ap.bands %}<th class="num">{{ b }}</th>{% endfor %}{% for pos in ['G', 'D', 'M', 'F'] %}<th class="num">{{ pos }}</th>{% endfor %}</tr></thead><tbody>
+{% for h in ap.history %}
+<tr><td>{{ h.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ h.picks }}</td><td class="num">{{ h.base | f2 }}</td>{% for b in ap.bands %}{% set v = h.bands[b] %}<td class="num">{% if v is none %}&mdash;{% else %}{{ v | f1 }}&times;{% endif %}</td>{% endfor %}{% for pos in ['G', 'D', 'M', 'F'] %}{% set v = h.pos[pos] %}<td class="num">{% if v is none %}&mdash;{% else %}{{ v | f1 }}&times;{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+{% if ap.squad %}
+    <h3 style="font-size:14px;margin:14px 0 4px;">The best {{ ap.size }} the ${{ ap.budget | fmt0 }} buys at expected prices &plus;{{ ((ap.buffer - 1) * 100) | round | int }}%</h3>
+    <p class="card-sub">Chosen for the most projected points from its starting XI: <b>{{ ap.squad.xi_points | fmt0 }}</b> for ${{ ap.squad.spent | fmt0 }}.{% for s in ap.stars %} With {{ s.name }} at ${{ s.exp_price | fmt0 }}: {% if s.xi_points %}{{ s.xi_points | fmt0 }}{% else %}no squad fits{% endif %}.{% endfor %}</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Worth</th><th class="num">Expected</th><th class="num">Pay</th><th></th></tr></thead><tbody>
+{% for r in ap.squad.players %}
+<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">${{ r.worth | fmt0 }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td class="num">${{ r.pay | fmt0 }}</td><td>{% if r.starts %}XI{% else %}<span class="muted">bench</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+    <h3 style="font-size:14px;margin:14px 0 4px;">Every player, best edge first</h3>
+    <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Plays</th><th class="num">Walk away</th><th class="num">Expected</th><th class="num">Edge</th><th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
+{% for r in ap.players %}
+<tr{% if r.last_owner %}{{ r.last_owner | user_row(user) }}{% endif %}><td>{{ r.name }}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">${{ r.walk_away }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td class="num">{{ r.edge | signed1 }}</td><td class="num">{% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td><td>{{ r.last_owner or '' }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+  </div>
+
+  <div class="card">
     <h2>Draft-day simulator</h2>
 {% if simulator %}
 {% if p %}

@@ -267,6 +267,18 @@ def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> 
         ]
 
 
+def load_season_players(code: str, folder: Path = REFERENCE) -> dict[str, tuple[str, float]] | None:
+    """{pid: (position, final season points)} for a past season (`2425`, `2526`) as that season scored it, or None
+    without its players file."""
+    path = folder / f"players_{code}.csv"
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as f:
+        return {
+            r["PlayerID"]: ((r.get("Position") or "M")[:1], to_float(r.get("FPts"), 0.0)) for r in csv.DictReader(f)
+        }
+
+
 def load_season_fpts(code: str) -> dict[str, float] | None:
     """{pid: final season points} for a past season (`2425`, `2526`), or None without its players file."""
     path = REFERENCE / f"players_{code}.csv"

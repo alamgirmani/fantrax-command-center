@@ -194,6 +194,7 @@ UNIQUE_CARD_TITLES = [
     "Schedule luck &mdash; real head-to-head",
     # League Tables
     "The tables after any gameweek",
+    "The league across every season",
     "Where each table finishes",
     # Wire & Spend
     "Wire board &mdash; best unowned players by expected points",
@@ -209,6 +210,7 @@ UNIQUE_CARD_TITLES = [
     "Auction pricing &mdash; dollars per point by tier and position",
     "Loyalty &mdash; who buys back their own players and their club",
     "Next season's projection &mdash; who has moved since the pre-season",
+    "Next season's prices &mdash; worth, expected price and the walk-away bid",
     "Draft-day simulator",
     "How much of the gap between managers is skill?",
     "The projection tested on the weeks already played",
