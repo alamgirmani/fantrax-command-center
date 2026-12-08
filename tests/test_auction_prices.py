@@ -150,3 +150,26 @@ def test_the_card_shows_the_evidence_the_squad_and_the_price_list(b):
 def test_the_card_has_an_empty_state():
     html = _card(None)
     assert "walk-away bid" in html and "Nothing to price yet" in html
+
+
+def test_newcomers_are_the_players_with_no_points_the_season_before():
+    seasons = {**SEASONS, "2026-27": {**SEASONS["2026-27"], "N1": ("D", 400.0), "N2": ("F", 30.0)}}
+    new = [
+        {"season": "2026-27", "manager": "m0", "pid": "N1", "pos": "D", "club": "X", "bid": 3},
+        {"season": "2026-27", "manager": "m1", "pid": "N2", "pos": "F", "club": "X", "bid": 80},
+    ]
+    n = ap.newcomers(DRAFTS + new, seasons, TEAMS, {"N1": "Cheap Find", "N2": "Dear Flop"})
+    last = n["seasons"][-1]
+    assert [s["season"] for s in n["seasons"]] == ["2025-26", "2026-27"] and n["seasons"][0]["bought"] == 0
+    assert last["bought"] == 2 and last["paid"] == 83 and last["new_starters"] == 1 and last["new_starters_bought"] == 1
+    cheap, dear = n["price"]
+    assert cheap["band"] == "$1-25" and cheap["n"] == 1 and dear["band"] == "$26+" and dear["n"] == 1
+    assert cheap["per_dollar"] > n["all_per_dollar"] > dear["per_dollar"]
+    assert [b["name"] for b in n["best"]] == ["Cheap Find"]  # only buys worth more than they cost
+    assert set(n["pos"]) == {"D", "F"} and n["pos"]["F"]["paid_off"] == 0
+    assert ap.newcomers(DRAFTS, {"2026-27": SEASONS["2026-27"]}, TEAMS, {}) is None  # no season before
+
+
+def test_the_card_explains_newcomers(b):
+    html = _card(b)
+    assert "Players new to the league" in html and "starting-calibre players were new to the league" in html

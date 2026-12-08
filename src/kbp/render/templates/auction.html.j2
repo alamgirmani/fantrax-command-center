@@ -67,6 +67,24 @@
 {% endfor %}
 </tbody></table></div>
 {% endif %}
+{% set n = ap.newcomers %}
+{% if n %}
+    <h3 style="font-size:14px;margin:14px 0 4px;">Players new to the league &mdash; the ones the projection cannot price</h3>
+    <p class="card-sub">A player with no points the season before (a signing, a promoted club's player) has nothing to project from, so the list below cannot price him. {% for s in n.seasons %}In {{ s.season }}{% if loop.last %} so far{% endif %} {{ s.new_starters }} of the {{ s.starters }} starting-calibre players were new to the league, and {{ s.new_starters_bought }} of them were bought at auction. {% endfor %}The rest were picked up after the draft. What the auction's newcomers returned in worth per dollar, against <b>${{ n.all_per_dollar | f2 }}</b> for every buy:{% for b in n.price %} <b>{{ b.band }}</b>: {{ b.n }} bought for ${{ b.paid | fmt0 }}, <b>${{ b.per_dollar | f2 }}</b> a dollar{{ ';' if not loop.last else '.' }}{% endfor %} Cheap newcomers are the auction's best buys; dear ones its worst.</p>
+    <div class="grid2">
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Newcomers bought</th><th class="num">Spent</th><th class="num">Return vs draft</th><th class="num">Newcomer starters</th><th class="num">Of them bought</th></tr></thead><tbody>
+{% for s in n.seasons %}
+<tr><td>{{ s.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ s.bought }}</td><td class="num">${{ s.paid | fmt0 }}</td><td class="num">{% if s.rel is none %}&mdash;{% else %}{{ s.rel | f1 }}&times;{% endif %}</td><td class="num">{{ s.new_starters }} of {{ s.starters }}</td><td class="num">{{ s.new_starters_bought }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Best newcomer buys</th><th>Pos</th><th>Club</th><th class="num">Paid</th><th class="num">Worth</th><th>Bought by</th></tr></thead><tbody>
+{% for d in n.best %}
+<tr{{ d.manager | user_row(user) }}><td>{{ d.name }} <span class="muted">{{ d.season }}</span></td><td>{{ d.pos }}</td><td>{{ d.club }}</td><td class="num">${{ d.bid | fmt0 }}</td><td class="num">${{ d.worth | fmt0 }}</td><td>{{ d.manager }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <p class="card-sub" style="margin-top:6px;">By position (both drafts):{% for pos in ['G', 'D', 'M', 'F'] if pos in n.pos %}{% set v = n.pos[pos] %} <b>{{ pos }}</b> {{ v.n }} bought at ${{ v.paid | fmt0 }} on average, worth ${{ v.value | fmt0 }}, {{ v.paid_off | pct0 }} worth their price{{ ';' if not loop.last else '.' }}{% endfor %}</p>
+{% endif %}
     <h3 style="font-size:14px;margin:14px 0 4px;">Every player, best edge first</h3>
     <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Plays</th><th class="num">Walk away</th><th class="num">Expected</th><th class="num">Edge</th><th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
 {% for r in ap.players %}
