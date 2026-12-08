@@ -176,6 +176,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **Pulls three times a day, off the hour** (`pulls` workflow): 05:23, 11:23 and 17:47 UTC instead of one run at
+  11:00. GitHub delayed or dropped the single on-the-hour run (it fired at 18:59, 00:16 and not at all in its first
+  three days), and 11:00 came hours before the 18:30 waiver and free-agent clear; 17:47 UTC now picks up each clear's
+  rosters and wire the same evening.
 - **Release guard** (`.github/workflows/release-guard.yml`). The plan has no branch protection, so CI checks the
   release rules: a pull request into `main` must come from `dev`, and whatever lands on `main` must be a merge
   commit, not a squash. Rebase merging is turned off for the repo. Rules in CONTRIBUTING.md, Branches.

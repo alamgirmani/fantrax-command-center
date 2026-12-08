@@ -1,6 +1,6 @@
 name: pulls
 
-# Fantrax's lineups every day at 11:00 UTC (12:00 CET, 13:00 CEST), so no computer has to be on: `kbp pull-rosters`
+# Fantrax's lineups three times a day, so no computer has to be on (see the schedule below for when): `kbp pull-rosters`
 # saves the coming gameweek's lineups as they stand, and the finished gameweek's final lineups and scores whenever
 # Fantrax's record of it changed (its autosub batch runs about two hours after the last match, and stat corrections
 # count for six hours), and the waiver wire (who is on waivers, who is free) whenever a status changed. The endpoints
@@ -21,8 +21,14 @@ name: pulls
 # with the workflow's own token do not start other workflows, so CI runs when the PR is merged into dev.
 
 on:
+  # GitHub delays scheduled runs at busy times and drops some, worst on the hour (a single 11:00 run fired at 18:59,
+  # 00:16 and not at all in its first three days), so: three runs a day, off the hour, any one of which catches up.
+  # Waivers (Tue, Thu) and paid free-agent bids (every weekday) clear at 18:30 league time, 17:30 UTC in winter and
+  # 16:30 UTC in summer, so the 17:47 run sees each clear's rosters and wire the same evening; 05:23 and 11:23 catch
+  # lineups before the day's kickoffs.
   schedule:
-    - cron: "0 11 * * *"
+    - cron: "23 5,11 * * *"
+    - cron: "47 17 * * *"
   workflow_dispatch:
 
 permissions:
