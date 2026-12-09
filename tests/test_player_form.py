@@ -85,3 +85,14 @@ def test_the_card_shows_the_measure_and_the_runs(b):
 
 def test_the_card_has_an_empty_state():
     assert "Nothing to test yet" in _card(None)
+
+
+def test_owners_come_from_the_newest_roster_pull_not_the_weekly_export():
+    snapshot = {"rosters": {"t1": {"teamName": "Emperors United", "rosterItems": [{"id": "a"}, {"id": "b"}]}}}
+    held = pf.owners(snapshot)
+    assert held == {"a": "Emperors United", "b": "Emperors United"} and pf.owners(None) is None
+    rows = [{"pid": "a", "owner": "wire"}, {"pid": "c", "owner": "EmpUtd"}]  # a claimed since the export, c dropped
+    pf.reown(rows, held)
+    assert [r["owner"] for r in rows] == ["Emperors United", "wire"]
+    pf.reown(rows, None)  # no pull yet: the export's owners stand
+    assert [r["owner"] for r in rows] == ["Emperors United", "wire"]

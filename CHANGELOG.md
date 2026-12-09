@@ -223,6 +223,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Owners on the form card follow the daily pull.** The Owner column of the form and stat-signal tables came from
+  the weekly export, so a player claimed at Tuesday's clear still read *wire* until the next export. It now comes
+  from the newest roster pull (`player_form.owners`), and the card says which pull.
 - **A finished week's matchup scores are Fantrax's final record** (ADR 0013, superseding ADR 0003 for those weeks).
   GW3 and GW4 had been shifted by up to 3.25 points per team to the standings' week-on-week change, which a
   snapshot taken before GW3's stat corrections had misattributed between the two weeks. The `final_matchups` pull
