@@ -34,6 +34,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write # start CI on what was pushed (see the last step)
 
 concurrency:
   group: pulls
@@ -94,6 +95,7 @@ jobs:
           kbp build --no-tests
 
       - name: Commit and push what was saved
+        id: push
         run: |
           git add data/raw data/state/live-season-state.json data/forecasts
           if git diff --cached --quiet; then
@@ -103,6 +105,7 @@ jobs:
           fi
           if [ "$(git rev-list --count "origin/dev..HEAD")" -gt 0 ]; then
             git push origin "$BRANCH"
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Keep one PR open into dev
@@ -116,6 +119,14 @@ jobs:
             gh pr create --head "$BRANCH" --base dev --title "Fantrax pulls" \
               --body "Daily lineup pulls and finished-gameweek records from the \`pulls\` workflow. Merge whenever convenient; the next run starts a new PR."
           fi
+
+      # A pull request or push made with the workflow's token waits for the owner to approve its CI runs (GitHub's rule
+      # for bot-made changes; a private repo has no setting to waive it). A workflow_dispatch started by that token is
+      # exempt, so start CI here: it checks the same commit, and its result shows on the commit and the open PR. The
+      # pull_request run GitHub queues alongside can be left waiting; it adds nothing.
+      - name: Run CI on what was pushed
+        if: steps.push.outputs.pushed == 'true'
+        run: gh workflow run ci.yml --ref "$BRANCH"
 
       - name: Attach the built command center
         if: steps.build.outcome == 'success'

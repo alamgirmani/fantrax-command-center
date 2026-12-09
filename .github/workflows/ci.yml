@@ -3,6 +3,7 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch: # the pulls workflow starts CI this way, so its runs need no approval
 
 permissions:
   contents: read
