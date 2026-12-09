@@ -176,6 +176,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The daily pulls' CI runs without approval.** GitHub holds CI on a bot-made push or PR until the owner approves
+  it, so the `pulls` workflow now starts CI itself (`gh workflow run ci.yml`, a dispatch the workflow's token may
+  make unapproved) whenever it pushed; `ci.yml` accepts `workflow_dispatch`.
 - **Pulls three times a day, off the hour** (`pulls` workflow): 05:23, 11:23 and 17:47 UTC instead of one run at
   11:00. GitHub delayed or dropped the single on-the-hour run (it fired at 18:59, 00:16 and not at all in its first
   three days), and 11:00 came hours before the 18:30 waiver and free-agent clear; 17:47 UTC now picks up each clear's
