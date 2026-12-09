@@ -176,6 +176,16 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The daily pulls' CI runs without approval.** GitHub holds CI on a bot-made push or PR until the owner approves
+  it, so the `pulls` workflow now starts CI itself (`gh workflow run ci.yml`, a dispatch the workflow's token may
+  make unapproved) whenever it pushed; `ci.yml` accepts `workflow_dispatch`.
+- **Pulls three times a day, off the hour** (`pulls` workflow): 05:23, 11:23 and 17:47 UTC instead of one run at
+  11:00. GitHub delayed or dropped the single on-the-hour run (it fired at 18:59, 00:16 and not at all in its first
+  three days), and 11:00 came hours before the 18:30 waiver and free-agent clear; 17:47 UTC now picks up each clear's
+  rosters and wire the same evening.
+- **Release guard** (`.github/workflows/release-guard.yml`). The plan has no branch protection, so CI checks the
+  release rules: a pull request into `main` must come from `dev`, and whatever lands on `main` must be a merge
+  commit, not a squash. Rebase merging is turned off for the repo. Rules in CONTRIBUTING.md, Branches.
 - The skill card's carry-over follows renamed teams: 2025-26 to 2026-27 now compares all 10 managers (r 0.69), not
   the 8 that kept their names.
 - Tested last season's averages as a starting point for this season's odds and projection: it made the odds worse in
@@ -216,6 +226,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Owners on the form card follow the daily pull.** The Owner column of the form and stat-signal tables came from
+  the weekly export, so a player claimed at Tuesday's clear still read *wire* until the next export. It now comes
+  from the newest roster pull (`player_form.owners`), and the card says which pull.
 - **A finished week's matchup scores are Fantrax's final record** (ADR 0013, superseding ADR 0003 for those weeks).
   GW3 and GW4 had been shifted by up to 3.25 points per team to the standings' week-on-week change, which a
   snapshot taken before GW3's stat corrections had misattributed between the two weeks. The `final_matchups` pull

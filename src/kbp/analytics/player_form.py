@@ -143,8 +143,24 @@ def _holdout(rows: Sequence[Row]) -> Row | None:
 
 
 def owner(st: Mapping[str, Any]) -> str:
+    """Who held a player when the weekly export was taken: its short team code, or "wire"."""
     raw = str((st.get("raw") or {}).get("Status") or "")
     return "wire" if raw.startswith(("W", "FA")) else raw
+
+
+def owners(snapshot: Mapping[str, Any] | None) -> dict[str, str] | None:
+    """{player id: team name} from the newest roster pull (loaders.load_wire_snapshot), or None without one. The
+    weekly export is days old by the time waivers clear; the daily pull is not."""
+    if not snapshot:
+        return None
+    return {i["id"]: team["teamName"] for team in snapshot["rosters"].values() for i in team["rosterItems"]}
+
+
+def reown(rows: Sequence[Row], held: Mapping[str, str] | None) -> None:
+    """Set each row's owner from the newest roster pull (anyone on no roster is "wire"); keep the export's without one."""
+    if held is not None:
+        for r in rows:
+            r["owner"] = held.get(r["pid"], "wire")
 
 
 def _now(weeks: Weeks, pid: str, st: Mapping[str, Any], coef: Row, last: Mapping[str, float]) -> Row | None:

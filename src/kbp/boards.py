@@ -75,6 +75,15 @@ def _player_form(s: Season) -> dict | None:
     past = [loaders.load_season_categories(code) for code in reversed(projection.PAST_SEASONS)]
     snap = stat_signals.snapshot
     form["stats"] = stat_signals.board(past, snap(middle["stats"]), snap(weeks[-1]["stats"]), middle["label"], names)
+    wire = loaders.load_wire_snapshot()
+    held = player_form.owners(wire)
+    for rows in (
+        form["hot_now"],
+        form["cold_now"],
+        *((form["stats"]["up"], form["stats"]["down"]) if form["stats"] else ()),
+    ):
+        player_form.reown(rows, held)
+    form["owners_from"] = wire["rosters_file"] if wire else None
     return form
 
 
@@ -189,7 +198,7 @@ BOARDS = {
             "player_form",
             "kbp.analytics.player_form",
             _player_form,
-            ("data/reference/stats_2627/*.csv",),
+            ("data/reference/stats_2627/*.csv", "data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
         ),
         Board(
             "auction_prices",
