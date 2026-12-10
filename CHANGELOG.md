@@ -226,6 +226,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Dependabot opens its PRs against dev.** Its PRs went to main, where the release guard fails anything not from
+  dev (#30). `target-branch: dev` in `.github/dependabot.yml`; Dependabot reads that file from main, so it takes
+  effect at the next release.
 - **Owners on the form card follow the daily pull.** The Owner column of the form and stat-signal tables came from
   the weekly export, so a player claimed at Tuesday's clear still read *wire* until the next export. It now comes
   from the newest roster pull (`player_form.owners`), and the card says which pull.
