@@ -176,6 +176,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **Actions minutes stay inside the free plan** (2,000 a month; December had used 1,820 by the 12th, 1,704 of them
+  CI). CI runs once per change, on pull requests into `dev` and `main`, instead of on every push as well, which ran
+  each PR twice at ~20 minutes a run. Fantrax pulls run once a day (17:47 UTC, after each 18:30 clear), the slow
+  checks (`nightly` workflow) weekly on Sunday, and Dependabot monthly. The pulls no longer start CI themselves: the
+  pull rebuilds every card, and its PR's waiting CI costs nothing (this undoes the change below).
 - **The daily pulls' CI runs without approval.** GitHub holds CI on a bot-made push or PR until the owner approves
   it, so the `pulls` workflow now starts CI itself (`gh workflow run ci.yml`, a dispatch the workflow's token may
   make unapproved) whenever it pushed; `ci.yml` accepts `workflow_dispatch`.
@@ -226,6 +231,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Dependabot opens its PRs against dev.** Its PRs went to main, where the release guard fails anything not from
+  dev (#30). `target-branch: dev` in `.github/dependabot.yml`; Dependabot reads that file from main, so it takes
+  effect at the next release.
 - **Owners on the form card follow the daily pull.** The Owner column of the form and stat-signal tables came from
   the weekly export, so a player claimed at Tuesday's clear still read *wire* until the next export. It now comes
   from the newest roster pull (`player_form.owners`), and the card says which pull.

@@ -1,9 +1,13 @@
 name: ci
 
+# Actions minutes are capped (2,000 a month on the free plan) and the test job takes ~20 minutes, so CI runs once per
+# change: on pull requests into dev and main, not on every push as well (that ran each PR twice). What lands on dev or
+# main was tested as its PR. Fantrax pulls are not tested here: their PR's runs wait for approval, which costs nothing,
+# and the pull already rebuilds every card. Run it by hand from the Actions tab at any time.
 on:
-  push:
   pull_request:
-  workflow_dispatch: # the pulls workflow starts CI this way, so its runs need no approval
+    branches: [dev, main]
+  workflow_dispatch:
 
 permissions:
   contents: read

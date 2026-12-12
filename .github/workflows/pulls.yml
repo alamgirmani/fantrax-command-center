@@ -1,6 +1,6 @@
 name: pulls
 
-# Fantrax's lineups three times a day, so no computer has to be on (see the schedule below for when): `kbp pull-rosters`
+# Fantrax's lineups once a day, so no computer has to be on (see the schedule below for when): `kbp pull-rosters`
 # saves the coming gameweek's lineups as they stand, and the finished gameweek's final lineups and scores whenever
 # Fantrax's record of it changed (its autosub batch runs about two hours after the last match, and stat corrections
 # count for six hours), and the waiver wire (who is on waivers, who is free) whenever a status changed. The endpoints
@@ -18,23 +18,21 @@ name: pulls
 # and the run fails so GitHub sends a notification. Run it by hand from the Actions tab at any time.
 #
 # A scheduled workflow runs from the default branch, so the schedule starts once this file is on main. Commits pushed
-# with the workflow's own token do not start other workflows, so CI runs when the PR is merged into dev.
+# with the workflow's own token do not start other workflows, and the PR's CI waits for approval (see ci.yml).
 
 on:
-  # GitHub delays scheduled runs at busy times and drops some, worst on the hour (a single 11:00 run fired at 18:59,
-  # 00:16 and not at all in its first three days), so: three runs a day, off the hour, any one of which catches up.
-  # Waivers (Tue, Thu) and paid free-agent bids (every weekday) clear at 18:30 league time, 17:30 UTC in winter and
-  # 16:30 UTC in summer, so the 17:47 run sees each clear's rosters and wire the same evening; 05:23 and 11:23 catch
-  # lineups before the day's kickoffs.
+  # Once a day, off the hour (GitHub delays scheduled runs at busy times and drops some, worst on the hour), to stay
+  # inside the free plan's Actions minutes. Waivers (Tue, Thu) and paid free-agent bids (every weekday) clear at 18:30
+  # league time, 17:30 UTC in winter and 16:30 UTC in summer, so the 17:47 run sees each clear's rosters and wire the
+  # same evening, before the evening's kickoffs and the next day's. GitHub drops a run now and then: after a clear,
+  # check that a pull of that date reached `data/pulls`, and run it by hand if not.
   schedule:
-    - cron: "23 5,11 * * *"
     - cron: "47 17 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
-  actions: write # start CI on what was pushed (see the last step)
 
 concurrency:
   group: pulls
@@ -76,7 +74,7 @@ jobs:
         run: kbp pull-rosters --no-build
 
       - name: Restore the weekly checkpoints and card stamps
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             build/.checkpoints
@@ -119,14 +117,6 @@ jobs:
             gh pr create --head "$BRANCH" --base dev --title "Fantrax pulls" \
               --body "Daily lineup pulls and finished-gameweek records from the \`pulls\` workflow. Merge whenever convenient; the next run starts a new PR."
           fi
-
-      # A pull request or push made with the workflow's token waits for the owner to approve its CI runs (GitHub's rule
-      # for bot-made changes; a private repo has no setting to waive it). A workflow_dispatch started by that token is
-      # exempt, so start CI here: it checks the same commit, and its result shows on the commit and the open PR. The
-      # pull_request run GitHub queues alongside can be left waiting; it adds nothing.
-      - name: Run CI on what was pushed
-        if: steps.push.outputs.pushed == 'true'
-        run: gh workflow run ci.yml --ref "$BRANCH"
 
       - name: Attach the built command center
         if: steps.build.outcome == 'success'
