@@ -44,7 +44,7 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 - Golden files pin every board's numbers: `KBP_UPDATE_GOLDEN=1 pytest` approves an intended change.
 - Property tests (Hypothesis) state what must hold for any input; `HYPOTHESIS_PROFILE=deep` runs 3000 examples each.
 - Mutation testing (`mutmut run`, then `python tests/mutation_gate.py`) of the league rules and the lineup rebuild
-  runs nightly in CI, not in the normal suite.
+  runs weekly in CI, not in the normal suite.
 - Dependencies are locked (`requirements.lock`) and audited (`pip-audit`); CI installs from the lock.
 - `python -m tests.quality` re-baselines the lint and layering ratchets after a genuine improvement.
 
