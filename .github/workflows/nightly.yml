@@ -3,9 +3,11 @@ name: nightly
 # The slow checks that are too expensive for every push: a deep property-test run, and mutation testing of the two
 # modules where a silent wrong answer costs the most (domain/rules.py and ingest/lineup_log.py).
 
+# Weekly, not nightly, to stay inside the free plan's Actions minutes (~10 minutes a run); the name is kept so its
+# history stays in one place.
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 3 * * 0"
   workflow_dispatch:
 
 permissions:

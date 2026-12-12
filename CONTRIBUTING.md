@@ -41,7 +41,8 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - `main` is clean: it only moves when `dev` is merged into it (a release), never by a direct commit.
 - `dev` is the integration branch. Every change starts on a branch cut from `dev` (`feat/...`, `fix/...`,
   `data/gwNN` for a gameweek's exports) and returns to `dev` by pull request once CI is green.
-- CI runs on every push and pull request, whatever the branch.
+- CI runs on pull requests into `dev` and `main` (once per change: Actions minutes are capped at 2,000 a month on
+  the free plan), and by hand from the Actions tab. Run the gates locally before pushing.
 - **How each lands.** A pull request into `dev` is squash-merged: one commit per change, and its branch is deleted.
   A release (`dev` into `main`) is merged with a **merge commit**, never squashed: `dev` lives on, and a squash cuts
   `main` off from its history so the next release conflicts. Rebase merging is turned off for the repo. The plan has
@@ -54,7 +55,7 @@ Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unr
 release: move *Unreleased* under a new version heading, bump `version` in `pyproject.toml`, commit, and tag
 `vX.Y.Z`. `kbp release` builds the publishable page and refuses unless the tree is committed.
 
-## Slow checks (nightly in CI, or by hand)
+## Slow checks (weekly in CI, or by hand)
 ```
 HYPOTHESIS_PROFILE=deep pytest tests/test_properties.py --no-cov     # 3000 examples per property
 mutmut run && python tests/mutation_gate.py                          # mutation testing of rules.py and lineup_log.py
