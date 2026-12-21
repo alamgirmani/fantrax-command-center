@@ -27,7 +27,7 @@ from collections.abc import Callable, Mapping
 from datetime import date
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qsl, urlsplit, urlunsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from kbp.ingest import loaders
@@ -47,26 +47,38 @@ class MissingApiKeyError(RuntimeError):
     """FANTRAX_API_KEY is not set."""
 
 
+class FantraxRequestError(RuntimeError):
+    """A call to Fantrax failed; the message names the endpoint only, never the URL with its key."""
+
+
 def _request(url: str, key: str) -> Request:
-    """A POST of the URL's parameters plus the key as a JSON body, so the key is never in a URL, a log or an error."""
-    parts = urlsplit(url)
-    body = dict(parse_qsl(parts.query)) | {"apiKey": key}
-    return Request(
-        urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")),
-        data=json.dumps(body).encode("utf-8"),
-        headers={"User-Agent": "kbp-client", "Content-Type": "application/json"},
-        method="POST",
-    )
+    """The URL with the key added as `apiKey`, the way Fantrax's API reads it. A POST body is documented too, but
+    Fantrax ignored a key sent that way, so it goes in the query string; the URL is never printed or raised."""
+    sep = "&" if urlsplit(url).query else "?"
+    return Request(f"{url}{sep}{urlencode({'apiKey': key})}", headers={"User-Agent": "kbp-client"})
 
 
 def fetch(url: str) -> Mapping[str, Any]:
-    """The endpoint's JSON. Fantrax wants an API key on every call (`apiKey`, in the query string or a POST body); it
-    is read from FANTRAX_API_KEY and sent only in the body. A generic client name; nothing about the user is sent."""
-    key = os.environ.get(API_KEY_ENV, "").strip()
+    """The endpoint's JSON. Fantrax wants the league's API key on every call; it is read from FANTRAX_API_KEY, and a
+    failure is raised without the URL, so the key never reaches a log. A generic client name; nothing about the
+    user is sent."""
+    key = os.environ.get(API_KEY_ENV, "").strip().strip("\"'")
     if not key:
         raise MissingApiKeyError(f"{API_KEY_ENV} is not set; Fantrax's API needs a key on every call")
-    with urlopen(_request(url, key), timeout=TIMEOUT_S) as r:  # noqa: S310
-        return json.loads(r.read().decode("utf-8"))
+    endpoint = urlsplit(url).path.rsplit("/", 1)[-1]
+    try:
+        with urlopen(_request(url, key), timeout=TIMEOUT_S) as r:  # noqa: S310
+            return json.loads(r.read().decode("utf-8"))
+    except (OSError, ValueError) as e:
+        raise FantraxRequestError(f"{endpoint} failed: {type(e).__name__} {getattr(e, 'code', '')}".rstrip()) from None
+
+
+def refusal(raw: Mapping[str, Any]) -> list[str]:
+    """Fantrax's own reason when it refused a call (a missing or wrong key, say), or []."""
+    error = raw.get("error")
+    if isinstance(error, Mapping):
+        return [f"Fantrax refused the call: {error.get('message') or error.get('code') or 'no reason given'}"]
+    return []
 
 
 def _short_lineups(rosters: Mapping[str, Any], team_ids: TeamIds) -> list[str]:
@@ -85,6 +97,8 @@ def _held_twice(rosters: Mapping[str, Any]) -> list[str]:
 
 def problems(raw: Mapping[str, Any], team_ids: TeamIds) -> list[str]:
     """What is wrong with a pull, or [] when it can be saved."""
+    if found := refusal(raw):
+        return found
     if not isinstance(raw.get("period"), int):
         return ["no lineup period in the response"]
     rosters = raw.get("rosters") or {}
@@ -175,7 +189,7 @@ def pull_wire(league: str, api_dir: Path, day: date, get: Fetch = fetch) -> tupl
     """The waiver wire and, when the league's settings changed, the league info: (files saved, problems)."""
     info = get(LEAGUE_INFO_URL.format(league=league))
     if not info.get("playerInfo"):
-        return [], ["no player statuses in getLeagueInfo"]
+        return [], refusal(info) or ["no player statuses in getLeagueInfo"]
     wire = wire_status(info, day)
     last = _newest(api_dir, "wire_status_*.json") or {}
     wanted = {

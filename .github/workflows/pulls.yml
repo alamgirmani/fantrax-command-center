@@ -5,7 +5,7 @@ name: pulls
 # Fantrax's record of it changed (its autosub batch runs about two hours after the last match, and stat corrections
 # count for six hours), and the waiver wire (who is on waivers, who is free) whenever a status changed. The endpoints
 # need no sign-in, but every call carries the league's Fantrax API key, from the FANTRAX_API_KEY repository secret
-# (set with `gh secret set FANTRAX_API_KEY`); it is sent in a POST body, never in a URL, and never printed.
+# (set with `gh secret set FANTRAX_API_KEY`); it goes in the query string, and no URL is ever printed.
 #
 # Every pull reruns the command center (`kbp build`): the coming week's forecast is logged, the state is brought up
 # to date from the newest still-valid weekly checkpoint (only new or corrected weeks are folded), and every card whose
