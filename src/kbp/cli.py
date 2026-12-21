@@ -5,6 +5,7 @@ The command bodies import their heavy dependencies (pandas, the analytics, playw
 
 import argparse
 import logging
+import os
 import sys
 from collections.abc import Sequence
 
@@ -148,6 +149,9 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
     lg = league.LEAGUE
     if not lg.fantrax_id:
         print("no fantrax_league_id in config/league.yaml")
+        return 1
+    if not os.environ.get(roster_pull.API_KEY_ENV, "").strip():
+        print(f"{roster_pull.API_KEY_ENV} is not set: Fantrax's API needs the league's key on every call")
         return 1
     if args.final:
         saved, found = roster_pull.pull_final(lg.fantrax_id, lg.team_ids, API_DIR, date.today(), args.final)
