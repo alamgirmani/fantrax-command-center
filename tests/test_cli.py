@@ -196,6 +196,9 @@ def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, mo
     monkeypatch.setattr(build, "run", lambda **kw: builds.append(kw) or True)
     monkeypatch.setattr(cli, "record_forecast", lambda: True)
     monkeypatch.setattr(league, "LEAGUE", dataclasses.replace(league.LEAGUE, fantrax_id="abc"))
+    monkeypatch.delenv("FANTRAX_API_KEY", raising=False)
+    assert _run("pull-rosters") == 1 and "FANTRAX_API_KEY is not set" in capsys.readouterr().out
+    monkeypatch.setenv("FANTRAX_API_KEY", "test-key")
     saved = [tmp_path / "rosters_gw14_2026-12-05.json", tmp_path / "final_rosters_gw13_2026-12-05.json"]
     monkeypatch.setattr(roster_pull, "daily", lambda *a, **k: (saved, []))
     assert _run("pull-rosters") == 0
