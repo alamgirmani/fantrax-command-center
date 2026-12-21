@@ -1,8 +1,9 @@
 """Pull the league's rosters from Fantrax's public getTeamRosters endpoint and save them as an API pull.
 
-The endpoint needs no sign-in. It returns every team's roster with each player's slot (ACTIVE or RESERVE) for the
-current lineup period, which is the anchor the lineup rebuild walks back from (`kbp.ingest.lineup_log`) and the
-lineup the Next Opponent and Wire boards read. A pull is only as good as its timing: taken before a gameweek locks it
+The endpoint needs no sign-in, but every call carries the league's API key (FANTRAX_API_KEY; see `fetch`). It
+returns every team's roster with each player's slot (ACTIVE or RESERVE) for the current lineup period, which is the
+anchor the lineup rebuild walks back from (`kbp.ingest.lineup_log`) and the lineup the Next Opponent and Wire boards
+read. A pull is only as good as its timing: taken before a gameweek locks it
 is that gameweek's lineup as set, so `kbp pull-rosters` is meant to run every day, each pull overwriting the same
 day's file, and the newest before the lock is the one that counts.
 
@@ -20,11 +21,13 @@ as `wire_status_<date>.json` whenever a status changed, and the whole league inf
 the league's settings changed (scoring, periods, rosters), not merely a player's status."""
 
 import json
+import os
 from collections import Counter
 from collections.abc import Callable, Mapping
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 from kbp.ingest import loaders
@@ -33,15 +36,36 @@ from kbp.ingest.fantrax_api import TeamIds
 URL = "https://www.fantrax.com/fxea/general/getTeamRosters?leagueId={league}"
 MATCHUPS_URL = "https://www.fantrax.com/fxea/general/getMatchupScores?leagueId={league}&period={period}"
 LEAGUE_INFO_URL = "https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId={league}"
+API_KEY_ENV = "FANTRAX_API_KEY"
 XI_SIZE = 11
 TIMEOUT_S = 30
 
 type Fetch = Callable[[str], Mapping[str, Any]]
 
 
+class MissingApiKeyError(RuntimeError):
+    """FANTRAX_API_KEY is not set."""
+
+
+def _request(url: str, key: str) -> Request:
+    """A POST of the URL's parameters plus the key as a JSON body, so the key is never in a URL, a log or an error."""
+    parts = urlsplit(url)
+    body = dict(parse_qsl(parts.query)) | {"apiKey": key}
+    return Request(
+        urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")),
+        data=json.dumps(body).encode("utf-8"),
+        headers={"User-Agent": "kbp-client", "Content-Type": "application/json"},
+        method="POST",
+    )
+
+
 def fetch(url: str) -> Mapping[str, Any]:
-    """The endpoint's JSON (a generic client name; nothing about the user is sent)."""
-    with urlopen(Request(url, headers={"User-Agent": "kbp-client"}), timeout=TIMEOUT_S) as r:  # noqa: S310
+    """The endpoint's JSON. Fantrax wants an API key on every call (`apiKey`, in the query string or a POST body); it
+    is read from FANTRAX_API_KEY and sent only in the body. A generic client name; nothing about the user is sent."""
+    key = os.environ.get(API_KEY_ENV, "").strip()
+    if not key:
+        raise MissingApiKeyError(f"{API_KEY_ENV} is not set; Fantrax's API needs a key on every call")
+    with urlopen(_request(url, key), timeout=TIMEOUT_S) as r:  # noqa: S310
         return json.loads(r.read().decode("utf-8"))
 
 

@@ -231,6 +231,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Fantrax pulls send the league's API key.** Fantrax's fxea API began refusing calls without a key on
+  2026-12-15, which stopped the daily pulls. Every call now carries the key from the `FANTRAX_API_KEY` secret (or
+  environment variable) in a POST body, never in a URL or a log; `kbp pull-rosters` stops with a plain message when it
+  is not set.
 - **Dependabot opens its PRs against dev.** Its PRs went to main, where the release guard fails anything not from
   dev (#30). `target-branch: dev` in `.github/dependabot.yml`; Dependabot reads that file from main, so it takes
   effect at the next release.
