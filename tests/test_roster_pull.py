@@ -3,6 +3,8 @@
 import json
 from datetime import date
 
+import pytest
+
 from kbp.ingest import roster_pull
 
 TEAMS = {"t1": "Emperors United", "t2": "Grey Wardens"}
@@ -146,3 +148,18 @@ def test_league_info_without_player_statuses_is_a_problem_and_saves_nothing(tmp_
         [],
         ["no player statuses in getLeagueInfo"],
     )
+
+
+def test_the_key_goes_only_in_a_post_body_never_the_url():
+    request = roster_pull._request("https://www.fantrax.com/fxea/general/getMatchupScores?leagueId=abc&period=13", "k1")
+    assert request.full_url == "https://www.fantrax.com/fxea/general/getMatchupScores"
+    assert request.get_method() == "POST" and "k1" not in request.full_url
+    assert json.loads(request.data) == {"leagueId": "abc", "period": "13", "apiKey": "k1"}
+    assert request.get_header("User-agent") == "kbp-client"
+
+
+def test_a_missing_key_stops_before_any_request(monkeypatch):
+    monkeypatch.delenv("FANTRAX_API_KEY", raising=False)
+    monkeypatch.setattr(roster_pull, "urlopen", lambda *a, **k: pytest.fail("no request without a key"))
+    with pytest.raises(roster_pull.MissingApiKeyError):
+        roster_pull.fetch(roster_pull.URL.format(league="abc"))
