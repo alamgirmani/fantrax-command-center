@@ -49,7 +49,7 @@ def _cum(state: SeasonState) -> Cum:
         g = gameweek.number(wk["label"])
         for pid, d in wk["stats"].items():
             p = C.setdefault(pid, {"name": d["name"], "team": d["team"], "pos": d["pos"], "c": {}})
-            p["pos"] = d["pos"]
+            p["pos"], p["team"] = d["pos"], d["team"]  # both can change in a season: the newest export's
             p["c"][g] = (d["FPts"], d["GP"], d.get("raw") or {})
     return C
 

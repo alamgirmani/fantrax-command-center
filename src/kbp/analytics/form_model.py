@@ -59,7 +59,6 @@ def features(df: pd.DataFrame, t: int) -> pd.DataFrame:
     f = pd.DataFrame(
         {
             "name": g.name.first(),
-            "team": g.team.first(),
             "pos": g.pos.first(),
             "n": g.size(),
             "fp_s": g.fp.mean(),
@@ -70,6 +69,8 @@ def features(df: pd.DataFrame, t: int) -> pd.DataFrame:
             "n3": g.apply(lambda x: min(3, len(x))),
         }
     )
+    # his club at gameweek t, even when he has not played for it yet: transfers happen mid-season
+    f["team"] = df[df.gw <= t].sort_values("gw").groupby("pid").team.last().reindex(f.index)
     f["evt_s"] = f.fp_s - f.rep_s
     f["prior"] = df.drop_duplicates("pid").set_index("pid").prior.reindex(f.index)
     allp = df[df.gw <= t].groupby("pid").agg(g_all=("played", "size"), app3=("played", lambda x: x.tail(3).sum()))
