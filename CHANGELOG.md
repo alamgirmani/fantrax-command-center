@@ -176,6 +176,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **CI runs the tests on four machines at once.** The tests were 10-12 of a run's 13-15 minutes. `pytest --shard K/N`
+  (`tests/shards.py`) deals them into groups of about equal length, each test in exactly one; the state check, replay
+  and build run beside them. The last job keeps the name the merge rules require, fails if any part did, and holds
+  the coverage of all the groups together to the same floor.
 - **Actions minutes stay inside the free plan** (2,000 a month; December had used 1,820 by the 12th, 1,704 of them
   CI). CI runs once per change, on pull requests into `dev` and `main`, instead of on every push as well, which ran
   each PR twice at ~20 minutes a run. Fantrax pulls run once a day (17:47 UTC, after each 18:30 clear), the slow

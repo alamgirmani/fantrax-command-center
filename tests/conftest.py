@@ -19,6 +19,23 @@ os.environ["KBP_ROOT"] = str(_root)  # must happen before the first `import kbp`
 GOLDEN = HERE / "fixtures" / "golden"
 
 
+def pytest_addoption(parser):
+    parser.addoption("--shard", metavar="K/N", help="run the K-th of N groups of about equal length (tests/shards.py)")
+
+
+def pytest_collection_modifyitems(config, items):
+    if not config.getoption("--shard"):
+        return
+    from tests import shards
+
+    k, n = shards.parse(config.getoption("--shard"))
+    card_files = {i.path.name for i in items if "board_data" in i.fixturenames}
+    units = {i: shards.unit(i.path.name, i.originalname, card_files) for i in items}
+    group = shards.deal(units.values(), n)
+    config.hook.pytest_deselected(items=[i for i in items if group[units[i]] != k])
+    items[:] = [i for i in items if group[units[i]] == k]
+
+
 @pytest.fixture(scope="session")
 def state():
     from kbp.ingest.state_io import load_state
