@@ -20,6 +20,7 @@ from kbp.analytics import (
     efficiency,
     forecasts,
     history_science,
+    manager_report,
     matchup_backtest,
     next_opponent,
     player_form,
@@ -188,6 +189,17 @@ BOARDS = {
             "kbp.analytics.behaviour_board",
             behaviour_board.board,
             ("data/reference/claims_*.csv",),
+        ),
+        Board(
+            "manager_report",
+            "kbp.analytics.manager_report",
+            lambda s: manager_report.board(s, loaders.load_past_matchups(), loaders.load_drafts(s.league)),
+            (
+                "data/raw/*/api/matchups_gw*.json",
+                "data/reference/drafts_*.csv",
+                "data/reference/players_*.csv",
+                "data/raw/2026-27/gw*/lineup_log_cumulative*.csv",
+            ),
         ),
         Board(
             "auction",

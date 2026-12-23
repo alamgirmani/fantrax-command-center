@@ -180,7 +180,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         ["@code/kbp/render/templates/*"],
         ["wire_board", "player_form", "efficiency"],
     ),
-    ("behaviour", "tab_behaviour.html", ["@code/kbp/render/templates/*"], ["behaviour"]),
+    ("behaviour", "tab_behaviour.html", ["@code/kbp/render/templates/*"], ["manager_report", "behaviour"]),
     (
         "auction",
         "tab_auction.html",

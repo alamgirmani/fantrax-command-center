@@ -205,6 +205,23 @@ def verified_lineups(state: SeasonState) -> dict[GwLabel, dict[Manager, list[Pid
     return {ctx.labels[i]: _verified_week(ctx, state, i) for i in range(len(ctx.labels)) if week_span(ctx.pw, i) == 1}
 
 
+def _week_points(ctx: _FlipContext, state: SeasonState, i: int, mgr: Manager) -> dict[Pid, float]:
+    gw = ctx.labels[i]
+    roster, xi = state["team_rosters"][gw][mgr], set(state["starting_xi"][gw][mgr])
+    effective, _bench, _subs, score = _apply_autosubs(ctx, i, roster, xi, ctx.lineup_slots(i, mgr))
+    return {pid: score(pid, slot) for pid, slot in effective.items()}
+
+
+def fielded_points(state: SeasonState) -> dict[Manager, list[dict[Pid, float]]]:
+    """{manager: [{player: points scored for the team}, one per verified week]}, after autosubs."""
+    ctx = _FlipContext(state, {})
+    out: dict[Manager, list[dict[Pid, float]]] = {}
+    for gw, lineups in verified_lineups(state).items():
+        for mgr in lineups:
+            out.setdefault(mgr, []).append(_week_points(ctx, state, ctx.labels.index(gw), mgr))
+    return out
+
+
 type Rescue = tuple[int, float, int]  # (autosubs, points the subs scored, starters who did not play and had no cover)
 
 
