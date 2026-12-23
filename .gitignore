@@ -1,8 +1,12 @@
 # Secrets — never commit
 .secrets/
+.env
 *.pem
 *_credentials*
 *_token*
+
+# This computer only: local/show_bids lets its own pages show suggested bids. The repo is public.
+local/
 
 # Python
 __pycache__/

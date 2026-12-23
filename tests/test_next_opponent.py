@@ -6,6 +6,7 @@ import types
 import pytest
 
 from kbp.analytics import next_opponent as no
+from kbp.analytics import wire_board
 from kbp.domain import schedule
 
 ME, OPP = "Emperors United", "Sutta_Vada_London"
@@ -168,7 +169,8 @@ def test_both_best_xis_are_legal_and_the_odds_are_probabilities(report):
         assert (
             len(xi) == 11 and list(xi) == report[side]["xi"]["players"] or set(xi) == set(report[side]["xi"]["players"])
         )
-        counts = {pos: sum(p["pos"] == pos for p in xi.values()) for pos in "GDMF"}
+        moved = wire_board.out_of_line(list(xi.values()))
+        counts = {pos: sum(moved.get(p["pid"], p["pos"]) == pos for p in xi.values()) for pos in "GDMF"}
         assert counts["G"] == 1 and counts["D"] <= 5 and counts["M"] <= 5 and counts["F"] <= 3
         assert report[side]["xi"]["total"] == pytest.approx(sum(p["exp"] for p in xi.values()), abs=0.1)
     assert 0 < report["odds"]["player_model"] < 1 and 0 < report["odds"]["history"] < 1

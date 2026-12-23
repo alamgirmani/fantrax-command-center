@@ -1,0 +1,7 @@
+# Only what the image needs; data, history, builds and secrets stay out.
+*
+!requirements.lock
+!pyproject.toml
+!src
+**/__pycache__
+**/*.egg-info

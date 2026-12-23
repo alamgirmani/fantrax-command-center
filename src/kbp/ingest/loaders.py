@@ -5,6 +5,7 @@ enforces that), so a missing or malformed file is handled here, once."""
 import csv
 import json
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,7 @@ from kbp.ingest import fantrax_api, lineup_log
 from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.ingest.fantrax_api import TeamIds
 from kbp.league import League
-from kbp.paths import API_DIR, RAW, RAW_SEASON, REFERENCE, SCORING_RULES
+from kbp.paths import API_DIR, RAW, RAW_SEASON, REFERENCE, SCORING_RULES, SHOW_BIDS
 from kbp.records import DraftPick, GwLabel, Manager, Matchup, Row
 
 
@@ -72,8 +73,26 @@ def latest_api_for_week(api_dir: str | Path, kind: str, n: int) -> Path | None:
 def roster_lock_gw(api_dir: str | Path = API_DIR) -> int | None:
     """The gameweek the newest roster lock (rosters_gwNN*.json) was pulled for, or None when there is none."""
     rosters = latest_api(api_dir, "rosters_gw*.json")
-    m = re.search(r"gw(\d+)", rosters.name) if rosters else None
+    return gameweek_of(rosters.name) if rosters else None
+
+
+def gameweek_of(name: str) -> int | None:
+    """The gameweek in a pull's file name (rosters_gw17_2026-12-22.json: 17)."""
+    m = re.search(r"gw(\d+)", name)
     return int(m.group(1)) if m else None
+
+
+def load_gameweek_start(gw: int, api_dir: str | Path = API_DIR) -> date | None:
+    """The day gameweek `gw` starts, from the newest league info pull; None without one or past the season."""
+    info = latest_api(api_dir, "league_info_*.json")
+    periods = json.loads(info.read_text(encoding="utf-8"))["scoringPeriods"] if info else []
+    return next((date.fromisoformat(p["startDate"][:10]) for p in periods if p["number"] == gw), None)
+
+
+def show_bids(flag: Path = SHOW_BIDS) -> bool:
+    """Whether this computer's own pages may show suggested bids: only where someone created the file, which git
+    ignores, so nothing GitHub builds can."""
+    return flag.is_file()
 
 
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
