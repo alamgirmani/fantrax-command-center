@@ -17,7 +17,8 @@ league keeper mean.
 
 import re
 import statistics as st
-from collections.abc import Container, Iterator, Mapping, Sequence
+from collections import Counter
+from collections.abc import Container, Iterable, Mapping, Sequence
 from typing import Any
 
 import pandas as pd
@@ -34,6 +35,26 @@ STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
 type Cum = dict[str, dict[str, Any]]  # pid -> {name, team, pos, c: {gw: (FPts, GP, raw)}}
 
 MAXPOS = {"D": 5, "M": 5, "F": 3}
+OUTFIELD = 10
+FLEX = frozenset("MF")  # a player eligible for both may fill either slot
+
+
+def playable_slots(pos: str, eligible: Iterable[str]) -> tuple[str, ...]:
+    """The slots a player can fill for the points he is projected for: his own position's, and for one eligible in
+    both midfield and attack, either. Fantrax scores a player by his slot, and those two score alike but for a point
+    a clean sheet and a big chance missed. A defender stays a defender: in midfield he loses his clean sheets."""
+    return ("M", "F") if pos in FLEX and set(eligible) >= FLEX else (pos,)
+
+
+def _slots(r: Mapping[str, Any]) -> tuple[str, ...]:
+    return tuple(r.get("slots") or (r["pos"],))
+
+
+def fits_caps(players: Iterable[Mapping[str, Any]]) -> bool:
+    """Whether these outfielders can all be given a slot within the position caps."""
+    n = Counter(_slots(r) for r in players)
+    d, m, f, either = n[("D",)], n[("M",)], n[("F",)], n[("M", "F")]
+    return d <= MAXPOS["D"] and m <= MAXPOS["M"] and f <= MAXPOS["F"] and m + f + either <= MAXPOS["M"] + MAXPOS["F"]
 
 
 def _first_match(pattern: str, text: str) -> str:
@@ -49,6 +70,7 @@ def _cum(state: SeasonState) -> Cum:
         g = gameweek.number(wk["label"])
         for pid, d in wk["stats"].items():
             p = C.setdefault(pid, {"name": d["name"], "team": d["team"], "pos": d["pos"], "c": {}})
+            p["elig"] = d.get("posEligible") or []
             p["pos"], p["team"] = d["pos"], d["team"]  # both can change in a season: the newest export's
             p["c"][g] = (d["FPts"], d["GP"], d.get("raw") or {})
     return C
@@ -69,6 +91,7 @@ def _player_row(pid: str, p: Mapping[str, Any], last: int, prev: int, rules: Map
         "name": p["name"],
         "team": p["team"],
         "pos": pos,
+        "slots": playable_slots(pos, p["elig"]),
         "gp": g9,
         "fpg": (f9 / g9 if g9 else 0.0),
         "l3g": g9 - g6,
@@ -127,6 +150,21 @@ def _last_week(cum: Mapping[str, Mapping[str, Any]]) -> int:
     return max(g for p in cum.values() for g in p["c"])
 
 
+def out_of_line(xi: Sequence[Row]) -> dict[str, str]:
+    """{player: slot} for whoever must fill the other line so the lineup fits: with six midfielders, the one worth
+    least among those also eligible in attack plays there."""
+    moved: dict[str, str] = {}
+    for line, other in (("M", "F"), ("F", "M")):
+        here = [r for r in xi if r["pos"] == line]
+        both = sorted((r for r in here if other in _slots(r)), key=lambda r: r["exp"])
+        moved |= {r["pid"]: other for r in both[: max(len(here) - MAXPOS[line], 0)]}
+    return moved
+
+
+def file_date(name: str) -> str:
+    return _first_match(r"\d{4}-\d{2}-\d{2}", name)
+
+
 def compute(state: SeasonState, expectations: Any = None, snapshot: Row | None = None) -> Row | None:
     """The board's rows. `snapshot` (who is owned) defaults to the newest roster lock and wire pull; a past week's
     rosters can be passed instead, to see the league as it stood then."""
@@ -155,40 +193,20 @@ def compute(state: SeasonState, expectations: Any = None, snapshot: Row | None =
     }
 
 
-def _formations() -> Iterator[tuple[int, int, int]]:
-    """Every (defenders, midfielders, forwards) split of ten outfielders that the position caps allow."""
-    for nd in range(MAXPOS["D"] + 1):
-        for nm in range(MAXPOS["M"] + 1):
-            nf = 10 - nd - nm
-            if 0 <= nf <= MAXPOS["F"]:
-                yield nd, nm, nf
-
-
-def _pick_xi(ranked: Sequence[Row], formation: tuple[int, int, int]) -> list[Row] | None:
-    """The best-ranked players for each line of the formation, or None when a line cannot be filled."""
-    pick: list[Row] = []
-    for pos, n in zip("DMF", formation, strict=True):
-        line = [r for r in ranked if r["pos"] == pos][:n]
-        if len(line) < n:
-            return None
-        pick += line
-    return pick
-
-
 def best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
-    ranked = sorted([p for p in players if p["exp"] is not None and p["pos"] in MAXPOS], key=lambda r: -r["exp"])
-    best: tuple[float, list[Row]] = (0.0, [])
-    for formation in _formations():
-        pick = _pick_xi(ranked, formation)
-        if pick is not None and (total := sum(r["exp"] for r in pick)) > best[0]:
-            best = (total, pick)
-    return best
+    """The ten outfielders with the most expected points that fit the caps, or (0, []) when no ten do. Taking the
+    best player who still fits, over and over, is exact here (the legal tens are the bases of a matroid)."""
+    pick: list[Row] = []
+    for r in sorted((p for p in players if p["exp"] is not None and p["pos"] in MAXPOS), key=lambda r: -r["exp"]):
+        if len(pick) < OUTFIELD and fits_caps([*pick, r]):
+            pick.append(r)
+    return (sum(r["exp"] for r in pick), pick) if len(pick) == OUTFIELD else (0.0, [])
 
 
 TOP_N = {"D": 6, "M": 5, "F": 4}  # rows shown per position
 
 
-def _candidates(rows: Mapping[str, Row]) -> list[Row]:
+def candidates(rows: Mapping[str, Row]) -> list[Row]:
     """Unowned players worth listing: 4+ games, 2+ appearances in the last three gameweeks, an expectation."""
     return [
         r
@@ -201,14 +219,14 @@ def _candidates(rows: Mapping[str, Row]) -> list[Row]:
     ]
 
 
-def _drop_room(me: Sequence[Row], xi: Sequence[Row], n: int = 3) -> list[Row]:
+def drop_room(me: Sequence[Row], xi: Sequence[Row], n: int = 3) -> list[Row]:
     """Bench players the pool can replace: healthy (2+ of the last 3 games), lowest value when fit.
     Injured or returning players are holds: the 7-slot bench is free storage and the pool has no equal."""
     bench = [r for r in me if r["pos"] in MAXPOS and r["exp"] is not None and r not in xi and r["app3"] >= 2]
     return sorted(bench, key=lambda r: r["exp_play"])[:n]
 
 
-def _lock_is_current(d: Row) -> bool:
+def lock_is_current(d: Row) -> bool:
     """Whether the lineup lock is at least as new as the ownership data (a Players export newer than the last
     roster pull has no lineup, so a lock total would score a lineup that no longer exists)."""
     lock, wire = (re.search(r"\d{4}-\d{2}-\d{2}", d[k]) for k in ("rosters_file", "wire_file"))
@@ -226,7 +244,7 @@ def _current_lock_total(d: Row) -> float:
 
 
 def _lock_total_if_current(d: Row) -> float | None:
-    return _current_lock_total(d) if _lock_is_current(d) else None
+    return _current_lock_total(d) if lock_is_current(d) else None
 
 
 def _row(r: Row) -> Row:
@@ -255,7 +273,7 @@ def board(state: SeasonState, expectations: Any = None) -> Row | None:
     if not d:
         return None
     base, xi = best_xi(d["me"])
-    pool = _candidates(d["rows"])
+    pool = candidates(d["rows"])
     for r in pool:
         r["lift"] = best_xi(d["me"] + [r])[0] - base
     top = max(pool, key=lambda r: r["lift"], default=None)
@@ -269,11 +287,11 @@ def board(state: SeasonState, expectations: Any = None) -> Row | None:
         "max_per_position": MAXPOS,
         "play_chance": [{"appearances": k, "p": v} for k, v in sorted(form_model.p_play_table(df).items())],
         "holdout": form_model.holdout_gains(df),
-        "wire_date": _first_match(r"\d{4}-\d{2}-\d{2}", d["wire_file"]),
+        "wire_date": file_date(d["wire_file"]),
         "lineup_gw": _first_match(r"gw\d+", d["rosters_file"]).upper(),
         "best_xi_total": base,
         "current_lock_total": _lock_total_if_current(d),
         "best_add": _row(top) if top else None,
-        "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in _drop_room(d["me"], xi)],
+        "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in drop_room(d["me"], xi)],
         "tables": tables,
     }

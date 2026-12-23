@@ -211,6 +211,13 @@ def _contested(state: SeasonState) -> tuple[list[Row], dict[str, list[Row]]]:
     return won, losing
 
 
+def rival_bids(state: SeasonState) -> list[float]:
+    """The best losing bid behind every paid claim of the season; 0 for the ones nobody else bid on."""
+    won, _losing = _contested(state)
+    paid = sum(c.get("pool") == "paid_bid" for c in state["claim_pairs"])
+    return [w["second"] for w in won] + [0.0] * (paid - len(won))
+
+
 def _median(xs: Sequence[float], nd: int = 2) -> float | None:
     return _r(median(xs), nd) if xs else None
 

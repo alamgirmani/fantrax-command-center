@@ -13,6 +13,7 @@ import numpy as np
 from kbp.analytics import (
     all_time,
     auction_prices,
+    before_lock,
     behaviour_board,
     edge_form,
     edge_lab,
@@ -132,6 +133,12 @@ BOARDS = {
             "kbp.analytics.next_opponent",
             next_opponent.board,
             ("data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
+        ),
+        Board(
+            "before_lock",
+            "kbp.analytics.before_lock",
+            lambda s: before_lock.board(s, show_bids=loaders.show_bids()),
+            ("data/raw/2026-27/api/*", "data/raw/2026-27/players/*", "local/*"),
         ),
         Board(
             "matchup_backtest",
