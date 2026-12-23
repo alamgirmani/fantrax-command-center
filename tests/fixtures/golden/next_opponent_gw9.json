@@ -70,8 +70,8 @@
     "in": [],
     "meaningful": false,
     "out": [],
-    "p_expected": 0.4948,
-    "p_win_xi": 0.4948,
+    "p_expected": 0.4956,
+    "p_win_xi": 0.4956,
     "win_xi": [
       "070hl",
       "06clt",
@@ -253,7 +253,7 @@
       },
       {
         "app3": 3,
-        "club": "CHE",
+        "club": "MCI",
         "exp": 8.052636345201208,
         "fixture": {
           "club": "NOT",
@@ -594,11 +594,11 @@
   ],
   "odds": {
     "habits": {
-      "change": -0.0002,
+      "change": -0.0004,
       "gap": -2.5,
       "league": 17.6,
       "leak": 12.2,
-      "p": 0.5038,
+      "p": 0.4969,
       "projected": 88.8,
       "weeks": 5,
       "weight": 0.46
@@ -606,8 +606,8 @@
     "history": 0.5,
     "history_raw": 0.4177700914333978,
     "level_offset": 1.82,
-    "player_model": 0.4948,
-    "player_model_raw": 0.5394,
+    "player_model": 0.4956,
+    "player_model_raw": 0.5326,
     "skill": {
       "between_sd": 5.88,
       "central_weight": 0.0,
@@ -1015,7 +1015,7 @@
       },
       {
         "app3": 3,
-        "club": "CHE",
+        "club": "NOT",
         "exp": 4.611363332588756,
         "fixture": {
           "club": "MCI",

@@ -82,6 +82,25 @@ def test_the_page_prints_the_board_numbers(board_data):
     assert f"GW{h['first_gw']}&ndash;{h['last_gw']}" in html
 
 
+def test_a_transferred_player_shows_his_new_club(state):
+    """The club came from a player's first export, so a mid-season transfer never showed."""
+    import copy
+
+    from kbp.analytics import form_model
+    from kbp.analytics.form_data import weekly_rows
+
+    moved = copy.deepcopy(state)
+    weeks = moved["player_weeks"]
+    pid = max(weeks[-1]["stats"], key=lambda p: weeks[-1]["stats"][p]["FPts"])
+    old = weeks[0]["stats"][pid]["team"]
+    weeks[-1]["stats"][pid]["team"] = "NEWCLUB"
+    assert wb._cum(moved)[pid]["team"] == "NEWCLUB"
+    df = weekly_rows(moved)
+    last = int(df.gw.max())
+    assert form_model.features(form_model.prepared(df), last).loc[pid, "team"] == "NEWCLUB"
+    assert form_model.features(form_model.prepared(df), last - 1).loc[pid, "team"] == old  # no peeking ahead
+
+
 def test_expectations_follow_the_data_not_a_cached_count(state):
     """The old module-level cache was keyed on counts, so a corrected week with the same counts returned the
     previous numbers. Same shape, different points must now give different expectations."""
