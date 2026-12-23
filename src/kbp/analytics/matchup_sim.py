@@ -17,7 +17,6 @@ The odds keep only the share of the gap between the two XIs' expected points tha
 skill (`weight`, kbp.analytics.skill): my side's simulated totals move by (weight - 1) x the gap, so at weight 0 both
 sides expect the same score and only the shape of their weeks can separate them."""
 
-import collections
 import itertools
 import math
 from collections.abc import Mapping, Sequence
@@ -27,14 +26,13 @@ import numpy as np
 import pandas as pd
 
 from kbp.analytics import form_model
-from kbp.analytics.wire_board import MAXPOS
+from kbp.analytics.wire_board import MAXPOS, OUTFIELD, fits_caps
 from kbp.records import Pid, Row
 
 SIMS_PICK: Final = 4000  # random weeks the win-probability lineup is chosen on
 SIMS_EVAL: Final = 20000  # independent random weeks everything is judged on
 SEED: Final = 7
 OWN_WEIGHT: Final = 6  # a player's own spread counts n / (n + 6): six games weigh as much as his position's
-OUTFIELD: Final = 10
 XI_SIZE: Final = 1 + OUTFIELD  # one keeper and ten outfielders
 MIN_GAIN: Final = 0.01  # a win-probability gain below this is within what the simulation resolves
 MAX_LINK: Final = 0.6  # a measured link above this would be a thin-sample accident, not a clean sheet
@@ -105,16 +103,11 @@ def draw_game(
     return draw_points(mine, sims, rng, shocks), draw_points(theirs, sims, rng, shocks)
 
 
-def _legal(players: Sequence[Row], ten: Sequence[int]) -> bool:
-    counts = collections.Counter(players[i]["pos"] for i in ten)
-    return all(counts[pos] <= cap for pos, cap in MAXPOS.items())
-
-
 def candidate_lineups(players: Sequence[Row]) -> list[tuple[int, ...]]:
     """Every legal XI as indices into `players`: each keeper alone, with every legal ten of the outfielders."""
     keepers = [i for i, r in enumerate(players) if r["pos"] == "G"]
     outfield = [i for i, r in enumerate(players) if r["pos"] in MAXPOS]
-    tens = [c for c in itertools.combinations(outfield, OUTFIELD) if _legal(players, c)]
+    tens = [c for c in itertools.combinations(outfield, OUTFIELD) if fits_caps(players[i] for i in c)]
     return [(k, *c) for k in keepers for c in tens]
 
 

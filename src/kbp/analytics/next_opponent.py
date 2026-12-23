@@ -120,6 +120,7 @@ def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], spread: Spread) -> Row
         "name": row["name"],
         "club": row["team"],
         "pos": row["pos"],
+        "slots": row["slots"],
         "gp": row["gp"],
         "fpg": row["fpg"],
         "last3": row["l3"],
@@ -171,12 +172,16 @@ def level_offset(squads: Mapping[Manager, Sequence[Row]], target: float) -> floa
 
 
 def xi_view(players: Sequence[Row], xi: Sequence[int]) -> Row:
-    """An XI as the report shows it: its players (best first within each line), its total, and its totals by line."""
+    """An XI as the report shows it: its players (best first within each line), its total, and its totals by line,
+    a midfielder who has to play in attack counting there."""
+    moved = wire_board.out_of_line([players[i] for i in xi])
     chosen = sorted((players[i] for i in xi), key=lambda p: (LINES.index(p["pos"]), -p["exp"]))
     return {
         "players": [p["pid"] for p in chosen],
         "total": round(sum(p["exp"] for p in chosen), 1),
-        "lines": {pos: round(sum(p["exp"] for p in chosen if p["pos"] == pos), 1) for pos in LINES},
+        "lines": {
+            pos: round(sum(p["exp"] for p in chosen if moved.get(p["pid"], p["pos"]) == pos), 1) for pos in LINES
+        },
         "risks": [p["pid"] for p in chosen if p["risky"]],
     }
 

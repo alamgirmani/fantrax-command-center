@@ -1,0 +1,45 @@
+{% macro due(iso) %}<span class="bl-due" data-deadline="{{ iso }}">{{ iso | when }}</span>{% endmacro %}
+{% macro names(players) %}{% for p in players %}<b>{{ p.name }}</b> ({{ p.pos }}, {{ p.exp | f1 }}){{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
+{% macro attack(names) %}{% if names %} Play {{ names | join(' and ') }} in attack.{% endif %}{% endmacro %}
+<style>
+#before-lock ol { margin: 0 0 10px; padding-left: 20px; }
+#before-lock li { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; }
+#before-lock .bl-due { font-weight: 700; white-space: nowrap; }
+#before-lock .bl-due.passed { color: var(--status-critical); }
+</style>
+  <div class="card" id="before-lock">
+    <h2>Do this before lock</h2>
+    <p class="card-sub">{{ lock.gw }}, from rosters and waivers as of {{ lock.asof }}. Times are league time (CET). The number after a name is his expected points this week.</p>
+{% set lineup = lock.lineup %}
+{% if (lineup and lineup.start) or lock.moves %}
+    <ol>
+{% if lineup and lineup.start %}
+      <li>Start {{ names(lineup.start) }}{% if lineup.bench %}; bench {{ names(lineup.bench) }}{% endif %}. <span class="no-good">{{ lineup.gain | signed1 }}</span> ({{ lineup.current | f1 }} to {{ lineup.total | f1 }}, outfielders only).{{ attack(lineup.attack) }}{% if lineup.deadline %} By {{ due(lineup.deadline) }}.{% endif %}</li>
+{% endif %}
+{% for m in lock.moves %}
+      <li>{{ {'waivers': 'Claim', 'bid': 'Bid on', 'free': 'Pick up'}[m.how] }} {{ names([m.add]) }}{% if m.add.team %}, {{ m.add.team }}{% endif %}; drop {{ names([m.drop]) }}. <span class="no-good">{{ m.gain | signed1 }}</span> with him starting{% if m.over %} over {{ m.over | join(' and ') }}{% endif %}.{{ attack(m.attack) }} {{ {'waivers': 'On waivers, clears', 'bid': 'Free agent, bids clear', 'free': 'Free until'}[m.how] }} {{ due(m.deadline) }}.{% if lock.bids and m.how != 'free' %} Suggested bid <b>{{ lock.bids.bid | money }}</b>.{% endif %}</li>
+{% endfor %}
+    </ol>
+{% endif %}
+{% if lineup is none %}
+    <p class="card-sub">No lineup advice: the last lineup pulled is older than the ownership data.</p>
+{% elif not lineup.start %}
+    <p class="card-sub">Your lineup is already the best one by expected points ({{ lineup.total | f1 }}, outfielders only).</p>
+{% endif %}
+{% if not lock.moves %}
+    <p class="card-sub">No pickup available before kickoff adds a tenth of a point a week or more.</p>
+{% else %}
+    <p class="card-sub">Each pickup's gain is on top of the lines above it. Players hurt or just back are never suggested as drops.</p>
+{% endif %}
+{% if lock.bids and lock.moves %}
+{% set b = lock.bids %}
+    <p class="card-sub" style="margin-bottom:0;"><b>About the bid</b> (shown only on this computer): it would have beaten every rival in 9 of 10 of the season's {{ b.claims }} paid claims; only {{ b.contested }} had a rival bid at all. {% for x in b.ladder %}{{ x.bid | money }} would have won {{ x.won | pct0 }}{{ ', ' if not loop.last }}{% endfor %}. Go higher for a player you must have: you have {{ b.left | money }} left.</p>
+{% endif %}
+  </div>
+<script>
+(function(){
+  document.querySelectorAll('#before-lock .bl-due').forEach(function(el){
+    if (new Date(el.dataset.deadline) < new Date()) { el.classList.add('passed'); el.textContent += ' (passed)'; }
+  });
+})();
+</script>

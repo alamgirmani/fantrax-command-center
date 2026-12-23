@@ -38,7 +38,7 @@ def test_adding_a_better_player_never_lowers_the_best_xi():
 def test_drop_room_skips_players_who_barely_play_and_players_in_the_xi():
     squad = _squad() + [_p("Injured", "M", 1.0, app3=0, exp_play=0.1)]
     _, xi = wb.best_xi(squad)
-    names = {p["name"] for p in wb._drop_room(squad, xi)}
+    names = {p["name"] for p in wb.drop_room(squad, xi)}
     assert "Injured" not in names
     assert not names & {p["name"] for p in xi}
 
@@ -53,7 +53,7 @@ def test_candidates_need_games_recent_appearances_and_an_expectation():
         "no_exp": row(exp=None),
         "keeper": row(pos="G"),
     }
-    assert wb._candidates(rows) == [rows["ok"]]
+    assert wb.candidates(rows) == [rows["ok"]]
 
 
 def test_board_on_gw9_fixture_has_the_documented_shape(state):
@@ -82,6 +82,25 @@ def test_the_page_prints_the_board_numbers(board_data):
     assert f"GW{h['first_gw']}&ndash;{h['last_gw']}" in html
 
 
+def test_a_transferred_player_shows_his_new_club(state):
+    """The club came from a player's first export, so a mid-season transfer never showed."""
+    import copy
+
+    from kbp.analytics import form_model
+    from kbp.analytics.form_data import weekly_rows
+
+    moved = copy.deepcopy(state)
+    weeks = moved["player_weeks"]
+    pid = max(weeks[-1]["stats"], key=lambda p: weeks[-1]["stats"][p]["FPts"])
+    old = weeks[0]["stats"][pid]["team"]
+    weeks[-1]["stats"][pid]["team"] = "NEWCLUB"
+    assert wb._cum(moved)[pid]["team"] == "NEWCLUB"
+    df = weekly_rows(moved)
+    last = int(df.gw.max())
+    assert form_model.features(form_model.prepared(df), last).loc[pid, "team"] == "NEWCLUB"
+    assert form_model.features(form_model.prepared(df), last - 1).loc[pid, "team"] == old  # no peeking ahead
+
+
 def test_expectations_follow_the_data_not_a_cached_count(state):
     """The old module-level cache was keyed on counts, so a corrected week with the same counts returned the
     previous numbers. Same shape, different points must now give different expectations."""
@@ -99,6 +118,6 @@ def test_expectations_follow_the_data_not_a_cached_count(state):
 
 def test_a_lineup_lock_older_than_the_wire_status_is_not_scored():
     d = lambda rosters, wire: {"rosters_file": rosters, "wire_file": wire}  # noqa: E731
-    assert wb._lock_is_current(d("rosters_gw10_2026-11-03.json", "wire_status_2026-11-03.json"))
-    assert not wb._lock_is_current(d("rosters_gw10_2026-11-03.json", "players_2026-12-01.csv"))
-    assert not wb._lock_is_current(d("rosters_gw7.json", "wire_status_2026-11-03.json"))  # an undated lock
+    assert wb.lock_is_current(d("rosters_gw10_2026-11-03.json", "wire_status_2026-11-03.json"))
+    assert not wb.lock_is_current(d("rosters_gw10_2026-11-03.json", "players_2026-12-01.csv"))
+    assert not wb.lock_is_current(d("rosters_gw7.json", "wire_status_2026-11-03.json"))  # an undated lock

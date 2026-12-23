@@ -26,6 +26,7 @@
 {% set pm = r.odds.player_model %}{% set hi = r.odds.history %}{% set sk = r.odds.skill %}
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Next Opponent &middot; {{ r.gw }} &middot; ownership from {{ r.wire_file }}, lineup lock {{ r.rosters_file }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">{{ me.manager }} vs {{ op.manager }}</h1>
+{% if lock %}{% include "before_lock.html.j2" %}{% endif %}
 
   <div class="kpi-row">
     <div class="stat-tile"><div class="tile-label">Win chance, from the players</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated{% if r.odds.habits %}; {{ r.odds.habits.p | pct0 }} counting his real lineup habits{% endif %}; {{ r.odds.player_model_raw | pct0 }} on the whole gap</div></div>

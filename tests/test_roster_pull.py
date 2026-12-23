@@ -150,12 +150,37 @@ def test_league_info_without_player_statuses_is_a_problem_and_saves_nothing(tmp_
     )
 
 
-def test_the_key_goes_only_in_a_post_body_never_the_url():
+def test_the_key_is_added_to_the_query_string():
     request = roster_pull._request("https://www.fantrax.com/fxea/general/getMatchupScores?leagueId=abc&period=13", "k1")
-    assert request.full_url == "https://www.fantrax.com/fxea/general/getMatchupScores"
-    assert request.get_method() == "POST" and "k1" not in request.full_url
-    assert json.loads(request.data) == {"leagueId": "abc", "period": "13", "apiKey": "k1"}
-    assert request.get_header("User-agent") == "kbp-client"
+    assert request.full_url.endswith("getMatchupScores?leagueId=abc&period=13&apiKey=k1")
+    assert request.get_method() == "GET" and request.get_header("User-agent") == "kbp-client"
+    assert (
+        roster_pull._request("https://x.test/getLeagueSeasons", "k1").full_url
+        == "https://x.test/getLeagueSeasons?apiKey=k1"
+    )
+
+
+def test_a_failed_call_never_shows_the_key(monkeypatch):
+    from urllib.error import HTTPError
+
+    def refuse(request, timeout):
+        raise HTTPError(request.full_url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setenv("FANTRAX_API_KEY", "secret-k1")
+    monkeypatch.setattr(roster_pull, "urlopen", refuse)
+    with pytest.raises(roster_pull.FantraxRequestError) as raised:
+        roster_pull.fetch(roster_pull.URL.format(league="abc"))
+    assert str(raised.value) == "getTeamRosters failed: HTTPError 403" and raised.value.__cause__ is None
+
+
+def test_fantraxs_refusal_is_reported_in_its_own_words(tmp_path):
+    refused = {"error": {"code": "WARNING", "message": "This API requires an API key."}}
+    assert roster_pull.problems(refused, TEAMS) == ["Fantrax refused the call: This API requires an API key."]
+    get, _ = fake_fantrax(info=refused)
+    assert roster_pull.pull_wire("abc", tmp_path, date(2026, 12, 5), get) == (
+        [],
+        ["Fantrax refused the call: This API requires an API key."],
+    )
 
 
 def test_a_missing_key_stops_before_any_request(monkeypatch):

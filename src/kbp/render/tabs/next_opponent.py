@@ -44,6 +44,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     scout = {side: _scout(boards, report[side]["manager"]) for side in ("me", "opponent")} if report is not None else {}
     return ENV.get_template("next_opponent.html.j2").render(
         r=report,
+        lock=boards.get("before_lock"),
         scout=scout,
         record=boards.get("forecast_record"),
         backtest=boards.get("matchup_backtest"),
