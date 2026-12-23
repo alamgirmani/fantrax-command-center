@@ -7,6 +7,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Walk-away bids that count how projections miss** (Auction tab, `kbp.analytics.auction_fair`). The old bid took a
+  projection at its word, and past drafts returned 56-65% of what it promised, the dear players least. A line fitted
+  on every past draft (projected points above replacement against the points scored) now prices each player on the
+  average of the seasons he could have. The card shows each player's chance of finishing a starter, and the rule's
+  record on drafts it was not fitted on: what a dollar bought back at or under the walk-away bid, and over it.
+  Keepers have their own list. Tested and left out, because they did not pick better squads in both drafts: an extra
+  discount for players with few games last season, more money for the bench, and never paying over the walk-away bid.
+- **What is known about next season** (`next_season` in config/overrides.yaml). A move abroad, an expiring contract, a
+  ban or a long injury, with the share of the season the player can play; every auction price follows.
 - **Do this before lock** (top of Next Opponent, `before_lock` board, `kbp.analytics.before_lock`). The lineup swaps
   worth making, up to three pickups with the player to drop and the one to bench, the points each adds, and the
   deadline for each in league time. A suggested bid, the smallest that would have beaten every rival in 9 of 10 of the

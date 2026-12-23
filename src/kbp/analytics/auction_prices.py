@@ -4,8 +4,9 @@ bid, and the best squad the purse buys. Rebuilt on every pull from the live proj
 Worth is points above replacement under the lineup caps (one keeper and ten outfielders, at most 5 defenders,
 5 midfielders and 3 forwards): the league's starting places are filled with the best projected players the caps
 allow, each position's replacement is the best player left over, and the league's auction money beyond $1 a pick is
-shared among the starters by how far each is above his replacement. Worth is the walk-away bid: paying more buys
-fewer points than the same dollars buy elsewhere.
+shared among the starters by how far each is above his replacement. That is what a finished season was worth. For the
+season to come the walk-away bid is the fair price of kbp.analytics.auction_fair, which counts how far past projections
+missed: paying more buys fewer points than the same dollars buy elsewhere.
 
 The expected price is fitted on every draft that has a season before it, from what the bidders could see then: the
 player's worth on the season before's points, what he cost in that draft, and his position. Two fits, because the
@@ -24,6 +25,7 @@ from typing import Final
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
+from kbp.analytics import auction_fair, projection
 from kbp.records import Row
 
 CAPS: Final = {"D": 5, "M": 5, "F": 3}  # most starters a line may have (wire_board.MAXPOS)
@@ -31,7 +33,9 @@ OUTFIELD: Final = 10
 TIERS: Final = (5, 25, 75, 150, 300)  # upper edges of the price bands; the last band is everything above
 SWITCH: Final = 40.0  # expected prices above this use the linear fit
 BUFFER: Final = 1.10  # what winning a player costs over his expected price, for the squad
+MIN_WEEKS: Final = 8  # weeks this season needs before it can test last summer's projection
 KEEPERS: Final = 2  # keepers in the squad: one starts, one covers
+KEEPERS_SHOWN: Final = 10
 STARS: Final = 3  # the dearest expected players whose cost to the squad is shown
 POS: Final = ("G", "D", "M", "F")
 
@@ -212,27 +216,62 @@ def _seen(live: Mapping[str, Row], current: Mapping[str, Row], teams: int, money
     return worth(final, teams, money)[0]
 
 
-def _row(pid: str, p: Row, value: float, cost: float, paid: Row | None) -> Row:
+def _row(pid: str, p: Row, value: float, chance: float, cost: float, paid: Row | None) -> Row:
     return {
         "pid": pid, "name": p["name"], "team": p["team"], "pos": p["pos"], "points": p["points"], "ppg": p["ppg"],
-        "avail": p["avail"], "worth": value, "walk_away": max(1, round(value)), "exp_price": cost,
+        "avail": p["avail"], "note": p.get("note"), "worth": value, "odds": round(chance, 2), "walk_away": max(1, round(value)), "exp_price": cost,
         "edge": round(value - cost, 1), "last_price": paid["bid"] if paid else None,
         "last_owner": paid["manager"] if paid else None,
     }  # fmt: skip
 
 
-def players(projected: Mapping[str, Row], current: Mapping[str, Row], last: Sequence[Row], fit: Row, teams: int,
-            money: float, weeks_left: int) -> tuple[list[Row], dict[str, float]]:  # fmt: skip
+def _margins(points: Points, repl: Mapping[str, float]) -> dict[str, float]:
+    return {pid: pts - repl[pos] for pid, (pos, pts) in points.items()}
+
+
+def _before(lines: Sequence[tuple[str, Mapping[str, Row], int]], i: int, teams: int) -> dict[str, float]:
+    """{pid: margin} as the projection would have put it before season `i` of `lines`, from the seasons before it."""
+    prev = {pid: {"name": pid, "team": "", **v} for pid, v in lines[i - 1][1].items()}
+    older = [past for _, past, _ in reversed(lines[: i - 1])]
+    said = projection.project(prev, older, projection.PAST_WEEKS, projection.PAST_WEEKS)
+    points = {pid: (p["pos"], p["points"]) for pid, p in said.items() if pid in lines[i][1] and p["points"] > 0}
+    return _margins(points, worth(points, teams, 0.0)[1])
+
+
+def past_cases(drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Row], int]], teams: int) -> dict[str, Row]:  # fmt: skip
+    """{season: {cases, money, picks}} for auction_fair: every player projected before a draft, against how he
+    finished. `lines` is (season, its player lines, weeks played), oldest first; a season under MIN_WEEKS is left out,
+    and one still going is scored at its pace so far."""
+    out = {}
+    for i in range(1, len(lines)):
+        season, now, weeks = lines[i]
+        picks = _drafted(drafts, season)
+        if weeks < MIN_WEEKS or not picks:
+            continue
+        final = {pid: (v["pos"], v["pts"] / weeks * projection.PAST_WEEKS) for pid, v in now.items()}
+        value, repl = worth(final, teams, _money(picks))
+        finish, bid = _margins(final, repl), {d["pid"]: d["bid"] for d in picks}
+        cases = [{"pid": pid, "margin": m, "finish": finish[pid], "worth": value.get(pid, 0.0), "bid": bid.get(pid, 0.0)}
+                 for pid, m in _before(lines, i, teams).items()]  # fmt: skip
+        out[season] = {"cases": cases, "money": _money(picks), "picks": len(picks)}
+    return out
+
+
+def players(projected: Mapping[str, Row], current: Mapping[str, Row], last: Sequence[Row], fit: Row, model: Row,
+            teams: int, money: float, weeks_left: int) -> tuple[list[Row], dict[str, float]]:  # fmt: skip
     """Every projected player priced for next season, best edge first, and each position's replacement points."""
     live = {pid: p for pid, p in projected.items() if p["points"] > 0}
-    nxt, repl = worth({pid: (p["pos"], p["points"]) for pid, p in live.items()}, teams, money)
+    points = {pid: (p["pos"], p["points"]) for pid, p in live.items()}
+    repl = worth(points, teams, money)[1]
+    margins = _margins(points, repl)
+    fair = auction_fair.prices(margins, model, money, len(last))
     seen = _seen(live, current, teams, money, weeks_left)
     paid = {d["pid"]: d for d in last}
     pids = list(live)
     price = expected(fit, np.array([seen.get(p, 0.0) for p in pids]),
                      np.array([paid[p]["bid"] if p in paid else 0.0 for p in pids]), [live[p]["pos"] for p in pids])  # fmt: skip
-    rows = [_row(pid, live[pid], round(nxt.get(pid, 0.0), 1), float(c), paid.get(pid))
-            for pid, c in zip(pids, price, strict=True)]  # fmt: skip
+    rows = [_row(pid, live[pid], round(fair.get(pid, 0.0), 1), auction_fair.odds(margins[pid], model), float(c),
+                 paid.get(pid)) for pid, c in zip(pids, price, strict=True)]  # fmt: skip
     return sorted(rows, key=lambda r: -r["edge"]), repl
 
 
@@ -358,8 +397,15 @@ def _stars(pool: Sequence[Row], budget: float, size: int) -> list[Row]:
 
 
 def _shown(rows: Sequence[Row]) -> list[Row]:
-    """The price list: everyone worth a dollar or expected to go for SWITCH / 2 or more, at most SHOWN of them."""
-    return [r for r in rows if r["worth"] > 0 or r["exp_price"] >= SWITCH / 2][:SHOWN]
+    """The outfield price list, best edge first: the SHOWN players with the highest walk-away bid or expected price."""
+    outfield = [r for r in rows if r["pos"] != "G"]
+    dear = sorted(outfield, key=lambda r: -max(r["worth"], r["exp_price"]))[:SHOWN]
+    return sorted(dear, key=lambda r: -r["edge"])
+
+
+def _keepers(rows: Sequence[Row]) -> list[Row]:
+    """The KEEPERS_SHOWN best projected keepers. A team starts one, so an edge on a second is worth nothing."""
+    return sorted((r for r in rows if r["pos"] == "G"), key=lambda r: -r["points"])[:KEEPERS_SHOWN]
 
 
 def _size(picks: Sequence[Row]) -> int:
@@ -367,26 +413,41 @@ def _size(picks: Sequence[Row]) -> int:
     return max(sum(1 for d in picks if d["manager"] == m) for m in {d["manager"] for d in picks})
 
 
-def board(drafts: Sequence[Row], seasons: Mapping[str, Points], projection: Row | None, current: Mapping[str, Row],
-          season: str, teams: int, budget: float) -> Row | None:  # fmt: skip
+def _learned(drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Row], int]], teams: int) -> tuple[dict, Row | None]:  # fmt: skip
+    """(the past cases, the line fitted on all of them)."""
+    tests = past_cases(drafts, lines, teams)
+    return tests, auction_fair.fit([c for t in tests.values() for c in t["cases"]])
+
+
+def _usual_money(drafts: Sequence[Row]) -> float:
+    return float(np.mean([_money(_drafted(drafts, s)) for s in {d["season"] for d in drafts}]))
+
+
+def board(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | None, current: Mapping[str, Row],
+          past: Sequence[tuple[str, Mapping[str, Row]]], season: str, teams: int, budget: float) -> Row | None:  # fmt: skip
     """The auction price board for next season, or None without the projection, this season's draft or a draft with
-    a season before it to fit prices on."""
+    a season before it to fit prices on. `ahead` is the projection board; `past` the finished seasons' player lines,
+    oldest first."""
     ex = examples(drafts, seasons, teams)
     last = _drafted(drafts, season)
-    if not projection or not ex or not last:
+    if not ahead or not ex or not last:
+        return None
+    lines = [(s, v, projection.PAST_WEEKS) for s, v in past] + [(season, current, ahead["through_gw"])]
+    tests, model = _learned(drafts, lines, teams)
+    if model is None:
         return None
     fit = fit_market(ex)
-    money = float(np.mean([_money(_drafted(drafts, s)) for s in {d["season"] for d in drafts}]))
-    rows, repl = players(projection["players"], current, last, fit, teams, money,
-                         projection["season_gws"] - projection["through_gw"])  # fmt: skip
+    money = _usual_money(drafts)
+    rows, repl = players(ahead["players"], current, last, fit, model, teams, money,
+                         ahead["season_gws"] - ahead["through_gw"])  # fmt: skip
     size = _size(last)
     pool = sorted(rows, key=lambda r: -r["points"])[:POOL]
     return {
-        "season": next_label(season), "through_gw": projection["through_gw"], "teams": teams, "budget": budget,
+        "season": next_label(season), "through_gw": ahead["through_gw"], "teams": teams, "budget": budget,
         "size": size, "money": round(money), "replacement": {p: round(v) for p, v in repl.items()},
         "history": history(drafts, seasons, teams), "market": {k: fit[k] for k in ("examples", "typical_miss", "rank_corr")},
-        "players": _shown(rows),
+        "players": _shown(rows), "keepers": _keepers(rows), "model": model, "tested": auction_fair.tested(tests),
         "squad": squad(pool, budget, size), "stars": _stars(pool, budget, size), "buffer": BUFFER,
         "bands": list(BANDS),
-        "newcomers": newcomers(drafts, seasons, teams, {pid: p["name"] for pid, p in projection["players"].items()}),
+        "newcomers": newcomers(drafts, seasons, teams, {pid: p["name"] for pid, p in ahead["players"].items()}),
     }  # fmt: skip
