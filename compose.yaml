@@ -1,0 +1,27 @@
+# docker compose run --rm kbp build     any kbp command, on this checkout
+# docker compose up -d web              the built page at http://localhost:8080
+services:
+  kbp:
+    build: .
+    image: kbp
+    profiles: [cli]  # a command to run, not a service to keep up
+    user: "${KBP_UID:-1000}:${KBP_GID:-1000}"  # Linux: set both to your own ids, so you own what it writes
+    init: true
+    environment:
+      - FANTRAX_API_KEY  # passed through from your shell; only pull-rosters needs it
+    volumes:
+      - .:/app
+
+  web:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    user: "${KBP_UID:-1000}:${KBP_GID:-1000}"  # the build writes pages only their owner can read
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${KBP_PORT:-8080}:8080"  # this computer only
+    volumes:
+      - ./build:/site:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:  # unhealthy until a page has been built
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
+      interval: 5s
+      start_period: 10s

@@ -75,6 +75,23 @@ data week and a hash of every input behind the page; the footer shows a one-line
 Setup: `pip install -r requirements.lock && pip install -e . --no-deps` (exact versions), or
 `pip install -e ".[dev]"` to resolve fresh ones. Windows works the same way (see `CONTRIBUTING.md`).
 
+## Docker
+
+Runs everything without installing Python or a browser; only Docker is needed.
+
+```
+docker compose build kbp                # once, and again when requirements.lock changes
+docker compose run --rm kbp build       # any kbp command; results land in this checkout
+docker compose up -d web                # the built page at http://localhost:8080 (docker compose down stops it)
+```
+
+- The repo is mounted into the container, so data, state and `build/` are the same files as outside, and a code change
+  needs no new image. Build once before starting `web`: it serves `build/`, and a refresh shows the latest build.
+- `pull-rosters` takes `FANTRAX_API_KEY` from your shell, or from a `.env` file beside `compose.yaml` (gitignored).
+- `web` answers this computer only. `KBP_PORT` changes the port.
+- On Linux, `export KBP_UID=$(id -u) KBP_GID=$(id -g)` first, so the files it writes are yours.
+- The tests alone: `docker compose run --rm --entrypoint pytest kbp`.
+
 ## Known gaps
 
 - Nine of 130 rebuilt lineups (all in GW3 and GW4) miss Fantrax's final score by 0.25 to 3 points. The lineups
