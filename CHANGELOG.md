@@ -7,6 +7,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Docker** (`Dockerfile`, `compose.yaml`). `docker compose run --rm kbp <command>` runs any `kbp` command on the
+  checkout without installing Python or a browser, and `docker compose up -d web` serves the built page at
+  http://localhost:8080, to this computer only. No league data or key is copied into the image. The `docker` workflow
+  runs the documented commands whenever a file the image is made from changes.
 - **Form against the season rate** (Wire & Spend, `player_form` board, `kbp.analytics.player_form`). Measures, every
   pull, how much of a player's four-week run carries on: through GW14, hot runs (+4.3 a game above the season rate)
   came in +0.1 over the next four weeks and cold runs (-4.5) at -0.8, so the season rate and last season's rate

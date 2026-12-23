@@ -1,0 +1,46 @@
+name: docker
+
+# Proves the documented Docker commands on a clean machine. Only when something the image is made from changes: the
+# code itself is tested by ci.
+on:
+  pull_request:
+    branches: [dev]
+    paths: [Dockerfile, .dockerignore, compose.yaml, "docker/**", requirements.lock, pyproject.toml, .github/workflows/docker.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: image builds and serves the page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: printf 'KBP_UID=%s\nKBP_GID=%s\n' "$(id -u)" "$(id -g)" >> "$GITHUB_ENV"
+      - run: docker compose build kbp
+      - run: docker image ls kbp
+      - run: docker compose run --rm kbp check
+      - run: docker compose run --rm kbp build --no-tests # every card, guards and the browser check; ci runs the tests
+      - name: The checkout is unchanged and the build belongs to us
+        run: |
+          git diff --exit-code
+          test -O build/kappa_beta_phi_command_center.html
+          grep -q "commit $(git rev-parse --short HEAD) " build/kappa_beta_phi_command_center.html
+      - name: A pull without a key stops with a plain message
+        run: |
+          if docker compose run --rm kbp pull-rosters --no-build > out.txt 2>&1; then exit 1; fi
+          cat out.txt
+          grep -q FANTRAX_API_KEY out.txt
+          if grep -q Traceback out.txt; then exit 1; fi
+      - name: The page is served, and only the page
+        run: |
+          docker compose up -d --wait web || { docker compose logs web; exit 1; }
+          curl -sf http://localhost:8080/ -o page.html
+          cmp page.html build/kappa_beta_phi_command_center.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/manifest.json)" = 404
+          docker compose down
