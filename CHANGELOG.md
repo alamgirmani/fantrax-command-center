@@ -231,6 +231,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **A transferred player shows his club now.** The wire board and the Next Opponent squads kept the club of a player's
+  first export (Enzo Fernandez as CHE after his move to MCI; 14 players by GW16). The match simulation also used it
+  to decide who are teammates, and the Edge Lab's club-form test to pick a player's fixture. All three now use the
+  club in the newest export of the week in question.
 - **Fantrax pulls send the league's API key.** Fantrax's fxea API began refusing calls without a key on
   2026-12-15, which stopped the daily pulls. Every call now carries the key from the `FANTRAX_API_KEY` secret (or
   environment variable) in the query string, and no URL is ever printed or raised. A refused call is reported in
