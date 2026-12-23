@@ -7,7 +7,7 @@
     "fpg": 6.0,
     "gp": 8,
     "last3_fpg": 6.75,
-    "lift": 1.6696116740088058,
+    "lift": 0.9133903716838603,
     "name": "Milan van Ewijk",
     "p_plays": 0.8906020558002937,
     "pool": "FA",
@@ -15,7 +15,7 @@
     "repeatable_fpg": 7.625,
     "team": "COV"
   },
-  "best_xi_total": 65.40576281964827,
+  "best_xi_total": 66.63548454264584,
   "current_lock_total": 64.36057968919593,
   "drop_room": [
     {
@@ -23,12 +23,12 @@
       "name": "Myles Lewis-Skelly"
     },
     {
-      "expected_if_plays": 5.698567794819791,
-      "name": "Jack Hinshelwood"
+      "expected_if_plays": 5.547083733055266,
+      "name": "Micky van de Ven"
     },
     {
-      "expected_if_plays": 5.747931314237652,
-      "name": "Mathias Jensen"
+      "expected_if_plays": 5.698567794819791,
+      "name": "Jack Hinshelwood"
     }
   ],
   "holdout": {
@@ -72,7 +72,7 @@
         "fpg": 6.0,
         "gp": 8,
         "last3_fpg": 6.75,
-        "lift": 1.6696116740088058,
+        "lift": 0.9133903716838603,
         "name": "Milan van Ewijk",
         "p_plays": 0.8906020558002937,
         "pool": "FA",
@@ -88,7 +88,7 @@
         "fpg": 8.375,
         "gp": 6,
         "last3_fpg": 10.666666666666666,
-        "lift": 1.1579124604289035,
+        "lift": 0.40169115810394374,
         "name": "David Affengruber",
         "p_plays": 0.8906020558002937,
         "pool": "FA",
@@ -104,7 +104,7 @@
         "fpg": 3.9166666666666665,
         "gp": 9,
         "last3_fpg": 3.1666666666666665,
-        "lift": 0.9239769534541011,
+        "lift": 0.16775565112914137,
         "name": "Chris Richards",
         "p_plays": 0.8906020558002937,
         "pool": "FA",
@@ -120,7 +120,7 @@
         "fpg": 5.388888888888889,
         "gp": 9,
         "last3_fpg": 2.4166666666666665,
-        "lift": 0.8000703723655818,
+        "lift": 0.043849070040621996,
         "name": "Dara O'Shea",
         "p_plays": 0.8906020558002937,
         "pool": "FA",
@@ -136,7 +136,7 @@
         "fpg": 10.15625,
         "gp": 8,
         "last3_fpg": 11.25,
-        "lift": 0.4878663286527427,
+        "lift": 0.0,
         "name": "Jarrad Branthwaite",
         "p_plays": 0.6155378486055777,
         "pool": "WW",
@@ -152,7 +152,7 @@
         "fpg": 4.78125,
         "gp": 8,
         "last3_fpg": 10.0,
-        "lift": 0.18004461102289326,
+        "lift": 0.0,
         "name": "Levi Colwill",
         "p_plays": 0.8906020558002937,
         "pool": "FA",
@@ -170,7 +170,7 @@
         "fpg": 5.722222222222222,
         "gp": 9,
         "last3_fpg": 6.333333333333333,
-        "lift": 0.006759957949768136,
+        "lift": 0.0,
         "name": "Brandon Thomas-Asante",
         "p_plays": 0.8906020558002937,
         "pool": "FA",

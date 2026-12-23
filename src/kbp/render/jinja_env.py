@@ -2,12 +2,15 @@
 return Markup because they emit entities (&mdash;) on purpose."""
 
 from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
+DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def money(n: float | None) -> str:
@@ -51,6 +54,12 @@ def signed_money(n: float | None) -> str:
     return f"+${round(n)}" if n > 0 else f"-${round(abs(n))}"
 
 
+def when(iso: str) -> str:
+    """A deadline as the page says it: "Wed 23 Dec, 18:30" (English whatever the computer's language)."""
+    t = datetime.fromisoformat(iso)
+    return f"{DAYS[t.weekday()]} {t.day} {MONTHS[t.month - 1]}, {t:%H:%M}"
+
+
 def pos_badge(pos: str, eligible: Sequence[str] | None = None) -> str:
     """Displayed position plus any other eligible positions (F/M). The displayed position is filtered out of
     the eligibility list: the two come from different source columns and can disagree on which is primary."""
@@ -77,6 +86,7 @@ def make_env() -> Environment:
         user_row=user_row,
         signed_money=signed_money,
         pos_badge=pos_badge,
+        when=when,
     )
     return env
 

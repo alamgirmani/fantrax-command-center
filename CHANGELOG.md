@@ -7,6 +7,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Do this before lock** (top of Next Opponent, `before_lock` board, `kbp.analytics.before_lock`). The lineup swaps
+  worth making, up to three pickups with the player to drop and the one to bench, the points each adds, and the
+  deadline for each in league time. A suggested bid, the smallest that would have beaten every rival in 9 of 10 of the
+  season's paid claims, shows only on a computer with a `local/show_bids` file, which git ignores; pages GitHub builds
+  never carry it.
 - **Docker** (`Dockerfile`, `compose.yaml`). `docker compose run --rm kbp <command>` runs any `kbp` command on the
   checkout without installing Python or a browser, and `docker compose up -d web` serves the built page at
   http://localhost:8080, to this computer only. No league data or key is copied into the image. The `docker` workflow
@@ -239,6 +244,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Best lineups count players who can fill two slots.** A midfielder also eligible in attack was only ever placed in
+  midfield, so the sixth midfielder was benched for a weaker forward. Both best-XI searches (`wire_board.best_xi`,
+  `matchup_sim`) now place him in either, which changes the lineup, the pickups and the odds that rest on them.
 - **A transferred player shows his club now.** The wire board and the Next Opponent squads kept the club of a player's
   first export (Enzo Fernandez as CHE after his move to MCI; 14 players by GW16). The match simulation also used it
   to decide who are teammates, and the Edge Lab's club-form test to pick a player's fixture. All three now use the

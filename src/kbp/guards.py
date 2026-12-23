@@ -169,6 +169,7 @@ REGRESSION_GUARD = [
 
 UNIQUE_CARD_TITLES = [
     # Next Opponent
+    "Do this before lock",
     "The read on your next opponent",
     "Where the game is decided, line by line",
     "Your lineup against them",

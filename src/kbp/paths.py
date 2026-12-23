@@ -28,4 +28,5 @@ STATE_PATH = STATE_DIR / "live-season-state.json"
 FORECAST_PATH = DATA / "forecasts" / "2026-27.json"  # each week's logged forecasts, scored once played
 SCORING_RULES = CONFIG / "scoring_rules.json"
 SHELL_PATH = BUILD / "kappa_beta_phi_command_center.html"
+SHOW_BIDS = ROOT / "local" / "show_bids"  # exists only on a computer whose own pages may show suggested bids
 DESIGN_CSS = Path(__file__).resolve().parent / "render" / "design_system.css"
