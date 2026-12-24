@@ -214,6 +214,8 @@ UNIQUE_CARD_TITLES = [
     "Loyalty &mdash; who buys back their own players and their club",
     "Next season's projection &mdash; who has moved since the pre-season",
     "Next season's prices &mdash; worth, expected price and the walk-away bid",
+    "How the price falls &mdash; each year's curve, and what the money came back as",
+    "The end of the auction &mdash; hold places back, and whom to wait for",
     "Draft-day simulator",
     "How much of the gap between managers is skill?",
     "The projection tested on the weeks already played",

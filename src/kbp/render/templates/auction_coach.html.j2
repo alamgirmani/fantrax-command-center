@@ -1,0 +1,170 @@
+{# The live coach inside the draft-day simulator: a panel, and the script that redraws it after every sale. It reads
+   the simulator's own STATE and adds a note, a bid limit and an undo; the plan's numbers come from the board. #}
+{% macro panel() %}
+<style>
+  .coach-now { font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin: 0 0 10px; background: var(--pos-band); color: var(--pos-ink); }
+  .coach-now.warn { background: var(--warn-band); color: var(--warn-ink); }
+  .coach-now.stop { background: var(--neg-band); color: var(--neg-ink); }
+  .coach-list { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; }
+  .coach-scroll { overflow: auto; max-height: 330px; }
+  #coachToast { position: fixed; right: 14px; bottom: 14px; left: auto; max-width: min(420px, calc(100% - 28px)); z-index: 50; background: var(--text-primary); color: var(--page-plane); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  #sec-coach > section { min-width: 0; }
+  #coachToast[hidden] { display: none; }
+</style>
+<div class="grid2" id="sec-coach">
+  <section class="card">
+    <h2>Live coach</h2>
+    <p class="card-sub" id="coachWhere"></p>
+    <div class="coach-now" id="coachNow"></div>
+    <ul class="coach-list" id="coachTips"></ul>
+    <div class="flex-row" style="margin-top:10px;align-items:center;"><h3 style="margin:0;flex:1;">After each sale</h3><button class="btn small" id="coachUndo" type="button">Undo last sale</button></div>
+    <ul class="coach-list" id="coachFeed"></ul>
+  </section>
+  <section class="card">
+    <h2>Late targets still available</h2>
+    <p class="card-sub" id="coachTargetsSub"></p>
+    <div class="coach-scroll" id="coachTargets"></div>
+  </section>
+</div>
+<div id="coachToast" role="status" aria-live="polite" hidden></div>
+{% endmacro %}
+
+{% macro script(coach) %}
+<script>
+(() => {
+  const PLAN = {{ coach | tojson }};
+  const el = id => document.getElementById(id);
+  const usd = n => '$' + Math.max(0, Math.round(n));
+  const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  const text = s => { const d = document.createElement('i'); d.textContent = s; return d.innerHTML; };
+  const priced = id => PLAN.players[id] || null;
+  const isTarget = id => PLAN.targets.includes(id);
+  const open = m => STATE.rosterSize - picksMade(m);
+  const most = m => open(m) > 0 ? remainingBudget(m) - (open(m) - 1) : 0;
+  const rivals = () => MGR_ORDER.filter(m => m !== USER_MGR).map(m => ({m, most: most(m)})).sort((a, b) => b.most - a.most);
+  const targetsLeft = () => PLAN.targets.map(id => STATE.pool[id]).filter(p => p && p.status === 'available');
+
+  // Only the held places are left, and the late window is not open yet.
+  const holding = () => STATE.pickNo < PLAN.late && open(USER_MGR) <= PLAN.places;
+
+  // The most you can pay now and still keep the plan's places and money for the late window. Out of the held places,
+  // a buy leaves an opening bid for each of the others.
+  function planMax() {
+    const places = open(USER_MGR), money = remainingBudget(USER_MGR);
+    if (STATE.pickNo >= PLAN.late) return most(USER_MGR);
+    if (holding()) return Math.max(0, Math.min(most(USER_MGR), money - PLAN.bid[0] * (places - 1)));
+    return Math.max(0, money - PLAN.money[0] - (places - PLAN.places - 1));
+  }
+
+  // The starters you still have to find: a keeper, and the fewest of each line a side may field.
+  function missing() {
+    const have = posCounts(USER_MGR);
+    return POS_ORDER.flatMap(p => Array(Math.max(0, STARTING_XI[p][0] - have[p])).fill(p));
+  }
+
+  // Worth one of the held places: a late target, a keeper you still need, or a player worth more than your targets.
+  function earnsPlace(p) {
+    const bar = targetsLeft().slice(0, PLAN.listed).map(q => priced(q.id).walk).sort((a, b) => b - a)[0] || 0;
+    return isTarget(p.id) || (p.pos[0] === 'G' && !posCounts(USER_MGR).G) || priced(p.id).walk >= bar;
+  }
+
+  function headline() {
+    const places = open(USER_MGR), money = remainingBudget(USER_MGR), late = STATE.pickNo >= PLAN.late;
+    if (places <= 0) return ['stop', `Your squad is full${money > 0 ? ' with ' + usd(money) + ' unspent' : ''}.`];
+    if (late) return ['', `Late window: ${many(places, 'place')} and ${usd(money)} left. Open at ${usd(PLAN.bid[0])}–${PLAN.bid[1]} for your targets.`];
+    if (places <= PLAN.places) return ['stop', `Hold ${places === 1 ? 'your last place' : 'your last ' + places + ' places'} for after pick ${PLAN.late}. Until then buy only a late target, a keeper you need, or a clearly better player who stays under his limit.`];
+    const free = places - PLAN.places, spare = money - PLAN.money[1];
+    if (money - PLAN.money[0] < free) return ['warn', `Money is short: ${usd(money)} for ${many(places, 'place')}. Wait for the cheap end of the auction.`];
+    return ['', `Before pick ${PLAN.late}: fill up to ${many(free, 'place')} and spend about ${usd(spare)}. Keep ${PLAN.places} places and ${usd(PLAN.money[0])}–${PLAN.money[1]}.`];
+  }
+
+  function blockTip() {
+    const p = STATE.current && STATE.pool[STATE.current];
+    if (!p || open(USER_MGR) <= 0) return null;
+    const v = priced(p.id), top = rivals()[0], name = text(p.player);
+    const usual = PLAN.usual[STATE.pickNo], room = `${usual ? ` Around this pick the room has usually paid about ${usd(usual)}.` : ''} The deepest rival can pay ${usd(top.most)}.`;
+    if (!v) return `<b>${name}: no price.</b> He has no games to project from, so stay under ${usd(PLAN.cheap)}.` + room;
+    if (holding() && !earnsPlace(p)) return `<b>${name}: pass.</b> Your late targets are better, and your last places are held for them.`;
+    if (STATE.pickNo < PLAN.early && v.exp <= PLAN.cheap && v.plays < PLAN.regular) return `<b>${name}: pass for now.</b> Cheap, and he plays only ${Math.round(v.plays * 100)}% of gameweeks.`;
+    const cap = Math.min(v.walk, planMax()), why = cap < v.walk ? 'all your plan can spare' : 'his walk-away price';
+    if (v.walk <= 1) return `<b>${name}: pass.</b> He is only a $1 filler for the very end.`;
+    if (cap < 1) return `<b>${name}: pass.</b> A bid would eat into what you hold for the late window.`;
+    return `<b>${name}: bid up to ${usd(cap)}</b> (${why}). Likely price ${usd(v.exp)}.${isTarget(p.id) ? ' He is a late target.' : ''}` + room;
+  }
+
+  function tips() {
+    const places = open(USER_MGR), money = remainingBudget(USER_MGR), need = missing(), out = [];
+    const deep = rivals().filter(r => r.most > PLAN.bid[1]), block = blockTip();
+    if (block) out.push(block);
+    if (places > 0 && need.length && need.length >= places - 1) out.push(`<b>Fill your lineup first:</b> you still need ${need.join(', ')} and have ${many(places, 'place')}.`);
+    if (places > 0 && STATE.pickNo >= PLAN.late && money / places > PLAN.bid[1]) out.push(`<b>You can outbid the plan:</b> ${usd(money / places)} a place. Go higher for the best target, because money left over buys nothing.`);
+    if (places > 0) out.push(`${deep.length} of ${MGR_ORDER.length - 1} rivals can still pay more than ${usd(PLAN.bid[1])}${deep.length ? `; the deepest is ${text(deep[0].m)} at ${usd(deep[0].most)}` : ''}.`);
+    return out;
+  }
+
+  // What one sale changed, for the note and the list under it.
+  function saleNote(p, winner, price) {
+    const v = priced(p.id), mine = winner === USER_MGR, bits = [];
+    if (v) bits.push(price > v.walk ? `${usd(price - v.walk)} over his walk-away price` : `${usd(v.walk - price)} under his walk-away price`);
+    if (isTarget(p.id)) bits.push(`${mine ? 'one of your late targets' : 'a late target gone'}, ${targetsLeft().length} left`);
+    if (mine) bits.push(`you have ${many(open(winner), 'place')} and ${usd(remainingBudget(winner))}`);
+    else bits.push(open(winner) <= 0 ? 'their squad is full: one bidder fewer' : `they can now pay ${usd(most(winner))} at most`);
+    if (STATE.pickNo === PLAN.early) bits.push(`pick ${PLAN.early}: cheap players are worth a place from here`);
+    if (STATE.pickNo === PLAN.late) bits.push('the late window is open');
+    return `<b>#${STATE.pickNo} ${text(p.player)}</b> to ${mine ? 'you' : text(winner)} for ${usd(price)}: ${bits.join('; ')}.`;
+  }
+
+  let timer = null;
+  function toast(html) {
+    el('coachToast').innerHTML = html;
+    el('coachToast').hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { el('coachToast').hidden = true; }, 9000);
+  }
+
+  function draw() {
+    const [tone, now] = headline(), left = targetsLeft(), late = STATE.pickNo >= PLAN.late;
+    el('coachWhere').textContent = `${many(STATE.pickNo, 'sale')} of ${PLAN.total}. ${late ? 'The late window is open.' : many(PLAN.late - STATE.pickNo, 'sale') + ' until the late window.'} You have ${many(open(USER_MGR), 'place')} and ${usd(remainingBudget(USER_MGR))}.`;
+    el('coachNow').className = 'coach-now ' + tone;
+    el('coachNow').textContent = now;
+    el('coachTips').innerHTML = tips().map(t => `<li>${t}</li>`).join('');
+    el('coachFeed').innerHTML = (STATE.notes || []).slice(0, 5).map(t => `<li>${t}</li>`).join('') || '<li>Nothing sold yet.</li>';
+    el('coachUndo').disabled = !STATE.log.length;
+    el('coachTargetsSub').textContent = `The best ${Math.min(PLAN.listed, left.length)} of ${left.length} left; the list refills as players go. Bid is what to stop at now. + puts a player on the block.`;
+    el('coachTargets').innerHTML = `<table class="data-table"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Club</th><th class="num">Likely</th><th class="num">Bid</th></tr></thead><tbody>${left.slice(0, PLAN.listed).map(p => {
+      const v = priced(p.id);
+      return `<tr><td><button class="btn small coachNom" type="button" data-id="${text(p.id)}" aria-label="Put ${text(p.player).replace(/"/g, '&quot;')} on the block">+</button></td><td>${text(p.player)}</td><td>${text(p.pos)}</td><td>${text(p.team)}</td><td class="num">${usd(v.exp)}</td><td class="num"><b>${usd(Math.min(v.walk, planMax()))}</b></td></tr>`;
+    }).join('')}</tbody></table>`;
+    el('coachTargets').querySelectorAll('.coachNom').forEach(b => b.addEventListener('click', () => nominate(b.dataset.id)));
+  }
+
+  function undo() {
+    const last = STATE.log.shift();
+    if (!last) return;
+    const team = STATE.managers[last.winner];
+    team.roster = team.roster.filter(r => r.id !== last.id);
+    team.budgetRemaining += last.price;
+    Object.assign(STATE.pool[last.id], {status: 'available', soldTo: null, soldPrice: null});
+    STATE.pickNo -= 1;
+    (STATE.notes || []).shift();
+    el('coachToast').hidden = true;
+    renderAll();
+  }
+
+  const drawPage = renderAll, sell = sellCurrent;
+  renderAll = () => { drawPage(); draw(); };
+  sellCurrent = (winner, price) => {
+    const p = STATE.pool[STATE.current];
+    if (!p) return;
+    if (open(winner) <= 0) { toast(`<b>${text(winner)}</b> already has ${STATE.rosterSize} players. Check the winner.`); return; }
+    sell(winner, price);
+    const note = saleNote(p, winner, p.soldPrice);
+    STATE.notes = [note, ...(STATE.notes || [])];
+    draw();
+    toast(note);
+  };
+  el('coachUndo').addEventListener('click', undo);
+  draw();
+})();
+</script>
+{% endmacro %}

@@ -1,7 +1,7 @@
 """Auction tab: the three drafts priced against the points they bought, each manager's loyalty (the `auction`
 board, kbp.analytics.history_science), next season's projection (the `projection` board, kbp.analytics.projection)
-and the draft-day simulator embedded as its own document, its player pool re-projected from the live board. The
-markup is templates/auction.html.j2. Nothing here computes a projection: the board's numbers are copied in."""
+and the draft-day simulator embedded as its own document, its player pool re-projected from the live board and a live
+coach added (templates/auction_coach.html.j2), which follows the plan of kbp.analytics.auction_late. The markup is templates/auction.html.j2. Nothing here computes a projection: the board's numbers are copied in."""
 
 import json
 from collections.abc import Mapping
@@ -9,10 +9,12 @@ from typing import Any
 
 from kbp.analytics.season import Season
 from kbp.paths import ROOT
+from kbp.render.auction_charts import falls, value_map
 from kbp.render.jinja_env import ENV
 
 SIMULATOR = ROOT / "auction-legacy" / "reports" / "live_auction_app.html"
 DATA_START = "const DATA = "
+COACH_BEFORE = '<div class="grid2" id="sec-strategy">'
 ANCHOR_RATIO = (0.6, 1.8)  # the simulator's own clamp on projected-to-past points when it scales a past price
 
 
@@ -73,15 +75,31 @@ def with_projection(html: str, projected: Mapping[str, Mapping[str, Any]]) -> st
     return html[:start] + text + html[end:]
 
 
+def with_coach(html: str, coach: Mapping[str, Any]) -> str:
+    """The simulator page with the live coach above its strategy panels. Left as it is without the places for it."""
+    if COACH_BEFORE not in html or "</body>" not in html:
+        return html
+    page = ENV.get_template("auction_coach.html.j2").module
+    html = html.replace(COACH_BEFORE, str(page.panel()) + COACH_BEFORE, 1)  # type: ignore[attr-defined]
+    head, _, tail = html.rpartition("</body>")
+    return f"{head}{page.script(coach)}</body>{tail}"  # type: ignore[attr-defined]
+
+
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection = boards.get("projection")
     simulator = SIMULATOR.read_text(encoding="utf-8") if SIMULATOR.exists() else None
     if simulator is not None and projection:
         simulator = with_projection(simulator, projection["players"])
+    prices = boards.get("auction_prices")
+    if simulator is not None and prices:
+        simulator = with_coach(simulator, prices["late"]["coach"])
+    curves = prices["curves"] if prices else None
     return ENV.get_template("auction.html.j2").render(
         a=boards["auction"],
         p=projection,
-        ap=boards.get("auction_prices"),
+        ap=prices,
+        falls=falls(curves) if curves else None,
+        map=value_map(curves) if curves else None,
         simulator=simulator,
         user=season.league.user_team,
     )

@@ -7,6 +7,18 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **How the price falls** (Auction tab, `kbp.analytics.auction_curves`). Each draft's bids with a curve fitted to that
+  year alone, so its opening price, rate of fall and shape are its own; every buy placed in one of eight groups by
+  what it cost and what it returned (high cost and paid off, low cost and an epic bargain, and so on), counted by year
+  and by manager; the players overpaid for, safest or a bargain in every draft; and what happened when the room paid
+  a lot more for last year's success. The live coach now also says what the room has usually paid around this pick.
+- **The end of the auction** (Auction tab, `kbp.analytics.auction_late`). A plan that holds six places and $40-60 back
+  until pick 120, a list of 20 late targets (outfield regulars the room should sell for $25 or less, most
+  under-priced first), what each past draft still had to sell after that pick, and how a list made the same way would
+  have done in past drafts: better than the average cheap buy in 2025-26, worse in 2026-27 so far.
+- **Live coach in the draft-day simulator** (`templates/auction_coach.html.j2`). After every sale you record it says
+  what changed, how many places and dollars you can use before the late window, what to stop at for the player on the
+  block, who can still outbid you and which targets are left. A wrong entry can be undone.
 - **Walk-away bids that count how projections miss** (Auction tab, `kbp.analytics.auction_fair`). The old bid took a
   projection at its word, and past drafts returned 56-65% of what it promised, the dear players least. A line fitted
   on every past draft (projected points above replacement against the points scored) now prices each player on the
