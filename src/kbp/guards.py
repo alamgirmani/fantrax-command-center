@@ -202,6 +202,7 @@ UNIQUE_CARD_TITLES = [
     "Form against the season rate &mdash; is the run real?",
     "Live cost-points list &amp; auction/waiver efficiency",
     # Manager Behaviour
+    "Manager report &mdash; who is good, who is lucky, and how each one plays",
     "The hot-hand tax &mdash; who buys players at their peak",
     "Adds against drops &mdash; did the move pay over the next four weeks?",
     "The bid market &mdash; what winning a contested claim cost",

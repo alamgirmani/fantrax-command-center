@@ -16,6 +16,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   discount for players with few games last season, more money for the bench, and never paying over the walk-away bid.
 - **What is known about next season** (`next_season` in config/overrides.yaml). A move abroad, an expiring contract, a
   ban or a long injury, with the share of the season the player can play; every auction price follows.
+- **Manager report** (top of Manager Behaviour, `manager_report` board, `kbp.analytics.manager_report`). One row per
+  manager: wins the scores deserved against the wins the fixtures gave, long-run skill over every season saved, this
+  season's draft against the prices paid, points from added players, points left on the bench, what swaps and pickups
+  gained, and the money left. Below it, only what cleared a set bar for each manager.
 - **Do this before lock** (top of Next Opponent, `before_lock` board, `kbp.analytics.before_lock`). The lineup swaps
   worth making, up to three pickups with the player to drop and the one to bench, the points each adds, and the
   deadline for each in league time. A suggested bid, the smallest that would have beaten every rival in 9 of 10 of the

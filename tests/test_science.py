@@ -273,7 +273,7 @@ def test_the_gw9_boards(board_data, golden):
 
 def test_the_behaviour_tab_without_failed_bids_says_so(season, board_data):
     page = importlib.import_module("kbp.render.tabs.behaviour")
-    html = page.build_page(season, {"behaviour": {**board_data["behaviour"], "bid_loss": None}})
+    html = page.build_page(season, {**board_data, "behaviour": {**board_data["behaviour"], "bid_loss": None}})
     assert "No failed waiver claims on record yet." in html
 
 
