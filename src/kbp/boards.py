@@ -27,6 +27,7 @@ from kbp.analytics import (
     next_opponent,
     player_form,
     premier,
+    premier_what_if,
     projection,
     science_board,
     skill_history,
@@ -136,6 +137,16 @@ def _auction_sim(s: Season) -> dict | None:
     )
 
 
+def _premier(s: Season) -> dict | None:
+    """The real Premier League: the table and its forecast, and what would change it, from the same played seasons."""
+    known = premier.rebuilt(s.state)
+    if known is None:
+        return None
+    df, fx, games, clubs = known
+    played = premier.seasons(games, clubs, premier.SIMS)
+    return {**premier.board(df, fx, games, clubs, played), "what_if": premier_what_if.cases(df, games, clubs, played)}
+
+
 @dataclass(frozen=True)
 class Board:
     name: str
@@ -211,7 +222,7 @@ BOARDS = {
             ),
             ("data/raw/*/api/matchups_gw*.json",),
         ),
-        Board("premier", "kbp.analytics.premier", lambda s: premier.board(s.state)),
+        Board("premier", "kbp.analytics.premier_what_if", _premier),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_science", "kbp.analytics.science_board", science_board.players),
         Board(

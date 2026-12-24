@@ -198,6 +198,7 @@ UNIQUE_CARD_TITLES = [
     # Premier League
     "The forecast table",
     "Where each club is strong, and where it struggles",
+    "What if a club finishes its chances better?",
     "The next round, game by game",
     # Auction
     "Next season's prices &mdash; the fair price and what the room will pay",

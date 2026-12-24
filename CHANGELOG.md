@@ -7,6 +7,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **What if a club finishes its chances better?** (Premier League tab, `premier_what_if`.) Pick any club, let it finish or
+  stop shots like the average club or the best, and see its points, places and chances change, on the forecast's own
+  simulated seasons.
 - **The going price, built down from the top** (Auction tab, `kbp.analytics.auction_going`). Lined up from the dearest
   down, every draft's prices fall along nearly the same curve. Each player starts on the rung of the place the room is
   likely to give him, and his price then moves with how late he is named and how many better players of his kind are
