@@ -75,7 +75,7 @@ PAST = [(s, _lines(s)) for s in ("2024-25", "2025-26")]
 
 @pytest.fixture(scope="module")
 def b():
-    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {})
+    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
 
 
 def test_worth_shares_the_money_among_starters_within_the_caps():
@@ -112,11 +112,11 @@ def test_the_fits_recover_the_rules_they_were_made_from():
 
 
 def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
-    assert ap.board(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {}) is None
+    assert ap.board(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS, 1000, {}) is None
     one = {"2026-27": SEASONS["2026-27"]}
-    assert ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {}) is None
+    assert ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {}) is None
     assert (
-        ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, "m0", {}) is None
+        ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, {}) is None
     )  # nothing to learn from
     assert ap.next_label("2026-27") == "2027-28" and ap.next_label("2099-00") == "2100-01"
 
@@ -138,7 +138,8 @@ def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     # a fair price weighs what a player gives and what the league has paid for him
     rows = [{"pid": p, "exp_price": 10.0} for p in ("known", "fresh", "third")]
     curve = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
-    known, fresh, third = ap._climbed(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve)
+    known, fresh, third = ap._climbed(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, 2)
+    assert third["exp_price"] == 1.0  # a draft of two sells nobody in the third place
     assert known["fair"] > fresh["fair"] > third["fair"]  # level on value, the reputation decides
     assert known["edge"] == round(known["fair"] - 10.0, 1) and known["walk_away"] == round(known["fair"])
     drafts = [
@@ -238,7 +239,7 @@ def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the
         **PROJECTION,
         "players": pj.with_known(PROJECTION["players"], {"M0": {"plays": 0.9, "note": "late start"}}),
     }
-    board = ap.board(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {})
+    board = ap.board(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
     assert "late start" in _card(board) and "Check before bidding" in _card(board)
 
 

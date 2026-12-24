@@ -11,7 +11,9 @@ that is what a missed week costs his manager. Set against what his price usually
   overpaid  SHORT points a week or more short of his price on average, and short in most drafts
   unproven  fewer than two full seasons in the league
 
-A full season is one he played FULL of the weeks or more. `record` grades the last draft's buys from the seasons
+A full season is one he played FULL of the weeks or more. His `level` at a price is a colour: his doubts are added up, so
+that one alone never makes him a risk, unless it is a price far beyond his fair one. All prices are going prices (kbp.analytics.auction_going), which add up to the
+money the room has. `record` grades the last draft's buys from the seasons
 before it only, and says what each grade went on to give."""
 
 from collections.abc import Mapping, Sequence
@@ -19,7 +21,7 @@ from typing import Final
 
 import numpy as np
 
-from kbp.analytics import auction_curves
+from kbp.analytics import auction_curves, auction_going
 from kbp.records import Row
 
 EPIC: Final = 1.0
@@ -27,17 +29,24 @@ STEADY: Final = 7.0
 FAIR: Final = 6.5
 FULL: Final = 1 / 3
 SEASONS: Final = 2  # full seasons, or drafts bought in, that prove anything
-OVER: Final = 1.25  # a price this many times his fair one is overpaying by a lot
-TRAP: Final = 40  # an expected price under this is no trap
 IDLE: Final = 4  # gameweeks without a game that call for a look at the injury news
 FLOP: Final = 3.0  # points a week under which a buy has flopped
 GRADES: Final = ("epic", "steady", "fair", "below", "overpaid", "unproven")
 PROVEN: Final = ("epic", "steady", "fair")
-SLACK: Final = 5  # dollars over fair that are never a lot, however cheap the player
+SHARES: Final = (
+    25,
+    50,
+    75,
+    90,
+)  # a doubt for each passed: of past overpays, the % that stayed within it (auction_going.overs)
+UNEARNED: Final = 2  # doubts a warning counts for when he has not proved himself
+MANY: Final = 2  # doubts that make a warning
+MOST: Final = 4  # and a risk
 LEVELS: Final = {  # what a player is at a price, and the word each colour goes with, the best first
-    "epic": "Epic find", "value": "Value find", "right": "Right price", "warning": "Warning", "risk": "At your risk",
+    "epic": "Epic find", "value": "Value find", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At your risk",
 }  # fmt: skip
 
+type Steps = Sequence[Sequence[float]]  # for each price tier, the dollars over his fair price that each bring a doubt
 type Season = Mapping[str, tuple[float, float]]  # pid -> (points a week, share of the weeks played)
 
 
@@ -90,9 +99,14 @@ def grade(rows: Sequence[Row], model: Row) -> str:
     return "steady" if min(full) >= STEADY else "fair" if np.mean(full) >= FAIR else "below"
 
 
-def _avoid(player: Row, given: str, over: float | None) -> list[str]:
+def _dear(player: Row, price: float, steps: Steps) -> int:
+    """How many of his tier's limits `price` is over."""
+    return sum(price - player["fair"] > limit for limit in steps[auction_going.tier(player["fair"])])
+
+
+def _avoid(player: Row, given: str, over: float | None, steps: Steps) -> list[str]:
     """What to be careful about: what his seasons say, and a price the room will push past what he is worth."""
-    price, fair = player["exp_price"], max(player["fair"], 1.0)
+    price, fair = player["rung"], max(player["fair"], 1.0)
     dear, known = price >= auction_curves.CHEAP, given != "epic"
     told = {
         "overpaid": f"gave {-(over or 0):.1f} points a week less than his price buys, on average",
@@ -100,13 +114,13 @@ def _avoid(player: Row, given: str, over: float | None) -> list[str]:
         "below": "has not given a starter's points over his seasons",
     }
     out = [told[given]] if given in told and (dear or given == "overpaid") else []
-    trap = known and not out and price >= TRAP and price >= OVER * fair
+    trap = known and not out and _dear(player, price, steps) >= MANY
     return [*out, f"the room is likely to pay about ${price:.0f} for a ${fair:.0f} player"] if trap else out
 
 
 def _check(player: Row, given: str, idle: int) -> list[str]:
     """What to look up before bidding."""
-    rise = player["exp_price"] - (player["last_price"] or player["exp_price"])
+    rise = player["rung"] - (player["last_price"] or player["rung"])
     out = [f"no game for {idle} gameweeks: check the injury news"] if idle >= IDLE else []
     if given != "epic" and rise >= auction_curves.JUMP:
         out.append(f"his price is up about ${rise:.0f} on one good season, and such players usually fall back")
@@ -115,14 +129,19 @@ def _check(player: Row, given: str, idle: int) -> list[str]:
     return out
 
 
-def level(player: Row, price: float) -> str:
+def _doubts(player: Row, price: float, steps: Steps) -> int:
+    """What speaks against buying him at `price`: how far it is over his fair one, what to check, and any warning."""
+    warned = player["avoid"] and player["grade"] not in PROVEN
+    return _dear(player, price, steps) + len(player["check"]) + (UNEARNED if warned else 0)
+
+
+def level(player: Row, price: float, steps: Steps) -> str:
     """One of LEVELS: what buying him at `price` would be. The draft room's coach works it out the same way."""
-    fair, proven = player["fair"], player["grade"] in PROVEN
-    if price > max(OVER * fair, fair + SLACK) or (player["avoid"] and not proven):
-        return "risk"
-    if price > fair or player["avoid"] or player["check"]:
-        return "warning"
-    return "epic" if player["grade"] == "epic" else "value" if proven and price < fair else "right"
+    if doubts := _doubts(player, price, steps):
+        return "risk" if doubts >= MOST else "warning" if doubts >= MANY else "doubt"
+    if player["grade"] == "epic" and price <= player["fair"]:
+        return "epic"
+    return "value" if player["grade"] in PROVEN and price < player["fair"] else "right"
 
 
 def reasons(player: Row, price: float) -> list[str]:
@@ -133,7 +152,7 @@ def reasons(player: Row, price: float) -> list[str]:
     return told or [f"${-over} under his fair price" if over < 0 else "about his fair price"]
 
 
-def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:
+def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int], steps: Steps) -> dict[str, Row]:  # fmt: skip
     """{pid: {grade, over, seasons, avoid, check}} for every priced player."""
     model, out = usual_buys(history), {}
     for r in rows:
@@ -142,7 +161,7 @@ def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapp
         over = float(np.mean(shorts)) if shorts else None
         given = grade(mine, model)
         out[r["pid"]] = {
-            "grade": given, "over": over, "avoid": _avoid(r, given, over), "check": _check(r, given, idle.get(r["pid"], 0)),
+            "grade": given, "over": over, "avoid": _avoid(r, given, over, steps), "check": _check(r, given, idle.get(r["pid"], 0)),
             "seasons": list(mine),
         }  # fmt: skip
     return out
@@ -161,13 +180,18 @@ def until(history: Mapping[str, Sequence[Row]], season: str) -> dict[str, list[R
     return {p: kept for p, rows in history.items() if (kept := [r for r in rows if r["season"] < season])}
 
 
-def _outcomes(known: Sequence[Row], history: Mapping[str, Sequence[Row]], season: str) -> list[Row]:
+def _outcomes(known: Sequence[Row], history: Mapping[str, Sequence[Row]], season: str, steps: Steps) -> list[Row]:  # fmt: skip
     """Every buy of a draft with the grade he had before it and what he gave against his price."""
     earlier = until(history, season)
-    given, model, out = graded(known, earlier, {}), usual_buys(earlier), []
+    given, model, out = graded(known, earlier, {}, steps), usual_buys(earlier), []
+    priced = {r["pid"]: r for r in known}
     for pid in given:
         now = [r for r in history.get(pid, []) if r["season"] == season and r["bid"] is not None]
-        out += [{**r, **given[pid], "over": r["filled"] - auction_curves.usually(model, r["bid"])} for r in now]
+        said = level({**priced[pid], **given[pid]}, priced[pid]["rung"], steps)
+        out += [
+            {**r, **given[pid], "level": said, "over": r["filled"] - auction_curves.usually(model, r["bid"])}
+            for r in now
+        ]
     return out
 
 
@@ -176,13 +200,13 @@ def _named(buys: Sequence[Row]) -> list[tuple[str, list[Row]]]:
     return [(g, [b for b in buys if b["grade"] == g]) for g in GRADES]
 
 
-def record(before: Mapping[str, Sequence[Row]], history: Mapping[str, Sequence[Row]]) -> Row | None:
-    """The last draft's buys graded from the seasons before it only, and what each grade gave; then those the reasons
-    would have warned about, against the rest. None before two seasons have passed."""
+def record(before: Mapping[str, Sequence[Row]], history: Mapping[str, Sequence[Row]], steps: Steps) -> Row | None:
+    """The last draft's buys graded from the seasons before it only, and what each grade gave, then what each colour gave
+    at the price they were expected to go for. None before two seasons have passed."""
     last = max(before, default="")
     if len({r["season"] for rows in until(history, last).values() for r in rows}) < SEASONS:
         return None
-    buys = _outcomes(before[last], history, last)
-    warned, rest = ([b for b in buys if bool(b["avoid"]) is side] for side in (True, False))
+    buys = _outcomes(before[last], history, last, steps)
+    coloured = [(name, [b for b in buys if b["level"] == key]) for key, name in LEVELS.items()]
     told = lambda named: [_gave(name, side) for name, side in named if side]  # noqa: E731
-    return {"season": last, "grades": told(_named(buys)), "warned": told([("With a warning", warned), ("Without one", rest)])}  # fmt: skip
+    return {"season": last, "grades": told(_named(buys)), "levels": told(coloured)}

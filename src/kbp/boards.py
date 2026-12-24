@@ -125,9 +125,7 @@ def _auction_inputs(s: Season) -> dict[str, Any]:
 
 
 def _auction_prices(s: Season) -> dict | None:
-    return auction_prices.board(
-        **_auction_inputs(s), budget=s.league.auction_budget, user=s.league.user_team, idle=projection.idle(s.state)
-    )
+    return auction_prices.board(**_auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
 
 
 def _auction_sim(s: Season) -> dict | None:

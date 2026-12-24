@@ -32,7 +32,9 @@ def test_the_targets_are_listed_in_dependency_order_with_their_inputs():
     # every tab target declares state as input
     for t in build.targets():
         if t.name.startswith("tab:") or t.name.startswith("data:"):
-            assert build.STATE_REL in t.data
+            assert build.STATE_REL in t.data and "requirements.lock" in t.data
+        if t.name.startswith("data:"):  # and the code that picks a board's inputs and loads them
+            assert {"boards.py", "loaders.py", "season.py"} <= {p.name for p in build.code_files(t)}, t.name
 
     # the target graph is acyclic and listed in dependency order
     seen = set()

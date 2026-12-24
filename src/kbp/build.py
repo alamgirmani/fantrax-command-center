@@ -6,7 +6,7 @@ that cannot have changed:
           newest checkpoint still on the chain. A new week folds one week; a corrected export for week k refolds k
           onward; new ingest code refolds the season.
   cards   Each target (a board's JSON, a tab, the shell) declares its inputs: data files, its code's import
-          closure, and the targets it consumes. It is rebuilt when their hash differs from its stamp, and skipped
+          closure, the code that feeds it, the library versions, and the targets it consumes. It is rebuilt when their hash differs from its stamp, and skipped
           otherwise. While a target or a fold runs, every file it reads is checked against what it declared
           (read_guard.py), and a read it did not declare fails the build: a skip can never hide a stale input.
   outputs Anything in build/ no current target produces is deleted.
@@ -151,7 +151,15 @@ class Target:
 
 
 STATE_REL = str(STATE_PATH.relative_to(ROOT))
-COMMON_DATA = [STATE_REL, "config/**/*", "data/reference/**/*", "data/raw/2026-27/*.csv", "data/raw/2026-27/*.json"]
+WIRING = ("kbp.ingest.loaders", "kbp.analytics.season")  # what kbp.boards reads each board's inputs through
+COMMON_DATA = [
+    STATE_REL,
+    "requirements.lock",
+    "config/**/*",
+    "data/reference/**/*",
+    "data/raw/2026-27/*.csv",
+    "data/raw/2026-27/*.json",
+]
 
 DATA_OUT = BUILD / "data"
 
@@ -251,8 +259,18 @@ def targets() -> list[Target]:
     return ts
 
 
+def code_files(t: Target) -> list[Path]:
+    """The code a target's output depends on: its module and what that imports and, for a board, kbp.boards, which
+    picks its inputs, with the WIRING it picks them through. (kbp.boards imports every board, so it counts as one file:
+    its closure would rebuild every board for a change to any.)"""
+    if not t.name.startswith("data:"):
+        return module_closure(t.module)
+    wiring = [f for m in WIRING for f in module_closure(m)]
+    return sorted({*module_closure(t.module), *wiring, SRC / "kbp" / "boards.py"})
+
+
 def target_hash(t: Target, hashes: Mapping[str, str]) -> str:
-    files = expand(t.data) + module_closure(t.module)
+    files = expand(t.data) + code_files(t)
     extra = "".join(hashes[a] for a in t.after)
     return hash_inputs(files, extra)
 

@@ -30,7 +30,12 @@ from kbp.records import Row
 MARKET: Final = 0.75  # how much of a player's place is the room's view of him, the rest our projection's
 RIDGE: Final = 3.0  # how hard the fit holds each effect towards nothing
 WEIGHT: Final = 200.0  # a sale counts by the rung he stood on, up to this many dollars
-MOST: Final = 1.5  # the furthest over his rung the moment takes a player: past drafts have too few cases beyond it
+TIERS: Final = (
+    10,
+    50,
+    150,
+)  # players up to each price, and those above: how far a price can run depends on where it is
+REACH: Final = 75  # the moment takes a price no further over its rung than this % of the overs of his tier went
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
 STAR: Final = 150  # a sale at or over this takes a star of his position off the board
 SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
@@ -90,13 +95,28 @@ def moments(picks: Sequence[Row], place: Mapping[str, int], rung: Mapping[str, f
     return out
 
 
+def tier(value: float) -> int:
+    """Which of the TIERS a price falls in: 0 for the cheapest."""
+    return sum(value > t for t in TIERS)
+
+
+def overs(sales: Sequence[tuple[float, float]], shares: Sequence[float]) -> list[list[float]]:
+    """For each tier, how many dollars over what they should have cost players went, from past (should, paid): of those
+    who went over at all, the dollars that each of the `shares` (in %) stayed within. A $5 player can go for five times
+    that and a $200 one never does, so it is dollars by tier and not a multiple. A tier without sales takes them all."""
+    every = [(tier(should), paid - should) for should, paid in sales if paid > should] or [(0, 0.0)]
+    groups = [[o for t, o in every if t == k] or [o for _, o in every] for k in range(len(TIERS) + 1)]
+    return [np.percentile(g, shares).round().tolist() for g in groups]
+
+
 def _effects(stage: float, ahead: float) -> np.ndarray:
     return np.array([1.0, stage, np.log1p(ahead)])
 
 
 def learn(sales: Sequence[Row]) -> Row:
     """What the moment does to the price, from past sales: a weighted ridge line on the log of price over rung, with
-    what it left over (`noise`: the rung and the miss of each) and the `top` price anybody has paid."""
+    what it left over (`noise`: the rung and the miss of each), the `top` price anybody has paid and how many dollars over
+    his rung a player of each tier can be taken (`caps`)."""
     x = np.array([_effects(s["stage"], s["better"]) for s in sales])
     y = np.log([s["bid"] / s["rung"] for s in sales])
     w = np.minimum([s["rung"] for s in sales], WEIGHT)
@@ -108,12 +128,14 @@ def learn(sales: Sequence[Row]) -> Row:
     beta[0] -= float(beta[1:] @ middle[1:])
     off = y - x @ beta
     noise = [[s["rung"], float(e)] for s, e in zip(sales, off, strict=True)]
-    return {"beta": beta.tolist(), "noise": noise, "sales": len(sales), "top": max(s["bid"] for s in sales)}
+    return {"beta": beta.tolist(), "noise": noise, "sales": len(sales), "top": max(s["bid"] for s in sales),
+            "caps": [c for (c,) in overs([(s["rung"], s["bid"]) for s in sales], [REACH])]}  # fmt: skip
 
 
 def price(model: Row, rung: float, stage: float, ahead: float) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come."""
-    return max(1.0, rung * min(MOST, float(np.exp(_effects(stage, ahead) @ np.array(model["beta"])))))
+    moved = rung * float(np.exp(_effects(stage, ahead) @ np.array(model["beta"])))
+    return max(1.0, min(moved, rung + model["caps"][tier(rung)]))
 
 
 def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:
