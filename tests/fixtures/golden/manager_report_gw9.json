@@ -1,0 +1,460 @@
+{
+  "draft_chance": 0.3955,
+  "draft_fit": 0.16713223173722536,
+  "gap_chance": 0.6061903406718862,
+  "managers": [
+    {
+      "added": {
+        "added": 15.333333333333334,
+        "share": 0.14773183460457648
+      },
+      "average": 104.27777777777777,
+      "bench": {
+        "above": false,
+        "mean": 13.958333333333334,
+        "p": 0.2131629972331978
+      },
+      "claims": {
+        "mean": 0.2931467181467182,
+        "n": 4,
+        "read": "few"
+      },
+      "draft": {
+        "over": 134.24629228197605,
+        "z": 1.000798453624935
+      },
+      "fixtures": {
+        "chance": 0.556165218716659,
+        "expected": 6.277777777777778,
+        "luck": -0.2777777777777777,
+        "wins": 6
+      },
+      "form": {
+        "change": -20.381249999999998,
+        "p": 0.29069043269491696
+      },
+      "lasting": null,
+      "manager": "Goal Digger's XI",
+      "money": 515.0,
+      "record": [
+        6,
+        0,
+        3
+      ],
+      "swaps": null,
+      "tells": []
+    },
+    {
+      "added": {
+        "added": 39.333333333333336,
+        "share": 0.3737133808392716
+      },
+      "average": 97.97222222222223,
+      "bench": {
+        "above": true,
+        "mean": 21.25,
+        "p": 0.5430074237701721
+      },
+      "claims": {
+        "mean": 3.2307379254267046,
+        "n": 8,
+        "read": "beats"
+      },
+      "draft": {
+        "over": 115.82917459308115,
+        "z": 0.8634998914824548
+      },
+      "fixtures": {
+        "chance": 0.6688512929939543,
+        "expected": 5.0,
+        "luck": 0.0,
+        "wins": 5
+      },
+      "form": {
+        "change": -0.006249999999997868,
+        "p": 0.9996768382312994
+      },
+      "lasting": null,
+      "manager": "Pontifex \u269c\ufe0f",
+      "money": 319.0,
+      "record": [
+        5,
+        0,
+        4
+      ],
+      "swaps": null,
+      "tells": [
+        {
+          "good": true,
+          "kind": "claims",
+          "value": 3.2307379254267046
+        }
+      ]
+    },
+    {
+      "added": {
+        "added": 2.625,
+        "share": 0.028282828282828285
+      },
+      "average": 93.72222222222223,
+      "bench": {
+        "above": true,
+        "mean": 21.583333333333332,
+        "p": 0.4359497983802272
+      },
+      "claims": {
+        "mean": 1.375,
+        "n": 1,
+        "read": "few"
+      },
+      "draft": {
+        "over": 172.01801420512433,
+        "z": 1.282384486645775
+      },
+      "fixtures": {
+        "chance": 0.215766974446207,
+        "expected": 4.5,
+        "luck": 1.5,
+        "wins": 6
+      },
+      "form": {
+        "change": -12.268749999999997,
+        "p": 0.2674812025220388
+      },
+      "lasting": null,
+      "manager": "Sutta_Vada_London",
+      "money": 509.0,
+      "record": [
+        6,
+        0,
+        3
+      ],
+      "swaps": null,
+      "tells": []
+    },
+    {
+      "added": {
+        "added": 27.05,
+        "share": 0.2733703890853967
+      },
+      "average": 92.66666666666667,
+      "bench": {
+        "above": false,
+        "mean": 12.2,
+        "p": 0.22189918483459306
+      },
+      "claims": {
+        "mean": 1.954323504718202,
+        "n": 8,
+        "read": "beats"
+      },
+      "draft": {
+        "over": -128.7332036584121,
+        "z": -0.9596986923177782
+      },
+      "fixtures": {
+        "chance": 0.6612994363341482,
+        "expected": 5.0,
+        "luck": 0.0,
+        "wins": 5
+      },
+      "form": {
+        "change": -6.518749999999998,
+        "p": 0.5120995768885456
+      },
+      "lasting": null,
+      "manager": "Building Contrect",
+      "money": 597.0,
+      "record": [
+        5,
+        0,
+        4
+      ],
+      "swaps": null,
+      "tells": [
+        {
+          "good": true,
+          "kind": "claims",
+          "value": 1.954323504718202
+        }
+      ]
+    },
+    {
+      "added": {
+        "added": 44.6,
+        "share": 0.46145887221934817
+      },
+      "average": 91.86111111111111,
+      "bench": {
+        "above": true,
+        "mean": 19.8,
+        "p": 0.7577044017293884
+      },
+      "claims": {
+        "mean": 1.6776035926734576,
+        "n": 40,
+        "read": "beats"
+      },
+      "draft": {
+        "over": -251.50324532028748,
+        "z": -1.8749423519981283
+      },
+      "fixtures": {
+        "chance": 0.39853028526841805,
+        "expected": 4.833333333333333,
+        "luck": -0.833333333333333,
+        "wins": 4
+      },
+      "form": {
+        "change": 6.993750000000002,
+        "p": 0.5760638452572889
+      },
+      "lasting": null,
+      "manager": "Grey Wardens",
+      "money": 302.0,
+      "record": [
+        4,
+        0,
+        5
+      ],
+      "swaps": null,
+      "tells": [
+        {
+          "good": false,
+          "kind": "draft",
+          "value": -251.50324532028748
+        },
+        {
+          "good": true,
+          "kind": "claims",
+          "value": 1.6776035926734576
+        }
+      ]
+    },
+    {
+      "added": {
+        "added": 36.5,
+        "share": 0.38280020975353957
+      },
+      "average": 89.80555555555556,
+      "bench": {
+        "above": true,
+        "mean": 31.4375,
+        "p": 0.035018375803563324
+      },
+      "claims": {
+        "mean": 1.0235667409350881,
+        "n": 12,
+        "read": "unclear"
+      },
+      "draft": {
+        "over": 17.06385661882439,
+        "z": 0.12721007803423623
+      },
+      "fixtures": {
+        "chance": 0.6048580564359363,
+        "expected": 3.833333333333333,
+        "luck": 0.16666666666666696,
+        "wins": 4
+      },
+      "form": {
+        "change": -6.381249999999998,
+        "p": 0.5871813872401022
+      },
+      "lasting": null,
+      "manager": "Masters xi",
+      "money": 301.0,
+      "record": [
+        4,
+        0,
+        5
+      ],
+      "swaps": null,
+      "tells": []
+    },
+    {
+      "added": {
+        "added": 20.833333333333332,
+        "share": 0.23775558725630053
+      },
+      "average": 88.05555555555556,
+      "bench": {
+        "above": false,
+        "mean": 10.208333333333334,
+        "p": 0.12724416361780805
+      },
+      "claims": {
+        "mean": 3.6433516721528414,
+        "n": 9,
+        "read": "beats"
+      },
+      "draft": {
+        "over": -162.3123996209008,
+        "z": -1.2100296833788944
+      },
+      "fixtures": {
+        "chance": 0.24003918904763966,
+        "expected": 4.388888888888888,
+        "luck": -1.3888888888888884,
+        "wins": 3
+      },
+      "form": {
+        "change": 9.706250000000002,
+        "p": 0.5558010635887067
+      },
+      "lasting": null,
+      "manager": "Emperors United",
+      "money": 383.0,
+      "record": [
+        3,
+        0,
+        6
+      ],
+      "swaps": null,
+      "tells": [
+        {
+          "good": true,
+          "kind": "claims",
+          "value": 3.6433516721528414
+        }
+      ]
+    },
+    {
+      "added": {
+        "added": 15.21875,
+        "share": 0.18335843373493976
+      },
+      "average": 87.41666666666667,
+      "bench": {
+        "above": false,
+        "mean": 9.90625,
+        "p": 0.05670427318691999
+      },
+      "claims": {
+        "mean": 2.914463141025641,
+        "n": 5,
+        "read": "few"
+      },
+      "draft": {
+        "over": -6.401948869431315,
+        "z": -0.047726163753224006
+      },
+      "fixtures": {
+        "chance": 0.02055701292556058,
+        "expected": 4.5,
+        "luck": 2.5,
+        "wins": 7
+      },
+      "form": {
+        "change": 19.806250000000002,
+        "p": 0.22496102087179295
+      },
+      "lasting": null,
+      "manager": "Red Pichu1117",
+      "money": 33.0,
+      "record": [
+        7,
+        0,
+        2
+      ],
+      "swaps": null,
+      "tells": [
+        {
+          "good": true,
+          "kind": "fixtures",
+          "value": 2.5
+        }
+      ]
+    },
+    {
+      "added": {
+        "added": 15.8,
+        "share": 0.2183828610919143
+      },
+      "average": 86.63888888888889,
+      "bench": {
+        "above": true,
+        "mean": 20.25,
+        "p": 0.588616575922195
+      },
+      "claims": {
+        "mean": 2.7250606148150793,
+        "n": 12,
+        "read": "beats"
+      },
+      "draft": {
+        "over": 42.52477847717074,
+        "z": 0.3170197985900676
+      },
+      "fixtures": {
+        "chance": 0.6129993734017511,
+        "expected": 3.2222222222222223,
+        "luck": -0.22222222222222232,
+        "wins": 3
+      },
+      "form": {
+        "change": 18.406250000000004,
+        "p": 0.21763145763920916
+      },
+      "lasting": null,
+      "manager": "Feviquick 11",
+      "money": 296.0,
+      "record": [
+        3,
+        0,
+        6
+      ],
+      "swaps": null,
+      "tells": [
+        {
+          "good": true,
+          "kind": "claims",
+          "value": 2.7250606148150793
+        }
+      ]
+    },
+    {
+      "added": {
+        "added": 34.333333333333336,
+        "share": 0.37050359712230213
+      },
+      "average": 84.77777777777777,
+      "bench": {
+        "above": true,
+        "mean": 23.083333333333332,
+        "p": 0.15487060636376285
+      },
+      "claims": {
+        "mean": 0.40014728145611844,
+        "n": 18,
+        "read": "unclear"
+      },
+      "draft": {
+        "over": 67.26868129285086,
+        "z": 0.5014841830705253
+      },
+      "fixtures": {
+        "chance": 0.21114918369740632,
+        "expected": 3.4444444444444446,
+        "luck": -1.4444444444444446,
+        "wins": 2
+      },
+      "form": {
+        "change": -9.356249999999998,
+        "p": 0.37192450754340967
+      },
+      "lasting": null,
+      "manager": "TrustTheProcessFC",
+      "money": 304.0,
+      "record": [
+        2,
+        0,
+        7
+      ],
+      "swaps": null,
+      "tells": []
+    }
+  ],
+  "seasons": 1,
+  "through_gw": 9
+}

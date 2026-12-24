@@ -20,6 +20,7 @@ from kbp.analytics import (
     efficiency,
     forecasts,
     history_science,
+    manager_report,
     matchup_backtest,
     next_opponent,
     player_form,
@@ -57,6 +58,7 @@ def _projection(s: Season) -> dict | None:
         {str(pid): float(v) for pid, v in preseason.items()},
         s.league.season_gws,
         s.league.departed,
+        s.league.next_season,
     )
 
 
@@ -100,9 +102,15 @@ def _auction_prices(s: Season) -> dict | None:
         seasons,
         _projection(s),
         current,
+        [
+            (season, lines)
+            for season, code in history_science.PAST.items()
+            if (lines := loaders.load_season_lines(code))
+        ],
         history_science.CURRENT,
         len(s.league.managers),
         s.league.auction_budget,
+        s.league.user_team,
     )
 
 
@@ -188,6 +196,17 @@ BOARDS = {
             "kbp.analytics.behaviour_board",
             behaviour_board.board,
             ("data/reference/claims_*.csv",),
+        ),
+        Board(
+            "manager_report",
+            "kbp.analytics.manager_report",
+            lambda s: manager_report.board(s, loaders.load_past_matchups(), loaders.load_drafts(s.league)),
+            (
+                "data/raw/*/api/matchups_gw*.json",
+                "data/reference/drafts_*.csv",
+                "data/reference/players_*.csv",
+                "data/raw/2026-27/gw*/lineup_log_cumulative*.csv",
+            ),
         ),
         Board(
             "auction",

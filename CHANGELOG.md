@@ -7,6 +7,31 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **How the price falls** (Auction tab, `kbp.analytics.auction_curves`). Each draft's bids with a curve fitted to that
+  year alone, so its opening price, rate of fall and shape are its own; every buy placed in one of eight groups by
+  what it cost and what it returned (high cost and paid off, low cost and an epic bargain, and so on), counted by year
+  and by manager; the players overpaid for, safest or a bargain in every draft; and what happened when the room paid
+  a lot more for last year's success. The live coach now also says what the room has usually paid around this pick.
+- **The end of the auction** (Auction tab, `kbp.analytics.auction_late`). A plan that holds six places and $40-60 back
+  until pick 120, a list of 20 late targets (outfield regulars the room should sell for $25 or less, most
+  under-priced first), what each past draft still had to sell after that pick, and how a list made the same way would
+  have done in past drafts: better than the average cheap buy in 2025-26, worse in 2026-27 so far.
+- **Live coach in the draft-day simulator** (`templates/auction_coach.html.j2`). After every sale you record it says
+  what changed, how many places and dollars you can use before the late window, what to stop at for the player on the
+  block, who can still outbid you and which targets are left. A wrong entry can be undone.
+- **Walk-away bids that count how projections miss** (Auction tab, `kbp.analytics.auction_fair`). The old bid took a
+  projection at its word, and past drafts returned 56-65% of what it promised, the dear players least. A line fitted
+  on every past draft (projected points above replacement against the points scored) now prices each player on the
+  average of the seasons he could have. The card shows each player's chance of finishing a starter, and the rule's
+  record on drafts it was not fitted on: what a dollar bought back at or under the walk-away bid, and over it.
+  Keepers have their own list. Tested and left out, because they did not pick better squads in both drafts: an extra
+  discount for players with few games last season, more money for the bench, and never paying over the walk-away bid.
+- **What is known about next season** (`next_season` in config/overrides.yaml). A move abroad, an expiring contract, a
+  ban or a long injury, with the share of the season the player can play; every auction price follows.
+- **Manager report** (top of Manager Behaviour, `manager_report` board, `kbp.analytics.manager_report`). One row per
+  manager: wins the scores deserved against the wins the fixtures gave, long-run skill over every season saved, this
+  season's draft against the prices paid, points from added players, points left on the bench, what swaps and pickups
+  gained, and the money left. Below it, only what cleared a set bar for each manager.
 - **Do this before lock** (top of Next Opponent, `before_lock` board, `kbp.analytics.before_lock`). The lineup swaps
   worth making, up to three pickups with the player to drop and the one to bench, the points each adds, and the
   deadline for each in league time. A suggested bid, the smallest that would have beaten every rival in 9 of 10 of the

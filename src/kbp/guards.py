@@ -202,6 +202,7 @@ UNIQUE_CARD_TITLES = [
     "Form against the season rate &mdash; is the run real?",
     "Live cost-points list &amp; auction/waiver efficiency",
     # Manager Behaviour
+    "Manager report &mdash; who is good, who is lucky, and how each one plays",
     "The hot-hand tax &mdash; who buys players at their peak",
     "Adds against drops &mdash; did the move pay over the next four weeks?",
     "The bid market &mdash; what winning a contested claim cost",
@@ -213,6 +214,8 @@ UNIQUE_CARD_TITLES = [
     "Loyalty &mdash; who buys back their own players and their club",
     "Next season's projection &mdash; who has moved since the pre-season",
     "Next season's prices &mdash; worth, expected price and the walk-away bid",
+    "How the price falls &mdash; each year's curve, and what the money came back as",
+    "The end of the auction &mdash; hold places back, and whom to wait for",
     "Draft-day simulator",
     "How much of the gap between managers is skill?",
     "The projection tested on the weeks already played",
