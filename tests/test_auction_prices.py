@@ -2,6 +2,7 @@
 the market's price fit, the best squad the purse buys, and the card on the Auction tab."""
 
 import json
+from itertools import pairwise
 
 import numpy as np
 import pytest
@@ -12,8 +13,8 @@ from kbp.analytics import auction_prices as ap
 from kbp.analytics import projection as pj
 from kbp.ingest import loaders
 from kbp.league import load_league
-from kbp.render import auction_charts as charts
 from kbp.render.jinja_env import ENV
+from kbp.render.tabs import auction as tab
 
 TEAMS = 2
 SIZE = 14
@@ -144,10 +145,14 @@ def test_the_board_prices_next_season_and_shows_each_drafts_returns(b):
     assert now["all"]["points"] == pytest.approx(sum(drafted) / len(drafted))
     assert sum(g["n"] for g in now["bands"].values() if g) == now["picks"] == len(drafted)
     assert b["market"]["examples"] == 2 * TEAMS * SIZE
+    ladder = sorted((d["bid"] for d in DRAFTS if d["season"] == "2026-27"), reverse=True)
+    assert b["ladders"][-1]["bids"] == ladder and len(b["ladders"]) == 3
+    dear = sorted([*b["players"], *b["keepers"]], key=lambda r: -r["value"])
+    assert all(x["fair"] >= y["fair"] for x, y in pairwise(dear) if x["value"] > y["value"])  # the better, the higher
     rows = b["players"]
     assert [r["edge"] for r in rows] == sorted((r["edge"] for r in rows), reverse=True)
     assert all(r["walk_away"] >= 1 and r["exp_price"] >= 1 for r in rows)
-    assert all(r["edge"] == pytest.approx(r["worth"] - r["exp_price"], abs=0.1) for r in rows)
+    assert all(r["edge"] == pytest.approx(r["fair"] - r["exp_price"], abs=0.1) for r in rows)
     bought = {d["pid"]: d for d in DRAFTS if d["season"] == "2026-27"}
     assert all(r["last_price"] == bought[r["pid"]]["bid"] for r in rows if r["pid"] in bought)
     assert b["squad"]["spent"] <= 1000 and len(b["stars"]) == ap.STARS
@@ -162,8 +167,7 @@ def test_past_seasons_come_with_position_and_points_and_are_none_without_the_fil
 
 
 def _shapes(ap_board) -> dict:
-    curves = ap_board and ap_board["curves"]
-    return {"falls": charts.falls(curves), "map": charts.value_map(curves)} if curves else {}
+    return tab._charts(ap_board)
 
 
 def _card(ap_board):
@@ -185,7 +189,7 @@ def test_the_card_shows_the_evidence_the_squad_and_the_price_list(b):
 
 def test_the_card_has_an_empty_state():
     html = _card(None)
-    assert "walk-away bid" in html and "Nothing to price yet" in html
+    assert "the fair price and what the room will pay" in html and "Nothing to price yet" in html
 
 
 def test_newcomers_are_the_players_with_no_points_the_season_before():
@@ -251,32 +255,22 @@ def test_the_fit_recovers_how_projections_came_out_and_needs_enough_players():
     assert af.fit([{**c, "margin": af.FLOOR - 1} for c in _cases(0.6)]) is None  # nobody anyone would bid on
 
 
-def test_fair_prices_share_the_money_and_pull_the_stars_down():
+def test_what_a_player_could_turn_out_to_be_pulls_the_stars_down():
     model = {"slope": 0.6, "shift": -20.0, "spread": 100.0}
-    margins = {"star": 200.0, "good": 100.0, "edge": 0.0, "gone": af.FLOOR - 1}
-    fair = af.prices(margins, model, 900.0, 3)
-    assert "gone" not in fair and sum(fair.values()) == pytest.approx(900.0)
-    assert fair["star"] > fair["good"] > fair["edge"] > 0  # even a replacement-level player might come good
-    assert fair["star"] < 600.0  # taken at its word, the projection would give him two thirds of the money
-    assert af.odds(200.0, model) == pytest.approx(0.841, abs=0.001)
-    assert af.odds(0.0, model) < 0.5
-    assert af.prices({}, model, 900.0, 3) == {}
+    star, good, edge = af.upside([200.0, 100.0, 0.0], model)
+    assert star > good > edge > 0  # even a replacement-level player might come good
+    assert star < 200  # taken at its word, the projection would give him all of it
+    assert af.odds(200.0, model) == pytest.approx(0.841, abs=0.001) and af.odds(0.0, model) < 0.5
 
 
-def test_the_record_prices_each_draft_from_the_others_only():
-    def draft(slope):
-        cases = [{**c, "bid": 5.0 if i % 2 else 400.0} for i, c in enumerate(_cases(slope))]
-        return {"cases": cases, "money": 5000.0, "picks": 150}
-
-    drafts = {"a": draft(0.6), "b": draft(0.9)}
-    rows = af.tested(drafts)
-    assert [r["season"] for r in rows] == ["a", "b"]
-    assert all(r["under"]["paid"] < r["over"]["paid"] and r["under"]["points"] for r in rows)
-    assert all(r["under"]["n"] + r["over"]["n"] == 200 for r in rows)
-    drafts["b"]["cases"] = [{**c, "finish": 0.0, "worth": 0.0} for c in drafts["b"]["cases"]]
-    again = af.tested(drafts)
-    assert again[0] != rows[0]  # a is priced from b
-    assert af.tested({"a": draft(0.6)}) == []  # no other draft to learn from
+def test_the_record_splits_a_drafts_buys_at_the_fair_price():
+    rows = [{"fair": 50.0, "bid": 50.0, "weekly": 8.0}, {"fair": 50.0, "bid": 90.0, "weekly": 5.0}, {"fair": 9.0, "bid": 0.0, "weekly": 9.0}]  # fmt: skip
+    [r] = af.tested({"s": rows})
+    assert r == {
+        "season": "s",
+        "under": {"n": 1, "paid": 50.0, "points": 8.0},
+        "over": {"n": 1, "paid": 90.0, "points": 5.0},
+    }
     assert af._side([]) == {"n": 0, "paid": None, "points": None}
 
 
@@ -299,7 +293,7 @@ def test_the_list_keeps_the_dear_players_and_sets_keepers_apart(b, monkeypatch):
     assert all(r["pos"] != "G" for r in b["players"]) and all(r["pos"] == "G" for r in b["keepers"])
     assert [r["points"] for r in b["keepers"]] == sorted((r["points"] for r in b["keepers"]), reverse=True)
     monkeypatch.setattr(ap, "SHOWN", 2)
-    rows = [{"pos": "M", "worth": w, "exp_price": e, "edge": w - e} for w, e in ((10, 1), (150, 400), (90, 80), (5, 1))]
+    rows = [{"pos": "M", "fair": w, "exp_price": e, "edge": w - e} for w, e in ((10, 1), (150, 400), (90, 80), (5, 1))]
     assert [r["exp_price"] for r in ap._shown(rows)] == [80, 400]  # the star stays, however bad his edge
 
 

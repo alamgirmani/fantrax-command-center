@@ -78,6 +78,15 @@
     return ['', `Before pick ${PLAN.late}: fill up to ${many(free, 'place')} and spend about ${usd(spare)}. Keep ${PLAN.places} places and ${usd(PLAN.money[0])}–${PLAN.money[1]}.`];
   }
 
+  // What he should fetch now: his rung on the price ladder, how far in we are, and how many better of his kind are left.
+  const kind = pos => 'GD'.includes(pos[0]) ? pos[0] : 'A';
+  function goingPrice(p) {
+    const v = priced(p.id), [base, late, ahead] = PLAN.going.beta;
+    const better = Object.values(STATE.pool).filter(q => q.id !== p.id && q.status === 'available' && priced(q.id) && kind(q.pos) === kind(p.pos) && priced(q.id).rung >= v.rung).length;
+    const now = v.rung * Math.exp(base + late * Math.min(1, (STATE.pickNo + 1) / PLAN.total) + ahead * Math.log1p(better));
+    return Math.max(1, Math.min(now, PLAN.going.top, rivals()[0].most));
+  }
+
   function blockTip() {
     const p = STATE.current && STATE.pool[STATE.current];
     if (!p || open(USER_MGR) <= 0) return null;
@@ -86,10 +95,10 @@
     if (!v) return `<b>${name}: no price.</b> He has no games to project from, so stay under ${usd(PLAN.cheap)}.` + room;
     if (holding() && !earnsPlace(p)) return `<b>${name}: pass.</b> Your late targets are better, and your last places are held for them.`;
     if (STATE.pickNo < PLAN.early && v.exp <= PLAN.cheap && v.plays < PLAN.regular) return `<b>${name}: pass for now.</b> Cheap, and he plays only ${Math.round(v.plays * 100)}% of gameweeks.`;
-    const cap = Math.min(v.walk, planMax()), why = cap < v.walk ? 'all your plan can spare' : 'his walk-away price';
+    const cap = Math.min(v.walk, planMax()), why = cap < v.walk ? 'all your plan can spare' : 'his fair price';
     if (v.walk <= 1) return `<b>${name}: pass.</b> He is only a $1 filler for the very end.`;
     if (cap < 1) return `<b>${name}: pass.</b> A bid would eat into what you hold for the late window.`;
-    return `<b>${name}: bid up to ${usd(cap)}</b> (${why}). Likely price ${usd(v.exp)}, for about ${v.week.toFixed(1)} points a week.${isTarget(p.id) ? ' He is a late target.' : ''}` + room;
+    return `<b>${name}: bid up to ${usd(cap)}</b> (${why}). He should go for about ${usd(PLAN.going ? goingPrice(p) : v.exp)} now, for ${v.week.toFixed(1)} points a week.${isTarget(p.id) ? ' He is a late target.' : ''}` + room;
   }
 
   function tips() {
@@ -105,7 +114,7 @@
   // What one sale changed, for the note and the list under it.
   function saleNote(p, winner, price) {
     const v = priced(p.id), mine = winner === USER_MGR, bits = [];
-    if (v) bits.push(price > v.walk ? `${usd(price - v.walk)} over his walk-away price` : `${usd(v.walk - price)} under his walk-away price`);
+    if (v) bits.push(price > v.walk ? `${usd(price - v.walk)} over his fair price` : `${usd(v.walk - price)} under his fair price`);
     if (v) bits.push(`projected for ${v.week.toFixed(1)} points a week`);
     if (isTarget(p.id)) bits.push(`${mine ? 'one of your late targets' : 'a late target gone'}, ${targetsLeft().length} left`);
     if (mine) bits.push(`you have ${many(open(winner), 'place')} and ${usd(remainingBudget(winner))}`);

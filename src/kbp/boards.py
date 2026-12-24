@@ -119,17 +119,12 @@ def _auction_sim(s: Season) -> dict | None:
     base = auction_prices.priced(**given)
     if base is None:
         return None
-    drafts, tests = given["drafts"], base["tests"]
-    learned = {
-        season: auction_prices.before_draft(drafts, given["seasons"], tests, base["examples"], season, given["teams"])
-        for season in tests
-    }
     weeks = {k: all_time.renamed(w, s.league.renames) for k, w in loaders.load_past_matchups().items()}
     weeks[history_science.CURRENT] = s.state["matchups"]
     return auction_sim.board(
         base,
-        {season: rows for season, rows in learned.items() if rows},
-        drafts,
+        base["before"],
+        given["drafts"],
         history_science.club_claims(s.state, s.league),
         {k: dict(luck_tables.averages(w)) for k, w in weeks.items()},
         auction_prices.next_label(given["season"]),

@@ -68,25 +68,21 @@ def test_the_weights_find_what_decided_past_sales():
     assert room.learn(sales) == pytest.approx(truth, abs=0.2)
 
 
-def test_past_flops_share_their_own_surprises():
-    before = {
-        "2026-27": [_player("M0", price=100.0), _player("M1", price=100.0, flop=True), _player("gone", flop=True)]
-    }
-    s = room.surprises(before, DRAFTS)
-    paid = {d["pid"]: d["bid"] for d in DRAFTS if d["season"] == "2026-27"}
-    assert s["tiers"][room.FLOPS] == {"sold": 0.5, "over": [paid["M1"] / 100]}
-    assert s["tiers"][0] == {"sold": 0.0, "over": [1.0]}  # nobody there to learn from
+def test_past_flops_share_their_own_chance_of_being_sold():
+    before = {"2026-27": [{**_player("M0"), "rung": 90.0}, {**_player("M1", flop=True), "rung": 80.0}, {**_player("gone", flop=True), "rung": 9.0}]}  # fmt: skip
+    s = room.surprises(before, DRAFTS, {"beta": [0, 0, 0]})
+    assert s["sold"][room.FLOPS] == 0.5 and s["sold"][room._tier(_player("M0"))] == 1.0 and s["sold"][0] == 0.0
     assert s["new_a_draft"] == TEAMS * SIZE - 2 and 0 < s["order"] <= 1
 
 
 def test_the_order_of_a_draft_is_read_as_a_correlation():
-    picks = [{"season": "s", "bid": 100 - k, "pick": k} for k in range(1, 30)]
-    assert room._order(picks, ["s"]) == pytest.approx(1)
+    picks = [{"season": "s", "pid": k, "bid": 100 - k, "pick": k} for k in range(1, 30)]
+    assert room._order(picks, {}, ["s"]) == pytest.approx(1)
 
 
 @pytest.fixture(scope="module")
 def world():
-    before = {s: rows for s in ("2025-26", "2026-27") if (rows := _before(s))}
+    before = _priced()["before"]
     players = [{**r, "club": "RED"} for r in before["2026-27"]]
     table = lambda: room.seated(CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000)  # noqa: E731
     beta = room.learn(room.choices(CLUBBED, CLAIMS, "2025-26", SIZE, 1000))
@@ -95,17 +91,12 @@ def world():
         "players": players,
         "table": table,
         "beta": beta,
-        "market": room.surprises(before, CLUBBED),
+        "market": sim._market(before, CLUBBED),
     }
 
 
 def _priced():
     return ap.priced(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
-
-
-def _before(season):
-    base = _priced()
-    return ap.before_draft(CLUBBED, SEASONS, base["tests"], base["examples"], season, TEAMS)
 
 
 def test_an_auction_keeps_the_rules_of_the_real_one(world):
@@ -184,6 +175,10 @@ def test_the_board_holds_every_part(board):
     assert sum(board["your_split"]) == SIZE and sum(board["split"]) <= SIZE
     assert all(r["low"] <= r["mean"] <= r["high"] for r in board["replays"])
     assert len(board["seasons"]) == 6 and all(r["added"] == r["average"] - r["eleven"] for r in board["seasons"])
+    assert len(board["script"]) <= sim.PLAYED and board["script"][-1]["left"] == 2000 - sum(
+        s["bid"] for s in board["script"]
+    )
+    assert all(len(r["at"]) == len(sim.MOMENTS) and r["low"] <= r["middle"] <= r["high"] for r in board["going"])
     assert 0 < board["chance"] < 1 and boards.to_json(board)
 
 
@@ -229,12 +224,13 @@ def test_no_prices_or_no_past_draft_means_no_board(world):
 
 
 def _card(board):
-    return ENV.get_template("auction_sim.html.j2").render(sim=board, user="m0")
+    prices = ap.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0")
+    return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices, user="m0")
 
 
 def test_the_card_tells_the_odds_the_plan_and_its_record(board):
     html = _card(board)
-    for text in ("Where habits lead each manager", "How far to trust it", "bid by a plan", "Would it have worked?", "The draft is only the start"):  # fmt: skip
+    for text in ("Where habits lead each manager", "How far to trust it", "bid by a plan", "Would it have worked?", "The draft is only the start", "The going price, built down from the top", "One auction, pick by pick"):  # fmt: skip
         assert text in html
     assert all(t["name"] in html for t in board["targets"]) and "None" not in html and "nan" not in html
     bare = _card({**board, "trust": None, "carry": None, "chance": None, "swaps": []})

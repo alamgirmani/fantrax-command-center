@@ -7,6 +7,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **The going price, built down from the top** (Auction tab, `kbp.analytics.auction_going`). Lined up from the dearest
+  down, every draft's prices fall along nearly the same curve. Each player starts on the rung of the place the room is
+  likely to give him, and his price then moves with how late he is named and how many better players of his kind are
+  still to come. Priced sale by sale on a draft it had not seen it missed by $26 and $18 on average, against $30 for
+  the expected price. The simulated auction and the live coach use it; the price card shows the ladder of every draft.
 - **The next auction, simulated** (Auction tab, `auction_sim` board, `kbp.analytics.auction_sim`). Next season's draft
   played 400 times from each manager's habits (`auction_room`): the clubs and positions they lean towards, the players
   they buy back, and the money and places left, with the weights fitted on past sales. It gives each manager's likely
@@ -218,6 +223,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The fair price follows the league's price curve.** It was a share of the room's money in a straight line with
+  projected points, which put the stars at half of what anybody pays for them. A player's fair price is now what the
+  player in his place cost at the last auction. It replaces the walk-away bid everywhere.
+- **A draft's price curve may climb before it falls** when that tells unseen bids better, as in 2025-26, where the
+  dearest players were not named first.
 - **Auction returns are in points, not dollars.** Every card on the Auction tab that said what a buy returned in
   dollars now says the points a week he gave: the price bands and positions, the walk-away rule's record, newcomers,
   the hits after pick 120 (nine points a week or more) and the late list's record. The coach shows each player's

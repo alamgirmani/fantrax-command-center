@@ -9,7 +9,7 @@ from typing import Any
 
 from kbp.analytics.season import Season
 from kbp.paths import ROOT
-from kbp.render.auction_charts import falls, value_map
+from kbp.render.auction_charts import falls, ladder, value_map
 from kbp.render.jinja_env import ENV
 
 SIMULATOR = ROOT / "auction-legacy" / "reports" / "live_auction_app.html"
@@ -85,6 +85,15 @@ def with_coach(html: str, coach: Mapping[str, Any]) -> str:
     return f"{head}{page.script(coach)}</body>{tail}"  # type: ignore[attr-defined]
 
 
+def _charts(prices: Mapping[str, Any] | None) -> dict[str, Any]:
+    """The shapes of the price card's charts, for the parts of the board that are there."""
+    if not prices:
+        return {}
+    curves = prices["curves"]
+    drawn = {"falls": falls(curves), "map": value_map(curves)} if curves else {}
+    return {**drawn, "ladder": ladder(prices["ladders"])}
+
+
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection = boards.get("projection")
     simulator = SIMULATOR.read_text(encoding="utf-8") if SIMULATOR.exists() else None
@@ -93,14 +102,12 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     prices = boards.get("auction_prices")
     if simulator is not None and prices:
         simulator = with_coach(simulator, prices["late"]["coach"])
-    curves = prices["curves"] if prices else None
     return ENV.get_template("auction.html.j2").render(
         a=boards["auction"],
         p=projection,
         ap=prices,
         sim=boards.get("auction_sim"),
-        falls=falls(curves) if curves else None,
-        map=value_map(curves) if curves else None,
+        **_charts(prices),
         simulator=simulator,
         user=season.league.user_team,
     )

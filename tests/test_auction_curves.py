@@ -12,8 +12,8 @@ from tests.test_auction_prices import _card, b  # noqa: F401  (b is the board fi
 SEASONS = ["s1", "s2", "s3"]
 
 
-def _bids(start, pace, shape, n=120, season="s1"):
-    fall = {"start": start, "pace": pace, "shape": shape}
+def _bids(start, pace, shape, n=120, season="s1", rise=0.0):
+    fall = {"start": start, "pace": pace, "shape": shape, "rise": rise}
     return [{"season": season, "pick": k, "bid": p} for k, p in enumerate(ac.price_at(fall, range(1, n + 1)), 1)]
 
 
@@ -22,10 +22,17 @@ def test_a_curve_finds_each_years_own_rate_and_shape(start, pace, shape):
     c = ac.fit(_bids(start, pace, shape))
     assert (c["start"], c["pace"], c["shape"]) == pytest.approx((start, pace, shape), rel=0.01)
     assert c["follows"] == pytest.approx(1.0) and c["miss"] < 0.1 and c["last"] == 120
-    assert ac.price_at(c, [c["half"]])[0] == pytest.approx(c["opening"] / 2, rel=0.08)
-    assert c["half"] < c["tenth"]
+    assert ac.price_at(c, [c["half"]])[0] == pytest.approx(c["peak"] / 2, rel=0.08)
+    assert c["half"] < c["tenth"] and c["peak_at"] == 1 and c["rise"] == pytest.approx(0, abs=1e-6)
     prices = ac.price_at(c, range(1, 121))
     assert prices == sorted(prices, reverse=True) and prices[-1] >= 1
+
+
+def test_a_curve_may_climb_before_it_falls():
+    c = ac.fit(_bids(300, 15, 1.0, rise=0.8))
+    assert (c["pace"], c["rise"]) == pytest.approx((15, 0.8), rel=0.02) and c["peak_at"] == 12
+    assert c["follows"] == pytest.approx(1.0) and c["half"] > c["peak_at"]
+    assert ac.fit(_bids(300, 15, 1.0, rise=0.8), may_rise=False)["rise"] == 0
 
 
 def test_a_curve_needs_enough_bids_and_a_fit_that_settles(monkeypatch):
@@ -39,7 +46,7 @@ def test_a_curve_needs_enough_bids_and_a_fit_that_settles(monkeypatch):
 
 
 def test_the_usual_price_is_the_curves_average():
-    flat = [{"start": s, "pace": 20, "shape": 1.0} for s in (100, 300)]
+    flat = [{"start": s, "pace": 20, "shape": 1.0, "rise": 0.0} for s in (100, 300)]
     got = ac.usual(flat, 5)
     assert len(got) == 5 and got[0] == round(1 + 200 * math.exp(-1 / 20)) and ac.usual([], 5) == []
 

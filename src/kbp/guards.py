@@ -213,7 +213,7 @@ UNIQUE_CARD_TITLES = [
     "Auction pricing &mdash; dollars per point by tier and position",
     "Loyalty &mdash; who buys back their own players and their club",
     "Next season's projection &mdash; who has moved since the pre-season",
-    "Next season's prices &mdash; worth, expected price and the walk-away bid",
+    "Next season's prices &mdash; the fair price and what the room will pay",
     "How the price falls &mdash; what the money bought in points",
     "The next auction, simulated &mdash; who ends up with whom, and what to do instead",
     "The end of the auction &mdash; hold places back, and whom to wait for",
