@@ -1,0 +1,30 @@
+{% macro tell(t) %}
+{% if t.kind == "fixtures" %}{{ "kind" if t.good else "cruel" }} fixtures ({{ t.value | signed1 }} wins)
+{%- elif t.kind == "record" %}{{ "strong" if t.good else "weak" }} record over the seasons ({{ t.value | signed1 }} a week)
+{%- elif t.kind == "form" %}{{ "rising" if t.good else "fading" }}: {{ t.value | signed1 }} a week in the second half of the weeks played
+{%- elif t.kind == "draft" %}drafted {{ "well above" if t.good else "well below" }} the prices paid ({{ t.value | signed0 }} points)
+{%- elif t.kind == "bench" %}{{ "leaves little" if t.good else "leaves a lot" }} on the bench ({{ t.value | f1 }} a week)
+{%- elif t.kind == "swaps" %}lineup swaps {{ "pay" if t.good else "cost points" }} ({{ t.value | signed1 }} each)
+{%- elif t.kind == "claims" %}pickups {{ "beat" if t.good else "trail" }} similar free agents ({{ t.value | signed1 }} a week)
+{%- endif %}
+{% endmacro %}
+  <div class="card">
+    <h2>Manager report &mdash; who is good, who is lucky, and how each one plays</h2>
+{% if report is none %}
+    <p class="card-sub">Not enough weeks played yet to tell one manager from another.</p>
+{% else %}
+    <p class="card-sub">{% if report.gap_chance > 0.05 %}This season&rsquo;s gaps in average score are no wider than luck alone could make (chance {{ report.gap_chance | pct0 }}), so judge skill by the long-run column.{% else %}This season&rsquo;s gaps in average score are wider than luck alone makes (chance {{ "under 1%" if report.gap_chance < 0.01 else report.gap_chance | pct0 }}).{% endif %}{% if report.draft_chance is not none %} Price explained {{ report.draft_fit | pct0 }} of what drafted players have scored; {% if report.draft_chance > 0.05 %}the gaps between the managers&rsquo; drafts could be luck (chance {{ report.draft_chance | pct0 }}){% else %}the managers&rsquo; drafts differ by more than luck{% endif %}.{% endif %}</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">W-D-L</th><th class="num">Average</th><th class="num">Expected wins</th><th class="num">Fixture luck</th><th class="num">Long-run skill</th><th class="num">Draft vs price</th><th class="num">From added players</th><th class="num">Left on bench</th><th class="num">Per swap</th><th class="num">Per pickup</th><th class="num">Money left</th></tr></thead><tbody>
+{% for r in report.managers %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.record | join("-") }}</td><td class="num">{{ r.average | f1 }}</td><td class="num">{{ r.fixtures.expected | f1 }}</td><td class="num">{{ r.fixtures.luck | signed1 }}</td><td class="num">{{ (r.lasting.skill if r.lasting else none) | signed1 }}</td><td class="num">{{ (r.draft.over if r.draft else none) | signed0 }}</td><td class="num">{{ (r.added.added if r.added else none) | f1 }}</td><td class="num">{{ (r.bench.mean if r.bench else none) | f1 }}</td><td class="num">{{ (r.swaps.mean if r.swaps else none) | signed1 }}</td><td class="num">{{ (r.claims.mean if r.claims else none) | signed1 }}</td><td class="num">{{ r.money | money }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:12px;"><b>What stands out so far.</b> Each line cleared a set bar, but with this many checks a few will still be luck, most likely the fixture and form lines.</p>
+    <ul style="margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6;">
+{% for r in report.managers %}
+<li><b>{{ r.manager }}</b>: {% for t in r.tells %}<span class="{{ 'good' if t.good else 'bad' }}" style="font-weight:400;">{{ tell(t) | trim }}</span>{{ "; " if not loop.last }}{% else %}<span class="muted">nothing yet</span>{% endfor %}</li>
+{% endfor %}
+    </ul>
+    <p class="card-sub" style="margin-top:10px;"><b>Expected wins</b>: against an average opponent every week. <b>Long-run skill</b>: points a week above the league over {{ report.seasons }} season{{ "s" if report.seasons != 1 }}, pulled toward zero for luck. <b>Draft vs price</b>: points this season&rsquo;s picks have scored above what their price usually buys, whoever holds them now. <b>From added players</b>: points a week from players the manager did not draft. <b>Left on bench</b>: points a week the best lineup would have added, in hindsight. <b>Per swap</b>: points gained when both players played. <b>Per pickup</b>: points a week over similar free agents.</p>
+{% endif %}
+  </div>
