@@ -1,0 +1,155 @@
+{# The auction's price curves, the points each buy gave for its money and the prices that keep repeating. `v` is the
+   board of kbp.analytics.auction_curves; `falls` and `map` are the shapes from kbp.render.auction_charts. #}
+{% macro plot_frame(f) %}
+{% for r in f.rows %}
+      <line x1="{{ f.box[0] }}" x2="{{ f.box[1] }}" y1="{{ r.y }}" y2="{{ r.y }}" stroke="var(--gridline)" stroke-width="1"/>
+      <text x="{{ f.box[0] - 6 }}" y="{{ r.y + 4 }}" text-anchor="end" class="tick">{{ r.label }}</text>
+{% endfor %}
+{% for c in f.columns %}
+      <text x="{{ c.x }}" y="{{ f.box[3] + 16 }}" text-anchor="middle" class="tick">{{ c.label }}</text>
+{% endfor %}
+{% endmacro %}
+{% macro dots(rows) %}
+{% for level in ['poor', 'fair', 'star'] %}{% for d in rows if d.level == level %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="4" class="buy {{ level }}" data-tip="{{ d.tip }}"/>{% endfor %}{% endfor %}
+{% endmacro %}
+{% macro money0(n) %}{% if n is none %}&mdash;{% else %}${{ n | fmt0 }}{% endif %}{% endmacro %}
+{% macro legend() %}<span class="key" style="background:var(--s1);"></span>{{ v.star }}+ points a week<span class="key" style="background:var(--s1);opacity:.45;"></span>{{ v.starter }} to {{ v.star }}<span class="key" style="background:var(--text-muted);opacity:.55;"></span>under {{ v.starter }}{% endmacro %}
+<style>
+#tab-auction .curves { position: relative; }
+#tab-auction .curves svg { width: 100%; height: auto; display: block; }
+#tab-auction .curves .tick { font-size: 11px; fill: var(--text-muted); }
+#tab-auction .curves .zone { font-size: 13px; font-weight: 700; fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; }
+#tab-auction .curves .buy { fill: var(--text-muted); fill-opacity: .5; stroke: var(--surface-1); stroke-width: 1; }
+#tab-auction .curves .buy.fair { fill: var(--s1); fill-opacity: .45; }
+#tab-auction .curves .buy.star { fill: var(--s1); fill-opacity: 1; }
+#tab-auction .curves .fall { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+#tab-auction .curves .trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+#tab-auction .curves .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: -1px; }
+#tab-auction .curves h3 { font-size: 14px; margin: 16px 0 4px; }
+#tab-auction .curves .tip { position: absolute; pointer-events: none; z-index: 5; max-width: 240px; background: var(--text-primary); color: var(--page-plane); border-radius: 8px; padding: 7px 10px; font-size: 12px; line-height: 1.4; }
+</style>
+<div class="card curves">
+  <h2>How the price falls &mdash; what the money bought in points</h2>
+{% if not v %}
+  <p class="card-sub">No draft history to draw yet.</p>
+{% else %}
+{% set usual = v.rate %}
+  <p class="card-sub">You spend money to buy points, so every return here is in <b>points a week</b>: a player's season points over the gameweeks played, which sets {{ v.seasons[-1] }} (so far) beside a full season. <b>{{ v.star }} or more</b> is a great return: eleven players on {{ v.star }} make {{ 11 * v.star }} points a week. <b>Under {{ v.starter }}</b> is a poor one: a player left free does about as well. Point at a dot to see the player.</p>
+  <p class="card-sub">{{ legend() }}</p>
+  <div class="trio">
+{% for c in falls.each %}{% set f = v.curves[loop.index0] %}
+    <div>
+      <div style="font-size:13px;font-weight:700;">{{ c.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</div>
+      <div class="muted" style="font-size:12px;">Price paid at each pick: {% if f.peak_at > 1 %}climbs to ${{ f.peak | fmt0 }} at pick {{ f.peak_at }}{% else %}opens at ${{ f.peak | fmt0 }}{% endif %}, half of that by pick {{ f.half }}</div>
+      <svg viewBox="0 0 380 206" role="img" aria-label="{{ c.season }}: price paid at each pick, with the fitted curve">
+{{ plot_frame(falls.money) }}
+{{ dots(c.paid) }}
+        <polyline class="fall" points="{{ c.money }}"/>
+      </svg>
+      <div class="muted" style="font-size:12px;margin-top:6px;">Points a week from the same players: the line is the average of each {{ v.run }} picks</div>
+      <svg viewBox="0 0 380 206" role="img" aria-label="{{ c.season }}: points a week the player bought at each pick gave, with the average of every {{ v.run }} picks">
+{{ plot_frame(falls.points) }}
+{{ dots(c.gave) }}
+        <polyline class="fall" points="{{ c.points }}"/>
+      </svg>
+    </div>
+{% endfor %}
+  </div>
+  <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Picks</th>{% for c in v.curves %}<th class="num">{{ c.season }}<br>paid</th><th class="num">Points<br>a week</th><th class="num">$ per<br>point</th>{% endfor %}</tr></thead><tbody>
+{% set longest = v.curves | map(attribute='stages') | sort(attribute='length', reverse=true) | first %}
+{% for s in longest %}
+<tr><td>{{ s.from }}&ndash;{{ s.to }}</td>{% for c in v.curves %}{% set r = c.stages | selectattr('from', 'equalto', s.from) | first %}{% if r %}<td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.points | f1 }}</b></td><td class="num">{% if r.cost is none %}&mdash;{% else %}${{ r.cost | f1 }}{% endif %}</td>{% else %}<td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td>{% endif %}{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+  <p class="card-sub" style="margin-top:6px;">Averages of the players sold in each stretch. <b>$ per point</b> is what one point a week cost.</p>
+  <details style="margin-top:8px;font-size:13px;"><summary>Each year's price curve in numbers</summary>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Price at pick</th>{% for n in v.at %}<th class="num">{{ n }}</th>{% endfor %}<th class="num">Shape</th><th class="num">Rise</th><th class="num">Follows the bids</th><th class="num">Typical miss</th></tr></thead><tbody>
+{% for c in v.curves %}
+<tr><td>{{ c.season }}</td>{% for p in c.at %}<td class="num">{{ money0(p) }}</td>{% endfor %}<td class="num">{{ c.shape | f2 }}</td><td class="num">{{ c.rise | f2 }}</td><td class="num">{{ c.follows | pct0 }}</td><td class="num">${{ c.miss | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  <p class="card-sub" style="margin-top:6px;"><b>Shape</b> under 1 drops at once and then trails off; over 1 holds its price and then drops; <b>Rise</b> over 0 means prices climbed before they fell. <b>Follows the bids</b> is the share of the difference between bids that the curve explains.</p></details>
+
+{% if ladder %}
+  <h3>The same prices, dearest first</h3>
+{% set g = ap %}
+  <p class="card-sub">Why do some years look smoother by pick? Not because the room paid differently. Lined up from the dearest down, every draft falls along nearly the same curve:{% for l in g.ladders %} {{ l.season }} {{ (100 * l.curve.follows) | f1 }}% explained{{ ';' if not loop.last else '.' }}{% endfor %} What differs is the running order. The {{ g.dearest }} dearest came up at{% for l in g.ladders %} pick {{ l.named | fmt0 }} on average in {{ l.season }}{{ ',' if not loop.last else '' }}{% endfor %}, and {% for l in g.ladders %}{{ l.cheap }}{{ ', ' if not loop.last }}{% endfor %} of the first {{ g.first }} picks went for ${{ v.dear }} or less. Cheap players among the opening picks pull the curve by pick down and flatten it.</p>
+  <p class="card-sub">{% for l in ladder.each %}<span class="key" style="background:var(--s{{ loop.index }});"></span>{{ l.season }}{% endfor %}</p>
+  <svg viewBox="0 0 760 286" role="img" aria-label="Every draft's prices from the dearest player down, with the curve through each" style="max-width:860px;">
+{{ plot_frame(ladder.frame) }}
+{% for l in ladder.each %}{% set c = loop.index %}{% for d in l.dots %}<circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="2.5" fill="var(--s{{ c }})" fill-opacity=".5"/>{% endfor %}
+      <polyline fill="none" stroke="var(--s{{ c }})" stroke-width="2" points="{{ l.line }}"/>
+{% endfor %}
+      <text x="740" y="282" text-anchor="end" class="tick">place, dearest first</text>
+  </svg>
+{% endif %}
+
+  <h3>Points for the money</h3>
+  <p class="card-sub">All {{ v.buys | length }} buys: the price paid against the points a week it bought. The price scale doubles as it goes, so $3 and $300 players both show. The dashed line is <b>what each price usually buys</b>: a player above it gave more than his price does. Price explains only {{ usual.explains | pct0 }} of the difference in points, so any one player can land far from it. High cost is over ${{ v.dear }}, low cost ${{ v.cheap }} or less.</p>
+  <p class="card-sub">{{ legend() }}</p>
+  <div style="overflow-x:auto;"><svg viewBox="0 0 900 516" style="min-width:640px;" role="img" aria-label="Every buy by price paid and points a week given, split into groups">
+{% for r in map.rows %}
+      <line x1="{{ map.box[0] }}" x2="{{ map.box[1] }}" y1="{{ r.y }}" y2="{{ r.y }}" stroke="var(--gridline)" stroke-width="1"/>
+      <text x="{{ map.box[0] - 6 }}" y="{{ r.y + 4 }}" text-anchor="end" class="tick">{{ r.label }}</text>
+{% endfor %}
+{% for t in map.columns %}
+      <text x="{{ t.x }}" y="{{ map.box[3] + 16 }}" text-anchor="middle" class="tick">${{ t.label }}</text>
+{% endfor %}
+{% for x in [map.cheap, map.dear] %}
+      <line x1="{{ x }}" x2="{{ x }}" y1="{{ map.box[2] }}" y2="{{ map.box[3] }}" stroke="var(--text-muted)" stroke-width="1"/>
+{% endfor %}
+{% for y in [map.star, map.starter] %}
+      <line x1="{{ map.box[0] }}" x2="{{ map.box[1] }}" y1="{{ y }}" y2="{{ y }}" stroke="var(--text-muted)" stroke-width="1"/>
+{% endfor %}
+{{ dots(map.dots) }}
+      <polyline points="{{ map.usual }}" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="6 4"/>
+{% for z in map.zones %}
+      <text x="{{ z.x }}" y="{{ z.y }}" class="zone">{{ z.label }}: {{ z.n }}</text>
+{% endfor %}
+{% for x, name in [(map.box[0], 'Low cost'), (map.cheap, 'Fair cost'), (map.dear, 'High cost')] %}
+      <text x="{{ x + 8 }}" y="{{ map.box[2] - 8 }}" class="tick" style="font-weight:700;">{{ name }}</text>
+{% endfor %}
+      <text x="{{ map.box[1] }}" y="{{ map.box[3] + 32 }}" text-anchor="end" class="tick">price paid</text>
+      <text x="{{ map.box[1] }}" y="{{ map.box[2] - 8 }}" text-anchor="end" class="tick">up: points a week</text>
+  </svg></div>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th style="min-width:130px;">Group</th><th class="num">Buys</th>{% for s in v.seasons %}<th class="num">{{ s }}</th>{% endfor %}<th class="num">Paid</th><th class="num">Points a week</th><th style="min-width:300px;">Clearest examples</th></tr></thead><tbody>
+{% for g in v.groups %}
+<tr><td><b>{{ g.label }}</b></td><td class="num">{{ g.n }}</td>{% for s in v.seasons %}<td class="num">{{ g.by_season[s] }}</td>{% endfor %}<td class="num">{{ money0(g.paid) }}</td><td class="num"><b>{{ g.points | f1 }}</b></td><td>{% for e in g.examples %}{{ e.name }} <span class="muted">{{ e.season }}, ${{ e.bid | fmt0 }} &rarr; {{ e.points | f1 }}</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+{% set j = v.jumps %}
+{% if j.rose.n %}
+  <h3>Paying for last year</h3>
+  <p class="card-sub">{{ j.rose.n }} players beat their price and then cost ${{ v.jump }} or more extra in the next draft. On average the price went from ${{ j.rose.last_bid | fmt0 }} to <b>${{ j.rose.bid | fmt0 }}</b>, and the points from {{ j.rose.last_points | f1 }} a week to <b>{{ j.rose.points | f1 }}</b>; {{ j.rose.better }} of the {{ j.rose.n }} scored more than the year before.{% if j.other.n %} The other high-cost players bought two drafts running cost ${{ j.other.bid | fmt0 }} and went from {{ j.other.last_points | f1 }} to {{ j.other.points | f1 }}.{% endif %}</p>
+  <div>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Biggest drops</th><th class="num">Year before</th><th class="num">Then</th><th>Bought by</th></tr></thead><tbody>
+{% for b in j.worst %}
+<tr{{ b.manager | user_row(user) }}><td>{{ b.name }} <span class="muted">{{ b.season }}</span></td><td class="num">${{ b.last_bid | fmt0 }} &rarr; {{ b.last_points | f1 }}</td><td class="num">${{ b.bid | fmt0 }} &rarr; <b>{{ b.points | f1 }}</b></td><td>{{ b.manager }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+{% endif %}
+  <div class="tip" hidden></div>
+<script>
+(() => {
+  // Name the buy nearest the pointer, within reach of it, on every chart of this card.
+  const card = document.currentScript.closest('.card'), tip = card.querySelector('.tip'), REACH = 16;
+  card.querySelectorAll('svg').forEach(svg => {
+    const buys = [...svg.querySelectorAll('[data-tip]')];
+    if (!buys.length) return;
+    svg.addEventListener('pointermove', e => {
+      const near = buys.map(b => { const r = b.getBoundingClientRect(); return [Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY), b]; }).reduce((a, b) => b[0] < a[0] ? b : a);
+      tip.hidden = near[0] > REACH;
+      if (tip.hidden) return;
+      const box = card.getBoundingClientRect();
+      tip.textContent = near[1].dataset.tip;
+      tip.style.left = Math.max(4, Math.min(e.clientX - box.x + 14, box.width - 250)) + 'px';
+      tip.style.top = (e.clientY - box.y + 16) + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+  });
+})();
+</script>
+{% endif %}
+</div>

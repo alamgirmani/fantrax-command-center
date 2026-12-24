@@ -1,0 +1,104 @@
+"""The real Premier League rebuilt and forecast (kbp.analytics.premier)."""
+
+import itertools
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from kbp.analytics import premier as pl
+from kbp.analytics import premier_what_if as wi
+
+CLUBS = ["A", "B", "C", "D", "E", "F"]
+LEVEL = {"A": 0.6, "B": 0.3, "C": 0.1, "D": -0.1, "E": -0.3, "F": -0.6}
+
+
+def _season(rounds, seed=1):
+    """Games between clubs whose attack and defence are both LEVEL."""
+    rng, pairs = np.random.default_rng(seed), list(itertools.permutations(CLUBS, 2))
+    rng.shuffle(pairs)
+    return [
+        {"gw": 1 + k // 3, "home": h, "away": a, "neutral": False,
+         "hg": int(rng.poisson(np.exp(0.45 + LEVEL[h] - LEVEL[a]))), "ag": int(rng.poisson(np.exp(0.2 + LEVEL[a] - LEVEL[h])))}
+        for k, (h, a) in enumerate(pairs[: 3 * rounds])
+    ]  # fmt: skip
+
+
+def _row(team, gw, goals=0, own=0, let_in=0, pos="G"):
+    return {"team": team, "gw": gw, "pos": pos, "G": goals, "OG": own, "GA": let_in, "KP": 5, "SOT": 4, "AER": 3}
+
+
+def test_results_come_from_goals_and_a_round_without_fixtures_only_when_one_pairing_fits():
+    scores = {"A": (2, 0), "B": (0, 2), "C": (1, 3), "D": (3, 1)}
+    df = pd.DataFrame([_row(c, gw, goals=g, let_in=a) for gw in (1, 2) for c, (g, a) in scores.items()])
+    named = {"A": ("B", "H"), "B": ("A", "A"), "C": ("D", "A"), "D": ("C", "H")}
+    games = pl.matches(df[df.gw == 1], {1: named})
+    assert [(g["home"], g["away"], g["hg"], g["ag"], g["neutral"]) for g in games] == [("A", "B", 2, 0, False), ("D", "C", 3, 1, False)]  # fmt: skip
+    assert pl.matches(df, {1: named})[2:] == []  # the only fit repeats a game already played
+    assert {(g["home"], g["away"]) for g in pl.matches(df[df.gw == 2].assign(gw=1), {})} == {("A", "B"), ("C", "D")}
+    level = pd.DataFrame([_row(c, 1, goals=1, let_in=1) for c in scores])
+    assert pl.matches(level, {}) == []  # every pairing fits, so none is believed
+
+
+def test_the_ratings_find_the_better_clubs_and_the_chances_add_up():
+    strengths, spread = pl.fit(_season(10), CLUBS)
+    attack, defence = strengths[2:8], strengths[8:]
+    assert np.corrcoef(attack + defence, list(LEVEL.values()))[0, 1] > 0.8 and (np.diag(spread) > 0).all()
+    win, draw, loss = pl.chances(2.0, 1.0)
+    assert win + draw + loss == pytest.approx(1) and win > loss
+    assert pl.chances(1.3, 1.3)[0] == pytest.approx(pl.chances(1.3, 1.3)[2])
+
+
+def test_every_club_still_plays_every_game_it_has_left():
+    games = _season(6)
+    games[0]["neutral"] = True  # its venue is unknown, so the return game's is too
+    left = pl.to_come(games, CLUBS)
+    assert len(left) + len(games) == 30 and sum(g["neutral"] for g in left) == 1
+    met = [tuple(sorted((g["home"], g["away"]))) for g in games + left]
+    assert all(met.count(p) == 2 for p in itertools.combinations(CLUBS, 2))
+    played = pl.seasons(games, CLUBS, 200)
+    points, places = played.points, pl.placed(played.merits)
+    now = pl._tally(games, CLUBS)
+    assert (points >= [now[c]["pts"] for c in CLUBS]).all() and (np.sort(places, axis=1) == np.arange(1, 7)).all()
+    assert (pl.seasons(games, CLUBS, 200).points == points).all()  # the same games give the same forecast
+
+
+def test_better_finishing_helps_that_club_and_nothing_changed_is_the_forecast():
+    rng = np.random.default_rng(0)
+    rate = np.full(20000, 1.5)
+    goals = rng.poisson(rate)
+    assert (wi.rescored(goals, rate, 1.0, rng) == goals).all()
+    assert (wi.rescored(goals, rate, 1.4, rng) >= goals).all() and (wi.rescored(goals, rate, 0.6, rng) <= goals).all()
+    assert [round(wi.rescored(goals, rate, k, rng).mean(), 1) for k in (0.6, 1.4)] == [0.9, 2.1]
+    s = pl.seasons(_season(6), CLUBS, 400)
+    places = pl.placed(s.merits)
+    points, place = wi._case(s, 5, 1.0, 1.0, rng)
+    assert (points == s.points[:, 5]).all() and (place == places[:, 5]).all()
+    better, higher = wi._case(s, 5, 1.6, 0.6, rng)
+    assert (better >= points).all() and better.mean() > points.mean() and (higher <= place).all()
+    assert wi._targets({"a": 0.5, "b": 0.25, "c": 0.0}, 0.3)["b"] == {"own": 1.0, "average": 1.2, "best": 2.0}
+
+
+def test_the_forecast_is_tested_on_later_weeks_only():
+    r = pl.tested(_season(10), CLUBS)
+    assert r is not None and r["games"] == 18 and 0 < r["ours"] < 0.5 and set(r["points"]) == {"ours", "pace", "level"}
+    assert pl.tested(_season(pl.FIRST), CLUBS) is None
+    assert pl._off((1.0, 0.0, 0.0), 0) == 0 and pl._off((1.0, 0.0, 0.0), 2) == 1
+
+
+def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
+    from kbp.render.tabs import premier as tab
+
+    b = board_data["premier"]
+    table = b["table"]
+    assert len(table) == 20 and not b["missing"] and b["games"] == 10 * b["through"]
+    assert sum(r["champion"] for r in table) == pytest.approx(1) and sum(r["down"] for r in table) == pytest.approx(3)
+    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["expected"] <= r["high"] for r in table)  # fmt: skip
+    assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
+    w = b["what_if"]
+    own = {r["club"]: r["cases"]["own-own"] for r in w["clubs"]}
+    assert all(own[r["club"]]["points"] == pytest.approx(r["expected"]) and own[r["club"]]["down"] == pytest.approx(r["down"]) for r in table)  # fmt: skip
+    assert all(sum(c["places"]) == pytest.approx(1, abs=0.01) and c["great"] <= c["good"] for r in w["clubs"] for c in r["cases"].values())  # fmt: skip
+    html = tab.build_page(season, board_data)
+    assert all(r["name"] in html for r in table) and "Clean sheet" in html
+    assert "Needs five weeks" in tab.build_page(season, {"premier": None})

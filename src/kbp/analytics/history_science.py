@@ -21,7 +21,6 @@ PAST = {"2024-25": "2425", "2025-26": "2526"}
 CURRENT = "2026-27"
 BIG_BID = 50.0
 EARLY_GW = 5  # "early money": the share of a season's waiver money spent by this gameweek
-TOP_SHARE = 0.2  # the priciest fifth of a draft's bids
 
 
 def rank_corr(a: Sequence[float], b: Sequence[float]) -> float | None:
@@ -64,6 +63,20 @@ def current_claims(state: SeasonState) -> list[Row]:
         {"manager": c["manager"], "gw": gameweek.number(c.get("gw")) or 0, "bid": float(c.get("bid") or 0)}
         for c in state["claim_pairs"]
     ]
+
+
+def _wired(code: str, lg: League) -> list[Row]:
+    """A past season's executed claims as {manager, club}."""
+    clubs = loaders.load_season_clubs(code)
+    done = [r for r in loaders.load_historical_claims(f"claims_{code}.csv") if r.get("Type") == "Claim" and r.get("Gameweek")]  # fmt: skip
+    return [{"manager": canon_mgr(r["Team"], lg), "club": clubs.get(r["Player"], "")} for r in done]
+
+
+def club_claims(state: SeasonState, lg: League) -> list[Row]:
+    """Every executed claim of every season as {season, manager, club}: the clubs each manager goes to the wire for."""
+    out: list[Row] = [{"season": s, **r} for s, code in PAST.items() for r in _wired(code, lg)]
+    out += [{"season": CURRENT, "manager": c["manager"], "club": c["addTeam"] or ""} for c in state["claim_pairs"]]
+    return [c for c in out if c["manager"] and c["club"] and not c["club"].startswith("(")]  # (N/A): left the league
 
 
 def habits(claims: Iterable[Row], upto: int) -> dict[Manager, Row]:
@@ -141,95 +154,3 @@ def season_points(state: SeasonState) -> dict[str, dict[str, float]]:
     latest = state["player_weeks"][-1]["stats"] if state["player_weeks"] else {}
     out[CURRENT] = {pid: float(st["FPts"]) for pid, st in latest.items()}
     return out
-
-
-def _per_point(picks: Sequence[Row]) -> float | None:
-    pts = sum(p["pts"] for p in picks)
-    return round(sum(p["bid"] for p in picks) / pts, 2) if pts > 0 else None
-
-
-def _corr(xs: Sequence[float], ys: Sequence[float]) -> float | None:
-    if len(xs) < 3 or len(set(xs)) < 2 or len(set(ys)) < 2:
-        return None
-    return round(float(np.corrcoef(xs, ys)[0, 1]), 2)
-
-
-def pricing(picks: Sequence[Row]) -> Row:
-    """One draft priced against the points its picks scored: dollars per point by position and for the priciest
-    fifth of bids against the rest, and how well price predicted points."""
-    if not picks:
-        return {}
-    cut = sorted(p["bid"] for p in picks)[int(len(picks) * (1 - TOP_SHARE))]
-    return {
-        "picks": len(picks),
-        "by_pos": {pos: _per_point([p for p in picks if p["pos"] == pos]) for pos in ("G", "D", "M", "F")},
-        **_tiers(picks, cut),
-        "r": _corr([p["bid"] for p in picks], [p["pts"] for p in picks]),
-    }
-
-
-def _tiers(picks: Sequence[Row], cut: float) -> Row:
-    """Dollars per point for bids at or above `cut` and for the rest."""
-    return {
-        "top": _per_point([p for p in picks if p["bid"] >= cut]),
-        "rest": _per_point([p for p in picks if p["bid"] < cut]),
-        "top_cut": cut,
-    }
-
-
-def _repeat_share(mine: Sequence[Row], before: set[tuple[Manager, str]], spend: float) -> float:
-    return round(sum(d["bid"] for d in mine if (d["manager"], d["pid"]) in before) / spend, 2)
-
-
-def _owned(drafts: Sequence[Row], seasons: Sequence[str]) -> dict[str, set[tuple[Manager, str]]]:
-    return {s: {(d["manager"], d["pid"]) for d in drafts if d["season"] == s} for s in seasons}
-
-
-def _loyalty_row(m: Manager, drafts: Sequence[Row], seasons: Sequence[str]) -> Row:
-    owned = _owned(drafts, seasons)
-    row: Row = {"manager": m, "repeat": {}, "club": {}}
-    for i, s in enumerate(seasons):
-        mine = [d for d in drafts if d["season"] == s and d["manager"] == m]
-        spend = sum(d["bid"] for d in mine)
-        if not spend:
-            continue
-        row["club"][s] = _top_club(mine, spend)
-        if i:
-            row["repeat"][s] = _repeat_share(mine, owned[seasons[i - 1]], spend)
-    return row
-
-
-def loyalty(drafts: Sequence[Row], managers: Sequence[Manager]) -> list[Row]:
-    """Per manager and draft: the share of spend on players the manager drafted the season before, and the club
-    that took the largest share of spend."""
-    seasons = sorted({d["season"] for d in drafts})
-    return [_loyalty_row(m, drafts, seasons) for m in managers]
-
-
-def _top_club(picks: Sequence[Row], spend: float) -> Row:
-    by: dict[str, float] = defaultdict(float)
-    for p in picks:
-        by[p["club"]] += p["bid"]
-    club = max(by, key=lambda c: by[c])
-    return {"club": club, "share": round(by[club] / spend, 2)}
-
-
-def auction(state: SeasonState, lg: League) -> Row | None:
-    """The auction board: each draft priced against its points, and each manager's loyalty."""
-    drafts = loaders.load_drafts(lg)
-    if not drafts:
-        return None
-    pts = season_points(state)
-    seasons = sorted({d["season"] for d in drafts})
-    priced = {
-        s: pricing([{**d, "pts": pts.get(s, {}).get(d["pid"], 0.0)} for d in drafts if d["season"] == s])
-        for s in seasons
-    }
-    return {
-        "seasons": seasons,
-        "current": CURRENT,
-        "through_gw": int(state["meta"]["elapsed_gw"]),
-        "pricing": priced,
-        "loyalty": loyalty(drafts, lg.managers),
-        "top_share": TOP_SHARE,
-    }

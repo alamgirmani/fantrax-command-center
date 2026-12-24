@@ -1,0 +1,90 @@
+"""The price ladder and the going price (kbp.analytics.auction_going)."""
+
+import numpy as np
+import pytest
+
+from kbp.analytics import auction_curves, auction_prices
+from kbp.analytics import auction_going as go
+from tests.test_auction_prices import DRAFTS, SEASONS, SIZE, TEAMS
+
+LADDER = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
+
+
+def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
+    # the ladder does not care who was named when
+    bids = auction_curves.price_at(LADDER, range(1, 100))
+    c = go.ladder(np.random.default_rng(0).permutation(bids).tolist())
+    assert (c["start"], c["pace"], c["shape"]) == pytest.approx((500, 12, 0.7), rel=0.01) and c["follows"] > 0.999
+    assert go.ladder([5.0, 4.0]) is None
+
+    # every player takes the rung of his place
+    place = go.places({"b": 5.0, "a": 9.0, "c": 5.0})
+    assert place == {"a": 1, "b": 2, "c": 3}  # level players in a fixed order
+    assert go.rungs(place, LADDER)["a"] == auction_curves.price_at(LADDER, [1])[0]
+
+    # the rooms view counts for more than ours
+    place = go.room_places({"star": 300.0, "ours": 5.0, "mid": 50.0}, {"star": 10.0, "ours": 90.0, "mid": 50.0})
+    assert place["star"] < place["ours"]
+
+    # the board says when the dearest came up
+    ladders = auction_prices._ladders(DRAFTS)
+    assert [r["season"] for r in ladders] == list(SEASONS) and all(len(r["bids"]) == TEAMS * SIZE for r in ladders)
+    assert all(1 <= r["named"] <= TEAMS * SIZE and 0 <= r["cheap"] <= TEAMS * SIZE for r in ladders)
+
+
+def test_the_moment_is_learned_from_the_other_drafts():
+    # the moment counts the better ones of his kind still to come
+    pid = lambda n, pos, bid, pick: {"pid": n, "pos": pos, "bid": bid, "pick": pick}  # noqa: E731
+    picks = [pid("a", "F", 200, 1), pid("b", "M", 90, 2), pid("d", "D", 30, 3), pid("unknown", "M", 9, 4)]
+    rung = {"a": 100.0, "b": 80.0, "star": 300.0, "d": 40.0, "back": 60.0}
+    pos = {"a": "F", "b": "M", "star": "F", "d": "D", "back": "D"}
+    a, b, d = go.moments(picks, dict.fromkeys(rung, 1), rung, pos)
+    assert (a["better"], b["better"], d["better"]) == (1, 1, 1)  # the star never came; for d only the other defender
+    assert (a["stage"], a["gone"], b["gone"]) == (0.25, 0, 0) and (d["stage"], d["bid"]) == (0.75, 30)
+
+    # the model finds what the moment did
+    model = go.learn(_sales([-0.3, -2.0, 0.3], noise=0.1))
+    assert model["beta"] == pytest.approx([-0.3, -2.0, 0.3], abs=0.08)
+    assert go.price(model, 100, 0.0, 500) == 100 + model["caps"][go.tier(100)]  # no further than past drafts bear out
+    assert [go.tier(v) for v in (1, 10, 11, 200)] == [0, 0, 1, 3]
+    assert go.overs([(5, 25), (200, 260), (200, 100)], [50]) == [[20], [40], [40], [60]]  # an empty tier takes them all
+    early, late = (go.price(model, 200, s, 0) for s in (0.05, 0.6))
+    assert early > late and go.price(model, 200, 0.3, 5) > go.price(model, 200, 0.3, 0)
+    assert go.price(model, 0.5, 1.0, 0) == 1.0
+    rng = np.random.default_rng(2)
+    assert np.std(np.log([go.surprise(rng, model, 200.0) for _ in range(300)])) == pytest.approx(0.1, abs=0.05)
+
+    # a draft is tested by the others only
+    sales = {"a": _sales([-0.3, -2.0, 0.3]), "b": _sales([-0.3, -2.0, 0.3], n=300)}
+    a, b = go.tested(sales, {k: {s["pid"]: 50.0 for s in v} for k, v in sales.items()})
+    assert (a["season"], b["n"]) == ("a", 300) and a["miss"] < a["old_miss"] and a["stars"][2] == 50.0
+    assert go.tested({"a": sales["a"]}, {}) == []
+    cheap = [{**s, "bid": 5.0} for s in sales["a"]]
+    assert go._record("a", cheap, go.learn(cheap), dict.fromkeys(range(400), 1.0))["stars"] == [None, None, None]
+
+    # the groups of the tables hold every dear sale
+    sales = [{**s, "gone": k % 10} for k, s in enumerate(_sales([-0.3, -2.0, 0.3]))]
+    t = go.timing(sales, go.learn(sales))
+    dear = sum(s["rung"] >= go.SHOWN for s in sales)
+    assert sum(g["n"] for g in t["stages"]) == sum(g["n"] for g in t["gone"]) == dear
+    assert t["stages"][0]["paid"] > t["stages"][-1]["paid"]
+
+
+def _sales(beta, n=400, noise=0.0):
+    rng, out = np.random.default_rng(1), []
+    for _ in range(n):
+        stage, ahead, rung = rng.random(), int(rng.integers(0, 8)), float(rng.uniform(20, 400))
+        bid = go.price({"beta": beta, "caps": [1e3] * 4}, rung, stage, ahead) * np.exp(rng.normal(0, noise))
+        out.append(
+            {
+                "pid": len(out),
+                "pos": "F",
+                "stage": stage,
+                "better": ahead,
+                "gone": 0,
+                "place": 1,
+                "rung": rung,
+                "bid": bid,
+            }
+        )
+    return out

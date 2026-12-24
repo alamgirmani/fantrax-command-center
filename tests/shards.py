@@ -3,39 +3,31 @@
 
 from collections.abc import Iterable
 
-# Seconds measured on GitHub's machines, for the units that take long enough to matter; anything not listed counts as DEFAULT.
+# Seconds measured with four groups running side by side, for the units that take long enough to matter; anything not listed counts as DEFAULT.
 # Each CI group prints its slowest tests: refresh these when one group runs well behind the others.
 DEFAULT = 2
 SECONDS = {
-    "cards": 125,
-    "test_build.py::test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one": 102,
-    "test_replay.py": 100,
-    "test_build.py::test_a_changed_input_rebuilds_its_card_and_everything_built_on_it": 75,
-    "test_build.py::test_the_built_shell_passes_the_guards": 68,
-    "test_build.py::test_every_target_writes_its_output": 48,
-    "test_cli.py": 45,
-    "test_weekly.py": 45,
+    "cards": 145,
+    "test_build.py": 140,
+    "test_replay.py": 107,
+    "test_weekly.py": 63,
+    "test_matchup_backtest.py": 51,
+    "test_cli.py": 48,
     "test_state.py": 35,
-    "test_build.py::test_a_lost_output_is_rebuilt_even_when_its_stamp_matches": 30,
-    "test_build.py::test_outputs_no_current_card_produces_are_deleted": 30,
-    "test_build.py::test_a_card_that_reads_an_undeclared_file_fails_the_build_and_leaves_no_stamp": 30,
-    "test_matchup_backtest.py": 21,
-    "test_shell.py": 20,
-    "test_migrations.py": 15,
-    "test_build.py::test_the_state_is_folded_from_checkpoints_and_force_drops_them": 12,
-    "test_catch_up.py": 12,
-    "test_forecasts.py": 8,
-    "test_invariants.py": 8,
-    "test_quality.py": 8,
+    "test_forecasts.py": 19,
+    "test_migrations.py": 19,
+    "test_quality.py": 11,
+    "test_golden.py": 10,
+    "test_invariants.py": 9,
+    "test_catch_up.py": 8,
+    "test_charts.py": 5,
 }
 
 
-def unit(file: str, test: str, card_files: set[str]) -> str:
-    """What has to stay together: a file, as its tests share fixtures; every file that uses `board_data`, which takes
-    a minute to compute once; and, in test_build.py, each test on its own, as they are slow and share nothing."""
-    if file in card_files:
-        return "cards"
-    return f"{file}::{test}" if file == "test_build.py" else file
+def unit(file: str, card_files: set[str]) -> str:
+    """What has to stay together: a file, as its tests share fixtures and what they built; and every file that uses
+    `board_data`, which takes a minute to compute once."""
+    return "cards" if file in card_files else file
 
 
 def deal(units: Iterable[str], n: int) -> dict[str, int]:

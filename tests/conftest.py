@@ -19,6 +19,16 @@ os.environ["KBP_ROOT"] = str(_root)  # must happen before the first `import kbp`
 GOLDEN = HERE / "fixtures" / "golden"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _short_simulations():
+    """The auction played a few times instead of hundreds: no test reads its odds, and a full run takes a minute of
+    every build."""
+    from kbp.analytics import auction_sim
+
+    auction_sim.SIMS = auction_sim.CHECKS = 6  # type: ignore[misc]
+    auction_sim.PLANS = 2  # type: ignore[misc]
+
+
 def pytest_addoption(parser):
     parser.addoption("--shard", metavar="K/N", help="run the K-th of N groups of about equal length (tests/shards.py)")
 
@@ -30,7 +40,7 @@ def pytest_collection_modifyitems(config, items):
 
     k, n = shards.parse(config.getoption("--shard"))
     card_files = {i.path.name for i in items if "board_data" in i.fixturenames}
-    units = {i: shards.unit(i.path.name, i.originalname, card_files) for i in items}
+    units = {i: shards.unit(i.path.name, card_files) for i in items}
     group = shards.deal(units.values(), n)
     config.hook.pytest_deselected(items=[i for i in items if group[units[i]] != k])
     items[:] = [i for i in items if group[units[i]] == k]

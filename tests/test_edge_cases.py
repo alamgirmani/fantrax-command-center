@@ -22,20 +22,19 @@ def test_failed_bid_with_no_date_or_no_winner_is_reported_without_a_rival():
     assert out["numMisses"] == 3 and out["totalBidOnMisses"] == 14.0
 
 
-def test_date_gaps_cope_with_datetimes_garbage_and_missing_values():
+def test_dates_and_games_that_cannot_be_read():
+    # date gaps cope with datetimes garbage and missing values
     assert claims._dt_diff_seconds("2026-09-01 00:00", "2026-09-01 00:01") == 60
     assert claims._dt_diff_seconds(datetime(2026, 9, 1), "2026-09-01") == 0  # type: ignore[arg-type]
     assert claims._dt_diff_seconds("not a date", "2026-09-01") == float("inf")
     assert claims._dt_diff_seconds(None, "2026-09-01") == float("inf")
 
-
-def test_a_stats_row_without_a_readable_games_played_has_no_game_count():
+    # a stats row without a readable games played has no game count
     assert flips._raw_gp({"raw": {"GP": "n/a"}}) is None  # type: ignore[typeddict-item]
     assert flips._raw_gp({"raw": None}) is None  # type: ignore[typeddict-item]
     assert flips._raw_gp({"raw": {"GP": "3"}}) == 3.0  # type: ignore[typeddict-item]
 
-
-def test_games_played_in_a_week_needs_both_cumulative_readings():
+    # games played in a week needs both cumulative readings
     def week(gp):
         return {"stats": {"p": {"raw": {"GP": gp}}}} if gp is not None else {"stats": {}}
 

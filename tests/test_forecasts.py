@@ -20,15 +20,15 @@ def _week(gw, *games):
     return {"gw": gw, "through_gw": int(gw[2:]) - 1, "made_on": "2026-12-01", "games": list(games)}
 
 
-def test_a_result_is_read_from_either_side_of_the_matchup():
+def test_the_record_scores_what_is_settled():
+    # a result is read from either side of the matchup
     matchups = {GwLabel("GW1"): [_match(A, 90.0, B, 80.0), _match(C, 70.0, D, 70.0)]}
     assert forecasts.result(matchups, GwLabel("GW1"), A, B) == 1.0
     assert forecasts.result(matchups, GwLabel("GW1"), B, A) == 0.0
     assert forecasts.result(matchups, GwLabel("GW1"), C, D) == 0.5
     assert forecasts.result(matchups, GwLabel("GW2"), A, B) is None
 
-
-def test_the_record_scores_settled_games_and_lists_pending_weeks():
+    # the record scores settled games and lists pending weeks
     log = [
         _week(
             "GW1", {"a": A, "b": B, "players": 0.8, "history": 0.5}, {"a": C, "b": D, "players": 0.3, "history": 0.6}
@@ -44,8 +44,7 @@ def test_the_record_scores_settled_games_and_lists_pending_weeks():
     assert history == {"method": "history", "brier": round((0.5**2 + 0.6**2) / 2, 4), "called": 1, "right": 0}
     assert [g["gw"] for g in rec["mine"]] == ["GW1"]
 
-
-def test_an_empty_log_scores_nothing():
+    # an empty log scores nothing
     rec = forecasts.score([], {}, A)
     assert rec["settled_games"] == 0 and rec["methods"] == [] and rec["logged_weeks"] == []
 

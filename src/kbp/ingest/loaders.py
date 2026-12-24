@@ -288,15 +288,17 @@ def load_season_categories(code: str, folder: Path = REFERENCE / "stats_2627") -
 
 
 def load_drafts(lg: League, path: Path = REFERENCE / "drafts_2024_2027.csv") -> list[Row]:
-    """Every auction pick of the three drafts: {season, manager, pid, pos, club, bid}; empty without the file."""
+    """Every auction pick of the three drafts: {season, pick, manager, pid, name, pos, club, bid}; empty without the file."""
     if not path.exists():
         return []
     with open(path, encoding="utf-8") as f:
         return [
             {
                 "season": r["Season"],
+                "pick": int(r["Pick"]),
                 "manager": canon_mgr(r["Fantasy Team"], lg),
                 "pid": r["PlayerID"],
+                "name": r["Player"],
                 "pos": (r["Pos"] or "")[:1],
                 "club": r["Team"],
                 "bid": to_float(r["Bid"], 0.0),
@@ -315,6 +317,16 @@ def load_season_players(code: str, folder: Path = REFERENCE) -> dict[str, tuple[
         return {
             r["PlayerID"]: ((r.get("Position") or "M")[:1], to_float(r.get("FPts"), 0.0)) for r in csv.DictReader(f)
         }
+
+
+def load_season_clubs(code: str) -> dict[str, str]:
+    """{player's name: his club} in a past season (`2425`, `2526`), as the claims exports name them; empty without
+    its players file."""
+    path = REFERENCE / f"players_{code}.csv"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["Player"]: r["Team"] for r in csv.DictReader(f)}
 
 
 def load_season_fpts(code: str) -> dict[str, float] | None:

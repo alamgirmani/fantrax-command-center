@@ -24,6 +24,7 @@ from kbp.records import Row, SeasonState
 DECAY = 0.25  # weight of a season relative to the one after it, for points per game
 SHRINK_GAMES = 4.0  # games of the position mean added to every player's record
 AVAIL_DECAY = 0.1  # the same for availability: the most recent season dominates
+LONG_DECAY = 0.5  # the same for the rate over a longer run, which every season has a say in
 PAST_WEEKS = 38
 PAST_SEASONS = ("2526", "2425")  # newest first; files in data/reference/stats_2627
 TOP_MOVERS = 10
@@ -52,6 +53,15 @@ def current_lines(state: SeasonState, departed: Collection[str] = ()) -> dict[st
         for pid, st in state["player_weeks"][-1]["stats"].items()
         if st.get("name") not in departed
     }
+
+
+def idle(state: SeasonState) -> dict[str, int]:
+    """{pid: gameweeks since he last played}, for everybody in the latest stats export."""
+    weeks = [w["stats"] for w in state["player_weeks"]]
+    if not weeks:
+        return {}
+    games = {pid: [_num(w[pid].get("GP")) if pid in w else 0.0 for w in weeks] for pid in weeks[-1]}
+    return {str(pid): sum(n >= seen[-1] for n in seen) - (1 if seen[-1] else 0) for pid, seen in games.items()}
 
 
 def position_means(seasons: Sequence[Mapping[str, Row]]) -> dict[str, float]:
@@ -86,10 +96,12 @@ def _availability(pid: str, sources: Sequence[tuple[Mapping[str, Row], float, in
 def project(
     current: Mapping[str, Row], past: Sequence[Mapping[str, Row]], weeks_so_far: int, season_gws: int
 ) -> dict[str, Row]:
-    """{pid: {name, team, pos, ppg, avail, points}} for everyone in `current`. `past` is newest first."""
+    """{pid: {name, team, pos, ppg, avail, rate, points}} for everyone in `current`. `past` is newest first.
+    `rate` is his points a game over a longer run, in which every season has a say."""
     ladder = [current, *past]
     rate_src = [(s, DECAY**i) for i, s in enumerate(ladder)]
     avail_src = [(s, AVAIL_DECAY**i, weeks_so_far if i == 0 else PAST_WEEKS) for i, s in enumerate(ladder)]
+    long_src = [(s, LONG_DECAY**i) for i, s in enumerate(ladder)]
     means = position_means(ladder)
     out: dict[str, Row] = {}
     for pid, now in current.items():
@@ -101,9 +113,25 @@ def project(
             "pos": now["pos"],
             "ppg": round(ppg, 2),
             "avail": round(avail, 3),
+            "rate": round(_ppg(pid, now["pos"], long_src, means.get(now["pos"], 0.0)), 2),
             "points": round(ppg * avail * season_gws, 1),
         }
     return out
+
+
+def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[str, Row]:
+    """The projection with what the stats cannot know: a player named in `known` keeps only the share of the season he
+    can play ({plays, note}: a move abroad, a ban, a long injury), and carries the note."""
+    return {
+        pid: {
+            **p,
+            "points": round(p["points"] * k["plays"], 1),
+            "note": k["note"],
+        }
+        if (k := known.get(p["name"]))
+        else p
+        for pid, p in projected.items()
+    }
 
 
 def movers(projected: Mapping[str, Row], preseason: Mapping[str, float], n: int = TOP_MOVERS) -> Row:
@@ -123,13 +151,14 @@ def board(
     preseason: Mapping[str, float],
     season_gws: int,
     departed: Collection[str] = (),
+    known: Mapping[str, Row] | None = None,
 ) -> Row | None:
     """The projection board: every player's next-season points, and the biggest movers since the pre-season."""
     current = current_lines(state, departed)
     weeks = int(state["meta"].get("elapsed_gw") or 0)
     if not current or not weeks:
         return None
-    projected = project(current, past, weeks, season_gws)
+    projected = with_known(project(current, past, weeks, season_gws), known or {})
     return {
         "through_gw": weeks,
         "season_gws": season_gws,

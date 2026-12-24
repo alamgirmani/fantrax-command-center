@@ -1,0 +1,78 @@
+"""The shared charts (kbp.render.charts) and the script every page carries (templates/page.js)."""
+
+import re
+
+from kbp.analytics import behaviour_board as bb
+from kbp.render import charts
+from kbp.render.jinja_env import TEMPLATES
+
+ROWS = [{"n": "A&B", "v": 4.0, "w": {"lo": 1, "hi": 6}}, {"n": "Me", "v": -2.0, "w": {"lo": -3, "hi": 0}}, {"n": "none", "v": None}]  # fmt: skip
+
+
+def test_bars_ranges_and_pairs_draw_what_the_rows_say():
+    html = charts.bars(ROWS, "n", "v", "Title", user="Me")
+    assert "A&amp;B: 4.0" in html and "none" not in html and html.count("ch-row me") == 1
+    assert "left:33.3%;width:66.7%" in html and 'ch-bar down" style="left:0.0%;width:33.3%' in html  # one shared zero
+    band = charts.ranges(ROWS, "n", "w.lo", "v", "w.hi", "T")
+    assert "most likely 1 to 6" in band and band.count("ch-band") == 2
+    two = [{"n": "x", "a": 2.0, "b": 5.0}]
+    assert ">+3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T")
+    assert ">-3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T", lead=True)
+    assert ">+0<" in charts.pairs([{"n": "x", "a": 2.2, "b": 2.0}], "n", "a", "b", ("a", "b"), "T", fmt="0")  # never -0
+    split = charts.shares([{"n": "g", "x": 0.95, "y": 0.05}], "n", [("x", "win"), ("y", "loss")], "T")
+    assert ">95%<" in split and ">5%<" not in split and "loss 5%" in split  # too thin for its number: pointing tells it
+
+
+def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():
+    told = [{"name": n, "points": [(1, 0), (2, k)]} for k, n in enumerate(("a", "Me", "c"), 1)]
+    html = charts.lines(told, "week", "points", "T", user="Me")
+    assert html.count("ch-line ch-rest") == 2 and html.rindex("ch-line ch-mine") > html.rindex("ch-line ch-rest")
+    assert charts.lines(told, "week", "points", "T").count("<polyline") == 3
+    dots = [{"n": f"club {k}", "x": 1 + k / 1000, "y": 1.0} for k in range(4)] + [{"n": "far", "x": 9, "y": 9}]
+    html = charts.scatter(dots, "n", "x", "y", "x", "y", "T", middle=(5, 5), corners=["p", "q", "r", "s"])
+    heights = [float(y) for y in re.findall(r'class="ch-who" x="[\d.]+"[^>]* y="([\d.]+)"', html)][:4]
+    assert len(set(heights)) == 4 and html.count("ch-corner") == 4
+    assert all(charts.PLOT[0] <= float(x) <= charts.PLOT[1] for x in re.findall(r'ch-spot" cx="([\d.]+)"', html))
+
+
+def test_nothing_to_draw_draws_nothing():
+    calls = [charts.bars([], "n", "v", "T"), charts.ranges([], "n", "a", "b", "c", "T"), charts.lines([], "x", "y", "T"),
+             charts.pairs([], "n", "a", "b", ("a", "b"), "T"), charts.shares([], "n", [("a", "a")], "T"),
+             charts.scatter([], "n", "x", "y", "x", "y", "T")]  # fmt: skip
+    assert set(calls) == {""} and charts.wash(0) == charts.wash(None) == "" and "s-down" in charts.wash(-1)
+
+
+def test_the_managers_fall_into_four_kinds_at_the_leagues_middle():
+    rows = [{"manager": m, "moves": v, "paid": p, "average": a} for m, v, p, a in
+            (("a", 40, 0.9, 100), ("b", 30, 0.1, 90), ("c", 5, 0.8, 80), ("d", 4, 0.2, 70))]  # fmt: skip
+    k = bb.kinds(rows)
+    assert [g["managers"] for g in k["groups"]] == [["a"], ["b"], ["c"], ["d"]] and k["groups"][0]["average"] == 100
+    assert bb.kinds([])["groups"] == []
+
+
+PAGE = """<div class="card"><div class="views"><button class="chip-btn on" data-view="one">1</button><button class="chip-btn" data-view="two">2</button></div>
+<p data-panel="one">one</p><p data-panel="two" hidden>two</p></div><div class="ch"><b data-tip="the details">mark</b></div>
+<table class="data-table" id="t"><thead><tr><th>Name</th><th>Money</th><th>Change</th></tr></thead><tbody>
+<tr><td>GW10</td><td>$1,200</td><td>-3.5</td></tr><tr><td>GW9</td><td>$90</td><td>+2</td></tr><tr><td>GW1</td><td>&mdash;</td><td>\u22124</td></tr></tbody></table>
+<table class="data-table" id="odd"><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td colspan="2">x</td></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>"""  # fmt: skip
+
+
+def test_a_heading_sorts_its_table_and_a_button_changes_the_view():
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.set_content(f"{PAGE}<script>{(TEMPLATES / 'page.js').read_text(encoding='utf-8')}</script>")
+        order = "[...document.querySelectorAll('#t tbody tr')].map(r => r.cells[0].textContent)"
+        for heading, first, second in ((1, ["GW10", "GW9", "GW1"], ["GW9", "GW10", "GW1"]), (2, ["GW9", "GW10", "GW1"], ["GW1", "GW10", "GW9"]), (0, ["GW1", "GW9", "GW10"], ["GW10", "GW9", "GW1"])):  # fmt: skip
+            page.locator("#t th").nth(heading).click()
+            assert page.evaluate(order) == first  # numbers from the highest, names from A; a blank stays last
+            page.locator("#t th").nth(heading).press("Enter")
+            assert page.evaluate(order) == second
+        assert page.locator("[data-sorts]").count() == 1  # a table with a joined cell is left alone
+        page.click("[data-view=two]")
+        assert page.locator("[data-panel=two]").is_visible() and not page.locator("[data-panel=one]").is_visible()
+        page.hover("[data-tip]")
+        assert page.inner_text(".ch-tip") == "the details"
+        browser.close()

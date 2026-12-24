@@ -19,7 +19,8 @@ def row(player, was, now, when="Mon Sep 14, 2026, 9:00AM", manager="Emperors Uni
     return f'"{player}","ARS","M","{manager}","{was}","{now}","{when}","3"\n'
 
 
-def test_moves_in_the_same_minute_pair_into_swaps_in_the_logs_order():
+def test_moves_pair_into_swaps_but_the_autosub_batch_does_not():
+    # moves in the same minute pair into swaps in the logs order
     changes = lineup_log.parse_lineup_log(
         HEADER
         + row("In1", "Bench", "Active")
@@ -34,6 +35,18 @@ def test_moves_in_the_same_minute_pair_into_swaps_in_the_logs_order():
     names = {"In1": "a", "Out1": "b", "In2": "c", "Out2": "d", "Lone": "e", "Out3": "f"}  # Ghost cannot be named
     swaps = edge_edits.pair_swaps(changes, lambda name, club: names.get(name))
     assert sorted(swaps) == [("Emperors United", 3, "a", "b"), ("Emperors United", 3, "c", "d")]
+
+    # moves made by fantraxs autosub batch are not swaps
+    changes = lineup_log.parse_lineup_log(
+        HEADER
+        + row("SubIn", "Bench", "Active", when="Tue Sep 15, 2026, 5:11AM")  # the week's last minute, small hours
+        + row("SubOut", "Active", "Bench", when="Tue Sep 15, 2026, 5:11AM")
+        + row("In1", "Bench", "Active")
+        + row("Out1", "Active", "Bench"),
+        LEAGUE,
+    )
+    names = {"SubIn": "s", "SubOut": "t", "In1": "a", "Out1": "b"}
+    assert edge_edits.pair_swaps(changes, lambda name, club: names.get(name)) == [("Emperors United", 3, "a", "b")]
 
 
 def _players_of_week(state, i):
@@ -79,12 +92,14 @@ def test_swap_quality_waits_for_enough_swaps(state, swaps, monkeypatch):
     assert edge_edits.swap_quality(state, swaps) is None
 
 
-@pytest.mark.parametrize(
-    ("n", "lo", "hi", "read"),
-    [(3, 1.0, 2.0, "few"), (20, 0.5, 3.0, "gains"), (20, -3.0, -0.5, "loses"), (20, -1.0, 1.0, "unclear")],
-)
-def test_a_manager_is_read_from_his_interval(n, lo, hi, read):
-    assert edge_edits._read(n, lo, hi) == read
+def test_a_manager_is_read_from_his_interval():
+    for n, lo, hi, read in [
+        (3, 1.0, 2.0, "few"),
+        (20, 0.5, 3.0, "gains"),
+        (20, -3.0, -0.5, "loses"),
+        (20, -1.0, 1.0, "unclear"),
+    ]:
+        assert edge_edits._read(n, lo, hi) == read
 
 
 def test_bench_rescue_adds_up_per_manager(state):
@@ -111,30 +126,3 @@ def test_the_newest_lineup_log_is_loaded_and_none_is_empty(lg, tmp_path):
     shutil.copy(LOG, tmp_path / "gw09" / "lineup_log_cumulative.csv")
     assert loaders.load_lineup_log(lg, tmp_path)
     assert loaders.load_lineup_log(lg, tmp_path / "none") == []
-
-
-def test_the_edge_lab_tab_shows_both_cards(season, board_data, swaps):
-    import copy
-    import json
-
-    from kbp.boards import to_json
-    from kbp.render.tabs import swot_behavior
-
-    data = copy.deepcopy(board_data)
-    data["edge_lab"]["swaps"] = json.loads(to_json(edge_edits.swap_quality(season.state, swaps)))
-    html = swot_behavior.build_page(season, data)
-    assert "Do lineup swaps pick the better player?" in html and "What does the bench give back?" in html
-    assert "None<" not in html and ">None" not in html and "{{" not in html
-
-
-def test_moves_made_by_fantraxs_autosub_batch_are_not_swaps():
-    changes = lineup_log.parse_lineup_log(
-        HEADER
-        + row("SubIn", "Bench", "Active", when="Tue Sep 15, 2026, 5:11AM")  # the week's last minute, small hours
-        + row("SubOut", "Active", "Bench", when="Tue Sep 15, 2026, 5:11AM")
-        + row("In1", "Bench", "Active")
-        + row("Out1", "Active", "Bench"),
-        LEAGUE,
-    )
-    names = {"SubIn": "s", "SubOut": "t", "In1": "a", "Out1": "b"}
-    assert edge_edits.pair_swaps(changes, lambda name, club: names.get(name)) == [("Emperors United", 3, "a", "b")]

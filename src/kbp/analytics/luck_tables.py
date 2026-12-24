@@ -48,6 +48,12 @@ def week_scores(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Scores:
     return dict(sorted(out.items(), key=lambda kv: gameweek.number(kv[0]) or 0))
 
 
+def averages(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> dict[str, float]:
+    """Each manager's average score over the weeks."""
+    scores = week_scores(matchups_by_gw)
+    return {m: statistics.fmean(w[m] for w in scores.values()) for m in next(iter(scores.values()), {})}
+
+
 def _result(mine: float, theirs: float) -> str:
     return "w" if mine > theirs else ("d" if mine == theirs else "l")
 

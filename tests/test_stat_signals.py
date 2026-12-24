@@ -35,20 +35,38 @@ def model():
     return ss.fit(BEFORE, AFTER)
 
 
-def test_both_fits_need_enough_players_in_both_seasons(model):
+def test_the_fits_lean_on_what_repeats(model):
+    # both fits need enough players in both seasons
     assert model["n"] == 80 and len(model["points"]["beta"]) == 4 and len(model["stats"]["beta"]) == 4 + len(ss.CATS)
     assert ss.fit(BEFORE, {"x": _player(1)}) is None
 
-
-def test_the_stats_fit_leans_on_the_category_that_repeats(model):
+    # the stats fit leans on the category that repeats
     hi, lo = dict(BEFORE["p9"]), dict(BEFORE["p9"])  # same points, one made of key passes, one of goals
     hi.update(KP=10.0, G=0.0, pts=2 * 10.0 + 2 * hi["SOT"] + 6 * hi["AT"])
     lo.update(KP=0.0, G=20 / 9, pts=hi["pts"])
     assert ss.say(model, hi)[0] == pytest.approx(ss.say(model, lo)[0])  # points say the same
     assert ss.say(model, hi)[1] > ss.say(model, lo)[1]  # the stats prefer the creator
 
+    # this seasons test compares the flags with what came after
+    first = {pid: {**p, "gp": 6.0} for pid, p in BEFORE.items()}
+    last = {pid: {**p, **{k: p[k] * 2 for k in ("gp", "pts", "KP", "G", "SOT", "AT")}} for pid, p in first.items()}
+    t = ss.test(model, first, last)
+    assert t["n"] == 80 and t["all"] == pytest.approx(0.0) and t["up"] == pytest.approx(0.0)  # nothing changed
+    assert set(t["flags"]) == {"hot finisher", "cold finisher", "creating without assists"}
+    assert ss.test(model, first, {}) is None
 
-def test_flags_split_shooters_by_conversion_and_creators_by_assists():
+    # the board lists players by what the stats add
+    names = {pid: {"name": pid.upper(), "team": "X", "owner": "wire"} for pid in AFTER}
+    b = ss.board([BEFORE, AFTER], AFTER, AFTER, "GW7", names)
+    assert b["fit_n"] == 80 and b["middle"] == "GW7"
+    assert all(r["gap"] > 0 for r in b["up"]) and all(r["gap"] < 0 for r in b["down"])
+    assert [r["gap"] for r in b["up"]] == sorted((r["gap"] for r in b["up"]), reverse=True)
+    assert all(r["stats_say"] - r["points_say"] == pytest.approx(r["gap"], abs=0.02) for r in b["up"])
+    assert ss.board([AFTER], AFTER, AFTER, "GW7", names) is None
+
+
+def test_flags_and_snapshots():
+    # flags split shooters by conversion and creators by assists
     players = {
         f"s{i}": {"pos": "F", "gp": 10.0, "pts": 0.0, "SOT": 30.0, "G": float(i), "KP": 1.0, "AT": 0.0}
         for i in range(9)
@@ -65,27 +83,7 @@ def test_flags_split_shooters_by_conversion_and_creators_by_assists():
     assert "creating without assists" in fl["c0"] and "c8" not in fl
     assert ss.flags({"a": players["s0"]}) == {} and "g" not in ss.flags(players | {"g": {**players["s8"], "pos": "G"}})
 
-
-def test_this_seasons_test_compares_the_flags_with_what_came_after(model):
-    first = {pid: {**p, "gp": 6.0} for pid, p in BEFORE.items()}
-    last = {pid: {**p, **{k: p[k] * 2 for k in ("gp", "pts", "KP", "G", "SOT", "AT")}} for pid, p in first.items()}
-    t = ss.test(model, first, last)
-    assert t["n"] == 80 and t["all"] == pytest.approx(0.0) and t["up"] == pytest.approx(0.0)  # nothing changed
-    assert set(t["flags"]) == {"hot finisher", "cold finisher", "creating without assists"}
-    assert ss.test(model, first, {}) is None
-
-
-def test_the_board_lists_players_by_what_the_stats_add(model):
-    names = {pid: {"name": pid.upper(), "team": "X", "owner": "wire"} for pid in AFTER}
-    b = ss.board([BEFORE, AFTER], AFTER, AFTER, "GW7", names)
-    assert b["fit_n"] == 80 and b["middle"] == "GW7"
-    assert all(r["gap"] > 0 for r in b["up"]) and all(r["gap"] < 0 for r in b["down"])
-    assert [r["gap"] for r in b["up"]] == sorted((r["gap"] for r in b["up"]), reverse=True)
-    assert all(r["stats_say"] - r["points_say"] == pytest.approx(r["gap"], abs=0.02) for r in b["up"])
-    assert ss.board([AFTER], AFTER, AFTER, "GW7", names) is None
-
-
-def test_a_snapshot_reads_the_cumulative_export():
+    # a snapshot reads the cumulative export
     st = {
         "x": {"pos": "M", "GP": 4, "FPts": 30.0, "raw": {"KP": 3.0, "G": 1.0}},
         "k": {"pos": "G", "GP": 4, "FPts": 9.0, "raw": {}},

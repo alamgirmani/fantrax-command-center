@@ -8,6 +8,8 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from kbp.render import charts
+
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -34,8 +36,12 @@ def f2(n: float | None) -> str:
     return Markup("&mdash;") if n is None else f"{n:.2f}"
 
 
+def signed0(n: float | None) -> str:
+    return Markup("&mdash;") if n is None else f"{n:+,.0f}"
+
+
 def signed1(n: float | None) -> str:
-    return Markup("&mdash;") if n is None else f"{n:+.1f}"
+    return Markup("&mdash;") if n is None else f"{round(n, 1) or 0.0:+.1f}"  # never -0.0
 
 
 def pct0(p: float | None) -> str:
@@ -81,6 +87,7 @@ def make_env() -> Environment:
         fmt0=fmt0,
         f1=f1,
         f2=f2,
+        signed0=signed0,
         signed1=signed1,
         pct0=pct0,
         user_row=user_row,
@@ -88,6 +95,7 @@ def make_env() -> Environment:
         pos_badge=pos_badge,
         when=when,
     )
+    env.globals.update({f.__name__: f for f in (charts.bars, charts.ranges, charts.pairs, charts.shares, charts.lines, charts.scatter, charts.wash)})  # fmt: skip
     return env
 
 

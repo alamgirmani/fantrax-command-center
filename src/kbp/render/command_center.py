@@ -1,12 +1,14 @@
-"""Assembles the "Kappa Beta Phi Season Command Center": one page, six live tabs, every one rebuilt from GW1 on
+"""Assembles the "Kappa Beta Phi Season Command Center": one page of live tabs, every one rebuilt from GW1 on
 each build (kbp.build), so no card can show a number from older data:
 
   Next Opponent      the scouting report for the coming gameweek      tab_next_opponent.html
   Edge Lab           what repeats, what is luck, slots and rotation    tab_swot_behavior.html
   League Tables      the ghost-opponent tables and where they finish   tab_league_tables.html
-  Wire & Spend       who to add, and what the money has bought         tab_fairvalue_efficiency.html
-  Manager Behaviour  how each manager uses the wire, measured          tab_behaviour.html
-  Auction            three drafts priced, loyalty, and the simulator   tab_auction.html
+  Players            every player's forecast, and who to add             tab_fairvalue_efficiency.html
+  Managers           each manager's results, drafts, waivers, lineups   tab_behaviour.html
+  Premier League     the real table, where it is heading, club by club  tab_premier.html
+  Auction            prices, past drafts, the next one simulated       tab_auction.html
+  Draft Room         the simulator, the player guide, the plan             tab_draft_room.html
 """
 
 import os
@@ -15,6 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from kbp.paths import SHELL_PATH, TABS_DIR
+from kbp.render.jinja_env import TEMPLATES
 from kbp.render.shared_css import extract_shared_css
 
 # (key, label, group) — group is currently always 'live' (kept as a 3-tuple,
@@ -24,9 +27,11 @@ NAV_TABS = [
     ("opponent", "Next Opponent", "live"),
     ("swot", "Edge Lab", "live"),
     ("leaguetables", "League Tables", "live"),
-    ("fairvalue", "Wire & Spend", "live"),
-    ("behaviour", "Manager Behaviour", "live"),
+    ("fairvalue", "Players", "live"),
+    ("behaviour", "Managers", "live"),
+    ("premier", "Premier League", "live"),
     ("auction", "Auction", "live"),
+    ("draftroom", "Draft Room", "live"),
 ]
 
 LIVE_TAB_FILES = {
@@ -35,7 +40,9 @@ LIVE_TAB_FILES = {
     "leaguetables": "tab_league_tables.html",
     "fairvalue": "tab_fairvalue_efficiency.html",
     "behaviour": "tab_behaviour.html",
+    "premier": "tab_premier.html",
     "auction": "tab_auction.html",
+    "draftroom": "tab_draft_room.html",
 }
 
 DEFAULT_TAB = "opponent"
@@ -186,6 +193,8 @@ def _tail(tab_keys: Sequence[str]) -> str:
 </div>
 
 {script}
+<script>
+{(TEMPLATES / "page.js").read_text(encoding="utf-8")}</script>
 </body>
 </html>
 """

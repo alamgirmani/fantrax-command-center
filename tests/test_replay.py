@@ -71,14 +71,14 @@ def test_compare_names_what_differs(state):
     assert replay.compare(state, state, ["GW1", "GW2", "GW9"]) == []
 
 
-def test_latest_api_prefers_the_highest_dated_pull(tmp_path):
+def test_the_newest_pull_of_a_week_is_its_own(tmp_path):
+    # latest api prefers the highest dated pull
     for name in ("rosters_gw9_2026-10-25.json", "rosters_gw9_2026-10-29.json", "rosters_gw10_2026-11-03.json"):
         (tmp_path / name).write_text("{}", encoding="utf-8")
     assert loaders.latest_api(tmp_path, "rosters_gw9*.json").name == "rosters_gw9_2026-10-29.json"
     assert loaders.latest_api(tmp_path, "rosters_gw1*.json").name == "rosters_gw10_2026-11-03.json"
 
-
-def test_a_weeks_pull_is_never_a_later_weeks_pull(tmp_path):
+    # a weeks pull is never a later weeks pull
     """Regression: replay looked up GW1's pull as `rosters_gw1*.json`, which also matches GW10-GW19, and took
     GW14's lineup for GW1."""
     for name in (
@@ -93,20 +93,19 @@ def test_a_weeks_pull_is_never_a_later_weeks_pull(tmp_path):
     assert loaders.latest_api_for_week(tmp_path, "rosters", 2) is None
 
 
-def test_compare_tolerates_keys_a_young_state_does_not_have_yet(state):
+def test_compare_ignores_what_was_only_stamped_when_a_claim_was_stored(state):
+    # compare tolerates keys a young state does not have yet
     young = {k: v for k, v in state.items() if k != "matchups"}
     assert "matchups GW2: differs" in replay.compare(young, state, ["GW2"])
 
-
-def test_compare_ignores_the_season_total_stamped_on_a_claim_when_it_was_stored(state):
+    # compare ignores the season total stamped on a claim when it was stored
     other = copy.deepcopy(state)
     other["claim_pairs"][0]["addFPts"] = 999.0
     assert replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]) == []
     other["claim_pairs"][0]["bid"] = 123.0
     assert any("differs" in d for d in replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]))
 
-
-def test_compare_ignores_club_and_nested_totals_stamped_at_storage_time(state):
+    # compare ignores club and nested totals stamped at storage time
     other = copy.deepcopy(state)
     pair = other["claim_pairs"][0]
     pair["addTeam"], pair["dropTeam"] = "ZZZ", "YYY"
@@ -121,6 +120,21 @@ def test_compare_ignores_club_and_nested_totals_stamped_at_storage_time(state):
     assert replay.compare(other, live, labels) == []
     other["trade_events"][0]["assets"][0]["player"] = "y"
     assert any("trade_events" in d and "differs" in d for d in replay.compare(other, live, labels))
+
+    # compare ignores player fields the live week predates
+    richer = copy.deepcopy(state)
+    pid = next(iter(richer["player_weeks"][0]["stats"]))
+    richer["player_weeks"][0]["stats"][pid]["posEligible"] = ["M"]
+    label = richer["player_weeks"][0]["label"]
+    assert replay.compare(richer, state, [label]) == []  # replay richer than live: fine
+    assert replay.compare(state, richer, [label]) != []  # replay poorer than live: a real gap
+    richer["player_weeks"][0]["stats"][pid]["FPts"] = -5
+    assert any("differs" in d for d in replay.compare(richer, state, [label]))
+
+    # compare ignores the position a claim was stored with
+    other = copy.deepcopy(state)
+    other["claim_pairs"][0]["addPos"] = "ZZ"
+    assert replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]) == []
 
 
 def test_roster_exports_are_matched_to_managers_by_their_letters_only_slug(lg, tmp_path):
@@ -146,23 +160,6 @@ def test_week_inputs_passes_the_roster_exports_it_finds(lg, raw):
     inputs = replay.week_inputs(1, lg, raw_dir=raw)
     assert set(inputs.team_roster_paths) == {"Feviquick 11"}
     assert not replay.week_inputs(9, lg).team_roster_paths  # no rosters folder
-
-
-def test_compare_ignores_player_fields_the_live_week_predates(state):
-    richer = copy.deepcopy(state)
-    pid = next(iter(richer["player_weeks"][0]["stats"]))
-    richer["player_weeks"][0]["stats"][pid]["posEligible"] = ["M"]
-    label = richer["player_weeks"][0]["label"]
-    assert replay.compare(richer, state, [label]) == []  # replay richer than live: fine
-    assert replay.compare(state, richer, [label]) != []  # replay poorer than live: a real gap
-    richer["player_weeks"][0]["stats"][pid]["FPts"] = -5
-    assert any("differs" in d for d in replay.compare(richer, state, [label]))
-
-
-def test_compare_ignores_the_position_a_claim_was_stored_with(state):
-    other = copy.deepcopy(state)
-    other["claim_pairs"][0]["addPos"] = "ZZ"
-    assert replay.compare(state, other, [f"GW{state['claim_pairs'][0]['gw']}"]) == []
 
 
 LOG = Path(__file__).parent / "fixtures" / "lineup_log_cumulative.csv"

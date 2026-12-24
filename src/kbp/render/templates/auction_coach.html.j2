@@ -1,0 +1,268 @@
+{# The live coach inside the draft-day simulator: a panel, and the script that redraws it after every sale. It reads
+   the simulator's own STATE and adds a note, a bid limit and an undo; the numbers in PLAN come from the board. #}
+{% set says = {"epic": "beat his price every time, and still not over it", "value": "a proven player under his fair price", "right": "about his fair price, and nothing to warn about", "doubt": "a little over his fair price, or one thing to check", "warning": "well over his fair price, not proven at a real price, or two things to check", "risk": "far over his fair price, or several of those at once"} %}
+{% macro colours() %}
+  .lv { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9px; white-space: nowrap; background: var(--lv); color: #fff; }
+  .lv-right { --lv: #0a7a35; } .lv-value { --lv: #1f62c9; } .lv-epic { --lv: #7a35c9; } .lv-risk { --lv: #c22a2a; } .lv-note { --lv: #5d6570; }
+  .lv-doubt { --lv: #b5d84a; } .lv-warning { --lv: #ffc21f; } .lv.lv-doubt, .lv.lv-warning { color: #2c2a00; }
+{% endmacro %}
+{% macro legend(levels) %}
+<p class="card-sub" style="margin-top:10px;">{% for key, name in levels.items() %}<span class="lv lv-{{ key }}">{{ name }}</span> {{ says[key] }}{{ '. ' if loop.last else '; ' }}{% endfor %}The choice is always yours.</p>
+{% endmacro %}
+{% macro panel(levels) %}
+<style>
+{{ colours() }}
+  .coach-now { font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 10px; margin: 0 0 10px; background: var(--surface-2); color: var(--text-primary); border-left: 6px solid var(--lv); }
+  .coach-list { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; }
+  #coachToast { position: fixed; right: 14px; bottom: 14px; left: auto; max-width: min(420px, calc(100% - 28px)); z-index: 50; background: var(--text-primary); color: var(--page-plane); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  .grid2 > * { min-width: 0; }
+  @media (max-width: 700px) { .card { overflow-x: auto; } }
+  .ch-tip { display: none; }
+  table[data-sorts] thead th { cursor: pointer; user-select: none; }
+  th[aria-sort="descending"]::after { content: " \25BE"; } th[aria-sort="ascending"]::after { content: " \25B4"; }
+  #suggestNom, #suggestHold, #marketBody { overflow-x: auto; }
+  #coachToast[hidden] { display: none; }
+</style>
+<div id="sec-coach">
+  <section class="card">
+    <h2>Live coach</h2>
+    <p class="card-sub" id="coachWhere"></p>
+    {{ legend(levels) }}
+    <div class="coach-now lv-note" id="coachNow"></div>
+    <ul class="coach-list" id="coachTips"></ul>
+    <div class="flex-row" style="margin-top:10px;align-items:center;"><h3 style="margin:0;flex:1;">After each sale</h3><button class="btn small" id="coachUndo" type="button">Undo last sale</button></div>
+    <ul class="coach-list" id="coachFeed"></ul>
+  </section>
+</div>
+<div id="coachToast" role="status" aria-live="polite" hidden></div>
+{% endmacro %}
+
+{% macro script(coach) %}
+<script>
+{% include "page.js" %}
+</script>
+<script>
+(() => {
+  const PLAN = {{ coach | tojson }};
+  const el = id => document.getElementById(id);
+  const usd = n => '$' + Math.max(0, Math.round(n));
+  const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  const text = s => { const d = document.createElement('i'); d.textContent = s; return d.innerHTML; };
+  const priced = id => PLAN.players[id] || null;
+  const open = m => STATE.rosterSize - picksMade(m);
+  // The starters a manager still has to find: a keeper, and the fewest of each line a side may field.
+  const missing = m => { const have = posCounts(m); return POS_ORDER.flatMap(p => Array(Math.max(0, STARTING_XI[p][0] - have[p])).fill(p)); };
+  // A bid must leave $1 for every other place, even if a manager means to ask to stop with a full side.
+  const most = m => open(m) > 0 ? remainingBudget(m) - (open(m) - 1) : 0;
+  const mayStop = m => picksMade(m) >= PLAN.xi && !missing(m).length;
+  const rivals = () => MGR_ORDER.filter(m => m !== USER_MGR).map(m => ({m, most: most(m)})).sort((a, b) => b.most - a.most);
+  function headline() {
+    const places = open(USER_MGR), money = remainingBudget(USER_MGR);
+    const waivers = money > 0 ? ` ${usd(money)} goes to your waiver money.` : '';
+    if (places <= 0) return `Your squad is full.${waivers}`;
+    const limit = `You can bid up to ${usd(most(USER_MGR))} on one player${places > 1 ? `, with $1 left for each of your other ${many(places - 1, 'place')}` : ''}.`;
+    return mayStop(USER_MGR) ? `${limit} You have a full side, so you can also ask the commissioner to stop here.${waivers.replace(' goes', ' would go')}` : limit;
+  }
+
+  // Keepers, defenders and attackers stand in for their own kind. The rungs still on the board, kept per sale.
+  const kind = pos => 'GD'.includes(pos[0]) ? pos[0] : 'A';
+  let board = {at: -1};
+  function rungs(pos) {
+    if (board.at !== STATE.pickNo) {
+      board = {at: STATE.pickNo, G: [], D: [], A: []};
+      Object.values(STATE.pool).forEach(q => { if (q.status === 'available' && priced(q.id)) board[kind(q.pos)].push(priced(q.id).rung); });
+    }
+    return board[kind(pos)];
+  }
+
+  const tier = value => PLAN.tiers.filter(t => value > t).length;
+
+  // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
+  function goingPrice(p, later = 0) {
+    const v = priced(p.id);
+    if (!v || !PLAN.going) return v ? v.exp : 1;
+    const [base, late, ahead] = PLAN.going.beta, better = Math.max(0, rungs(p.pos).filter(r => r >= v.rung).length - 1);
+    const moved = v.rung * Math.exp(base + late * Math.min(1, (STATE.pickNo + 1 + later) / PLAN.total) + ahead * Math.log1p(better));
+    const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]);
+    return Math.max(1, Math.min(now, PLAN.going.top, rivals()[0].most));
+  }
+
+  // Who will bid against you: each rival's pull towards the player and what they have left, as past sales weigh them.
+  function bidders(p) {
+    const price = goingPrice(p), club = String(p.team || '').split('/')[0], R = PLAN.rivals;
+    const able = MGR_ORDER.filter(m => m !== USER_MGR && most(m) >= price);
+    if (!R) return able.map(m => ({m, chance: 1 / able.length, why: []}));
+    const scored = able.map(m => {
+      const pull = R.pulls[m] || {club: {}, pos: {}}, mine = R.owners[p.id] === m;
+      const x = [pull.club[club] || 0, pull.pos[p.pos[0]] || 0, +mine, Math.log(most(m) / Math.max(price, 1)) / 3, open(m) / STATE.rosterSize];
+      const why = [mine && 'had him last season', x[0] >= 0.25 && `leans towards ${club}`, x[1] >= 0.25 && 'spends on his position', most(m) >= 3 * price && 'plenty of money'].filter(Boolean);
+      return {m, u: x.reduce((s, v, i) => s + v * R.beta[i], 0), why};
+    });
+    const all = scored.reduce((s, r) => s + Math.exp(r.u), 0);
+    return scored.map(r => ({...r, chance: Math.exp(r.u) / all})).sort((a, b) => b.chance - a.chance);
+  }
+
+  // What buying him at a price would be, as auction_grades.level has it, and the badge that says so in colour and words.
+  function level(v, price) {
+    if (!v) return 'risk';
+    const proven = PLAN.proven.includes(v.grade);
+    const dear = PLAN.steps[tier(v.walk)].filter(limit => price - v.walk > limit).length;
+    const doubts = dear + v.check.length + (v.avoid.length && !proven ? PLAN.unearned : 0);
+    if (doubts) return doubts >= PLAN.most ? 'risk' : doubts >= PLAN.many ? 'warning' : 'doubt';
+    if (price > v.walk) return 'right';
+    return v.grade === 'epic' ? 'epic' : proven && price < v.walk ? 'value' : 'right';
+  }
+  const badge = (key, more) => `<span class="lv lv-${key}">${PLAN.levels[key] || 'Note'}${more ? ': ' + more : ''}</span>`;
+
+  // How a typed price stands against his fair one.
+  function against(p, bid) {
+    const fair = priced(p.id) ? priced(p.id).walk : 1;
+    return !bid ? '' : Math.round(bid) > Math.round(fair) ? `${usd(bid - fair)} over his fair price` : `${usd(fair - bid)} under his fair price`;
+  }
+
+  const said = why => { const s = text(why.join('; ')); return s[0].toUpperCase() + s.slice(1) + '.'; };
+
+  // What to know about the player on the block. It informs and warns; the choice is the manager's.
+  function blockTip() {
+    const p = STATE.current && STATE.pool[STATE.current];
+    if (!p || open(USER_MGR) <= 0) return null;
+    const v = priced(p.id), name = text(p.player), going = usd(goingPrice(p));
+    const top = bidders(p).slice(0, 2).map(r => text(r.m)).join(' and '), room = top ? ` Likeliest to bid: ${top}.` : '';
+    if (!v) return badge('risk') + ` <b>${name}: no record here.</b> He has no games to judge him by, so any price is a gamble.` + room;
+    const notes = [
+      v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`,
+      v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
+    ].filter(Boolean).join(' ');
+    return badge(level(v, goingPrice(p))) + ` <b>${name} (${v.grade}):</b> fair price <b>${usd(v.walk)}</b>, should go for about <b>${going}</b> now, for ${v.week.toFixed(1)} points a week. ${notes}${room}`;
+  }
+
+  function tips() {
+    const places = open(USER_MGR), need = missing(USER_MGR), out = [];
+    const deepest = rivals()[0], block = blockTip();
+    if (block) out.push(block);
+    if (places > 0 && need.length && need.length >= places - 1) out.push(`<b>Fill your lineup first:</b> you still need ${need.join(', ')} and have ${many(places, 'place')}.`);
+    if (places > 0) out.push(`${text(deepest.m)} can pay the most of your rivals: ${usd(deepest.most)}.`);
+    return out;
+  }
+
+  // What one sale changed, for the note and the list under it.
+  function saleNote(p, winner, price) {
+    const v = priced(p.id), mine = winner === USER_MGR, bits = [];
+    const over = mine && price > (v ? v.walk : 1) ? `<b>You overpaid by ${usd(price - (v ? v.walk : 1))}.</b> ` : '';
+    if (v) bits.push(price > v.walk ? `${usd(price - v.walk)} over his fair price` : `${usd(v.walk - price)} under his fair price`);
+    if (v) bits.push(`projected for ${v.week.toFixed(1)} points a week`);
+    if (mine) bits.push(`you have ${many(open(winner), 'place')} and ${usd(remainingBudget(winner))}`);
+    else bits.push(open(winner) <= 0 ? 'their squad is full: one bidder fewer' : `they can now pay ${usd(most(winner))} at most`);
+    return badge(mine ? level(v, price) : 'note') + ' ' + over + `<b>#${STATE.pickNo} ${text(p.player)}</b> to ${mine ? 'you' : text(winner)} for ${usd(price)}: ${bits.join('; ')}.`;
+  }
+
+  let timer = null;
+  function toast(html) {
+    el('coachToast').innerHTML = html;
+    el('coachToast').hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { el('coachToast').hidden = true; }, 9000);
+  }
+
+  function draw() {
+    el('coachWhere').textContent = `${many(STATE.pickNo, 'sale')} of ${PLAN.total}. You have ${many(open(USER_MGR), 'place')} and ${usd(remainingBudget(USER_MGR))}.${tally()}`;
+    el('coachNow').textContent = headline();
+    el('coachTips').innerHTML = tips().map(t => `<li>${t}</li>`).join('');
+    el('coachFeed').innerHTML = (STATE.notes || []).slice(0, 5).map(t => `<li>${t}</li>`).join('') || '<li>Nothing sold yet.</li>';
+    el('coachUndo').disabled = !STATE.log.length;
+  }
+
+  // How your buys stand against their fair prices so far.
+  function tally() {
+    const mine = STATE.managers[USER_MGR].roster.map(r => r.price - (priced(r.id) ? priced(r.id).walk : 1)), total = mine.reduce((a, b) => a + b, 0);
+    return mine.length ? ` So far you are ${usd(Math.abs(total))} ${total > 0 ? 'over' : 'under'} fair value, with ${many(mine.filter(d => d > 0).length, 'player')} bought over it.` : '';
+  }
+
+  // Each player's grade as his first tag, once.
+  function tag() {
+    Object.values(STATE.pool).forEach(p => {
+      const v = priced(p.id);
+      if (p.graded || !v) return;
+      p.graded = true;
+      const why = [...v.avoid, ...v.check].join('; ') || 'his seasons say so';
+      p.traits = [{label: v.grade[0].toUpperCase() + v.grade.slice(1), detail: `${why}. Points a week: ${v.seasons}`}, ...(p.traits || [])];
+    });
+  }
+
+  function undo() {
+    const last = STATE.log.shift();
+    if (!last) return;
+    const team = STATE.managers[last.winner];
+    team.roster = team.roster.filter(r => r.id !== last.id);
+    team.budgetRemaining += last.price;
+    Object.assign(STATE.pool[last.id], {status: 'available', soldTo: null, soldPrice: null});
+    STATE.pickNo -= 1;
+    (STATE.notes || []).shift();
+    el('coachToast').hidden = true;
+    renderAll();
+  }
+
+  // The page's own pricing, market and suggestions give way to the command center's findings.
+  fairValue = p => priced(p.id) ? priced(p.id).walk : 1;
+  predictedMarket = preseasonPredictedMarket = p => ({preds: [], winner: null, second: null, predictedPrice: Math.round(p.id === STATE.current || !priced(p.id) ? goingPrice(p) : Math.min(priced(p.id).exp, goingPrice(p)))});
+  updateVerdict = () => {
+    const p = STATE.pool[STATE.current], v = p && priced(p.id), out = el('verdictWrap');
+    if (!out) return;
+    const bid = parseFloat((el('priceInput') || {}).value) || 0;
+    out.innerHTML = p ? badge(level(v, bid || goingPrice(p)), against(p, bid)) : '';
+  };
+  renderMarket = p => {
+    const rows = bidders(p);
+    el('marketBody').innerHTML = `<div class="stat-tile" style="margin-bottom:10px;"><div class="tile-label">Should go for</div><div class="tile-value">${usd(goingPrice(p))}</div><div class="tile-sub">named 30 picks later: ${usd(goingPrice(p, 30))}</div></div>
+      <table class="data-table"><thead><tr><th>Rival</th><th class="num">Chance if you pass</th><th class="num">Can pay</th><th>Why</th></tr></thead><tbody>${rows.map(r => `<tr><td>${text(r.m)}</td><td class="num">${Math.round(r.chance * 100)}%</td><td class="num">${usd(most(r.m))}</td><td>${text(r.why.join(', '))}</td></tr>`).join('') || '<tr><td colspan="4">Nobody else can pay that.</td></tr>'}</tbody></table>`;
+  };
+  renderStrategy = () => {
+    const free = availablePlayers().filter(p => priced(p.id)).map(p => ({p, v: priced(p.id), now: goingPrice(p)}));
+    const list = (rows, last, cell) => `<table class="data-table"><thead><tr><th>Player</th><th class="num">Fair</th><th class="num">Going now</th><th>${last}</th><th></th></tr></thead><tbody>${rows.map(x => `<tr><td>${text(x.p.player)}<br>${badge(level(x.v, x.now))}</td><td class="num">${usd(x.v.walk)}</td><td class="num">${usd(x.now)}</td><td>${cell(x)}</td><td><button class="btn small coachNom" type="button" data-id="${text(x.p.id)}">Name</button></td></tr>`).join('')}</tbody></table>`;
+    const bait = free.filter(x => x.v.avoid.length && x.now > x.v.walk).sort((a, b) => (b.now - b.v.walk) - (a.now - a.v.walk)).slice(0, 5);
+    const wait = free.filter(x => !x.v.avoid.length && PLAN.proven.includes(x.v.grade) && x.v.walk > x.now).sort((a, b) => (b.v.walk - b.now) - (a.v.walk - a.now)).slice(0, 5);
+    el('suggestNom').innerHTML = (bait.length ? list(bait, 'Warning', x => text(x.v.avoid[0])) : '<div class="empty-state">Nobody left worth using as bait.</div>');
+    el('suggestHold').innerHTML = (wait.length ? list(wait, 'In 30 picks', x => usd(goingPrice(x.p, 30))) : '<div class="empty-state">No proven player is going under his fair price.</div>');
+    ['suggestNom', 'suggestHold'].forEach(id => el(id).querySelectorAll('.coachNom').forEach(b => b.addEventListener('click', () => nominate(b.dataset.id))));
+  };
+  renderMethod = () => {
+    el('methodBody').innerHTML = `<p><b>Fair value</b> is the price the league's own curve gives a player's place: what all his seasons say he will give, and what the league has paid for him. <b>Expected value</b> is what he should go for now: it falls as the auction goes on and as better players of his kind are sold. <b>Rivals</b> are weighed by the clubs and positions they lean towards, whom they owned, and their money and places left. <b>The colours</b> say what a player is at the price he should go for now, or at the price you type. They inform and warn, and never rule a player out: you decide. The Auction tab shows how each part did on past drafts.</p>`;
+  };
+  // The captions that described the old model.
+  const caption = (card, words) => { const s = card && card.querySelector('.card-sub'); if (s) s.textContent = words; };
+  caption(el('marketCard'), 'What he should go for at this moment, and who is likely to take him if you pass.');
+  caption(el('suggestNom').closest('.card'), 'Players the room may pay too much for. Name them early if you would rather rivals spent on them, but whoever is named is always sold: if nobody raises, he can end up yours.');
+  caption(el('suggestHold').closest('.card'), 'Proven players going under their fair price. They get cheaper the later they are named.');
+
+  // Browse only the players who have proved themselves, at a click.
+  const everyone = availablePlayers, browse = renderBrowseList, chip = document.createElement('button');
+  chip.className = 'chip-btn'; chip.type = 'button'; chip.id = 'provenChip'; chip.textContent = 'Proven only';
+  el('posFilterChips').appendChild(chip);
+  renderBrowseList = () => {
+    if (chip.classList.contains('on')) availablePlayers = () => everyone().filter(p => priced(p.id) && PLAN.proven.includes(priced(p.id).grade) && !priced(p.id).avoid.length);
+    browse();
+    availablePlayers = everyone;
+    document.querySelectorAll('#browseList .browse-row').forEach(row => {
+      const p = STATE.pool[row.dataset.id];
+      row.querySelector('.browse-row-name').insertAdjacentHTML('beforeend', ' ' + badge(level(priced(p.id), predictedMarket(p).predictedPrice)));
+    });
+  };
+  chip.addEventListener('click', e => { e.stopPropagation(); chip.classList.toggle('on'); renderBrowseList(); });
+
+  const drawPage = renderAll, sell = sellCurrent;
+  renderAll = () => { board.at = -1; tag(); drawPage(); draw(); };
+  sellCurrent = (winner, price) => {
+    const p = STATE.pool[STATE.current];
+    if (!p) return;
+    if (open(winner) <= 0) { toast(`<b>${text(winner)}</b> already has ${STATE.rosterSize} players. Check the winner.`); return; }
+    sell(winner, price);
+    const note = saleNote(p, winner, p.soldPrice);
+    STATE.notes = [note, ...(STATE.notes || [])];
+    draw();
+    toast(note);
+  };
+  el('coachUndo').addEventListener('click', undo);
+  renderAll();
+})();
+</script>
+{% endmacro %}

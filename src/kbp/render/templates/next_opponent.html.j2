@@ -68,6 +68,8 @@
   <div class="card">
     <h2>Where the game is decided, line by line</h2>
     <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league has scored a week this season.</p>
+{% set parts = [] %}{% for pos, label in [('G', 'Keeper'), ('D', 'Defence'), ('M', 'Midfield'), ('F', 'Attack')] %}{% set _ = parts.append({"line": label, "them": op.xi.lines[pos], "you": me.xi.lines[pos]}) %}{% endfor %}
+    {{ pairs(parts, "line", "you", "them", (me.manager, op.manager), "Expected points by line, and your lead", lead=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">{{ me.manager }}</th><th class="num">{{ op.manager }}</th><th class="num">You minus them</th></tr></thead><tbody>
 {% for pos, label in [('G', 'Keeper'), ('D', 'Defence'), ('M', 'Midfield'), ('F', 'Attack')] %}
 {% set gap = me.xi.lines[pos] - op.xi.lines[pos] %}
@@ -86,12 +88,15 @@
 {% else %}
     <p class="no-read"><b>Play the expected-points XI.</b> No legal lineup beats it by more than the simulation can resolve (win chance {{ lu.p_expected | pct0 }}); against this opponent, trading expected points for variance does not help.</p>
 {% endif %}
+    {{ bars(me.players | selectattr("in_xi") | sort(attribute="exp", reverse=true), "name", "exp", "Expected points, your eleven") }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Fixture</th><th class="num">Expected</th><th class="num">Chance plays</th><th>Flags</th></tr></thead><tbody>
 {% for p in me.players if p.in_xi %}
 <tr><td>{{ p.name }}</td><td>{{ p.pos }}</td><td>{% if p.fixture %}{{ '@' if p.fixture.venue == 'A' }}{{ p.fixture.club }} <span style="color:var(--text-muted);font-size:11px;">{{ p.fixture.day }}</span>{% else %}&mdash;{% endif %}</td><td class="num">{{ p.exp | f1 }}</td><td class="num">{{ p.p_play | pct0 }}</td><td>{% if p.risky %}<span class="no-risk">rotation risk</span> {% endif %}{% if p.hot %}<span class="no-hot">running hot</span>{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
-    <p class="card-sub" style="margin-top:8px;">Bench: {{ me.players | rejectattr('in_xi') | map(attribute='name') | join(', ') }}.</p>
+    <details style="margin-top:8px;font-size:13px;"><summary>Your whole squad, bench included</summary>
+{{ squad_table(me) }}
+    </details>
   </div>
 
   <div class="card">
@@ -100,26 +105,24 @@
 {{ squad_table(op) }}
   </div>
 
-  <div class="card">
-    <h2>Your squad</h2>
-    <p class="card-sub">{{ me.manager }}'s {{ me.owned }} players on the same basis.</p>
-{{ squad_table(me) }}
-  </div>
-
 {% set gws = me.scoreboard.series | map(attribute='gw') | list %}
   <div class="card">
     <h2>How each side has scored</h2>
     <p class="card-sub">Real weekly scores. A wide spread makes a team beatable by a hot week and able to beat anyone by one; the place is by season average among the ten.</p>
+{% set told = [] %}{% for s in [me, op] %}{% set pts = [] %}{% for w in s.scoreboard.series %}{% set _ = pts.append((w.gw | replace("GW", "") | int, w.pts)) %}{% endfor %}{% set _ = told.append({"name": s.manager, "points": pts}) %}{% endfor %}
+    {{ lines(told, "gameweek", "points", "Points scored each gameweek") }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Average</th><th class="num">Spread</th><th class="num">Last 6</th><th class="num">Last 3</th><th class="num">Best</th><th class="num">Worst</th><th class="num">Place by avg</th></tr></thead><tbody>
 {% for s in [me, op] %}
 <tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td><td class="num">{{ s.scoreboard.average | f1 }}</td><td class="num">{{ s.scoreboard.spread | f1 }}</td><td class="num">{{ s.scoreboard.recent | f1 }}</td><td class="num">{{ s.scoreboard.last3 | f1 }}</td><td class="num">{{ s.scoreboard.best.pts | f1 }} <span style="color:var(--text-muted);font-size:11px;">{{ s.scoreboard.best.gw }}</span></td><td class="num">{{ s.scoreboard.worst.pts | f1 }} <span style="color:var(--text-muted);font-size:11px;">{{ s.scoreboard.worst.gw }}</span></td><td class="num">#{{ s.scoreboard.place_by_average }}</td></tr>
 {% endfor %}
 </tbody></table></div>
+    <details style="font-size:13px;"><summary>Every week in numbers</summary>
     <div style="overflow-x:auto;margin-top:10px;"><table class="data-table no-grid"><thead><tr><th>Manager</th>{% for g in gws %}<th>{{ g | replace('GW', '') }}</th>{% endfor %}</tr></thead><tbody>
 {% for s in [me, op] %}
 <tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td>{% for w in s.scoreboard.series %}<td>{{ w.pts | fmt0 }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
+    </details>
   </div>
 
 {% set bh = r.behaviour %}
@@ -152,9 +155,9 @@
 {% endif %}
   </div>
 {% endif %}
+{% macro live_record() %}
 {% if record %}
-  <div class="card">
-    <h2>How these odds have done</h2>
+    <h3 style="font-size:14px;margin:14px 0 4px;">Logged before each game</h3>
     <p class="card-sub">Every game of each coming gameweek is forecast before it is played (<code>kbp ingest</code> logs it for the next week, <code>kbp forecast</code> on demand) and scored once the result is in. Brier score: the mean squared gap between forecast and result (win 1, draw 0.5, loss 0); calling every game a coin flip scores 0.25, lower is better.</p>
 {% if not record.settled_games %}
     <p class="no-read">{% if record.logged_weeks %}Logged so far: {{ record.logged_weeks | join(', ') }}. Nothing to score until {{ record.pending_weeks[0] }} is played and loaded.{% else %}No forecasts logged yet: run <code>kbp forecast</code> to log the coming gameweek.{% endif %}</p>
@@ -166,19 +169,20 @@
 </tbody></table></div>
     <p class="card-sub">{{ record.settled_games }} game{{ 's' if record.settled_games != 1 }} scored{% if record.pending_weeks %}; still to be played: {{ record.pending_weeks | join(', ') }}{% endif %}. A few weeks of games cannot separate a good method from a lucky one; read this as it grows.</p>
 {% endif %}
-  </div>
 {% endif %}
+{% endmacro %}
 {% if not backtest %}
   <div class="card">
-    <h2>The same odds on the weeks already played</h2>
+    <h2>How far to trust these odds</h2>
     <p class="no-read">Nothing to test yet: this needs a played gameweek from GW{{ backtest_first }} on and Fantrax's record of the rosters locked for it (<code>final_rosters_gwN</code>, which <code>kbp pull-rosters</code> keeps once a week is finished, or <code>kbp pull-rosters --final N</code> for week N).</p>
+{{ live_record() }}
   </div>
 {% else %}
 {% set names = {'players': 'From the players, adjusted for skill', 'players_raw': 'From the players, whole gap', 'history': 'From the score history, adjusted for skill', 'history_raw': 'From the score history, whole gap'} %}
 {% set beaten = backtest.methods | selectattr('gap_hi', 'lt', 0) | list %}
 {% set worse = backtest.methods | selectattr('gap_lo', 'gt', 0) | list %}
   <div class="card">
-    <h2>The same odds on the weeks already played</h2>
+    <h2>How far to trust these odds</h2>
     <p class="card-sub">{{ backtest.games }} games, {{ backtest.weeks[0] }} to {{ backtest.weeks[-1] }}, each forecast the way this tab would have forecast it the week before: the season rewound to that week, the form model refitted on it, and the squads Fantrax locked for the week. <b>Gap</b>: the method's Brier score less the coin flip's 0.25, with the range that 90% of resamples of these games fall in; below zero is better than calling every game 50-50.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Method</th><th class="num">Brier score</th><th class="num">Gap</th><th class="num">90% range</th><th class="num">vs coin flip</th><th class="num">Favourite won</th></tr></thead><tbody>
 {% for m in backtest.methods %}
@@ -191,6 +195,7 @@
 {% endfor %}{% endfor %}
 </tbody></table></div>
     <p class="card-sub">{% if worse %}Worse than a coin flip on these weeks, by more than luck over {{ backtest.games }} games explains: {% for m in worse %}{{ names[m.method] | lower }}{{ ', ' if not loop.last }}{% endfor %}. The favourites named won less often than the odds said: the odds are too sure of themselves.{% elif beaten %}Better than a coin flip by more than luck explains: {% for m in beaten %}{{ names[m.method] | lower }}{{ ', ' if not loop.last }}{% endfor %}.{% else %}No method is yet clearly better or worse than a coin flip.{% endif %} Adjusted for skill: each week's odds keep the share of each gap that the scores up to that week showed to be skill{% if backtest.skill %}, {{ (100 * backtest.skill[0].weight) | round | int }}% before {{ backtest.skill[0].gw }} and {{ (100 * backtest.skill[-1].weight) | round | int }}% before {{ backtest.skill[-1].gw }}{% endif %}; whole gap: the odds as they were before that adjustment.</p>
+{{ live_record() }}
   </div>
 {% endif %}
 </section>

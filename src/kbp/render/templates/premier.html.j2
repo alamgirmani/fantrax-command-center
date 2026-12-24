@@ -1,0 +1,146 @@
+{# The real Premier League. `pl` is the board of kbp.analytics.premier, `names` {club code: name}. #}
+{% macro runs(form) %}{% for x in form %}<span class="pl-{{ x }}" title="{{ {'w': 'won', 'd': 'drew', 'l': 'lost'}[x] }}">{{ x | upper }}</span>{% endfor %}{% endmacro %}
+<style>
+#tab-premier .pl-w, #tab-premier .pl-d, #tab-premier .pl-l { display: inline-block; width: 17px; text-align: center; font-size: 11px; font-weight: 700; border-radius: 4px; margin-left: 2px; }
+#tab-premier .pl-w { background: var(--pos-band); color: var(--pos-ink); }
+#tab-premier .pl-d { background: var(--surface-2); color: var(--text-secondary); }
+#tab-premier .pl-l { background: var(--neg-band); color: var(--neg-ink); }
+#tab-premier #plPlaces { display: flex; align-items: flex-end; height: 190px; padding-bottom: 18px; border-bottom: 1px solid var(--gridline); }
+#tab-premier #plPlaces > div { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 1px; }
+#tab-premier #plPlaces > div:hover { background: var(--surface-2); }
+#tab-premier #plPlaces i { width: 38%; max-width: 11px; border-radius: 3px 3px 0 0; background: var(--s1); }
+#tab-premier #plPlaces i.was { background: var(--gray-mark); }
+#tab-premier #plPlaces span { position: absolute; bottom: -17px; font-size: 11px; color: var(--text-muted); }
+#tab-premier .pl-heads th.num { white-space: normal; min-width: 74px; }
+</style>
+<section id="tab-premier" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-premier" tabindex="0" hidden>
+{% if not pl %}
+  <h1 style="font-size:19px;margin:0 0 10px;">Premier League</h1>
+  <div class="card"><p class="card-sub">Needs five weeks of stats to rebuild the real results from.</p></div>
+{% else %}
+{% set t = pl.table %}
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Premier League &middot; {{ pl.games }} real results rebuilt from the players&rsquo; stats, through GW{{ pl.through }}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">The real table, and where it is heading</h1>
+
+  <div class="card">
+    <h2>The forecast table</h2>
+    <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% set c = t | sort(attribute="champion", reverse=true) %}<b>{{ c[0].name }}</b> win the league in {{ c[0].champion | pct0 }} of seasons played out from here, <b>{{ c[1].name }}</b> in {{ c[1].champion | pct0 }}. Most often relegated: {% for r in (t | sort(attribute="down", reverse=true))[:pl.bottom] %}{{ r.name }} ({{ r.down | pct0 }}){{ ", " if not loop.last }}{% endfor %}.</p>
+    <p class="card-sub">Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines{% if pl.filled %} (the export for GW{{ pl.filled | join(", GW") }} did not name its fixtures; only one set of pairings fits its scores){% endif %}{% if pl.missing %}; GW{{ pl.missing | join(", GW") }} could not be rebuilt and is left out{% endif %}. Each club gets an attack and a defence from all its results, counting who it played. The rest of the season is then played {{ "{:,}".format(pl.sims) }} times. It knows nothing of injuries, transfers or a change of manager.</p>
+    {{ ranges(t, "name", "low", "expected", "high", "Final points: the likeliest total and the range four seasons in five fall in", now="pts") }}
+    <p class="ch-key"><span><i></i>expected final points</span><span><b>|</b> points now</span></p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Club</th><th class="num" data-sort="asc">Now</th><th class="num">Points</th><th class="num">W-D-L</th><th class="num">Goals</th><th class="num">+/&minus;</th><th>Last five</th><th class="num">Final<br>points</th><th class="num">Range</th><th class="num">Champion</th><th class="num">Top {{ pl.top }}</th><th class="num">Relegated</th></tr></thead><tbody>
+{% for r in t %}
+<tr><td><b>{{ r.name }}</b></td><td class="num">#{{ r.place }}</td><td class="num">{{ r.pts }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.gf }}&ndash;{{ r.ga }}</td><td class="num">{{ r.gd | signed0 }}</td><td style="white-space:nowrap;">{{ runs(r.form) }}</td><td class="num"><b>{{ r.expected | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.champion) }}>{{ r.champion | pct0 }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}</td><td class="num"{{ wash(-r.down) }}>{{ r.down | pct0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if pl.tested %}
+{% set q = pl.tested %}
+    <p class="card-sub" style="margin-top:10px;"><b>Does it work?</b> Every game from GW{{ q["from"] }} on was forecast from the weeks before it only: {{ q.games }} games. The side it favoured was given {{ q.said | pct0 }} on average and won {{ q.right | pct0 }}. On the ranked probability score (lower is better) it made {{ "%.3f" | format(q.ours) }} against {{ "%.3f" | format(q.base) }} for simply saying how often home sides win, {% if q.gain > 2 * q.unsure %}more than luck explains{% elif q.gain > 0 %}a gain that could still be luck{% else %}so it adds nothing yet{% endif %}. Its miss on the points a club went on to win was {{ q.points.ours | f1 }}, against {{ q.points.pace | f1 }} for keeping up today&rsquo;s pace and {{ q.points.level | f1 }} for calling every club equal. Single games stay hard to call.</p>
+{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Where each club is strong, and where it struggles</h2>
+    <p class="card-sub">Goals each club would score and let in against an average side on neutral ground, after counting who it has played. Top left is the best place to be: many scored, few let in.</p>
+    {{ scatter(t, "club", "defence", "attack", "goals let in a game", "goals scored a game", "Attack against defence", fmt=("1", "1"), middle=((t | map(attribute="defence") | sum) / t | length, (t | map(attribute="attack") | sum) / t | length), corners=["Strong all round", "Open: scores and concedes", "Tight: few goals either end", "Struggling at both ends"]) }}
+    <p class="card-sub">Each cell is a club&rsquo;s place from 1 (best) to {{ t | length }}, blue where it is well above average and red where it is well below. Under each heading is how well a club&rsquo;s odd weeks tell its even weeks (1 = perfectly, 0 = not at all): trust the steady ones more. Finishing and stopping swing with luck, so a club living on those alone may not keep it up.</p>
+    <div style="overflow-x:auto;"><table class="data-table pl-heads"><thead><tr><th>Club</th>{% for m in pl.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th style="min-width:200px;">In short</th></tr></thead><tbody>
+{% for r in t %}
+<tr><td><b>{{ r.name }}</b></td>{% for m in pl.measures %}{% set z = r.scores[m.key] %}<td class="num"{{ wash(z, 2.5) }}>{{ t | map(attribute="scores." ~ m.key) | select("gt", z) | list | length + 1 }}</td>{% endfor %}<td style="font-size:12px;">{% if r.good %}<b>Good:</b> {{ r.good | join(", ") | lower }}. {% endif %}{% if r.bad %}<b>Struggles:</b> {{ r.bad | join(", ") | lower }}.{% endif %}{% if not r.good and not r.bad %}Average across the board.{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+
+{% set wi = pl.what_if %}
+  <div class="card" id="plWhatIf">
+    <h2>What if a club finishes its chances better?</h2>
+    <p class="card-sub">Pick a club and change how it finishes, or how many of the shots it faces go in, from here to the end of the season. It keeps the same number of shots, and nothing else changes. Built on the same {{ "{:,}".format(pl.sims) }} seasons as the forecast.</p>
+    <div class="flex-row" style="margin-bottom:8px;"><label for="plClub" style="font-size:12.5px;font-weight:700;">Club</label>
+      <select class="sel" id="plClub" style="width:auto;">{% for r in wi.clubs %}<option value="{{ r.club }}"{% if r.name == wi.even[0].name %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></div>
+{% for key, words in [("finishing", "Finishing its chances"), ("stopping", "Shots it faces")] %}
+    <div class="chip-row" role="group" aria-label="{{ words }}" data-pick="{{ key }}" style="margin-bottom:8px;align-items:center;"><span style="font-size:12.5px;font-weight:700;min-width:150px;">{{ words }}</span>
+{% for level in ["own", "average", "best"] %}
+      <button type="button" class="chip-btn" data-level="{{ level }}"></button>
+{% endfor %}
+    </div>
+{% endfor %}
+    <p id="plSays" aria-live="polite" style="font-size:15px;line-height:1.5;margin:10px 0;"></p>
+    <div class="ch-two" style="align-items:start;">
+      <div class="ch"><p class="ch-title">Where it finishes: the chance of each place</p>
+        <p class="ch-key"><span><i></i>with your changes</span><span><i style="background:var(--gray-mark);"></i>as things stand</span></p>
+        <div id="plPlaces"></div></div>
+      <div style="overflow-x:auto;"><table class="data-table fixed"><thead><tr><th></th><th class="num">As things stand</th><th class="num">With your changes</th></tr></thead><tbody id="plCase"></tbody></table></div>
+    </div>
+    <p class="card-sub" style="margin-top:10px;"><b>Could it happen?</b> {% if wi.carries < 0.3 %}Quite possibly: how well clubs finished in the first half of the weeks told almost nothing about the second half (correlation {{ wi.carries | f2 }}, where 1 is perfect), so much of it is luck.{% elif wi.carries < 0.6 %}Perhaps: how well clubs finished in the first half of the weeks told a little about the second half (correlation {{ wi.carries | f2 }}, where 1 is perfect).{% else %}Less easily: clubs that finished well in the first half of the weeks mostly did so in the second half too (correlation {{ wi.carries | f2 }}, where 1 is perfect).{% endif %} It is a question, not a forecast: the forecast above works from goals, because shots on target did not predict later goals better.</p>
+    {{ pairs(wi.even, "name", "now", "even", ("the forecast", "everybody finishing alike"), "Final points if every club scored from " ~ (wi.usual.finishing | pct0) ~ " of its shots on target, the league average", fmt="0") }}
+    <script>
+    (function(){
+      var DATA = {{ wi | tojson }}, FEW = {{ pl.top | tojson }}, box = document.getElementById('plWhatIf'), club = document.getElementById('plClub');
+      var picked = {finishing: 'average', stopping: 'own'}, WORDS = {own: 'as it does now', average: 'like the average club', best: 'like the best'};
+      var pct = function(v){ return v > 0 && v < 0.01 ? 'under 1%' : Math.round(v * 100) + '%'; };
+      var nth = function(n){ var t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'})[n % 10] || 'th'); };
+      var orBetter = function(n){ return nth(n) + (n > 1 ? ' or better' : ''); };
+      function rates(kind, r){ return {own: r[kind], average: DATA.usual[kind], best: DATA.best[kind].rate}; }
+      function draw(){
+        var r = DATA.clubs.filter(function(c){ return c.club === club.value; })[0];
+        var was = r.cases['own-own'], now = r.cases[picked.finishing + '-' + picked.stopping], same = was === now;
+        box.querySelectorAll('[data-pick]').forEach(function(row){
+          var kind = row.dataset.pick, at = rates(kind, r);
+          row.querySelectorAll('.chip-btn').forEach(function(b){
+            var level = b.dataset.level, on = picked[kind] === level;
+            b.textContent = WORDS[level] + (level === 'best' ? ', ' + DATA.best[kind].name : '') + ' (' + pct(at[level]) + (kind === 'finishing' ? ' scored)' : ' let in)');
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        });
+        var says = document.getElementById('plSays'), top = document.createElement('b');
+        top.textContent = r.name + (same ? ': ' : ' would go from ' + Math.round(was.points) + ' points to ') + Math.round(now.points) + (same ? ' points' : '');
+        says.replaceChildren(top, ' and finish ' + nth(Math.round(now.place)) + ' on average. In 1 season in 10 it is ' + orBetter(now.good) + ', in 1 in 100 ' + orBetter(now.great) + '.');
+        var lines = [['Final points', Math.round(was.points), Math.round(now.points)],
+          ['Four seasons in five', Math.round(was.low) + '\u2013' + Math.round(was.high), Math.round(now.low) + '\u2013' + Math.round(now.high)],
+          ['Average place', nth(Math.round(was.place)), nth(Math.round(now.place))],
+          ['1 season in 10', orBetter(was.good), orBetter(now.good)], ['1 season in 100', orBetter(was.great), orBetter(now.great)],
+          ['Champion', pct(was.champion), pct(now.champion)], ['Top ' + FEW, pct(was.top), pct(now.top)], ['Relegated', pct(was.down), pct(now.down)]];
+        document.getElementById('plCase').replaceChildren.apply(document.getElementById('plCase'), lines.map(function(l){
+          var tr = document.createElement('tr');
+          l.forEach(function(v, k){ var td = document.createElement('td'); td.textContent = v; if (k) td.className = 'num'; if (k === 2) td.style.fontWeight = 700; tr.appendChild(td); });
+          return tr;
+        }));
+        var most = Math.max.apply(null, was.places.concat(now.places));
+        document.getElementById('plPlaces').replaceChildren.apply(document.getElementById('plPlaces'), now.places.map(function(v, k){
+          var col = document.createElement('div'), name = document.createElement('span');
+          col.dataset.tip = nth(k + 1) + ': ' + pct(v) + ' with your changes, ' + pct(was.places[k]) + ' as things stand';
+          [[was.places[k], 'was'], [v, 'now']].forEach(function(b){ var i = document.createElement('i'); i.className = b[1]; i.style.height = (b[0] / most * 100).toFixed(1) + '%'; col.appendChild(i); });
+          name.textContent = k + 1;
+          col.appendChild(name);
+          return col;
+        }));
+      }
+      club.addEventListener('change', draw);
+      box.addEventListener('click', function(e){
+        var btn = e.target.closest('[data-pick] .chip-btn');
+        if (!btn) return;
+        picked[btn.closest('[data-pick]').dataset.pick] = btn.dataset.level;
+        draw();
+      });
+      draw();
+    })();
+    </script>
+  </div>
+
+{% if pl.next %}
+  <div class="card">
+    <h2>The next round, game by game</h2>
+    <p class="card-sub">GW{{ pl.through + 1 }}, from the same ratings. <b>Clean sheet</b> is the chance the other side does not score: it is what your keeper and defenders are playing for.</p>
+{% set games = [] %}{% for g in pl.next %}{% set _ = games.append(dict(g, name=names[g.home] ~ " v " ~ names[g.away])) %}{% endfor %}
+    {{ shares(games, "name", [("win", "home win"), ("draw", "draw"), ("loss", "away win")], "Chance of each result") }}
+{% set sheets = [] %}{% for g in pl.next %}{% set _ = sheets.extend([{"club": names[g.home], "game": "v " ~ names[g.away], "sheet": g.home_sheet, "goals": g.home_goals}, {"club": names[g.away], "game": "at " ~ names[g.home], "sheet": g.away_sheet, "goals": g.away_goals}]) %}{% endfor %}
+    <div style="overflow:auto;max-height:420px;"><table class="data-table"><thead><tr><th>Club</th><th>Game</th><th class="num">Clean sheet</th><th class="num">Goals expected</th></tr></thead><tbody>
+{% for s in sheets | sort(attribute="sheet", reverse=true) %}
+<tr><td><b>{{ s.club }}</b></td><td>{{ s.game }}</td><td class="num"{{ wash(s.sheet) }}>{{ s.sheet | pct0 }}</td><td class="num">{{ s.goals | f1 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+{% endif %}
+{% endif %}
+</section>

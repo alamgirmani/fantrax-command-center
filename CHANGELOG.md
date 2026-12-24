@@ -7,6 +7,60 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Players by colour** (Draft Room, `auction_grades.LEVELS`). Green is now **Right price** instead of Info: no more than he
+  is worth and nothing to warn about. **Small doubt** is new between it and Warning. Doubts now add up, so one alone never
+  makes a player a risk unless the price is far beyond his fair one, and the guide counts the 180 likeliest to be drafted at the price they should go for: before, 500
+  of 550 players were yellow or red. It lists who has each colour and why, in place of the proven and second-thought
+  tables. The coach's plain notes are grey.
+- **Price tiers instead of multiples.** How far a price can run depends on where it starts: half the players worth $5 or less
+  sold for more than double, nobody worth over $150 did. The colours, the warnings and the cap on the going price now use
+  dollars over by tier, from past sales. The capped going price missed by less in both drafts it was tested on.
+- **No card can keep an old number after a code or library change.** Every board now also watches the code that picks and
+  loads its inputs, and the library versions; before, a change to either could leave a card as it was.
+- **The league's auction rules** (`config/league.yaml`). A bid must leave $1 for each of a squad's other places. With a full
+  side of eleven a manager can ask to stop, and the coach then says what would go to waivers.
+- **$1 is the only lowest price** in the auction: nobody past the last place of a draft is expected to cost more. The plan
+  that held six places back for the end, its late targets and its opening bids are gone.
+- **A forecast for every player** (`player_forecast`). Final points with a range, the chance of a top-20 finish and of doing
+  worse than a free player, each squad's best eleven from here, and what each player is good and bad at. Tested on the
+  weeks already played. Wire & Spend is now the **Players** tab, and its form card lost four tables the forecast repeats.
+- **What if a club finishes its chances better?** (Premier League tab, `premier_what_if`.) Pick any club, let it finish or
+  stop shots like the average club or the best, and see its points, places and chances change, on the forecast's own
+  simulated seasons.
+- **The going price, built down from the top** (Auction tab, `kbp.analytics.auction_going`). Lined up from the dearest
+  down, every draft's prices fall along nearly the same curve. Each player starts on the rung of the place the room is
+  likely to give him, and his price then moves with how late he is named and how many better players of his kind are
+  still to come. Priced sale by sale on a draft it had not seen it missed by $26 and $18 on average, against $30 for
+  the expected price. The simulated auction and the live coach use it; the price card shows the ladder of every draft.
+- **The next auction, simulated** (Auction tab, `auction_sim` board, `kbp.analytics.auction_sim`). Next season's draft
+  played 400 times from each manager's habits (`auction_room`): the clubs and positions they lean towards, the players
+  they buy back, and the money and places left, with the weights fitted on past sales. It gives each manager's likely
+  core with the odds and the range of prices, and checks itself on the last draft: 23 of 180 placed right against 16.5
+  blindly. Beside it, a manager who bids by a plan (`auction_plan`): whom he buys, what he would have drafted in the
+  real 2025-26 and 2026-27 drafts, what that is worth over a season, the one swap that would have helped each manager
+  most, and what each season added after the draft.
+- **How the price falls** (Auction tab, `kbp.analytics.auction_curves`). Money in, points out: each draft's bids with a
+  curve fitted to that year alone, so its opening price, rate of fall and shape are its own, above the points a week
+  the same players gave; every buy by price paid and points a week, in one of nine groups (high cost and a great
+  return, low cost and an epic bargain, and so on), counted by year and by manager; what each price usually buys, and
+  the players who fall short of it or beat it draft after draft; and what happened when the room paid a lot more for
+  last year's success.
+- **Live coach in the draft-day simulator** (`templates/auction_coach.html.j2`). After every sale you record it says
+  what changed, the most you can bid and still fill your squad, what the player on the block is worth and who is likely to
+  bid against you. A wrong entry can be undone.
+- **Walk-away bids that count how projections miss** (Auction tab, `kbp.analytics.auction_fair`). The old bid took a
+  projection at its word, and past drafts returned 56-65% of what it promised, the dear players least. A line fitted
+  on every past draft (projected points above replacement against the points scored) now prices each player on the
+  average of the seasons he could have. The card shows each player's chance of finishing a starter, and the rule's
+  record on drafts it was not fitted on: what a dollar bought back at or under the walk-away bid, and over it.
+  Keepers have their own list. Tested and left out, because they did not pick better squads in both drafts: an extra
+  discount for players with few games last season, more money for the bench, and never paying over the walk-away bid.
+- **What is known about next season** (`next_season` in config/overrides.yaml). A move abroad, an expiring contract, a
+  ban or a long injury, with the share of the season the player can play; every auction price follows.
+- **Manager report** (top of Manager Behaviour, `manager_report` board, `kbp.analytics.manager_report`). One row per
+  manager: wins the scores deserved against the wins the fixtures gave, long-run skill over every season saved, this
+  season's draft against the prices paid, points from added players, points left on the bench, what swaps and pickups
+  gained, and the money left. Below it, only what cleared a set bar for each manager.
 - **Do this before lock** (top of Next Opponent, `before_lock` board, `kbp.analytics.before_lock`). The lineup swaps
   worth making, up to three pickups with the player to drop and the one to bench, the points each adds, and the
   deadline for each in league time. A suggested bid, the smallest that would have beaten every rival in 9 of 10 of the
@@ -185,6 +239,33 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The simulator has its own tab, Draft Room,** and works from the auction findings: fair and going prices, who is likely
+  to bid against you and why, how far a price is over fair as you type it, and each player's grade and warnings. It
+  informs; it never rules a player out. A player guide lists who has proved it over the seasons and whom to be careful
+  with, and shows how the grades did on the last draft. Every price has a colour and a word: green info, blue value
+  find, purple epic find, yellow warning, red at your risk.
+- **Fair prices count every season and the league's own bids** (`auction_grades`, `auction_prices`). A week a player
+  misses is played by a stand-in, not lost; his rate pools every season; and what the league has paid for him makes up
+  45% of his place. Players who missed much of this season no longer fall to a few dollars.
+- **A Premier League tab** (`premier`): the real results rebuilt from the players' goals, own goals and goals conceded, a
+  forecast of the final table, what each club is good and bad at, and the next round with clean-sheet chances. Tested on
+  the weeks already played, from the weeks before them only.
+- **One Managers tab.** Results, drafts, waivers, lineups and habits side by side in one card, gathered from five tabs, and
+  a map of the four kinds of manager by how often they move and how many moves they pay for.
+- **Charts on every tab and sorting on nearly every table** (`render.charts`, `templates/page.js`): click a heading to sort,
+  point at a mark for its details.
+- **Fewer cards, 32 instead of 46,** the new tabs included. Merged or removed where another card already said it.
+- **Fewer tests: 384 instead of 701 with the same coverage.** Tests of the removed cards are gone, small tests of one rule
+  are one test, and the build tests share one build.
+- **The fair price follows the league's price curve.** It was a share of the room's money in a straight line with
+  projected points, which put the stars at half of what anybody pays for them. A player's fair price is now what the
+  player in his place cost at the last auction. It replaces the walk-away bid everywhere.
+- **A draft's price curve may climb before it falls** when that tells unseen bids better, as in 2025-26, where the
+  dearest players were not named first.
+- **Auction returns are in points, not dollars.** Every card on the Auction tab that said what a buy returned in
+  dollars now says the points a week he gave: the price bands and positions, the walk-away rule's record, newcomers,
+  and what the drafts' hits gave (nine points a week or more). The coach shows each player's
+  projected points a week.
 - **CI runs the tests on four machines at once.** The tests were 10-12 of a run's 13-15 minutes. `pytest --shard K/N`
   (`tests/shards.py`) deals them into groups of about equal length, each test in exactly one; the state check, replay
   and build run beside them. The last job keeps the name the merge rules require, fails if any part did, and holds

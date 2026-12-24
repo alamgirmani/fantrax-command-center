@@ -53,24 +53,22 @@ def test_the_missing_week_is_the_pairing_that_reproduces_the_table():
     assert [r["awayResult"] for r in rows] == ["W", "W"]
 
 
-def test_a_table_that_no_pairing_can_produce_derives_nothing():
+def test_a_missing_week_is_never_guessed():
+    # a table that no pairing can produce derives nothing
     bad = _table(A={"won": 0, "drawn": 2, "lost": 0, "pts_for": 115.0, "pts_against": 95.0})
     assert standings.derive_missing_matchups("GW2", bad, _known()) is None
 
-
-def test_totals_that_do_not_cover_the_whole_league_derive_nothing():
+    # totals that do not cover the whole league derive nothing
     partial = {k: v for k, v in _table().items() if k != "D"}
     assert standings.derive_missing_matchups("GW2", partial, _known()) is None
 
-
-def test_an_ambiguous_week_is_not_guessed():
+    # an ambiguous week is not guessed
     """Every team scored and conceded the same: any pairing that fits the records is as good as any other."""
     known = {"GW1": [_row("GW1", "A", "B", 50.0, 50.0), _row("GW1", "C", "D", 50.0, 50.0)]}
     flat = {m: {"won": 0, "drawn": 2, "lost": 0, "pts_for": 100.0, "pts_against": 100.0} for m in "ABCD"}
     assert standings.derive_missing_matchups("GW2", flat, known) is None
 
-
-def test_a_week_with_scores_far_from_mirroring_is_refused():
+    # a week with scores far from mirroring is refused
     skew = _table(B={"won": 1, "drawn": 0, "lost": 1, "pts_for": 130.0, "pts_against": 120.0})
     assert standings.derive_missing_matchups("GW2", skew, _known()) is None
 
@@ -86,18 +84,17 @@ STANDINGS_CSV = """"Standings"
 """
 
 
-def test_the_league_table_is_read_with_thousands_separators():
+def test_the_league_table_is_read_from_the_export():
+    # the league table is read with thousands separators
     table = csvp.parse_league_table(STANDINGS_CSV, LEAGUE)
     assert set(table) == {"Alpha", "Beta"}
     assert table["Alpha"] == {"won": 8, "drawn": 0, "lost": 4, "pts_for": 1215.0, "pts_against": 994.75}
     assert table["Beta"]["drawn"] == 1
 
-
-def test_an_export_without_the_table_reads_as_empty():
+    # an export without the table reads as empty
     assert csvp.parse_league_table('"Standings"\n"nothing","here"\n', LEAGUE) == {}
 
-
-def test_thousands_commas_do_not_read_as_zero():
+    # thousands commas do not read as zero
     assert csvp.to_float("1,215") == 1215.0
     assert csvp.to_float("-1,000.5") == -1000.5
     assert csvp.to_float("12,34") == 0.0  # not a thousands grouping
@@ -113,21 +110,19 @@ def _state_through(*labels):
     return st
 
 
-def test_a_first_export_may_start_anywhere():
+def test_only_undeclared_gaps_are_refused():
+    # a first export may start anywhere
     weekly._check_no_undeclared_gap(state_io.build_empty_state(), "GW9", _lg())
 
-
-def test_the_next_gameweek_is_never_a_gap():
+    # the next gameweek is never a gap
     weekly._check_no_undeclared_gap(_state_through("GW8", "GW9"), "GW10", _lg())
     weekly._check_no_undeclared_gap(_state_through("GW9"), "GW9", _lg())  # re-ingesting a loaded week
 
-
-def test_jumping_over_undeclared_weeks_is_refused_and_names_them():
+    # jumping over undeclared weeks is refused and names them
     with pytest.raises(weekly.GapError, match="GW10, GW11"):
         weekly._check_no_undeclared_gap(_state_through("GW9"), "GW12", _lg())
 
-
-def test_declared_skipped_weeks_may_be_jumped():
+    # declared skipped weeks may be jumped
     weekly._check_no_undeclared_gap(_state_through("GW9"), "GW12", _lg(skipped=(10, 11)))
     with pytest.raises(weekly.GapError, match="GW11"):
         weekly._check_no_undeclared_gap(_state_through("GW9"), "GW12", _lg(skipped=(10,)))
@@ -200,7 +195,38 @@ def caught_up(state):
     return st
 
 
-def test_elapsed_gw_is_the_latest_standings_gameweek(caught_up):
+def test_a_week_after_a_gap_is_never_read_as_one_gameweek(caught_up):
+    # the form and edge data use only the weeks before the gap
+    state = caught_up
+    df = form_data.weekly_rows(state)
+    assert int(df.gw.max()) == 9
+    assert max(r["gw"] for r in edge_core.weekly_rows(state)) == 8  # zero-based index of GW9
+    assert max(max(d) for d in edge_core.player_week_table(state).values()) == 8
+
+    # a week covering several gameweeks is not a single week
+    state = caught_up
+    labels = [w["label"] for w in state["player_weeks"]]
+    assert rules.week_span(state["player_weeks"], labels.index("GW12")) == 3
+    assert weekly._is_single_week(state, "GW9")
+    assert not weekly._is_single_week(state, "GW12")
+    assert weekly._is_single_week(state, "GW20")  # not loaded: nothing to refuse
+
+    # the wire board says how far the form model sees
+    board = wire_board.compute(caught_up)
+    if board is not None:  # needs the wire snapshot the repo may not carry
+        assert board["last"] == 12 and board["form_through"] == 9
+
+    # fixtures take the week just played and the one ahead
+    st = caught_up
+    st["player_weeks"] = st["player_weeks"][:-1]  # back to GW1-GW9, whose exports name the coming fixture
+    wk = st["player_weeks"][-1]
+    for d in wk["stats"].values():
+        d["raw"] = {"Opponent": "BRF 0<br/>@BHA 2 F" if d["team"] in ("BHA", "BRF") else "@LIV Sat"}
+    fx = form_data.fixtures(st)
+    assert fx[9]["BHA"] == ("BRF", "H") and fx[9]["BRF"] == ("BHA", "A")  # the result is week 9's match
+    assert fx[10].get("BHA") != ("BRF", "H")  # not carried into the next week
+
+    # elapsed gw is the latest standings gameweek
     schema.SeasonStateModel.model_validate(caught_up)  # ten snapshots through GW12: not elapsed_gw == 10
     caught_up["meta"]["elapsed_gw"] = len(caught_up["standings_weeks"])
     with pytest.raises(ValueError, match="latest standings snapshot is GW12"):
@@ -214,51 +240,27 @@ def _snap(label, **fpts):
     return {"label": label, "standings": {m: {"fpts": v} for m, v in fpts.items()}}
 
 
-def test_a_snapshot_after_a_gap_has_no_single_week_score():
+def test_a_missing_week_is_scored_only_from_its_matchups():
+    # a snapshot after a gap has no single week score
     weeks = [_snap("GW1", A=10.0), _snap("GW2", A=25.0), _snap("GW5", A=70.0)]
     assert [d["label"] for d in standings.weekly_deltas(weeks)] == ["GW1", "GW2"]
 
-
-def test_a_missing_week_is_scored_from_its_matchups_when_no_snapshots_bracket_it():
+    # a missing week is scored from its matchups when no snapshots bracket it
     rows = standings._scores(_known()["GW1"])
     assert rows == {"A": 60.0, "B": 50.0, "C": 40.0, "D": 70.0}
 
-
-# ---- analyses that need one week at a time stop at the gap ---------------------------------------------------
-
-
-def test_the_form_and_edge_data_use_only_the_weeks_before_the_gap(caught_up):
-    state = caught_up
-    df = form_data.weekly_rows(state)
-    assert int(df.gw.max()) == 9
-    assert max(r["gw"] for r in edge_core.weekly_rows(state)) == 8  # zero-based index of GW9
-    assert max(max(d) for d in edge_core.player_week_table(state).values()) == 8
-
-
-def test_a_week_covering_several_gameweeks_is_not_a_single_week(caught_up):
-    state = caught_up
-    labels = [w["label"] for w in state["player_weeks"]]
-    assert rules.week_span(state["player_weeks"], labels.index("GW12")) == 3
-    assert weekly._is_single_week(state, "GW9")
-    assert not weekly._is_single_week(state, "GW12")
-    assert weekly._is_single_week(state, "GW20")  # not loaded: nothing to refuse
-
-
-def test_the_wire_board_says_how_far_the_form_model_sees(caught_up):
-    board = wire_board.compute(caught_up)
-    if board is not None:  # needs the wire snapshot the repo may not carry
-        assert board["last"] == 12 and board["form_through"] == 9
-
-
-# ---- weeks that arrive late land in order ------------------------------------------------------------------------
-
-
-def test_a_week_ingested_after_a_later_one_lands_in_gameweek_order():
+    # a week ingested after a later one lands in gameweek order
     order = weekly._in_gameweek_order
     weeks = [{"label": "GW9"}, {"label": "GW12"}, {"label": "GW10"}, {"label": "GW11"}]
     assert [w["label"] for w in order(weeks, lambda w: w["label"])] == ["GW9", "GW10", "GW11", "GW12"]
     assert order(["GW12", "GW9", "GW10"], str) == ["GW9", "GW10", "GW12"]
     assert order(["pre", "GW2", "GW1"], str) == ["GW1", "GW2", "pre"]  # unnumbered labels last
+
+
+# ---- analyses that need one week at a time stop at the gap ---------------------------------------------------
+
+
+# ---- weeks that arrive late land in order ------------------------------------------------------------------------
 
 
 def test_loading_the_missing_weeks_later_closes_the_gap(caught_up):
@@ -277,28 +279,17 @@ def test_loading_the_missing_weeks_later_closes_the_gap(caught_up):
 # ---- the two Opponent formats an export can carry -------------------------------------------------------------
 
 
-def test_an_export_before_a_week_names_the_coming_fixture():
+def test_an_export_names_the_fixture_before_and_after_a_week():
+    # an export before a week names the coming fixture
     assert form_data._fixture("BHA", "@BOU Wed 9:15PM") == (1, "BOU", "A")
     assert form_data._fixture("BHA", "BRF Sun 3:00PM") == (1, "BRF", "H")
     assert form_data._fixture("BHA", None) == (1, None, None)
 
-
-def test_an_export_after_a_week_shows_the_result_from_either_side():
+    # an export after a week shows the result from either side
     result = "BRF 0<br/>@BHA 2 F"  # away side first
     assert form_data._fixture("BHA", result) == (0, "BRF", "H")
     assert form_data._fixture("BRF", result) == (0, "BHA", "A")
     assert form_data._fixture("MCI", result) == (0, None, None)  # a club not in the match
-
-
-def test_fixtures_take_the_week_just_played_and_the_one_ahead(caught_up):
-    st = caught_up
-    st["player_weeks"] = st["player_weeks"][:-1]  # back to GW1-GW9, whose exports name the coming fixture
-    wk = st["player_weeks"][-1]
-    for d in wk["stats"].values():
-        d["raw"] = {"Opponent": "BRF 0<br/>@BHA 2 F" if d["team"] in ("BHA", "BRF") else "@LIV Sat"}
-    fx = form_data.fixtures(st)
-    assert fx[9]["BHA"] == ("BRF", "H") and fx[9]["BRF"] == ("BHA", "A")  # the result is week 9's match
-    assert fx[10].get("BHA") != ("BRF", "H")  # not carried into the next week
 
 
 def test_the_forecast_window_grows_with_the_season(state):

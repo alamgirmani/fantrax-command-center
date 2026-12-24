@@ -26,6 +26,7 @@ class League:
     projected: tuple[dict[str, Any], ...]
     departed: frozenset[str] = field(default_factory=frozenset)
     injured: dict[str, str] = field(default_factory=dict)  # name -> note
+    next_season: dict[str, dict[str, Any]] = field(default_factory=dict)  # name -> {plays, note}
     skipped_gameweeks: tuple[int, ...] = ()  # played, but never exported (see ADR 0009)
     fantrax_id: str = ""  # Fantrax's leagueId, for the public fxea endpoints
 
@@ -52,6 +53,19 @@ def _read_overrides(path: Path) -> dict[str, Any]:
     return (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
 
 
+def _listed(overrides: Mapping[str, Any], key: str) -> dict[str, dict[str, Any]]:
+    """{player: entry} of one list in the weekly facts file."""
+    return {d["player"]: d for d in (overrides.get(key) or [])}
+
+
+def _known(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """What is known about a player's next season: the share of it he can play (0 to 1) and why."""
+    plays = float(entry["plays"])
+    if not 0 <= plays <= 1:
+        raise ValueError(f"overrides.yaml next_season: plays for {entry['player']} must be 0 to 1, not {plays}")
+    return {"plays": plays, "note": str(entry.get("note", ""))}
+
+
 def _skipped(cfg: Mapping[str, Any]) -> tuple[int, ...]:
     """The gameweeks the league played but never exported (`skipped_gameweeks:` in league.yaml; usually none)."""
     return tuple(int(n) for n in cfg.get("skipped_gameweeks") or ())
@@ -73,8 +87,9 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         team_ids=_named(cfg["team_ids"]),
         model=dict(cfg["model"]),
         projected=tuple(dict(p) for p in cfg["projected"]),
-        departed=frozenset(d["player"] for d in (ov.get("departed") or [])),
-        injured={d["player"]: d.get("note", "") for d in (ov.get("injured") or [])},
+        departed=frozenset(_listed(ov, "departed")),
+        injured={name: d.get("note", "") for name, d in _listed(ov, "injured").items()},
+        next_season={name: _known(d) for name, d in _listed(ov, "next_season").items()},
         skipped_gameweeks=_skipped(cfg),
         fantrax_id=str(cfg.get("fantrax_league_id") or ""),
     )
