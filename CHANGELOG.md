@@ -14,6 +14,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
 - **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
   third of a draft, so the going price stops falling there.
+- **The player guide is the simulator's own player list** instead of a card of its own: every player still to be had with his
+  likely price, his price if named now or at a later pick, each in its colour, his ladder, career and what to know, all moving
+  with each sale. How it is worked out folds away under the simulator. The old page's manager profiles, archetypes and shortage
+  alarms are gone: they were opinions, not records.
 - **A star gives 10 points a week or more** (it was 9): the league manager's own line.
 - **Where a player is in his career** (Draft Room, `kbp.analytics.auction_careers`): rising, holding or falling, read from his
   points a game season by season. What the manager says stands over it: `next_season` in `config/overrides.yaml` now also

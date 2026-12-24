@@ -1,0 +1,120 @@
+# Settings, approved
+
+Every number in the app that is a choice and could change what a page tells you. **All approved by the league manager on
+2026-12-25**, to be looked at again when needed. A change to any of them, or a new one, goes to the league manager first
+and is noted here. "Tested" means it was picked by trying it against past weeks or drafts; "picked" means nobody has
+tested it.
+
+## A. Already yours, or the league's rules
+
+| Setting | Value | From |
+|---|---|---|
+| Lowest bid, and the only lowest price | $1 | you |
+| Auction money, waiver money | $1,000 and $500 | you |
+| Squad, starters, bench | 18, 11, 7 | Fantrax |
+| Most starters | 1 keeper, 5 defenders, 5 midfielders, 3 forwards | Fantrax |
+| Automatic substitutions a week | 5 at most | league setting |
+| A bid must leave $1 for each other place | $983 at the start | you |
+| A star's season | 10 points a week | you |
+| Prices by tier, not by multiple | yes | you |
+| Waivers, free agents, lineup lock | Tuesday and Thursday; weekdays; 5 minutes before kick-off | you |
+
+## B. Learned from the data on every build (nothing to approve)
+
+What money buys; the price tiers; how the price falls with nomination and with better players left; how much the room's
+view and past prices count; how much a price says about a player; the weeks a player goes on to play; keepers sold and
+held; each manager's leans; the form model's four weights.
+
+## C. Auction
+
+| # | Setting | Value | How it was chosen |
+|---|---|---|---|
+| 1 | Chance to beat the price: Value, Right, Small doubt, Warning | 55%, 45%, 35%, 25% | picked |
+| 2 | Chance that makes anybody Epic | 80% | picked |
+| 3 | Epic also for a player likelier than this to give a star's season | 50% | picked |
+| 4 | How far over his fair price before the colour drops (share of past overpays) | 25%, 50%, 90% | picked |
+| 5 | A steady starter | 7 points a week | picked |
+| 6 | A fair starter | 6.5 points a week | picked |
+| 7 | Epic grade: over his price by, on average, and never short of it | 1 point a week | picked |
+| 8 | Overpaid grade: short of his price by, on average | 1 point a week | picked |
+| 9 | A full season | a third of the weeks or more | picked |
+| 10 | Seasons or buys that prove a player | 2 | picked |
+| 11 | About what a free player gives | 6 points a week | picked |
+| 12 | Low cost, high cost | $25 or less, over $75 | picked |
+| 13 | A big buy | $200 | picked |
+| 14 | A price jump worth a note | $50 | picked |
+| 15 | Weeks without a game before the injury note | 4 | picked |
+| 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
+| 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
+| 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
+| 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
+| 20 | How firmly the nomination effects are held back | 3 | tested: hardly matters |
+| 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |
+| 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
+| 23 | Dollars of the same for his positions | $500 | picked |
+| 24 | A lean worth naming | about 1.3 times the league's share | picked |
+| 25 | A manager's spending has changed when it moves by | 12% of the money | picked |
+| 26 | A career step counts when bigger than | the middle change from season to season | picked rule, learned size |
+
+## D. Next season's and this season's points
+
+| # | Setting | Value | How it was chosen |
+|---|---|---|---|
+| 27 | An older season against the one after it, points a game | a quarter | tested |
+| 28 | The same over the longer run, for the auction | a half | picked |
+| 29 | The same for weeks played | a tenth | tested |
+| 30 | Games of his position's average added to a short record | 4 | tested |
+| 31 | Player forecast: recent weeks lose half their say after | 3 weeks | tested |
+| 32 | Weight of his longer record in how often he plays | 30% | tested |
+| 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
+| 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
+| 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
+| 36 | A free player's level: average of the best free | 3 | picked |
+| 37 | The top list | 20 players | picked |
+| 38 | A strength or weakness stands out from the average by | 1 spread | picked |
+
+## E. Form, waivers and lineups
+
+| # | Setting | Value | How it was chosen |
+|---|---|---|---|
+| 39 | A run of form | 4 weeks | picked |
+| 40 | Hot or cold: over or under his season rate by | 3 points a game | picked |
+| 41 | A hot claim: points a game in the two weeks before it | 10 | picked |
+| 42 | Weeks after a claim that are compared | 4 | picked |
+| 43 | A regular, a rotation player: appearances | 8 and 6 | picked |
+| 44 | The safe waiver bid wins this share of past claims | 90% | picked |
+| 45 | Moves suggested before the lock | 3 at most | picked |
+| 46 | A move worth making gains | 0.1 points a week | picked |
+| 47 | A big waiver bid | $50 | picked |
+| 48 | Nearly out of waiver money | $25 | picked |
+| 49 | "Early" waiver money | by gameweek 5 | picked |
+| 50 | A risky starter: chance of playing under | 75% | picked |
+| 51 | A hot starter: last three games over his rate by | 4 points a game | picked |
+
+## F. Odds, tables and managers
+
+| # | Setting | Value | How it was chosen |
+|---|---|---|---|
+| 52 | Games before a player's own ups and downs count as much as his position's | 6 | picked |
+| 53 | Recent form of a side | 6 weeks | picked |
+| 54 | How sure skill must be before the odds use it | 90% | picked |
+| 55 | Fixture luck: this unlikely, and worth this many wins | 20%, 1 win | picked |
+| 56 | A strong or weak record over the seasons | 3 points a week | picked |
+| 57 | Sureness needed: bench, form, draft | 1%, 10%, 5% | picked |
+| 58 | Weeks before the season and the manager report are shown | 6 | picked |
+| 59 | Swaps before a manager's lineup calls are judged | 8 | picked |
+| 60 | Live games against the pre-season view | 1 game, 1 gameweek | you asked for live to count most |
+| 61 | Pre-season team strengths in config/league.yaml | one table | from the old pre-season model |
+
+## G. Premier League tab
+
+| # | Setting | Value | How it was chosen |
+|---|---|---|---|
+| 62 | How far a club is thought to lie from the average before any game | 0.25 | picked |
+| 63 | Home edge before any game | 0.25, give or take 0.1 | picked |
+| 64 | A club's recent form | 5 games | picked |
+
+## H. Left out of this list
+
+Numbers that cannot change a finding: how many rows a table shows, chart sizes, how many times a simulation runs, the
+random seeds, and how few cases stop a page from drawing a conclusion. They stay in the code.

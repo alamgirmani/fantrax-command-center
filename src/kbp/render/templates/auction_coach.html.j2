@@ -2,7 +2,7 @@
    the simulator's own STATE and adds a note, a bid limit and an undo; the numbers in PLAN come from the board. #}
 {% set says = {"epic": "one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one", "value": "more likely than not to give more than the money usually buys", "right": "about an even bet", "doubt": "a little less than even, or more than he need cost", "warning": "the odds are against you, or he need not cost that much", "risk": "far too much for him, or not worth a place at any price"} %}
 {% set short = {"epic": "Epic", "value": "Value", "right": "Right", "doubt": "Doubt", "warning": "Warning", "risk": "Risk"} %}
-{% macro ladder(bands, price=none) %}{% for key, top in bands %}<span class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}">{{ short[key] }} {{ '$' ~ top if top else ('above' if not loop.first else 'at any price') }}</span>{% endfor %}{% endmacro %}
+{% macro ladder(bands, price=none) %}{% for key, top in bands %}<span class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ short[key] }}">${{ top if top else ((bands[loop.index0 - 1][1] if not loop.first else 0) + 1) ~ "+" }}</span>{% endfor %}{% endmacro %}
 {% macro colours() %}
   .lv { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9px; white-space: nowrap; background: var(--lv); color: #fff; }
   .lv.step { border-radius: 4px; margin: 1px 2px 1px 0; padding: 2px 6px; } .lv.at { outline: 2px solid var(--text-primary); outline-offset: 1px; }
@@ -25,6 +25,14 @@
   th[aria-sort="descending"]::after { content: " \25BE"; } th[aria-sort="ascending"]::after { content: " \25B4"; }
   #suggestNom, #suggestHold, #marketBody { overflow-x: auto; }
   #coachToast[hidden] { display: none; }
+  /* The old page's profiles, archetypes and shortage alarms were opinions, not records. */
+  #sec-managers, .mgr-archetype, #marketGapsNote, .quick-nav a[href="#sec-managers"] { display: none; }
+  .pos-pill.urgent { background: inherit; color: inherit; border-color: var(--border); }
+  #sec-nominate { display: block; }
+  #browseList { max-height: 760px; }
+  #browseList .data-table td { vertical-align: top; } #browseList .data-table thead th { position: sticky; top: 0; background: var(--surface-1); z-index: 1; }
+  #browseList .cost .lv { font-size: 13px; padding: 3px 10px; min-width: 44px; text-align: center; }
+  .gd-meta { font-size: 11.5px; color: var(--text-muted); font-weight: 400; } .gd-grade { font-weight: 700; text-transform: capitalize; }
 </style>
 <div id="sec-coach">
   <section class="card">
@@ -86,13 +94,27 @@
   const tier = value => PLAN.tiers.filter(t => value > t).length;
 
   // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
-  function goingPrice(p, later = 0) {
+  const betters = p => Math.max(0, rungs(p.pos).filter(r => r >= priced(p.id).rung).length - 1);
+  function goingPrice(p, later = 0, better = null) {
     const v = priced(p.id);
     if (!v || !PLAN.going) return v ? v.exp : 1;
-    const [base, late, ahead] = PLAN.going.beta, better = Math.max(0, rungs(p.pos).filter(r => r >= v.rung).length - 1);
+    const [base, late, ahead] = PLAN.going.beta;
+    if (better === null) better = betters(p);
     const moved = v.rung * Math.exp(base + late * Math.min(1, (STATE.pickNo + 1 + later) / PLAN.total, latest(v.rung)) + ahead * Math.log1p(better));
     const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]);
     return Math.max(1, Math.min(now, PLAN.going.top, rivals()[0].most));
+  }
+
+  // The share of a player's betters still to come at a stage of the auction, as past ones ran.
+  function still(stage) {
+    const at = PLAN.going.parts, share = PLAN.going.still, k = at.findIndex(x => x >= stage);
+    return k < 0 ? share[share.length - 1] : k === 0 ? share[0] : share[k - 1] + (share[k] - share[k - 1]) * (stage - at[k - 1]) / (at[k] - at[k - 1]);
+  }
+  // What he should go for when he is likely to be named: the highest on the ladder come first, `turn` of them before him.
+  function likelyPrice(p, turn) {
+    if (!PLAN.going) return goingPrice(p);
+    const now = (STATE.pickNo + 1) / PLAN.total, then = Math.min((STATE.pickNo + 1 + turn) / PLAN.total, Math.max(now, latest(priced(p.id).rung)));
+    return goingPrice(p, turn, betters(p) * Math.min(1, still(then) / still(now)));
   }
 
   // Who will bid against you: each rival's pull towards the player and what they have left, as past sales weigh them.
@@ -114,7 +136,7 @@
   // The colour he has at a price: the first step of his ladder that still holds, as auction_ladder.level has it.
   const level = (v, price) => v ? v.bands.find(([, top]) => top === null || Math.max(Math.round(price), 1) <= top)[0] : 'risk';
   const holds = (v, key) => (v.bands.find(b => b[0] === key) || [])[1] || 0;
-  const ladder = (v, price) => v.bands.map(([key, top], i) => `<span class="lv step lv-${key}${level(v, price) === key ? ' at' : ''}">${SHORT[key]} ${top ? usd(top) : i ? 'above' : 'at any price'}</span>`).join('');
+  const ladder = (v, price) => v.bands.map(([key, top], i) => `<span class="lv step lv-${key}${level(v, price) === key ? ' at' : ''}" title="${SHORT[key]}">${usd(top || (i ? v.bands[i - 1][1] : 0) + 1)}${top ? '' : '+'}</span>`).join('');
   // The most to pay before the odds turn against you.
   const limit = v => Math.max(holds(v, 'epic'), holds(v, 'value'), holds(v, 'right'));
   const badge = (key, more) => `<span class="lv lv-${key}">${PLAN.levels[key] || 'Note'}${more ? ': ' + more : ''}</span>`;
@@ -205,6 +227,7 @@
     el('coachTips').innerHTML = tips().map(t => `<li>${t}</li>`).join('');
     el('coachFeed').innerHTML = (STATE.notes || []).slice(0, 5).map(t => `<li>${t}</li>`).join('') || '<li>Nothing sold yet.</li>';
     el('coachUndo').disabled = !STATE.log.length;
+    document.querySelectorAll('#currentPlayerBody .fld-label').forEach(l => { l.textContent = {'Fair value': 'Good up to', 'Expected value': 'Likely price'}[l.textContent.trim()] || l.textContent; });
   }
 
   // How your buys stand against their fair prices so far.
@@ -220,7 +243,7 @@
       if (p.graded || !v) return;
       p.graded = true;
       const why = [...v.avoid, ...v.check].join('; ') || 'his seasons say so';
-      p.traits = [{label: v.grade[0].toUpperCase() + v.grade.slice(1), detail: `${why}. Points a week: ${v.seasons}`}, ...(p.traits || [])];
+      p.traits = [{label: v.grade[0].toUpperCase() + v.grade.slice(1), detail: `${why}. Points a week: ${v.seasons}`}];
     });
   }
 
@@ -238,7 +261,7 @@
   }
 
   // The page's own pricing, market and suggestions give way to the command center's findings.
-  fairValue = p => priced(p.id) ? priced(p.id).walk : 1;
+  fairValue = p => priced(p.id) ? limit(priced(p.id)) : 0;
   predictedMarket = preseasonPredictedMarket = p => ({preds: [], winner: null, second: null, predictedPrice: Math.round(p.id === STATE.current || !priced(p.id) ? goingPrice(p) : Math.min(priced(p.id).exp, goingPrice(p)))});
   updateVerdict = () => {
     const p = STATE.pool[STATE.current], v = p && priced(p.id), out = el('verdictWrap');
@@ -253,15 +276,15 @@
   };
   renderStrategy = () => {
     const free = availablePlayers().filter(p => priced(p.id)).map(p => ({p, v: priced(p.id), now: goingPrice(p)}));
-    const list = (rows, last, cell) => `<table class="data-table"><thead><tr><th>Player</th><th class="num">Fair</th><th class="num">Going now</th><th>${last}</th><th></th></tr></thead><tbody>${rows.map(x => `<tr><td>${text(x.p.player)}<br>${badge(level(x.v, x.now))}</td><td class="num">${usd(x.v.walk)}</td><td class="num">${usd(x.now)}</td><td>${cell(x)}</td><td><button class="btn small coachNom" type="button" data-id="${text(x.p.id)}">Name</button></td></tr>`).join('')}</tbody></table>`;
+    const list = (rows, last, cell) => `<table class="data-table"><thead><tr><th>Player</th><th class="num">Good up to</th><th class="num">Going now</th><th>${last}</th><th></th></tr></thead><tbody>${rows.map(x => `<tr><td>${text(x.p.player)}<br>${badge(level(x.v, x.now))}</td><td class="num">${usd(limit(x.v))}</td><td class="num">${usd(x.now)}</td><td>${cell(x)}</td><td><button class="btn small coachNom" type="button" data-id="${text(x.p.id)}">Name</button></td></tr>`).join('')}</tbody></table>`;
     const bait = free.filter(x => ['warning', 'risk'].includes(level(x.v, x.now))).sort((a, b) => (b.now - limit(b.v)) - (a.now - limit(a.v))).slice(0, 5);
     const wait = free.filter(x => limit(x.v) > x.now).sort((a, b) => (limit(b.v) - b.now) - (limit(a.v) - a.now)).slice(0, 5);
-    el('suggestNom').innerHTML = (bait.length ? list(bait, 'Good up to', x => usd(limit(x.v))) : '<div class="empty-state">Nobody left worth using as bait.</div>');
+    el('suggestNom').innerHTML = (bait.length ? list(bait, 'Over it by', x => usd(x.now - limit(x.v))) : '<div class="empty-state">Nobody left worth using as bait.</div>');
     el('suggestHold').innerHTML = (wait.length ? list(wait, 'In 30 picks', x => usd(goingPrice(x.p, 30))) : '<div class="empty-state">Nobody is going for less than he is good for.</div>');
     ['suggestNom', 'suggestHold'].forEach(id => el(id).querySelectorAll('.coachNom').forEach(b => b.addEventListener('click', () => nominate(b.dataset.id))));
   };
   renderMethod = () => {
-    el('methodBody').innerHTML = `<p><b>Fair value</b> is the price the league's own curve gives a player's place: what all his seasons say he will give, and what the league has paid for him. <b>Expected value</b> is what he should go for now: it falls as the auction goes on and as better players of his kind are sold. <b>Rivals</b> are weighed by the clubs and positions they lean towards, whom they owned, and their money and places left. <b>The colours</b> say what a player is at the price he should go for now, or at the price you type. They inform and warn, and never rule a player out: you decide. The Auction tab shows how each part did on past drafts.</p>`;
+    el('methodBody').innerHTML = `<p><b>Likely price</b> is what he should go for now: it falls as the auction goes on and as better players of his kind are sold, and stops where rivals run out of money. <b>Good up to</b> is the most to pay before the odds turn against you. <b>Rivals</b> are weighed by the clubs and positions they lean towards, whom they owned, and their money and places left. How the colours are worked out and how they have held is told under the simulator.</p>`;
   };
   // The captions that described the old model.
   const caption = (card, words) => { const s = card && card.querySelector('.card-sub'); if (s) s.textContent = words; };
@@ -269,20 +292,50 @@
   caption(el('suggestNom').closest('.card'), 'Players the room may pay too much for. Name them early if you would rather rivals spent on them, but whoever is named is always sold: if nobody raises, he can end up yours.');
   caption(el('suggestHold').closest('.card'), 'Players going for less than they are good for. The later they are named, the cheaper they get.');
 
-  // Browse only the players who have proved themselves, at a click.
-  const everyone = availablePlayers, browse = renderBrowseList, chip = document.createElement('button');
-  chip.className = 'chip-btn'; chip.type = 'button'; chip.id = 'provenChip'; chip.textContent = 'Proven only';
-  el('posFilterChips').appendChild(chip);
+  // The player guide: everybody still to be had, what he should go for now, his price ladder, his career and what to know.
+  function career(v) {
+    const c = v.career || {}, games = (c.a_game || []).map(g => g.toFixed(1)).join(' &rarr; ');
+    return `${c.stage ? `<b>${c.stage[0].toUpperCase() + c.stage.slice(1)}</b>${c.said ? ' (you said)' : ''}` : '<span class="gd-meta">Too few seasons</span>'}${games ? `<br><span class="gd-meta" style="white-space:nowrap;">${games}</span>` : ''}`;
+  }
+  // A price in the colour he has at it, or a dash where nobody as dear as him has been named or the moment has passed.
+  const pill = (v, price) => price === null ? '&mdash;' : `<span class="lv lv-${level(v, price)}" title="${PLAN.levels[level(v, price)]}">${usd(Math.max(price, 1))}</span>`;
+  const namedAt = (p, pick) => pick <= STATE.pickNo || pick / PLAN.total > latest(priced(p.id).rung) ? null : likelyPrice(p, pick - STATE.pickNo - 1);
+  let colour = '';
+  el('browseSort').style.display = 'none';  // the headings sort
+  const colours = document.createElement('div');
+  colours.className = 'chip-row'; colours.id = 'colourChips'; colours.setAttribute('role', 'group'); colours.setAttribute('aria-label', 'Colour at his price now');
+  el('posFilterChips').after(colours);
+  colours.addEventListener('click', e => { const b = e.target.closest('.chip-btn'); if (b) { colour = b.dataset.level; browseState.limit = 40; renderBrowseList(); } });
   renderBrowseList = () => {
-    if (chip.classList.contains('on')) availablePlayers = () => everyone().filter(p => priced(p.id) && PLAN.proven.includes(priced(p.id).grade) && !priced(p.id).avoid.length);
-    browse();
-    availablePlayers = everyone;
-    document.querySelectorAll('#browseList .browse-row').forEach(row => {
-      const p = STATE.pool[row.dataset.id];
-      row.querySelector('.browse-row-name').insertAdjacentHTML('beforeend', ' ' + badge(level(priced(p.id), predictedMarket(p).predictedPrice)));
-    });
+    const words = normName(browseState.query || '').split(' ').filter(Boolean);
+    // As many as there are places left to fill, the dearest first; a search or a position looks through everybody.
+    const places = MGR_ORDER.reduce((sum, m) => sum + Math.max(open(m), 0), 0), narrow = !words.length && browseState.pos === 'ALL';
+    const turns = Object.fromEntries(availablePlayers().filter(p => priced(p.id)).sort((a, b) => priced(b.id).rung - priced(a.id).rung).map((p, i) => [p.id, i]));
+    const found = availablePlayers().filter(p => priced(p.id) && (browseState.pos === 'ALL' || p.pos.startsWith(browseState.pos)))
+      .filter(p => { const name = normName(p.player + ' ' + (p.team || '')); return words.every(w => name.includes(w)); })
+      .map(p => { const v = priced(p.id), now = likelyPrice(p, turns[p.id]); return {p, v, now, key: level(v, now)}; })
+      .sort((a, b) => b.now - a.now || b.v.week - a.v.week).slice(0, narrow ? places : Infinity);
+    const rows = found.filter(x => !colour || x.key === colour), limitTo = Math.max(browseState.limit, places);
+    colours.innerHTML = [['', 'All'], ...PLAN.order.map(key => [key, PLAN.levels[key]])].map(([key, name]) => `<button type="button" class="chip-btn${colour === key ? ' on' : ''}" data-level="${key}" aria-pressed="${colour === key}">${key ? badge(key) : name} ${key ? found.filter(x => x.key === key).length : found.length}</button>`).join('');
+    el('browseList').innerHTML = rows.length ? `<table class="data-table"><thead><tr><th></th><th>Player</th><th>Grade</th><th>Career</th><th class="num">Likeliest<br>price</th><th class="num">Named<br>now</th>${PLAN.picks.map(n => `<th class="num">Pick<br>${n}</th>`).join('')}<th style="min-width:250px;">Worth up to</th><th class="num">Points<br>a week</th><th style="min-width:150px;">Seasons (price)</th><th style="min-width:160px;">To know</th></tr></thead><tbody>${rows.slice(0, limitTo).map(({p, v, now}) => {
+      const know = [...v.avoid, ...v.check].join('; ');
+      return `<tr data-id="${text(p.id)}"><td><button class="btn primary browseNomBtn" data-id="${text(p.id)}" type="button" title="Put him on the block" aria-label="Put ${text(p.player).replace(/"/g, '&quot;')} on the block">+</button></td>
+        <td><b>${text(p.player)}</b><br><span class="gd-meta">${text(p.pos)} &middot; ${text(p.team)}</span></td><td class="gd-grade">${text(v.grade)}</td><td>${career(v)}</td>
+        <td class="num cost">${pill(v, now)}</td><td class="num cost">${pill(v, goingPrice(p))}</td>${PLAN.picks.map(n => `<td class="num cost">${pill(v, namedAt(p, n))}</td>`).join('')}
+        <td>${ladder(v, now)}</td><td class="num">${v.week.toFixed(1)}</td><td style="font-size:12px;">${text(v.seasons)}</td><td style="font-size:12px;">${know ? said([know]) : ''}</td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="empty-state">Nobody like that is left.</div>';
+    const more = rows.length - limitTo;
+    el('browseMoreBtn').style.display = more > 0 ? 'inline-block' : 'none';
+    el('browseMoreBtn').textContent = `Show more (${more} left)`;
+    el('browseList').querySelectorAll('.browseNomBtn').forEach(b => b.addEventListener('click', () => { nominate(b.dataset.id); el('currentPlayerCard').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }));
   };
-  chip.addEventListener('click', e => { e.stopPropagation(); chip.classList.toggle('on'); renderBrowseList(); });
+  const listCard = el('browseList').closest('.card'), side = el('currentPlayerCard').parentElement;
+  listCard.querySelector('h2').textContent = 'Player guide: what to pay for whom';
+  caption(listCard, 'The players likeliest to be sold, as many as there are places left; search or pick a position to see everybody. Prices move after every sale. Each price wears the colour he has at it: at the moment he is likely to be named, now, and at later picks, with a dash where nobody as dear has been named. The outlined step under Worth up to is where his likeliest price falls. Click a heading to sort; + puts him on the block.');
+  side.className = 'grid2'; listCard.before(side);
+  el('sec-coach').after(el('sec-nominate'));
+  el('sec-squads').querySelector('h2').textContent = 'Squads so far';
+  caption(el('sec-squads'), 'What each manager has left and has bought, against the fewest and most a side may field.');
 
   const drawPage = renderAll, sell = sellCurrent;
   renderAll = () => { board.at = -1; tag(); drawPage(); draw(); };

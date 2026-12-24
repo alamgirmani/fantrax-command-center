@@ -27,14 +27,13 @@ def _page(board):
     )
 
 
-def test_the_guide_gives_every_player_a_price_and_a_colour_by_when_he_is_named(board):
-    html, listed = _page(board), board["grades"]["listed"]
-    held = [{"key": "epic", "n": 3, "paid": 90.0, "beat": 0.6, "over": 0.4}]
-    assert "Do the colours hold?" in _page({**board, "coloured": held}) and "Nobody to grade yet" in _page(None)
-    assert len({r["pid"] for r in listed}) == len(listed) == min(TEAMS * SIZE, len(board["grades"]["players"]))
-    assert all(r["name"] in html and r["goes"] >= 1 for r in listed)
-    for r in listed:
-        assert all(c == (r[k] and al.level(r["bands"], r[k])) for k, c in r["colours"].items())
+def test_the_simulator_holds_the_guide_and_the_card_says_how_it_works(board):
+    told = [{"key": "epic", "n": 3, "paid": 90.0, "beat": 0.6, "over": 0.4}]
+    html = ENV.get_template("draft_room.html.j2").render(p=None, ap={**board, "coloured": told}, levels=al.LEVELS, rules=al.rules(), simulator="<p>x</p>", user="m0")  # fmt: skip
+    assert html.count('class="card"') == 1 and "Do the colours hold?" in html and "is a choice, not a finding" in html
+    assert "Do the colours hold?" not in _page(None)
+    players = tab.coach_for(board, None)["players"]
+    assert players and all(al.level(p["bands"], 1) in al.LEVELS and "career" in p for p in players.values())
 
 
 def test_the_coach_joins_the_simulator_once_and_cannot_end_its_script(board):
