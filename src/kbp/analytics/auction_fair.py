@@ -9,7 +9,7 @@ average worth over the seasons he could have, not the worth of the one projected
   worth    = the average of max(finish, 0): a player who fails is dropped, so he costs his price and no more
 
 The league's auction money is then shared out by that average over the players a draft buys, which keeps the prices in
-the dollars the room really has. Each case is one player before one season: {margin, finish, worth, bid}."""
+the dollars the room really has. Each case is one player before one season: {margin, finish, worth, weekly, bid}, `weekly` his points a week."""
 
 from collections.abc import Mapping, Sequence
 from typing import Final
@@ -54,8 +54,8 @@ def prices(margins: Mapping[str, float], model: Row, money: float, picks: int) -
 
 
 def _side(picks: Sequence[Row]) -> Row:
-    paid = sum(c["bid"] for c in picks)
-    return {"n": len(picks), "paid": paid, "per_dollar": sum(c["worth"] + 1 for c in picks) / paid if paid else None}
+    average = lambda key: float(np.mean([c[key] for c in picks])) if picks else None  # noqa: E731
+    return {"n": len(picks), "paid": average("bid"), "points": average("weekly")}
 
 
 def _split(draft: Row, model: Row) -> Row:
@@ -67,7 +67,7 @@ def _split(draft: Row, model: Row) -> Row:
 
 def tested(drafts: Mapping[str, Row]) -> list[Row]:
     """Each draft {cases, money, picks} priced with a line fitted on the other drafts only: what the players bought at
-    or under their fair price returned per dollar, and the ones bought over it."""
+    or under their fair price cost and gave in points a week, and the ones bought over it."""
     out = []
     for season, d in drafts.items():
         model = fit([c for s, o in drafts.items() if s != season for c in o["cases"]])

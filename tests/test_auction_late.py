@@ -49,7 +49,7 @@ def test_history_counts_what_was_sold_after_the_window_opened():
         return {"season": "s", "pick": n, "manager": manager, "pid": f"p{n}", "pos": "D", "bid": bid}
 
     drafts = [pick(1, "me", 90), pick(2, "you", 50), pick(3, "me", 5), pick(4, "me", 4), pick(5, "you", 12), pick(6, "you", 2)]  # fmt: skip
-    [h] = al.history(drafts, {"s": {"p5": 100.0, "p6": al.HIT, "p1": 300.0}, "none": {}}, 3, 100.0, "me")
+    [h] = al.history(drafts, {"s": {"p5": 12.0, "p6": al.STAR, "p1": 14.0}, "none": {}}, 3, 100.0, "me")
     assert (h["from"], h["sold"], h["price"], h["hits"], h["small"], h["dearest"]) == (4, 2, 7.0, 2, 1, 12)
     assert (h["your_places"], h["your_money"], h["their_places"], h["their_money"]) == (0, 1.0, 2.0, 50.0)
     [quiet] = al.history(drafts[:4], {"s": {}}, 3, 100.0, "someone new")
@@ -57,7 +57,7 @@ def test_history_counts_what_was_sold_after_the_window_opened():
 
 
 def test_a_group_of_players_is_summed_up():
-    assert al.summary([al.HIT, 0.0]) == {"n": 2, "average": al.HIT / 2, "hits": 1}
+    assert al.summary([al.STAR, 0.0]) == {"n": 2, "average": al.STAR / 2, "hits": 1}
     assert al.summary([]) == {"n": 0, "average": None, "hits": 0}
 
 
