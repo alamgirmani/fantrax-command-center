@@ -319,6 +319,16 @@ def load_season_players(code: str, folder: Path = REFERENCE) -> dict[str, tuple[
         }
 
 
+def load_season_clubs(code: str) -> dict[str, str]:
+    """{player's name: his club} in a past season (`2425`, `2526`), as the claims exports name them; empty without
+    its players file."""
+    path = REFERENCE / f"players_{code}.csv"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["Player"]: r["Team"] for r in csv.DictReader(f)}
+
+
 def load_season_fpts(code: str) -> dict[str, float] | None:
     """{pid: final season points} for a past season (`2425`, `2526`), or None without its players file."""
     path = REFERENCE / f"players_{code}.csv"

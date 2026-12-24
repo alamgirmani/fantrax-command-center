@@ -13,6 +13,7 @@ import numpy as np
 from kbp.analytics import (
     all_time,
     auction_prices,
+    auction_sim,
     before_lock,
     behaviour_board,
     edge_form,
@@ -20,6 +21,7 @@ from kbp.analytics import (
     efficiency,
     forecasts,
     history_science,
+    luck_tables,
     manager_report,
     matchup_backtest,
     next_opponent,
@@ -90,27 +92,49 @@ def _player_form(s: Season) -> dict | None:
     return form
 
 
-def _auction_prices(s: Season) -> dict | None:
-    """Next season's auction prices from the drafts, each season's points and the live projection."""
+def _auction_inputs(s: Season) -> dict[str, Any]:
+    """What the auction boards price next season from: the drafts, each season's points and the live projection."""
     current = projection.current_lines(s.state, s.league.departed)
-    seasons = {
-        season: pts for season, code in history_science.PAST.items() if (pts := loaders.load_season_players(code))
-    }
+    past = history_science.PAST.items()
+    seasons = {season: pts for season, code in past if (pts := loaders.load_season_players(code))}
     seasons[history_science.CURRENT] = {pid: (r["pos"], r["pts"]) for pid, r in current.items()}
-    return auction_prices.board(
-        loaders.load_drafts(s.league),
-        seasons,
-        _projection(s),
-        current,
-        [
-            (season, lines)
-            for season, code in history_science.PAST.items()
-            if (lines := loaders.load_season_lines(code))
-        ],
-        history_science.CURRENT,
-        len(s.league.managers),
-        s.league.auction_budget,
+    return {
+        "drafts": loaders.load_drafts(s.league),
+        "seasons": seasons,
+        "ahead": _projection(s),
+        "current": current,
+        "past": [(season, lines) for season, code in past if (lines := loaders.load_season_lines(code))],
+        "season": history_science.CURRENT,
+        "teams": len(s.league.managers),
+    }
+
+
+def _auction_prices(s: Season) -> dict | None:
+    return auction_prices.board(**_auction_inputs(s), budget=s.league.auction_budget, user=s.league.user_team)
+
+
+def _auction_sim(s: Season) -> dict | None:
+    """Next season's auction simulated from every manager's habits (kbp.analytics.auction_sim)."""
+    given = _auction_inputs(s)
+    base = auction_prices.priced(**given)
+    if base is None:
+        return None
+    drafts, tests = given["drafts"], base["tests"]
+    learned = {
+        season: auction_prices.before_draft(drafts, given["seasons"], tests, base["examples"], season, given["teams"])
+        for season in tests
+    }
+    weeks = {k: all_time.renamed(w, s.league.renames) for k, w in loaders.load_past_matchups().items()}
+    weeks[history_science.CURRENT] = s.state["matchups"]
+    return auction_sim.board(
+        base,
+        {season: rows for season, rows in learned.items() if rows},
+        drafts,
+        history_science.club_claims(s.state, s.league),
+        {k: dict(luck_tables.averages(w)) for k, w in weeks.items()},
+        auction_prices.next_label(given["season"]),
         s.league.user_team,
+        s.league.auction_budget,
     )
 
 
@@ -231,6 +255,19 @@ BOARDS = {
             "kbp.analytics.auction_prices",
             _auction_prices,
             (
+                "data/reference/drafts_*.csv",
+                "data/reference/players_*.csv",
+                "data/reference/stats_2627/*.csv",
+                "data/reference/projections_2627_v2.csv",
+            ),
+        ),
+        Board(
+            "auction_sim",
+            "kbp.analytics.auction_sim",
+            _auction_sim,
+            (
+                "data/raw/*/api/matchups_gw*.json",
+                "data/reference/claims_*.csv",
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",
                 "data/reference/stats_2627/*.csv",

@@ -98,6 +98,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         a=boards["auction"],
         p=projection,
         ap=prices,
+        sim=boards.get("auction_sim"),
         falls=falls(curves) if curves else None,
         map=value_map(curves) if curves else None,
         simulator=simulator,

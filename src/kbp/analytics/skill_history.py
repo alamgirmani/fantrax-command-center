@@ -87,11 +87,6 @@ def tested(matchups_by_gw: Weeks) -> Row | None:
     }
 
 
-def _averages(matchups_by_gw: Weeks) -> dict[str, float]:
-    scores = luck_tables.week_scores(matchups_by_gw)
-    return {m: statistics.fmean(w[m] for w in scores.values()) for m in next(iter(scores.values()), {})}
-
-
 def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
     """[{from, to, teams, r}]: the correlation of team averages between each season and the next, for every
     manager in both (a renamed team is the same manager: `averages` are keyed by the current name)."""
@@ -119,6 +114,8 @@ def board(
         if measured:
             seasons.append({"season": label, **measured, "tested": tested(weeks)})
     name = lambda m: (renames or {}).get(m, m)  # noqa: E731
-    averages = {s["season"]: _averages(past[s["season"]]) for s in seasons} | {season: _averages(current)}
+    averages = {s["season"]: luck_tables.averages(past[s["season"]]) for s in seasons} | {
+        season: luck_tables.averages(current)
+    }
     averages = {s: {name(m): v for m, v in avg.items()} for s, avg in averages.items()}
     return {"season": season, "now": now, "seasons": seasons, "carry": carry_over(averages)}
