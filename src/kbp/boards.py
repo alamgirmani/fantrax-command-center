@@ -110,6 +110,7 @@ def _auction_prices(s: Season) -> dict | None:
         history_science.CURRENT,
         len(s.league.managers),
         s.league.auction_budget,
+        s.league.user_team,
     )
 
 

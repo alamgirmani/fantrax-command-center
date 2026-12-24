@@ -12,6 +12,7 @@ from kbp.analytics import auction_prices as ap
 from kbp.analytics import projection as pj
 from kbp.ingest import loaders
 from kbp.league import load_league
+from kbp.render import auction_charts as charts
 from kbp.render.jinja_env import ENV
 
 TEAMS = 2
@@ -38,7 +39,18 @@ def _draft(season: str, points) -> list[dict]:
     for k, pid in enumerate(ranked):
         pos, pts = points[pid]
         bid = max(1, round(pts * (0.5 if pos == "D" else 2.5) - 60))
-        rows.append({"season": season, "manager": f"m{k % TEAMS}", "pid": pid, "pos": pos, "club": "X", "bid": bid})
+        rows.append(
+            {
+                "season": season,
+                "pick": k + 1,
+                "manager": f"m{k % TEAMS}",
+                "pid": pid,
+                "name": pid,
+                "pos": pos,
+                "club": "X",
+                "bid": bid,
+            }
+        )
     return rows
 
 
@@ -63,7 +75,7 @@ PAST = [(s, _lines(s)) for s in ("2024-25", "2025-26")]
 
 @pytest.fixture(scope="module")
 def b():
-    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000)
+    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0")
 
 
 def test_worth_shares_the_money_among_starters_within_the_caps():
@@ -115,10 +127,12 @@ def test_the_squad_fills_the_lineup_within_the_purse_and_honours_a_forced_buy():
 
 
 def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
-    assert ap.board(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS, 1000) is None
+    assert ap.board(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0") is None
     one = {"2026-27": SEASONS["2026-27"]}
-    assert ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000) is None
-    assert ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000) is None  # nothing to learn from
+    assert ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0") is None
+    assert (
+        ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, "m0") is None
+    )  # nothing to learn from
     assert ap.next_label("2026-27") == "2027-28" and ap.next_label("2099-00") == "2100-01"
 
 
@@ -143,8 +157,15 @@ def test_past_seasons_come_with_position_and_points_and_are_none_without_the_fil
     assert loaders.load_season_players("2526", tmp_path) is None
 
 
+def _shapes(ap_board) -> dict:
+    curves = ap_board and ap_board["curves"]
+    return {"falls": charts.falls(curves), "map": charts.value_map(curves)} if curves else {}
+
+
 def _card(ap_board):
-    return ENV.get_template("auction.html.j2").render(a=None, p=None, ap=ap_board, simulator=None, user="m0")
+    return ENV.get_template("auction.html.j2").render(
+        a=None, p=None, ap=ap_board, simulator=None, user="m0", **_shapes(ap_board)
+    )
 
 
 def test_the_card_shows_the_evidence_the_squad_and_the_price_list(b):
@@ -166,8 +187,26 @@ def test_the_card_has_an_empty_state():
 def test_newcomers_are_the_players_with_no_points_the_season_before():
     seasons = {**SEASONS, "2026-27": {**SEASONS["2026-27"], "N1": ("D", 400.0), "N2": ("F", 30.0)}}
     new = [
-        {"season": "2026-27", "manager": "m0", "pid": "N1", "pos": "D", "club": "X", "bid": 3},
-        {"season": "2026-27", "manager": "m1", "pid": "N2", "pos": "F", "club": "X", "bid": 80},
+        {
+            "season": "2026-27",
+            "pick": 90,
+            "manager": "m0",
+            "pid": "N1",
+            "name": "N1",
+            "pos": "D",
+            "club": "X",
+            "bid": 3,
+        },
+        {
+            "season": "2026-27",
+            "pick": 91,
+            "manager": "m1",
+            "pid": "N2",
+            "name": "N2",
+            "pos": "F",
+            "club": "X",
+            "bid": 80,
+        },
     ]
     n = ap.newcomers(DRAFTS + new, seasons, TEAMS, {"N1": "Cheap Find", "N2": "Dear Flop"})
     last = n["seasons"][-1]
@@ -264,7 +303,7 @@ def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the
         **PROJECTION,
         "players": pj.with_known(PROJECTION["players"], {"M0": {"plays": 0.9, "note": "late start"}}),
     }
-    board = ap.board(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS, 1000)
+    board = ap.board(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0")
     assert "late start" in _card(board) and "Check before bidding" in _card(board)
 
 
