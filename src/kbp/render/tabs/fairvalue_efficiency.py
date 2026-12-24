@@ -1,8 +1,9 @@
-"""Wire & Spend tab: who to add this week, and what the money has bought.
+"""Players tab: where every player's season is heading, what he lives off, who to add this week, and what the money
+has bought.
 
-Two boards (`wire_board`, `efficiency`) rendered by templates/fairvalue_efficiency.html.j2
-and the card templates it includes. The module and tab id keep the name of the draft-day fair-value page this
-tab replaced. Nothing here computes."""
+Four boards (`player_forecast`, `wire_board`, `player_form`, `efficiency`) rendered by
+templates/fairvalue_efficiency.html.j2 and the card templates it includes. The module and tab id keep the name of the
+draft-day fair-value page this tab replaced. Nothing here computes."""
 
 from collections.abc import Mapping
 from typing import Any

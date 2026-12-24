@@ -4,7 +4,7 @@ each build (kbp.build), so no card can show a number from older data:
   Next Opponent      the scouting report for the coming gameweek      tab_next_opponent.html
   Edge Lab           what repeats, what is luck, slots and rotation    tab_swot_behavior.html
   League Tables      the ghost-opponent tables and where they finish   tab_league_tables.html
-  Wire & Spend       who to add, and what the money has bought         tab_fairvalue_efficiency.html
+  Players            every player's forecast, and who to add             tab_fairvalue_efficiency.html
   Managers           each manager's results, drafts, waivers, lineups   tab_behaviour.html
   Premier League     the real table, where it is heading, club by club  tab_premier.html
   Auction            prices, past drafts, the next one simulated       tab_auction.html
@@ -27,7 +27,7 @@ NAV_TABS = [
     ("opponent", "Next Opponent", "live"),
     ("swot", "Edge Lab", "live"),
     ("leaguetables", "League Tables", "live"),
-    ("fairvalue", "Wire & Spend", "live"),
+    ("fairvalue", "Players", "live"),
     ("behaviour", "Managers", "live"),
     ("premier", "Premier League", "live"),
     ("auction", "Auction", "live"),

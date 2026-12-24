@@ -7,6 +7,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **A forecast for every player** (`player_forecast`). Final points with a range, the chance of a top-20 finish and of doing
+  worse than a free player, each squad's best eleven from here, and what each player is good and bad at. Tested on the
+  weeks already played. Wire & Spend is now the **Players** tab, and its form card lost four tables the forecast repeats.
 - **What if a club finishes its chances better?** (Premier League tab, `premier_what_if`.) Pick any club, let it finish or
   stop shots like the average club or the best, and see its points, places and chances change, on the forecast's own
   simulated seasons.

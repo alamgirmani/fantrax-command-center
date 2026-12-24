@@ -25,6 +25,7 @@ from kbp.analytics import (
     manager_report,
     matchup_backtest,
     next_opponent,
+    player_forecast,
     player_form,
     premier,
     premier_what_if,
@@ -63,6 +64,18 @@ def _projection(s: Season) -> dict | None:
         s.league.season_gws,
         s.league.departed,
         s.league.next_season,
+    )
+
+
+def _player_forecast(s: Season) -> dict | None:
+    """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster pull."""
+    return player_forecast.board(
+        s.state,
+        [loaders.load_season_lines(code) for code in projection.PAST_SEASONS],
+        player_form.owners(loaders.load_wire_snapshot()),
+        loaders.load_scoring_rules(),
+        s.league.season_gws,
+        s.league.departed,
     )
 
 
@@ -247,6 +260,12 @@ BOARDS = {
             "kbp.analytics.projection",
             _projection,
             ("data/reference/stats_2627/*.csv", "data/reference/projections_2627_v2.csv"),
+        ),
+        Board(
+            "player_forecast",
+            "kbp.analytics.player_forecast",
+            _player_forecast,
+            ("data/reference/stats_2627/*.csv", "data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
         ),
         Board(
             "player_form",

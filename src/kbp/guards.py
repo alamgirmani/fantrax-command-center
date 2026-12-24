@@ -188,7 +188,9 @@ UNIQUE_CARD_TITLES = [
     "The tables after any gameweek",
     "The league across every season",
     "Where each table finishes",
-    # Wire & Spend
+    # Players
+    "The player forecast",
+    "What each player lives off, and where he struggles",
     "Wire board &mdash; best unowned players by expected points",
     "Form against the season rate &mdash; is the run real?",
     "What the money has bought, player by player",
