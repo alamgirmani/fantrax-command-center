@@ -5,9 +5,11 @@
 #   this list they keep pricing/recommending as if still live. Permanent.
 # injured: long-term injury. An injury ends, so prune when the player returns
 #   (a stale entry suppresses him in the waiver finder). Format: {player, since, note}.
-# next_season: what is already known about next season, for the Auction tab's prices: a move abroad, a contract running
-#   out, a ban, a long injury. `plays` is the share of next season he can play, 0 to 1.
-#   Format: {player, plays, since, note}. Empty it once that season's draft is done.
+# next_season: what you know about a player's next season, for the auction prices. All but `player` are optional:
+#   plays   the share of the season he can play, 0 to 1 (a move abroad, a contract running out, a ban, a long injury)
+#   points  the points a game you expect of him, in place of the projection's
+#   career  rising, holding or falling: stands over the stage read from his seasons; shown, it moves no price
+#   Format: {player, plays, points, career, since, note}. Empty it once that season's draft is done.
 departed:
   - {player: Nick Woltemade, since: 2026-09-03, note: "left the league in the 2026 transfer window"}
   - {player: Ollie Watkins,  since: 2026-09-03, note: "left the league in the 2026 transfer window"}

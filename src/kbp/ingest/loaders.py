@@ -319,6 +319,31 @@ def load_season_players(code: str, folder: Path = REFERENCE) -> dict[str, tuple[
         }
 
 
+def load_season_everybody(code: str, folder: Path = REFERENCE) -> dict[str, Row]:
+    """`load_season_lines` with the players who have left the league since, whom the stats exports no longer list: their
+    points come from that season's players file, and their games are the points over the points a game. Without them a
+    past draft looks better than it was, since the ones who left had mostly done worse."""
+    lines = load_season_lines(code, folder / "stats_2627")
+    path = folder / f"players_{code}.csv"
+    if not lines or not path.exists():
+        return lines
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            pts, rate = to_float(r.get("FPts"), 0.0), to_float(r.get("FP/G"), 0.0)
+            gone = {"pts": pts, "gp": float(round(pts / rate)) if rate else 0.0, "pos": (r.get("Position") or "M")[:1]}
+            lines.setdefault(r["PlayerID"], gone)
+    return lines
+
+
+def load_season_names(code: str) -> dict[str, str]:
+    """{pid: his name as Fantrax shows it} in a past season (`2425`, `2526`); the draft files spell names in full."""
+    path = REFERENCE / f"players_{code}.csv"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["PlayerID"]: r["Player"] for r in csv.DictReader(f)}
+
+
 def load_season_clubs(code: str) -> dict[str, str]:
     """{player's name: his club} in a past season (`2425`, `2526`), as the claims exports name them; empty without
     its players file."""

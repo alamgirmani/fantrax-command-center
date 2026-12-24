@@ -27,15 +27,17 @@ from scipy import stats
 from kbp.analytics.auction_curves import fit, price_at
 from kbp.records import Row
 
-MARKET: Final = 0.75  # how much of a player's place is the room's view of him, the rest our projection's
 RIDGE: Final = 3.0  # how hard the fit holds each effect towards nothing
 WEIGHT: Final = 200.0  # a sale counts by the rung he stood on, up to this many dollars
-TIERS: Final = (
-    10,
-    50,
-    150,
-)  # players up to each price, and those above: how far a price can run depends on where it is
 REACH: Final = 75  # the moment takes a price no further over its rung than this % of the overs of his tier went
+WHEN: Final = (
+    0,
+    1 / 6,
+    1 / 2,
+    5 / 6,
+    1.01,
+)  # the parts of an auction: the opening, the first half, the second, the end
+EVEN: Final = 0.5  # two sides count alike until past drafts tell them apart
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
 STAR: Final = 150  # a sale at or over this takes a star of his position off the board
 SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
@@ -65,9 +67,24 @@ def blended(value: Mapping[str, float], market: Mapping[str, float], weight: flo
     return places(dict(zip(value, -(weight * np.log(theirs) + (1 - weight) * np.log(ours)), strict=True)))
 
 
-def room_places(seen: Mapping[str, float], value: Mapping[str, float]) -> dict[str, int]:
-    """The place the room gives each player: the price it would pay on what it has `seen`, and his projected `value`."""
-    return blended(value, seen, MARKET)
+def best_weight(cases: Sequence[tuple[Mapping[str, float], Mapping[str, float], Mapping[str, float]]]) -> float:
+    """How much the room's side should count in `blended`, from past drafts of (value, market, what came true): the weight
+    whose places agree best with the outcome. EVEN with nothing to learn from."""
+    if not cases:
+        return EVEN
+
+    def agrees(weight: float, value: Mapping[str, float], market: Mapping[str, float], came: Mapping[str, float]) -> float:  # fmt: skip
+        place = blended(value, market, weight)
+        return float(stats.spearmanr([-place[p] for p in came], list(came.values())).statistic)
+
+    return max(np.linspace(0, 1, 21).tolist(), key=lambda w: float(np.mean([agrees(w, *c) for c in cases])))
+
+
+def above(rows: Iterable[tuple[str, str, float]]) -> dict[str, int]:
+    """How many of the players (pid, position, rung) are of each one's kind and on his rung or a higher one."""
+    everybody = list(rows)
+    kinds = {k: np.sort([r for _, p, r in everybody if kind(p) == k]) for k in {kind(p) for _, p, _ in everybody}}
+    return {pid: int(len(v := kinds[kind(p)]) - np.searchsorted(v, r)) - 1 for pid, p, r in everybody}
 
 
 def kind(pos: str) -> str:
@@ -85,32 +102,57 @@ def moments(picks: Sequence[Row], place: Mapping[str, int], rung: Mapping[str, f
     players of his kind were still to come and how many of its stars had `gone`, his place and rung, and the price."""
     at = {**pos, **{d["pid"]: d["pos"] for d in picks}}
     left, out, gone = dict(rung), [], dict.fromkeys("GDMF", 0)
+    over = above((p, at[p], r) for p, r in rung.items())
     for n, d in enumerate(sorted(picks, key=lambda d: d["pick"]), 1):
         own = left.pop(d["pid"], None)
         if own is not None:
             ahead = better(((at[p], r) for p, r in left.items()), d["pos"], own)
-            out.append({"pid": d["pid"], "pos": d["pos"], "stage": n / len(picks), "better": ahead, "gone": gone[d["pos"]],
+            out.append({"pid": d["pid"], "pos": d["pos"], "stage": n / len(picks), "better": ahead, "above": over[d["pid"]], "gone": gone[d["pos"]],
                         "place": place[d["pid"]], "rung": own, "bid": d["bid"]})  # fmt: skip
         gone[d["pos"]] += d["bid"] >= STAR
     return out
 
 
-def tier(value: float) -> int:
-    """Which of the TIERS a price falls in: 0 for the cheapest."""
-    return sum(value > t for t in TIERS)
+def tiers(prices: Sequence[float]) -> list[float]:
+    """The prices that split past sales into four groups of about the same size, the cheapest up to the first."""
+    return sorted(set(np.percentile(prices, [25, 50, 75]).round().tolist())) if len(prices) else []
 
 
-def overs(sales: Sequence[tuple[float, float]], shares: Sequence[float]) -> list[list[float]]:
-    """For each tier, how many dollars over what they should have cost players went, from past (should, paid): of those
-    who went over at all, the dollars that each of the `shares` (in %) stayed within. A $5 player can go for five times
-    that and a $200 one never does, so it is dollars by tier and not a multiple. A tier without sales takes them all."""
-    every = [(tier(should), paid - should) for should, paid in sales if paid > should] or [(0, 0.0)]
-    groups = [[o for t, o in every if t == k] or [o for _, o in every] for k in range(len(TIERS) + 1)]
-    return [np.percentile(g, shares).round().tolist() for g in groups]
+def tier(value: float, splits: Sequence[float]) -> int:
+    """Which group of `tiers` a price falls in: 0 for the cheapest."""
+    return sum(value > t for t in splits)
+
+
+def _shares_of(past: Sequence[tuple[int, float]], k: int, shares: Sequence[float]) -> list[float]:
+    """The dollars over that each of the `shares` of tier `k` stayed within, of all tiers when it has none."""
+    group = [o for t, o in past if t == k] or [o for _, o in past] or [0.0]
+    return [float(v) for v in np.percentile(group, shares).round()]
+
+
+def overs(sales: Sequence[tuple[float, float]], shares: Sequence[float]) -> Row:
+    """{tiers, over}: for each group of `tiers`, how many dollars over what they should have cost players went, from past
+    (should, paid): of those who went over at all, the dollars that each of the `shares` (in %) stayed within. A cheap
+    player can go for five times his price and a star never does, so it is dollars by tier and not a multiple. A tier
+    without sales takes them all."""
+    splits = tiers([paid for _, paid in sales])
+    past = [(tier(should, splits), paid - should) for should, paid in sales if paid > should]
+    return {"tiers": splits, "over": [_shares_of(past, k, shares) for k in range(len(splits) + 1)]}
 
 
 def _effects(stage: float, ahead: float) -> np.ndarray:
     return np.array([1.0, stage, np.log1p(ahead)])
+
+
+def _still(sales: Sequence[Row]) -> list[float]:
+    """The share of a player's betters still to come when he is named, for each of the WHEN parts of an auction."""
+    share = lambda a, b: [s["better"] / s["above"] for s in sales if a <= s["stage"] < b and s["above"]]  # noqa: E731
+    return [float(np.mean(share(a, b) or [0.0])) for a, b in pairwise(WHEN)]
+
+
+def latest(named_at: Sequence[Sequence[float]], rung: float) -> float:
+    """The furthest into an auction anybody as dear as this has been named, from past (rung, stage), the dearest first:
+    past that his price is anybody's guess. The dearest of them stands for one dearer than all."""
+    return max([stage for r, stage in named_at if r >= rung] or [stage for _, stage in named_at[:1]], default=1.0)
 
 
 def learn(sales: Sequence[Row]) -> Row:
@@ -127,15 +169,26 @@ def learn(sales: Sequence[Row]) -> Row:
     beta = np.linalg.solve(z.T @ (z * w[:, None]) + hold, z.T @ (y * w)) / spread
     beta[0] -= float(beta[1:] @ middle[1:])
     off = y - x @ beta
+    reach = overs([(s["rung"], s["bid"]) for s in sales], [REACH])
     noise = [[s["rung"], float(e)] for s, e in zip(sales, off, strict=True)]
     return {"beta": beta.tolist(), "noise": noise, "sales": len(sales), "top": max(s["bid"] for s in sales),
-            "caps": [c for (c,) in overs([(s["rung"], s["bid"]) for s in sales], [REACH])]}  # fmt: skip
+            "still": _still(sales), "named_at": sorted(([s["rung"], s["stage"]] for s in sales), reverse=True),
+            "tiers": reach["tiers"], "caps": [c for (c,) in reach["over"]]}  # fmt: skip
 
 
 def price(model: Row, rung: float, stage: float, ahead: float) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come."""
-    moved = rung * float(np.exp(_effects(stage, ahead) @ np.array(model["beta"])))
-    return max(1.0, min(moved, rung + model["caps"][tier(rung)]))
+    moved = rung * float(np.exp(_effects(min(stage, latest(model["named_at"], rung)), ahead) @ np.array(model["beta"])))
+    return max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]))
+
+
+def named(model: Row, rung: float, over: int, stage: float) -> float | None:
+    """What a player on `rung` should go for if he is named at `stage` of an auction that has run as past ones did, with
+    `over` better players of his kind in it at the start. None later than players of his price have been named."""
+    if stage > latest(model["named_at"], rung):
+        return None
+    middles = [(a + b) / 2 for a, b in pairwise(WHEN)]
+    return price(model, rung, stage, over * float(np.interp(stage, middles, model["still"])))
 
 
 def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:

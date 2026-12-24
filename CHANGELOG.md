@@ -7,6 +7,39 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Players who have left the league count in the drafts they were bought in.** The stats exports no longer list them, so 54
+  buys of 2024-25 and 23 of 2025-26 were missing from what money buys, most of them poor ones. Their games now come from
+  that season's own file, and what money buys is read from all three drafts.
+- **An injury no longer follows a player into next season's price.** Good players who missed half a season played as much of
+  the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
+- **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
+  third of a draft, so the going price stops falling there.
+- **A star gives 10 points a week or more** (it was 9): the league manager's own line.
+- **Where a player is in his career** (Draft Room, `kbp.analytics.auction_careers`): rising, holding or falling, read from his
+  points a game season by season. What the manager says stands over it: `next_season` in `config/overrides.yaml` now also
+  takes `career` and the `points` a game to expect, and the share of a season a player can play now reaches his value too.
+- **Numbers that were typed in are learned from the drafts on every build:** the price tiers, how much the room's view and
+  past prices count, the weeks a player goes on to play (from past players like him), how many keepers are sold and held.
+  The guide says which lines are a choice and not a finding.
+- **Gone, for resting on assumptions:** the manager who bids by a plan (`auction_plan`), the one that got away, and the word
+  that a player whose price jumped usually falls back.
+- **The Auction tab's price list uses the ladders** in place of the fair and expected prices: what each player should go for
+  in his colour, the most he is good for, and the room between the two.
+- **The live coach tells what past auctions say:** what buys at the price on the block gave, how early the stars went while
+  you have none, who is good for $25 or less at the moment, and what managers have done about keepers.
+- **No player is priced past what his position has ever fetched.** Keepers stood on the same price ladder as everybody else,
+  which put one at $89 when none has gone for more than $35.
+- **What managers do at every auction** (Managers tab, Habits over seasons, `kbp.analytics.auction_habits`). Which habits come
+  back from one draft to the next, and each manager's own way: how much went on their dearest players in every draft, who
+  they were, the clubs they go back to and the players they buy back. It shows what they did and does not guess why.
+- **Money left says who wins a dear player.** The simulated auction and the live coach now count it; it told the winner
+  better on both drafts it could be tried on. A swing between spending big and spreading the money was tried as well
+  and did not.
+- **Every player has a price ladder** (Draft Room, `kbp.analytics.auction_ladder`). A colour no longer belongs to a player but
+  to a player at a price: epic up to one price, a small doubt up to another, at your risk above the last. It asks how
+  likely he is to beat what the money usually buys and how far the price is past his fair one, and it counts what the
+  room pays for him as news about him. Coloured from the other drafts only, past buys follow it far better than they did
+  the old colours. The guide also shows what each player should cost named early, midway or late.
 - **Players by colour** (Draft Room, `auction_grades.LEVELS`). Green is now **Right price** instead of Info: no more than he
   is worth and nothing to warn about. **Small doubt** is new between it and Warning. Doubts now add up, so one alone never
   makes a player a risk unless the price is far beyond his fair one, and the guide counts the 180 likeliest to be drafted at the price they should go for: before, 500
