@@ -133,7 +133,36 @@
       v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`,
       v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
     ].filter(Boolean).join(' ');
-    return badge(level(v, goingPrice(p))) + ` <b>${name} (${v.grade}):</b> should go for about <b>${going}</b> if named now, for ${v.week.toFixed(1)} points a week. ${limit(v) ? `Good up to <b>${usd(limit(v))}</b>.` : 'Not an even bet at any price.'} <br>${ladder(v, goingPrice(p))} ${notes}${room}`;
+    return badge(level(v, goingPrice(p))) + ` <b>${name} (${v.grade}):</b> should go for about <b>${going}</b> if named now, for ${v.week.toFixed(1)} points a week. ${limit(v) ? `Good up to <b>${usd(limit(v))}</b>.` : 'Not an even bet at any price.'} <br>${ladder(v, goingPrice(p))}${pastBuys(goingPrice(p))} ${notes}${room}`;
+  }
+
+  // What past auctions say, as facts: buys at such a price, how early the stars went, and who is good for a little.
+  const share = x => `${Math.round(x * 100)}%`;
+  function pastBuys(price) {
+    const z = PLAN.zones.find(z => price >= z.from && (z.to === null || price < z.to));
+    return z ? ` Past buys at ${usd(z.from)}${z.to === null ? ' or more' : '–' + (z.to - 1)}: ${share(z.star)} gave a star's season (${PLAN.star}+ a week), ${share(z.poor)} under ${PLAN.steady} (${z.n} buys).` : '';
+  }
+  function starsLeft() {
+    const picks = Object.values(PLAN.last_big);
+    if (!picks.length || STATE.managers[USER_MGR].roster.some(r => r.price >= PLAN.big)) return null;
+    const first = Math.min(...picks), last = Math.max(...picks), money = usd(remainingBudget(USER_MGR));
+    return STATE.pickNo < last ? `<b>Stars go early:</b> in past auctions the last player at ${usd(PLAN.big)} or more was sold between pick ${first} and ${last}. You have none yet, and ${money}.`
+      : `No past auction sold a player at ${usd(PLAN.big)} or more this late. You have none, and ${money}.`;
+  }
+  const goodNow = most => availablePlayers().filter(p => priced(p.id)).map(p => ({p, v: priced(p.id), now: goingPrice(p)}))
+    .filter(x => x.now <= most && limit(x.v) >= x.now).sort((a, b) => b.v.week - a.v.week);
+  const told = rows => rows.map(x => `${text(x.p.player)} ${usd(x.now)} (up to ${usd(limit(x.v))}, ${x.v.week.toFixed(1)} a week)`).join(', ');
+  function littleOnes() {
+    const good = goodNow(PLAN.cheap).filter(x => x.p.pos[0] !== 'G').slice(0, 5);
+    return good.length ? `<b>Good for ${usd(PLAN.cheap)} or less now:</b> ${told(good)}.` : null;
+  }
+  // Keepers apart: how many squads bought, whether the price told their points, and the best to be had now.
+  function keepers() {
+    const K = PLAN.keepers, good = goodNow(Infinity).filter(x => x.p.pos[0] === 'G').slice(0, 3), have = posCounts(USER_MGR).G;
+    if (!good.length) return null;
+    const did = K.counts.map(c => `${c.squads} bought ${c.keepers || 'none'}`).join(', ');
+    const later = K.later.length ? ` A second one cost ${[...new Set(K.later)].sort((a, b) => a - b).map(usd).join(' or ')}.` : '';
+    return `<b>Keepers</b> (you have ${have}): ${told(good)}. Of ${K.squads} past squads, ${did}.${later}`;
   }
 
   function tips() {
@@ -141,6 +170,7 @@
     const deepest = rivals()[0], block = blockTip();
     if (block) out.push(block);
     if (places > 0 && need.length && need.length >= places - 1) out.push(`<b>Fill your lineup first:</b> you still need ${need.join(', ')} and have ${many(places, 'place')}.`);
+    if (places > 0) out.push(...[starsLeft(), littleOnes(), keepers()].filter(Boolean));
     if (places > 0) out.push(`${text(deepest.m)} can pay the most of your rivals: ${usd(deepest.most)}.`);
     return out;
   }

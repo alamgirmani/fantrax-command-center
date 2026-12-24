@@ -26,6 +26,7 @@ from kbp.records import Row
 LEVELS: Final = {  # the colours from the best down, and the word each goes with
     "epic": "Epic find", "value": "Value find", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At your risk",
 }  # fmt: skip
+GOOD: Final = ("epic", "value", "right")
 CHANCES: Final = (0.55, 0.45, 0.35, 0.25)  # the least chance of beating the price for value, right, doubt and warning
 GREAT: Final = 0.8  # the chance that makes anybody an epic find
 STAR: Final = (
@@ -102,6 +103,11 @@ def bands(player: Row, model: Row, limits: Sequence[Sequence[float]]) -> Bands:
 def level(ladder: Bands, price: float) -> str:
     """The colour he has at `price`. The draft room's coach reads the ladder the same way."""
     return next(key for key, top in ladder if top is None or max(round(price), 1) <= top)
+
+
+def good_to(ladder: Bands) -> int:
+    """The most he is worth paying before the odds turn against you: the top of the last good colour, 0 without one."""
+    return max((top or 0 for key, top in ladder if key in GOOD), default=0)
 
 
 def _came(key: str, buys: Sequence[Row]) -> Row:

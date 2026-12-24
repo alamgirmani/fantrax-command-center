@@ -203,7 +203,7 @@ UNIQUE_CARD_TITLES = [
     "What if a club finishes its chances better?",
     "The next round, game by game",
     # Auction
-    "Next season's prices &mdash; the fair price and what the room will pay",
+    "Next season's prices &mdash; what they will cost and what they are good for",
     "How the price falls &mdash; what the money bought in points",
     "The next auction, simulated &mdash; who ends up with whom, and what to do instead",
     "Draft-day simulator",

@@ -14,6 +14,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
   the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
 - **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
   third of a draft, so the going price stops falling there.
+- **The Auction tab's price list uses the ladders** in place of the fair and expected prices: what each player should go for
+  in his colour, the most he is good for, and the room between the two.
+- **The live coach tells what past auctions say:** what buys at the price on the block gave, how early the stars went while
+  you have none, who is good for $25 or less at the moment, and what managers have done about keepers.
+- **No player is priced past what his position has ever fetched.** Keepers stood on the same price ladder as everybody else,
+  which put one at $89 when none has gone for more than $35.
 - **What managers do at every auction** (Managers tab, Habits over seasons, `kbp.analytics.auction_habits`). Which habits come
   back from one draft to the next, and each manager's own way: how much went on their dearest players in every draft, who
   they were, the clubs they go back to and the players they buy back. It shows what they did and does not guess why.
