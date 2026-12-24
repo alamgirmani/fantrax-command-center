@@ -187,42 +187,6 @@ def _spans(buys: Sequence[Row], width: int) -> list[Row]:
     return out
 
 
-def _repeats(buys: Sequence[Row], seasons: Sequence[str]) -> list[Row]:
-    """Every player bought in all the drafts, with what he cost and gave each time."""
-    out = []
-    for pid in sorted({b["pid"] for b in buys}):
-        times = [b for b in buys if b["pid"] == pid]
-        if len(times) == len(seasons):
-            out.append({"pid": pid, "name": times[-1]["name"], "pos": times[-1]["pos"], "times": times,
-                        "paid": _average(times, "bid"), "points": _average(times, "points"),
-                        "over": _average(times, "over")})  # fmt: skip
-    return out
-
-
-def _safe(r: Row) -> bool:
-    """Dear on average, and gave a starter's points or more every year."""
-    return r["paid"] > DEAR and all(t["points"] >= STARTER for t in r["times"])
-
-
-def _overpaid(r: Row) -> bool:
-    """Under what his price usually buys in most drafts, and by SHORT points a week or more on average."""
-    under = sum(t["over"] < 0 for t in r["times"])
-    return r["paid"] > CHEAP and r["over"] <= -SHORT and under > len(r["times"]) / 2
-
-
-def _beats(r: Row) -> bool:
-    return all(t["over"] >= 0 for t in r["times"])
-
-
-def _patterns(repeats: Sequence[Row]) -> dict[str, list[Row]]:
-    """The players whose price has been wrong, or right, the same way draft after draft."""
-    return {
-        "overpaid": sorted(filter(_overpaid, repeats), key=lambda r: r["over"])[:SHOWN],
-        "safe": sorted(filter(_safe, repeats), key=lambda r: -r["points"])[:SHOWN],
-        "beats": sorted(filter(_beats, repeats), key=lambda r: -r["over"])[:SHOWN],
-    }
-
-
 def _change(buys: Sequence[Row]) -> Row:
     """What a set of players bought two drafts running cost and gave, the year before and then."""
     return {
@@ -247,24 +211,13 @@ def _rose(b: Row) -> bool:
     return b["bid"] - b["last_bid"] >= JUMP and b["last_over"] >= 0
 
 
-def _due(buys: Sequence[Row], season: str, rows: Sequence[Row], model: Row) -> list[Row]:
-    """This season's bargains the room is expected to pay JUMP or more extra for at the next auction."""
-    now = {b["pid"]: b for b in buys if b["season"] == season}
-    due = [{**r, "last_bid": b["bid"], "last_points": b["points"], "last_over": b["over"], "bid": r["exp_price"],
-            "usual": usually(model, r["exp_price"])} for r in rows if (b := now.get(r["pid"]))]  # fmt: skip
-    return sorted(filter(_rose, due), key=lambda r: r["last_bid"] - r["bid"])[:SHOWN]
-
-
-def _jumps(buys: Sequence[Row], seasons: Sequence[str], rows: Sequence[Row], model: Row) -> Row:
+def _jumps(buys: Sequence[Row], seasons: Sequence[str]) -> Row:
     """Buys that paid for last year's season, against the other dear players bought two drafts running."""
     again = _again(buys, seasons)
     rose = [b for b in again if _rose(b)]
     return {
         "rose": _change(rose), "other": _change([b for b in again if b["bid"] > DEAR and not _rose(b)]),
-        "after_beat": _change([b for b in again if b["last_over"] >= 0]),
-        "after_miss": _change([b for b in again if b["last_over"] < 0]),
         "worst": sorted(rose, key=lambda b: b["points"] - b["last_points"])[:SHOWN],
-        "due": _due(buys, seasons[-1], rows, model),
     }  # fmt: skip
 
 
@@ -290,20 +243,19 @@ def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
     return {**curve, "at": at, "runs": _spans(mine, RUN), "stages": _spans(mine, STAGE)}
 
 
-def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str], rows: Sequence[Row]) -> Row | None:  # fmt: skip
-    """The price curves, the groups and the patterns. `weekly` is each season's {pid: points a week}, `names` the
-    short name of anyone still in the league, `rows` next season's priced players."""
+def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> Row | None:
+    """The price curves and the groups. `weekly` is each season's {pid: points a week}, `names` the
+    short name of anyone still in the league."""
     seasons, buys = sorted(weekly), _buys(drafts, weekly, names)
     curves = [{"season": s, **c} for s in seasons if (c := fit([b for b in buys if b["season"] == s]))]
     if not curves:
         return None
     model = rate([b["bid"] for b in buys], [b["points"] for b in buys])
     buys = _against(buys, model)
-    repeats = _repeats(buys, seasons)
     return {
         "curves": [_drawn(c, buys) for c in curves],
         "at": AT, "run": RUN, "buys": buys, "seasons": seasons, "rate": model,
         "groups": [_group_row(*g, buys, seasons) for g in GROUPS], "managers": _managers(buys),
-        "patterns": _patterns(repeats), "repeats": len(repeats), "jumps": _jumps(buys, seasons, rows, model),
-        "dear": DEAR, "cheap": CHEAP, "jump": JUMP, "star": STAR, "starter": STARTER, "short": SHORT,
+        "jumps": _jumps(buys, seasons),
+        "dear": DEAR, "cheap": CHEAP, "jump": JUMP, "star": STAR, "starter": STARTER,
     }  # fmt: skip

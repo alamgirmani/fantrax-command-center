@@ -1,7 +1,6 @@
-"""The player-science boards: what a slot, a position and a missed week are worth (for the Edge Lab), and how the
-auction prices players against the points they score (for the Auction tab)."""
+"""The player-science board: what a slot, a position and a missed week are worth, for the Edge Lab."""
 
-from kbp.analytics import history_science, science
+from kbp.analytics import science
 from kbp.analytics.season import Season
 from kbp.records import Row
 
@@ -21,7 +20,3 @@ def players(season: Season) -> Row:
             "regular": science.REGULAR_APPS,
         },
     }
-
-
-def auction(season: Season) -> Row | None:
-    return history_science.auction(season.state, season.league)

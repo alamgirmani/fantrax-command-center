@@ -28,21 +28,20 @@ def test_the_cycle_is_known_after_one_full_round_and_reaches_any_later_week():
     assert schedule.pairings(cycle, 3) == [("A", "D"), ("B", "C")]
 
 
-def test_a_second_round_that_repeats_is_accepted():
-    assert schedule.fixture_cycle(_matchups(7)) is not None
-
-
-def test_no_cycle_before_the_first_round_is_complete_or_with_nothing_loaded():
+def test_no_cycle_is_guessed():
+    # no cycle before the first round is complete or with nothing loaded
     assert schedule.fixture_cycle(_matchups(2)) is None
     assert schedule.fixture_cycle({}) is None
     skipped = {k: v for k, v in _matchups(4).items() if k != "GW2"}
     assert schedule.fixture_cycle(skipped) is None  # GW2 missing: the first round has a hole
 
-
-def test_a_week_that_breaks_the_pattern_means_no_cycle():
+    # a week that breaks the pattern means no cycle
     m = _matchups(5)
     m["GW5"] = _week("GW5", [("A", "B"), ("C", "D")])  # GW5 should have repeated GW2 (A-C, B-D)
     assert schedule.fixture_cycle(m) is None
+
+    # a second round that repeats is accepted
+    assert schedule.fixture_cycle(_matchups(7)) is not None
 
 
 def test_the_real_league_repeats_every_nine_weeks_and_next_is_known(state):

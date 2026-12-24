@@ -8,12 +8,16 @@ from kbp.ingest.schema import StateError, validate_state
 from kbp.ingest.state_io import build_empty_state, load_state, save_state
 
 
-def test_real_state_validates(state):
+def test_the_real_and_the_empty_state_are_valid(state):
+    # real state validates
     validate_state(state)
 
-
-def test_empty_state_validates():
+    # empty state validates
     validate_state(build_empty_state())
+
+    # load from text and with no source
+    assert load_state(json_text=json.dumps(state))["meta"] == state["meta"]
+    assert load_state()["player_weeks"] == []  # nothing given: a fresh, empty season
 
 
 def test_bad_pool_is_rejected(mutable_state):
@@ -65,11 +69,6 @@ def test_current_index_leaves_the_draft_day_index_untouched(lg, state):
     now = dplayers.current_index(draft, state)
     assert draft == before  # the original drafter and bid stay recoverable
     assert now is not draft and now != draft  # and the season's claims did change the current one
-
-
-def test_load_from_text_and_with_no_source(state):
-    assert load_state(json_text=json.dumps(state))["meta"] == state["meta"]
-    assert load_state()["player_weeks"] == []  # nothing given: a fresh, empty season
 
 
 def test_a_failed_write_cleans_up_its_temp_file(tmp_path, state, monkeypatch):

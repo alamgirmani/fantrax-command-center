@@ -13,12 +13,9 @@
 {% for level in ['poor', 'fair', 'star'] %}{% for d in rows if d.level == level %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="4" class="buy {{ level }}" data-tip="{{ d.tip }}"/>{% endfor %}{% endfor %}
 {% endmacro %}
 {% macro money0(n) %}{% if n is none %}&mdash;{% else %}${{ n | fmt0 }}{% endif %}{% endmacro %}
-{% macro history(times) %}{% for t in times %}<td class="num">${{ t.bid | fmt0 }} &rarr; <b>{{ t.points | f1 }}</b></td>{% endfor %}{% endmacro %}
 {% macro legend() %}<span class="key" style="background:var(--s1);"></span>{{ v.star }}+ points a week<span class="key" style="background:var(--s1);opacity:.45;"></span>{{ v.starter }} to {{ v.star }}<span class="key" style="background:var(--text-muted);opacity:.55;"></span>under {{ v.starter }}{% endmacro %}
 <style>
-#tab-auction .curves { --s1: #257de0; --s2: #f47230; --s3: #00b894; position: relative; }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) #tab-auction .curves { --s1: #338ced; --s2: #e76624; --s3: #00a888; } }
-:root[data-theme="dark"] #tab-auction .curves { --s1: #338ced; --s2: #e76624; --s3: #00a888; }
+#tab-auction .curves { position: relative; }
 #tab-auction .curves svg { width: 100%; height: auto; display: block; }
 #tab-auction .curves .tick { font-size: 11px; fill: var(--text-muted); }
 #tab-auction .curves .zone { font-size: 13px; font-weight: 700; fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; }
@@ -121,49 +118,16 @@
 {% endfor %}
 </tbody></table></div>
 
-  <h3>Who buys what</h3>
-  <p class="card-sub">How many of each manager's buys landed in each group over every draft, and the points a week their whole drafted squad gave in an average year, most first.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Points a week,<br>whole squad</th><th class="num">$ per<br>point</th>{% for g in v.groups %}<th class="num">{{ g.label.split(', ')[0] }},<br>{{ g.label.split(', ')[1] }}</th>{% endfor %}</tr></thead><tbody>
-{% for m in v.managers %}
-<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}{% if m.drafts < v.seasons | length %} <span class="muted">{{ m.drafts }} draft{{ 's' if m.drafts > 1 }}</span>{% endif %}</td><td class="num"><b>{{ m.points | f1 }}</b></td><td class="num">{% if m.cost is none %}&mdash;{% else %}${{ m.cost | f1 }}{% endif %}</td>{% for g in v.groups %}<td class="num">{{ m.counts[g.key] }}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-
 {% set j = v.jumps %}
-  <h3>Prices that keep repeating</h3>
-  <p class="card-sub">The {{ v.repeats }} players bought in every draft: price paid &rarr; points a week. <b>Against the price</b> is how far that is over or under what those prices usually buy.{% if j.after_beat.n and j.after_miss.n %} Read these as habits, not promises: of the players bought two drafts running, {{ (j.after_beat.beat / j.after_beat.n) | pct0 }} beat their price again after beating it, against {{ (j.after_miss.beat / j.after_miss.n) | pct0 }} after falling short.{% endif %}</p>
-{% for key, title, what in [
-  ('overpaid', 'Overpaid for', 'short of what the price usually buys in most drafts, and by ' ~ (v.short | f1) ~ ' or more points a week on average'),
-  ('safe', 'High cost, safest return', 'over $' ~ v.dear ~ ' on average, and ' ~ v.starter ~ ' or more points a week every year; most points first'),
-  ('beats', 'More than the price buys, every year', 'the furthest over first')] %}
-  <p style="font-size:13px;margin:12px 0 4px;"><b>{{ title }}</b> <span class="muted">&mdash; {{ what }}</span></p>
-{% if v.patterns[key] %}
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th>{% for s in v.seasons %}<th class="num">{{ s }}</th>{% endfor %}<th class="num">Average points</th><th class="num">Against the price</th></tr></thead><tbody>
-{% for r in v.patterns[key] %}
-<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td>{{ history(r.times) }}<td class="num">{{ r.points | f1 }}</td><td class="num">{{ r.over | signed1 }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-{% else %}
-  <p class="card-sub">Nobody fits.</p>
-{% endif %}
-{% endfor %}
-
 {% if j.rose.n %}
   <h3>Paying for last year</h3>
   <p class="card-sub">{{ j.rose.n }} players beat their price and then cost ${{ v.jump }} or more extra in the next draft. On average the price went from ${{ j.rose.last_bid | fmt0 }} to <b>${{ j.rose.bid | fmt0 }}</b>, and the points from {{ j.rose.last_points | f1 }} a week to <b>{{ j.rose.points | f1 }}</b>; {{ j.rose.better }} of the {{ j.rose.n }} scored more than the year before.{% if j.other.n %} The other high-cost players bought two drafts running cost ${{ j.other.bid | fmt0 }} and went from {{ j.other.last_points | f1 }} to {{ j.other.points | f1 }}.{% endif %}</p>
-  <div class="grid2">
+  <div>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Biggest drops</th><th class="num">Year before</th><th class="num">Then</th><th>Bought by</th></tr></thead><tbody>
 {% for b in j.worst %}
 <tr{{ b.manager | user_row(user) }}><td>{{ b.name }} <span class="muted">{{ b.season }}</span></td><td class="num">${{ b.last_bid | fmt0 }} &rarr; {{ b.last_points | f1 }}</td><td class="num">${{ b.bid | fmt0 }} &rarr; <b>{{ b.points | f1 }}</b></td><td>{{ b.manager }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-{% if j.due %}
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Next in line</th><th class="num">This year</th><th class="num">Expected price</th><th class="num">Points it<br>usually buys</th><th class="num">Fair</th></tr></thead><tbody>
-{% for r in j.due %}
-<tr><td>{{ r.name }}</td><td class="num">${{ r.last_bid | fmt0 }} &rarr; {{ r.last_points | f1 }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td class="num">{{ r.usual | f1 }}</td><td class="num"><b>${{ r.walk_away }}</b></td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endif %}
   </div>
 {% endif %}
   <div class="tip" hidden></div>

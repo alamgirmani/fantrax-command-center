@@ -10,11 +10,8 @@ computed numbers, so a finding that stops holding changes its own wording.
 Tests (each was run out-of-sample or against a null before being adopted):
   league_signal   -- is team-level skill visible in weekly scores, or is the table noise?
   points_dna      -- which scoring categories repeat (split-half reliability) and which don't
-  recency_table   -- does last week's score carry information beyond the season average?
-  claim_alpha     -- do a manager's waiver adds beat matched free agents?
   line_decider    -- which line of the XI (keeper, defence, midfield, attack) carries the winning margin?
   club_stacks     -- who fields a same-club keeper-defender pair, the one pairing that moves together?
-  swap_quality    -- when a manager swaps one player who plays for another, does he pick the better one?
   bench_rescue    -- what does each bench give back, through autosubs, when a starter does not play?
 
 Also a tested NEGATIVE result kept in the page footer: decomposing player scores
@@ -27,9 +24,8 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from kbp.analytics.edge_core import SEASON_WEEKS, weekly_rows
-from kbp.analytics.edge_edits import Swap, bench_rescue, swap_quality
+from kbp.analytics.edge_edits import bench_rescue
 from kbp.analytics.edge_lines import club_stacks, line_decider
-from kbp.analytics.edge_players import claim_alpha, recency_table
 from kbp.analytics.edge_signal import CAT_NAMES, league_signal, points_dna
 from kbp.domain import standings
 from kbp.league import League
@@ -40,8 +36,6 @@ from kbp.records import Row, SeasonState
 # only chooses sentences; it never decides what the numbers mean.
 # --------------------------------------------------------------------------
 SKILL_P = 0.05  # permutation p under which team skill counts as visible
-LUCK_PTS = 1.5  # league points of luck (actual minus expected) that count as running lucky or unlucky
-MIN_CLAIMS = 3  # claims needed before a manager's claim alpha is read at all
 
 
 def _dna_view(dna: Sequence[Row]) -> Row:
@@ -55,21 +49,6 @@ def _dna_view(dna: Sequence[Row]) -> Row:
         "goals_r": by_cat["G"]["r"] if "G" in by_cat else None,
         "yellow_r": by_cat["YC"]["r"] if "YC" in by_cat else None,
     }
-
-
-def _alpha_read(m: Row) -> str:
-    if m["n"] < MIN_CLAIMS:
-        return "few"
-    if m["lo"] > 0:
-        return "beats"
-    return "trails" if m["hi"] < 0 else "unclear"
-
-
-def _luck_view(rows: Sequence[Row]) -> list[Row]:
-    def read(luck: float) -> str:
-        return "lucky" if luck >= LUCK_PTS else ("unlucky" if luck <= -LUCK_PTS else "even")
-
-    return [{**r, "read": read(r["luckPts"])} for r in rows]
 
 
 def _kpis(state: SeasonState, lg: League) -> Row:
@@ -94,29 +73,18 @@ def _kpis(state: SeasonState, lg: League) -> Row:
     }
 
 
-def board(state: SeasonState, lg: League, swaps: Sequence[Swap] = ()) -> Row:
+def board(state: SeasonState, lg: League) -> Row:
     """The quick Edge Lab tests (the slow out-of-sample form tests are `form_board`)."""
     rows = weekly_rows(state)
     sig = league_signal(state)
-    rec = recency_table(state)
-    alpha = claim_alpha(state)
     dna = points_dna(rows)
-    schedule_luck = (
-        standings.real_schedule_luck(state["matchups"], state["standings_weeks"], lg.managers)
-        if state.get("matchups")
-        else []
-    )
     return {
         "weeks_loaded": state["meta"]["weeks_loaded"],
         "kpis": _kpis(state, lg),
         "signal": {**sig, "skill_visible": sig["pSkill"] < SKILL_P} if sig else None,
         "dna": _dna_view(dna) if dna else None,
-        "recency": {**rec, "significant": rec["ciLast"][0] > 0} if rec else None,
-        "alpha": {**alpha, "managers": [{**m, "read": _alpha_read(m)} for m in alpha["managers"]]} if alpha else None,
-        "schedule_luck": _luck_view(schedule_luck),
         "lines": line_decider(state) if state.get("matchups") else None,
         "stacks": club_stacks(state),
-        "swaps": swap_quality(state, swaps),
         "rescue": bench_rescue(state),
     }
 

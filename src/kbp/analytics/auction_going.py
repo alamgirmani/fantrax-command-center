@@ -22,6 +22,7 @@ from itertools import pairwise
 from typing import Final
 
 import numpy as np
+from scipy import stats
 
 from kbp.analytics.auction_curves import fit, price_at
 from kbp.records import Row
@@ -29,6 +30,7 @@ from kbp.records import Row
 MARKET: Final = 0.75  # how much of a player's place is the room's view of him, the rest our projection's
 RIDGE: Final = 3.0  # how hard the fit holds each effect towards nothing
 WEIGHT: Final = 200.0  # a sale counts by the rung he stood on, up to this many dollars
+MOST: Final = 1.5  # the furthest over his rung the moment takes a player: past drafts have too few cases beyond it
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
 STAR: Final = 150  # a sale at or over this takes a star of his position off the board
 SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
@@ -51,10 +53,16 @@ def rungs(place: Mapping[str, int], curve: Row) -> dict[str, float]:
     return dict(zip(place, price_at(curve, list(place.values())), strict=True))
 
 
+def blended(value: Mapping[str, float], market: Mapping[str, float], weight: float) -> dict[str, int]:
+    """The place of each player when his place by `market` counts for `weight` and his place by `value` for the rest.
+    Level players share a place, so everybody never bid on stands together."""
+    ours, theirs = (stats.rankdata([-score[p] for p in value]) for score in (value, market))
+    return places(dict(zip(value, -(weight * np.log(theirs) + (1 - weight) * np.log(ours)), strict=True)))
+
+
 def room_places(seen: Mapping[str, float], value: Mapping[str, float]) -> dict[str, int]:
     """The place the room gives each player: the price it would pay on what it has `seen`, and his projected `value`."""
-    market, ours = places(seen), places(value)
-    return places({p: -(MARKET * np.log(market[p]) + (1 - MARKET) * np.log(ours[p])) for p in seen})
+    return blended(value, seen, MARKET)
 
 
 def kind(pos: str) -> str:
@@ -105,7 +113,7 @@ def learn(sales: Sequence[Row]) -> Row:
 
 def price(model: Row, rung: float, stage: float, ahead: float) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come."""
-    return max(1.0, rung * float(np.exp(_effects(stage, ahead) @ np.array(model["beta"]))))
+    return max(1.0, rung * min(MOST, float(np.exp(_effects(stage, ahead) @ np.array(model["beta"])))))
 
 
 def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:

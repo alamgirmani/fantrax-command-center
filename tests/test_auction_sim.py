@@ -34,7 +34,8 @@ def _player(pid, pos="M", price=10.0, value=50.0, club="RED", flop=False):
 # ---- the room ---------------------------------------------------------------------------------------------------
 
 
-def test_habits_lean_towards_a_managers_clubs_and_positions():
+def test_habits_and_past_sales_set_who_is_likely_to_buy():
+    # habits lean towards a managers clubs and positions
     pulls = room.habits(CLUBBED, CLAIMS, ["m0", "m1", "new"])
     assert pulls["m0"]["club"]["RED"] > 0 > pulls["m0"]["club"]["BLU"]
     assert pulls["new"]["club"]["RED"] == pytest.approx(0)  # nobody's habits: the league's own share
@@ -42,12 +43,32 @@ def test_habits_lean_towards_a_managers_clubs_and_positions():
     assert wired["m0"]["club"]["BLU"] > pulls["m0"]["club"]["BLU"]  # the waiver wire counts too
     assert room.club("MUN/CHE") == "MUN"
 
+    # the weights find what decided past sales
+    rng = np.random.default_rng(0)
+    truth, sales = np.array([1.5, 0.0]), []
+    for _ in range(600):
+        x = rng.normal(size=(4, 2))
+        p = np.exp(x @ truth)
+        sales.append((x, int(rng.choice(4, p=p / p.sum()))))
+    assert room.learn(sales) == pytest.approx(truth, abs=0.2)
+
+    # past flops share their own chance of being sold
+    before = {"2026-27": [{**_player("M0"), "rung": 90.0}, {**_player("M1", flop=True), "rung": 80.0}, {**_player("gone", flop=True), "rung": 9.0}]}  # fmt: skip
+    s = room.surprises(before, DRAFTS, {"beta": [0, 0, 0]})
+    assert s["sold"][room.FLOPS] == 0.5 and s["sold"][room._tier(_player("M0"))] == 1.0 and s["sold"][0] == 0.0
+    assert s["new_a_draft"] == TEAMS * SIZE - 2 and 0 < s["order"] <= 1
+
+    # the order of a draft is read as a correlation
+    picks = [{"season": "s", "pid": k, "bid": 100 - k, "pick": k} for k in range(1, 30)]
+    assert room._order(picks, {}, ["s"]) == pytest.approx(1)
+
 
 def _table(size=3, budget=100.0):
     return room.Table(["a", "b"], room.habits([], [], ["a", "b"]), {"old": "a"}, size, budget)
 
 
-def test_a_manager_must_be_able_to_pay_and_fill_every_other_place():
+def test_a_bid_leaves_money_for_every_other_place():
+    # a manager must be able to pay and fill every other place
     t = _table()
     assert t.able(_player("x"), 98).all() and not t.able(_player("x"), 99).any()
     t.sell("a", _player("x"), 60)
@@ -57,27 +78,28 @@ def test_a_manager_must_be_able_to_pay_and_fill_every_other_place():
     assert not t.able(_player("y"), 1)[1] and not t.able(_player("g", "G"), 1)[1]
     assert t.features(_player("old"), 5)[:, 2].tolist() == [1.0, 0.0]  # a bought him last time
 
+    # the price falls to what somebody can pay
+    t = _table(size=1, budget=50.0)
+    who, price = room._winner(np.random.default_rng(0), t, _player("x"), 80, np.zeros(5), 0)
+    assert who == "b" and price <= 50
+    t.sell("b", _player("x"), 10)
+    assert room._winner(np.random.default_rng(0), t, _player("y"), 80, np.zeros(5), 0) is None
 
-def test_the_weights_find_what_decided_past_sales():
-    rng = np.random.default_rng(0)
-    truth, sales = np.array([1.5, 0.0]), []
-    for _ in range(600):
-        x = rng.normal(size=(4, 2))
-        p = np.exp(x @ truth)
-        sales.append((x, int(rng.choice(4, p=p / p.sum()))))
-    assert room.learn(sales) == pytest.approx(truth, abs=0.2)
+    # the planner keeps a dollar for every place and two keepers
+    p = plan.Planner(4, 10, 1.0)
+    assert not p.wants(_player("x"), 8, [], 10, 5) and not p.wants(_player("useless", value=0.5), 1, [], 10, 5)
+    assert p.wants(_player("g1", "G"), 1, [], 10, 5) and p.wants(_player("g2", "G"), 1, [], 9, 4)
+    assert not p.wants(_player("g3", "G"), 1, [], 8, 3) and p.money == 8
 
+    # the planner takes a bargain and passes a dear equal
+    rest = [_player(f"p{i}", price=20.0, value=60.0) for i in range(12)]
+    ask = lambda price: plan.Planner(12, 200, 1.0).wants(_player("x", value=60.0), price, rest, 200, 13)  # noqa: E731
+    assert ask(5) and not ask(120)
 
-def test_past_flops_share_their_own_chance_of_being_sold():
-    before = {"2026-27": [{**_player("M0"), "rung": 90.0}, {**_player("M1", flop=True), "rung": 80.0}, {**_player("gone", flop=True), "rung": 9.0}]}  # fmt: skip
-    s = room.surprises(before, DRAFTS, {"beta": [0, 0, 0]})
-    assert s["sold"][room.FLOPS] == 0.5 and s["sold"][room._tier(_player("M0"))] == 1.0 and s["sold"][0] == 0.0
-    assert s["new_a_draft"] == TEAMS * SIZE - 2 and 0 < s["order"] <= 1
-
-
-def test_the_order_of_a_draft_is_read_as_a_correlation():
-    picks = [{"season": "s", "pid": k, "bid": 100 - k, "pick": k} for k in range(1, 30)]
-    assert room._order(picks, {}, ["s"]) == pytest.approx(1)
+    # the best eleven keeps the lineup caps
+    pos = ["G", "G", *["D"] * 7, *["M"] * 6, *["F"] * 4]
+    points = [5, 4, *[9] * 7, *[8] * 6, *[7] * 4]
+    assert plan.eleven(points, pos) == 5 + 5 * 9 + 5 * 8
 
 
 @pytest.fixture(scope="module")
@@ -99,7 +121,8 @@ def _priced():
     return ap.priced(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
 
 
-def test_an_auction_keeps_the_rules_of_the_real_one(world):
+def test_an_auction_and_a_replay_keep_the_real_rules(world):
+    # an auction keeps the rules of the real one
     rng = np.random.default_rng(1)
     for _ in range(5):
         sales = room.auction(rng, world["players"], world["market"], world["table"](), world["beta"])
@@ -108,51 +131,27 @@ def test_an_auction_keeps_the_rules_of_the_real_one(world):
             mine = [s["bid"] for s in sales if s["manager"] == m]
             assert len(mine) <= SIZE and sum(mine) <= 1000 and min(mine) >= 1
 
-
-def test_a_planner_pays_a_dollar_more_than_the_room_would(world):
+    # a planner pays a dollar more than the room would
     asked = []
     wants = lambda player, ask, *_: asked.append((player["pid"], ask)) or True  # noqa: E731
     sales = room.auction(np.random.default_rng(2), world["players"], world["market"], world["table"](), world["beta"], "m0", wants)  # fmt: skip
     mine = {s["pid"]: s["bid"] for s in sales if s["manager"] == "m0"}
     assert mine and all(mine[p] == ask for p, ask in asked)
 
-
-def test_the_price_falls_to_what_somebody_can_pay():
-    t = _table(size=1, budget=50.0)
-    who, price = room._winner(np.random.default_rng(0), t, _player("x"), 80, np.zeros(5), 0)
-    assert who == "b" and price <= 50
-    t.sell("b", _player("x"), 10)
-    assert room._winner(np.random.default_rng(0), t, _player("y"), 80, np.zeros(5), 0) is None
-
-
-# ---- the planner ------------------------------------------------------------------------------------------------
-
-
-def test_the_best_eleven_keeps_the_lineup_caps():
-    pos = ["G", "G", *["D"] * 7, *["M"] * 6, *["F"] * 4]
-    points = [5, 4, *[9] * 7, *[8] * 6, *[7] * 4]
-    assert plan.eleven(points, pos) == 5 + 5 * 9 + 5 * 8
-
-
-def test_the_planner_takes_a_bargain_and_passes_a_dear_equal():
-    rest = [_player(f"p{i}", price=20.0, value=60.0) for i in range(12)]
-    ask = lambda price: plan.Planner(12, 200, 1.0).wants(_player("x", value=60.0), price, rest, 200, 13)  # noqa: E731
-    assert ask(5) and not ask(120)
-
-
-def test_the_planner_keeps_a_dollar_for_every_place_and_two_keepers():
-    p = plan.Planner(4, 10, 1.0)
-    assert not p.wants(_player("x"), 8, [], 10, 5) and not p.wants(_player("useless", value=0.5), 1, [], 10, 5)
-    assert p.wants(_player("g1", "G"), 1, [], 10, 5) and p.wants(_player("g2", "G"), 1, [], 9, 4)
-    assert not p.wants(_player("g3", "G"), 1, [], 8, 3) and p.money == 8
-
-
-def test_a_replay_pays_the_real_price_or_a_dollar_over_it(world):
+    # a replay pays the real price or a dollar over it
     picks = [d for d in CLUBBED if d["season"] == "2026-27"]
     got = plan.replay(picks, world["before"]["2026-27"], "m0", SIZE, 1000, 1.15)
     real = {d["pid"]: d["bid"] + (d["manager"] != "m0") for d in picks}
     assert got and len(got) <= SIZE and sum(p["paid"] for p in got) <= 1000
     assert all(p["paid"] == real[p["pid"]] for p in got)
+
+    # no prices or no past draft means no board
+    assert sim.board(None, world["before"], CLUBBED, CLAIMS, AVERAGES, "x", "m0", 1000) is None
+    assert sim.board({}, {}, CLUBBED, CLAIMS, AVERAGES, "x", "m0", 1000) is None
+    assert sim._checked({"2026-27": []}, CLUBBED, CLAIMS, SIZE, 1000) is None
+
+
+# ---- the planner ------------------------------------------------------------------------------------------------
 
 
 # ---- the board and its card -------------------------------------------------------------------------------------
@@ -166,7 +165,8 @@ def board(world):
         return sim.board(_priced(), world["before"], CLUBBED, CLAIMS, AVERAGES, "2027-28", "m0", 1000)
 
 
-def test_the_board_holds_every_part(board):
+def test_the_board_is_whole_and_repeatable(board, world):
+    # the board holds every part
     assert board["season"] == "2027-28" and [m["manager"] for m in board["likely"]] == ["m0", "m1"]
     core = [c["name"] for m in board["likely"] for c in m["core"]]
     assert len(core) == len(set(core)) == 2 * sim.CORE  # no player on two squads
@@ -181,25 +181,23 @@ def test_the_board_holds_every_part(board):
     assert all(len(r["at"]) == len(sim.MOMENTS) and r["low"] <= r["middle"] <= r["high"] for r in board["going"])
     assert 0 < board["chance"] < 1 and boards.to_json(board)
 
-
-def test_the_same_data_gives_the_same_board(board, world):
+    # the same data gives the same board
     again = sim._odds(sim._play(world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3))  # fmt: skip
     twice = sim._odds(sim._play(world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3))  # fmt: skip
     assert again == twice
 
 
-def test_the_odds_are_set_against_what_happened():
+def test_the_record_and_the_lessons_are_worked_out():
+    # the odds are set against what happened
     odds = {"p": {"by": {"a": 0.9, "b": 0.1}}, "q": {"by": {"a": 0.02, "b": 0.6}}, "r": {"by": {"a": 0.5}}}
     t = sim.trust(odds, [{"pid": "p", "manager": "a"}, {"pid": "q", "manager": "b"}], 1)
     assert (t["named"], t["right"], t["blind"]) == (2, 2, 1.0)
     assert [(b["n"], b["was"]) for b in t["bands"]] == [(1, 0.0), (1, 0.0), (3, pytest.approx(2 / 3))]
 
-
-def test_the_prices_split_at_the_limits():
+    # the prices split at the limits
     assert sim._split([251, 250, 76, 75, 26, 25, 1]) == [1, 2, 2, 2]
 
-
-def test_a_better_eleven_is_worth_what_past_seasons_say():
+    # a better eleven is worth what past seasons say
     rows = [{"season": s, "eleven": 70.0 + x, "average": 90 + x / 2 + e}
             for s in ("a", "b") for x, e in ((-4, 1), (0, -2), (4, 1))]  # fmt: skip
     c = sim.carries(rows)
@@ -207,8 +205,7 @@ def test_a_better_eleven_is_worth_what_past_seasons_say():
     assert sim.chance(0, c, 10) == pytest.approx(0.1, abs=1e-6) and sim.chance(8, c, 10) > 0.1
     assert sim.carries(rows[:2]) is None and sim.carries([{**r, "eleven": 1.0} for r in rows]) is None
 
-
-def test_the_swap_is_a_later_cheaper_player_rated_as_highly():
+    # the swap is a later cheaper player rated as highly
     row = lambda pid, m, pick, bid: {"pid": pid, "manager": m, "pick": pick, "bid": bid, "pos": "M", "name": pid}  # noqa: E731
     picks = [row("dear", "a", 1, 100), row("late", "b", 2, 10), row("long shot", "b", 3, 1), row("own", "a", 4, 5)]
     known = [{"pid": p, "value": v} for p, v in (("dear", 50.0), ("late", 45.0), ("long shot", 5.0), ("own", 50.0))]
@@ -217,20 +214,14 @@ def test_the_swap_is_a_later_cheaper_player_rated_as_highly():
     assert sim._swaps(picks, known, {"dear": 10.0}) == []  # nothing better to have had
 
 
-def test_no_prices_or_no_past_draft_means_no_board(world):
-    assert sim.board(None, world["before"], CLUBBED, CLAIMS, AVERAGES, "x", "m0", 1000) is None
-    assert sim.board({}, {}, CLUBBED, CLAIMS, AVERAGES, "x", "m0", 1000) is None
-    assert sim._checked({"2026-27": []}, CLUBBED, CLAIMS, SIZE, 1000) is None
-
-
 def _card(board):
-    prices = ap.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0")
+    prices = ap.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {})
     return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices, user="m0")
 
 
 def test_the_card_tells_the_odds_the_plan_and_its_record(board):
     html = _card(board)
-    for text in ("Where habits lead each manager", "How far to trust it", "bid by a plan", "Would it have worked?", "The draft is only the start", "The going price, built down from the top", "One auction, pick by pick"):  # fmt: skip
+    for text in ("Where habits lead each manager", "How far to trust it", "bid by a plan", "Would it have worked?", "The going price, built down from the top", "One auction, pick by pick"):  # fmt: skip
         assert text in html
     assert all(t["name"] in html for t in board["targets"]) and "None" not in html and "nan" not in html
     bare = _card({**board, "trust": None, "carry": None, "chance": None, "swaps": []})

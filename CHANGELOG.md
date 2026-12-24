@@ -223,6 +223,24 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **The simulator has its own tab, Draft Room,** and works from the auction findings: fair and going prices, who is likely
+  to bid against you and why, how far a price is over fair as you type it, and each player's grade and warnings. It
+  informs; it never rules a player out. A player guide lists who has proved it over the seasons and whom to be careful
+  with, and shows how the grades did on the last draft. Every price has a colour and a word: green info, blue value
+  find, purple epic find, yellow warning, red at your risk.
+- **Fair prices count every season and the league's own bids** (`auction_grades`, `auction_prices`). A week a player
+  misses is played by a stand-in, not lost; his rate pools every season; and what the league has paid for him makes up
+  45% of his place. Players who missed much of this season no longer fall to a few dollars.
+- **A Premier League tab** (`premier`): the real results rebuilt from the players' goals, own goals and goals conceded, a
+  forecast of the final table, what each club is good and bad at, and the next round with clean-sheet chances. Tested on
+  the weeks already played, from the weeks before them only.
+- **One Managers tab.** Results, drafts, waivers, lineups and habits side by side in one card, gathered from five tabs, and
+  a map of the four kinds of manager by how often they move and how many moves they pay for.
+- **Charts on every tab and sorting on nearly every table** (`render.charts`, `templates/page.js`): click a heading to sort,
+  point at a mark for its details.
+- **Fewer cards, 32 instead of 46,** the new tabs included. Merged or removed where another card already said it.
+- **Fewer tests: 384 instead of 701 with the same coverage.** Tests of the removed cards are gone, small tests of one rule
+  are one test, and the build tests share one build.
 - **The fair price follows the league's price curve.** It was a share of the room's money in a straight line with
   projected points, which put the stars at half of what anybody pays for them. A player's fair price is now what the
   player in his place cost at the last auction. It replaces the walk-away bid everywhere.

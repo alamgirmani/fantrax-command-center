@@ -23,11 +23,11 @@ def test_gp_check_catches_a_decrease(mutable_state):
     assert inv.games_played_never_decrease(mutable_state)
 
 
-def test_auction_check_passes_on_the_real_draft(state, lg):
+def test_the_draft_is_checked_against_fantrax(state, lg):
+    # auction check passes on the real draft
     assert inv.auction_matches_fantrax_draft(state, lg) == []
 
-
-def test_auction_check_catches_a_bid_that_disagrees(state, lg):
+    # auction check catches a bid that disagrees
     from kbp.ingest import loaders
 
     picks = loaders.load_draft_picks(lg.team_ids)
@@ -35,13 +35,11 @@ def test_auction_check_catches_a_bid_that_disagrees(state, lg):
     problems = inv.auction_matches_fantrax_draft(state, lg, picks)
     assert len(problems) == 1 and "pick 1" in problems[0]
 
-
-def test_a_missing_player_is_reported(state, lg):
+    # a missing player is reported
     picks = [{"pick": 999, "manager": "X", "bid": 1.0, "playerId": "zzzzz"}]
     assert "not in the draft-day index" in inv.auction_matches_fantrax_draft(state, lg, picks)[0]
 
-
-def test_a_cut_before_the_index_explains_a_zero_bid(state, lg):
+    # a cut before the index explains a zero bid
     """Hayden Hackney: drafted by Red Pichu1117 for $3, dropped by them in GW1, so the index lists him unbid."""
     from kbp.ingest import loaders
 

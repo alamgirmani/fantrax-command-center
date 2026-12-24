@@ -14,7 +14,7 @@ from typing import Final
 import numpy as np
 from scipy import integrate, stats
 
-from kbp.analytics import auction_going, auction_plan, auction_prices, auction_room
+from kbp.analytics import auction_going, auction_grades, auction_plan, auction_prices, auction_room
 from kbp.analytics.auction_curves import CHEAP, DEAR
 from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
@@ -26,6 +26,7 @@ SEED: Final = 2027
 STAR: Final = 250  # above this a player is one of the few a purse can hold
 CORE: Final = 6  # players shown of each likely squad
 TARGETS: Final = 20
+CAPPED: Final = ("overpaid", "unproven")  # the grades a plan never pays more than CHEAP for
 LISTED: Final = 30  # players shown with their going prices
 MOMENTS: Final = (5, 20, 45, 90)  # the picks their price is given at
 PLAYED: Final = 60  # sales shown of the auction played out
@@ -173,6 +174,15 @@ def _targets(bought: Sequence[Sequence[Row]], rows: Mapping[str, Row], odds: Map
     } for p in best]  # fmt: skip
 
 
+def _rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]) -> Row:
+    """What the simulator needs to say who will bid for a player: how much each pull counts, each manager's lean towards
+    clubs and positions, and who owned whom."""
+    clubs = {r["club"] for r in rows.values()}
+    lean = lambda lifts: {k: round(v, 3) for k, v in lifts.items()}  # noqa: E731
+    pulls = {m: {"club": lean({k: v for k, v in p["club"].items() if k in clubs}), "pos": lean(p["pos"])} for m, p in table.pulls.items()}  # fmt: skip
+    return {"beta": beta.tolist(), "pulls": pulls, "owners": {p: m for p, m in table.owners.items() if p in rows}}
+
+
 def _planned(bought: Sequence[Sequence[Row]], rows: Mapping[str, Row], odds: Mapping[str, Row]) -> Row:
     splits = [_split(s["bid"] for s in squad) for squad in bought]
     return {"targets": _targets(bought, rows, odds), "split": np.mean(splits, axis=0).tolist()}
@@ -188,6 +198,17 @@ def elevens(drafts: Sequence[Row], weekly: Weekly) -> dict[str, dict[str, float]
             for m in sorted({d["manager"] for d in picks})
         }
     return out
+
+
+def _settled(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]], season: str) -> list[Row]:
+    """The players as a plan should see them before `season`: one who has not proved himself yet, or has cost more than
+    he gave, is worth a cheap bid at most (`cap`). Nobody is capped while the league is too young to grade."""
+    earlier = auction_grades.until(histories, season)
+    if len({r["season"] for mine in earlier.values() for r in mine}) < auction_grades.SEASONS:
+        return list(rows)
+    model = auction_grades.usual_buys(earlier)
+    capped = lambda pid: auction_grades.grade(earlier.get(pid, []), model) in CAPPED  # noqa: E731
+    return [{**r, "cap": CHEAP} if capped(r["pid"]) else r for r in rows]
 
 
 def _replays(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], weekly: Weekly, drafted: Weekly, user: str, size: int, budget: float) -> list[Row]:  # fmt: skip
@@ -332,8 +353,9 @@ def board(base: Row | None, before: Mapping[str, Sequence[Row]], drafts: Sequenc
         "going": _going(rows, odds, market["going"], len(managers) * size), "moments": MOMENTS, "script": _script(sims[0], rows, purse),
         "season": upcoming, "last": last, "sims": SIMS, "plans": PLANS, "managers": len(managers), "limits": SPLIT,
         "likely": _likely(odds, rows, auction_room.seated(*table_of)), "trust": _checked(before, drafts, claims, size, budget),
-        **_planned(_with_plan(players, market, table_of, beta, user, size, budget), rows, odds),
+        **_planned(_with_plan(_settled(players, base["histories"], upcoming), market, table_of, beta, user, size, budget), rows, odds),
         "your_split": _split(d["bid"] for d in picks if d["manager"] == user),
         "swaps": _swaps(picks, before[last], weekly[last]),
-        **_verdict(before, drafts, weekly, averages, user, size, budget),
+        "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
+        **_verdict({s: _settled(known, base["histories"], s) for s, known in before.items()}, drafts, weekly, averages, user, size, budget),
     }  # fmt: skip

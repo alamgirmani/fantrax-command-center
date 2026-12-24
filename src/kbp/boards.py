@@ -26,6 +26,7 @@ from kbp.analytics import (
     matchup_backtest,
     next_opponent,
     player_form,
+    premier,
     projection,
     science_board,
     skill_history,
@@ -110,7 +111,9 @@ def _auction_inputs(s: Season) -> dict[str, Any]:
 
 
 def _auction_prices(s: Season) -> dict | None:
-    return auction_prices.board(**_auction_inputs(s), budget=s.league.auction_budget, user=s.league.user_team)
+    return auction_prices.board(
+        **_auction_inputs(s), budget=s.league.auction_budget, user=s.league.user_team, idle=projection.idle(s.state)
+    )
 
 
 def _auction_sim(s: Season) -> dict | None:
@@ -182,7 +185,7 @@ BOARDS = {
         Board(
             "edge_lab",
             "kbp.analytics.edge_lab",
-            lambda s: edge_lab.board(s.state, s.league, s.lineup_swaps),
+            lambda s: edge_lab.board(s.state, s.league),
             ("data/raw/2026-27/gw*/lineup_log_cumulative*.csv",),
         ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
@@ -208,6 +211,7 @@ BOARDS = {
             ),
             ("data/raw/*/api/matchups_gw*.json",),
         ),
+        Board("premier", "kbp.analytics.premier", lambda s: premier.board(s.state)),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_science", "kbp.analytics.science_board", science_board.players),
         Board(
@@ -226,12 +230,6 @@ BOARDS = {
                 "data/reference/players_*.csv",
                 "data/raw/2026-27/gw*/lineup_log_cumulative*.csv",
             ),
-        ),
-        Board(
-            "auction",
-            "kbp.analytics.science_board",
-            science_board.auction,
-            ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
         ),
         Board(
             "projection",
