@@ -1,0 +1,58 @@
+"""The price ladder of every player (kbp.analytics.auction_ladder)."""
+
+import numpy as np
+import pytest
+
+from kbp.analytics import auction_ladder as al
+
+LIMITS = [[3, 12, 40], [7, 15, 54], [13, 42, 109], [19, 54, 124]]
+
+
+def _cases(n=300, heard=0.6, seed=0):
+    """Past players whose points a week follow their projection and, by `heard`, something only the room knew."""
+    rng, out = np.random.default_rng(seed), []
+    for _ in range(n):
+        margin, news = rng.normal(60, 90), rng.normal(0, 90)
+        bid = float(np.clip(60 + 0.8 * margin + 0.8 * news + rng.normal(0, 25), 1, 500))
+        out.append({"margin": margin, "finish": 0.6 * margin + heard * news + rng.normal(0, 40), "bid": bid, "grade": "fair", "fair": max(bid * 0.9, 1.0)})  # fmt: skip
+    return out
+
+
+@pytest.fixture(scope="module")
+def model():
+    return al.learn(_cases(), 5.0)
+
+
+def _player(margin, fair, grade="fair"):
+    return {"margin": margin, "fair": fair, "grade": grade}
+
+
+def test_a_ladder_goes_from_the_best_colour_to_the_worst_as_the_price_rises(model):
+    ladder = al.bands(_player(150, 120.0), model, LIMITS)
+    keys, tops = [k for k, _ in ladder], [t for _, t in ladder[:-1]]
+    assert keys == [k for k in al.LEVELS if k in keys] and tops == sorted(set(tops)) and ladder[-1] == ("risk", None)
+    assert [al.level(ladder, p) for p in (tops[0], tops[0] + 1)] == keys[:2] and al.level(ladder, 999) == "risk"
+    assert al.level(ladder, 0.2) == keys[0]  # nothing sells under $1
+
+
+def test_some_are_worth_a_lot_and_some_not_a_dollar(model):
+    good, poor = al.bands(_player(300, 400.0), model, LIMITS), al.bands(_player(-400, 1.0), model, LIMITS)
+    assert good[0][0] == "epic" and good[0][1] > 200 and poor == [("risk", None)]
+    # the odds alone would let him go further, but players like him cost no more than about his fair price
+    assert al.level(al.bands(_player(300, 5.0), model, LIMITS), 60) == "risk"
+    # one who has always beaten his price is epic for as long as he is an even bet
+    proven = al.bands(_player(100, 100.0, "epic"), model, LIMITS)
+    assert proven[0][0] == "epic" and proven[0][1] > (al.bands(_player(100, 100.0), model, LIMITS)[0][1] or 0)
+
+
+def test_what_the_room_pays_is_news_about_the_player(model):
+    p = _player(60, 100.0)
+    assert model["price"] > 0 and al.expected(p, model, 300) > al.expected(p, model, 10)
+    assert al.chance(p, model, 300) < al.chance(p, model, 10)  # and still the more he costs the worse the odds
+    assert al.learn(_cases(20), 5.0) is None
+
+
+def test_past_buys_are_coloured_by_the_other_drafts_only():
+    told = al.tested({"a": _cases(seed=1), "b": _cases(seed=2)}, 5.0)
+    assert sum(r["n"] for r in told) == 600 and told[0]["beat"] > told[-1]["beat"]
+    assert al.tested({"a": _cases()}, 5.0) == []

@@ -7,7 +7,7 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from kbp.analytics import auction_grades
+from kbp.analytics import auction_grades, auction_ladder
 from kbp.analytics.season import Season
 from kbp.paths import ROOT
 from kbp.render.jinja_env import ENV
@@ -86,28 +86,24 @@ def with_coach(html: str, coach: Mapping[str, Any]) -> str:
 
 
 def _told(seasons: list[Mapping[str, Any]]) -> str:
-    """A player's seasons in a few words: points a week, and the price when he was bought."""
+    """A player's seasons in a few words: points a week with the weeks he missed filled, and the price when he was bought."""
     return ", ".join(
-        f"{s['season']} {s['points']:.1f}" + (f" for ${s['bid']:.0f}" if s["bid"] is not None else "") for s in seasons
+        f"{s['season']} {s['filled']:.1f}" + (f" for ${s['bid']:.0f}" if s["bid"] is not None else "") for s in seasons
     )
 
 
 def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[str, Any]:
-    """What the coach works from: every player's prices, grade and warnings, and what moves each rival."""
+    """What the coach works from: every player's prices, ladder, grade and warnings, and what moves each rival."""
     told, grades = prices["coach"], prices["grades"]
     graded = {
-        pid: {**p, **{k: g[k] for k in ("grade", "avoid", "check")}, "seasons": _told(g["seasons"])}
+        pid: {**p, **{k: g[k] for k in ("grade", "avoid", "check", "bands")}, "seasons": _told(g["seasons"])}
         for pid, p in told["players"].items()
-        if (g := grades["players"][pid])
+        if (g := grades["players"].get(pid))
     }
     return {
         **told,
         "players": graded,
-        "steps": grades["steps"],
-        "unearned": auction_grades.UNEARNED,
-        "many": auction_grades.MANY,
-        "most": auction_grades.MOST,
-        "levels": auction_grades.LEVELS,
+        "levels": auction_ladder.LEVELS,
         "proven": list(auction_grades.PROVEN),
         "rivals": sim["rivals"] if sim else None,
     }
@@ -118,8 +114,8 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     simulator = SIMULATOR.read_text(encoding="utf-8") if SIMULATOR.exists() else None
     if simulator is not None and projection:
         simulator = with_projection(simulator, projection["players"])
-    if simulator is not None and prices:
+    if simulator is not None and prices and prices["grades"]:
         simulator = with_coach(simulator, coach_for(prices, boards.get("auction_sim")))
     return ENV.get_template("draft_room.html.j2").render(
-        p=projection, ap=prices, levels=auction_grades.LEVELS, simulator=simulator, user=season.league.user_team
+        p=projection, ap=prices, levels=auction_ladder.LEVELS, simulator=simulator, user=season.league.user_team
     )

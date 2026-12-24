@@ -134,6 +134,13 @@ def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
     assert all(r["last_price"] == bought[r["pid"]]["bid"] for r in rows if r["pid"] in bought)
 
 
+def test_an_injury_is_not_carried_into_the_next_season():
+    said = {"hurt": {"avail": 0.45, "points": 180.0}, "never plays": {"avail": 0.05, "points": 9.0}}
+    out = ap._rested(said)
+    assert 0.6 < out["hurt"]["avail"] < ap.USUAL and out["hurt"]["points"] == pytest.approx(400 * out["hurt"]["avail"])
+    assert out["never plays"] == said["never plays"]
+
+
 def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     # a fair price weighs what a player gives and what the league has paid for him
     rows = [{"pid": p, "exp_price": 10.0} for p in ("known", "fresh", "third")]
@@ -157,6 +164,18 @@ def test_past_seasons_come_with_position_and_points_and_are_none_without_the_fil
     (tmp_path / "players_2425.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     assert loaders.load_season_players("2425", tmp_path) == {"x1": ("D", 120.5), "x2": ("M", 0.0)}
     assert loaders.load_season_players("2526", tmp_path) is None
+
+
+def test_a_player_who_has_left_the_league_still_counts_in_his_season(tmp_path):
+    (tmp_path / "stats_2627").mkdir()
+    (tmp_path / "stats_2627" / "outfield_2526.csv").write_text(
+        "ID,Position,FPts,GP\n*here*,M,100,20\n", encoding="utf-8"
+    )
+    text = "PlayerID,Position,FPts,FP/G\nhere,M,101,5.05\ngone,F,252,9.69\nidle,D,0,0\n"
+    (tmp_path / "players_2526.csv").write_text(text, encoding="utf-8")
+    lines = loaders.load_season_everybody("2526", tmp_path)
+    assert lines["here"]["pts"] == 100 and lines["gone"] == {"pts": 252.0, "gp": 26.0, "pos": "F"}
+    assert lines["idle"]["gp"] == 0 and loaders.load_season_everybody("1999", tmp_path) == {}
 
 
 def _shapes(ap_board) -> dict:

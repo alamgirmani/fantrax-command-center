@@ -1,6 +1,6 @@
 {# The draft-day tab: the simulator with its coach, and the players by colour. `ap` is the
    auction_prices board. #}
-{% from "auction_coach.html.j2" import colours, says %}
+{% from "auction_coach.html.j2" import colours, ladder, says %}
 <style>
 {{ colours() }}
 #tab-draftroom .grid2 > div { min-width: 0; }
@@ -8,7 +8,7 @@
 #tab-draftroom iframe.sim { width: 100%; height: 1000px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
 #tab-draftroom .grade { font-weight: 700; text-transform: capitalize; }
 </style>
-{% macro seasons(r) %}{% for s in r.seasons %}{{ s.points | f1 }}{% if s.bid is not none %} <span class="muted">(${{ s.bid | fmt0 }})</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
+{% macro seasons(r) %}{% for s in r.seasons %}{{ s.filled | f1 }}{% if s.bid is not none %} <span class="muted">(${{ s.bid | fmt0 }})</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
 <section id="tab-draftroom" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-draftroom" tabindex="0" hidden>
   <h1 style="font-size:19px;margin:0 0 10px;">Draft room &mdash; the auction, sale by sale</h1>
   <div class="card">
@@ -30,41 +30,57 @@
 
 {% set g = ap.grades if ap else none %}
   <div class="card">
-    <h2>Player guide &mdash; who has proved it, and whom to be careful with</h2>
+    <h2>Player guide &mdash; what to pay for whom</h2>
 {% if not g %}
     <p class="card-sub">Nobody to grade yet: this needs the prices on the Auction tab.</p>
 {% else %}
-    <p class="card-sub">Graded on every season in the league, with the weeks a player missed filled by a stand-in. <b>Epic</b>: beat his price every time he was bought. <b>Steady</b>: a starter's points or better in every full season. <b>Fair</b>: a starter's points on average. Everybody else has not proved it: fewer than two full seasons, or never good enough, or costing more than he gave. These are facts and warnings to weigh against what you know; the choice is yours.</p>
-{% set t = ap.graded %}
-{% if t %}
-    <p class="card-sub"><b>Does it hold?</b> The {{ t.season }} draft, graded from the seasons before it only. <b>Against the price</b> is points a week over what the money usually buys; a <b>flop</b> gave under 3.</p>
-    {{ bars(t.grades + t.levels, "name", "over", "Points a week against the price, by grade and by colour before the draft", fmt="+1") }}
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Before the draft</th><th class="num">Bought</th><th class="num">Paid</th><th class="num">Points a week</th><th class="num">Against the price</th><th class="num">Flops</th></tr></thead><tbody>
-{% for r in t.grades + t.levels %}
-<tr{% if loop.index == t.grades | length + 1 %} style="border-top:2px solid var(--border);"{% endif %}><td class="grade">{{ r.name }}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.points | f1 }}</b></td><td class="num">{{ r.over | signed1 }}</td><td class="num">{{ (r.flops / r.n) | pct0 }}</td></tr>
+    <p class="card-sub">No player is good value by himself, only at a price. His colour answers two questions: how likely is he to give more points than that money usually buys, going by his seasons and by what the room pays for him, and how far is the price past what players like him cost? <b>Grade</b> is his record: <b>epic</b> beat his price every time he was bought, <b>steady</b> gave a starter's points in every full season, <b>fair</b> did on average.</p>
+{% if ap.coloured %}
+    <p class="card-sub"><b>Do the colours hold?</b> Every past buy, coloured at the price paid by ladders made from the other drafts only: how often the player gave more than such a price usually buys, and by how many points a week. The first draft on file cannot be tested this way, with no season before it to judge players by, but its buys count towards what money buys.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Colour at the price paid</th><th class="num">Bought</th><th class="num">Paid</th><th class="num">Beat the price</th><th class="num">Points a week over it</th></tr></thead><tbody>
+{% for r in ap.coloured %}
+<tr><td><span class="lv lv-{{ r.key }}">{{ levels[r.key] }}</span></td><td class="num">{{ r.n }}</td><td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.beat | pct0 }}</b></td><td class="num">{{ r.over | signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}
-    <h3 style="font-size:14px;margin:14px 0 6px;">The {{ g.levels.values() | map("length") | sum }} players likeliest to be drafted, by the colour of the price they should go for</h3>
-    <div class="chip-row views" role="group" aria-label="Players by colour">
-{% for key, name in levels.items() %}
-      <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-view="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="lv lv-{{ key }}">{{ name }}</span> {{ g.levels[key] | length }}</button>
-{% endfor %}
+    <h3 style="font-size:14px;margin:14px 0 6px;">The {{ g.listed | length }} players likeliest to be drafted</h3>
+    <p class="card-sub">{% for key, name in levels.items() %}<span class="lv lv-{{ key }}">{{ name }}</span> {{ says[key] }}{{ '. ' if loop.last else '; ' }}{% endfor %}</p>
+{% set picks = ap.teams * ap.size %}
+    <p class="card-sub">The same player costs less the later he is named and the fewer better ones are left, so each has a price for <b>pick {{ (ap.named.early * picks) | round | int }}</b>, <b>{{ (ap.named.middle * picks) | round | int }}</b> and <b>{{ (ap.named.late * picks) | round | int }}</b>, in the colour he has at it. A dash means nobody at his price has been named that late. <b>His ladder</b> is the most he is worth paying in each colour; the outlined step is where his likeliest price falls. The simulator moves the price with every sale, and with the money and places the others have left.</p>
+    <div class="flex-row" id="guidePick" style="margin-bottom:10px;">
+      <div class="chip-row" role="group" aria-label="Colour at his likeliest price"><button type="button" class="chip-btn on" data-level="" aria-pressed="true">All</button>{% for key, name in levels.items() %}<button type="button" class="chip-btn" data-level="{{ key }}" aria-pressed="false"><span class="lv lv-{{ key }}">{{ name }}</span> {{ g.listed | selectattr("colours.goes", "equalto", key) | list | length }}</button>{% endfor %}</div>
+      <input class="text-input" type="search" placeholder="Find a player or club" aria-label="Find a player or club" style="width:200px;">
+      <span class="card-sub" aria-live="polite" style="margin:0;"></span>
     </div>
-{% for key, name in levels.items() %}
-{% set held = g.levels[key] %}
-    <div data-panel="{{ key }}"{{ ' hidden' if not loop.first }}>
-      <p class="card-sub" style="margin:8px 0;"><b>{{ name }}:</b> {{ says[key] }}.{% if not held %} Nobody at the moment.{% endif %}</p>
-{% if held %}
-      <div style="overflow:auto;max-height:560px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Grade</th><th class="num">Fair</th><th class="num">Should<br>go for</th><th style="min-width:170px;">Points a week (price)</th><th style="min-width:200px;">Why</th></tr></thead><tbody>
-{% for r in held %}
-<tr><td><span class="lv lv-{{ key }}">{{ r.name }}</span></td><td>{{ r.pos }}</td><td class="grade">{{ r.grade }}</td><td class="num"><b>${{ r.fair | fmt0 }}</b></td><td class="num">${{ r.rung | fmt0 }}</td><td>{{ seasons(r) }}</td><td style="font-size:12px;">{{ r.why | join('; ') }}</td></tr>
+{% macro cost(r, key) %}<td class="num">{% if r[key] %}<span class="lv lv-{{ r.colours[key] }}">${{ [r[key], 1] | max | fmt0 }}</span>{% else %}&mdash;{% endif %}</td>{% endmacro %}
+    <div style="overflow:auto;max-height:640px;"><table class="data-table" id="guideTable"><thead><tr><th>Player</th><th>Grade</th><th class="num">Likeliest<br>price</th><th class="num">Named<br>early</th><th class="num">Midway</th><th class="num">Late</th><th style="min-width:320px;">His ladder: worth up to</th><th style="min-width:160px;">Points a week, missed<br>weeks filled (price)</th><th style="min-width:180px;">To know</th></tr></thead><tbody>
+{% for r in g.listed %}
+<tr data-level="{{ r.colours.goes }}"><td><b>{{ r.name }}</b> <span class="muted">{{ r.pos }} {{ r.team }}</span></td><td class="grade">{{ r.grade }}</td>{{ cost(r, "goes") }}{{ cost(r, "early") }}{{ cost(r, "middle") }}{{ cost(r, "late") }}<td>{{ ladder(r.bands, r.colours.goes) }}</td><td>{{ seasons(r) }}</td><td style="font-size:12px;">{{ (r.avoid + r.check) | join('; ') }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-{% endif %}
-    </div>
-{% endfor %}
-    <p class="card-sub" style="margin-top:8px;">The colour goes with the price: in the simulator it changes as the bidding does. The choice is always yours.</p>
+    <p class="card-sub" style="margin-top:8px;">What to know is for you to weigh: it does not change the colour. The choice is always yours.</p>
+<script>
+// The guide shows the players of one colour, or those a search finds.
+(function(){
+  var bar = document.getElementById('guidePick'), find = bar.querySelector('input'), said = bar.querySelector('span[aria-live]'), picked = '';
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#guideTable tbody tr'));
+  function draw(){
+    var words = find.value.trim().toLowerCase(), n = 0;
+    rows.forEach(function(r){
+      r.hidden = !!(picked && r.dataset.level !== picked) || !r.cells[0].textContent.toLowerCase().includes(words);
+      n += !r.hidden;
+    });
+    bar.querySelectorAll('.chip-btn').forEach(function(b){
+      b.classList.toggle('on', b.dataset.level === picked);
+      b.setAttribute('aria-pressed', b.dataset.level === picked ? 'true' : 'false');
+    });
+    said.textContent = n + (n === 1 ? ' player' : ' players');
+  }
+  bar.addEventListener('click', function(e){ var b = e.target.closest('.chip-btn'); if (b) { picked = b.dataset.level; draw(); } });
+  find.addEventListener('input', draw);
+  draw();
+})();
+</script>
 {% endif %}
   </div>
 </section>

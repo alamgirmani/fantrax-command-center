@@ -7,6 +7,18 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Players who have left the league count in the drafts they were bought in.** The stats exports no longer list them, so 54
+  buys of 2024-25 and 23 of 2025-26 were missing from what money buys, most of them poor ones. Their games now come from
+  that season's own file, and what money buys is read from all three drafts.
+- **An injury no longer follows a player into next season's price.** Good players who missed half a season played as much of
+  the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
+- **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
+  third of a draft, so the going price stops falling there.
+- **Every player has a price ladder** (Draft Room, `kbp.analytics.auction_ladder`). A colour no longer belongs to a player but
+  to a player at a price: epic up to one price, a small doubt up to another, at your risk above the last. It asks how
+  likely he is to beat what the money usually buys and how far the price is past his fair one, and it counts what the
+  room pays for him as news about him. Coloured from the other drafts only, past buys follow it far better than they did
+  the old colours. The guide also shows what each player should cost named early, midway or late.
 - **Players by colour** (Draft Room, `auction_grades.LEVELS`). Green is now **Right price** instead of Info: no more than he
   is worth and nothing to warn about. **Small doubt** is new between it and Warning. Doubts now add up, so one alone never
   makes a player a risk unless the price is far beyond his fair one, and the guide counts the 180 likeliest to be drafted at the price they should go for: before, 500

@@ -54,6 +54,19 @@ def test_the_moment_is_learned_from_the_other_drafts():
     rng = np.random.default_rng(2)
     assert np.std(np.log([go.surprise(rng, model, 200.0) for _ in range(300)])) == pytest.approx(0.1, abs=0.05)
 
+    # named late he costs less, but nobody guesses past the last time a player like him was named
+    assert go.named(model, 200, 6, 0.05) > go.named(model, 200, 6, 0.6) and model["still"][0] == pytest.approx(0.5)
+    early_only = {**model, "latest": [0.3] * 4}
+    assert go.named(early_only, 200, 6, 0.6) is None and go.price(early_only, 200, 0.9, 0) == go.price(
+        model, 200, 0.3, 0
+    )
+    assert go.above([("a", "F", 90.0), ("b", "M", 50.0), ("c", "D", 99.0), ("d", "M", 50.0)]) == {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 2,
+    }
+
     # a draft is tested by the others only
     sales = {"a": _sales([-0.3, -2.0, 0.3]), "b": _sales([-0.3, -2.0, 0.3], n=300)}
     a, b = go.tested(sales, {k: {s["pid"]: 50.0 for s in v} for k, v in sales.items()})
@@ -74,13 +87,16 @@ def _sales(beta, n=400, noise=0.0):
     rng, out = np.random.default_rng(1), []
     for _ in range(n):
         stage, ahead, rung = rng.random(), int(rng.integers(0, 8)), float(rng.uniform(20, 400))
-        bid = go.price({"beta": beta, "caps": [1e3] * 4}, rung, stage, ahead) * np.exp(rng.normal(0, noise))
+        bid = go.price({"beta": beta, "caps": [1e3] * 4, "latest": [1.0] * 4}, rung, stage, ahead) * np.exp(
+            rng.normal(0, noise)
+        )
         out.append(
             {
                 "pid": len(out),
                 "pos": "F",
                 "stage": stage,
                 "better": ahead,
+                "above": 2 * ahead,
                 "gone": 0,
                 "place": 1,
                 "rung": rung,

@@ -118,7 +118,7 @@ def _auction_inputs(s: Season) -> dict[str, Any]:
         "seasons": seasons,
         "ahead": _projection(s),
         "current": current,
-        "past": [(season, lines) for season, code in past if (lines := loaders.load_season_lines(code))],
+        "past": [(season, lines) for season, code in past if (lines := loaders.load_season_everybody(code))],
         "season": history_science.CURRENT,
         "teams": len(s.league.managers),
     }
