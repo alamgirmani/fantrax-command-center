@@ -43,12 +43,17 @@ def odds(margin: float, model: Row) -> float:
     return float(stats.norm.cdf(_z(np.array(margin), model)))
 
 
+def upside(margins: Sequence[float], model: Row) -> np.ndarray:
+    """The average points above replacement over the seasons each player could have, a failed one counting nothing."""
+    z = _z(np.array(margins, float), model)
+    return model["spread"] * (stats.norm.pdf(z) + z * stats.norm.cdf(z))
+
+
 def prices(margins: Mapping[str, float], model: Row, money: float, picks: int) -> dict[str, float]:
     """{pid: fair price}: `money` shared among the `picks` players worth the most, on the average of what each could
     turn out to be; anyone below them is priced on the same scale."""
     near = {pid: m for pid, m in margins.items() if m > FLOOR}
-    z = _z(np.array(list(near.values()), float), model)
-    average = model["spread"] * (stats.norm.pdf(z) + z * stats.norm.cdf(z))
+    average = upside(list(near.values()), model)
     total = float(np.sort(average)[::-1][:picks].sum())
     return {pid: float(v) / total * money for pid, v in zip(near, average, strict=True)} if total else {}
 

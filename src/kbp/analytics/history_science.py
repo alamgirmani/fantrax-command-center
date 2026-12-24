@@ -66,6 +66,20 @@ def current_claims(state: SeasonState) -> list[Row]:
     ]
 
 
+def _wired(code: str, lg: League) -> list[Row]:
+    """A past season's executed claims as {manager, club}."""
+    clubs = loaders.load_season_clubs(code)
+    done = [r for r in loaders.load_historical_claims(f"claims_{code}.csv") if r.get("Type") == "Claim" and r.get("Gameweek")]  # fmt: skip
+    return [{"manager": canon_mgr(r["Team"], lg), "club": clubs.get(r["Player"], "")} for r in done]
+
+
+def club_claims(state: SeasonState, lg: League) -> list[Row]:
+    """Every executed claim of every season as {season, manager, club}: the clubs each manager goes to the wire for."""
+    out: list[Row] = [{"season": s, **r} for s, code in PAST.items() for r in _wired(code, lg)]
+    out += [{"season": CURRENT, "manager": c["manager"], "club": c["addTeam"] or ""} for c in state["claim_pairs"]]
+    return [c for c in out if c["manager"] and c["club"] and not c["club"].startswith("(")]  # (N/A): left the league
+
+
 def habits(claims: Iterable[Row], upto: int) -> dict[Manager, Row]:
     """Per manager, claims through gameweek `upto`: how many, the share that were paid, and the $50+ bids."""
     by: dict[Manager, list[float]] = defaultdict(list)

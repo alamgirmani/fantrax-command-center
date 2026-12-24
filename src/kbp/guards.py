@@ -215,6 +215,7 @@ UNIQUE_CARD_TITLES = [
     "Next season's projection &mdash; who has moved since the pre-season",
     "Next season's prices &mdash; worth, expected price and the walk-away bid",
     "How the price falls &mdash; what the money bought in points",
+    "The next auction, simulated &mdash; who ends up with whom, and what to do instead",
     "The end of the auction &mdash; hold places back, and whom to wait for",
     "Draft-day simulator",
     "How much of the gap between managers is skill?",

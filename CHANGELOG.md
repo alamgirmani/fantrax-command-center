@@ -7,6 +7,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **The next auction, simulated** (Auction tab, `auction_sim` board, `kbp.analytics.auction_sim`). Next season's draft
+  played 400 times from each manager's habits (`auction_room`): the clubs and positions they lean towards, the players
+  they buy back, and the money and places left, with the weights fitted on past sales. It gives each manager's likely
+  core with the odds and the range of prices, and checks itself on the last draft: 23 of 180 placed right against 16.5
+  blindly. Beside it, a manager who bids by a plan (`auction_plan`): whom he buys, what he would have drafted in the
+  real 2025-26 and 2026-27 drafts, what that is worth over a season, the one swap that would have helped each manager
+  most, and what each season added after the draft.
 - **How the price falls** (Auction tab, `kbp.analytics.auction_curves`). Money in, points out: each draft's bids with a
   curve fitted to that year alone, so its opening price, rate of fall and shape are its own, above the points a week
   the same players gave; every buy by price paid and points a week, in one of nine groups (high cost and a great
