@@ -11,6 +11,7 @@ type Box = tuple[float, float, float, float]  # left, right, top, bottom of the 
 
 FALL: Final[Box] = (40, 372, 12, 184)
 MAP: Final[Box] = (48, 884, 30, 480)
+LADDER: Final[Box] = (44, 740, 12, 250)
 MONEY_STEP: Final = 100  # dollars between grid lines
 POINT_STEP: Final = 3  # points a week between grid lines: two of them fall on the group limits
 TICKS: Final = (1, 5, 25, 75, 200, 500)
@@ -36,11 +37,11 @@ def _top(values: Sequence[float], step: int) -> int:
     return math.ceil(max(values) / step) * step
 
 
-def _frame(picks: int, top: int, step: int, unit: str) -> dict[str, Any]:
+def _frame(picks: int, top: int, step: int, unit: str, box: Box = FALL) -> dict[str, Any]:
     return {
-        "box": FALL,
-        "rows": [{"y": _up(v, top, FALL), "label": f"{unit}{v}"} for v in range(0, top + 1, step)],
-        "columns": [{"x": _across(n, picks, FALL), "label": n} for n in PICKS if n <= picks],
+        "box": box,
+        "rows": [{"y": _up(v, top, box), "label": f"{unit}{v}"} for v in range(0, top + 1, step)],
+        "columns": [{"x": _across(n, picks, box), "label": n} for n in PICKS if n <= picks],
     }
 
 
@@ -70,6 +71,21 @@ def falls(board: Mapping[str, Any]) -> dict[str, Any]:
         "money": _frame(picks, money, MONEY_STEP, "$"), "points": _frame(picks, points, POINT_STEP, ""),
         "each": [_panel(c, buys, picks, money, points) for c in board["curves"]],
     }  # fmt: skip
+
+
+def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Every draft lined up from the dearest down, on one scale: the prices paid, and the curve through each."""
+    longest, top = max(len(r["bids"]) for r in ladders), _top([b for r in ladders for b in r["bids"]], MONEY_STEP)
+    at = lambda n, v: (_across(n, longest, LADDER), _up(v, top, LADDER))  # noqa: E731
+    each = [
+        {
+            "season": r["season"],
+            "dots": [at(n, b) for n, b in enumerate(r["bids"], 1)],
+            "line": _path([at(n, v) for n, v in enumerate(price_at(r["curve"], range(1, len(r["bids"]) + 1)), 1)]),
+        }
+        for r in ladders
+    ]
+    return {"frame": _frame(longest, top, MONEY_STEP, "$", LADDER), "each": each}
 
 
 def value_map(board: Mapping[str, Any]) -> dict[str, Any]:

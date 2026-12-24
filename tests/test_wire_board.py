@@ -15,35 +15,32 @@ def _squad():
     )
 
 
-def test_best_xi_is_ten_outfielders_within_formation_limits():
+def test_the_best_xi_and_the_drops_follow_the_rules():
+    # best xi is ten outfielders within formation limits
     total, xi = wb.best_xi(_squad())
     counts = {pos: sum(p["pos"] == pos for p in xi) for pos in "DMF"}
     assert len(xi) == 10
     assert all(counts[pos] <= wb.MAXPOS[pos] for pos in "DMF")
     assert total == sum(p["exp"] for p in xi)
 
-
-def test_best_xi_ignores_players_without_an_expectation():
+    # best xi ignores players without an expectation
     squad = _squad() + [_p("Ghost", "D", None)]
     _, xi = wb.best_xi(squad)
     assert "Ghost" not in {p["name"] for p in xi}
 
-
-def test_adding_a_better_player_never_lowers_the_best_xi():
+    # adding a better player never lowers the best xi
     squad = _squad()
     base, _ = wb.best_xi(squad)
     assert wb.best_xi(squad + [_p("Star", "F", 9.0)])[0] >= base
 
-
-def test_drop_room_skips_players_who_barely_play_and_players_in_the_xi():
+    # drop room skips players who barely play and players in the xi
     squad = _squad() + [_p("Injured", "M", 1.0, app3=0, exp_play=0.1)]
     _, xi = wb.best_xi(squad)
     names = {p["name"] for p in wb.drop_room(squad, xi)}
     assert "Injured" not in names
     assert not names & {p["name"] for p in xi}
 
-
-def test_candidates_need_games_recent_appearances_and_an_expectation():
+    # candidates need games recent appearances and an expectation
     row = lambda **k: {"owner": "FA", "gp": 5, "app3": 3, "exp": 4.0, "pos": "M", **k}  # noqa: E731
     rows = {
         "ok": row(),
@@ -56,15 +53,15 @@ def test_candidates_need_games_recent_appearances_and_an_expectation():
     assert wb.candidates(rows) == [rows["ok"]]
 
 
-def test_board_on_gw9_fixture_has_the_documented_shape(state):
+def test_the_page_prints_the_boards_own_numbers(state, board_data):
+    # board on gw9 fixture has the documented shape
     b = wb.board(state)
     assert set(b["tables"]) == {"D", "M", "F"}
     assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
     assert b["best_xi_total"] >= b["current_lock_total"]
     assert b["best_add"]["lift"] >= 0
 
-
-def test_the_prose_numbers_come_from_the_board_not_the_template(state):
+    # the prose numbers come from the board not the template
     b = wb.board(state)
     assert [c["appearances"] for c in b["play_chance"]] == [0, 1, 2, 3]
     assert all(0 <= c["p"] <= 1 for c in b["play_chance"])
@@ -72,8 +69,7 @@ def test_the_prose_numbers_come_from_the_board_not_the_template(state):
     assert b["holdout"]["first_gw"] < b["holdout"]["last_gw"]
     assert b["holdout"]["vs_position_average"] > 0  # the model beats ignoring the player, or the page would say so
 
-
-def test_the_page_prints_the_board_numbers(board_data):
+    # the page prints the board numbers
     from kbp.render.jinja_env import ENV
 
     html = ENV.get_template("wire_board.html.j2").render(board=board_data["wire_board"])

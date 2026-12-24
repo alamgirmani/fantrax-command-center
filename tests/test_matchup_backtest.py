@@ -20,15 +20,15 @@ def P(pos, club, rho, mean=5.0, sd=3.0):
 # ---- the club link -------------------------------------------------------------------------------------------
 
 
-def test_without_a_link_the_draws_are_exactly_the_independent_ones():
+def test_teammates_move_together_and_nobody_else():
+    # without a link the draws are exactly the independent ones
     side = [P("D", "ARS", 0.0), P("G", "ARS", 0.0)]
     assert ms.club_shocks([side, side], 100, np.random.default_rng(1)) is None
     old = ms.draw_points(side, 100, np.random.default_rng(1))
     mine, _ = ms.draw_game(side, side, 100, np.random.default_rng(1))
     assert np.array_equal(old, mine)  # no club draw is taken, so the random stream is unchanged
 
-
-def test_teammates_move_together_on_either_side_of_the_game_and_strangers_do_not():
+    # teammates move together on either side of the game and strangers do not
     mine = [P("D", "ARS", 0.4), P("M", "ARS", 0.4)]
     theirs = [P("G", "ARS", 0.4), P("D", "CHE", 0.4)]
     a, b = ms.draw_game(mine, theirs, 40000, np.random.default_rng(3))
@@ -38,12 +38,7 @@ def test_teammates_move_together_on_either_side_of_the_game_and_strangers_do_not
     assert abs(r[0, 3]) < 0.02  # another club
     assert a[:, 0].std() == pytest.approx(3.0, rel=0.02)  # the link moves points together, not further apart
 
-
-def _weekly(rows):
-    return pd.DataFrame(rows, columns=["pid", "team", "pos", "gw", "fp", "played"])
-
-
-def test_the_link_is_measured_on_teammates_deviations_and_kept_in_bounds():
+    # the link is measured on teammates deviations and kept in bounds
     # two keeper/defender pairs whose weeks move exactly together, and one lone midfielder
     rows = [(p, t, "D", gw, base + swing, 1) for p, t, base in (("a", "X", 5), ("b", "X", 8), ("c", "Y", 4),
             ("d", "Y", 6)) for gw, swing in enumerate((3, -3, 3, -3, 1, -1), 1)]  # fmt: skip
@@ -52,6 +47,10 @@ def test_the_link_is_measured_on_teammates_deviations_and_kept_in_bounds():
     assert link["D+G"] == ms.MAX_LINK  # a perfect correlation is a thin sample, capped
     assert link["M+F"] == 0.0  # no teammate to pair with
     assert form_model.pair_corr(_weekly([]).assign(res=[]), "team") == 0.0
+
+
+def _weekly(rows):
+    return pd.DataFrame(rows, columns=["pid", "team", "pos", "gw", "fp", "played"])
 
 
 # ---- the skill the scores show ------------------------------------------------------------------------------
@@ -63,15 +62,15 @@ def _scores(rows):
     return {f"GW{w + 1}": {m: s[w] for m, s in rows.items()} for w in range(weeks)}
 
 
-def test_skill_is_what_the_spread_of_averages_leaves_after_luck():
+def test_only_proven_skill_moves_the_odds():
+    # skill is what the spread of averages leaves after luck
     luck = skill.measure(_scores({"A": [90, 110, 90, 110], "B": [110, 90, 110, 90]}))
     assert luck["skill_sd"] == 0.0 and luck["weight"] == 0.0  # equal averages: nothing to trust
     steady = skill.measure(_scores({"A": [120, 121, 119, 120], "B": [80, 79, 81, 80]}))
     assert steady["weight"] > 0.99 and steady["between_sd"] == pytest.approx(28.28, abs=0.01)
     assert skill.measure(_scores({"A": [90], "B": [80]})) is None and skill.weight({}) == 0.0
 
-
-def test_only_the_skill_the_scores_can_vouch_for_is_trusted():
+    # only the skill the scores can vouch for is trusted
     assert skill.chi2_quantile(9) == pytest.approx(14.684, abs=0.05)  # ten managers
     assert skill.chi2_quantile(1) == pytest.approx(2.706, abs=0.1)
     # ten managers, levels 4 points apart: some spread, but not one that ten managers can vouch for after 6 weeks
@@ -82,8 +81,7 @@ def test_only_the_skill_the_scores_can_vouch_for_is_trusted():
     assert m["skill_low"] < m["skill_sd"] and m["weight"] < m["central_weight"]
     assert skill.weight(_scores(rows)) == m["weight"]
 
-
-def test_a_gap_with_no_skill_behind_it_is_an_even_game():
+    # a gap with no skill behind it is an even game
     strong = [{"pos": "M", "mean": 9.0, "sd": 3.0, "p_play": 1.0}] * 11
     weak = [{"pos": "M", "mean": 6.0, "sd": 3.0, "p_play": 1.0}] * 11
     assert ms.win_chance(strong, range(11), weak) > 0.95
@@ -108,14 +106,14 @@ def _game(p, outcome, method="players"):
     return {method: p, "outcome": outcome}
 
 
-def test_calibration_reads_each_game_from_the_favourites_side():
+def test_a_method_is_judged_from_the_favourites_side():
+    # calibration reads each game from the favourites side
     games = [_game(0.6, 1.0), _game(0.4, 1.0), _game(0.7, 0.0), _game(0.52, 0.5)]
     bands = {b["lo"]: b for b in mb.calibration(games, "players")}
     assert bands[0.55]["games"] == 2 and bands[0.55]["won"] == 0.5  # 60% won; the 60% favourite (b) lost
     assert bands[0.65]["won"] == 0.0 and bands[0.5]["won"] == 0.5  # a draw is half a win for either side
 
-
-def test_a_method_that_calls_every_game_right_beats_the_coin_by_more_than_luck():
+    # a method that calls every game right beats the coin by more than luck
     games = [_game(0.9, 1.0), _game(0.1, 0.0)] * 10
     row = mb._method(games, "players")
     assert row["gap"] == pytest.approx(0.01 - 0.25) and row["gap_hi"] < 0

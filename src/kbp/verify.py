@@ -6,7 +6,7 @@ from pathlib import Path
 
 from kbp.records import Log
 
-MIN_TABS = 6
+MIN_TABS = 8
 TAB_SELECTOR = "[role=tab]"
 
 

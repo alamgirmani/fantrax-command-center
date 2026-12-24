@@ -13,7 +13,8 @@ def row(player, club, manager, was, now, when, week):
     return f'"{player}","{club}","M","{manager}","{was}","{now}","{when}","{week}"\n'
 
 
-def test_the_log_is_read_oldest_first_with_same_minute_rows_in_the_order_they_happened():
+def test_log_rows_and_slots_are_read():
+    # the log is read oldest first with same minute rows in the order they happened
     text = HEADER + (
         row(
             "B", "ARS", "Goal Digger’s XI", "Reserve", "Active", "Tue Nov 3, 2026, 4:54PM", 10
@@ -30,20 +31,58 @@ def test_the_log_is_read_oldest_first_with_same_minute_rows_in_the_order_they_ha
     assert changes[1].manager == "Goal Digger's XI" and changes[1].was_active  # the curly apostrophe is normalised
     assert changes[1].at.day == 3 and changes[1].at.hour == 16
 
-
-def test_short_rows_are_skipped():
+    # rows that cannot be read are skipped
+    # short rows are skipped
     assert ll.parse_lineup_log('"Player","Team"\n"x"\n', LEAGUE) == []
+
+    # a row with the week column missing is skipped not an index error
+    seven_columns = '"Player","ARS","M","Emperors United","Reserve","Active","Mon Sep 14, 2026, 9:00AM"\n'
+    assert ll.parse_lineup_log(HEADER + seven_columns, LEAGUE) == []
+
+    # bench is read as the reserve it replaced
+    """Regression: by GW13 Fantrax's export says "Bench" where it said "Reserve", and every Bench -> Active move
+    (half the log) was dropped, which broke the lineup rebuild."""
+    text = HEADER + (
+        row("A", "ARS", "Emperors United", "Bench", "Active", "Fri Dec 4, 2026, 1:02PM", 14)
+        + row("B", "ARS", "Emperors United", "Active", "Bench", "Fri Dec 4, 2026, 1:02PM", 14)
+        + row("C", "ARS", "Emperors United", "Bench, F", "Active, M", "Fri Dec 4, 2026, 1:01PM", 14)
+    )
+    changes = ll.parse_lineup_log(text, LEAGUE)
+    assert sorted((c.player, c.was_active) for c in changes) == [("A", False), ("B", True), ("C", False)]
+
+    # a from or to cell reads as status and slot
+    assert ll._side("Bench, F") == ("Bench", "F")
+    assert ll._side("Reserve") == ("Bench", None)
+    assert ll._side("Active, M") == ("Active", "M")
+    assert ll._side("D") == (None, "D")
+
+    # the club is kept so two players with one name can be told apart
+    changes = ll.parse_lineup_log(
+        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
+    )
+    assert changes[0].club == "CHE"
 
 
 def squad(roster, starters):
     return ll.Squad(frozenset(roster), frozenset(starters))
 
 
-def test_a_lineup_is_valid_with_eleven_starters_all_on_the_roster():
+def test_a_lineup_is_anchored_on_a_full_eleven():
+    # a lineup is valid with eleven starters all on the roster
     ids = [f"p{i}" for i in range(12)]
     assert squad(ids, ids[:11]).valid
     assert not squad(ids, ids[:10]).valid
     assert not squad(ids[:11], ids[:10] + ["elsewhere"]).valid
+
+    # anchor from a roster pull
+    pull = {
+        "Emperors United": [
+            {"playerId": "a", "pos": "M", "status": "ACTIVE"},
+            {"playerId": "b", "pos": "D", "status": "RESERVE"},
+        ]
+    }
+    got = ll.anchor_from_pull(pull)["Emperors United"]
+    assert got.roster == {"a", "b"} and got.starters == {"a"}
 
 
 @pytest.fixture
@@ -78,7 +117,8 @@ def test_an_edit_in_the_anchor_week_is_undone(world):
     assert lineups[2]["Emperors United"].valid
 
 
-def test_edits_for_other_weeks_and_managers_are_left_alone(world):
+def test_only_edits_of_the_week_and_manager_count(world):
+    # edits for other weeks and managers are left alone
     log = ll.parse_lineup_log(
         HEADER
         + row("Player11", "ARS", "Emperors United", "Reserve", "Active", "Mon Sep 14, 2026, 9:00AM", 2)
@@ -88,24 +128,25 @@ def test_edits_for_other_weeks_and_managers_are_left_alone(world):
     lineups = ll.rebuild(3, anchor(), log, [], [], world)
     assert lineups[2]["Emperors United"].starters == anchor()["Emperors United"].starters  # week 3 has no edits for him
 
-
-def test_bench_is_read_as_the_reserve_it_replaced():
-    """Regression: by GW13 Fantrax's export says "Bench" where it said "Reserve", and every Bench -> Active move
-    (half the log) was dropped, which broke the lineup rebuild."""
-    text = HEADER + (
-        row("A", "ARS", "Emperors United", "Bench", "Active", "Fri Dec 4, 2026, 1:02PM", 14)
-        + row("B", "ARS", "Emperors United", "Active", "Bench", "Fri Dec 4, 2026, 1:02PM", 14)
-        + row("C", "ARS", "Emperors United", "Bench, F", "Active, M", "Fri Dec 4, 2026, 1:01PM", 14)
+    # an edit for a player no longer on the roster is ignored
+    ids = [f"p{i}" for i in range(12)]
+    now = squad(ids, ids[:11])
+    log = ll.parse_lineup_log(
+        HEADER + row("Player13", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
     )
-    changes = ll.parse_lineup_log(text, LEAGUE)
-    assert sorted((c.player, c.was_active) for c in changes) == [("A", False), ("B", True), ("C", False)]
+    assert ll.rebuild(3, {"Emperors United": now}, log, [], [], world)[2]["Emperors United"] == now
+
+    # rebuild walks back one gameweek at a time
+    lineups = ll.rebuild(4, anchor(), [], [], [], world)
+    assert sorted(lineups) == [1, 2, 3]
 
 
 def claim(add, drop, dt="2026-09-10T18:30:00", gw="3"):
     return {"manager": "Emperors United", "dt": dt, "gw": gw, "addPid": add, "dropPid": drop}
 
 
-def test_a_pickup_is_undone_and_the_dropped_player_gets_his_slot_back(world):
+def test_a_pickup_is_undone(world):
+    # a pickup is undone and the dropped player gets his slot back
     ids = [f"p{i}" for i in range(11)] + ["p12"]  # p12 was picked up for starter p3
     lineups = ll.rebuild(
         3, {"Emperors United": squad(ids, ids[:3] + ["p12"] + ids[4:11])}, [], [claim("p12", "p3")], [], world
@@ -114,15 +155,13 @@ def test_a_pickup_is_undone_and_the_dropped_player_gets_his_slot_back(world):
     assert "p12" not in before.roster and "p3" in before.roster
     assert "p3" in before.starters and "p12" not in before.starters
 
-
-def test_a_pickup_for_a_benched_player_leaves_the_xi_alone(world):
+    # a pickup for a benched player leaves the xi alone
     ids = [f"p{i}" for i in range(11)] + ["p12"]
     lineups = ll.rebuild(3, {"Emperors United": squad(ids, ids[:11])}, [], [claim("p12", "p11x")], [], world)
     before = lineups[2]["Emperors United"]
     assert before.starters == frozenset(ids[:11]) and "p12" not in before.roster and "p11x" in before.roster
 
-
-def test_a_pickup_without_a_drop_is_just_removed(world):
+    # a pickup without a drop is just removed
     ids = [f"p{i}" for i in range(12)]
     lineups = ll.rebuild(3, {"Emperors United": squad(ids, ids[:11])}, [], [claim("p11", None)], [], world)
     assert "p11" not in lineups[2]["Emperors United"].roster
@@ -145,7 +184,8 @@ def trade(sent, received, week="3"):
     }
 
 
-def test_a_trade_is_undone_player_for_player_keeping_the_slot(world):
+def test_a_trade_is_undone(world):
+    # a trade is undone player for player keeping the slot
     ids = [f"p{i}" for i in range(11)] + ["p13"]  # p13 (Player13) arrived for p2 (Player2), who started
     now = squad(ids, ids[:2] + ["p13"] + ids[3:11])
     before = ll.rebuild(3, {"Emperors United": now}, [], [], [trade(["Player2"], ["Player13"])], world)[2][
@@ -154,51 +194,21 @@ def test_a_trade_is_undone_player_for_player_keeping_the_slot(world):
     assert "p13" not in before.roster and "p2" in before.roster
     assert "p2" in before.starters
 
-
-def test_a_trade_where_more_came_than_went_drops_the_extra_player(world):
+    # a trade where more came than went drops the extra player
     ids = [f"p{i}" for i in range(11)] + ["p13"]
     before = ll.rebuild(3, {"Emperors United": squad(ids, ids[:11])}, [], [], [trade([], ["Player13"])], world)[2][
         "Emperors United"
     ]
     assert "p13" not in before.roster
 
-
-def test_a_trade_asset_that_cannot_be_named_is_ignored(world):
+    # a trade asset that cannot be named is ignored
     ids = [f"p{i}" for i in range(12)]
     now = squad(ids, ids[:11])
     before = ll.rebuild(3, {"Emperors United": now}, [], [], [trade(["Nobody Known"], [])], world)[2]["Emperors United"]
     assert before == now
 
 
-def test_rebuild_walks_back_one_gameweek_at_a_time(world):
-    lineups = ll.rebuild(4, anchor(), [], [], [], world)
-    assert sorted(lineups) == [1, 2, 3]
-
-
-def test_anchor_from_a_roster_pull():
-    pull = {
-        "Emperors United": [
-            {"playerId": "a", "pos": "M", "status": "ACTIVE"},
-            {"playerId": "b", "pos": "D", "status": "RESERVE"},
-        ]
-    }
-    got = ll.anchor_from_pull(pull)["Emperors United"]
-    assert got.roster == {"a", "b"} and got.starters == {"a"}
-
-
 # ---- cases found by mutation testing (mutmut on this module): behaviour no earlier test pinned down ----
-
-
-def test_a_row_with_the_week_column_missing_is_skipped_not_an_index_error():
-    seven_columns = '"Player","ARS","M","Emperors United","Reserve","Active","Mon Sep 14, 2026, 9:00AM"\n'
-    assert ll.parse_lineup_log(HEADER + seven_columns, LEAGUE) == []
-
-
-def test_the_club_is_kept_so_two_players_with_one_name_can_be_told_apart():
-    changes = ll.parse_lineup_log(
-        HEADER + row("Pat Smith", "CHE", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
-    )
-    assert changes[0].club == "CHE"
 
 
 @pytest.fixture
@@ -210,7 +220,8 @@ def twins():
     return PlayerNameIndex(index)
 
 
-def test_an_edit_names_the_right_twin_by_club(twins):
+def test_two_players_with_one_name_are_told_apart_by_club(twins):
+    # an edit names the right twin by club
     roster = [f"x{i}" for i in range(10)] + ["p1", "p2"]
     now = squad(roster, [f"x{i}" for i in range(10)] + ["p1"])  # p1 (ARS) started
     log = ll.parse_lineup_log(
@@ -222,8 +233,7 @@ def test_an_edit_names_the_right_twin_by_club(twins):
         "p2",
     }  # the CHE twin was benched by the edit
 
-
-def test_a_trade_asset_names_the_right_twin_by_club(twins):
+    # a trade asset names the right twin by club
     roster = [f"x{i}" for i in range(10)] + ["p1"]  # p1 (ARS) arrived in the trade for x0
     now = squad(roster, roster)
     t = trade([], [])
@@ -235,23 +245,7 @@ def test_a_trade_asset_names_the_right_twin_by_club(twins):
     assert "p1" not in before.roster and "x0" in before.roster
 
 
-def test_an_edit_for_a_player_no_longer_on_the_roster_is_ignored(world):
-    ids = [f"p{i}" for i in range(12)]
-    now = squad(ids, ids[:11])
-    log = ll.parse_lineup_log(
-        HEADER + row("Player13", "ARS", "Emperors United", "Active", "Reserve", "Mon Sep 14, 2026, 9:00AM", 3), LEAGUE
-    )
-    assert ll.rebuild(3, {"Emperors United": now}, log, [], [], world)[2]["Emperors United"] == now
-
-
 # ---- Fantrax's autosub batch in the log ----------------------------------------------------------------------------
-
-
-def test_a_from_or_to_cell_reads_as_status_and_slot():
-    assert ll._side("Bench, F") == ("Bench", "F")
-    assert ll._side("Reserve") == ("Bench", None)
-    assert ll._side("Active, M") == ("Active", "M")
-    assert ll._side("D") == (None, "D")
 
 
 def batch_log():
@@ -265,14 +259,14 @@ def batch_log():
     )
 
 
-def test_the_batch_is_the_weeks_last_minute_in_the_small_hours_and_rows_just_before_it():
+def test_the_autosub_batch_is_found_and_undone():
+    # the batch is the weeks last minute in the small hours and rows just before it
     found = ll.batch_rows(ll.parse_log_rows(batch_log(), LEAGUE))
     assert sorted(found) == [(6, "Building Contrect"), (6, "Feviquick 11")]
     assert sorted(r.player for r in found[(6, "Building Contrect")]) == ["In", "Out"]
     assert [r.player for r in found[(6, "Feviquick 11")]] == ["Mover"]  # 8 minutes before: same run; the edit is not
 
-
-def test_undoing_the_batch_gives_the_lineup_the_manager_set():
+    # undoing the batch gives the lineup the manager set
     names = PlayerNameIndex({"o": {"name": "Out", "team": "LIV"}, "i": {"name": "In", "team": "ARS"}})
     final = [
         {"playerId": "o", "pos": "M", "status": "RESERVE"},

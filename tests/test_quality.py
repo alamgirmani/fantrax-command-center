@@ -18,21 +18,40 @@ def baseline():
     return json.loads(q.BASELINE.read_text(encoding="utf-8"))
 
 
-def test_no_dead_code():
+def test_no_dead_or_unreferenced_code():
+    # no dead code
     assert q.dead_code() == []
 
-
-def test_no_unreferenced_functions():
+    # no unreferenced functions
     assert q.dead_functions() == []
 
 
-def test_layering_has_no_new_violations(baseline):
+def test_the_layers_and_imports_stay_clean(baseline):
+    # layering has no new violations
     now = [list(v) for v in q.layering_violations()]
     assert now == baseline["layering"], "layering changed: fix the new import, or lower the baseline if you removed one"
 
-
-def test_the_import_graph_is_acyclic():
+    # the import graph is acyclic
     assert q.import_cycles() == []
+
+    # pyflakes class findings are zero
+    assert not {k for k in q.ruff_counts() if k.startswith("F")}
+
+    # only the process edges read the active league
+    """Analysis takes a League argument. Only the code that chooses the league may read the default."""
+    allowed = {"kbp.cli", "kbp.build", "kbp.weekly", "kbp.analytics.season", "kbp.league"}
+    readers = {
+        name
+        for name, f in q.modules()
+        if any(_reads_active_league(n) for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))))
+    }
+    assert readers <= allowed, f"read the active league directly: {sorted(readers - allowed)}"
+
+    # lint counts match baseline
+    now = q.ruff_counts()
+    worse = {k: v for k, v in now.items() if v > baseline["ruff"].get(k, 0)}
+    assert not worse, f"new lint findings: {worse}"
+    assert now == baseline["ruff"], "lint improved: run `python tests/quality.py` to lower the baseline"
 
 
 def test_the_cycle_detector_finds_a_cycle(tmp_path, monkeypatch):
@@ -46,21 +65,14 @@ def test_the_cycle_detector_finds_a_cycle(tmp_path, monkeypatch):
     assert q.import_cycles() == [["kbp.a", "kbp.b"]]
 
 
-def test_lint_counts_match_baseline(baseline):
-    now = q.ruff_counts()
-    worse = {k: v for k, v in now.items() if v > baseline["ruff"].get(k, 0)}
-    assert not worse, f"new lint findings: {worse}"
-    assert now == baseline["ruff"], "lint improved: run `python tests/quality.py` to lower the baseline"
-
-
-def test_functions_over_60_lines_match_baseline(baseline):
+def test_no_function_is_too_long_or_tangled(baseline):
+    # functions over 60 lines match baseline
     now = q.long_functions()
     added = sorted(set(now) - set(baseline["long_functions"]))
     assert not added, f"new long functions (split them): {added}"
     assert now == baseline["long_functions"], "a long function shrank: run `python tests/quality.py`"
 
-
-def test_no_function_is_more_complex_than_radon_grade_b():
+    # no function is more complex than radon grade b
     """Zero tolerance, not a ratchet: every function is at most 10 (radon's grade B). Split it, don't raise the limit."""
     assert q.complex_functions() == []
 
@@ -96,26 +108,11 @@ def test_the_package_type_checks_with_every_function_annotated():
     assert result.returncode == 0, result.stdout[-2000:]
 
 
-def test_pyflakes_class_findings_are_zero():
-    assert not {k for k in q.ruff_counts() if k.startswith("F")}
-
-
 def _reads_active_league(node):
     """`from kbp.league import LEAGUE` or `<module>.LEAGUE`: the process-wide default, not the League type."""
     if isinstance(node, ast.ImportFrom):
         return any(a.name == "LEAGUE" for a in node.names)
     return isinstance(node, ast.Attribute) and node.attr == "LEAGUE"
-
-
-def test_only_the_process_edges_read_the_active_league():
-    """Analysis takes a League argument. Only the code that chooses the league may read the default."""
-    allowed = {"kbp.cli", "kbp.build", "kbp.weekly", "kbp.analytics.season", "kbp.league"}
-    readers = {
-        name
-        for name, f in q.modules()
-        if any(_reads_active_league(n) for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))))
-    }
-    assert readers <= allowed, f"read the active league directly: {sorted(readers - allowed)}"
 
 
 DISK_CALLS = {"open", "read_text", "read_bytes", "read_csv", "read_json", "glob", "rglob", "iterdir", "exists"}

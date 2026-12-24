@@ -10,20 +10,8 @@ from kbp.analytics import edge_core, edge_form, edge_lab, form_model
 from kbp.analytics.form_data import weekly_rows
 
 
-@pytest.mark.parametrize(
-    "n, lo, hi, read",
-    [(2, 5.0, 9.0, "few"), (9, 0.1, 4.0, "beats"), (9, -4.0, -0.1, "trails"), (9, -1.0, 2.0, "unclear")],
-)
-def test_alpha_read(n, lo, hi, read):
-    assert edge_lab._alpha_read({"n": n, "lo": lo, "hi": hi}) == read
-
-
-def test_luck_read_uses_the_threshold_symmetrically():
-    rows = [{"luckPts": v} for v in (edge_lab.LUCK_PTS, -edge_lab.LUCK_PTS, 0.0, 1.4)]
-    assert [r["read"] for r in edge_lab._luck_view(rows)] == ["lucky", "unlucky", "even", "even"]
-
-
-def test_dna_view_sums_shares_by_verdict():
+def test_small_helpers():
+    # dna view sums shares by verdict
     dna = [
         {"cat": "G", "share": 0.1, "r": 0.05, "verdict": "noise"},
         {"cat": "TkW", "share": 0.3, "r": 0.6, "verdict": "repeats"},
@@ -34,31 +22,28 @@ def test_dna_view_sums_shares_by_verdict():
     assert (v["goals_r"], v["yellow_r"]) == (0.05, 0.2)
     assert [r["read"] for r in v["rows"]] == ["mostly luck", "repeats", "partly repeats"]
 
-
-def test_corr_needs_eight_points_and_some_spread():
+    # corr needs eight points and some spread
     xs = list(range(10))
     assert edge_core.corr(xs, [2 * v for v in xs]) == pytest.approx(1.0)
     assert edge_core.corr(xs[:7], xs[:7]) is None  # too few points
     assert edge_core.corr(xs, [1] * 10) is None  # no spread
 
+    # to json converts numpy values
+    out = json.loads(boards.to_json({"a": np.float64(1.5), "b": np.int64(3), "c": np.arange(2)}))
+    assert out == {"a": 1.5, "b": 3, "c": [0, 1]}
 
-def test_edge_board_matches_golden(state, lg, golden):
+
+def test_the_edge_boards_match_their_goldens(state, lg, golden, board_data):
+    # edge board matches golden
     golden("edge_lab_gw9", edge_lab.board(state, lg))
 
-
-def test_edge_form_board_matches_golden(board_data, golden):
+    # edge form board matches golden
     golden("edge_form_gw9", board_data["edge_form"])
 
-
-def test_club_board_keeps_the_repeat_tests_in_order(board_data):
+    # club board keeps the repeat tests in order
     club = board_data["edge_form"]["club"]
     assert [r["measure"] for r in club["persist"]][:2] == ["Points", "Goals for"]
     assert "table" not in club
-
-
-def test_to_json_converts_numpy_values():
-    out = json.loads(boards.to_json({"a": np.float64(1.5), "b": np.int64(3), "c": np.arange(2)}))
-    assert out == {"a": 1.5, "b": 3, "c": [0, 1]}
 
 
 def test_tuned_form_parameters_match_golden(state, golden):

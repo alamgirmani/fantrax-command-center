@@ -180,12 +180,24 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         ["@code/kbp/render/templates/*"],
         ["wire_board", "player_form", "efficiency"],
     ),
-    ("behaviour", "tab_behaviour.html", ["@code/kbp/render/templates/*"], ["manager_report", "behaviour"]),
+    (
+        "behaviour",
+        "tab_behaviour.html",
+        ["@code/kbp/render/templates/*"],
+        ["manager_report", "behaviour", "efficiency", "edge_lab", "player_science", "auction_prices", "auction_sim"],
+    ),
+    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier"]),
     (
         "auction",
         "tab_auction.html",
+        ["@code/kbp/render/templates/*"],
+        ["auction_prices", "auction_sim"],
+    ),
+    (
+        "draft_room",
+        "tab_draft_room.html",
         ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"],
-        ["auction", "projection", "auction_prices"],
+        ["projection", "auction_prices", "auction_sim"],
     ),
 ]
 
@@ -232,7 +244,7 @@ def targets() -> list[Target]:
             CORE,
             "kbp.render.command_center",
             _shell_fn,
-            data=["@code/kbp/render/design_system.css"],
+            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js"],
             after=[t.name for t in ts if t.name.startswith("tab:")],
         )
     )

@@ -93,6 +93,6 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, usual: Sequ
     return {
         **marks(teams * size), "size": size, "budget": budget, "places": PLACES, "money": MONEY, "bid": BID,
         "cheap": CHEAP, "regular": REGULAR, "listed": LISTED, "usual": list(usual), "targets": [r["pid"] for r in targets(rows, SPARES)],
-        "players": {r["pid"]: {"walk": r["walk_away"], "exp": r["exp_price"], "plays": r["avail"],
+        "players": {r["pid"]: {"walk": r["walk_away"], "exp": r["exp_price"], "rung": r["rung"], "plays": r["avail"],
                                 "week": r["points"] / PAST_WEEKS} for r in rows},
     }  # fmt: skip

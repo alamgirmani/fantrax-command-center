@@ -1,0 +1,63 @@
+{# The real Premier League. `pl` is the board of kbp.analytics.premier, `names` {club code: name}. #}
+{% macro runs(form) %}{% for x in form %}<span class="pl-{{ x }}" title="{{ {'w': 'won', 'd': 'drew', 'l': 'lost'}[x] }}">{{ x | upper }}</span>{% endfor %}{% endmacro %}
+<style>
+#tab-premier .pl-w, #tab-premier .pl-d, #tab-premier .pl-l { display: inline-block; width: 17px; text-align: center; font-size: 11px; font-weight: 700; border-radius: 4px; margin-left: 2px; }
+#tab-premier .pl-w { background: var(--pos-band); color: var(--pos-ink); }
+#tab-premier .pl-d { background: var(--surface-2); color: var(--text-secondary); }
+#tab-premier .pl-l { background: var(--neg-band); color: var(--neg-ink); }
+#tab-premier .pl-heads th.num { white-space: normal; min-width: 74px; }
+</style>
+<section id="tab-premier" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-premier" tabindex="0" hidden>
+{% if not pl %}
+  <h1 style="font-size:19px;margin:0 0 10px;">Premier League</h1>
+  <div class="card"><p class="card-sub">Needs five weeks of stats to rebuild the real results from.</p></div>
+{% else %}
+{% set t = pl.table %}
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Premier League &middot; {{ pl.games }} real results rebuilt from the players&rsquo; stats, through GW{{ pl.through }}</div>
+  <h1 style="font-size:19px;margin:0 0 10px;">The real table, and where it is heading</h1>
+
+  <div class="card">
+    <h2>The forecast table</h2>
+    <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% set c = t | sort(attribute="champion", reverse=true) %}<b>{{ c[0].name }}</b> win the league in {{ c[0].champion | pct0 }} of seasons played out from here, <b>{{ c[1].name }}</b> in {{ c[1].champion | pct0 }}. Most often relegated: {% for r in (t | sort(attribute="down", reverse=true))[:pl.bottom] %}{{ r.name }} ({{ r.down | pct0 }}){{ ", " if not loop.last }}{% endfor %}.</p>
+    <p class="card-sub">Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines{% if pl.filled %} (the export for GW{{ pl.filled | join(", GW") }} did not name its fixtures; only one set of pairings fits its scores){% endif %}{% if pl.missing %}; GW{{ pl.missing | join(", GW") }} could not be rebuilt and is left out{% endif %}. Each club gets an attack and a defence from all its results, counting who it played. The rest of the season is then played {{ "{:,}".format(pl.sims) }} times. It knows nothing of injuries, transfers or a change of manager.</p>
+    {{ ranges(t, "name", "low", "expected", "high", "Final points: the likeliest total and the range four seasons in five fall in", now="pts") }}
+    <p class="ch-key"><span><i></i>expected final points</span><span><b>|</b> points now</span></p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Club</th><th class="num" data-sort="asc">Now</th><th class="num">Points</th><th class="num">W-D-L</th><th class="num">Goals</th><th class="num">+/&minus;</th><th>Last five</th><th class="num">Final<br>points</th><th class="num">Range</th><th class="num">Champion</th><th class="num">Top {{ pl.top }}</th><th class="num">Relegated</th></tr></thead><tbody>
+{% for r in t %}
+<tr><td><b>{{ r.name }}</b></td><td class="num">#{{ r.place }}</td><td class="num">{{ r.pts }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.gf }}&ndash;{{ r.ga }}</td><td class="num">{{ r.gd | signed0 }}</td><td style="white-space:nowrap;">{{ runs(r.form) }}</td><td class="num"><b>{{ r.expected | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.champion) }}>{{ r.champion | pct0 }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}</td><td class="num"{{ wash(-r.down) }}>{{ r.down | pct0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if pl.tested %}
+{% set q = pl.tested %}
+    <p class="card-sub" style="margin-top:10px;"><b>Does it work?</b> Every game from GW{{ q["from"] }} on was forecast from the weeks before it only: {{ q.games }} games. The side it favoured was given {{ q.said | pct0 }} on average and won {{ q.right | pct0 }}. On the ranked probability score (lower is better) it made {{ "%.3f" | format(q.ours) }} against {{ "%.3f" | format(q.base) }} for simply saying how often home sides win, {% if q.gain > 2 * q.unsure %}more than luck explains{% elif q.gain > 0 %}a gain that could still be luck{% else %}so it adds nothing yet{% endif %}. Its miss on the points a club went on to win was {{ q.points.ours | f1 }}, against {{ q.points.pace | f1 }} for keeping up today&rsquo;s pace and {{ q.points.level | f1 }} for calling every club equal. Single games stay hard to call.</p>
+{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Where each club is strong, and where it struggles</h2>
+    <p class="card-sub">Goals each club would score and let in against an average side on neutral ground, after counting who it has played. Top left is the best place to be: many scored, few let in.</p>
+    {{ scatter(t, "club", "defence", "attack", "goals let in a game", "goals scored a game", "Attack against defence", fmt=("1", "1"), middle=((t | map(attribute="defence") | sum) / t | length, (t | map(attribute="attack") | sum) / t | length), corners=["Strong all round", "Open: scores and concedes", "Tight: few goals either end", "Struggling at both ends"]) }}
+    <p class="card-sub">Each cell is a club&rsquo;s place from 1 (best) to {{ t | length }}, blue where it is well above average and red where it is well below. Under each heading is how well a club&rsquo;s odd weeks tell its even weeks (1 = perfectly, 0 = not at all): trust the steady ones more. Finishing and stopping swing with luck, so a club living on those alone may not keep it up.</p>
+    <div style="overflow-x:auto;"><table class="data-table pl-heads"><thead><tr><th>Club</th>{% for m in pl.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th style="min-width:200px;">In short</th></tr></thead><tbody>
+{% for r in t %}
+<tr><td><b>{{ r.name }}</b></td>{% for m in pl.measures %}{% set z = r.scores[m.key] %}<td class="num"{{ wash(z, 2.5) }}>{{ t | map(attribute="scores." ~ m.key) | select("gt", z) | list | length + 1 }}</td>{% endfor %}<td style="font-size:12px;">{% if r.good %}<b>Good:</b> {{ r.good | join(", ") | lower }}. {% endif %}{% if r.bad %}<b>Struggles:</b> {{ r.bad | join(", ") | lower }}.{% endif %}{% if not r.good and not r.bad %}Average across the board.{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+
+{% if pl.next %}
+  <div class="card">
+    <h2>The next round, game by game</h2>
+    <p class="card-sub">GW{{ pl.through + 1 }}, from the same ratings. <b>Clean sheet</b> is the chance the other side does not score: it is what your keeper and defenders are playing for.</p>
+{% set games = [] %}{% for g in pl.next %}{% set _ = games.append(dict(g, name=names[g.home] ~ " v " ~ names[g.away])) %}{% endfor %}
+    {{ shares(games, "name", [("win", "home win"), ("draw", "draw"), ("loss", "away win")], "Chance of each result") }}
+{% set sheets = [] %}{% for g in pl.next %}{% set _ = sheets.extend([{"club": names[g.home], "game": "v " ~ names[g.away], "sheet": g.home_sheet, "goals": g.home_goals}, {"club": names[g.away], "game": "at " ~ names[g.home], "sheet": g.away_sheet, "goals": g.away_goals}]) %}{% endfor %}
+    <div style="overflow:auto;max-height:420px;"><table class="data-table"><thead><tr><th>Club</th><th>Game</th><th class="num">Clean sheet</th><th class="num">Goals expected</th></tr></thead><tbody>
+{% for s in sheets | sort(attribute="sheet", reverse=true) %}
+<tr><td><b>{{ s.club }}</b></td><td>{{ s.game }}</td><td class="num"{{ wash(s.sheet) }}>{{ s.sheet | pct0 }}</td><td class="num">{{ s.goals | f1 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  </div>
+{% endif %}
+{% endif %}
+</section>

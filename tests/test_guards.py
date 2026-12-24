@@ -7,25 +7,22 @@ def _page(titles):
     return "".join(f"<h2>{t}</h2>" for t in titles)
 
 
-def test_a_page_with_exactly_the_expected_titles_passes(capsys):
+def test_the_page_guard_catches_doubled_missing_and_returning_cards(capsys):
+    # a page with exactly the expected titles passes
     assert guards.check_guards(_page(guards.UNIQUE_CARD_TITLES))
 
-
-def test_a_duplicated_title_fails(capsys):
+    # a duplicated title fails
     assert not guards.check_guards(_page(guards.UNIQUE_CARD_TITLES + [guards.UNIQUE_CARD_TITLES[0]]))
     assert "duplicate" in capsys.readouterr().out
 
-
-def test_a_missing_expected_title_fails(capsys):
+    # a missing expected title fails
     assert not guards.check_guards(_page(guards.UNIQUE_CARD_TITLES[1:]))
     assert guards.UNIQUE_CARD_TITLES[0] in capsys.readouterr().out
 
-
-def test_a_cut_card_reappearing_fails(capsys):
+    # a cut card reappearing fails
     forbidden = guards.REGRESSION_GUARD[0][0]
     assert not guards.check_guards(_page(guards.UNIQUE_CARD_TITLES) + forbidden)
 
-
-def test_a_new_unlisted_title_is_a_note_not_a_failure(capsys):
+    # a new unlisted title is a note not a failure
     assert guards.check_guards(_page(guards.UNIQUE_CARD_TITLES + ["A brand new card"]))
     assert "A brand new card" in capsys.readouterr().out
