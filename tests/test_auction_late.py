@@ -86,7 +86,9 @@ def _page(board):
 def test_the_draft_room_grades_the_players_and_lays_out_the_plan(board):
     html = _page(board)
     assert "Keep 6 places open" in html and "The late targets, tested." in html and "Does it hold?" in html
-    assert all(r["name"] in html for r in [*board["grades"]["proven"], *board["grades"]["avoid"]])
+    held = board["grades"]["levels"]
+    assert sum(v["n"] for v in held.values()) == len(board["grades"]["players"]) and list(held) == list(ag.LEVELS)
+    assert all(f'<span class="lv lv-{k}">{r["name"]}</span>' in html for k, v in held.items() for r in v["players"])
     assert "The late targets, tested." not in _page({**board, "late": {**board["late"], "record": [], "history": []}})
     assert "Nobody to grade yet" in _page(None) and "Nothing to plan yet" in _page(None)
 

@@ -7,6 +7,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Players by colour** (Draft Room, `auction_grades.LEVELS`). Green is now **Right price** instead of Info: no more than he
+  is worth and nothing to warn about, but not proven. The player guide lists who has each colour and why, in place of the
+  proven and second-thought tables, which showed no green player at all. The coach's plain notes are grey.
 - **A forecast for every player** (`player_forecast`). Final points with a range, the chance of a top-20 finish and of doing
   worse than a free player, each squad's best eleven from here, and what each player is good and bad at. Tested on the
   weeks already played. Wire & Spend is now the **Players** tab, and its form card lost four tables the forecast repeats.

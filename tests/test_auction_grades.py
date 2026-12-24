@@ -43,10 +43,16 @@ def test_the_colour_of_a_price():
         return ag.level({"fair": 100.0, "grade": grade, "avoid": avoid, "check": check}, price)
 
     assert [level(p, "epic") for p in (60, 100, 101, 126)] == ["epic", "epic", "warning", "risk"]
-    assert [level(p, "steady") for p in (60, 100, 101, 126)] == ["value", "info", "warning", "risk"]
-    assert level(60, "unproven") == "info" and level(60, "unproven", avoid=["x"]) == "risk"
+    assert [level(p, "steady") for p in (60, 100, 101, 126)] == ["value", "right", "warning", "risk"]
+    assert level(60, "unproven") == "right" and level(60, "unproven", avoid=["x"]) == "risk"
     assert level(60, "epic", check=["x"]) == level(60, "steady", avoid=["x"]) == "warning"
     assert ag.level({"fair": 1.0, "grade": "below", "avoid": [], "check": []}, 5) == "warning"  # a few dollars over
+
+
+def test_the_colour_says_why():
+    why = lambda price, **k: ag.reasons({"fair": 100.0, "avoid": [], "check": [], **k}, price)  # noqa: E731
+    assert why(80) == ["$20 under his fair price"] and why(100.2) == ["about his fair price"]
+    assert why(120) == ["$20 over his fair price"] and why(120, avoid=["a"], check=["b"]) == ["a", "b"]
 
 
 def test_the_record_grades_a_draft_from_the_seasons_before_it():

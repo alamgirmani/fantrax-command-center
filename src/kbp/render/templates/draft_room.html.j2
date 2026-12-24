@@ -1,6 +1,6 @@
 {# The draft-day tab: the simulator with its coach, whom to pick and whom to leave, and the plan for the money. `ap` is the
    auction_prices board. #}
-{% from "auction_coach.html.j2" import colours, legend %}
+{% from "auction_coach.html.j2" import colours, says %}
 <style>
 {{ colours() }}
 #tab-draftroom .grid2 > div { min-width: 0; }
@@ -45,25 +45,26 @@
 {% endfor %}
 </tbody></table></div>
 {% endif %}
-    {{ legend(levels) }}
-    <div class="grid2" style="margin-top:14px;">
-      <div>
-        <h3 style="font-size:14px;margin:0 0 4px;">Proven over the seasons</h3>
-        <div style="overflow:auto;max-height:560px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Grade</th><th class="num">Fair</th><th class="num">Room pays</th><th style="min-width:170px;">Points a week (price)</th></tr></thead><tbody>
-{% for r in g.proven %}
-<tr><td>{{ r.name }}<br><span class="lv lv-{{ r.level }}">{{ levels[r.level] }}</span>{% for c in r.check %}<br><span class="muted" style="font-size:11px;">{{ c }}</span>{% endfor %}</td><td>{{ r.pos }}</td><td class="grade">{{ r.grade }}</td><td class="num"><b>${{ r.fair | fmt0 }}</b></td><td class="num">${{ r.exp_price | fmt0 }}</td><td>{{ seasons(r) }}</td></tr>
+    <h3 style="font-size:14px;margin:14px 0 6px;">Players by colour, at the price the room is likely to pay</h3>
+    <div class="chip-row views" role="group" aria-label="Players by colour">
+{% for key, name in levels.items() %}
+      <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-view="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="lv lv-{{ key }}">{{ name }}</span> {{ g.levels[key].n }}</button>
 {% endfor %}
-</tbody></table></div>
-      </div>
-      <div>
-        <h3 style="font-size:14px;margin:0 0 4px;">Worth a second thought</h3>
-        <div style="overflow:auto;max-height:560px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th class="num">Fair</th><th class="num">Room pays</th><th style="min-width:200px;">Warning</th></tr></thead><tbody>
-{% for r in g.avoid %}
-<tr><td>{{ r.name }}<br><span class="lv lv-{{ r.level }}">{{ levels[r.level] }}</span></td><td>{{ r.pos }}</td><td class="num">${{ r.fair | fmt0 }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td style="font-size:12px;">{{ r.avoid | join('; ') }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-      </div>
     </div>
+{% for key, name in levels.items() %}
+{% set held = g.levels[key] %}
+    <div data-panel="{{ key }}"{{ ' hidden' if not loop.first }}>
+      <p class="card-sub" style="margin:8px 0;"><b>{{ name }}:</b> {{ says[key] }}.{% if held.n > held.players | length %} The {{ held.players | length }} dearest of {{ held.n }}.{% endif %}{% if not held.n %} Nobody at the moment.{% endif %}</p>
+{% if held.players %}
+      <div style="overflow:auto;max-height:560px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Grade</th><th class="num">Fair</th><th class="num">Room pays</th><th style="min-width:170px;">Points a week (price)</th><th style="min-width:200px;">Why</th></tr></thead><tbody>
+{% for r in held.players %}
+<tr><td><span class="lv lv-{{ key }}">{{ r.name }}</span></td><td>{{ r.pos }}</td><td class="grade">{{ r.grade }}</td><td class="num"><b>${{ r.fair | fmt0 }}</b></td><td class="num">${{ r.exp_price | fmt0 }}</td><td>{{ seasons(r) }}</td><td style="font-size:12px;">{{ r.why | join('; ') }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+    </div>
+{% endfor %}
+    <p class="card-sub" style="margin-top:8px;">The colour goes with the price: in the simulator it changes as the bidding does. The choice is always yours.</p>
 {% endif %}
   </div>
 

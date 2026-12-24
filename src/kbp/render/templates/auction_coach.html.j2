@@ -1,12 +1,12 @@
 {# The live coach inside the draft-day simulator: a panel, and the script that redraws it after every sale. It reads
    the simulator's own STATE and adds a note, a bid limit and an undo; the plan's numbers come from the board. #}
+{% set says = {"epic": "beat his price every time, and still not over it", "value": "a proven player under his fair price", "right": "no more than he is worth and nothing to warn about, but not proven: good for filling a place", "warning": "over his fair price, or something to check", "risk": "far over his fair price, or has not proved he is worth it"} %}
 {% macro colours() %}
   .lv { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9px; white-space: nowrap; background: var(--lv); color: #fff; }
-  .lv-info { --lv: #0a7a35; } .lv-value { --lv: #1f62c9; } .lv-epic { --lv: #7a35c9; } .lv-risk { --lv: #c22a2a; }
+  .lv-right { --lv: #0a7a35; } .lv-value { --lv: #1f62c9; } .lv-epic { --lv: #7a35c9; } .lv-risk { --lv: #c22a2a; } .lv-note { --lv: #5d6570; }
   .lv-warning { --lv: #ffd24a; } .lv.lv-warning { color: #3a2c00; }
 {% endmacro %}
 {% macro legend(levels) %}
-{% set says = {"info": "nothing special to know", "value": "a proven player under his fair price", "epic": "beat his price every time, and still not over it", "warning": "over his fair price, or something to check", "risk": "far over his fair price, or has not proved he is worth it"} %}
 <p class="card-sub" style="margin-top:10px;">{% for key, name in levels.items() %}<span class="lv lv-{{ key }}">{{ name }}</span> {{ says[key] }}{{ '. ' if loop.last else '; ' }}{% endfor %}The choice is always yours.</p>
 {% endmacro %}
 {% macro panel(levels) %}
@@ -87,12 +87,12 @@
 
   function headline() {
     const places = open(USER_MGR), money = remainingBudget(USER_MGR), late = STATE.pickNo >= PLAN.late;
-    if (places <= 0) return ['info', `Your squad is full${money > 0 ? ' with ' + usd(money) + ' unspent' : ''}.`];
-    if (late) return ['info', `Late window: ${many(places, 'place')} and ${usd(money)} left. Open at ${usd(PLAN.bid[0])}–${PLAN.bid[1]} for your targets.`];
+    if (places <= 0) return ['note', `Your squad is full${money > 0 ? ' with ' + usd(money) + ' unspent' : ''}.`];
+    if (late) return ['note', `Late window: ${many(places, 'place')} and ${usd(money)} left. Open at ${usd(PLAN.bid[0])}–${PLAN.bid[1]} for your targets.`];
     if (places <= PLAN.places) return ['warning', `Hold ${places === 1 ? 'your last place' : 'your last ' + places + ' places'} for after pick ${PLAN.late}. Until then buy only a late target, a keeper you need, or a clearly better player who stays under his limit.`];
     const free = places - PLAN.places, spare = money - PLAN.money[1];
     if (money - PLAN.money[0] < free) return ['warning', `Money is short: ${usd(money)} for ${many(places, 'place')}. Wait for the cheap end of the auction.`];
-    return ['info', `Before pick ${PLAN.late}: fill up to ${many(free, 'place')} and spend about ${usd(spare)}. Keep ${PLAN.places} places and ${usd(PLAN.money[0])}–${PLAN.money[1]}.`];
+    return ['note', `Before pick ${PLAN.late}: fill up to ${many(free, 'place')} and spend about ${usd(spare)}. Keep ${PLAN.places} places and ${usd(PLAN.money[0])}–${PLAN.money[1]}.`];
   }
 
   // Keepers, defenders and attackers stand in for their own kind. The rungs still on the board, kept per sale.
@@ -136,9 +136,9 @@
     const proven = PLAN.proven.includes(v.grade);
     if (price > Math.max(PLAN.over * v.walk, v.walk + PLAN.slack) || (v.avoid.length && !proven)) return 'risk';
     if (price > v.walk || v.avoid.length || v.check.length) return 'warning';
-    return v.grade === 'epic' ? 'epic' : proven && price < v.walk ? 'value' : 'info';
+    return v.grade === 'epic' ? 'epic' : proven && price < v.walk ? 'value' : 'right';
   }
-  const badge = (key, more) => `<span class="lv lv-${key}">${PLAN.levels[key]}${more ? ': ' + more : ''}</span>`;
+  const badge = (key, more) => `<span class="lv lv-${key}">${PLAN.levels[key] || 'Note'}${more ? ': ' + more : ''}</span>`;
 
   // How a typed price stands against his fair one.
   function against(p, bid) {
@@ -187,7 +187,7 @@
     else bits.push(open(winner) <= 0 ? 'their squad is full: one bidder fewer' : `they can now pay ${usd(most(winner))} at most`);
     if (STATE.pickNo === PLAN.early) bits.push(`pick ${PLAN.early}: cheap players are worth a place from here`);
     if (STATE.pickNo === PLAN.late) bits.push('the late window is open');
-    return badge(mine ? level(v, price) : 'info') + ' ' + over + `<b>#${STATE.pickNo} ${text(p.player)}</b> to ${mine ? 'you' : text(winner)} for ${usd(price)}: ${bits.join('; ')}.`;
+    return badge(mine ? level(v, price) : 'note') + ' ' + over + `<b>#${STATE.pickNo} ${text(p.player)}</b> to ${mine ? 'you' : text(winner)} for ${usd(price)}: ${bits.join('; ')}.`;
   }
 
   let timer = null;

@@ -34,8 +34,8 @@ FLOP: Final = 3.0  # points a week under which a buy has flopped
 GRADES: Final = ("epic", "steady", "fair", "below", "overpaid", "unproven")
 PROVEN: Final = ("epic", "steady", "fair")
 SLACK: Final = 5  # dollars over fair that are never a lot, however cheap the player
-LEVELS: Final = {  # what a player is at a price, and the word each colour goes with
-    "info": "Info", "value": "Value find", "epic": "Epic find", "warning": "Warning", "risk": "At your risk",
+LEVELS: Final = {  # what a player is at a price, and the word each colour goes with, the best first
+    "epic": "Epic find", "value": "Value find", "right": "Right price", "warning": "Warning", "risk": "At your risk",
 }  # fmt: skip
 
 type Season = Mapping[str, tuple[float, float]]  # pid -> (points a week, share of the weeks played)
@@ -122,7 +122,15 @@ def level(player: Row, price: float) -> str:
         return "risk"
     if price > fair or player["avoid"] or player["check"]:
         return "warning"
-    return "epic" if player["grade"] == "epic" else "value" if proven and price < fair else "info"
+    return "epic" if player["grade"] == "epic" else "value" if proven and price < fair else "right"
+
+
+def reasons(player: Row, price: float) -> list[str]:
+    """Why he has that level at `price`: what to be careful about and to check, and how the price stands to his fair one."""
+    told, over = [*player["avoid"], *player["check"]], round(price) - round(player["fair"])
+    if over > 0 and not told:
+        return [f"${over} over his fair price"]
+    return told or [f"${-over} under his fair price" if over < 0 else "about his fair price"]
 
 
 def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:

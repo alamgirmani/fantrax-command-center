@@ -250,8 +250,7 @@ def players(projected: Mapping[str, Row], current: Mapping[str, Row], last: Sequ
 
 
 SHOWN: Final = 150  # rows in the price list
-PROVEN_SHOWN: Final = 60
-AVOID_SHOWN: Final = 40
+LEVEL_SHOWN: Final = 40  # players listed under each colour of the player guide
 
 
 def _shown(rows: Sequence[Row]) -> list[Row]:
@@ -426,15 +425,16 @@ def going(drafts: Sequence[Row], before: Mapping[str, Sequence[Row]]) -> Row | N
 
 
 def _lists(rows: Sequence[Row], grades: Mapping[str, Row]) -> Row:
-    """Every priced player's grade, the PROVEN_SHOWN highest priced of those who have proved themselves, and the
-    AVOID_SHOWN the room is likely to pay most for among those with a warning."""
+    """Every priced player's grade, and under each of auction_grades.LEVELS how many players have it at the price the
+    room is likely to pay, with the LEVEL_SHOWN dearest of them and why."""
     told = [{**{k: r[k] for k in ("pid", "name", "pos", "team", "fair", "exp_price", "last_owner")}, **grades[r["pid"]]} for r in rows]  # fmt: skip
-    told = [{**r, "level": auction_grades.level(r, r["exp_price"])} for r in told]
-    proven = [r for r in told if r["grade"] in auction_grades.PROVEN]
+    held: dict[str, list[Row]] = {k: [] for k in auction_grades.LEVELS}
+    for r in sorted(told, key=lambda r: (-r["exp_price"], -r["fair"])):
+        price = r["exp_price"]
+        held[auction_grades.level(r, price)].append({**r, "why": auction_grades.reasons(r, price)})
     return {
         "players": {r["pid"]: {k: r[k] for k in ("grade", "avoid", "check", "seasons")} for r in told},
-        "proven": sorted(proven, key=lambda r: -r["fair"])[:PROVEN_SHOWN],
-        "avoid": sorted((r for r in told if r["avoid"]), key=lambda r: -r["exp_price"])[:AVOID_SHOWN],
+        "levels": {k: {"n": len(v), "players": v[:LEVEL_SHOWN]} for k, v in held.items()},
         "over": auction_grades.OVER,
     }  # fmt: skip
 
