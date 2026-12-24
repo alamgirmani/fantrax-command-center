@@ -7,6 +7,23 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Players by colour** (Draft Room, `auction_grades.LEVELS`). Green is now **Right price** instead of Info: no more than he
+  is worth and nothing to warn about. **Small doubt** is new between it and Warning. Doubts now add up, so one alone never
+  makes a player a risk unless the price is far beyond his fair one, and the guide counts the 180 likeliest to be drafted at the price they should go for: before, 500
+  of 550 players were yellow or red. It lists who has each colour and why, in place of the proven and second-thought
+  tables. The coach's plain notes are grey.
+- **Price tiers instead of multiples.** How far a price can run depends on where it starts: half the players worth $5 or less
+  sold for more than double, nobody worth over $150 did. The colours, the warnings and the cap on the going price now use
+  dollars over by tier, from past sales. The capped going price missed by less in both drafts it was tested on.
+- **No card can keep an old number after a code or library change.** Every board now also watches the code that picks and
+  loads its inputs, and the library versions; before, a change to either could leave a card as it was.
+- **The league's auction rules** (`config/league.yaml`). A bid must leave $1 for each of a squad's other places. With a full
+  side of eleven a manager can ask to stop, and the coach then says what would go to waivers.
+- **$1 is the only lowest price** in the auction: nobody past the last place of a draft is expected to cost more. The plan
+  that held six places back for the end, its late targets and its opening bids are gone.
+- **A forecast for every player** (`player_forecast`). Final points with a range, the chance of a top-20 finish and of doing
+  worse than a free player, each squad's best eleven from here, and what each player is good and bad at. Tested on the
+  weeks already played. Wire & Spend is now the **Players** tab, and its form card lost four tables the forecast repeats.
 - **What if a club finishes its chances better?** (Premier League tab, `premier_what_if`.) Pick any club, let it finish or
   stop shots like the average club or the best, and see its points, places and chances change, on the forecast's own
   simulated seasons.
@@ -27,14 +44,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   the same players gave; every buy by price paid and points a week, in one of nine groups (high cost and a great
   return, low cost and an epic bargain, and so on), counted by year and by manager; what each price usually buys, and
   the players who fall short of it or beat it draft after draft; and what happened when the room paid a lot more for
-  last year's success. The live coach also says what the room has usually paid around this pick.
-- **The end of the auction** (Auction tab, `kbp.analytics.auction_late`). A plan that holds six places and $40-60 back
-  until pick 120, a list of 20 late targets (outfield regulars the room should sell for $25 or less, most
-  under-priced first), what each past draft still had to sell after that pick, and how a list made the same way would
-  have done in past drafts: better than the average cheap buy in 2025-26, worse in 2026-27 so far.
+  last year's success.
 - **Live coach in the draft-day simulator** (`templates/auction_coach.html.j2`). After every sale you record it says
-  what changed, how many places and dollars you can use before the late window, what to stop at for the player on the
-  block, who can still outbid you and which targets are left. A wrong entry can be undone.
+  what changed, the most you can bid and still fill your squad, what the player on the block is worth and who is likely to
+  bid against you. A wrong entry can be undone.
 - **Walk-away bids that count how projections miss** (Auction tab, `kbp.analytics.auction_fair`). The old bid took a
   projection at its word, and past drafts returned 56-65% of what it promised, the dear players least. A line fitted
   on every past draft (projected points above replacement against the points scored) now prices each player on the
@@ -251,7 +264,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
   dearest players were not named first.
 - **Auction returns are in points, not dollars.** Every card on the Auction tab that said what a buy returned in
   dollars now says the points a week he gave: the price bands and positions, the walk-away rule's record, newcomers,
-  the hits after pick 120 (nine points a week or more) and the late list's record. The coach shows each player's
+  and what the drafts' hits gave (nine points a week or more). The coach shows each player's
   projected points a week.
 - **CI runs the tests on four machines at once.** The tests were 10-12 of a run's 13-15 minutes. `pytest --shard K/N`
   (`tests/shards.py`) deals them into groups of about equal length, each test in exactly one; the state check, replay

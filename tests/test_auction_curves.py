@@ -1,8 +1,6 @@
 """The auction's price curves, the groups its buys fall in and the prices that repeat (kbp.analytics.auction_curves),
 and the shapes the card draws them with (kbp.render.auction_charts)."""
 
-import math
-
 import pytest
 
 from kbp.analytics import auction_curves as ac
@@ -33,11 +31,6 @@ def test_a_curve_finds_each_years_own_shape():
     assert (c["pace"], c["rise"]) == pytest.approx((15, 0.8), rel=0.02) and c["peak_at"] == 12
     assert c["follows"] == pytest.approx(1.0) and c["half"] > c["peak_at"]
     assert ac.fit(_bids(300, 15, 1.0, rise=0.8), may_rise=False)["rise"] == 0
-
-    # the usual price is the curves average
-    flat = [{"start": s, "pace": 20, "shape": 1.0, "rise": 0.0} for s in (100, 300)]
-    got = ac.usual(flat, 5)
-    assert len(got) == 5 and got[0] == round(1 + 200 * math.exp(-1 / 20)) and ac.usual([], 5) == []
 
 
 def test_a_curve_needs_enough_bids_and_a_fit_that_settles(monkeypatch):

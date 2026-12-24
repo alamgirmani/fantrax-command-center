@@ -43,6 +43,10 @@ team_ids:
 # Confirmed 2026-08-27: $1,500 season purse = $1,000 live-auction purse plus a
 # separate $500 waiver base. Unspent auction money also funds waivers, so the
 # waiver pool is WAIVER_BASE + (AUCTION - auction_spend).
+# Auction rules (the managers', confirmed 2026-12-24): bids start at $1. Managers take turns to nominate, in a queue, and
+# whoever is nominated is always sold to one of the ten. A squad is 18 and a bid must leave $1 for every other place, so
+# the most at the start is $983. With a full side (11, with 1 keeper, 3 defenders, 3 midfielders and 1 forward at least)
+# a manager can ask the commissioner for an override and stop. Nobody is kept from the season before.
 budgets:
   season: 1500
   auction: 1000

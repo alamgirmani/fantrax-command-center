@@ -188,7 +188,9 @@ UNIQUE_CARD_TITLES = [
     "The tables after any gameweek",
     "The league across every season",
     "Where each table finishes",
-    # Wire & Spend
+    # Players
+    "The player forecast",
+    "What each player lives off, and where he struggles",
     "Wire board &mdash; best unowned players by expected points",
     "Form against the season rate &mdash; is the run real?",
     "What the money has bought, player by player",
@@ -204,7 +206,6 @@ UNIQUE_CARD_TITLES = [
     "Next season's prices &mdash; the fair price and what the room will pay",
     "How the price falls &mdash; what the money bought in points",
     "The next auction, simulated &mdash; who ends up with whom, and what to do instead",
-    "The plan &mdash; hold places back for the end",
     "Draft-day simulator",
     "Player guide &mdash; who has proved it, and whom to be careful with",
     "How much of the gap between managers is skill?",

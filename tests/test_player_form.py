@@ -1,5 +1,5 @@
 """Form against the season rate (kbp.analytics.player_form): runs measured from the cumulative weekly exports, the
-fit of what carried on, and the card on Wire & Spend."""
+fit of what carried on, and the card on the Players tab."""
 
 import pytest
 
@@ -77,7 +77,10 @@ def _card(f):
 def test_the_card_shows_the_runs_or_says_why_not(b):
     # the card shows the measure and the runs
     html = _card(b)
-    assert "is the run real?" in html and "Running hot now" in html and "Running cold now" in html
+    assert "is the run real?" in html and "Running hot: " in html
+    assert "Running cold: " in _card({**b, "cold_now": b["hot_now"]}) and "Running cold: " not in _card(
+        {**b, "cold_now": []}
+    )
     assert f"{b['cases']} cases" in html
 
     # the card has an empty state

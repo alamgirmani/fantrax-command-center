@@ -211,12 +211,12 @@ def _quarters(axes: _Axes, middle: tuple[float, float], corners: Sequence[str]) 
                          for (x, y, end), words in zip(at, corners, strict=False))  # fmt: skip
 
 
-def _spot(at: tuple[float, float, str], height: float, tip: str, mine: str) -> str:
-    """A dot and its name, written on the other side of it near the right edge."""
+def _spot(at: tuple[float, float, str], height: float, tip: str, mine: str) -> tuple[str, str]:
+    """A dot's name, written on the other side of it near the right edge, and the dot."""
     x, y, who = at
     where = f'x="{x - 16:.1f}" text-anchor="end"' if x + 7 * len(who) > PLOT[1] else f'x="{x:.1f}"'
-    return (f'<circle class="ch-spot{mine}" cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>'
-            f'<text class="ch-who{mine}" {where} y="{height:.1f}">{escape(who)}</text>')  # fmt: skip
+    return (f'<text class="ch-who{mine}" {where} y="{height:.1f}">{escape(who)}</text>',
+            f'<circle class="ch-spot{mine}" cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>')  # fmt: skip
 
 
 def scatter(rows: Rows, name: str, x: str, y: str, xname: str, yname: str, title: str, fmt: tuple[str, str] = ("1", "1"),
@@ -229,10 +229,11 @@ def scatter(rows: Rows, name: str, x: str, y: str, xname: str, yname: str, title
     axes = _Axes([float(field(r, x)) for r in kept], [float(field(r, y)) for r in kept])
     out = axes.grid(*fmt, xname, yname) + (_quarters(axes, middle, corners) if middle else "")
     spots = [(axes.x(float(field(r, x))) + 8, axes.y(float(field(r, y))) + 4, str(field(r, name))) for r in kept]
-    heights = _apart(spots)
+    heights, drawn = _apart(spots), []
     for r, at in zip(kept, spots, strict=True):
         tip = f"{at[2]}: {xname} {FORMATS[fmt[0]](field(r, x))}, {yname} {FORMATS[fmt[1]](field(r, y))}"
-        out += _spot(at, heights[at[2]], tip, " me" if at[2] == user else "")
+        drawn.append(_spot(at, heights[at[2]], tip, " me" if at[2] == user else ""))
+    out += "".join(chain(*zip(*drawn, strict=True)))  # every name, then every dot, so no name hides a dot
     return _drawing("ch-scatter" + (" pick" if user is not None else ""), title, out)
 
 

@@ -45,7 +45,9 @@ def test_the_moment_is_learned_from_the_other_drafts():
     # the model finds what the moment did
     model = go.learn(_sales([-0.3, -2.0, 0.3], noise=0.1))
     assert model["beta"] == pytest.approx([-0.3, -2.0, 0.3], abs=0.08)
-    assert go.price(model, 100, 0.0, 500) == 100 * go.MOST  # no further than past drafts bear out
+    assert go.price(model, 100, 0.0, 500) == 100 + model["caps"][go.tier(100)]  # no further than past drafts bear out
+    assert [go.tier(v) for v in (1, 10, 11, 200)] == [0, 0, 1, 3]
+    assert go.overs([(5, 25), (200, 260), (200, 100)], [50]) == [[20], [40], [40], [60]]  # an empty tier takes them all
     early, late = (go.price(model, 200, s, 0) for s in (0.05, 0.6))
     assert early > late and go.price(model, 200, 0.3, 5) > go.price(model, 200, 0.3, 0)
     assert go.price(model, 0.5, 1.0, 0) == 1.0
@@ -72,7 +74,7 @@ def _sales(beta, n=400, noise=0.0):
     rng, out = np.random.default_rng(1), []
     for _ in range(n):
         stage, ahead, rung = rng.random(), int(rng.integers(0, 8)), float(rng.uniform(20, 400))
-        bid = go.price({"beta": beta}, rung, stage, ahead) * np.exp(rng.normal(0, noise))
+        bid = go.price({"beta": beta, "caps": [1e3] * 4}, rung, stage, ahead) * np.exp(rng.normal(0, noise))
         out.append(
             {
                 "pid": len(out),
