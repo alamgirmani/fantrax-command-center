@@ -151,7 +151,6 @@ def _auction_sim(s: Season) -> dict | None:
         history_science.club_claims(s.state, s.league),
         {k: dict(luck_tables.averages(w)) for k, w in weeks.items()},
         auction_prices.next_label(given["season"]),
-        s.league.user_team,
         s.league.auction_budget,
     )
 

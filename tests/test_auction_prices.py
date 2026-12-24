@@ -135,11 +135,21 @@ def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
     assert all(r["last_price"] == bought[r["pid"]]["bid"] for r in rows if r["pid"] in bought)
 
 
-def test_an_injury_is_not_carried_into_the_next_season():
-    said = {"hurt": {"avail": 0.45, "points": 180.0}, "never plays": {"avail": 0.05, "points": 9.0}}
-    out = ap._rested(said)
-    assert 0.6 < out["hurt"]["avail"] < ap.USUAL and out["hurt"]["points"] == pytest.approx(400 * out["hurt"]["avail"])
-    assert out["never plays"] == said["never plays"]
+def test_next_seasons_weeks_are_read_from_what_players_like_him_went_on_to_play():
+    line = lambda gp, a_game: {"gp": gp, "pts": gp * a_game, "pos": "M"}  # noqa: E731
+    first = {**{f"star{i}": line(16 + i, 14.0) for i in range(9)}, **{f"dud{i}": line(16 + i, 3.0) for i in range(9)}}
+    then = {p: line(32 if "star" in p else 8, 5.0) for p in first}
+    lines, bought = [("a", first, 38), ("b", then, 38)], [{"season": "a", "pid": p} for p in first]
+    plays = ap._plays_next(lines, bought)
+    assert plays(0.5, 14.0) == pytest.approx(32 / 38, abs=0.05) and plays(0.5, 3.0) == pytest.approx(8 / 38, abs=0.05)
+    out = ap._rested({"hurt": {"avail": 0.5, "ppg": 14.0, "points": 190.0}, "idle": {"avail": 0.0, "ppg": 4.0, "points": 0.0}}, plays)  # fmt: skip
+    assert out["hurt"]["points"] == pytest.approx(380 * out["hurt"]["avail"]) and out["idle"]["points"] == 0
+    assert (
+        ap._plays_next(lines[:1], bought) is None and ap._plays_next(lines, []) is None and ap._rested(out, None) == out
+    )
+
+
+EVEN = {"room": 0.5, "fair": 0.5}
 
 
 def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
@@ -147,9 +157,9 @@ def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     rows = [{"pid": p, "exp_price": 10.0, "pos": "M"} for p in ("known", "fresh", "third")]
     curve = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
     known, fresh, third = ap._climbed(
-        rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, 2, {}
+        rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, 2, {}, EVEN
     )
-    capped = ap._climbed(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {}, curve, 2, {"M": 35.0})
+    capped = ap._climbed(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {}, curve, 2, {"M": 35.0}, EVEN)
     assert max(max(r["rung"], r["fair"]) for r in capped) == 35.0  # nobody costs more than his position ever has
     assert third["exp_price"] == 1.0  # a draft of two sells nobody in the third place
     assert known["fair"] > fresh["fair"] > third["fair"]  # level on value, the reputation decides
@@ -157,7 +167,7 @@ def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     drafts = [
         {"season": s, "pid": "x", "bid": b} for s, b in (("2024-25", 100.0), ("2025-26", 400.0), ("2026-27", 9.0))
     ]
-    assert ap._paid_before(drafts, "2025-26") == {"x": pytest.approx((400 + ap.FADES * 100) / (1 + ap.FADES))}
+    assert ap._paid_before(drafts, "2025-26") == {"x": 250.0}
 
     # a missed week is played by a stand in
     half, all_year = (ap._spells({"x": ("M", share, 12.0)}, {"M": 228.0})["x"] for share in (0.5, 1.0))
@@ -216,7 +226,7 @@ def _cases(slope: float, n: int = 200, noise: float = 60.0) -> list[dict]:
 
 
 def test_what_past_buys_gave_is_told_by_price(b):
-    seasons = {"a": [{"bid": 30.0, "filled": 9.5}, {"bid": None, "filled": 12.0}], "b": [{"bid": 59.0, "filled": 5.0}, {"bid": 400.0, "filled": 11.0}]}  # fmt: skip
+    seasons = {"a": [{"bid": 30.0, "filled": 10.5}, {"bid": None, "filled": 12.0}], "b": [{"bid": 59.0, "filled": 5.0}, {"bid": 400.0, "filled": 11.0}]}  # fmt: skip
     told = ap.zones(seasons)
     assert [(z["from"], z["to"], z["n"], z["star"], z["poor"]) for z in told] == [(25, 60, 2, 0.5, 0.5), (320, None, 1, 1.0, 0.0)]  # fmt: skip
     drafts = [{"season": "s", "pick": n, "bid": bid} for n, bid in ((1, 250.0), (9, 200.0), (12, 199.0))]
@@ -270,7 +280,9 @@ def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the
 def test_next_season_facts_come_from_the_overrides_and_must_be_a_share(tmp_path):
     path = tmp_path / "overrides.yaml"
     path.write_text("next_season:\n  - {player: A B, plays: 0.5, note: ban}\n", encoding="utf-8")
-    assert load_league(overrides_path=path).next_season == {"A B": {"plays": 0.5, "note": "ban"}}
+    assert load_league(overrides_path=path).next_season == {
+        "A B": {"plays": 0.5, "career": None, "points": None, "note": "ban"}
+    }
     path.write_text("next_season:\n  - {player: A B, plays: 5}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="A B must be 0 to 1"):
         load_league(overrides_path=path)

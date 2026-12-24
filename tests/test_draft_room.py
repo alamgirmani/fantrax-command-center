@@ -22,7 +22,9 @@ def board():
 
 
 def _page(board):
-    return ENV.get_template("draft_room.html.j2").render(p=None, ap=board, levels=al.LEVELS, simulator=None, user="m0")
+    return ENV.get_template("draft_room.html.j2").render(
+        p=None, ap=board, levels=al.LEVELS, rules=al.rules(), simulator=None, user="m0"
+    )
 
 
 def test_the_guide_gives_every_player_a_price_and_a_colour_by_when_he_is_named(board):

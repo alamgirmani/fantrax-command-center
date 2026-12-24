@@ -14,6 +14,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
   the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
 - **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
   third of a draft, so the going price stops falling there.
+- **A star gives 10 points a week or more** (it was 9): the league manager's own line.
+- **Where a player is in his career** (Draft Room, `kbp.analytics.auction_careers`): rising, holding or falling, read from his
+  points a game season by season. What the manager says stands over it: `next_season` in `config/overrides.yaml` now also
+  takes `career` and the `points` a game to expect, and the share of a season a player can play now reaches his value too.
+- **Numbers that were typed in are learned from the drafts on every build:** the price tiers, how much the room's view and
+  past prices count, the weeks a player goes on to play (from past players like him), how many keepers are sold and held.
+  The guide says which lines are a choice and not a finding.
+- **Gone, for resting on assumptions:** the manager who bids by a plan (`auction_plan`), the one that got away, and the word
+  that a player whose price jumped usually falls back.
 - **The Auction tab's price list uses the ladders** in place of the fair and expected prices: what each player should go for
   in his colour, the most he is good for, and the room between the two.
 - **The live coach tells what past auctions say:** what buys at the price on the block gave, how early the stars went while

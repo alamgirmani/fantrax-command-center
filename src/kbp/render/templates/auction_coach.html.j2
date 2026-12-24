@@ -78,6 +78,11 @@
     return board[kind(pos)];
   }
 
+  // How far into an auction players as dear as this have been named, as auction_going.latest has it.
+  const latest = rung => {
+    const all = PLAN.going.named_at, dear = all.filter(([r]) => r >= rung);
+    return all.length ? Math.max(...(dear.length ? dear : all.slice(0, 1)).map(([, stage]) => stage)) : 1;
+  };
   const tier = value => PLAN.tiers.filter(t => value > t).length;
 
   // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
@@ -85,7 +90,7 @@
     const v = priced(p.id);
     if (!v || !PLAN.going) return v ? v.exp : 1;
     const [base, late, ahead] = PLAN.going.beta, better = Math.max(0, rungs(p.pos).filter(r => r >= v.rung).length - 1);
-    const moved = v.rung * Math.exp(base + late * Math.min(1, (STATE.pickNo + 1 + later) / PLAN.total, PLAN.going.latest[tier(v.rung)]) + ahead * Math.log1p(better));
+    const moved = v.rung * Math.exp(base + late * Math.min(1, (STATE.pickNo + 1 + later) / PLAN.total, latest(v.rung)) + ahead * Math.log1p(better));
     const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]);
     return Math.max(1, Math.min(now, PLAN.going.top, rivals()[0].most));
   }

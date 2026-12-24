@@ -13,8 +13,8 @@ drops. Where the dearest players were not named first the price rises before it 
 order players were named, not in what the room pays: lined up from the dearest down, every draft falls along the same
 curve (kbp.analytics.auction_going).
 
-Every buy falls in one group by what it cost and the points it gave: STAR a week (eleven of those make a 100-point
-week), STARTER a week (about the best player left free once every team's starting places are filled), or less. What a
+Every buy falls in one group by what it cost and the points it gave: STAR a week (the league manager's own
+line), STARTER a week (about the best player left free once every team's starting places are filled), or less. What a
 price usually buys is one curve through every buy, points a week = free + gain * (price / 100) ** bend; a player who
 beats it gave more than his price usually does."""
 
@@ -29,7 +29,7 @@ from kbp.records import Row
 
 STARTER: Final = 6  # points a week; under this a free player does as well
 DEAR: Final = 75  # above this a buy is high cost
-STAR: Final = 9  # points a week that make a buy a hit: eleven players on it make a 100-point week
+STAR: Final = 10  # points a week of a star: the league manager's own line (2026-12-25)
 CHEAP: Final = 25  # at or under this a buy is low cost
 MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from

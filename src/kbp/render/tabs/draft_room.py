@@ -117,5 +117,10 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     if simulator is not None and prices and prices["grades"]:
         simulator = with_coach(simulator, coach_for(prices, boards.get("auction_sim")))
     return ENV.get_template("draft_room.html.j2").render(
-        p=projection, ap=prices, levels=auction_ladder.LEVELS, simulator=simulator, user=season.league.user_team
+        p=projection,
+        ap=prices,
+        levels=auction_ladder.LEVELS,
+        rules=auction_ladder.rules(),
+        simulator=simulator,
+        user=season.league.user_team,
     )

@@ -39,6 +39,11 @@ HEARD: Final = 0.9  # at most this much of what a price buys can come from the p
 type Bands = list[tuple[str, int | None]]  # (level, the highest price it holds to), None for no end
 
 
+def rules() -> Row:
+    """Where the colours change, for the page to say."""
+    return {"chances": CHANCES, "great": GREAT, "star": auction_curves.STAR}
+
+
 def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Row | None:
     """What to expect of a player from his projected `margin` and his price, and what money buys, from past players
     {margin, finish, bid}. `more` buys {finish, bid} from a draft with no season before it, so nothing to project from,
@@ -83,10 +88,12 @@ def _worth(player: Row, model: Row, least: float) -> float:
     return 100 * (spare / max(buys["gain"] - model["price"], 1e-9)) ** (1 / buys["bend"]) if spare > 0 else 0.0
 
 
-def bands(player: Row, model: Row, limits: Sequence[Sequence[float]]) -> Bands:
+def bands(player: Row, model: Row, limits: Row) -> Bands:
     """His ladder: each level he can have and the highest whole price it holds to, the best first. `limits` are the
     dollars over a fair price that SHARES of past overpays stayed within, by price tier."""
-    near, far, most = (player["fair"] + over for over in limits[auction_going.tier(player["fair"])])
+    near, far, most = (
+        player["fair"] + over for over in limits["over"][auction_going.tier(player["fair"], limits["tiers"])]
+    )
     value, right, doubt, warning = (
         min(_worth(player, model, c), top) for c, top in zip(CHANCES, (near, near, far, most), strict=True)
     )
@@ -115,7 +122,7 @@ def _came(key: str, buys: Sequence[Row]) -> Row:
     return {"key": key, "n": len(buys), "paid": average("bid"), "over": average("over"), "beat": average("beat")}
 
 
-def _coloured(rows: Sequence[Row], model: Row, limits: Sequence[Sequence[float]], stand_in: float) -> list[Row]:  # fmt: skip
+def _coloured(rows: Sequence[Row], model: Row, limits: Row, stand_in: float) -> list[Row]:  # fmt: skip
     """The players bought among `rows`, with their colour at the price paid and what they gave over what it buys."""
     out = []
     for r in (r for r in rows if r["bid"]):

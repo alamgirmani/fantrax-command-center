@@ -23,7 +23,7 @@ def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
     assert go.rungs(place, LADDER)["a"] == auction_curves.price_at(LADDER, [1])[0]
 
     # the rooms view counts for more than ours
-    place = go.room_places({"star": 300.0, "ours": 5.0, "mid": 50.0}, {"star": 10.0, "ours": 90.0, "mid": 50.0})
+    place = go.blended({"star": 10.0, "ours": 90.0, "mid": 50.0}, {"star": 300.0, "ours": 5.0, "mid": 50.0}, 0.75)
     assert place["star"] < place["ours"]
 
     # the board says when the dearest came up
@@ -45,9 +45,17 @@ def test_the_moment_is_learned_from_the_other_drafts():
     # the model finds what the moment did
     model = go.learn(_sales([-0.3, -2.0, 0.3], noise=0.1))
     assert model["beta"] == pytest.approx([-0.3, -2.0, 0.3], abs=0.08)
-    assert go.price(model, 100, 0.0, 500) == 100 + model["caps"][go.tier(100)]  # no further than past drafts bear out
-    assert [go.tier(v) for v in (1, 10, 11, 200)] == [0, 0, 1, 3]
-    assert go.overs([(5, 25), (200, 260), (200, 100)], [50]) == [[20], [40], [40], [60]]  # an empty tier takes them all
+    assert (
+        go.price(model, 100, 0.0, 500) == 100 + model["caps"][go.tier(100, model["tiers"])]
+    )  # no further than past drafts bear out
+    assert go.tiers([1, 2, 3, 4, 5]) == [2, 3, 4] and [go.tier(v, [2, 3, 4]) for v in (1, 2, 5)] == [0, 0, 3]
+    told = go.overs([(5, 25), (200, 260), (200, 100)], [50])
+    assert told["tiers"] == [62, 100, 180] and told["over"] == [[20], [40], [40], [60]]  # an empty tier takes them all
+
+    # the room's side counts for as much as past drafts say
+    value, market = {"a": 3.0, "b": 2.0, "c": 1.0}, {"a": 1.0, "b": 2.0, "c": 3.0}
+    assert go.best_weight([(value, market, market)]) > 0.5 > go.best_weight([(value, market, value)])
+    assert go.best_weight([]) == go.EVEN
     early, late = (go.price(model, 200, s, 0) for s in (0.05, 0.6))
     assert early > late and go.price(model, 200, 0.3, 5) > go.price(model, 200, 0.3, 0)
     assert go.price(model, 0.5, 1.0, 0) == 1.0
@@ -56,10 +64,15 @@ def test_the_moment_is_learned_from_the_other_drafts():
 
     # named late he costs less, but nobody guesses past the last time a player like him was named
     assert go.named(model, 200, 6, 0.05) > go.named(model, 200, 6, 0.6) and model["still"][0] == pytest.approx(0.5)
-    early_only = {**model, "latest": [0.3] * 4}
+    early_only = {**model, "named_at": [[300.0, 0.3], [250.0, 0.4], [200.0, 0.35], [20.0, 0.9]]}
     assert go.named(early_only, 200, 6, 0.6) is None and go.price(early_only, 200, 0.9, 0) == go.price(
-        model, 200, 0.3, 0
+        model, 200, 0.4, 0
     )
+    assert go.latest([], 50.0) == 1.0 and [go.latest(early_only["named_at"], r) for r in (10.0, 200.0, 400.0)] == [
+        0.9,
+        0.4,
+        0.3,
+    ]
     assert go.above([("a", "F", 90.0), ("b", "M", 50.0), ("c", "D", 99.0), ("d", "M", 50.0)]) == {
         "a": 0,
         "b": 2,
@@ -87,9 +100,9 @@ def _sales(beta, n=400, noise=0.0):
     rng, out = np.random.default_rng(1), []
     for _ in range(n):
         stage, ahead, rung = rng.random(), int(rng.integers(0, 8)), float(rng.uniform(20, 400))
-        bid = go.price({"beta": beta, "caps": [1e3] * 4, "latest": [1.0] * 4}, rung, stage, ahead) * np.exp(
-            rng.normal(0, noise)
-        )
+        bid = go.price(
+            {"beta": beta, "caps": [1e3] * 4, "named_at": [], "tiers": [10, 50, 150]}, rung, stage, ahead
+        ) * np.exp(rng.normal(0, noise))
         out.append(
             {
                 "pid": len(out),

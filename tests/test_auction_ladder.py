@@ -5,7 +5,7 @@ import pytest
 
 from kbp.analytics import auction_ladder as al
 
-LIMITS = [[3, 12, 40], [7, 15, 54], [13, 42, 109], [19, 54, 124]]
+LIMITS = {"tiers": [10, 50, 150], "over": [[3, 12, 40], [7, 15, 54], [13, 42, 109], [19, 54, 124]]}
 
 
 def _cases(n=300, heard=0.6, seed=0):
