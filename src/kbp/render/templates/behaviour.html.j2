@@ -135,6 +135,25 @@
     </div>
 
     <div data-panel="habits" hidden>
+{% if habits %}
+{% set last, before = habits.seasons[-1], habits.seasons[-2] %}
+    <h3 style="font-size:14px;margin:6px 0 4px;">At the auction</h3>
+    <p class="card-sub">What comes back from one auction to the next, in all {{ habits.seasons | length }} of them. <b>1</b> is every manager doing the same again, <b>0</b> no link, <b>below 0</b> the opposite of last time. In grey, how often managers matched up at random look as alike or as unlike: under about 5% is worth knowing. With so few auctions these are leans, not laws.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Habit</th>{% for p in habits.stability[0].pairs %}<th class="num">{{ p["from"] }} &rarr; {{ p.to }}</th>{% endfor %}</tr></thead><tbody>
+{% for h in habits.stability %}
+<tr><td>{{ h.habit }}</td>{% for p in h.pairs %}<td class="num"{{ wash(p.match) }}><b>{{ p.match | f2 }}</b> <span class="muted" style="font-size:11px;">{{ p.chance | pct0 }}</span></td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:10px;">The league's number hides that each manager has their own way. Below, the share of their money that went on their {{ habits.top }} dearest players, who they were, and how many they bought in all. It shows what they did, not why.</p>
+{% set says = {"steady": "Steady", "more": "More every time", "less": "Less every time", "swings": "Back and forth", "mixed": "No pattern so far", "short": "Too few auctions"} %}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th>Money on the dearest</th>{% for s in habits.seasons %}<th style="min-width:170px;">{{ s }}</th>{% endfor %}<th style="min-width:150px;">Clubs they go back to (players)</th><th class="num">Bought back</th></tr></thead><tbody>
+{% for r in habits.managers | sort(attribute="path") %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td><b>{{ says[r.path] }}</b></td>{% for s in habits.seasons %}{% set d = r.drafts[s] %}<td>{% if d %}<b>{{ d.top | pct0 }}</b> <span class="muted" style="font-size:11px;">of ${{ d.spent | fmt0 }}, {{ d.n }} players</span><br><span style="font-size:12px;font-weight:400;">{% for p in d.stars %}{{ p.name }} ${{ p.bid | fmt0 }}{{ ", " if not loop.last }}{% endfor %}</span>{% else %}&mdash;{% endif %}</td>{% endfor %}<td>{% for c in r.clubs %}{{ c.club }} {{ c.players }}{% if c.drafts == habits.seasons | length %} <span class="muted" title="bought from in every auction">every time</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}</td><td class="num">{% if r.back.sold %}{{ r.back.again }} of {{ r.back.sold }}{% else %}&mdash;{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:8px;"><b>Bought back</b>: their own players of the auction before that they bought again, of those who were sold again. The room as a whole:{% for s in habits.seasons %} {{ s }} spent {{ habits.auctions[s].early | pct0 }} of its money in the first third of the sales and sold {{ habits.auctions[s].least | pct0 }} of its players for $1{{ ";" if not loop.last else "." }}{% endfor %}</p>
+    <h3 style="font-size:14px;margin:16px 0 4px;">On waivers</h3>
+{% endif %}
 {% set t = b.traits %}
     <p class="card-sub">Each season's claims through GW{{ t.through_gw }}, so the seasons compare like for like. <b>Stability</b> is the rank correlation across managers from one season to the next (1 = the same order every year, 0 = no carry-over; with ten managers anything under about 0.6 could be chance). A stable habit is one you can plan around; an unstable one is noise. <b>Early money</b>: the share of last season's whole waiver spend gone by GW{{ t.early_gw }}.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Habit</th>{% for s in t.stability.paid_share %}<th class="num">{{ s.from }} &rarr; {{ s.to }}</th>{% endfor %}</tr></thead><tbody>

@@ -26,6 +26,7 @@ CLAIM: Final = 1 / 3  # what a waiver claim says about a manager's clubs, agains
 PICKS_PRIOR: Final = 12  # picks of the league's own mix added to a manager's before reading his clubs
 MONEY_PRIOR: Final = 500  # dollars of the league's own mix added to a manager's before reading his positions
 RIDGE: Final = 0.5  # how hard the fit holds each pull towards nothing
+MIDDLING: Final = 30  # dollars: over it the managers with money left win more, under it the ones who have spent
 KEEPERS: Final = 3  # nobody buys more
 EDGES: Final = (3, 8, 20, 50, 120)  # upper edges of the expected prices whose past surprises are pooled
 FLOPS: Final = len(EDGES) + 1  # the pool of players who cost real money last time and were worth nothing
@@ -90,6 +91,8 @@ class Table:
         return room & (self.keepers < KEEPERS) if player["pos"] == "G" else room
 
     def features(self, player: Row, price: float) -> np.ndarray:
+        """What pulls each manager to him: his club, his position, having owned him, how far the price is within reach,
+        places still open, and the money left, which counts for a dear player and against a cheap one."""
         places = self.size - self.bought
         most = np.maximum(self.budget - self.spent - (places - 1), 1.0)
         at, pos = club(player["club"]), player["pos"]
@@ -98,6 +101,7 @@ class Table:
             [self.pulls[m]["pos"].get(pos, 0.0) for m in self.managers],
             [float(self.owners.get(player["pid"]) == m) for m in self.managers],
             np.log(most / max(price, 1.0)) / 3, places / self.size,
+            np.log(np.maximum(self.budget - self.spent, 1.0) / self.budget) * np.log(max(price, 1.0) / MIDDLING) / 3,
         ])  # fmt: skip
 
     def sell(self, manager: str, player: Row, price: float) -> None:

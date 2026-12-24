@@ -180,7 +180,12 @@ def _rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]
     clubs = {r["club"] for r in rows.values()}
     lean = lambda lifts: {k: round(v, 3) for k, v in lifts.items()}  # noqa: E731
     pulls = {m: {"club": lean({k: v for k, v in p["club"].items() if k in clubs}), "pos": lean(p["pos"])} for m, p in table.pulls.items()}  # fmt: skip
-    return {"beta": beta.tolist(), "pulls": pulls, "owners": {p: m for p, m in table.owners.items() if p in rows}}
+    return {
+        "beta": beta.tolist(),
+        "middling": auction_room.MIDDLING,
+        "pulls": pulls,
+        "owners": {p: m for p, m in table.owners.items() if p in rows},
+    }
 
 
 def _planned(bought: Sequence[Sequence[Row]], rows: Mapping[str, Row], odds: Mapping[str, Row]) -> Row:

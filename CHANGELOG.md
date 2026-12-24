@@ -14,6 +14,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
   the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
 - **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
   third of a draft, so the going price stops falling there.
+- **What managers do at every auction** (Managers tab, Habits over seasons, `kbp.analytics.auction_habits`). Which habits come
+  back from one draft to the next, and each manager's own way: how much went on their dearest players in every draft, who
+  they were, the clubs they go back to and the players they buy back. It shows what they did and does not guess why.
+- **Money left says who wins a dear player.** The simulated auction and the live coach now count it; it told the winner
+  better on both drafts it could be tried on. A swing between spending big and spreading the money was tried as well
+  and did not.
 - **Every player has a price ladder** (Draft Room, `kbp.analytics.auction_ladder`). A colour no longer belongs to a player but
   to a player at a price: epic up to one price, a small doubt up to another, at your risk above the last. It asks how
   likely he is to beat what the money usually buys and how far the price is past his fair one, and it counts what the

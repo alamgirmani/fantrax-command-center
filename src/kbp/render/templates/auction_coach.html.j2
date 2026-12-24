@@ -97,7 +97,8 @@
     if (!R) return able.map(m => ({m, chance: 1 / able.length, why: []}));
     const scored = able.map(m => {
       const pull = R.pulls[m] || {club: {}, pos: {}}, mine = R.owners[p.id] === m;
-      const x = [pull.club[club] || 0, pull.pos[p.pos[0]] || 0, +mine, Math.log(most(m) / Math.max(price, 1)) / 3, open(m) / STATE.rosterSize];
+      const x = [pull.club[club] || 0, pull.pos[p.pos[0]] || 0, +mine, Math.log(most(m) / Math.max(price, 1)) / 3, open(m) / STATE.rosterSize,
+        Math.log(Math.max(remainingBudget(m), 1) / PLAN.budget) * Math.log(Math.max(price, 1) / R.middling) / 3];
       const why = [mine && 'had him last season', x[0] >= 0.25 && `leans towards ${club}`, x[1] >= 0.25 && 'spends on his position', most(m) >= 3 * price && 'plenty of money'].filter(Boolean);
       return {m, u: x.reduce((s, v, i) => s + v * R.beta[i], 0), why};
     });

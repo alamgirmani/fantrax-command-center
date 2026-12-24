@@ -78,12 +78,16 @@ def test_a_bid_leaves_money_for_every_other_place():
     assert not t.able(_player("y"), 1)[1] and not t.able(_player("g", "G"), 1)[1]
     assert t.features(_player("old"), 5)[:, 2].tolist() == [1.0, 0.0]  # a bought him last time
 
+    # money left pulls towards a dear player and away from a cheap one
+    dear, cheap = (t.features(_player("z"), p)[:, 5] for p in (90, 3))
+    assert dear[0] < dear[1] and cheap[0] > cheap[1]  # a has spent more than b
+
     # the price falls to what somebody can pay
     t = _table(size=1, budget=50.0)
-    who, price = room._winner(np.random.default_rng(0), t, _player("x"), 80, np.zeros(5), 0)
+    who, price = room._winner(np.random.default_rng(0), t, _player("x"), 80, np.zeros(6), 0)
     assert who == "b" and price <= 50
     t.sell("b", _player("x"), 10)
-    assert room._winner(np.random.default_rng(0), t, _player("y"), 80, np.zeros(5), 0) is None
+    assert room._winner(np.random.default_rng(0), t, _player("y"), 80, np.zeros(6), 0) is None
 
     # the planner keeps a dollar for every place and two keepers
     p = plan.Planner(4, 10, 1.0)

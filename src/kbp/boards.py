@@ -12,6 +12,7 @@ import numpy as np
 
 from kbp.analytics import (
     all_time,
+    auction_habits,
     auction_prices,
     auction_sim,
     before_lock,
@@ -122,6 +123,13 @@ def _auction_inputs(s: Season) -> dict[str, Any]:
         "season": history_science.CURRENT,
         "teams": len(s.league.managers),
     }
+
+
+def _auction_habits(s: Season) -> dict | None:
+    """What each manager does from auction to auction (kbp.analytics.auction_habits)."""
+    names = {pid: n for code in history_science.PAST.values() for pid, n in loaders.load_season_names(code).items()}
+    now = {pid: r["name"] for pid, r in projection.current_lines(s.state).items()}
+    return auction_habits.board(loaders.load_drafts(s.league), {**names, **now})
 
 
 def _auction_prices(s: Season) -> dict | None:
@@ -252,6 +260,12 @@ BOARDS = {
                 "data/reference/players_*.csv",
                 "data/raw/2026-27/gw*/lineup_log_cumulative*.csv",
             ),
+        ),
+        Board(
+            "auction_habits",
+            "kbp.analytics.auction_habits",
+            _auction_habits,
+            ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
         ),
         Board(
             "projection",

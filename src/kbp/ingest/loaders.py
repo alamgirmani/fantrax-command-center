@@ -335,6 +335,15 @@ def load_season_everybody(code: str, folder: Path = REFERENCE) -> dict[str, Row]
     return lines
 
 
+def load_season_names(code: str) -> dict[str, str]:
+    """{pid: his name as Fantrax shows it} in a past season (`2425`, `2526`); the draft files spell names in full."""
+    path = REFERENCE / f"players_{code}.csv"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["PlayerID"]: r["Player"] for r in csv.DictReader(f)}
+
+
 def load_season_clubs(code: str) -> dict[str, str]:
     """{player's name: his club} in a past season (`2425`, `2526`), as the claims exports name them; empty without
     its players file."""
