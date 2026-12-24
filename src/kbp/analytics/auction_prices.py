@@ -81,21 +81,21 @@ def band(bid: float) -> str:
 BANDS: Final = tuple(band(t) for t in TIERS) + (band(TIERS[-1] + 1),)
 
 
-def _ratio(picks: Sequence[Row]) -> float | None:
-    paid = sum(p["bid"] for p in picks)
-    return sum(p["value"] for p in picks) / paid if paid else None
+def _gave(picks: Sequence[Row]) -> Row | None:
+    """What a set of buys, each {bid, weekly}, cost and gave on average in points a week. None without any."""
+    if not picks:
+        return None
+    paid, points = (float(np.mean([p[k] for p in picks])) for k in ("bid", "weekly"))
+    return {"n": len(picks), "paid": paid, "points": points}
 
 
 def returns(picks: Sequence[Row]) -> Row:
-    """How a draft's buys paid back, each {bid, pos, value} (value: worth plus the $1 any pick is worth): the
-    average return, and each band's and position's return relative to it (above 1 beat the market)."""
-    base = _ratio(picks) or 1.0
-    rel = lambda group: r / base if (r := _ratio(group)) is not None else None  # noqa: E731
+    """What a draft's buys gave, each {bid, pos, weekly}: every one, and by price band and position."""
     return {
         "picks": len(picks),
-        "base": round(base, 2),
-        "bands": {b: rel([p for p in picks if band(p["bid"]) == b]) for b in BANDS},
-        "pos": {pos: rel([p for p in picks if p["pos"] == pos]) for pos in POS},
+        "all": _gave(picks),
+        "bands": {b: _gave([p for p in picks if band(p["bid"]) == b]) for b in BANDS},
+        "pos": {pos: _gave([p for p in picks if p["pos"] == pos]) for pos in POS},
     }
 
 
@@ -185,14 +185,13 @@ def _drafted(drafts: Sequence[Row], season: str) -> list[Row]:
     return [d for d in drafts if d["season"] == season]
 
 
-def history(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int) -> list[Row]:
-    """Each draft's returns (`returns`), priced on the points its season scored (this season: so far)."""
-    out = []
-    for s, pts in seasons.items():
-        if picks := _drafted(drafts, s):
-            w = worth(pts, teams, _money(picks))[0]
-            out.append({"season": s, **returns([{**d, "value": w.get(d["pid"], 0.0) + 1} for d in picks])})
-    return out
+def _with_points(picks: Sequence[Row], weekly: Mapping[str, float]) -> list[Row]:
+    return [{**d, "weekly": weekly.get(d["pid"], 0.0)} for d in picks]
+
+
+def history(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]]) -> list[Row]:
+    """What each draft's buys gave (`returns`), this season so far."""
+    return [{"season": s, **returns(_with_points(p, pts))} for s, pts in weekly.items() if (p := _drafted(drafts, s))]
 
 
 def _known_before(drafts: Sequence[Row], seasons: Mapping[str, Points], season: str, teams: int) -> tuple[dict, dict] | None:  # fmt: skip
@@ -261,7 +260,8 @@ def past_cases(drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Ro
         final = {pid: (v["pos"], v["pts"] / weeks * projection.PAST_WEEKS) for pid, v in now.items()}
         value, repl = worth(final, teams, _money(picks))
         finish, bid = _margins(final, repl), {d["pid"]: d["bid"] for d in picks}
-        cases = [{"pid": pid, **c, "finish": finish[pid], "worth": value.get(pid, 0.0), "bid": bid.get(pid, 0.0)}
+        cases = [{"pid": pid, **c, "finish": finish[pid], "worth": value.get(pid, 0.0), "weekly": final[pid][1] / projection.PAST_WEEKS,
+                  "bid": bid.get(pid, 0.0)}
                  for pid, c in _before(lines, i, teams).items()]  # fmt: skip
         out[season] = {"cases": cases, "money": _money(picks), "picks": len(picks)}
     return out
@@ -297,72 +297,44 @@ def _played(points: Points) -> set[str]:
     return {pid for pid, (_, pts) in points.items() if pts}
 
 
-def _valued(picks: Sequence[Row], w: Mapping[str, float]) -> list[Row]:
-    """Each pick with its worth and its value (worth plus the $1 any pick is worth)."""
-    return [{**d, "value": w.get(d["pid"], 0.0) + 1, "worth": w.get(d["pid"], 0.0)} for d in picks]
-
-
-def _newcomer_season(drafts: Sequence[Row], seasons: Mapping[str, Points], prev: str, s: str, teams: int) -> Row | None:
-    """One draft's newcomers (no points the season before): what the ones bought cost and returned, against the
-    draft's average return, and how many of the season's starters were newcomers."""
+def _newcomer_season(drafts: Sequence[Row], seasons: Mapping[str, Points], prev: str, s: str, teams: int,
+                     weekly: Mapping[str, float]) -> Row | None:  # fmt: skip
+    """One draft's newcomers (no points the season before): what the ones bought cost and gave, and how many of the
+    season's starters were newcomers."""
     picks = _drafted(drafts, s)
     if not picks:
         return None
     seen = _played(seasons[prev])
     w = worth(seasons[s], teams, _money(picks))[0]
-    valued = _valued(picks, w)
-    new = [d for d in valued if d["pid"] not in seen]
-    base = _ratio(valued) or 1.0
+    every = _with_points(picks, weekly)
+    new = [d for d in every if d["pid"] not in seen]
     found = {pid for pid, v in w.items() if v > 0} - seen
     bought = {d["pid"] for d in picks}
     return {
-        "season": s, "bought": len(new), "paid": sum(d["bid"] for d in new), "rel": _rel(new, base),
+        "season": s, "bought": len(new), "paid": sum(d["bid"] for d in new), "gave": _gave(new),
         "starters": len(w), "new_starters": len(found), "new_starters_bought": len(bought.intersection(found)),
-        "picks": new, "all": valued,
+        "picks": new, "all": every,
     }  # fmt: skip
 
 
-def _rel(picks: Sequence[Row], base: float) -> float | None:
-    ratio = _ratio(picks)
-    return ratio / base if ratio is not None else None
-
-
 def _by_pos(picks: Sequence[Row]) -> dict[str, Row]:
-    out = {}
-    for pos in POS:
-        group = [d for d in picks if d["pos"] == pos]
-        if group:
-            out[pos] = {
-                "n": len(group),
-                "paid": round(float(np.mean([d["bid"] for d in group])), 1),
-                "value": round(float(np.mean([d["value"] for d in group])), 1),
-                "paid_off": round(sum(d["value"] >= d["bid"] for d in group) / len(group), 2),
-            }
-    return out
+    found = {pos: _gave([d for d in picks if d["pos"] == pos]) for pos in POS}
+    return {pos: g for pos, g in found.items() if g}
 
 
 def _by_price(picks: Sequence[Row]) -> list[Row]:
-    """Newcomers at or under CHEAP dollars against the dearer ones: count, spend, and worth returned per dollar."""
-    out = []
-    for label, group in ((f"$1-{CHEAP}", [d for d in picks if d["bid"] <= CHEAP]),
-                         (f"${CHEAP + 1}+", [d for d in picks if d["bid"] > CHEAP])):  # fmt: skip
-        if group:
-            out.append(
-                {
-                    "band": label,
-                    "n": len(group),
-                    "paid": sum(d["bid"] for d in group),
-                    "per_dollar": round(_ratio(group) or 0.0, 2),
-                }
-            )
-    return out
+    """Newcomers at or under CHEAP dollars against the dearer ones: how many, what they cost and what they gave."""
+    bands = ((f"$1-{CHEAP}", [d for d in picks if d["bid"] <= CHEAP]), (f"${CHEAP + 1}+", [d for d in picks if d["bid"] > CHEAP]))  # fmt: skip
+    return [{"band": label, **g} for label, group in bands if (g := _gave(group))]
 
 
 def _best(picks: Sequence[Row], names: Mapping[str, str]) -> list[Row]:
-    """The newcomers whose worth beat their price by the most."""
-    best = sorted((d for d in picks if d["value"] > d["bid"]), key=lambda d: -(d["value"] - d["bid"]))[:NEW_EXAMPLES]
-    return [{"season": d["season"], "name": names.get(d["pid"], d["pid"]), "pos": d["pos"], "club": d["club"],
-             "bid": d["bid"], "worth": round(d["worth"]), "manager": d["manager"]} for d in best]  # fmt: skip
+    """The cheap newcomers who gave the most points."""
+    best = sorted((d for d in picks if d["bid"] <= CHEAP and d["weekly"] > 0), key=lambda d: -d["weekly"])[
+        :NEW_EXAMPLES
+    ]
+    return [{**{k: d[k] for k in ("season", "pos", "club", "bid", "weekly", "manager")},
+             "name": names.get(d["pid"], d["pid"])} for d in best]  # fmt: skip
 
 
 def _flat(rows: Sequence[Row], key: str) -> list[Row]:
@@ -370,20 +342,20 @@ def _flat(rows: Sequence[Row], key: str) -> list[Row]:
     return [{**d, "season": r["season"]} for r in rows for d in r[key]]
 
 
-def _per_dollar(picks: Sequence[Row]) -> float:
-    return round(_ratio(picks) or 0.0, 2)
-
-
 def _shown_season(r: Row) -> Row:
     return {k: v for k, v in r.items() if k not in ("picks", "all")}
 
 
-def newcomers(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int, names: Mapping[str, str]) -> Row | None:
+def newcomers(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int, names: Mapping[str, str],
+              weekly: Mapping[str, Mapping[str, float]]) -> Row | None:  # fmt: skip
     """Players new to the league (no points the season before: signings, promoted clubs) in every draft that has a
     season before it. The projection cannot price them, having no games to project from; this is what the league's
-    newcomers have cost and been worth. None without such a draft."""
+    newcomers have cost and given. None without such a draft."""
     order = sorted(seasons)
-    found = (_newcomer_season(drafts, seasons, prev, s, teams) for prev, s in zip(order, order[1:], strict=False))
+    found = (
+        _newcomer_season(drafts, seasons, prev, s, teams, weekly.get(s, {}))
+        for prev, s in zip(order, order[1:], strict=False)
+    )
     rows = [r for r in found if r]
     if not rows:
         return None
@@ -392,7 +364,7 @@ def newcomers(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int, 
         "seasons": [_shown_season(r) for r in rows],
         "pos": _by_pos(picks),
         "price": _by_price(picks),
-        "all_per_dollar": _per_dollar(_flat(rows, "all")),
+        "all": _gave(_flat(rows, "all")),
         "best": _best(picks, names),
     }  # fmt: skip
 
@@ -447,37 +419,37 @@ def _cheap(drafts: Sequence[Row], season: str) -> list[str]:
 
 
 def _late_record(drafts: Sequence[Row], seasons: Mapping[str, Points], tests: Mapping[str, Row], ex: Sequence[Row],
-                 teams: int) -> list[Row]:  # fmt: skip
-    """The late-targets list each past draft would have had, against every cheap buy of that draft: what each group
-    came to."""
+                 teams: int, weekly: Mapping[str, Mapping[str, float]]) -> list[Row]:  # fmt: skip
+    """The late-targets list each past draft would have had, against every cheap buy of that draft: the points a week
+    each group gave."""
     out = []
-    came = lambda pids, value: auction_late.summary([value.get(p, 0.0) for p in pids])  # noqa: E731
+    came = lambda pids, points: auction_late.summary([points.get(p, 0.0) for p in pids])  # noqa: E731
     for season, t in tests.items():
         others = [o for s, o in tests.items() if s != season]
         known = _known_before(drafts, seasons, season, teams)
         listed = _listed_before(t, others, [e for e in ex if e["season"] != season], known) if known else []
         if listed:
-            value = worth(seasons[season], teams, t["money"])[0]
             cheap = _cheap(drafts, season)
-            out.append({"season": season, "listed": came(listed, value), "cheap": came(cheap, value)})
+            out.append({"season": season, "listed": came(listed, weekly[season]), "cheap": came(cheap, weekly[season])})
     return out
 
 
-def _worths(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int) -> dict[str, dict[str, float]]:
-    """Each drafted season's {pid: worth in dollars}."""
-    return {s: worth(pts, teams, _money(picks))[0] for s, pts in seasons.items() if (picks := _drafted(drafts, s))}
+def _weekly(drafts: Sequence[Row], seasons: Mapping[str, Points], season: str, weeks: int) -> dict[str, dict[str, float]]:  # fmt: skip
+    """Each drafted season's {pid: points a week}; `season` is the one still going, `weeks` gameweeks in."""
+    played = {s: weeks if s == season else projection.PAST_WEEKS for s in seasons if _drafted(drafts, s)}
+    return {s: {pid: pts / n for pid, (_, pts) in seasons[s].items()} for s, n in played.items()}
 
 
-def _story(rows: Sequence[Row], drafts: Sequence[Row], worths: Mapping[str, Mapping[str, float]], names: Mapping[str, str],
+def _story(rows: Sequence[Row], drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str],
            teams: int, size: int, budget: float, user: str) -> Row:  # fmt: skip
     """What past drafts say about this one: `curves` (kbp.analytics.auction_curves) and `late`, the plan for the end
     of the auction with next season's targets and what the live coach needs."""
-    curves = auction_curves.board(drafts, worths, names, rows)
+    curves = auction_curves.board(drafts, weekly, names, rows)
     usual = auction_curves.usual(curves["curves"], teams * size) if curves else []
     late = {
-        "targets": auction_late.targets(rows, auction_late.LISTED), "hit": auction_late.HIT,
+        "targets": auction_late.targets(rows, auction_late.LISTED), "hit": auction_late.STAR,
         "coach": auction_late.coach(rows, teams, size, budget, usual),
-        "history": auction_late.history(drafts, worths, size, budget, user),
+        "history": auction_late.history(drafts, weekly, size, budget, user),
     }  # fmt: skip
     return {"curves": curves, "late": late}
 
@@ -507,15 +479,16 @@ def board(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | Non
     size = _size(last)
     pool = sorted(rows, key=lambda r: -r["points"])[:POOL]
     names = {pid: p["name"] for pid, p in ahead["players"].items()}
-    story = _story(rows, drafts, _worths(drafts, seasons, teams), names, teams, size, budget, user)
-    story["late"]["record"] = _late_record(drafts, seasons, tests, ex, teams)
+    weekly = _weekly(drafts, seasons, season, ahead["through_gw"])
+    story = _story(rows, drafts, weekly, names, teams, size, budget, user)
+    story["late"]["record"] = _late_record(drafts, seasons, tests, ex, teams, weekly)
     return {
         **story,
         "season": next_label(season), "through_gw": ahead["through_gw"], "teams": teams, "budget": budget,
         "size": size, "money": round(money), "replacement": {p: round(v) for p, v in repl.items()},
-        "history": history(drafts, seasons, teams), "market": {k: fit[k] for k in ("examples", "typical_miss", "rank_corr")},
+        "history": history(drafts, weekly), "market": {k: fit[k] for k in ("examples", "typical_miss", "rank_corr")},
         "players": _shown(rows), "keepers": _keepers(rows), "model": model, "tested": auction_fair.tested(tests),
         "squad": squad(pool, budget, size), "stars": _stars(pool, budget, size), "buffer": BUFFER,
         "bands": list(BANDS),
-        "newcomers": newcomers(drafts, seasons, teams, names),
+        "newcomers": newcomers(drafts, seasons, teams, names, weekly),
     }  # fmt: skip

@@ -7,11 +7,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
-- **How the price falls** (Auction tab, `kbp.analytics.auction_curves`). Each draft's bids with a curve fitted to that
-  year alone, so its opening price, rate of fall and shape are its own; every buy placed in one of eight groups by
-  what it cost and what it returned (high cost and paid off, low cost and an epic bargain, and so on), counted by year
-  and by manager; the players overpaid for, safest or a bargain in every draft; and what happened when the room paid
-  a lot more for last year's success. The live coach now also says what the room has usually paid around this pick.
+- **How the price falls** (Auction tab, `kbp.analytics.auction_curves`). Money in, points out: each draft's bids with a
+  curve fitted to that year alone, so its opening price, rate of fall and shape are its own, above the points a week
+  the same players gave; every buy by price paid and points a week, in one of nine groups (high cost and a great
+  return, low cost and an epic bargain, and so on), counted by year and by manager; what each price usually buys, and
+  the players who fall short of it or beat it draft after draft; and what happened when the room paid a lot more for
+  last year's success. The live coach also says what the room has usually paid around this pick.
 - **The end of the auction** (Auction tab, `kbp.analytics.auction_late`). A plan that holds six places and $40-60 back
   until pick 120, a list of 20 late targets (outfield regulars the room should sell for $25 or less, most
   under-priced first), what each past draft still had to sell after that pick, and how a list made the same way would
@@ -210,6 +211,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **Auction returns are in points, not dollars.** Every card on the Auction tab that said what a buy returned in
+  dollars now says the points a week he gave: the price bands and positions, the walk-away rule's record, newcomers,
+  the hits after pick 120 (nine points a week or more) and the late list's record. The coach shows each player's
+  projected points a week.
 - **CI runs the tests on four machines at once.** The tests were 10-12 of a run's 13-15 minutes. `pytest --shard K/N`
   (`tests/shards.py`) deals them into groups of about equal length, each test in exactly one; the state check, replay
   and build run beside them. The last job keeps the name the merge rules require, fails if any part did, and holds

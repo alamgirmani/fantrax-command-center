@@ -96,12 +96,11 @@ def test_price_bands_have_closed_edges():
     assert ap.BANDS[0] == "$1-5" and ap.BANDS[-1] == "$301+" and len(ap.BANDS) == 6
 
 
-def test_returns_are_relative_to_the_drafts_average():
-    picks = [{"bid": 10, "pos": "D", "value": 30}, {"bid": 200, "pos": "F", "value": 100}]
-    r = ap.returns(picks)
-    assert r["base"] == round(130 / 210, 2) and r["picks"] == 2
-    assert r["bands"]["$6-25"] == pytest.approx(3 / (130 / 210)) and r["bands"]["$26-75"] is None
-    assert r["pos"]["D"] > 1 > r["pos"]["F"] and r["pos"]["G"] is None
+def test_returns_are_the_points_a_week_each_band_and_position_gave():
+    r = ap.returns([{"bid": 10, "pos": "D", "weekly": 8.0}, {"bid": 20, "pos": "D", "weekly": 4.0}, {"bid": 200, "pos": "F", "weekly": 9.0}])  # fmt: skip
+    assert r["picks"] == 3 and r["all"]["points"] == 7.0
+    assert r["bands"]["$6-25"] == {"n": 2, "paid": 15.0, "points": 6.0} and r["bands"]["$26-75"] is None
+    assert r["pos"]["D"]["points"] == 6.0 and r["pos"]["G"] is None
 
 
 def test_the_market_fit_recovers_a_plain_pricing_rule():
@@ -139,6 +138,11 @@ def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
 def test_the_board_prices_next_season_and_shows_each_drafts_returns(b):
     assert b["season"] == "2027-28" and b["size"] == SIZE and b["through_gw"] == 13
     assert [h["season"] for h in b["history"]] == list(SEASONS)
+    now = b["history"][-1]
+    played = {pid: pts / 13 for pid, (_, pts) in SEASONS["2026-27"].items()}  # this season is 13 gameweeks in
+    drafted = [played.get(d["pid"], 0.0) for d in DRAFTS if d["season"] == "2026-27"]
+    assert now["all"]["points"] == pytest.approx(sum(drafted) / len(drafted))
+    assert sum(g["n"] for g in now["bands"].values() if g) == now["picks"] == len(drafted)
     assert b["market"]["examples"] == 2 * TEAMS * SIZE
     rows = b["players"]
     assert [r["edge"] for r in rows] == sorted((r["edge"] for r in rows), reverse=True)
@@ -208,16 +212,20 @@ def test_newcomers_are_the_players_with_no_points_the_season_before():
             "bid": 80,
         },
     ]
-    n = ap.newcomers(DRAFTS + new, seasons, TEAMS, {"N1": "Cheap Find", "N2": "Dear Flop"})
+    weekly = ap._weekly(DRAFTS + new, seasons, "2026-27", 10)
+    n = ap.newcomers(DRAFTS + new, seasons, TEAMS, {"N1": "Cheap Find", "N2": "Dear Flop"}, weekly)
     last = n["seasons"][-1]
     assert [s["season"] for s in n["seasons"]] == ["2025-26", "2026-27"] and n["seasons"][0]["bought"] == 0
     assert last["bought"] == 2 and last["paid"] == 83 and last["new_starters"] == 1 and last["new_starters_bought"] == 1
     cheap, dear = n["price"]
     assert cheap["band"] == "$1-25" and cheap["n"] == 1 and dear["band"] == "$26+" and dear["n"] == 1
-    assert cheap["per_dollar"] > n["all_per_dollar"] > dear["per_dollar"]
-    assert [b["name"] for b in n["best"]] == ["Cheap Find"]  # only buys worth more than they cost
-    assert set(n["pos"]) == {"D", "F"} and n["pos"]["F"]["paid_off"] == 0
-    assert ap.newcomers(DRAFTS, {"2026-27": SEASONS["2026-27"]}, TEAMS, {}) is None  # no season before
+    assert (cheap["paid"], cheap["points"]) == (3, 40.0) and (dear["paid"], dear["points"]) == (80, 3.0)
+    assert (
+        last["gave"]["points"] == 21.5 and n["seasons"][0]["gave"] is None and n["all"]["n"] == len(DRAFTS) * 2 // 3 + 2
+    )
+    assert [b["name"] for b in n["best"]] == ["Cheap Find"]  # only the cheap ones
+    assert set(n["pos"]) == {"D", "F"} and n["pos"]["F"]["points"] == 3.0
+    assert ap.newcomers(DRAFTS, {"2026-27": SEASONS["2026-27"]}, TEAMS, {}, {}) is None  # no season before
 
 
 def test_the_card_explains_newcomers(b):
@@ -232,7 +240,7 @@ def _cases(slope: float, n: int = 200, noise: float = 60.0) -> list[dict]:
     rng = np.random.default_rng(4)
     margin = np.linspace(-90, 200, n)
     finish = slope * margin - 20 + rng.normal(0, noise, n)
-    return [{"pid": f"p{i}", "margin": float(m), "finish": float(f), "worth": max(float(f), 0.0), "bid": 0.0}
+    return [{"pid": f"p{i}", "margin": float(m), "finish": float(f), "worth": max(float(f), 0.0), "weekly": float(f) / 38 + 6, "bid": 0.0}
             for i, (m, f) in enumerate(zip(margin, finish, strict=True))]  # fmt: skip
 
 
@@ -263,13 +271,13 @@ def test_the_record_prices_each_draft_from_the_others_only():
     drafts = {"a": draft(0.6), "b": draft(0.9)}
     rows = af.tested(drafts)
     assert [r["season"] for r in rows] == ["a", "b"]
-    assert all(r["under"]["per_dollar"] > r["over"]["per_dollar"] for r in rows)
+    assert all(r["under"]["paid"] < r["over"]["paid"] and r["under"]["points"] for r in rows)
     assert all(r["under"]["n"] + r["over"]["n"] == 200 for r in rows)
     drafts["b"]["cases"] = [{**c, "finish": 0.0, "worth": 0.0} for c in drafts["b"]["cases"]]
     again = af.tested(drafts)
     assert again[0] != rows[0]  # a is priced from b
     assert af.tested({"a": draft(0.6)}) == []  # no other draft to learn from
-    assert af._side([]) == {"n": 0, "paid": 0, "per_dollar": None}
+    assert af._side([]) == {"n": 0, "paid": None, "points": None}
 
 
 def test_past_cases_set_each_projection_against_the_season_that_followed():
@@ -310,8 +318,8 @@ def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the
 def test_the_card_shows_the_rules_record(b):
     html = _card(b)
     assert "Does it work?" in html and "in 2026-27 so far, players bought at or under" in html
-    empty = {"n": 0, "paid": 0, "per_dollar": None}
-    assert "<b>&mdash;</b> (0 bought)" in _card({**b, "tested": [{"season": "x", "under": empty, "over": empty}]})
+    empty = {"n": 0, "paid": None, "points": None}
+    assert "(0 bought) <b>&mdash;</b>" in _card({**b, "tested": [{"season": "x", "under": empty, "over": empty}]})
 
 
 def test_next_season_facts_come_from_the_overrides_and_must_be_a_share(tmp_path):
