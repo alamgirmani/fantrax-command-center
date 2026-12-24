@@ -31,26 +31,15 @@ def b():
     return pf.board(WEEKS, LAST, [f"GW{w}" for w in range(1, 15)])
 
 
-def test_a_span_is_the_difference_of_two_cumulative_exports():
-    assert pf._span(WEEKS, "p0", 0, 2) == (WEEKS[1]["p0"]["FPts"], 2.0)  # noqa: SLF001
-    assert pf._span(WEEKS, "p0", 2, 4)[1] == 2.0 and pf._span(WEEKS, "nobody", 0, 4) is None  # noqa: SLF001
-
-
-def test_cases_need_a_run_behind_and_the_weeks_after_played():
-    rows = pf.cases(WEEKS, {})
-    assert {r["t"] for r in rows} == set(range(pf.FIRST, 14 - pf.AHEAD + 1)) and len(rows) == 60 * 5
-    assert all(r["last"] is None for r in rows)
-
-
-def test_the_fit_finds_runs_do_not_carry_on(b):
+def test_runs_are_found_and_listed_biggest_first(b):
+    # the fit finds runs do not carry on
     assert b["cases"] == 300 and b["weeks"] == [6, 10] and b["through"] == "GW14"
     assert b["coef"]["prior"] is not None and len(b["coef"]["prior"]) == 4
     assert b["coef"]["base"][2] < 0.5  # under half of a run carries on
     assert b["hot"]["gap"] >= pf.HOT and b["hot"]["after"] < b["hot"]["gap"] / 2
     assert b["holdout"]["season"] > 0 and b["holdout"]["fit_through"] in range(6, 11)
 
-
-def test_the_lists_hold_the_runs_now_biggest_first(b):
+    # the lists hold the runs now biggest first
     hot = b["hot_now"]
     assert (
         hot
@@ -68,8 +57,16 @@ def test_the_lists_hold_the_runs_now_biggest_first(b):
         r["expected"] == pytest.approx(pf.expect(b["coef"], r["season"], r["form"], r["last"]), abs=0.05) for r in hot
     )
 
+    # a span is the difference of two cumulative exports
+    assert pf._span(WEEKS, "p0", 0, 2) == (WEEKS[1]["p0"]["FPts"], 2.0)  # noqa: SLF001
+    assert pf._span(WEEKS, "p0", 2, 4)[1] == 2.0 and pf._span(WEEKS, "nobody", 0, 4) is None  # noqa: SLF001
 
-def test_no_board_before_a_run_can_be_tested():
+    # cases need a run behind and the weeks after played
+    rows = pf.cases(WEEKS, {})
+    assert {r["t"] for r in rows} == set(range(pf.FIRST, 14 - pf.AHEAD + 1)) and len(rows) == 60 * 5
+    assert all(r["last"] is None for r in rows)
+
+    # no board before a run can be tested
     assert pf.board(WEEKS[:8], LAST, []) is None
 
 
@@ -77,13 +74,13 @@ def _card(f):
     return ENV.get_template("player_form.html.j2").render(f=f)
 
 
-def test_the_card_shows_the_measure_and_the_runs(b):
+def test_the_card_shows_the_runs_or_says_why_not(b):
+    # the card shows the measure and the runs
     html = _card(b)
     assert "is the run real?" in html and "Running hot now" in html and "Running cold now" in html
     assert f"{b['cases']} cases" in html
 
-
-def test_the_card_has_an_empty_state():
+    # the card has an empty state
     assert "Nothing to test yet" in _card(None)
 
 

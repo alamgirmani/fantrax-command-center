@@ -15,35 +15,38 @@ def _squad(points):
     )
 
 
-def test_the_hindsight_xi_respects_the_position_caps():
+def test_the_hindsight_xi_and_its_gap():
+    # the hindsight xi respects the position caps
     # six strong defenders: only five may start, so the sixth (9) loses to the weaker midfielders and forward
     pids, pts, pos = _squad([("G", 5), ("G", 8)] + [("D", 10)] * 5 + [("D", 9), ("M", 2), ("M", 2), ("M", 2), ("M", 2)])
     pids.append(Pid("f")), pts.update({Pid("f"): 1}), pos.update({Pid("f"): "F"})
     assert flips.hindsight_best(pts, pos, pids) == 8 + 50 + 4 * 2 + 1
 
-
-def test_no_keeper_or_too_few_outfielders_is_no_xi():
+    # no keeper or too few outfielders is no xi
     pids, pts, pos = _squad([("D", 5)] * 10)
     assert flips.hindsight_best(pts, pos, pids) is None
     pids, pts, pos = _squad([("G", 5)] + [("D", 5)] * 9)
     assert flips.hindsight_best(pts, pos, pids) is None
 
-
-def test_the_gap_is_shrunk_by_how_much_the_data_can_vouch_for():
+    # the gap is shrunk by how much the data can vouch for
     a, b, c = Manager("A"), Manager("B"), Manager("C")
     leaks = {a: [30.0, 34.0, 26.0, 30.0], b: [10.0, 14.0, 6.0, 10.0], c: [20.0, 24.0, 16.0, 20.0]}
     gap = flips.leak_gap(leaks, a)
     assert gap is not None and gap["leak"] == 30.0 and gap["league"] == 20.0
     assert 0 < gap["weight"] < 1 and gap["gap"] == round(10.0 * gap["weight"], 1)
 
-
-def test_too_few_weeks_or_pure_noise_moves_nothing():
+    # too few weeks or pure noise moves nothing
     a, b, c = Manager("A"), Manager("B"), Manager("C")
     assert flips.leak_gap({a: [30.0, 10.0]}, a) is None
     noise = {a: [10.0, 30.0, 20.0], b: [30.0, 10.0, 20.0], c: [20.0, 10.0, 30.0]}  # same mean: no true spread
     gap = flips.leak_gap(noise, a)
     assert gap is not None and gap["weight"] == 0.0 and gap["gap"] == 0.0
     assert flips.leak_gap({a: [10.0, 20.0, 30.0], b: [5.0]}, a)["weight"] == 0.0  # too few managers to compare
+
+    # win chance follows the gap in expected points
+    mine, theirs = _xi(8.0), _xi(7.0)
+    assert matchup_sim.win_chance(mine, range(11), theirs) == 1.0
+    assert matchup_sim.win_chance(theirs, range(11), mine) == 0.0
 
 
 def test_the_live_fixture_has_verified_leaks_for_every_manager(state, players, lg):
@@ -54,12 +57,6 @@ def test_the_live_fixture_has_verified_leaks_for_every_manager(state, players, l
 
 def _xi(mean):
     return [{"pos": p, "mean": mean, "p_play": 1.0, "sd": 0.1} for p in ["G"] + ["D"] * 4 + ["M"] * 4 + ["F"] * 2]
-
-
-def test_win_chance_follows_the_gap_in_expected_points():
-    mine, theirs = _xi(8.0), _xi(7.0)
-    assert matchup_sim.win_chance(mine, range(11), theirs) == 1.0
-    assert matchup_sim.win_chance(theirs, range(11), mine) == 0.0
 
 
 def test_habit_odds_are_none_without_enough_verified_weeks(monkeypatch):

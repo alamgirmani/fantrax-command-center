@@ -23,7 +23,8 @@ SCORES = {
 }
 
 
-def test_scoreboard_reads_level_spread_form_and_place():
+def test_the_scores_and_meetings_are_read():
+    # scoreboard reads level spread form and place
     s = no.scoreboard(SCORES, ME)
     assert s["weeks"] == 3 and s["average"] == 90.0 and s["spread"] == 10.0
     assert s["best"] == {"gw": "GW1", "pts": 100.0} and s["worst"] == {"gw": "GW2", "pts": 80.0}
@@ -31,8 +32,7 @@ def test_scoreboard_reads_level_spread_form_and_place():
     assert [w["pts"] for w in s["series"]] == [100.0, 80.0, 90.0]
     assert no.scoreboard({"GW1": {ME: 5.0}}, ME)["spread"] is None  # one week has no spread
 
-
-def test_meetings_lists_only_games_between_the_two():
+    # meetings lists only games between the two
     m = {
         "GW1": [_matchup("GW1", ME, OPP, 100.0, 80.0), _matchup("GW1", "C", "D", 1.0, 2.0)],
         "GW2": [_matchup("GW2", OPP, ME, 90.0, 90.0)],
@@ -43,8 +43,7 @@ def test_meetings_lists_only_games_between_the_two():
         {"gw": "GW2", "mine": 90.0, "theirs": 90.0, "result": "D"},
     ]
 
-
-def test_history_odds_follow_the_gap_and_the_spread():
+    # history odds follow the gap and the spread
     even = {"average": 90.0, "spread": 20.0}
     assert no.history_odds(even, even) == pytest.approx(0.5)
     assert no.history_odds({"average": 100.0, "spread": 20.0}, even) > 0.6
@@ -53,8 +52,7 @@ def test_history_odds_follow_the_gap_and_the_spread():
         no.history_odds({"average": 95.0, "spread": 0.0}, {"average": 90.0, "spread": 0.0}) == 0.5
     )  # no spread: no odds
 
-
-def test_fixture_reads_only_a_coming_fixture():
+    # fixture reads only a coming fixture
     assert no._fixture({"Opponent": "@BOU Wed 9:15PM"}) == {"venue": "A", "club": "BOU", "day": "Wed"}
     assert no._fixture({"Opponent": "FUL Thu 9:00PM"}) == {"venue": "H", "club": "FUL", "day": "Thu"}
     assert no._fixture({"Opponent": "BRF 0<br/>@BHA 2 F"}) is None  # a played result is not a fixture
@@ -66,7 +64,8 @@ def _p(pid, pos, exp, mean=None, p=0.9, **extra):
             **extra}  # fmt: skip
 
 
-def test_xi_view_orders_by_line_and_totals_by_line():
+def test_the_level_and_the_xi_add_up():
+    # xi view orders by line and totals by line
     players = [
         _p("m1", "M", 7.0),
         _p("g1", "G", 6.0),
@@ -78,8 +77,7 @@ def test_xi_view_orders_by_line_and_totals_by_line():
     assert v["players"] == ["g1", "d1", "d2", "m1", "f1"] and v["total"] == 30.0
     assert v["lines"] == {"G": 6.0, "D": 13.0, "M": 7.0, "F": 4.0} and v["risks"] == ["d2"]
 
-
-def test_the_level_offset_moves_every_player_by_the_same_amount():
+    # the level offset moves every player by the same amount
     def squad():  # a legal squad whose best XI projects 11 * 6 = 66
         return [_p(f"{pos}{i}", pos, 6.0, p=1.0) for pos, n in (("G", 1), ("D", 5), ("M", 5)) for i in range(n)]
 
@@ -89,8 +87,7 @@ def test_the_level_offset_moves_every_player_by_the_same_amount():
     assert {p["mean"] for p in moved} == {7.0} and moved[0]["exp"] == pytest.approx(7.0)
     assert no.level_offset({}, 77.0) == 0.0
 
-
-def test_the_level_offset_lands_on_the_target_when_starters_may_not_play():
+    # the level offset lands on the target when starters may not play
     half = [_p(f"{pos}{i}", pos, 6.0, p=0.5) for pos, n in (("G", 1), ("D", 5), ("M", 5)) for i in range(n)]
     offset = no.level_offset({"A": half}, 44.0)  # projects 11 * 6 * 0.5 = 33: 11 short, over 5.5 games played
     assert offset == pytest.approx(2.0)
@@ -157,13 +154,13 @@ def report(season):
     return no.board(season)
 
 
-def test_the_board_names_the_opponent_the_cycle_gives(report, state, season):
+def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden):
+    # the board names the opponent the cycle gives
     cycle = schedule.fixture_cycle(state["matchups"])
     assert report["gw"] == "GW10" and report["me"]["manager"] == season.league.user_team
     assert report["opponent"]["manager"] == schedule.opponent(cycle, 10, season.league.user_team)
 
-
-def test_both_best_xis_are_legal_and_the_odds_are_probabilities(report):
+    # both best xis are legal and the odds are probabilities
     for side in ("me", "opponent"):
         xi = {p["pid"]: p for p in report[side]["players"] if p["in_xi"]}
         assert (
@@ -176,10 +173,12 @@ def test_both_best_xis_are_legal_and_the_odds_are_probabilities(report):
     assert 0 < report["odds"]["player_model"] < 1 and 0 < report["odds"]["history"] < 1
     assert report["lineup"]["p_win_xi"] >= report["lineup"]["p_expected"]
 
-
-def test_players_are_listed_with_the_xi_first(report):
+    # players are listed with the xi first
     flags = [p["in_xi"] for p in report["opponent"]["players"]]
     assert flags == sorted(flags, reverse=True)
+
+    # the gw9 board matches its golden
+    golden("next_opponent_gw9", report)
 
 
 def test_the_board_is_none_without_a_fixture_cycle_or_after_the_season(season):
@@ -196,18 +195,14 @@ def test_the_board_is_none_without_a_fixture_cycle_or_after_the_season(season):
     assert no.board(over) is None
 
 
-def test_the_gw9_board_matches_its_golden(report, golden):
-    golden("next_opponent_gw9", report)
-
-
-def test_the_tab_renders_both_squads_and_each_read(report, season, board_data):
+def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
+    # the tab renders both squads and each read
     html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, board_data)
-    assert 'id="tab-opponent"' in html and "Their squad" in html and "Your squad" in html
+    assert 'id="tab-opponent"' in html and "Their squad" in html and "Your whole squad, bench included" in html
     assert report["opponent"]["manager"] in html and "The read on your next opponent" in html
     assert all(p["name"] in html for p in report["opponent"]["players"])
 
-
-def test_the_tab_without_a_report_says_what_it_needs(season, board_data):
+    # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
     html = page(season, {**board_data, "next_opponent": None})
     assert "Needs the fixture cycle" in html and "Their squad" not in html

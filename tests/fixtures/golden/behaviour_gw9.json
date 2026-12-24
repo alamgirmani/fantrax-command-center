@@ -318,6 +318,116 @@
     "scored": 115,
     "threshold": 10.0
   },
+  "kinds": {
+    "groups": [
+      {
+        "average": 87.29166666666666,
+        "managers": [
+          "Masters xi",
+          "TrustTheProcessFC"
+        ],
+        "name": "Busy, and pays"
+      },
+      {
+        "average": 88.85185185185185,
+        "managers": [
+          "Emperors United",
+          "Feviquick 11",
+          "Grey Wardens"
+        ],
+        "name": "Busy, on free players"
+      },
+      {
+        "average": 98.30555555555556,
+        "managers": [
+          "Goal Digger's XI",
+          "Pontifex \u269c\ufe0f",
+          "Building Contrect"
+        ],
+        "name": "Few moves, paid for"
+      },
+      {
+        "average": 90.56944444444446,
+        "managers": [
+          "Red Pichu1117",
+          "Sutta_Vada_London"
+        ],
+        "name": "Few moves, mostly free"
+      }
+    ],
+    "managers": [
+      {
+        "average": 88.05555555555556,
+        "manager": "Emperors United",
+        "moves": 18,
+        "paid": 0.44
+      },
+      {
+        "average": 86.63888888888889,
+        "manager": "Feviquick 11",
+        "moves": 20,
+        "paid": 0.45
+      },
+      {
+        "average": 104.27777777777777,
+        "manager": "Goal Digger's XI",
+        "moves": 14,
+        "paid": 0.71
+      },
+      {
+        "average": 91.86111111111111,
+        "manager": "Grey Wardens",
+        "moves": 57,
+        "paid": 0.51
+      },
+      {
+        "average": 89.80555555555556,
+        "manager": "Masters xi",
+        "moves": 20,
+        "paid": 0.85
+      },
+      {
+        "average": 97.97222222222223,
+        "manager": "Pontifex \u269c\ufe0f",
+        "moves": 14,
+        "paid": 0.71
+      },
+      {
+        "average": 87.41666666666667,
+        "manager": "Red Pichu1117",
+        "moves": 16,
+        "paid": 0.5
+      },
+      {
+        "average": 93.72222222222223,
+        "manager": "Sutta_Vada_London",
+        "moves": 1,
+        "paid": 0.0
+      },
+      {
+        "average": 84.77777777777777,
+        "manager": "TrustTheProcessFC",
+        "moves": 34,
+        "paid": 0.62
+      },
+      {
+        "average": 92.66666666666667,
+        "manager": "Building Contrect",
+        "moves": 17,
+        "paid": 0.53
+      }
+    ],
+    "middle": [
+      17.5,
+      0.52
+    ],
+    "names": [
+      "Busy, and pays",
+      "Busy, on free players",
+      "Few moves, paid for",
+      "Few moves, mostly free"
+    ]
+  },
   "low_budget": 25,
   "market": {
     "contested": 20,

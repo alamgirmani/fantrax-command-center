@@ -33,14 +33,14 @@ def _small(monkeypatch):
     monkeypatch.setattr(season_projection, "SIMS", 200)
 
 
-def test_the_share_trusted_builds_up_week_by_week_and_never_exceeds_the_central_estimate():
+def test_skill_builds_up_and_is_compared_season_to_season():
+    # the share trusted builds up week by week and never exceeds the central estimate
     path = skill_history.path(_league(12))
     assert [p["gw"] for p in path] == list(range(2, 13))
     assert all(0 <= p["weight"] <= p["central"] <= 1 for p in path)
     assert path[-1]["weight"] > path[0]["weight"]  # more weeks, more of the gap vouched for
 
-
-def test_a_past_season_is_measured_tested_and_compared_with_the_next():
+    # a past season is measured tested and compared with the next
     past = {"2025-26": _league(12, base=(118.0, 101.0, 92.0, 69.0))}
     b = skill_history.board("2026-27", _league(9), past)
     assert b["season"] == "2026-27" and b["now"]["weeks"] == 9
@@ -54,8 +54,7 @@ def test_a_past_season_is_measured_tested_and_compared_with_the_next():
         {"from": "2025-26", "to": "2026-27", "teams": 4, "r": pytest.approx(1.0, abs=0.05)}
     ]  # same order
 
-
-def test_nothing_until_the_season_can_be_measured_and_no_carry_over_without_shared_teams():
+    # nothing until the season can be measured and no carry over without shared teams
     assert skill_history.board("2026-27", _league(1), {"2025-26": _league(12)}) is None
     renamed = {"2025-26": _league(12, names=["W", "X", "Y", "Z"])}
     assert skill_history.board("2026-27", _league(9), renamed)["carry"] == []

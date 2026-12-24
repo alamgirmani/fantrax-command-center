@@ -1,12 +1,15 @@
 import json
+import re
 
 import pytest
 
 from kbp import build
 from kbp.paths import ROOT
+from kbp.render import command_center
 
 
-def test_module_closure_follows_imports():
+def test_the_targets_are_listed_in_dependency_order_with_their_inputs():
+    # module closure follows imports
     names = {p.name for p in build.module_closure("kbp.analytics.behaviour_board")}
     assert {
         "behaviour_board.py",
@@ -19,13 +22,23 @@ def test_module_closure_follows_imports():
     } <= names
     assert "wire_board.py" not in names  # another board's code is not an input here
 
-
-def test_a_tab_depends_on_its_boards_not_their_code():
+    # a tab depends on its boards not their code
     tab = next(t for t in build.targets() if t.name == "tab:swot_behavior")
     assert tab.after == ["data:edge_lab", "data:edge_form", "data:player_science"]
     names = {p.name for p in build.module_closure(tab.module)}
     assert "swot_behavior.py" in names and "edge_lab.py" in names  # imported for its wording note
     assert "behaviour_board.py" not in names
+
+    # every tab target declares state as input
+    for t in build.targets():
+        if t.name.startswith("tab:") or t.name.startswith("data:"):
+            assert build.STATE_REL in t.data
+
+    # the target graph is acyclic and listed in dependency order
+    seen = set()
+    for t in build.targets():
+        assert set(t.after) <= seen, f"{t.name} consumes {set(t.after) - seen}, which is not built before it"
+        seen.add(t.name)
 
 
 def test_a_changed_file_changes_the_hash(tmp_path, monkeypatch):
@@ -34,12 +47,6 @@ def test_a_changed_file_changes_the_hash(tmp_path, monkeypatch):
     assert build.hash_inputs([f]) == before  # stable
     monkeypatch.setattr(build, "sha256_file", lambda p: "different")
     assert build.hash_inputs([f]) != before
-
-
-def test_every_tab_target_declares_state_as_input():
-    for t in build.targets():
-        if t.name.startswith("tab:") or t.name.startswith("data:"):
-            assert build.STATE_REL in t.data
 
 
 def test_write_atomic_leaves_no_temp_file(tmp_path):
@@ -54,13 +61,56 @@ def _quiet(*_):
     return None
 
 
-def test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one():
+def test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one(monkeypatch):
     build.build_targets(log=_quiet)
     assert set(build.build_targets(log=_quiet).values()) == {"skipped"}
+    ts = build.targets()
+    for t in ts:
+        t.fn = lambda out=t.out: out.read_text(encoding="utf-8")  # what it built before: only the choice is tested here
+    monkeypatch.setattr(build, "targets", lambda: ts)
     assert set(build.build_targets(log=_quiet, force=True).values()) == {"built"}
 
 
-def test_a_changed_input_rebuilds_its_card_and_everything_built_on_it(monkeypatch):
+def test_the_built_shell_is_whole_stamped_and_passes_the_guards():
+    from kbp.guards import check_guards
+
+    build.build_targets(log=_quiet)
+    for t in build.targets():
+        assert t.out.exists(), t.name
+    manifest = build.stamp_shell()
+    html = build.SHELL_PATH.read_text(encoding="utf-8")
+    assert build.BUILD_STAMP_TOKEN not in html and check_guards(html)
+    assert manifest["through_gw"] in range(1, 40) and f"data through GW{manifest['through_gw']}" in html
+    assert build.MANIFEST.exists() and build.stamp_shell()["built_at"] == manifest["built_at"]  # nothing changed since
+
+
+def test_the_built_page_is_accessible_and_has_no_dead_hooks():
+    page = build.SHELL_PATH.read_text(encoding="utf-8")  # the one the test above built
+    # tabs follow the aria tab pattern
+    buttons = re.findall(r'<button class="main-tab-btn"[^>]*>', page)
+    assert len(buttons) == len(command_center.NAV_TABS)
+    assert 'role="tablist"' in page
+    for b in buttons:
+        key = re.search(r'data-tab="(\w+)"', b).group(1)
+        assert 'role="tab"' in b and f'id="tabbtn-{key}"' in b and f'aria-controls="tab-{key}"' in b
+        assert 'aria-selected="false"' in b  # the script selects the landing tab
+        panel = re.search(rf'<section id="tab-{key}"[^>]*>', page).group(0)
+        assert 'role="tabpanel"' in panel and f'aria-labelledby="tabbtn-{key}"' in panel
+
+    # tabs are keyboard navigable
+    for key in ("ArrowRight", "ArrowLeft", "Home", "End"):
+        assert f"'{key}'" in page
+
+    # theme button names the mode it switches to from the real theme
+    assert '<button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>' in page
+    assert "prefers-color-scheme: dark" in page  # the label follows the system theme, not a fixed string
+    assert "syncToggle()" in page
+
+    # no empty tab init hooks remain
+    assert "initTab_" not in page and "INIT_FN" not in page
+
+
+def test_only_what_changed_is_rebuilt_and_leftovers_go():
     build.build_targets(log=_quiet)
     extra = ROOT / "data" / "forecasts" / "a_new_week.json"
     extra.parent.mkdir(parents=True, exist_ok=True)
@@ -69,23 +119,13 @@ def test_a_changed_input_rebuilds_its_card_and_everything_built_on_it(monkeypatc
         result = build.build_targets(log=_quiet)
     finally:
         extra.unlink()
-    built = {n for n, v in result.items() if v == "built"}
-    assert built == {"data:forecast_record", "tab:next_opponent", "shell"}
-
-
-def test_a_lost_output_is_rebuilt_even_when_its_stamp_matches():
-    build.build_targets(log=_quiet)
-    (build.DATA_OUT / "edge_lab.json").unlink()
-    assert build.build_targets(log=_quiet)["data:edge_lab"] == "built"
-
-
-def test_outputs_no_current_card_produces_are_deleted():
-    build.build_targets(log=_quiet)
+    assert {n for n, v in result.items() if v == "built"} == {"data:forecast_record", "tab:next_opponent", "shell"}
+    (build.DATA_OUT / "edge_lab.json").unlink()  # lost, though its stamp still matches
     leftover, stamp = build.DATA_OUT / "a_card_no_longer_built.json", build.STAMPS / "data_gone.sha"
     build.write_atomic(leftover, "{}")
     build.write_atomic(stamp, "x")
     lines: list[str] = []
-    build.build_targets(log=lines.append)
+    assert build.build_targets(log=lines.append)["data:edge_lab"] == "built"
     assert not leftover.exists() and not stamp.exists()
     assert "  removed data/a_card_no_longer_built.json: no current card produces it" in lines
 
@@ -104,12 +144,13 @@ def test_a_card_that_reads_an_undeclared_file_fails_the_build_and_leaves_no_stam
         return ts
 
     monkeypatch.setattr(build, "targets", with_a_sneaky_board)
+    (build.DATA_OUT / "edge_lab.json").unlink()  # so that it is built again
     with pytest.raises(read_guard.UndeclaredRead):
-        build.build_targets(log=_quiet, force=True)
+        build.build_targets(log=_quiet)
     assert not (build.STAMPS / "data_edge_lab.sha").exists()
     monkeypatch.setattr(build, "_fresh_state", lambda log, force=False: True)
     lines: list[str] = []
-    assert build.run(tests=False, verify_browser=False, log=lines.append, force=True) is False
+    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
     sneaky.unlink()
     assert any("build FAILED: data:edge_lab read files it does not declare: data/undeclared.csv" in x for x in lines)
 
@@ -160,57 +201,35 @@ def test_the_state_is_folded_from_checkpoints_and_force_drops_them(monkeypatch, 
     build.write_atomic(build.STATE_PATH, json.dumps(state))  # leave the frozen state as it was
 
 
-def test_a_replay_gap_or_stale_input_refuses_the_build_and_deletes_old_cards(monkeypatch):
-    from kbp import replay
+def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
+    from kbp import verify
 
-    build.build_targets(log=lambda *_: None)
-    real = replay.replay
-
-    def gap(lg, **kw):
-        r = real(lg, through=1)
-        r.stopped_at, r.reason = "GW2", "no raw folder"
-        return r
-
-    monkeypatch.setattr(replay, "replay", gap)
-    monkeypatch.setattr(build, "build_targets", lambda **_: pytest.fail("must not build on stale inputs"))
+    page = tmp_path / "good.html"
+    page.write_text(
+        "<html><body>" + "<button role=tab>t</button>" * verify.MIN_TABS + "</body></html>", encoding="utf-8"
+    )
     lines: list[str] = []
-    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
-    assert any("REFUSED: stale inputs" in line for line in lines) and any("stopped at GW2" in line for line in lines)
-    assert not build.DATA_OUT.exists() and not build.SHELL_PATH.exists()
-    monkeypatch.setattr(build, "rebuild_state", lambda log=print, force=False: 9)
-    monkeypatch.setattr(build, "freshness_problems", lambda through: ["GW10 is finished"])
+    assert verify.verify(page, log=lines.append)
+    assert f"PASS: {verify.MIN_TABS} tabs" in lines[-1]
+
+    page = tmp_path / "broken.html"
+    page.write_text(
+        "<html><body><button role=tab>one</button><script>throw new Error('boom')</script></body></html>",
+        encoding="utf-8",
+    )
     lines.clear()
-    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
-    assert "    GW10 is finished" in lines
+    assert not verify.verify(page, log=lines.append)
+    assert f"expected {verify.MIN_TABS} nav tabs, found 1" in lines[0]
 
-
-def test_every_target_writes_its_output():
-    build.build_targets(log=lambda *_: None)
-    for t in build.targets():
-        assert t.out.exists(), t.name
-
-
-def test_stamp_shell_writes_a_footer_and_a_manifest_and_leaves_no_token():
-    build.build_targets(log=lambda *_: None)
-    manifest = build.stamp_shell()
-    html = build.SHELL_PATH.read_text(encoding="utf-8")
-    assert build.BUILD_STAMP_TOKEN not in html
-    assert manifest["through_gw"] in range(1, 40) and f"data through GW{manifest['through_gw']}" in html
-    assert build.MANIFEST.exists()
-
-
-def test_manifest_keeps_its_build_time_when_nothing_changed():
-    build.build_targets(log=lambda *_: None)
-    first = build.stamp_shell()
-    assert build.stamp_shell()["built_at"] == first["built_at"]
-
-
-def test_the_built_shell_passes_the_guards():
-    from kbp.guards import check_guards
-
-    build.build_targets(log=lambda *_: None)
-    build.stamp_shell()
-    assert check_guards(build.SHELL_PATH.read_text(encoding="utf-8"))
+    page.write_text(
+        "<html><body>"
+        + "<button role=tab>t</button>" * verify.MIN_TABS
+        + "<script>throw new Error('boom')</script></body></html>",
+        encoding="utf-8",
+    )
+    lines.clear()
+    assert not verify.verify(page, log=lines.append)
+    assert any("boom" in line for line in lines)
 
 
 def _fast_run(log=print):
@@ -254,13 +273,6 @@ def test_the_footer_says_so_when_the_tree_was_dirty():
     m = {"built_at": "2026-11-05T00:00:00Z", "git_commit": "abc1234", "git_dirty": True, "through_gw": 9, "inputs": {}}
     assert "(uncommitted changes)" in build.footer_line(m)
     assert "(uncommitted changes)" not in build.footer_line({**m, "git_dirty": False})
-
-
-def test_the_target_graph_is_acyclic_and_listed_in_dependency_order():
-    seen = set()
-    for t in build.targets():
-        assert set(t.after) <= seen, f"{t.name} consumes {set(t.after) - seen}, which is not built before it"
-        seen.add(t.name)
 
 
 MANIFEST: build.Manifest = {
@@ -352,14 +364,14 @@ def test_run_checks_the_browser_on_every_build(monkeypatch):
     assert lines[-1].startswith("=== build FAILED verification")
 
 
-def test_a_roster_lock_for_a_played_gameweek_is_flagged():
+def test_a_missing_or_old_lineup_is_flagged():
+    # a roster lock for a played gameweek is flagged
     assert build.stale_lock_warning(None, 12) is None
     assert build.stale_lock_warning(13, 12) is None  # the lock for the coming week: current
     warning = build.stale_lock_warning(10, 12)
     assert warning is not None and "GW10" in warning and "rosters_gw13" in warning
 
-
-def test_a_lineup_log_short_of_the_last_gameweek_played_warns():
+    # a lineup log short of the last gameweek played warns
     assert build.stale_lineup_log_warning(13, 13) is None
     assert build.stale_lineup_log_warning(14, 13) is None  # edits for the coming week are already in
     short = build.stale_lineup_log_warning(11, 13)
@@ -383,3 +395,27 @@ def test_the_lineup_log_reach_is_its_newest_gameweek(tmp_path, monkeypatch):
     assert build.lineup_log_reach() == 8
     monkeypatch.setattr(replay, "find_lineup_log", lambda: None)
     assert build.lineup_log_reach() is None
+
+
+def test_a_replay_gap_or_stale_input_refuses_the_build_and_deletes_old_cards(monkeypatch):
+    from kbp import replay
+
+    build.build_targets(log=lambda *_: None)
+    real = replay.replay
+
+    def gap(lg, **kw):
+        r = real(lg, through=1)
+        r.stopped_at, r.reason = "GW2", "no raw folder"
+        return r
+
+    monkeypatch.setattr(replay, "replay", gap)
+    monkeypatch.setattr(build, "build_targets", lambda **_: pytest.fail("must not build on stale inputs"))
+    lines: list[str] = []
+    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
+    assert any("REFUSED: stale inputs" in line for line in lines) and any("stopped at GW2" in line for line in lines)
+    assert not build.DATA_OUT.exists() and not build.SHELL_PATH.exists()
+    monkeypatch.setattr(build, "rebuild_state", lambda log=print, force=False: 9)
+    monkeypatch.setattr(build, "freshness_problems", lambda through: ["GW10 is finished"])
+    lines.clear()
+    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
+    assert "    GW10 is finished" in lines

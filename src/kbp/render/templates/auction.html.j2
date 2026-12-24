@@ -1,103 +1,28 @@
-{% macro paid_gave(g) %}{% if g %}${{ g.paid | fmt0 }} &rarr; <b>{{ g.points | f1 }}</b>{% else %}&mdash;{% endif %}{% endmacro %}
 {% macro bought_for(s) %}{% if s.n %}cost ${{ s.paid | fmt0 }} each and gave <b>{{ s.points | f1 }} points a week</b>{% else %}<b>&mdash;</b>{% endif %}{% endmacro %}
 <style>
 #tab-auction .muted { color: var(--text-muted); }
-#tab-auction iframe.sim { width: 100%; height: 900px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
 </style>
 <section id="tab-auction" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-auction" tabindex="0" hidden>
-  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Auction &middot; three drafts priced against the points they bought{% if a %} &middot; this season through GW{{ a.through_gw }}{% endif %}</div>
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Auction &middot; three drafts priced against the points they bought{% if ap %} &middot; this season through GW{{ ap.through_gw }}{% endif %}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">What a dollar buys at the auction, and who bids on what</h1>
-{% if not a %}
-  <div class="card"><p class="card-sub">No draft history loaded (data/reference/drafts_2024_2027.csv).</p></div>
-{% else %}
   <div class="card">
-    <h2>Auction pricing &mdash; dollars per point by tier and position</h2>
-    <p class="card-sub">Every pick's bid against the points that player scored that season ({{ a.current }}: points so far, so its dollars per point fall as the season goes on). <b>Top {{ (a.top_share * 100) | round | int }}%</b> is the priciest fifth of bids in that draft. <b>r</b> is the correlation between bid and points: how much of a player's season the price predicted. Cheap per point is where the auction under-pays.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Picks</th><th class="num">Top {{ (a.top_share * 100) | round | int }}% bids</th><th class="num">The rest</th><th class="num">G</th><th class="num">D</th><th class="num">M</th><th class="num">F</th><th class="num">r(bid, pts)</th></tr></thead><tbody>
-{% for s in a.seasons %}
-{% set p = a.pricing[s] %}
-<tr><td>{{ s }}{% if s == a.current %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ p.picks }}</td><td class="num">{{ p.top | dpp }} <span class="muted" style="font-size:11px;">(${{ p.top_cut | fmt0 }}+)</span></td><td class="num">{{ p.rest | dpp }}</td>{% for pos in ['G', 'D', 'M', 'F'] %}<td class="num">{{ p.by_pos[pos] | dpp }}</td>{% endfor %}<td class="num">{{ p.r | f2 }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-  </div>
-
-  <div class="card">
-    <h2>Loyalty &mdash; who buys back their own players and their club</h2>
-    <p class="card-sub"><b>Repeat</b>: the share of a manager's draft spend on players they drafted the season before. <b>Club</b>: the club that took the largest share of their spend. Habits that hold across drafts are bidding wars you can predict, and provoke: nominate a player his old owner wants, early.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th>{% for s in a.seasons[1:] %}<th class="num">Repeat<br>{{ s }}</th>{% endfor %}{% for s in a.seasons %}<th>Top club<br>{{ s }}</th>{% endfor %}</tr></thead><tbody>
-{% for r in a.loyalty %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>{% for s in a.seasons[1:] %}<td class="num">{{ r.repeat.get(s) | pct0 }}</td>{% endfor %}{% for s in a.seasons %}<td>{% if r.club.get(s) %}{{ r.club[s].club }} {{ r.club[s].share | pct0 }}{% else %}&mdash;{% endif %}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-  </div>
-{% endif %}
-
-{% if p %}
-  <div class="card">
-    <h2>Next season's projection &mdash; who has moved since the pre-season</h2>
-    <p class="card-sub">Every player's {{ p.season_gws }}-gameweek points from this season through GW{{ p.through_gw }} and the {{ p.seasons_back }} before it: points per game pooled across seasons (each season back worth {{ (p.model.decay * 100) | round | int }}% of the next, steadied by {{ p.model.shrink_games | fmt0 }} games of the position average) times the share of gameweeks played. Tested out of sample, from GW1-6 it predicted GW7-13 better than the pre-season projection did (error 19.8 points against 23.6; docs/research/scripts/projection.py). <b>Pre</b> is the 2026-27 pre-season projection the draft was priced on.</p>
-    <div class="grid2">
-{% for side, title in [('up', 'Risers'), ('down', 'Fallers')] %}
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>{{ title }}</th><th>Pos</th><th>Club</th><th class="num">Pre</th><th class="num">Now</th><th class="num">Change</th><th class="num">Pts/game</th><th class="num">Plays</th></tr></thead><tbody>
-{% for r in p.movers[side] %}
-<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.pre | fmt0 }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.change | signed1 }}</td><td class="num">{{ r.ppg | f1 }}</td><td class="num">{{ r.avail | pct0 }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endfor %}
-    </div>
-  </div>
-{% endif %}
-
-  <div class="card">
-    <h2>Next season's prices &mdash; worth, expected price and the walk-away bid</h2>
+    <h2>Next season's prices &mdash; the fair price and what the room will pay</h2>
 {% if not ap %}
     <p class="card-sub">Nothing to price yet: this needs the live projection and a draft with a season of points before it (data/reference/drafts_2024_2027.csv, players_*.csv).</p>
 {% else %}
-    <p class="card-sub">Priced for the {{ ap.season }} auction from the projection above (through GW{{ ap.through_gw }}). <b>Walk away</b> is the most to pay: past it the same dollars buy more points elsewhere. It starts from a player's projected points above his position's replacement (the best player left once the {{ ap.teams }} teams' starting places are filled: G {{ ap.replacement.G }}, D {{ ap.replacement.D }}, M {{ ap.replacement.M }}, F {{ ap.replacement.F }} points), then counts how past projections turned out: on {{ ap.model.players }} players, each point projected above replacement came in as {{ ap.model.slope | f2 }}, give or take {{ ap.model.spread | fmt0 }} points a season. The ${{ ap.money | fmt0 }} a draft spends beyond $1 a pick is shared on that average, counting a player who fails as dropped. <b>Starter</b> is the chance he finishes above replacement. <b>Expected</b> is what this league will likely pay, fitted on {{ ap.market.examples }} past buys from what the bidders could see (last season's worth, last price, position; rank correlation {{ ap.market.rank_corr | f2 }}, typical miss ${{ ap.market.typical_miss | fmt0 }}). <b>Edge</b> is walk away less expected: where the room under-pays.</p>
+    <p class="card-sub">Priced for the {{ ap.season }} auction. <b>Fair</b> follows the league's own price curve: players are lined up, and each gets the price the player in that place cost at the last auction, from ${{ ap.ladders[-1].bids[0] | fmt0 }} at the top down. His place is {{ ((1 - ap.bids) * 100) | round | int }}% what he should give and {{ (ap.bids * 100) | round | int }}% what the league has paid for him over the seasons, so a reputation counts. What he should give is the weeks he plays of late at the rate all his seasons say, above a stand-in who fills the weeks he misses; and it allows for projections that miss: on {{ ap.model.players }} players, each point projected came in as {{ ap.model.slope | f2 }}. <b>Starter</b> is the chance he beats a stand-in. <b>Expected</b> is what this league will likely pay, fitted on {{ ap.market.examples }} past buys (typical miss ${{ ap.market.typical_miss | fmt0 }}); the simulated auction below says how that moves as the auction goes on. <b>Edge</b> is fair less expected: where the room under-pays.</p>
 {% if ap.tested %}
-    <p class="card-sub"><b>Does it work?</b> Each draft priced by this rule as learned from the other drafts only, then set against what the season gave. What the money bought:{% for t in ap.tested %} in {{ t.season }}{% if loop.last %} so far{% endif %}, players bought at or under their walk-away bid ({{ t.under.n }} bought) {{ bought_for(t.under) }}, and players bought over it ({{ t.over.n }}) {{ bought_for(t.over) }}{{ ';' if not loop.last else '.' }}{% endfor %}</p>
+    <p class="card-sub"><b>Does it work?</b> Each draft priced by this rule as learned from the other drafts only, then set against what the season gave. What the money bought:{% for t in ap.tested %} in {{ t.season }}{% if loop.last %} so far{% endif %}, players bought at or under their fair price ({{ t.under.n }} bought) {{ bought_for(t.under) }}, and players bought over it ({{ t.over.n }}) {{ bought_for(t.over) }}{{ ';' if not loop.last else '.' }}{% endfor %}</p>
 {% endif %}
     <p class="card-sub"><b>Check before bidding:</b> the stats cannot see a move abroad, an expiring contract, a ban or a fresh injury. Add what you know under <code>next_season</code> in config/overrides.yaml and every price here follows; the player's note then shows beside his name.</p>
-    <p class="card-sub">What each price band and position gave in every draft: the average price &rarr; <b>points a week</b>.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Picks</th><th class="num">All</th>{% for b in ap.bands %}<th class="num">{{ b }}</th>{% endfor %}{% for pos in ['G', 'D', 'M', 'F'] %}<th class="num">{{ pos }}</th>{% endfor %}</tr></thead><tbody>
-{% for h in ap.history %}
-<tr><td>{{ h.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ h.picks }}</td><td class="num">{{ paid_gave(h.all) }}</td>{% for b in ap.bands %}<td class="num">{{ paid_gave(h.bands[b]) }}</td>{% endfor %}{% for pos in ['G', 'D', 'M', 'F'] %}<td class="num">{{ paid_gave(h.pos[pos]) }}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-{% if ap.squad %}
-    <h3 style="font-size:14px;margin:14px 0 4px;">The best {{ ap.size }} the ${{ ap.budget | fmt0 }} buys at expected prices &plus;{{ ((ap.buffer - 1) * 100) | round | int }}%</h3>
-    <p class="card-sub">Chosen for the most projected points from its starting XI. It may go a little over a walk-away bid, because dollars left at the end buy nothing. XI points: <b>{{ ap.squad.xi_points | fmt0 }}</b> for ${{ ap.squad.spent | fmt0 }}.{% for s in ap.stars %} With {{ s.name }} at ${{ s.exp_price | fmt0 }}: {% if s.xi_points %}{{ s.xi_points | fmt0 }}{% else %}no squad fits{% endif %}.{% endfor %}</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Walk away</th><th class="num">Expected</th><th class="num">Pay</th><th></th></tr></thead><tbody>
-{% for r in ap.squad.players %}
-<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">${{ r.walk_away }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td class="num">${{ r.pay | fmt0 }}</td><td>{% if r.starts %}XI{% else %}<span class="muted">bench</span>{% endif %}</td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endif %}
-{% set n = ap.newcomers %}
-{% if n %}
-    <h3 style="font-size:14px;margin:14px 0 4px;">Players new to the league &mdash; the ones the projection cannot price</h3>
-    <p class="card-sub">A player with no points the season before (a signing, a promoted club's player) has nothing to project from, so the list below cannot price him. {% for s in n.seasons %}In {{ s.season }}{% if loop.last %} so far{% endif %} {{ s.new_starters }} of the {{ s.starters }} starting-calibre players were new to the league, and {{ s.new_starters_bought }} of them were bought at auction. {% endfor %}The rest were picked up after the draft. What the auction's newcomers gave, against {{ paid_gave(n.all) }} points a week for every buy:{% for b in n.price %} <b>{{ b.band }}</b> ({{ b.n }} bought): {{ paid_gave(b) }}{{ ';' if not loop.last else '.' }}{% endfor %}</p>
-    <div class="grid2">
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Newcomers bought</th><th class="num">Spent</th><th class="num">Price &rarr; points a week</th><th class="num">Newcomer starters</th><th class="num">Of them bought</th></tr></thead><tbody>
-{% for s in n.seasons %}
-<tr><td>{{ s.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ s.bought }}</td><td class="num">${{ s.paid | fmt0 }}</td><td class="num">{{ paid_gave(s.gave) }}</td><td class="num">{{ s.new_starters }} of {{ s.starters }}</td><td class="num">{{ s.new_starters_bought }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Best cheap newcomers</th><th>Pos</th><th>Club</th><th class="num">Paid</th><th class="num">Points a week</th><th>Bought by</th></tr></thead><tbody>
-{% for d in n.best %}
-<tr{{ d.manager | user_row(user) }}><td>{{ d.name }} <span class="muted">{{ d.season }}</span></td><td>{{ d.pos }}</td><td>{{ d.club }}</td><td class="num">${{ d.bid | fmt0 }}</td><td class="num"><b>{{ d.weekly | f1 }}</b></td><td>{{ d.manager }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-    </div>
-    <p class="card-sub" style="margin-top:6px;">By position, over every draft:{% for pos, v in n.pos.items() %} <b>{{ pos }}</b> ({{ v.n }} bought) {{ paid_gave(v) }}{{ ';' if not loop.last else '.' }}{% endfor %}</p>
-{% endif %}
 {% macro price_list(rows) %}
-<table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Plays</th><th class="num">Starter</th><th class="num">Walk away</th><th class="num">Expected</th><th class="num">Edge</th><th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
+<table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Plays</th><th class="num">Starter</th><th class="num">Fair</th><th class="num">Expected</th><th class="num">Edge</th><th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
 {% for r in rows %}
 <tr{% if r.last_owner %}{{ r.last_owner | user_row(user) }}{% endif %}><td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.odds | pct0 }}</td><td class="num">${{ r.walk_away }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td class="num">{{ r.edge | signed1 }}</td><td class="num">{% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td><td>{{ r.last_owner or '' }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% endmacro %}
+    {{ pairs((ap.players | sort(attribute="walk_away", reverse=true))[:20], "name", "exp_price", "walk_away", ("room pays", "fair"), "The twenty dearest: what the room pays against the fair price", fmt="$") }}
     <h3 style="font-size:14px;margin:14px 0 4px;">Outfield players, best edge first</h3>
     <div style="overflow:auto;max-height:520px;">{{ price_list(ap.players) }}</div>
     <h3 style="font-size:14px;margin:14px 0 4px;">Keepers, best projection first</h3>
@@ -109,59 +34,5 @@
 {% set v = ap.curves if ap else none %}
 {% include "auction_curves.html.j2" %}
 
-{% set l = ap.late if ap else none %}
-  <div class="card">
-    <h2>The end of the auction &mdash; hold places back, and whom to wait for</h2>
-{% if not l %}
-    <p class="card-sub">Nothing to plan yet: this needs the price list above.</p>
-{% else %}
-{% set c = l.coach %}
-    <p class="card-sub">Many of the best cheap buys are sold late, and a full squad cannot bid on them. The simulator below follows this plan and says after every sale where you stand.</p>
-    <ol style="margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.6;">
-      <li><b>Keep {{ c.places }} places open at pick {{ c.late }}</b>, with ${{ c.money[0] }}&ndash;{{ c.money[1] }} for them.</li>
-      <li><b>Before pick {{ c.early }}, skip a cheap player unless he is a regular</b> (plays {{ c.regular | pct0 }} of gameweeks or more). He takes a place you will want later.</li>
-      <li><b>Wait for the {{ l.targets | length }} players below</b>, then open at ${{ c.bid[0] }}&ndash;{{ c.bid[1] }} instead of $1&ndash;2.</li>
-      <li><b>Spend what is left on the last places.</b> A dollar left at the end buys nothing.</li>
-    </ol>
-    <p class="card-sub">What was still to come after that pick in each past draft. A <b>hit</b> is a player who gave {{ l.hit }} or more points a week.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Sold after pick {{ c.late }}</th><th class="num">Average price</th><th class="num">Hits</th><th class="num">Hits at ${{ c.bid[1] }} or less</th><th class="num">Dearest hit</th><th class="num">Your places left</th><th class="num">Your money left</th><th class="num">Others' places</th><th class="num">Others' money</th></tr></thead><tbody>
-{% for h in l.history %}
-<tr><td>{{ h.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ h.sold }}</td><td class="num">{% if h.price is none %}&mdash;{% else %}${{ h.price | fmt0 }}{% endif %}</td><td class="num">{{ h.hits }}</td><td class="num">{{ h.small }}</td><td class="num">{% if h.dearest is none %}&mdash;{% else %}${{ h.dearest | fmt0 }}{% endif %}</td><td class="num">{% if h.your_places is none %}&mdash;{% else %}{{ h.your_places }}{% endif %}</td><td class="num">{% if h.your_money is none %}&mdash;{% else %}${{ h.your_money | fmt0 }}{% endif %}</td><td class="num">{{ h.their_places | fmt0 }}</td><td class="num">${{ h.their_money | fmt0 }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-    <h3 style="font-size:14px;margin:14px 0 4px;">Late targets</h3>
-    <p class="card-sub">Outfield regulars this league should sell for ${{ c.cheap }} or less, the most under-priced first. <b>Limit</b> is the walk-away bid from the price list; <b>Starter</b> is the chance he finishes above replacement. "Plays" counts gameweeks with an appearance: the data has no minutes, so check that he starts.</p>
-{% for r in l.record %}
-{% if loop.first %}
-    <p class="card-sub"><b>Would the list have worked?</b> Made the same way before each past draft, from the other drafts only:{% endif %} in {{ r.season }}{% if loop.last %} so far{% endif %} its {{ r.listed.n }} players gave <b>{{ r.listed.average | f1 }} points a week</b> each ({{ r.listed.hits }} hits), against <b>{{ r.cheap.average | f1 }}</b> for all {{ r.cheap.n }} players bought at ${{ c.cheap }} or less ({{ r.cheap.hits }} hits){{ ';' if not loop.last else '.' }}
-{% if loop.last %}
- Treat it as a shortlist, not a ranking to trust blindly.</p>
-{% endif %}
-{% endfor %}
-    <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Plays</th><th class="num">Starter</th><th class="num">Expected</th><th class="num">Limit</th></tr></thead><tbody>
-{% for r in l.targets %}
-<tr><td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.odds | pct0 }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td class="num"><b>${{ r.walk_away }}</b></td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endif %}
-  </div>
-
 {% include "auction_sim.html.j2" %}
-
-  <div class="card">
-    <h2>Draft-day simulator</h2>
-{% if simulator %}
-{% if p %}
-    <p class="card-sub">The auction assistant with its player pool re-projected from the card above: the {{ p.players.values() | selectattr("points", "gt", 0) | list | length }} players in the league with games to project from, each projection and reference price live through GW{{ p.through_gw }}. Player traits and bidding history are still those built for the 2026-27 draft.</p>
-{% else %}
-    <p class="card-sub">The auction assistant as built for the 2026-27 draft, from that pre-season's projections: no live projection is available, so its prices are draft-day reference only.</p>
-{% endif %}
-{% if ap %}
-    <p class="card-sub"><b>Live coach:</b> put the player up for sale on the block, then record who won him and the price. After each sale it tells you what changed, what you can bid next and who can still outbid you. It only knows the sales you enter.</p>
-{% endif %}
-    <iframe class="sim" title="Draft-day simulator" loading="lazy" srcdoc="{{ simulator }}"></iframe>
-{% else %}
-    <p class="card-sub">The simulator page (auction-legacy/reports/live_auction_app.html) is not in this checkout.</p>
-{% endif %}
-  </div>
 </section>

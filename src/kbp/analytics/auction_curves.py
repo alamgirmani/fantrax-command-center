@@ -8,7 +8,10 @@ draft gets its own curve through its own bids,
   price at pick n = 1 + start * exp(-(n / pace) ** shape)
 
 `pace` is how slowly it falls and `shape` how: below 1 it drops at once and then trails off, above 1 it holds and then
-drops. On the three drafts so far it follows the bids better than a plain exponential, a power law or a straight line.
+drops. Where the dearest players were not named first the price rises before it falls, and the curve is
+1 + start * (n / OPENING) ** rise * exp(-n / pace) if that tells bids it has not seen better. The years differ in the
+order players were named, not in what the room pays: lined up from the dearest down, every draft falls along the same
+curve (kbp.analytics.auction_going).
 
 Every buy falls in one group by what it cost and the points it gave: STAR a week (eleven of those make a 100-point
 week), STARTER a week (about the best player left free once every team's starting places are filled), or less. What a
@@ -29,6 +32,8 @@ STARTER: Final = 6  # points a week; under this a free player does as well
 DEAR: Final = 75  # above this a buy is high cost
 CHEAP: Final = 25  # at or under this a buy is low cost
 MIN_PICKS: Final = 20  # bids a curve needs
+OPENING: Final = 10  # the pick a rise is measured from
+FOLDS: Final = 10
 JUMP: Final = 50  # a price up by this much on the draft before has followed last year's season
 SHORT: Final = 1.0  # points a week under what his price usually buys, on average, that make a player overpaid for
 SHOWN: Final = 10  # players in each list
@@ -49,36 +54,58 @@ GROUPS: Final = (
 )
 
 
-def _fall(n: np.ndarray, start: float, pace: float, shape: float) -> np.ndarray:
-    return 1 + start * np.exp(-((n / pace) ** shape))
+def _fall(n: np.ndarray, start: float, pace: float, shape: float, rise: float = 0.0) -> np.ndarray:
+    return 1 + start * (n / OPENING) ** rise * np.exp(-((n / pace) ** shape))
 
 
-def fit(picks: Sequence[Row]) -> Row | None:
-    """One draft's curve: its three numbers, how closely the bids follow it, and the picks where the price has fallen
-    to a half and a tenth of the opening one. None with too few bids or no fall to fit."""
+def _rise(n: np.ndarray, start: float, pace: float, rise: float) -> np.ndarray:
+    return _fall(n, start, pace, 1.0, rise)
+
+
+def _solve(n: np.ndarray, bid: np.ndarray, rises: bool) -> list[float]:
+    """[start, pace, shape, rise] of one of the two shapes through the bids."""
+    start, long = [bid.max(), n.max() / 5], 20000
+    if rises:
+        a, pace, rise = curve_fit(_rise, n, bid, p0=[*start, 0.3], bounds=([1, 0.5, -0.5], [9000, 500, 4]), maxfev=long)[0]  # fmt: skip
+        return [float(a), float(pace), 1.0, float(rise)]
+    found = curve_fit(_fall, n, bid, p0=[*start, 1.0], bounds=([1, 0.5, 0.2], [5000, 500, 4]), maxfev=long)[0]
+    return [*found.tolist(), 0.0]
+
+
+def _unseen(n: np.ndarray, bid: np.ndarray, rises: bool) -> float:
+    """How far a shape is from bids it was not fitted on: the squared error over FOLDS turns at leaving some out."""
+    turn = np.arange(len(n)) % FOLDS
+    return sum(
+        float(((bid[turn == k] - _fall(n[turn == k], *_solve(n[turn != k], bid[turn != k], rises))) ** 2).sum())
+        for k in range(FOLDS)
+    )
+
+
+def fit(picks: Sequence[Row], may_rise: bool = True) -> Row | None:
+    """One draft's curve: its numbers, how closely the bids follow it, its `peak` price and the pick it comes at, and
+    the picks where the price has fallen to a half and a tenth of that. The shape that only falls is kept unless the
+    one that rises first tells unseen bids better. None with too few bids or no fall to fit."""
     if len(picks) < MIN_PICKS:
         return None
-    n = np.array([d["pick"] for d in picks], float)
-    bid = np.array([d["bid"] for d in picks], float)
+    n, bid = (np.array([d[k] for d in picks], float) for k in ("pick", "bid"))
     try:
-        found, _ = curve_fit(_fall, n, bid, p0=[bid.max(), n.max() / 5, 1.0],
-                             bounds=([1, 0.5, 0.2], [5000, 500, 4]), maxfev=20000)  # fmt: skip
+        rises = may_rise and _unseen(n, bid, rises=True) < _unseen(n, bid, rises=False)
+        found = _solve(n, bid, rises)
     except RuntimeError:
         return None
-    start, pace, shape = found.tolist()
-    off = bid - _fall(n, *found)
-    opening = float(_fall(np.array(1.0), *found))
-    when = lambda price: pace * max(np.log(start / max(price - 1, 1e-9)), 0.0) ** (1 / shape)  # noqa: E731
+    off, line = bid - _fall(n, *found), _fall(np.arange(1.0, 1000.0), *found)
+    top = int(line.argmax())
+    when = lambda price: top + 1 + int((line[top:] <= price).argmax())  # noqa: E731
     return {
-        "start": start, "pace": pace, "shape": shape, "last": int(n.max()), "opening": opening,
+        **dict(zip(("start", "pace", "shape", "rise"), found, strict=True)), "last": int(n.max()),
         "follows": 1 - float((off**2).sum() / ((bid - bid.mean()) ** 2).sum()), "miss": float(np.median(np.abs(off))),
-        "half": round(when(opening / 2)), "tenth": round(when(opening / 10)),
+        "peak": float(line[top]), "peak_at": top + 1, "half": when(line[top] / 2), "tenth": when(line[top] / 10),
     }  # fmt: skip
 
 
 def price_at(curve: Mapping[str, Any], picks: Sequence[int]) -> list[float]:
     """The curve's price at each of `picks`."""
-    return _fall(np.array(picks, float), curve["start"], curve["pace"], curve["shape"]).tolist()
+    return _fall(np.array(picks, float), *(curve[k] for k in ("start", "pace", "shape", "rise"))).tolist()
 
 
 def usual(curves: Sequence[Row], total: int) -> list[int]:
@@ -160,42 +187,6 @@ def _spans(buys: Sequence[Row], width: int) -> list[Row]:
     return out
 
 
-def _repeats(buys: Sequence[Row], seasons: Sequence[str]) -> list[Row]:
-    """Every player bought in all the drafts, with what he cost and gave each time."""
-    out = []
-    for pid in sorted({b["pid"] for b in buys}):
-        times = [b for b in buys if b["pid"] == pid]
-        if len(times) == len(seasons):
-            out.append({"pid": pid, "name": times[-1]["name"], "pos": times[-1]["pos"], "times": times,
-                        "paid": _average(times, "bid"), "points": _average(times, "points"),
-                        "over": _average(times, "over")})  # fmt: skip
-    return out
-
-
-def _safe(r: Row) -> bool:
-    """Dear on average, and gave a starter's points or more every year."""
-    return r["paid"] > DEAR and all(t["points"] >= STARTER for t in r["times"])
-
-
-def _overpaid(r: Row) -> bool:
-    """Under what his price usually buys in most drafts, and by SHORT points a week or more on average."""
-    under = sum(t["over"] < 0 for t in r["times"])
-    return r["paid"] > CHEAP and r["over"] <= -SHORT and under > len(r["times"]) / 2
-
-
-def _beats(r: Row) -> bool:
-    return all(t["over"] >= 0 for t in r["times"])
-
-
-def _patterns(repeats: Sequence[Row]) -> dict[str, list[Row]]:
-    """The players whose price has been wrong, or right, the same way draft after draft."""
-    return {
-        "overpaid": sorted(filter(_overpaid, repeats), key=lambda r: r["over"])[:SHOWN],
-        "safe": sorted(filter(_safe, repeats), key=lambda r: -r["points"])[:SHOWN],
-        "beats": sorted(filter(_beats, repeats), key=lambda r: -r["over"])[:SHOWN],
-    }
-
-
 def _change(buys: Sequence[Row]) -> Row:
     """What a set of players bought two drafts running cost and gave, the year before and then."""
     return {
@@ -220,24 +211,13 @@ def _rose(b: Row) -> bool:
     return b["bid"] - b["last_bid"] >= JUMP and b["last_over"] >= 0
 
 
-def _due(buys: Sequence[Row], season: str, rows: Sequence[Row], model: Row) -> list[Row]:
-    """This season's bargains the room is expected to pay JUMP or more extra for at the next auction."""
-    now = {b["pid"]: b for b in buys if b["season"] == season}
-    due = [{**r, "last_bid": b["bid"], "last_points": b["points"], "last_over": b["over"], "bid": r["exp_price"],
-            "usual": usually(model, r["exp_price"])} for r in rows if (b := now.get(r["pid"]))]  # fmt: skip
-    return sorted(filter(_rose, due), key=lambda r: r["last_bid"] - r["bid"])[:SHOWN]
-
-
-def _jumps(buys: Sequence[Row], seasons: Sequence[str], rows: Sequence[Row], model: Row) -> Row:
+def _jumps(buys: Sequence[Row], seasons: Sequence[str]) -> Row:
     """Buys that paid for last year's season, against the other dear players bought two drafts running."""
     again = _again(buys, seasons)
     rose = [b for b in again if _rose(b)]
     return {
         "rose": _change(rose), "other": _change([b for b in again if b["bid"] > DEAR and not _rose(b)]),
-        "after_beat": _change([b for b in again if b["last_over"] >= 0]),
-        "after_miss": _change([b for b in again if b["last_over"] < 0]),
         "worst": sorted(rose, key=lambda b: b["points"] - b["last_points"])[:SHOWN],
-        "due": _due(buys, seasons[-1], rows, model),
     }  # fmt: skip
 
 
@@ -263,20 +243,19 @@ def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
     return {**curve, "at": at, "runs": _spans(mine, RUN), "stages": _spans(mine, STAGE)}
 
 
-def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str], rows: Sequence[Row]) -> Row | None:  # fmt: skip
-    """The price curves, the groups and the patterns. `weekly` is each season's {pid: points a week}, `names` the
-    short name of anyone still in the league, `rows` next season's priced players."""
+def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> Row | None:
+    """The price curves and the groups. `weekly` is each season's {pid: points a week}, `names` the
+    short name of anyone still in the league."""
     seasons, buys = sorted(weekly), _buys(drafts, weekly, names)
     curves = [{"season": s, **c} for s in seasons if (c := fit([b for b in buys if b["season"] == s]))]
     if not curves:
         return None
     model = rate([b["bid"] for b in buys], [b["points"] for b in buys])
     buys = _against(buys, model)
-    repeats = _repeats(buys, seasons)
     return {
         "curves": [_drawn(c, buys) for c in curves],
         "at": AT, "run": RUN, "buys": buys, "seasons": seasons, "rate": model,
         "groups": [_group_row(*g, buys, seasons) for g in GROUPS], "managers": _managers(buys),
-        "patterns": _patterns(repeats), "repeats": len(repeats), "jumps": _jumps(buys, seasons, rows, model),
-        "dear": DEAR, "cheap": CHEAP, "jump": JUMP, "star": STAR, "starter": STARTER, "short": SHORT,
+        "jumps": _jumps(buys, seasons),
+        "dear": DEAR, "cheap": CHEAP, "jump": JUMP, "star": STAR, "starter": STARTER,
     }  # fmt: skip

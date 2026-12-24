@@ -11,6 +11,39 @@
 {% if t %}
     <p class="card-sub"><b>How far to trust it.</b> The {{ t.season }} draft, played the same way from what was known before it: of each manager's likeliest squad, <b>{{ t.right }} of {{ t.named }}</b> players did go to them, against {{ t.blind | f1 }} if the same players had been handed out blindly. So habits say a little, and each squad is a leaning, not a forecast. The odds themselves are fair:{% for b in t.bands %} players given {{ (100 * b.said) | f1 }}% went that way {{ (100 * b.was) | f1 }}% of the time{{ ';' if not loop.last else '.' }}{% endfor %}</p>
 {% endif %}
+{% if ap and ap.going %}
+{% set g = ap.going %}
+    <h3 style="font-size:14px;margin:14px 0 4px;">The going price, built down from the top</h3>
+    <p class="card-sub">Every player starts on a rung of last season's price ladder: the place the room is likely to give him, from what he scored and cost last time and a little of our projection. His price then moves with the auction. <b>The later he is named, the less he goes for. And there is no premium on the last good forwards:</b> once the better ones are gone, the next one gets cheaper, because the money and the places went with them.</p>
+    <div class="grid2">
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Named</th><th class="num">Players</th><th class="num">Rung</th><th class="num">Paid</th><th class="num">Model</th></tr></thead><tbody>
+{% for r in g.timing.stages %}
+<tr><td>Picks {{ (r.from * sim.managers * 18) | round | int + 1 }}&ndash;{{ [(r.to * sim.managers * 18) | round | int, sim.managers * 18] | min }}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num"><b>${{ r.paid | fmt0 }}</b></td><td class="num">${{ r.said | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Stars of his position already sold</th><th class="num">Players</th><th class="num">Rung</th><th class="num">Paid</th><th class="num">Model</th></tr></thead><tbody>
+{% for r in g.timing.gone %}
+<tr><td>{{ r.from }}{% if r.to > 100 %} or more{% else %}&ndash;{{ r.to - 1 }}{% endif %}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num"><b>${{ r.paid | fmt0 }}</b></td><td class="num">${{ r.said | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <p class="card-sub" style="margin-top:6px;">From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. <b>Does it work?</b> Priced sale by sale, learning from the other draft only:{% for t in g.tested %} in {{ t.season }} it missed by ${{ t.miss | fmt0 }} on average against ${{ t.old_miss | fmt0 }} for the expected price set before the auction{% if t.stars[0] is not none %}, and put the $150+ players at ${{ t.stars[1] | fmt0 }} when they cost ${{ t.stars[0] | fmt0 }} (expected price: ${{ t.stars[2] | fmt0 }}){% endif %}{{ ';' if not loop.last else '.' }}{% endfor %} The money left in the room, a past owner and club loyalty were tried too and told nothing more about the price.</p>
+    <p class="card-sub">Below, <b>went for</b> is the middle price over the {{ sim.sims }} auctions and where four in five fell. The last columns are the price if he is named at that pick with nobody better to come. Fair far above that is a bargain; far below, think twice.</p>
+    {{ ranges(sim.going[:20], "name", "low", "middle", "high", "What the dearest went for in the simulated auctions", fmt="$") }}
+    <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th class="num">Points a week</th><th class="num">Fair</th><th class="num">Rung</th><th class="num">Went for</th><th class="num">Range</th><th class="num">Usual pick</th>{% for n in sim.moments %}<th class="num">Pick {{ n }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in sim.going %}
+<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td class="num">{{ r.week | f1 }}</td><td class="num">${{ r.fair | fmt0 }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num"><b>${{ r.middle | fmt0 }}</b></td><td class="num">${{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num">{{ r.pick | fmt0 }}</td>{% for a in r.at %}<td class="num">${{ a | fmt0 }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+    <details style="margin-top:8px;font-size:13px;"><summary>One auction, pick by pick</summary>
+    <p class="card-sub">The first {{ sim.script | length }} sales of one of the auctions played, as an example. It is one roll of the dice, not a forecast.</p>
+    <div style="overflow:auto;max-height:420px;"><table class="data-table"><thead><tr><th class="num">Pick</th><th>Player</th><th>Pos</th><th>Bought by</th><th class="num">Price</th><th class="num">Fair</th><th class="num">Money left in the room</th></tr></thead><tbody>
+{% for s in sim.script %}
+<tr{{ s.manager | user_row(user) }}><td class="num">{{ s.pick }}</td><td>{{ s.name or 'a new signing' }}</td><td>{{ s.pos }}</td><td>{{ s.manager }}</td><td class="num"><b>${{ s.bid | fmt0 }}</b></td><td class="num">{% if s.fair is none %}&mdash;{% else %}${{ s.fair | fmt0 }}{% endif %}</td><td class="num">${{ s.left | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div></details>
+{% endif %}
+
     <h3 style="font-size:14px;margin:14px 0 4px;">Where habits lead each manager</h3>
     <p class="card-sub">The dearest players of each likely squad, no player on two of them. The dollars are where four prices in five fall: the range is wide because a price needs two bidders, and a player only one manager wants goes for $1. The percentage is the chance that this manager gets him.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th style="min-width:110px;">Leans towards</th><th style="min-width:420px;">Likely core</th></tr></thead><tbody>
@@ -20,36 +53,13 @@
 </tbody></table></div>
 
     <h3 style="font-size:14px;margin:14px 0 4px;">What to do instead: bid by a plan</h3>
-    <p class="card-sub">Before each bid the plan works out the best squad still to be had for the money and places left, and bids only if this player is in it. Over {{ sim.plans }} auctions its {{ sim.split | sum | fmt0 }} players split into {{ split_words(sim.split) }}.{% if sim.your_split | sum %} Yours in {{ sim.last }}: {{ sim.your_split[0] }}, {{ sim.your_split[1] }}, {{ sim.your_split[2] }} and {{ sim.your_split[3] }}.{% endif %}</p>
+    <p class="card-sub">Before each bid the plan works out the best squad still to be had for the money and places left, and bids only if this player is in it. It never pays more than ${{ sim.limits[2] }} for one who has not proved himself or has cost more than he gave. Over {{ sim.plans }} auctions its {{ sim.split | sum | fmt0 }} players split into {{ split_words(sim.split) }}.{% if sim.your_split | sum %} Yours in {{ sim.last }}: {{ sim.your_split[0] }}, {{ sim.your_split[1] }}, {{ sim.your_split[2] }} and {{ sim.your_split[3] }}.{% endif %}</p>
     <p class="card-sub"><b>Would it have worked?</b> In your place in the real drafts, using only what was known before each:{% for r in sim.replays %} in {{ r.season }}{% if r.season == sim.last %} so far{% endif %} its best eleven gives <b>{{ r.low | f1 }}&ndash;{{ r.high | f1 }} points a week</b>, depending on how dear it thinks everybody else will be{% if r.yours is not none %}, against your {{ r.yours | f1 }}{% endif %}, a league average of {{ r.league | f1 }} and a best of {{ r.best | f1 }}{{ ';' if not loop.last else '.' }}{% endfor %}{% if sim.chance is not none %} That is {{ sim.gain | f1 }} better than the average manager. Only {{ sim.carry.slope | f2 }} of each point lasts the season, so it lifts the chance of the league's best average from {{ (1 / sim.managers) | pct0 }} to about <b>{{ sim.chance | pct0 }}</b>.{% endif %}</p>
-    <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Who the plan buys</th><th>Pos</th><th>Club</th><th class="num">Points a week</th><th class="num">How often</th><th class="num">Paid</th><th class="num">Room pays</th><th class="num">Walk away</th></tr></thead><tbody>
+    <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Who the plan buys</th><th>Pos</th><th>Club</th><th class="num">Points a week</th><th class="num">How often</th><th class="num">Paid</th><th class="num">Room pays</th><th class="num">Fair</th></tr></thead><tbody>
 {% for r in sim.targets %}
 <tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.week | f1 }}</td><td class="num">{{ r.often | pct0 }}</td><td class="num"><b>${{ r.paid | fmt0 }}</b></td><td class="num">{% if r.usual is none %}&mdash;{% else %}${{ r.usual | fmt0 }}{% endif %}</td><td class="num">${{ r.walk_away }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 
-{% if sim.swaps %}
-    <h3 style="font-size:14px;margin:14px 0 4px;">The one that got away in {{ sim.last }}</h3>
-    <p class="card-sub">The single change that would have helped each manager most: a dear player for one who came up later, cost less and was rated about as highly before the draft. Price &rarr; points a week. This is hindsight, and each player could only have gone to one of them.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th style="min-width:150px;">Bought</th><th style="min-width:150px;">Could have had</th><th class="num">Points a week added</th></tr></thead><tbody>
-{% for s in sim.swaps %}
-<tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td><td>{{ s.had.name }} ${{ s.had.bid | fmt0 }} &rarr; {{ s.had.points | f1 }}</td><td>{{ s.could.name }} ${{ s.could.bid | fmt0 }} &rarr; {{ s.could.points | f1 }}</td><td class="num"><b>{{ s.gain | signed1 }}</b></td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endif %}
-
-{% if sim.carry %}
-    <h3 style="font-size:14px;margin:14px 0 4px;">The draft is only the start</h3>
-    <p class="card-sub">Each manager's best drafted eleven, the points a week they went on to average, and the difference: what waivers, trades and lineups added. The drafted eleven explains {{ sim.carry.explains | pct0 }} of the differences between managers.</p>
-    <div class="grid2">
-{% for season, rows in sim.seasons | groupby('season') | reverse %}
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>{{ season }}{% if season == sim.last %} (so far){% endif %}</th><th class="num">Drafted eleven</th><th class="num">Season average</th><th class="num">Added after</th></tr></thead><tbody>
-{% for r in rows %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.eleven | f1 }}</td><td class="num">{{ r.average | f1 }}</td><td class="num"><b>{{ r.added | signed1 }}</b></td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endfor %}
-    </div>
-{% endif %}
 {% endif %}
   </div>

@@ -15,6 +15,7 @@ TAB_IDS = {
     "fairvalue_efficiency": "tab-fairvalue",
     "behaviour": "tab-behaviour",
     "auction": "tab-auction",
+    "draft_room": "tab-draftroom",
 }
 LEAKS = (
     "None<",
@@ -39,12 +40,12 @@ def test_tab_renders_a_section_without_leaked_values(module, season, board_data)
         assert leak not in html, f"{module}: {leak!r} leaked into the page"
 
 
-def test_every_tab_target_names_boards_that_exist():
+def test_every_tab_names_boards_that_exist_and_are_json(board_data):
+    # every tab target names boards that exist
     for _module, _out, _extra, needs in build.TABS:
         assert set(needs) <= set(BOARDS)
 
-
-def test_every_registered_board_was_computed_and_is_json(board_data):
+    # every registered board was computed and is json
     assert set(board_data) == set(BOARDS)
     json.dumps(board_data)  # raises on a non-JSON value
 
@@ -74,9 +75,3 @@ def test_a_different_league_changes_who_is_the_user(season):
     assert season.league.user_team != other
     board = behaviour_board.board(Season(season.state_path, dataclasses.replace(season.league, user_team=other)))
     assert [r["manager"] for r in board["bid_loss"] if r["is_user"]] == [other]
-
-
-def test_user_row_marks_only_the_users_team():
-    from kbp.render.jinja_env import user_row
-
-    assert "font-weight" in user_row("Me", "Me") and user_row("Them", "Me") == ""

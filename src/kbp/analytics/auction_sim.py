@@ -14,7 +14,7 @@ from typing import Final
 import numpy as np
 from scipy import integrate, stats
 
-from kbp.analytics import auction_fair, auction_plan, auction_room
+from kbp.analytics import auction_going, auction_grades, auction_plan, auction_prices, auction_room
 from kbp.analytics.auction_curves import CHEAP, DEAR
 from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
@@ -26,6 +26,10 @@ SEED: Final = 2027
 STAR: Final = 250  # above this a player is one of the few a purse can hold
 CORE: Final = 6  # players shown of each likely squad
 TARGETS: Final = 20
+CAPPED: Final = ("overpaid", "unproven")  # the grades a plan never pays more than CHEAP for
+LISTED: Final = 30  # players shown with their going prices
+MOMENTS: Final = (5, 20, 45, 90)  # the picks their price is given at
+PLAYED: Final = 60  # sales shown of the auction played out
 BANDS: Final = (0.05, 0.1, 1.0)  # the odds checked together
 PULL: Final = 0.25  # a lean, in logs, worth naming: about 1.3 times the league's share
 FALLBACK: Final = 60  # a player who cost this much could have been somebody else
@@ -44,24 +48,29 @@ def _play(players: Sequence[Row], market: Row, table_of: tuple, beta: np.ndarray
     return [auction_room.auction(rng, players, market, auction_room.seated(*table_of), beta) for _ in range(times)]
 
 
-def _odds(sims: Sequence[Sequence[Row]]) -> dict[str, Row]:
-    """{pid: {price, low, high, sold, by}}: the average price and where four in five prices fall, the share of auctions
-    he is sold in, and each manager's odds."""
-    paid: dict[str, list[int]] = {}
-    by: dict[str, Counter[str]] = {}
-    for sale in (s for sim in sims for s in sim if not s["pid"].startswith(auction_room.NEW)):
-        paid.setdefault(sale["pid"], []).append(sale["bid"])
-        by.setdefault(sale["pid"], Counter())[sale["manager"]] += 1
-    n = len(sims)
+def _spread(sales: Sequence[Row]) -> Row:
+    """One player's sales over the auctions played: what he went for and when he came up."""
+    bids = [s["bid"] for s in sales]
+    low, middle, high = np.quantile(bids, [0.1, 0.5, 0.9]).tolist()
     return {
-        p: {
-            "price": float(np.mean(v)),
-            "low": float(np.quantile(v, 0.1)),
-            "high": float(np.quantile(v, 0.9)),
-            "sold": len(v) / n,
-            "by": {m: k / n for m, k in by[p].items()},
-        }
-        for p, v in paid.items()
+        "price": float(np.mean(bids)),
+        "low": low,
+        "middle": middle,
+        "high": high,
+        "pick": float(np.median([s["pick"] for s in sales])),
+    }
+
+
+def _odds(sims: Sequence[Sequence[Row]]) -> dict[str, Row]:
+    """{pid: {price, middle, low, high, pick, sold, by}}: the average and middle price, where four in five prices fall,
+    the middle pick he comes up at, the share of auctions he is sold in, and each manager's odds."""
+    sold: dict[str, list[Row]] = {}
+    for sale in (s for sim in sims for s in sim if not s["pid"].startswith(auction_room.NEW)):
+        sold.setdefault(sale["pid"], []).append(sale)
+    n = len(sims)
+    wins = {p: Counter(s["manager"] for s in v) for p, v in sold.items()}
+    return {
+        p: {**_spread(v), "sold": len(v) / n, "by": {m: k / n for m, k in wins[p].items()}} for p, v in sold.items()
     }
 
 
@@ -88,6 +97,28 @@ def trust(odds: Mapping[str, Row], picks: Sequence[Row], size: int) -> Row:
         "named": len(named), "right": sum(owner.get(p) == m for p, m in named),
         "blind": sum(p in owner for p, _ in named) / len(managers),
     }  # fmt: skip
+
+
+def _going(rows: Mapping[str, Row], odds: Mapping[str, Row], going: Row, total: int) -> list[Row]:
+    """The LISTED highest on the ladder: the fair price, the rung each starts from, what he went for over the auctions
+    played, and what he would fetch named at each pick of MOMENTS with nobody better of his position to come."""
+    top = sorted(rows.values(), key=lambda r: -r["rung"])[:LISTED]
+    return [{
+        **{k: r[k] for k in ("name", "pos", "team", "fair", "rung", "week")},
+        **{k: odds[r["pid"]][k] for k in ("middle", "low", "high", "pick")},
+        "at": [auction_going.price(going, r["rung"], n / total, 0) for n in MOMENTS],
+    } for r in top if r["pid"] in odds]  # fmt: skip
+
+
+def _script(sim: Sequence[Row], rows: Mapping[str, Row], purse: float) -> list[Row]:
+    """One auction played out: its first PLAYED sales, with the rung and fair price of each and what the room has left."""
+    out = []
+    for s in sim[:PLAYED]:
+        purse -= s["bid"]
+        r = rows.get(s["pid"], {})
+        out.append({"pick": s["pick"], "name": r.get("name"), "pos": s["pos"], "manager": s["manager"], "bid": s["bid"],
+                    "rung": r.get("rung"), "fair": r.get("fair"), "left": purse})  # fmt: skip
+    return out
 
 
 def squads(odds: Mapping[str, Row], managers: Sequence[str], size: int, budget: float) -> dict[str, list[str]]:
@@ -143,6 +174,15 @@ def _targets(bought: Sequence[Sequence[Row]], rows: Mapping[str, Row], odds: Map
     } for p in best]  # fmt: skip
 
 
+def _rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]) -> Row:
+    """What the simulator needs to say who will bid for a player: how much each pull counts, each manager's lean towards
+    clubs and positions, and who owned whom."""
+    clubs = {r["club"] for r in rows.values()}
+    lean = lambda lifts: {k: round(v, 3) for k, v in lifts.items()}  # noqa: E731
+    pulls = {m: {"club": lean({k: v for k, v in p["club"].items() if k in clubs}), "pos": lean(p["pos"])} for m, p in table.pulls.items()}  # fmt: skip
+    return {"beta": beta.tolist(), "pulls": pulls, "owners": {p: m for p, m in table.owners.items() if p in rows}}
+
+
 def _planned(bought: Sequence[Sequence[Row]], rows: Mapping[str, Row], odds: Mapping[str, Row]) -> Row:
     splits = [_split(s["bid"] for s in squad) for squad in bought]
     return {"targets": _targets(bought, rows, odds), "split": np.mean(splits, axis=0).tolist()}
@@ -158,6 +198,17 @@ def elevens(drafts: Sequence[Row], weekly: Weekly) -> dict[str, dict[str, float]
             for m in sorted({d["manager"] for d in picks})
         }
     return out
+
+
+def _settled(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]], season: str) -> list[Row]:
+    """The players as a plan should see them before `season`: one who has not proved himself yet, or has cost more than
+    he gave, is worth a cheap bid at most (`cap`). Nobody is capped while the league is too young to grade."""
+    earlier = auction_grades.until(histories, season)
+    if len({r["season"] for mine in earlier.values() for r in mine}) < auction_grades.SEASONS:
+        return list(rows)
+    model = auction_grades.usual_buys(earlier)
+    capped = lambda pid: auction_grades.grade(earlier.get(pid, []), model) in CAPPED  # noqa: E731
+    return [{**r, "cap": CHEAP} if capped(r["pid"]) else r for r in rows]
 
 
 def _replays(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], weekly: Weekly, drafted: Weekly, user: str, size: int, budget: float) -> list[Row]:  # fmt: skip
@@ -238,11 +289,15 @@ def _swaps(picks: Sequence[Row], known: Sequence[Row], weekly: Mapping[str, floa
     return sorted(filter(None, (_swap(s, picks, value, weekly) for s in teams)), key=lambda r: -r["gain"])
 
 
-def _ready(base: Row) -> list[Row]:
-    """Next season's priced players as the simulation needs them: with a club and a plan's value."""
-    rows = base["rows"]
-    value = auction_fair.upside([r["points"] - base["repl"][r["pos"]] for r in rows], base["model"])
-    return [{**r, "club": r["team"], "value": v, "week": r["points"] / PAST_WEEKS} for r, v in zip(rows, value.tolist(), strict=True)]  # fmt: skip
+def _ready(rows: Sequence[Row]) -> list[Row]:
+    """Next season's priced players with their club and points a week."""
+    return [{**r, "club": r["team"], "week": r["points"] / PAST_WEEKS} for r in rows]
+
+
+def _market(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row]) -> Row:
+    """What past drafts say of who is sold, when and for how much."""
+    sales = [m for s, rows in before.items() for m in auction_prices.moments(drafts, s, rows)]
+    return auction_room.surprises(before, drafts, auction_going.learn(sales))
 
 
 def _checked(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims: Sequence[Row], size: int, budget: float) -> Row | None:  # fmt: skip
@@ -252,7 +307,7 @@ def _checked(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims:
         return None
     picks = _picks(drafts, last)
     beta = auction_room.learn([c for s in earlier for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market = auction_room.surprises({s: before[s] for s in earlier}, drafts)
+    market = _market({s: before[s] for s in earlier}, drafts)
     clubs = {d["pid"]: d["club"] for d in drafts}
     players = [{**r, "club": clubs.get(r["pid"], "")} for r in before[last]]
     table_of = (drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
@@ -290,14 +345,17 @@ def board(base: Row | None, before: Mapping[str, Sequence[Row]], drafts: Sequenc
     picks = _picks(drafts, last)
     managers = sorted({d["manager"] for d in picks})
     beta = auction_room.learn([c for s in before for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market, players = auction_room.surprises(before, drafts), _ready(base)
+    market, players = _market(before, drafts), _ready(base["rows"])
     rows, table_of = {r["pid"]: r for r in players}, (drafts, claims, upcoming, managers, size, budget)
-    odds = _odds(_play(players, market, table_of, beta, SIMS))
+    sims, purse = _play(players, market, table_of, beta, SIMS), len(managers) * budget
+    odds = _odds(sims)
     return {
+        "going": _going(rows, odds, market["going"], len(managers) * size), "moments": MOMENTS, "script": _script(sims[0], rows, purse),
         "season": upcoming, "last": last, "sims": SIMS, "plans": PLANS, "managers": len(managers), "limits": SPLIT,
         "likely": _likely(odds, rows, auction_room.seated(*table_of)), "trust": _checked(before, drafts, claims, size, budget),
-        **_planned(_with_plan(players, market, table_of, beta, user, size, budget), rows, odds),
+        **_planned(_with_plan(_settled(players, base["histories"], upcoming), market, table_of, beta, user, size, budget), rows, odds),
         "your_split": _split(d["bid"] for d in picks if d["manager"] == user),
         "swaps": _swaps(picks, before[last], weekly[last]),
-        **_verdict(before, drafts, weekly, averages, user, size, budget),
+        "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
+        **_verdict({s: _settled(known, base["histories"], s) for s, known in before.items()}, drafts, weekly, averages, user, size, budget),
     }  # fmt: skip

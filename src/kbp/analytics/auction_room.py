@@ -6,9 +6,11 @@ from where they stand in this one: the money they could still bid and the places
 pulls are fitted on every past sale with a draft before it. Past habits are weak evidence, so each is pulled towards
 the league's own share, and `auction_sim` checks on the last draft how far the odds can be trusted.
 
-What sells, and for how much against the expected price, is drawn from what past drafts did to players expected at
-about the same price; so are the players nobody could price beforehand (`NEW`). The dearest are named first, about as
-strictly as in past drafts."""
+Which players are sold is drawn from how many past drafts sold of those expected at about the same price; the highest
+on the ladder are named first, about as strictly as in past drafts. Each is then priced as he comes up
+(kbp.analytics.auction_going): from his rung, how far in the auction is and how many better ones of his position are
+still to come, with a past surprise on top. Nobody can pay more than leaves $1 for every other place, so purses and
+places cap the price as they run down. The players nobody could price beforehand (`NEW`) fetch what such players did."""
 
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import Any, Final
@@ -17,6 +19,7 @@ import numpy as np
 from scipy import stats
 from scipy.optimize import minimize
 
+from kbp.analytics import auction_going
 from kbp.records import Row
 
 CLAIM: Final = 1 / 3  # what a waiver claim says about a manager's clubs, against a pick at auction
@@ -26,7 +29,6 @@ RIDGE: Final = 0.5  # how hard the fit holds each pull towards nothing
 KEEPERS: Final = 3  # nobody buys more
 EDGES: Final = (3, 8, 20, 50, 120)  # upper edges of the expected prices whose past surprises are pooled
 FLOPS: Final = len(EDGES) + 1  # the pool of players who cost real money last time and were worth nothing
-SPENT: Final = 0.955  # the share of its money the room spends
 NEW: Final = "new"  # the start of the id of a player nobody could price before the draft
 
 type Lifts = dict[str, dict[str, float]]
@@ -150,15 +152,15 @@ def _tier(player: Row) -> int:
     return FLOPS if player["flop"] else int(np.searchsorted(EDGES, player["exp_price"], "left"))
 
 
-def _surprise(rows: Sequence[Row], paid: Mapping[Any, float]) -> Row:
-    """One tier's past: the share of its players sold, and each price over the one expected."""
-    over = [paid[r["pid"]] / r["exp_price"] for r in rows if r["pid"] in paid]
-    return {"sold": len(over) / len(rows) if rows else 0.0, "over": over or [1.0]}
+def _sold(rows: Sequence[Row], paid: Collection[Any]) -> float:
+    """The share of a tier's players past drafts sold."""
+    return sum(r["pid"] in paid for r in rows) / len(rows) if rows else 0.0
 
 
-def _order(picks: Sequence[Row], seasons: Iterable[str]) -> float:
-    """How strictly the dearest are named first, as a correlation of normal scores: 1 is always."""
-    rho = [stats.spearmanr([(-d["bid"], d["pick"]) for d in picks if d["season"] == s]).statistic for s in seasons]
+def _order(picks: Sequence[Row], worth: Mapping[tuple[str, str], float], seasons: Iterable[str]) -> float:
+    """How strictly the highest on the ladder are named first, as a correlation of normal scores: 1 is always."""
+    at = lambda d: worth.get((d["season"], d["pid"]), d["bid"])  # noqa: E731
+    rho = [stats.spearmanr([(-at(d), d["pick"]) for d in picks if d["season"] == s]).statistic for s in seasons]
     return 2 * float(np.sin(np.pi * np.mean(rho) / 6))
 
 
@@ -166,41 +168,47 @@ def _unpriced(picks: Sequence[Row], priced: Collection[tuple[str, str]]) -> list
     return [{"bid": d["bid"], "pos": d["pos"]} for d in picks if (d["season"], d["pid"]) not in priced]
 
 
-def surprises(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row]) -> Row:
-    """What past drafts did to the prices expected before them: each tier's surprises, the players nobody could price,
-    and how strictly the dearest were named first."""
+def surprises(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], going: Row) -> Row:
+    """How past drafts chose whom to sell: the share of each tier sold, the players nobody could price, and how
+    strictly the dearest were named first; with the `going`-price model that says what each one fetches."""
     known = [{**r, "pid": (s, r["pid"])} for s, rows in before.items() for r in rows]
     picks = [d for d in drafts if d["season"] in before]
-    paid = {(d["season"], d["pid"]): d["bid"] for d in picks}
-    new = _unpriced(picks, {r["pid"] for r in known})
+    sold = {(d["season"], d["pid"]) for d in picks}
+    rung = {r["pid"]: r["rung"] for r in known}
+    new = _unpriced(picks, rung)
     return {
-        "tiers": [_surprise([r for r in known if _tier(r) == t], paid) for t in range(FLOPS + 1)],
-        "new": new, "new_a_draft": len(new) / len(before), "order": _order(picks, before),
+        "sold": [_sold([r for r in known if _tier(r) == t], sold) for t in range(FLOPS + 1)], "going": going,
+        "new": new, "new_a_draft": len(new) / len(before), "order": _order(picks, rung, before),
     }  # fmt: skip
 
 
-def _lots(rng: np.random.Generator, players: Sequence[Row], market: Row) -> list[tuple[Row, float]]:
-    """The players one auction sells and what the room makes of each, before its money is counted."""
-    lots = []
-    for p in players:
-        past = market["tiers"][_tier(p)]
-        if rng.random() < past["sold"]:
-            lots.append((p, max(1.0, p["exp_price"] * float(rng.choice(past["over"])))))
+def _lots(rng: np.random.Generator, players: Sequence[Row], market: Row) -> list[Row]:
+    """The players one auction sells, highest on the ladder first. One nobody could price stands at a price such a
+    player fetched before, and is worth no more to anybody (`bid`)."""
+    lots = [p for p in players if rng.random() < market["sold"][_tier(p)]]
     for k in range(int(rng.poisson(market["new_a_draft"]))):
         like = market["new"][int(rng.integers(len(market["new"])))]
-        lots.append(({"pid": f"{NEW}{k}", "pos": like["pos"], "club": ""}, like["bid"]))
-    return sorted(lots, key=lambda x: -x[1])
+        lots.append({"pid": f"{NEW}{k}", "pos": like["pos"], "club": "", "rung": like["bid"], "bid": like["bid"]})
+    return sorted(lots, key=lambda p: -p["rung"])
 
 
-def _named(rng: np.random.Generator, players: Sequence[Row], market: Row, places: int, money: float) -> list[tuple[Row, int]]:  # fmt: skip
-    """The players of one auction and the price the room puts on each, in the order they are named."""
+def _named(rng: np.random.Generator, players: Sequence[Row], market: Row, places: int) -> list[Row]:
+    """The players of one auction in the order they are named."""
     lots = _lots(rng, players, market)[:places]
-    taken = {p["pid"] for p, _ in lots}
-    lots += [(p, 1.0) for p in players if p["pid"] not in taken][: places - len(lots)]
-    scale = (money - len(lots)) / max(sum(price - 1 for _, price in lots), 1.0)
+    taken = {p["pid"] for p in lots}
+    lots += [p for p in players if p["pid"] not in taken][: places - len(lots)]
     rank = stats.norm.ppf((np.arange(len(lots)) + 0.5) / len(lots))
     order = np.argsort(market["order"] * rank + np.sqrt(1 - market["order"] ** 2) * rng.normal(size=len(lots)))
-    return [(lots[i][0], max(1, round(1 + (lots[i][1] - 1) * scale))) for i in order]
+    return [lots[i] for i in order]
+
+
+def _asked(rng: np.random.Generator, going: Row, player: Row, left: Collection[Row], stage: float) -> int:
+    """What the room puts on a player at this moment: his going price, and what such players have come to over it."""
+    if "bid" in player:
+        return max(1, round(player["bid"]))
+    ahead = auction_going.better(((p["pos"], p["rung"]) for p in left), player["pos"], player["rung"])
+    price = auction_going.price(going, player["rung"], stage, ahead)
+    return max(1, round(min(price * auction_going.surprise(rng, going, player["rung"]), going["top"])))
 
 
 def _winner(rng: np.random.Generator, table: Table, player: Row, price: int, beta: np.ndarray, out: int) -> tuple[str, int] | None:  # fmt: skip
@@ -225,9 +233,10 @@ def auction(rng: np.random.Generator, players: Sequence[Row], market: Row, table
     more than the room would pay (or $1 when nobody else can bid) whenever `wants` says so."""
     seats = len(table.managers)
     left, seat, out = {p["pid"]: p for p in players}, table.managers.index(planner) if planner else -1, []
-    lots = _named(rng, players, market, seats * table.size, SPENT * seats * table.budget)
-    for n, (player, price) in enumerate(lots):
+    lots = _named(rng, players, market, seats * table.size)
+    for n, player in enumerate(lots):
         left.pop(player["pid"], None)
+        price = _asked(rng, market["going"], player, left.values(), (n + 1) / len(lots))
         won = _winner(rng, table, player, price, beta, seat)
         ask = won[1] + 1 if won else 1
         if wants and table.able(player, ask)[seat]:

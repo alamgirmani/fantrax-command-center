@@ -1,0 +1,99 @@
+{# The draft-day tab: the simulator with its coach, whom to pick and whom to leave, and the plan for the money. `ap` is the
+   auction_prices board. #}
+{% from "auction_coach.html.j2" import colours, legend %}
+<style>
+{{ colours() }}
+#tab-draftroom .grid2 > div { min-width: 0; }
+#tab-draftroom .muted { color: var(--text-muted); }
+#tab-draftroom iframe.sim { width: 100%; height: 1000px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+#tab-draftroom .grade { font-weight: 700; text-transform: capitalize; }
+</style>
+{% macro seasons(r) %}{% for s in r.seasons %}{{ s.points | f1 }}{% if s.bid is not none %} <span class="muted">(${{ s.bid | fmt0 }})</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
+<section id="tab-draftroom" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-draftroom" tabindex="0" hidden>
+  <h1 style="font-size:19px;margin:0 0 10px;">Draft room &mdash; the auction, sale by sale</h1>
+  <div class="card">
+    <h2>Draft-day simulator</h2>
+{% if simulator %}
+{% if p %}
+    <p class="card-sub">The auction assistant with every price, rival and warning taken from the Auction tab's findings: the {{ p.players.values() | selectattr("points", "gt", 0) | list | length }} players in the league with games to project from through GW{{ p.through_gw }}.</p>
+{% else %}
+    <p class="card-sub">The auction assistant as built for the 2026-27 draft, from that pre-season's projections: no live projection is available, so its prices are draft-day reference only.</p>
+{% endif %}
+{% if ap %}
+    <p class="card-sub"><b>Live coach:</b> put the player up for sale on the block, then record who won him and the price. Type a price to see at once whether it is too much. It says who is likely to bid against you, warns you about players who have not earned their price, and after each sale what changed. It only knows the sales you enter; export the state before you close the tab.</p>
+{% endif %}
+    <iframe class="sim" title="Draft-day simulator" loading="lazy" srcdoc="{{ simulator }}"></iframe>
+{% else %}
+    <p class="card-sub">The simulator page (auction-legacy/reports/live_auction_app.html) is not in this checkout.</p>
+{% endif %}
+  </div>
+
+{% set g = ap.grades if ap else none %}
+  <div class="card">
+    <h2>Player guide &mdash; who has proved it, and whom to be careful with</h2>
+{% if not g %}
+    <p class="card-sub">Nobody to grade yet: this needs the prices on the Auction tab.</p>
+{% else %}
+    <p class="card-sub">Graded on every season in the league, with the weeks a player missed filled by a stand-in. <b>Epic</b>: beat his price every time he was bought. <b>Steady</b>: a starter's points or better in every full season. <b>Fair</b>: a starter's points on average. Everybody else has not proved it: fewer than two full seasons, or never good enough, or costing more than he gave. These are facts and warnings to weigh against what you know; the choice is yours.</p>
+{% set t = ap.graded %}
+{% if t %}
+    <p class="card-sub"><b>Does it hold?</b> The {{ t.season }} draft, graded from the seasons before it only. <b>Against the price</b> is points a week over what the money usually buys; a <b>flop</b> gave under 3.</p>
+    {{ bars(t.grades + t.warned, "name", "over", "Points a week against the price, by grade before the draft", fmt="+1") }}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Grade before the draft</th><th class="num">Bought</th><th class="num">Paid</th><th class="num">Points a week</th><th class="num">Against the price</th><th class="num">Flops</th></tr></thead><tbody>
+{% for r in t.grades + t.warned %}
+<tr{% if loop.index == t.grades | length + 1 %} style="border-top:2px solid var(--border);"{% endif %}><td class="grade">{{ r.name }}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.points | f1 }}</b></td><td class="num">{{ r.over | signed1 }}</td><td class="num">{{ (r.flops / r.n) | pct0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+    {{ legend(levels) }}
+    <div class="grid2" style="margin-top:14px;">
+      <div>
+        <h3 style="font-size:14px;margin:0 0 4px;">Proven over the seasons</h3>
+        <div style="overflow:auto;max-height:560px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Grade</th><th class="num">Fair</th><th class="num">Room pays</th><th style="min-width:170px;">Points a week (price)</th></tr></thead><tbody>
+{% for r in g.proven %}
+<tr><td>{{ r.name }}<br><span class="lv lv-{{ r.level }}">{{ levels[r.level] }}</span>{% for c in r.check %}<br><span class="muted" style="font-size:11px;">{{ c }}</span>{% endfor %}</td><td>{{ r.pos }}</td><td class="grade">{{ r.grade }}</td><td class="num"><b>${{ r.fair | fmt0 }}</b></td><td class="num">${{ r.exp_price | fmt0 }}</td><td>{{ seasons(r) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+      </div>
+      <div>
+        <h3 style="font-size:14px;margin:0 0 4px;">Worth a second thought</h3>
+        <div style="overflow:auto;max-height:560px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th class="num">Fair</th><th class="num">Room pays</th><th style="min-width:200px;">Warning</th></tr></thead><tbody>
+{% for r in g.avoid %}
+<tr><td>{{ r.name }}<br><span class="lv lv-{{ r.level }}">{{ levels[r.level] }}</span></td><td>{{ r.pos }}</td><td class="num">${{ r.fair | fmt0 }}</td><td class="num">${{ r.exp_price | fmt0 }}</td><td style="font-size:12px;">{{ r.avoid | join('; ') }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+      </div>
+    </div>
+{% endif %}
+  </div>
+
+{% set l = ap.late if ap else none %}
+  <div class="card">
+    <h2>The plan &mdash; hold places back for the end</h2>
+{% if not l %}
+    <p class="card-sub">Nothing to plan yet: this needs the prices on the Auction tab.</p>
+{% else %}
+{% set c = l.coach %}
+    <p class="card-sub">Many of the best cheap buys are sold late, and a full squad cannot bid on them. The simulator follows this plan.</p>
+    <ol style="margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.6;">
+      <li><b>Keep {{ c.places }} places open at pick {{ c.late }}</b>, with ${{ c.money[0] }}&ndash;{{ c.money[1] }} for them.</li>
+      <li><b>Before pick {{ c.early }}, skip a cheap player unless he is a regular</b> (plays {{ c.regular | pct0 }} of gameweeks or more). He takes a place you will want later.</li>
+      <li><b>Wait for the late targets the simulator lists</b>, then open at ${{ c.bid[0] }}&ndash;{{ c.bid[1] }} instead of $1&ndash;2.</li>
+      <li><b>Spend what is left on the last places.</b> A dollar left at the end buys nothing.</li>
+    </ol>
+    <p class="card-sub">What was still to come after that pick in each past draft. A <b>hit</b> is a player who gave {{ l.hit }} or more points a week.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Draft</th><th class="num">Sold after pick {{ c.late }}</th><th class="num">Average price</th><th class="num">Hits</th><th class="num">Hits at ${{ c.bid[1] }} or less</th><th class="num">Dearest hit</th><th class="num">Your places left</th><th class="num">Your money left</th><th class="num">Others' places</th><th class="num">Others' money</th></tr></thead><tbody>
+{% for h in l.history %}
+<tr><td>{{ h.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</td><td class="num">{{ h.sold }}</td><td class="num">{% if h.price is none %}&mdash;{% else %}${{ h.price | fmt0 }}{% endif %}</td><td class="num">{{ h.hits }}</td><td class="num">{{ h.small }}</td><td class="num">{% if h.dearest is none %}&mdash;{% else %}${{ h.dearest | fmt0 }}{% endif %}</td><td class="num">{% if h.your_places is none %}&mdash;{% else %}{{ h.your_places }}{% endif %}</td><td class="num">{% if h.your_money is none %}&mdash;{% else %}${{ h.your_money | fmt0 }}{% endif %}</td><td class="num">{{ h.their_places | fmt0 }}</td><td class="num">${{ h.their_money | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% for r in l.record %}
+{% if loop.first %}
+    <p class="card-sub"><b>The late targets, tested.</b> Listed the same way before each past draft, from the other drafts only:{% endif %} in {{ r.season }}{% if loop.last %} so far{% endif %} its {{ r.listed.n }} players gave <b>{{ r.listed.average | f1 }} points a week</b> each ({{ r.listed.hits }} hits), against <b>{{ r.cheap.average | f1 }}</b> for all {{ r.cheap.n }} players bought at ${{ c.cheap }} or less ({{ r.cheap.hits }} hits){{ ';' if not loop.last else '.' }}
+{% if loop.last %}
+ Treat it as a shortlist, not a ranking to trust blindly.</p>
+{% endif %}
+{% endfor %}
+{% endif %}
+  </div>
+</section>

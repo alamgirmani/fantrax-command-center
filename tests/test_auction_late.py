@@ -8,11 +8,13 @@ from pathlib import Path
 
 import pytest
 
+from kbp.analytics import auction_grades as ag
 from kbp.analytics import auction_late as al
 from kbp.analytics import auction_prices as ap
-from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS, _card
+from kbp.render.jinja_env import ENV
+from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
-tab = importlib.import_module("kbp.render.tabs.auction")
+tab = importlib.import_module("kbp.render.tabs.draft_room")
 
 
 def _row(pid, pos="D", avail=0.9, exp=10.0, edge=5.0):
@@ -21,14 +23,14 @@ def _row(pid, pos="D", avail=0.9, exp=10.0, edge=5.0):
 
 @pytest.fixture(scope="module")
 def board():
-    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0")
+    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {})
 
 
-def test_the_window_opens_after_two_thirds_of_the_picks():
+def test_the_late_targets_are_cheap_regulars_few_of_them_forwards():
+    # the window opens after two thirds of the picks
     assert al.marks(180) == {"total": 180, "early": 100, "late": 120}
 
-
-def test_targets_are_cheap_outfield_regulars_best_edge_first():
+    # targets are cheap outfield regulars best edge first
     rows = [
         _row("best", edge=30.0), _row("next", "M", edge=20.0, exp=al.CHEAP, avail=al.REGULAR),
         _row("keeper", "G", edge=99.0), _row("dear", exp=al.CHEAP + 1, edge=99.0), _row("hurt", avail=0.74, edge=99.0),
@@ -36,12 +38,15 @@ def test_targets_are_cheap_outfield_regulars_best_edge_first():
     assert [r["pid"] for r in al.targets(rows, 20)] == ["best", "next"]
     assert [r["pid"] for r in al.targets(rows, 1)] == ["best"]
 
-
-def test_the_targets_hold_few_forwards():
+    # the targets hold few forwards
     rows = [_row(f"F{i}", "F", edge=100.0 - i) for i in range(10)] + [_row(f"D{i}") for i in range(30)]
     got = al.targets(rows, al.LISTED)
     assert len(got) == al.LISTED and sum(r["pos"] == "F" for r in got) == al.FORWARDS
     assert sum(r["pos"] == "F" for r in al.targets(rows, al.SPARES)) == 2 * al.FORWARDS
+
+    # a group of players is summed up
+    assert al.summary([al.STAR, 0.0]) == {"n": 2, "average": al.STAR / 2, "hits": 1}
+    assert al.summary([]) == {"n": 0, "average": None, "hits": 0}
 
 
 def test_history_counts_what_was_sold_after_the_window_opened():
@@ -54,11 +59,6 @@ def test_history_counts_what_was_sold_after_the_window_opened():
     assert (h["your_places"], h["your_money"], h["their_places"], h["their_money"]) == (0, 1.0, 2.0, 50.0)
     [quiet] = al.history(drafts[:4], {"s": {}}, 3, 100.0, "someone new")
     assert quiet["price"] is None and quiet["dearest"] is None and quiet["your_places"] is None
-
-
-def test_a_group_of_players_is_summed_up():
-    assert al.summary([al.STAR, 0.0]) == {"n": 2, "average": al.STAR / 2, "hits": 1}
-    assert al.summary([]) == {"n": 0, "average": None, "hits": 0}
 
 
 def test_the_board_carries_the_plan_the_record_and_every_price(board):
@@ -75,25 +75,30 @@ def test_the_board_carries_the_plan_the_record_and_every_price(board):
 
 def test_the_record_needs_another_draft_to_learn_from():
     one = {s: SEASONS[s] for s in ("2025-26", "2026-27")}
-    late = ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST[1:], "2026-27", TEAMS, 1000, "m0")["late"]
+    late = ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST[1:], "2026-27", TEAMS, 1000, "m0", {})["late"]
     assert late["record"] == [] and len(late["history"]) == 2
 
 
-def test_the_card_lists_the_targets_and_what_past_drafts_left(board):
-    html = _card(board)
-    assert "The end of the auction" in html and "Late targets" in html and "Would the list have worked?" in html
-    assert all(r["name"] in html for r in board["late"]["targets"])
-    bare = {**board, "late": {**board["late"], "record": [], "history": []}}
-    assert "Would the list have worked?" not in _card(bare)
-    assert "Nothing to plan yet" in _card(None)
+def _page(board):
+    return ENV.get_template("draft_room.html.j2").render(p=None, ap=board, levels=ag.LEVELS, simulator=None, user="m0")
+
+
+def test_the_draft_room_grades_the_players_and_lays_out_the_plan(board):
+    html = _page(board)
+    assert "Keep 6 places open" in html and "The late targets, tested." in html and "Does it hold?" in html
+    assert all(r["name"] in html for r in [*board["grades"]["proven"], *board["grades"]["avoid"]])
+    assert "The late targets, tested." not in _page({**board, "late": {**board["late"], "record": [], "history": []}})
+    assert "Nobody to grade yet" in _page(None) and "Nothing to plan yet" in _page(None)
 
 
 def test_the_coach_joins_the_simulator_once_and_cannot_end_its_script(board):
     page = f"<body><p>x</p>{tab.COACH_BEFORE}</div><script>1</script></body>"
-    coach = {**board["late"]["coach"], "targets": ["</script>"]}
+    coach = {**tab.coach_for(board, None), "targets": ["</script>"]}
+    known = coach["players"][board["players"][0]["pid"]]
+    assert known["grade"] in ag.GRADES and "2024-25" in known["seasons"] and coach["rivals"] is None
     html = tab.with_coach(page, coach)
     assert html.index('id="sec-coach"') < html.index(tab.COACH_BEFORE) and html.count(tab.COACH_BEFORE) == 1
-    assert html.count("</script>") == 2 and html.endswith("</body>")
+    assert html.count("</script>") == 3 and html.endswith("</body>")
     plan = json.loads(re.search(r"const PLAN = (.*);\n", html)[1])
     assert plan["targets"] == ["</script>"] and plan["late"] == coach["late"]
     assert tab.with_coach("<p>no places for it</p>", coach) == "<p>no places for it</p>"
@@ -103,5 +108,16 @@ def test_the_real_simulator_has_the_places_and_functions_the_coach_uses():
     page = Path(__file__).resolve().parents[1] / "auction-legacy" / "reports" / tab.SIMULATOR.name
     html = page.read_text(encoding="utf-8")
     assert html.count(tab.COACH_BEFORE) == 1
-    for name in ("renderAll", "sellCurrent", "nominate", "picksMade", "remainingBudget", "posCounts"):
-        assert f"function {name}(" in html
+    for name in ("renderAll", "sellCurrent", "nominate", "picksMade", "remainingBudget", "posCounts", "fairValue", "updateVerdict",
+                 "predictedMarket", "preseasonPredictedMarket", "renderMarket", "renderStrategy", "renderMethod", "renderBrowseList", "availablePlayers"):  # fmt: skip
+        assert f"function {name}(" in html, name
+    for place in (
+        "verdictWrap",
+        "priceInput",
+        "marketBody",
+        "suggestNom",
+        "suggestHold",
+        "methodBody",
+        "posFilterChips",
+    ):
+        assert f'id="{place}"' in html, place

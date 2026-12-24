@@ -5,12 +5,15 @@ bid_loss   failed bids, and the rival who keeps winning them
 hot_hand   the chase index: buying players at a peak (science.hot_hand)
 moves      did the add outscore the drop over the next four weeks (science.add_vs_drop)
 market     contested claims: money left on the table, and who bids timidly (science.bid_market)
+kinds      the managers sorted into four kinds by how much they move and how often they pay
 traits     habits across three seasons, and how stable each one is (history_science.traits)"""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
 
-from kbp.analytics import claims, history_science, science, waivers
+import numpy as np
+
+from kbp.analytics import claims, history_science, luck_tables, science, waivers
 from kbp.analytics.season import Season
 from kbp.records import Manager, Row
 
@@ -68,11 +71,47 @@ def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager],
     return rows
 
 
+KINDS = (  # moves more than half the league, pays for more of them than half the league does
+    (True, True, "Busy, and pays"), (True, False, "Busy, on free players"),
+    (False, True, "Few moves, paid for"), (False, False, "Few moves, mostly free"),
+)  # fmt: skip
+
+
+def _habits(traits: Row, averages: Mapping[str, float]) -> list[Row]:
+    """Each manager's moves this season, the share of them paid for (none without a claim) and average score."""
+    now = traits["seasons"][-1]
+    known = [r for r in traits["managers"] if r["manager"] in averages]
+    return [
+        {"manager": r["manager"], "moves": r["claims"][now] or 0, "paid": r["paid_share"][now] or 0.0,
+         "average": averages[r["manager"]]}
+        for r in known
+    ]  # fmt: skip
+
+
+def kinds(rows: Sequence[Row]) -> Row:
+    """The managers split at the league's middle on moves and on the share paid for, and what each kind has averaged."""
+    moves, paid = (float(np.median([r[k] for r in rows] or [0])) for k in ("moves", "paid"))
+    of: dict[tuple[bool, bool], list[Row]] = {}
+    for r in rows:
+        of.setdefault((r["moves"] >= moves, r["paid"] >= paid), []).append(r)
+    groups = [
+        {
+            "name": name,
+            "managers": [r["manager"] for r in mine],
+            "average": float(np.mean([r["average"] for r in mine])),
+        }
+        for busy, pays, name in KINDS
+        if (mine := of.get((busy, pays)))
+    ]
+    return {"managers": list(rows), "middle": [moves, paid], "names": [k[2] for k in KINDS], "groups": groups}
+
+
 def board(season: Season) -> Row:
     state, lg = season.state, season.league
     managers = lg.managers
     pw = science.player_weeks(state)
     history = science.claims_with_history(state, pw)
+    traits = history_science.traits(state, lg)
     return {
         "through_gw": state["meta"]["elapsed_gw"],
         "budget": budget_list(
@@ -87,6 +126,7 @@ def board(season: Season) -> Row:
         "hot_hand": science.hot_hand(history, managers),
         "moves": science.add_vs_drop(history, managers),
         "market": science.bid_market(state, managers),
-        "traits": history_science.traits(state, lg),
+        "kinds": kinds(_habits(traits, luck_tables.averages(state["matchups"]))),
+        "traits": traits,
         "min_claims": science.MIN_CLAIMS,
     }

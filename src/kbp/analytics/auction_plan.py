@@ -60,9 +60,10 @@ class Planner:
         return res.x[:n] if res.status == 0 else none
 
     def _could(self, player: Row, price: float) -> bool:
-        """Whether he is any use, there is a place for him, and $1 is left for every other place."""
+        """Whether he is any use at this price, there is a place for him, and $1 is left for every other place."""
         full = player["pos"] == "G" and sum(p["pos"] == "G" for p in self.own) >= KEEPERS
-        return not full and player.get("value", 0) > 1 and self.money - price >= self.size - len(self.own) - 1
+        useful = player.get("value", 0) > 1 and price <= player.get("cap", self.money)
+        return not full and useful and self.money - price >= self.size - len(self.own) - 1
 
     def wants(self, player: Row, price: float, rest: Sequence[Row], room: float, sales: int) -> bool:
         """Whether to take `player` at `price`, and if so to own him. `rest` are the others still to come, `room` the

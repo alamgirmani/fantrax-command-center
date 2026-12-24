@@ -8,6 +8,8 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from kbp.render import charts
+
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -93,6 +95,7 @@ def make_env() -> Environment:
         pos_badge=pos_badge,
         when=when,
     )
+    env.globals.update({f.__name__: f for f in (charts.bars, charts.ranges, charts.pairs, charts.shares, charts.lines, charts.scatter, charts.wash)})  # fmt: skip
     return env
 
 

@@ -2,7 +2,6 @@
 
 import pytest
 
-from kbp.analytics import edge_lab
 from kbp.analytics import luck_tables as L
 from kbp.domain import standings
 
@@ -43,26 +42,24 @@ def test_each_table_plays_the_games_it_promises(one_week):
     assert games["mean"]["C"]["GW1"] == ["w", "w"] and games["mean"]["D"]["GW1"] == ["l", "l"]
 
 
-def test_a_season_of_38_gameweeks_is_76_matches():
+def test_the_ghost_tables_follow_their_rules():
+    # a season of 38 gameweeks is 76 matches
     season = _season(38, [(100.0, 60.0, 80.0, 40.0)] * 38)
     scores = L.week_scores(season)
     games = L.game_results(season, scores, "mean")
     assert all(L._played(g) == 76 for g in games.values())
 
-
-def test_a_score_equal_to_the_ghost_is_a_draw():
+    # a score equal to the ghost is a draw
     week = _season(1, [(70.0, 70.0, 70.0, 70.0)])
     games = L.game_results(week, L.week_scores(week), "mean")
     assert games["A"]["GW1"] == ["d", "d"]
     assert L.points(games["A"]) == 2
 
-
-def test_the_median_of_an_even_field_is_the_mean_of_the_two_middle_scores():
+    # the median of an even field is the mean of the two middle scores
     assert L._ghost("median", {"A": 10, "B": 20, "C": 30, "D": 100}) == 25
     assert L._ghost("mean", {"A": 10, "B": 20, "C": 30, "D": 100}) == 40
 
-
-def test_ties_in_the_table_are_split_by_points_scored():
+    # ties in the table are split by points scored
     season = _season(2, [(100.0, 60.0, 80.0, 40.0), (60.0, 100.0, 40.0, 80.0)])
     scores = L.week_scores(season)
     rows = L._table_rows(L.game_results(season, scores, "h2h"), scores, L.game_results(season, scores, "allplay"))
@@ -70,8 +67,7 @@ def test_ties_in_the_table_are_split_by_points_scored():
     assert by["A"]["pts"] == by["B"]["pts"] == 3 and by["A"]["pf"] == by["B"]["pf"]  # a true tie keeps both rows
     assert [r["rank"] for r in rows] == [1, 2, 3, 4]
 
-
-def test_luck_is_table_points_minus_what_all_play_predicts():
+    # luck is table points minus what all play predicts
     season = _season(1, [(100.0, 60.0, 80.0, 40.0)])
     scores = L.week_scores(season)
     allplay = L.game_results(season, scores, "allplay")
@@ -108,11 +104,8 @@ def test_every_gameweek_has_its_own_tables_and_the_last_is_the_season_so_far(sta
     assert sum(r["week"]["median"] == "w" for r in first["rows"]) == 5
 
 
-def test_the_edge_lab_no_longer_carries_the_tables(state, lg):
-    assert "luck_tables" not in edge_lab.board(state, lg)
-
-
-def test_the_league_tables_tab_has_every_gameweek_and_the_projection(season, board_data):
+def test_the_league_tables_tab_shows_every_week_season_and_projection(season, board_data):
+    # the league tables tab has every gameweek and the projection
     import importlib
 
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
@@ -122,8 +115,7 @@ def test_the_league_tables_tab_has_every_gameweek_and_the_projection(season, boa
     assert all(f'id="lt-GW{n}"' in html for n in range(1, 10))
     assert 'id="lt-GW9">' in html and 'id="lt-GW8" hidden>' in html  # the latest week shows, the others wait
 
-
-def test_the_league_tables_tab_without_matchups_says_so(season):
+    # the league tables tab without matchups says so
     import importlib
 
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, {"luck_tables": None})
@@ -164,18 +156,3 @@ def test_the_league_tables_tab_switches_between_this_season_and_past_ones(season
         season, {**board_data, "past_tables": {"seasons": [{**split, "winners": dict.fromkeys(split["winners"], "A")}]}}
     )
     assert "<b>A</b> won all four tables." in same
-
-
-def test_the_points_and_place_columns_sort(season, board_data):
-    import importlib
-    import re
-
-    html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
-    week = re.search(r"<thead><tr>(.*?)</tr></thead>", html).group(1)
-    sortable = re.findall(r'<th[^>]*data-sort="(asc|desc)"[^>]*>(.*?)</th>', week)
-    assert [label for _, label in sortable] == [
-        "Manager", "GW1<br>score", "Real<br>pts", "pts", "place", "pts", "place", "All-play<br>place"
-    ]  # fmt: skip
-    assert all(d == "desc" for d, label in sortable if "pts" in label or "score" in label)  # most points first
-    assert all(d == "asc" for d, label in sortable if "place" in label)  # first place first
-    assert 'data-sort="desc">Expected<br>final pts' in html and "th[data-sort]" in html

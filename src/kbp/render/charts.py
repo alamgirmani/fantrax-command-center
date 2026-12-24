@@ -1,0 +1,244 @@
+"""The charts every tab draws with, called from the templates: horizontal bars, ranges, pairs, stacked shares, lines
+and scatters. Each takes the board's own rows and the names of the fields to draw, so a chart can only show numbers a
+board computed. The value is always written beside its mark and the table stays on the page; a mark's details are in
+`data-tip`, which templates/page.js shows. The styles are in design_system.css (`.ch-`).
+
+A field is a dotted path into a row ("draft.over"). Rows without the value are left out."""
+
+import math
+from collections.abc import Callable, Mapping, Sequence
+from itertools import chain
+from typing import Any, Final
+
+from markupsafe import Markup, escape
+
+type Rows = Sequence[Mapping[str, Any]]
+
+WIDTH, HEIGHT = 720, 300
+PLOT: Final = (46, 700, 14, 268)  # left, right, top, bottom
+CLOSE: Final = 13  # labels nearer than this, up and down, are moved apart
+
+FORMATS: Final[Mapping[str, Callable[[float], str]]] = {
+    "0": lambda v: f"{v:,.0f}", "1": lambda v: f"{v:.1f}", "2": lambda v: f"{v:.2f}", "%": lambda v: f"{v * 100:.0f}%",
+    "$": lambda v: f"${v:,.0f}", "+1": lambda v: f"{v:+.1f}", "+0": lambda v: f"{v:+,.0f}", "+2": lambda v: f"{v:+.2f}",
+}  # fmt: skip
+
+
+def field(row: Mapping[str, Any], path: str) -> Any:
+    """The value at a dotted path, None where any part is missing."""
+    value: Any = row
+    for part in path.split("."):
+        value = value.get(part) if isinstance(value, Mapping) else None
+    return value
+
+
+def _having(rows: Rows, *paths: str) -> list[Mapping[str, Any]]:
+    return [r for r in rows if all(field(r, p) is not None for p in paths)]
+
+
+def _row(name: Any, user: str | None, track: str, value: str, tip: str) -> str:
+    mine = " me" if user is not None and name == user else ""
+    return (f'<div class="ch-row{mine}" data-tip="{escape(tip)}"><span class="ch-name">{escape(name)}</span>'
+            f'<span class="ch-track">{track}</span><span class="ch-value">{escape(value)}</span></div>')  # fmt: skip
+
+
+def _box(kind: str, title: str, inside: str, key: str = "") -> Markup:
+    return Markup(  # every value inside has been escaped above
+        f'<div class="ch {kind}" role="group" aria-label="{escape(title)}"><p class="ch-title">{escape(title)}</p>{key}{inside}</div>'
+    )
+
+
+def _key(names: Sequence[str]) -> str:
+    keys = "".join(f'<span><i class="ch-s{k}"></i>{escape(n)}</span>' for k, n in enumerate(names, 1))
+    return f'<p class="ch-key">{keys}</p>'
+
+
+def bars(rows: Rows, name: str, value: str, title: str, fmt: str = "1", user: str | None = None, tip: str | None = None) -> Markup:  # fmt: skip
+    """One bar a row from a shared zero; below zero it runs the other way in the other colour. With `user`, that row
+    keeps the colour and the others step back. `tip` is a field with the words to show for a row."""
+    kept, show = _having(rows, value), FORMATS[fmt]
+    if not kept:
+        return Markup("")
+    values = [float(field(r, value)) for r in kept]
+    low, high = min(0.0, *values), max(0.0, *values)
+    span, out = (high - low) or 1.0, []
+    for r, v in zip(kept, values, strict=True):
+        left, wide = (min(v, 0.0) - low) / span * 100, abs(v) / span * 100
+        side = " down" if v < 0 else ""
+        track = f'<i class="ch-bar{side}" style="left:{left:.1f}%;width:{wide:.1f}%"></i>'
+        if low < 0:
+            track += f'<i class="ch-zero" style="left:{-low / span * 100:.1f}%"></i>'
+        words = field(r, tip) if tip else None
+        out.append(_row(field(r, name), user, track, show(v), words or f"{field(r, name)}: {show(v)}"))
+    return _box("ch-bars" + (" pick" if user is not None else ""), title, "".join(out))
+
+
+def ranges(rows: Rows, name: str, low: str, middle: str, high: str, title: str, fmt: str = "0", user: str | None = None, now: str | None = None) -> Markup:  # fmt: skip
+    """A band from `low` to `high` with a dot at `middle`; `now` adds a mark for where the row stands today."""
+    kept, show = _having(rows, low, middle, high), FORMATS[fmt]
+    if not kept:
+        return Markup("")
+    ends = [float(field(r, p)) for r in kept for p in (low, high, *([now] if now else []))]
+    first, span, out = min(0.0, *ends), (max(ends) - min(0.0, *ends)) or 1.0, []
+    at = lambda v: (float(v) - first) / span * 100  # noqa: E731
+    for r in kept:
+        a, m, b = (field(r, p) for p in (low, middle, high))
+        track = f'<i class="ch-band" style="left:{at(a):.1f}%;width:{at(b) - at(a):.1f}%"></i><i class="ch-dot" style="left:{at(m):.1f}%"></i>'
+        tip = f"{field(r, name)}: {show(m)}, most likely {show(a)} to {show(b)}"
+        if now:
+            track += f'<i class="ch-now" style="left:{at(field(r, now)):.1f}%"></i>'
+            tip += f"; {show(field(r, now))} now"
+        out.append(_row(field(r, name), user, track, show(m), tip))
+    return _box("ch-ranges", title, "".join(out))
+
+
+def pairs(rows: Rows, name: str, one: str, two: str, names: tuple[str, str], title: str, fmt: str = "1", lead: bool = False) -> Markup:  # fmt: skip
+    """Two dots a row joined by a line, on one scale from zero. At the end, how far two is past one; with `lead`, how
+    far one is past two."""
+    kept, show = _having(rows, one, two), FORMATS[fmt]
+    if not kept:
+        return Markup("")
+    top, out = max(max(float(field(r, one)), float(field(r, two)), 0.0) for r in kept) or 1.0, []
+    for r in kept:
+        a, b = float(field(r, one)), float(field(r, two))
+        x, y = max(a, 0) / top * 100, max(b, 0) / top * 100
+        track = (f'<i class="ch-join" style="left:{min(x, y):.1f}%;width:{abs(y - x):.1f}%"></i>'
+                 f'<i class="ch-dot ch-s1" style="left:{x:.1f}%"></i><i class="ch-dot ch-s2" style="left:{y:.1f}%"></i>')  # fmt: skip
+        tip = f"{field(r, name)}: {names[0]} {show(a)}, {names[1]} {show(b)}"
+        gap = a - b if lead else b - a
+        out.append(_row(field(r, name), None, track, ("+" if gap >= 0 else "-") + show(abs(gap)), tip))
+    return _box("ch-pairs", title, "".join(out), _key(names))
+
+
+def shares(rows: Rows, name: str, parts: Sequence[tuple[str, str]], title: str) -> Markup:
+    """One full-width bar a row split into its shares (up to three), each written inside where it fits."""
+    kept, out = _having(rows, *(p for p, _ in parts)), []
+    if not kept:
+        return Markup("")
+    for r in kept:
+        told = [(float(field(r, p)), n) for p, n in parts]
+        split = "".join(f'<i class="ch-part ch-s{k}" style="flex:{v:.4f}">{f"{v:.0%}" if v >= 0.12 else ""}</i>'
+                        for k, (v, _) in enumerate(told, 1) if v > 0)  # fmt: skip
+        out.append(_row(field(r, name), None, split, "", f"{field(r, name)}: " + ", ".join(f"{n} {v:.0%}" for v, n in told)))  # fmt: skip
+    return _box("ch-shares", title, "".join(out), _key([n for _, n in parts]))
+
+
+def _ticks(low: float, high: float) -> list[float]:
+    """Three to six round numbers from below `low` to above `high`."""
+    step = 10 ** math.floor(math.log10((high - low) or 1.0))
+    step = next(s for s in (step / 5, step / 2, step, 2 * step, 5 * step) if (high - low) / s <= 5)
+    first = math.floor(low / step)
+    return [first * step + k * step for k in range(math.ceil(high / step) - first + 1)]
+
+
+class _Axes:
+    """The plot area of an SVG chart: where a value goes, and its grid."""
+
+    def __init__(self, xs: Sequence[float], ys: Sequence[float]) -> None:
+        self.across, self.up = _ticks(min(xs), max(xs)), _ticks(min(ys), max(ys))
+
+    def x(self, v: float) -> float:
+        return round(PLOT[0] + (v - self.across[0]) / (self.across[-1] - self.across[0]) * (PLOT[1] - PLOT[0]), 1)
+
+    def y(self, v: float) -> float:
+        return round(PLOT[3] - (v - self.up[0]) / (self.up[-1] - self.up[0]) * (PLOT[3] - PLOT[2]), 1)
+
+    def grid(self, fx: str, fy: str, xname: str, yname: str) -> str:
+        rows = "".join(
+            f'<line x1="{PLOT[0]}" x2="{PLOT[1]}" y1="{self.y(v)}" y2="{self.y(v)}" class="ch-grid"/>'
+            f'<text x="{PLOT[0] - 6}" y="{self.y(v) + 4}" text-anchor="end">{FORMATS[fy](v)}</text>'
+            for v in self.up
+        )
+        columns = "".join(f'<text x="{self.x(v)}" y="{PLOT[3] + 15}" text-anchor="middle">{FORMATS[fx](v)}</text>' for v in self.across)  # fmt: skip
+        return (f'{rows}{columns}<text x="{PLOT[1]}" y="{HEIGHT - 3}" text-anchor="end">{escape(xname)}</text>'
+                f'<text x="{PLOT[0]}" y="10">{escape(yname)}</text>')  # fmt: skip
+
+
+def _drawing(kind: str, title: str, inside: str, key: str = "") -> Markup:
+    svg = f'<div class="ch-scroll"><svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{escape(title)}">{inside}</svg></div>'
+    return _box(kind, title, svg, key)
+
+
+def _line(axes: _Axes, s: Mapping[str, Any], look: str, fmt: str, xname: str) -> str:
+    """One line with a dot to point at for each of its values."""
+    spots = [(axes.x(x), axes.y(y), x, y) for x, y in s["points"]]
+    dots = "".join(
+        f'<circle class="ch-point {look}" cx="{px}" cy="{py}" r="4" '
+        f'data-tip="{escape(s["name"])}: {FORMATS[fmt](y)} ({escape(xname)} {x})"/>'
+        for px, py, x, y in spots
+    )
+    path = " ".join(f"{px},{py}" for px, py, _, _ in spots)
+    return f'<polyline class="ch-line {look}" points="{path}"/>{dots}'
+
+
+def lines(series: Rows, xname: str, yname: str, title: str, fmt: str = "0", user: str | None = None) -> Markup:
+    """{name, points: [(x, y), ...]} drawn as lines. With `user`, theirs is in colour and the rest are grey, told
+    apart by pointing at them; without, up to three lines each have a colour and a key."""
+    drawn = sorted((s for s in series if s["points"]), key=lambda s: s["name"] == user)  # theirs last, so on top
+    if not drawn:
+        return Markup("")
+    axes = _Axes(*zip(*chain.from_iterable(s["points"] for s in drawn), strict=True))
+    grid, draw = axes.grid("0", fmt, xname, yname), lambda s, look: _line(axes, s, look, fmt, xname)
+    if user is None:
+        inside = "".join(draw(s, f"ch-l{k}") for k, s in enumerate(drawn, 1))
+        return _drawing("ch-lines", title, grid + inside, _key([s["name"] for s in drawn]))
+    inside = "".join(draw(s, ("ch-rest", "ch-mine")[s["name"] == user]) for s in drawn)
+    return _drawing("ch-lines pick", title, grid + inside, _key([user, "everybody else"]))
+
+
+def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
+    """Heights for the labels beside their dots, moved down where two would print over each other."""
+    placed: list[tuple[float, float, float]] = []
+    out = {}
+    for x, y, name in sorted(spots, key=lambda s: (s[1], s[0])):
+        wide = 7 * len(name) + 12
+        while hit := next((p for p in placed if abs(p[1] - y) < CLOSE and x < p[2] and p[0] < x + wide), None):
+            y = hit[1] + CLOSE
+        placed.append((x, y, x + wide))
+        out[name] = y
+    return out
+
+
+def _quarters(axes: _Axes, middle: tuple[float, float], corners: Sequence[str]) -> str:
+    """The two lines that split a scatter, and the name of each quarter in its corner."""
+    mx, my, (left, right, top, bottom) = axes.x(middle[0]), axes.y(middle[1]), PLOT
+    out = "".join(f'<line x1="{a}" x2="{b}" y1="{c}" y2="{d}" class="ch-half"/>'
+                  for a, b, c, d in ((mx, mx, top, bottom), (left, right, my, my)))  # fmt: skip
+    at = [(x, y, end) for y in (top + 12, bottom - 6) for x, end in ((left + 6, "start"), (right, "end"))]
+    return out + "".join(f'<text x="{x}" y="{y}" text-anchor="{end}" class="ch-corner">{escape(words)}</text>'
+                         for (x, y, end), words in zip(at, corners, strict=False))  # fmt: skip
+
+
+def _spot(at: tuple[float, float, str], height: float, tip: str, mine: str) -> str:
+    """A dot and its name, written on the other side of it near the right edge."""
+    x, y, who = at
+    where = f'x="{x - 16:.1f}" text-anchor="end"' if x + 7 * len(who) > PLOT[1] else f'x="{x:.1f}"'
+    return (f'<circle class="ch-spot{mine}" cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>'
+            f'<text class="ch-who{mine}" {where} y="{height:.1f}">{escape(who)}</text>')  # fmt: skip
+
+
+def scatter(rows: Rows, name: str, x: str, y: str, xname: str, yname: str, title: str, fmt: tuple[str, str] = ("1", "1"),
+            user: str | None = None, middle: tuple[float, float] | None = None, corners: Sequence[str] = ()) -> Markup:  # fmt: skip
+    """A named dot a row. `middle` draws the two lines that split the plot, and `corners` names its quarters: top left,
+    top right, bottom left, bottom right."""
+    kept = _having(rows, x, y)
+    if not kept:
+        return Markup("")
+    axes = _Axes([float(field(r, x)) for r in kept], [float(field(r, y)) for r in kept])
+    out = axes.grid(*fmt, xname, yname) + (_quarters(axes, middle, corners) if middle else "")
+    spots = [(axes.x(float(field(r, x))) + 8, axes.y(float(field(r, y))) + 4, str(field(r, name))) for r in kept]
+    heights = _apart(spots)
+    for r, at in zip(kept, spots, strict=True):
+        tip = f"{at[2]}: {xname} {FORMATS[fmt[0]](field(r, x))}, {yname} {FORMATS[fmt[1]](field(r, y))}"
+        out += _spot(at, heights[at[2]], tip, " me" if at[2] == user else "")
+    return _drawing("ch-scatter" + (" pick" if user is not None else ""), title, out)
+
+
+def wash(value: float | None, most: float = 1.0) -> Markup:
+    """The style of a table cell shaded by its value: blue above zero, red below, as deep as it is far from it."""
+    if not value:
+        return Markup("")
+    deep = min(abs(value) / most, 1.0) * 55
+    return Markup(
+        f' style="background:color-mix(in srgb, var(--{"s1" if value > 0 else "s-down"}) {deep:.0f}%, transparent);"'
+    )

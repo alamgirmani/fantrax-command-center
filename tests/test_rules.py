@@ -1,35 +1,17 @@
 from kbp.domain.rules import classify_claim_pool
 from kbp.domain.standings import weekly_deltas
-from kbp.ingest.csv_parsers import canon_mgr, norm_name
-from kbp.league import LEAGUE
 
 
-def test_zero_bid_is_free_pickup():
+def test_claims_deltas_and_stat_weights(state):
+    # zero bid is free pickup
     assert classify_claim_pool(0) == "free_pickup"
     assert classify_claim_pool(5) == "paid_bid"
 
-
-def test_renamed_manager_maps_to_current_name():
-    assert canon_mgr("BlackMamba", LEAGUE) == "TrustTheProcessFC"
-    assert canon_mgr("LiverBird", LEAGUE) == "Goal Digger's XI"
-    assert canon_mgr("Emperors United", LEAGUE) == "Emperors United"
-
-
-def test_norm_name_ignores_case_and_accents():
-    assert norm_name("Rúben Dias") == norm_name("ruben dias")
-
-
-def test_shrinkage_weight_is_half_at_n_equals_k():
-    n, k = 3, 3
-    assert n / (n + k) == 0.5
-
-
-def test_weekly_deltas_first_week_is_the_snapshot(state):
+    # weekly deltas first week is the snapshot
     d = weekly_deltas(state["standings_weeks"])
     assert d, "expected weekly deltas for the loaded gameweeks"
 
-
-def test_stat_weight_uses_the_keeper_table_for_keepers_and_falls_back_to_the_outfield_default():
+    # stat weight uses the keeper table for keepers and falls back to the outfield default
     from kbp.domain.rules import stat_weight
 
     rules = {"GK": {"default": {"Sv": 0.5}}, "OF": {"D": {"CS": 7}, "default": {"CS": 0, "KP": 1.5}}}

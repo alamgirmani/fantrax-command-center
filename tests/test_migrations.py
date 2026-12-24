@@ -22,7 +22,8 @@ def _v1(state) -> dict:
     return old
 
 
-def test_a_v1_file_is_upgraded_and_every_stored_value_is_marked_unrecorded(state):
+def test_a_file_is_upgraded_from_any_older_version_and_no_newer_one(state, mutable_state):
+    # a v1 file is upgraded and every stored value is marked unrecorded
     upgraded = migrations.migrate(_v1(state))
     assert upgraded["meta"]["schema_version"] == SCHEMA_VERSION
     assert set(upgraded["provenance"]["matchups"]) == set(state["matchups"])
@@ -31,27 +32,27 @@ def test_a_v1_file_is_upgraded_and_every_stored_value_is_marked_unrecorded(state
     assert kinds == {"unrecorded"}
     validate_state(upgraded)
 
-
-def test_a_file_with_no_schema_version_is_treated_as_v1(state):
+    # a file with no schema version is treated as v1
     old = _v1(state)
     del old["meta"]["schema_version"]
     assert migrations.migrate(old)["meta"]["schema_version"] == SCHEMA_VERSION
+
+    # a file from a newer version is refused rather than guessed at
+    mutable_state["meta"]["schema_version"] = SCHEMA_VERSION + 1
+    with pytest.raises(StateError, match="newer than this code understands"):
+        migrations.migrate(mutable_state)
+
+    # an empty object fails validation after migration not with a key error
+    with pytest.raises(StateError):
+        state_io.load_state(json_text="{}")
+
+    # every registered migration starts at a version below the current one
+    assert set(migrations.MIGRATIONS) == set(range(1, SCHEMA_VERSION))
 
 
 def test_a_current_file_is_left_untouched(mutable_state):
     before = json.dumps(mutable_state, sort_keys=True)
     assert json.dumps(migrations.migrate(mutable_state), sort_keys=True) == before
-
-
-def test_a_file_from_a_newer_version_is_refused_rather_than_guessed_at(mutable_state):
-    mutable_state["meta"]["schema_version"] = SCHEMA_VERSION + 1
-    with pytest.raises(StateError, match="newer than this code understands"):
-        migrations.migrate(mutable_state)
-
-
-def test_an_empty_object_fails_validation_after_migration_not_with_a_key_error():
-    with pytest.raises(StateError):
-        state_io.load_state(json_text="{}")
 
 
 def test_load_state_upgrades_a_v1_file_without_writing_it_back(tmp_path, state):
@@ -61,10 +62,6 @@ def test_load_state_upgrades_a_v1_file_without_writing_it_back(tmp_path, state):
     assert (
         json.loads(path.read_text(encoding="utf-8"))["meta"]["schema_version"] == 1
     )  # only a save writes the new shape
-
-
-def test_every_registered_migration_starts_at_a_version_below_the_current_one():
-    assert set(migrations.MIGRATIONS) == set(range(1, SCHEMA_VERSION))
 
 
 def test_unknown_provenance_fields_are_rejected(mutable_state):

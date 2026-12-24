@@ -31,12 +31,15 @@ def test_ingest_of_a_gameweek_with_no_raw_folder_explains_what_to_add():
     assert isinstance(msg, str) and "gw99" in msg and "outfield.csv" in msg
 
 
-def test_ingest_accepts_a_bare_number():
-    assert _run("ingest", "9", "--dry-run") == 0
-
-
-def test_a_command_is_required():
+def test_a_command_and_a_gameweek_are_checked_before_anything_is_read():
+    # a command is required
     assert _run() == 2
+
+    # a non gameweek is rejected before anything is read
+    assert "not a gameweek" in str(_run("ingest", "banana"))
+
+    # ingest accepts a bare number
+    assert _run("ingest", "9", "--dry-run") == 0
 
 
 def test_latest_picks_the_highest_numbered_api_file():
@@ -59,10 +62,6 @@ def test_build_and_release_map_success_to_exit_codes(monkeypatch):
     assert _run("build", "--force", "--no-verify", "--no-tests") == 0
     assert seen == {"force": True, "verify_browser": False, "tests": False}
     assert _run("release") == 1
-
-
-def test_a_non_gameweek_is_rejected_before_anything_is_read():
-    assert "not a gameweek" in str(_run("ingest", "banana"))
 
 
 def test_ingest_folds_the_week_and_reports_where_the_state_now_stands(monkeypatch, capsys):

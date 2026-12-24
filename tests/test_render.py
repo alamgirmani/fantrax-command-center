@@ -1,18 +1,32 @@
 from kbp.render.jinja_env import ENV, dpp, fmt0, money
 
 
-def test_dpp_keeps_cents_where_money_rounds_to_zero():
+def test_the_number_filters():
+    # dpp keeps cents where money rounds to zero
     # the bug this guards: $/pt columns used money() and showed $0.04 as "$0"
     assert str(money(0.04)) == "$0"
     assert str(dpp(0.04)) == "$0.04"
     assert str(dpp(0.924)) == "$0.92"
 
-
-def test_missing_numbers_render_as_a_dash():
+    # missing numbers render as a dash
     assert str(dpp(None)) == "&mdash;" and str(money(None)) == "&mdash;" and str(fmt0(None)) == "&mdash;"
 
+    # signed money shows the sign and a dash for zero
+    from kbp.render.jinja_env import signed_money
 
-def test_template_escapes_player_names():
+    assert (str(signed_money(12.4)), str(signed_money(-7))) == ("+$12", "-$7")
+    assert str(signed_money(0)) == "&mdash;" and str(signed_money(None)) == "&mdash;"
+
+    # pos badge escapes and drops the displayed position from the extras
+    from kbp.render.jinja_env import pos_badge
+
+    assert str(pos_badge("M")) == "M" and str(pos_badge("F", ["M", "F"])) == "F/M"
+    assert str(pos_badge("M", ["F", "M"])) == "M/F"  # never the self-referencing "F/F"
+    assert str(pos_badge("<b>")) == "&lt;b&gt;"
+
+
+def test_a_template_escapes_names_and_waits_for_data():
+    # template escapes player names
     board = {
         "teams": [],
         "any_overspent": False,
@@ -33,21 +47,5 @@ def test_template_escapes_player_names():
     assert "<script>" not in html and "&lt;script&gt;" in html and "A&amp;B" in html
     assert "$0.50" in html  # $/pt shown with cents
 
-
-def test_empty_board_shows_the_waiting_message():
+    # empty board shows the waiting message
     assert "No live gameweek data" in ENV.get_template("efficiency.html.j2").render(board=None)
-
-
-def test_signed_money_shows_the_sign_and_a_dash_for_zero():
-    from kbp.render.jinja_env import signed_money
-
-    assert (str(signed_money(12.4)), str(signed_money(-7))) == ("+$12", "-$7")
-    assert str(signed_money(0)) == "&mdash;" and str(signed_money(None)) == "&mdash;"
-
-
-def test_pos_badge_escapes_and_drops_the_displayed_position_from_the_extras():
-    from kbp.render.jinja_env import pos_badge
-
-    assert str(pos_badge("M")) == "M" and str(pos_badge("F", ["M", "F"])) == "F/M"
-    assert str(pos_badge("M", ["F", "M"])) == "M/F"  # never the self-referencing "F/F"
-    assert str(pos_badge("<b>")) == "&lt;b&gt;"
