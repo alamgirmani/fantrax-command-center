@@ -12,6 +12,7 @@ on the ladder are named first, about as strictly as in past drafts. Each is then
 still to come, with a past surprise on top. Nobody can pay more than leaves $1 for every other place, so purses and
 places cap the price as they run down. The players nobody could price beforehand (`NEW`) fetch what such players did."""
 
+from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import Any, Final
 
@@ -26,13 +27,11 @@ CLAIM: Final = 1 / 3  # what a waiver claim says about a manager's clubs, agains
 PICKS_PRIOR: Final = 12  # picks of the league's own mix added to a manager's before reading his clubs
 MONEY_PRIOR: Final = 500  # dollars of the league's own mix added to a manager's before reading his positions
 RIDGE: Final = 0.5  # how hard the fit holds each pull towards nothing
-KEEPERS: Final = 3  # nobody buys more
 EDGES: Final = (3, 8, 20, 50, 120)  # upper edges of the expected prices whose past surprises are pooled
 FLOPS: Final = len(EDGES) + 1  # the pool of players who cost real money last time and were worth nothing
 NEW: Final = "new"  # the start of the id of a player nobody could price before the draft
 
 type Lifts = dict[str, dict[str, float]]
-type Bidder = Callable[[Row, int, list[Row], float, int], bool]  # (player, price, players left, money left, sales left)
 
 
 def _lift(count: Mapping[str, float], league: Mapping[str, float], prior: float) -> dict[str, float]:
@@ -77,9 +76,11 @@ def habits(drafts: Sequence[Row], claims: Sequence[Row], managers: Sequence[str]
 class Table:
     """The managers at the table: what each has spent, bought, and leans towards."""
 
-    def __init__(self, managers: Sequence[str], pulls: Mapping[str, Lifts], owners: Mapping[str, str], size: int, budget: float) -> None:  # fmt: skip
+    def __init__(self, managers: Sequence[str], pulls: Mapping[str, Lifts], owners: Mapping[str, str], size: int, budget: float,
+                 most_keepers: int, middling: float) -> None:  # fmt: skip
         self.managers, self.pulls, self.owners = list(managers), pulls, owners
         self.size, self.budget = size, budget
+        self.most_keepers, self.middling = most_keepers, middling  # the most keepers a squad has held; the middle bid
         self.spent = np.zeros(len(self.managers))
         self.bought = np.zeros(len(self.managers))
         self.keepers = np.zeros(len(self.managers))
@@ -87,9 +88,11 @@ class Table:
     def able(self, player: Row, price: float) -> np.ndarray:
         """Who can pay `price` and still fill every other place for $1."""
         room = (self.bought < self.size) & (self.budget - self.spent - (self.size - 1 - self.bought) >= price)
-        return room & (self.keepers < KEEPERS) if player["pos"] == "G" else room
+        return room & (self.keepers < self.most_keepers) if player["pos"] == "G" else room
 
     def features(self, player: Row, price: float) -> np.ndarray:
+        """What pulls each manager to him: his club, his position, having owned him, how far the price is within reach,
+        places still open, and the money left, which counts for a dear player and against a cheap one."""
         places = self.size - self.bought
         most = np.maximum(self.budget - self.spent - (places - 1), 1.0)
         at, pos = club(player["club"]), player["pos"]
@@ -98,6 +101,7 @@ class Table:
             [self.pulls[m]["pos"].get(pos, 0.0) for m in self.managers],
             [float(self.owners.get(player["pid"]) == m) for m in self.managers],
             np.log(most / max(price, 1.0)) / 3, places / self.size,
+            np.log(np.maximum(self.budget - self.spent, 1.0) / self.budget) * np.log(max(price, 1.0) / self.middling) / 3,
         ])  # fmt: skip
 
     def sell(self, manager: str, player: Row, price: float) -> None:
@@ -115,7 +119,9 @@ def seated(drafts: Sequence[Row], claims: Sequence[Row], season: str, managers: 
     """The table before the auction of `season`: habits from everything before it, owners from the draft before it."""
     past = [d for d in drafts if d["season"] < season]
     pulls = habits(past, [c for c in claims if c["season"] < season], managers)
-    return Table(managers, pulls, _last_owners(past, max(d["season"] for d in past)), size, budget)
+    keepers = Counter((d["season"], d["manager"]) for d in past if d["pos"] == "G")
+    middling = float(np.median([d["bid"] for d in past]))
+    return Table(managers, pulls, _last_owners(past, max(d["season"] for d in past)), size, budget, max(keepers.values(), default=1), middling)  # fmt: skip
 
 
 def choices(drafts: Sequence[Row], claims: Sequence[Row], season: str, size: int, budget: float) -> list[tuple[np.ndarray, int]]:  # fmt: skip
@@ -211,13 +217,10 @@ def _asked(rng: np.random.Generator, going: Row, player: Row, left: Collection[R
     return max(1, round(min(price * auction_going.surprise(rng, going, player["rung"]), going["top"])))
 
 
-def _winner(rng: np.random.Generator, table: Table, player: Row, price: int, beta: np.ndarray, out: int) -> tuple[str, int] | None:  # fmt: skip
-    """Who wins and at what price, which falls until somebody can pay it. `out` is the seat of the manager who
-    bids by a plan, not by habit (-1: none)."""
+def _winner(rng: np.random.Generator, table: Table, player: Row, price: int, beta: np.ndarray) -> tuple[str, int] | None:  # fmt: skip
+    """Who wins and at what price, which falls until somebody can pay it."""
     while True:
         able = table.able(player, price)
-        if out >= 0:
-            able[out] = False
         if able.any():
             u = (table.features(player, price) @ beta)[able]
             p = np.exp(u - u.max())
@@ -227,23 +230,14 @@ def _winner(rng: np.random.Generator, table: Table, player: Row, price: int, bet
         price = max(1, int(price * 0.8))
 
 
-def auction(rng: np.random.Generator, players: Sequence[Row], market: Row, table: Table, beta: np.ndarray,
-            planner: str = "", wants: Bidder | None = None) -> list[Row]:  # fmt: skip
-    """One simulated auction: every sale {pid, pos, manager, bid, pick}. The `planner`, if any, takes a player for $1
-    more than the room would pay (or $1 when nobody else can bid) whenever `wants` says so."""
-    seats = len(table.managers)
-    left, seat, out = {p["pid"]: p for p in players}, table.managers.index(planner) if planner else -1, []
-    lots = _named(rng, players, market, seats * table.size)
+def auction(rng: np.random.Generator, players: Sequence[Row], market: Row, table: Table, beta: np.ndarray) -> list[Row]:  # fmt: skip
+    """One simulated auction: every sale {pid, pos, manager, bid, pick}."""
+    left, out = {p["pid"]: p for p in players}, []
+    lots = _named(rng, players, market, len(table.managers) * table.size)
     for n, player in enumerate(lots):
         left.pop(player["pid"], None)
         price = _asked(rng, market["going"], player, left.values(), (n + 1) / len(lots))
-        won = _winner(rng, table, player, price, beta, seat)
-        ask = won[1] + 1 if won else 1
-        if wants and table.able(player, ask)[seat]:
-            room = seats * table.budget - float(table.spent.sum())
-            if wants(player, ask, list(left.values()), room, len(lots) - n) or not won:
-                won = planner, ask
-        if won:
+        if won := _winner(rng, table, player, price, beta):
             table.sell(won[0], player, won[1])
             out.append({"pid": player["pid"], "pos": player["pos"], "manager": won[0], "bid": won[1], "pick": n + 1})
     return out

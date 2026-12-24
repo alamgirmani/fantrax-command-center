@@ -121,17 +121,17 @@ def project(
 
 def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[str, Row]:
     """The projection with what the stats cannot know: a player named in `known` keeps only the share of the season he
-    can play ({plays, note}: a move abroad, a ban, a long injury), and carries the note."""
-    return {
-        pid: {
-            **p,
-            "points": round(p["points"] * k["plays"], 1),
-            "note": k["note"],
-        }
-        if (k := known.get(p["name"]))
-        else p
-        for pid, p in projected.items()
-    }
+    can play (`plays`: a move abroad, a ban, a long injury), gives the `points` a game the manager expects of him where
+    one is given, and carries the note and the stage of his `career`."""
+    out = dict(projected)
+    for pid, p in projected.items():
+        if k := known.get(p["name"]):
+            told = k.get("points")
+            better = {} if told is None else {"ppg": told, "rate": told}
+            by = told / p["ppg"] if told is not None and p["ppg"] else 1.0
+            out[pid] = {**p, **better, "points": round(p["points"] * k["plays"] * by, 1), "plays": k["plays"],
+                        "career": k.get("career"), "note": k["note"]}  # fmt: skip
+    return out
 
 
 def movers(projected: Mapping[str, Row], preseason: Mapping[str, float], n: int = TOP_MOVERS) -> Row:

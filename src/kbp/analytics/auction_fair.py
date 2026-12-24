@@ -12,7 +12,7 @@ That average says who is worth more than whom; what the place is worth in dollar
 (kbp.analytics.auction_going). Each case is one player before one season: {margin, finish, worth, weekly, bid},
 `weekly` his points a week."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from typing import Final
 
 import numpy as np
@@ -48,19 +48,3 @@ def upside(margins: Sequence[float], model: Row) -> np.ndarray:
     """The average points above replacement over the seasons each player could have, a failed one counting nothing."""
     z = _z(np.array(margins, float), model)
     return model["spread"] * (stats.norm.pdf(z) + z * stats.norm.cdf(z))
-
-
-def _side(picks: Sequence[Row]) -> Row:
-    average = lambda key: float(np.mean([c[key] for c in picks])) if picks else None  # noqa: E731
-    return {"n": len(picks), "paid": average("bid"), "points": average("weekly")}
-
-
-def tested(before: Mapping[str, Sequence[Row]]) -> list[Row]:
-    """Each past draft's players as priced before it ({fair, bid, weekly}): what the ones bought at or under their fair
-    price cost and gave in points a week, and the ones bought over it."""
-    out = []
-    for season, rows in before.items():
-        bought = [r for r in rows if r["bid"]]
-        under, over = ([r for r in bought if (r["fair"] >= r["bid"]) is side] for side in (True, False))
-        out.append({"season": season, "under": _side(under), "over": _side(over)})
-    return out

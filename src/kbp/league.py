@@ -58,12 +58,18 @@ def _listed(overrides: Mapping[str, Any], key: str) -> dict[str, dict[str, Any]]
     return {d["player"]: d for d in (overrides.get(key) or [])}
 
 
+CAREERS = ("rising", "holding", "falling")
+
+
 def _known(entry: Mapping[str, Any]) -> dict[str, Any]:
-    """What is known about a player's next season: the share of it he can play (0 to 1) and why."""
-    plays = float(entry["plays"])
+    """What the manager knows of a player's next season: the share of it he can play (all, unless said), his points a
+    game and the stage of his career, where he says so, with the note."""
+    who, plays, career, points = entry["player"], float(entry.get("plays", 1)), entry.get("career"), entry.get("points")
     if not 0 <= plays <= 1:
-        raise ValueError(f"overrides.yaml next_season: plays for {entry['player']} must be 0 to 1, not {plays}")
-    return {"plays": plays, "note": str(entry.get("note", ""))}
+        raise ValueError(f"overrides.yaml next_season: plays for {who} must be 0 to 1, not {plays}")
+    if career is not None and career not in CAREERS:
+        raise ValueError(f"overrides.yaml next_season: career for {who} must be one of {', '.join(CAREERS)}, not {career}")  # fmt: skip
+    return {"plays": plays, "career": career, "points": None if points is None else float(points), "note": entry.get("note", "")}  # fmt: skip
 
 
 def _skipped(cfg: Mapping[str, Any]) -> tuple[int, ...]:

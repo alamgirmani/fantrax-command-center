@@ -1,5 +1,5 @@
 """Managers tab: everything the boards say about each manager, in one place. The results and tells come from
-`manager_report`, the wire from `behaviour`, the money from `efficiency`, the lineups from `edge_lab` and
+`manager_report`, the buying habits from `auction_habits`, the wire from `behaviour`, the money from `efficiency`, the lineups from `edge_lab` and
 `player_science`, the drafts from the auction boards; the markup is templates/behaviour.html.j2. This page only puts
 each manager's rows side by side. Nothing here computes."""
 
@@ -33,6 +33,6 @@ def together(boards: Mapping[str, Any]) -> list[Row]:
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     prices, sim = boards.get("auction_prices"), boards.get("auction_sim")
     return ENV.get_template("behaviour.html.j2").render(
-        b=boards["behaviour"], report=boards["manager_report"], rows=together(boards), edge=boards["edge_lab"],
+        b=boards["behaviour"], report=boards["manager_report"], habits=boards["auction_habits"], rows=together(boards), edge=boards["edge_lab"],
         curves=prices["curves"] if prices else None, sim=sim, user=season.league.user_team,
     )  # fmt: skip

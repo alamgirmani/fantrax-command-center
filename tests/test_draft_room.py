@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from kbp.analytics import auction_grades as ag
+from kbp.analytics import auction_ladder as al
 from kbp.analytics import auction_prices as ap
 from kbp.render.jinja_env import ENV
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
@@ -21,18 +22,19 @@ def board():
 
 
 def _page(board):
-    return ENV.get_template("draft_room.html.j2").render(p=None, ap=board, levels=ag.LEVELS, simulator=None, user="m0")
-
-
-def test_the_draft_room_lists_the_players_by_colour(board):
-    html = _page(board)
-    assert "Does it hold?" in html and "Nobody to grade yet" in _page(None)
-    held = board["grades"]["levels"]
-    listed = [r["pid"] for v in held.values() for r in v]
-    assert len(set(listed)) == len(listed) == min(TEAMS * SIZE, len(board["grades"]["players"])) and list(held) == list(
-        ag.LEVELS
+    return ENV.get_template("draft_room.html.j2").render(
+        p=None, ap=board, levels=al.LEVELS, rules=al.rules(), simulator=None, user="m0"
     )
-    assert all(f'<span class="lv lv-{k}">{r["name"]}</span>' in html for k, v in held.items() for r in v)
+
+
+def test_the_guide_gives_every_player_a_price_and_a_colour_by_when_he_is_named(board):
+    html, listed = _page(board), board["grades"]["listed"]
+    held = [{"key": "epic", "n": 3, "paid": 90.0, "beat": 0.6, "over": 0.4}]
+    assert "Do the colours hold?" in _page({**board, "coloured": held}) and "Nobody to grade yet" in _page(None)
+    assert len({r["pid"] for r in listed}) == len(listed) == min(TEAMS * SIZE, len(board["grades"]["players"]))
+    assert all(r["name"] in html and r["goes"] >= 1 for r in listed)
+    for r in listed:
+        assert all(c == (r[k] and al.level(r["bands"], r[k])) for k, c in r["colours"].items())
 
 
 def test_the_coach_joins_the_simulator_once_and_cannot_end_its_script(board):
@@ -43,7 +45,7 @@ def test_the_coach_joins_the_simulator_once_and_cannot_end_its_script(board):
     html = tab.with_coach(page, coach)
     assert html.index('id="sec-coach"') < html.index(tab.COACH_BEFORE) and html.count(tab.COACH_BEFORE) == 1
     assert html.count("</script>") == 3 and html.endswith("</body>")
-    plan = json.loads(re.search(r"const PLAN = (.*);\n", html)[1])
+    plan = json.loads(re.search(r"const PLAN = (.*), SHORT = ", html)[1])
     assert plan["note"] == "</script>" and plan["total"] == TEAMS * SIZE
     assert tab.with_coach("<p>no places for it</p>", coach) == "<p>no places for it</p>"
 

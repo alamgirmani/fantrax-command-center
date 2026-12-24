@@ -192,7 +192,16 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "behaviour",
         "tab_behaviour.html",
         ["@code/kbp/render/templates/*"],
-        ["manager_report", "behaviour", "efficiency", "edge_lab", "player_science", "auction_prices", "auction_sim"],
+        [
+            "manager_report",
+            "auction_habits",
+            "behaviour",
+            "efficiency",
+            "edge_lab",
+            "player_science",
+            "auction_prices",
+            "auction_sim",
+        ],
     ),
     ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier"]),
     (
