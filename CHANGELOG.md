@@ -7,6 +7,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Walk-away bids that count how projections miss** (Auction tab, `kbp.analytics.auction_fair`). The old bid took a
+  projection at its word, and past drafts returned 56-65% of what it promised, the dear players least. A line fitted
+  on every past draft (projected points above replacement against the points scored) now prices each player on the
+  average of the seasons he could have. The card shows each player's chance of finishing a starter, and the rule's
+  record on drafts it was not fitted on: what a dollar bought back at or under the walk-away bid, and over it.
+  Keepers have their own list. Tested and left out, because they did not pick better squads in both drafts: an extra
+  discount for players with few games last season, more money for the bench, and never paying over the walk-away bid.
+- **What is known about next season** (`next_season` in config/overrides.yaml). A move abroad, an expiring contract, a
+  ban or a long injury, with the share of the season the player can play; every auction price follows.
 - **Manager report** (top of Manager Behaviour, `manager_report` board, `kbp.analytics.manager_report`). One row per
   manager: wins the scores deserved against the wins the fixtures gave, long-run skill over every season saved, this
   season's draft against the prices paid, points from added players, points left on the bench, what swaps and pickups

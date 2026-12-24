@@ -106,6 +106,17 @@ def project(
     return out
 
 
+def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[str, Row]:
+    """The projection with what the stats cannot know: a player named in `known` keeps only the share of the season he
+    can play ({plays, note}: a move abroad, a ban, a long injury), and carries the note."""
+    return {
+        pid: {**p, "points": round(p["points"] * k["plays"], 1), "note": k["note"]}
+        if (k := known.get(p["name"]))
+        else p
+        for pid, p in projected.items()
+    }
+
+
 def movers(projected: Mapping[str, Row], preseason: Mapping[str, float], n: int = TOP_MOVERS) -> Row:
     """The players whose projection moved most from the pre-season one, both ways."""
     rows = [
@@ -123,13 +134,14 @@ def board(
     preseason: Mapping[str, float],
     season_gws: int,
     departed: Collection[str] = (),
+    known: Mapping[str, Row] | None = None,
 ) -> Row | None:
     """The projection board: every player's next-season points, and the biggest movers since the pre-season."""
     current = current_lines(state, departed)
     weeks = int(state["meta"].get("elapsed_gw") or 0)
     if not current or not weeks:
         return None
-    projected = project(current, past, weeks, season_gws)
+    projected = with_known(project(current, past, weeks, season_gws), known or {})
     return {
         "through_gw": weeks,
         "season_gws": season_gws,

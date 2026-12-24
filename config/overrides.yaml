@@ -5,8 +5,12 @@
 #   this list they keep pricing/recommending as if still live. Permanent.
 # injured: long-term injury. An injury ends, so prune when the player returns
 #   (a stale entry suppresses him in the waiver finder). Format: {player, since, note}.
+# next_season: what is already known about next season, for the Auction tab's prices: a move abroad, a contract running
+#   out, a ban, a long injury. `plays` is the share of next season he can play, 0 to 1.
+#   Format: {player, plays, since, note}. Empty it once that season's draft is done.
 departed:
   - {player: Nick Woltemade, since: 2026-09-03, note: "left the league in the 2026 transfer window"}
   - {player: Ollie Watkins,  since: 2026-09-03, note: "left the league in the 2026 transfer window"}
 injured: []
+next_season: []
 # 2026-10-13: Jeremy Doku pruned (appeared in consecutive GWs; GP=0 GW1-3 earlier).
