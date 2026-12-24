@@ -161,7 +161,7 @@
   /* ---- charts (kbp.render.charts) ---- */
   .ch { margin: 10px 0 14px; max-width: 860px; }
   .ch-title { font-size: 12.5px; font-weight: 700; margin: 0 0 6px; }
-  .ch-row { display: grid; grid-template-columns: minmax(84px, 170px) 1fr 58px; gap: 10px; align-items: center; min-height: 22px; font-size: 12px; }
+  .ch-row { display: grid; grid-template-columns: minmax(84px, min(170px, 30%)) 1fr 58px; gap: 10px; align-items: center; min-height: 22px; font-size: 12px; }
   .ch-row:hover { background: var(--surface-2); }
   .ch-row.me .ch-name, .ch-row.me .ch-value { font-weight: 700; color: var(--text-primary); }
   .ch-name { color: var(--text-secondary); text-align: right; overflow-wrap: anywhere; line-height: 1.2; }
@@ -177,7 +177,7 @@
   .ch-now { top: 0; width: 2px; height: 14px; background: var(--text-primary); }
   .ch-join { top: 6px; height: 2px; background: var(--gray-mark); }
   .ch-dot.ch-s2 { background: var(--s2); }
-  .ch-shares .ch-row { grid-template-columns: minmax(84px, 170px) 1fr; min-height: 30px; }
+  .ch-shares .ch-row { grid-template-columns: minmax(84px, min(170px, 30%)) 1fr; min-height: 30px; }
   .ch-shares .ch-value { display: none; }
   .ch-shares .ch-track { display: flex; gap: 2px; height: 22px; }
   .ch-track i.ch-part { position: static; border-radius: 4px; font: 600 11px/22px system-ui, sans-serif; padding-left: 6px; min-width: 0; color: #fff; }

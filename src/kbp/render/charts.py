@@ -106,7 +106,9 @@ def pairs(rows: Rows, name: str, one: str, two: str, names: tuple[str, str], tit
                  f'<i class="ch-dot ch-s1" style="left:{x:.1f}%"></i><i class="ch-dot ch-s2" style="left:{y:.1f}%"></i>')  # fmt: skip
         tip = f"{field(r, name)}: {names[0]} {show(a)}, {names[1]} {show(b)}"
         gap = a - b if lead else b - a
-        out.append(_row(field(r, name), None, track, ("+" if gap >= 0 else "-") + show(abs(gap)), tip))
+        out.append(
+            _row(field(r, name), None, track, ("-" if gap < 0 and show(-gap) != show(0) else "+") + show(abs(gap)), tip)
+        )
     return _box("ch-pairs", title, "".join(out), _key(names))
 
 

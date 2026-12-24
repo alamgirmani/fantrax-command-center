@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from kbp.analytics import premier as pl
+from kbp.analytics import premier_what_if as wi
 
 CLUBS = ["A", "B", "C", "D", "E", "F"]
 LEVEL = {"A": 0.6, "B": 0.3, "C": 0.1, "D": -0.1, "E": -0.3, "F": -0.6}
@@ -55,10 +56,27 @@ def test_every_club_still_plays_every_game_it_has_left():
     assert len(left) + len(games) == 30 and sum(g["neutral"] for g in left) == 1
     met = [tuple(sorted((g["home"], g["away"]))) for g in games + left]
     assert all(met.count(p) == 2 for p in itertools.combinations(CLUBS, 2))
-    points, places = pl.play_out(games, CLUBS, 200)
+    played = pl.seasons(games, CLUBS, 200)
+    points, places = played.points, pl.placed(played.merits)
     now = pl._tally(games, CLUBS)
     assert (points >= [now[c]["pts"] for c in CLUBS]).all() and (np.sort(places, axis=1) == np.arange(1, 7)).all()
-    assert (pl.play_out(games, CLUBS, 200)[0] == points).all()  # the same games give the same forecast
+    assert (pl.seasons(games, CLUBS, 200).points == points).all()  # the same games give the same forecast
+
+
+def test_better_finishing_helps_that_club_and_nothing_changed_is_the_forecast():
+    rng = np.random.default_rng(0)
+    rate = np.full(20000, 1.5)
+    goals = rng.poisson(rate)
+    assert (wi.rescored(goals, rate, 1.0, rng) == goals).all()
+    assert (wi.rescored(goals, rate, 1.4, rng) >= goals).all() and (wi.rescored(goals, rate, 0.6, rng) <= goals).all()
+    assert [round(wi.rescored(goals, rate, k, rng).mean(), 1) for k in (0.6, 1.4)] == [0.9, 2.1]
+    s = pl.seasons(_season(6), CLUBS, 400)
+    places = pl.placed(s.merits)
+    points, place = wi._case(s, 5, 1.0, 1.0, rng)
+    assert (points == s.points[:, 5]).all() and (place == places[:, 5]).all()
+    better, higher = wi._case(s, 5, 1.6, 0.6, rng)
+    assert (better >= points).all() and better.mean() > points.mean() and (higher <= place).all()
+    assert wi._targets({"a": 0.5, "b": 0.25, "c": 0.0}, 0.3)["b"] == {"own": 1.0, "average": 1.2, "best": 2.0}
 
 
 def test_the_forecast_is_tested_on_later_weeks_only():
@@ -77,6 +95,10 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
     assert sum(r["champion"] for r in table) == pytest.approx(1) and sum(r["down"] for r in table) == pytest.approx(3)
     assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["expected"] <= r["high"] for r in table)  # fmt: skip
     assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
+    w = b["what_if"]
+    own = {r["club"]: r["cases"]["own-own"] for r in w["clubs"]}
+    assert all(own[r["club"]]["points"] == pytest.approx(r["expected"]) and own[r["club"]]["down"] == pytest.approx(r["down"]) for r in table)  # fmt: skip
+    assert all(sum(c["places"]) == pytest.approx(1, abs=0.01) and c["great"] <= c["good"] for r in w["clubs"] for c in r["cases"].values())  # fmt: skip
     html = tab.build_page(season, board_data)
     assert all(r["name"] in html for r in table) and "Clean sheet" in html
     assert "Needs five weeks" in tab.build_page(season, {"premier": None})

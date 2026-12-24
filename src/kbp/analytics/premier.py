@@ -15,6 +15,7 @@ method is tested on the weeks already played (`tested`), always from the weeks b
 last season's goals were tried in the ratings and did not forecast better."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from itertools import product
 from typing import Any, Final
 
@@ -135,7 +136,8 @@ def to_come(games: Sequence[Row], clubs: Sequence[str]) -> list[Row]:
     return out + [{"home": a, "away": b, "neutral": True} for a, b in unsure]
 
 
-def _gained(hg: np.ndarray, ag: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def gained(hg: np.ndarray, ag: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The points each side takes from a scoreline."""
     return np.where(hg > ag, 3, hg == ag), np.where(ag > hg, 3, hg == ag)
 
 
@@ -154,25 +156,52 @@ def _tally(games: Sequence[Row], clubs: Sequence[str]) -> dict[str, Row]:
     return out
 
 
-def play_out(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
-    """The rest of the season played `sims` times: (final points, final places), a row per season and a column per club."""
+@dataclass(frozen=True)
+class Seasons:
+    """The rest of the season played many times: a row per season, and a column per game to come or per club."""
+
+    sides: list[tuple[int, int]]  # each game's (home, away), as positions in the list of clubs
+    home: np.ndarray  # goals of each game's home side, and the rates they were drawn at
+    away: np.ndarray
+    home_rate: np.ndarray
+    away_rate: np.ndarray
+    now: np.ndarray  # each club's points today
+    points: np.ndarray  # final points
+    merits: np.ndarray  # what the final table is sorted by, with lots drawn to split clubs level on everything
+
+
+def merit(points: np.ndarray, diff: np.ndarray, scored: np.ndarray) -> np.ndarray:
+    """What a table is sorted by, in one number: points, then goal difference, then goals scored."""
+    return points * 1e6 + diff * 1e3 + scored
+
+
+def placed(merits: np.ndarray) -> np.ndarray:
+    """Every club's final place, from the highest merit down."""
+    places = np.empty(merits.shape, int)
+    np.put_along_axis(places, np.argsort(-merits, axis=1), np.arange(1, merits.shape[1] + 1)[None, :], axis=1)
+    return places
+
+
+def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0) -> Seasons:
+    """The games still to come, played `sims` times from the ratings, each time with ratings the results allow."""
     rng, (middle, spread) = np.random.default_rng(seed), fit(games, clubs)
     left, now = to_come(games, clubs), _tally(games, clubs)
-    x, _ = _design(left, clubs)
-    goals = rng.poisson(np.exp(rng.multivariate_normal(middle, spread, sims) @ x.T))
+    rates = np.exp(rng.multivariate_normal(middle, spread, sims) @ _design(left, clubs)[0].T)
+    goals = rng.poisson(rates)
     hg, ag = goals[:, : len(left)], goals[:, len(left) :]
     points, diff, scored = (np.tile([float(f(now[c])) for c in clubs], (sims, 1))
                             for f in (lambda r: r["pts"], lambda r: r["gf"] - r["ga"], lambda r: r["gf"]))  # fmt: skip
-    ph, pa = _gained(hg, ag)
+    ph, pa = gained(hg, ag)
     for i, club in enumerate(clubs):
         home, away = ([g[k] == club for g in left] for k in ("home", "away"))
         points[:, i] += ph[:, home].sum(1) + pa[:, away].sum(1)
         diff[:, i] += (hg - ag)[:, home].sum(1) + (ag - hg)[:, away].sum(1)
         scored[:, i] += hg[:, home].sum(1) + ag[:, away].sum(1)
-    order = np.argsort(-(points * 1e6 + diff * 1e3 + scored + rng.random(points.shape) / 2), axis=1)
-    places = np.empty_like(order)
-    np.put_along_axis(places, order, np.arange(1, len(clubs) + 1)[None, :], axis=1)
-    return points, places
+    return Seasons(
+        sides=[(clubs.index(g["home"]), clubs.index(g["away"])) for g in left], home=hg, away=ag,
+        home_rate=rates[:, : len(left)], away_rate=rates[:, len(left) :], now=np.array([float(now[c]["pts"]) for c in clubs]),
+        points=points, merits=merit(points, diff, scored) + rng.random(points.shape) / 2,
+    )  # fmt: skip
 
 
 def _faced(games: Sequence[Row], shots: Mapping[tuple[str, int], float]) -> dict[str, float]:
@@ -291,11 +320,11 @@ def _stand_outs(scores: Mapping[str, Mapping[str, float]], club: str, sign: int)
     return [name for name in sorted(mine, key=lambda k: -mine[k]) if mine[name] >= STANDS_OUT]
 
 
-def _table(games: Sequence[Row], clubs: Sequence[str], scores: Mapping[str, Mapping[str, float]], sims: int) -> list[Row]:  # fmt: skip
+def _table(games: Sequence[Row], clubs: Sequence[str], scores: Mapping[str, Mapping[str, float]], played: Seasons) -> list[Row]:  # fmt: skip
     """A row per club, in the order they are likely to finish."""
     now, (strengths, _) = _tally(games, clubs), fit(games, clubs)
     order = sorted(clubs, key=lambda c: (-now[c]["pts"], now[c]["ga"] - now[c]["gf"], -now[c]["gf"]))
-    points, places = play_out(games, clubs, sims)
+    points, places = played.points, placed(played.merits)
     attack, defence = strengths[2 : 2 + len(clubs)], strengths[2 + len(clubs) :]
     rows = []
     for i, c in enumerate(clubs):
@@ -314,17 +343,21 @@ def _table(games: Sequence[Row], clubs: Sequence[str], scores: Mapping[str, Mapp
     return sorted(rows, key=lambda r: -r["expected"])
 
 
-def board(state: SeasonState, sims: int = SIMS) -> Row | None:
-    """The table, the forecast and its test. None until FIRST weeks can be rebuilt."""
+def rebuilt(state: SeasonState) -> tuple[pd.DataFrame, Fixtures, list[Row], list[str]] | None:
+    """The players' weeks, the fixtures, the games played and the clubs. None until FIRST weeks can be rebuilt."""
     df, fx = weekly_rows(state), fixtures(state)
-    games, last = matches(df, fx), int(df.gw.max())
-    clubs = sorted({c for g in games for c in (g["home"], g["away"])})
-    if len({g["gw"] for g in games}) < FIRST:
-        return None
+    games = matches(df, fx)
+    enough = len({g["gw"] for g in games}) >= FIRST
+    return (df, fx, games, sorted({c for g in games for c in (g["home"], g["away"])})) if enough else None
+
+
+def board(df: pd.DataFrame, fx: Fixtures, games: Sequence[Row], clubs: Sequence[str], played: Seasons) -> Row:
+    """The table, the forecast from the seasons `played`, and its test."""
+    last = int(df.gw.max())
     listed, scores = _profile(df, games, clubs)
-    record: dict[str, Any] = {"through": last, "sims": sims, "games": len(games), "top": TOP, "bottom": BOTTOM}
+    record: dict[str, Any] = {"through": last, "sims": len(played.points), "games": len(games), "top": TOP, "bottom": BOTTOM}  # fmt: skip
     return {
         **record, "missing": sorted(set(range(1, last + 1)) - {g["gw"] for g in games}),
-        "filled": sorted({g["gw"] for g in games if g["neutral"]}), "table": _table(games, clubs, scores, sims),
+        "filled": sorted({g["gw"] for g in games if g["neutral"]}), "table": _table(games, clubs, scores, played),
         "measures": listed, "next": _coming(fx.get(last + 1, {}), clubs, fit(games, clubs)[0]), "tested": tested(games, clubs),
     }  # fmt: skip
