@@ -89,7 +89,7 @@
     const cap = Math.min(v.walk, planMax()), why = cap < v.walk ? 'all your plan can spare' : 'his walk-away price';
     if (v.walk <= 1) return `<b>${name}: pass.</b> He is only a $1 filler for the very end.`;
     if (cap < 1) return `<b>${name}: pass.</b> A bid would eat into what you hold for the late window.`;
-    return `<b>${name}: bid up to ${usd(cap)}</b> (${why}). Likely price ${usd(v.exp)}.${isTarget(p.id) ? ' He is a late target.' : ''}` + room;
+    return `<b>${name}: bid up to ${usd(cap)}</b> (${why}). Likely price ${usd(v.exp)}, for about ${v.week.toFixed(1)} points a week.${isTarget(p.id) ? ' He is a late target.' : ''}` + room;
   }
 
   function tips() {
@@ -106,6 +106,7 @@
   function saleNote(p, winner, price) {
     const v = priced(p.id), mine = winner === USER_MGR, bits = [];
     if (v) bits.push(price > v.walk ? `${usd(price - v.walk)} over his walk-away price` : `${usd(v.walk - price)} under his walk-away price`);
+    if (v) bits.push(`projected for ${v.week.toFixed(1)} points a week`);
     if (isTarget(p.id)) bits.push(`${mine ? 'one of your late targets' : 'a late target gone'}, ${targetsLeft().length} left`);
     if (mine) bits.push(`you have ${many(open(winner), 'place')} and ${usd(remainingBudget(winner))}`);
     else bits.push(open(winner) <= 0 ? 'their squad is full: one bidder fewer' : `they can now pay ${usd(most(winner))} at most`);
@@ -131,9 +132,9 @@
     el('coachFeed').innerHTML = (STATE.notes || []).slice(0, 5).map(t => `<li>${t}</li>`).join('') || '<li>Nothing sold yet.</li>';
     el('coachUndo').disabled = !STATE.log.length;
     el('coachTargetsSub').textContent = `The best ${Math.min(PLAN.listed, left.length)} of ${left.length} left; the list refills as players go. Bid is what to stop at now. + puts a player on the block.`;
-    el('coachTargets').innerHTML = `<table class="data-table"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Club</th><th class="num">Likely</th><th class="num">Bid</th></tr></thead><tbody>${left.slice(0, PLAN.listed).map(p => {
+    el('coachTargets').innerHTML = `<table class="data-table"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Club</th><th class="num">Points a week</th><th class="num">Likely</th><th class="num">Bid</th></tr></thead><tbody>${left.slice(0, PLAN.listed).map(p => {
       const v = priced(p.id);
-      return `<tr><td><button class="btn small coachNom" type="button" data-id="${text(p.id)}" aria-label="Put ${text(p.player).replace(/"/g, '&quot;')} on the block">+</button></td><td>${text(p.player)}</td><td>${text(p.pos)}</td><td>${text(p.team)}</td><td class="num">${usd(v.exp)}</td><td class="num"><b>${usd(Math.min(v.walk, planMax()))}</b></td></tr>`;
+      return `<tr><td><button class="btn small coachNom" type="button" data-id="${text(p.id)}" aria-label="Put ${text(p.player).replace(/"/g, '&quot;')} on the block">+</button></td><td>${text(p.player)}</td><td>${text(p.pos)}</td><td>${text(p.team)}</td><td class="num">${v.week.toFixed(1)}</td><td class="num">${usd(v.exp)}</td><td class="num"><b>${usd(Math.min(v.walk, planMax()))}</b></td></tr>`;
     }).join('')}</tbody></table>`;
     el('coachTargets').querySelectorAll('.coachNom').forEach(b => b.addEventListener('click', () => nominate(b.dataset.id)));
   }

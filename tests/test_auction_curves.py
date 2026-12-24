@@ -45,91 +45,111 @@ def test_the_usual_price_is_the_curves_average():
 
 
 @pytest.mark.parametrize(
-    ("bid", "value", "key"),
+    ("bid", "points", "key"),
     [
-        (200, 200, "dear_paid"), (200, 100, "dear_part"), (200, 99, "dear_poor"), (76, 1, "dear_poor"),
-        (75, 75, "fair_good"), (26, 25, "fair_poor"), (25, 81, "low_epic"), (25, 80, "low_win"),
-        (25, 24, "low_none"), (1, 1, "low_none"),
+        (76, ac.STAR, "dear_star"), (400, 8.9, "dear_fair"), (400, 5.9, "dear_poor"), (75, 12, "mid_star"),
+        (26, ac.STARTER, "mid_fair"), (26, 0, "mid_poor"), (25, ac.STAR, "low_star"), (1, 6.5, "low_fair"), (1, 0, "low_poor"),
     ],
 )  # fmt: skip
-def test_every_buy_has_one_group(bid, value, key):
-    assert ac.group(bid, value) == key and key in {k for k, *_ in ac.GROUPS}
+def test_every_buy_has_one_group_by_price_and_points(bid, points, key):
+    assert ac.group(bid, points) == key and key in {k for k, _ in ac.GROUPS}
+
+
+def test_what_a_price_usually_buys_is_found_with_its_own_bend():
+    bids = list(range(1, 400, 3))
+    model = ac.rate(bids, [4 + 2 * (x / 100) ** 0.6 for x in bids])
+    assert (model["free"], model["gain"], model["bend"]) == pytest.approx((4, 2, 0.6), rel=0.02)
+    assert ac.usually(model, 100) == pytest.approx(6, abs=0.02) and model["explains"] == pytest.approx(1)
+    assert ac.rate(bids, [5.0] * len(bids))["explains"] == 0.0  # nothing to explain
 
 
 def _story():
-    """Three drafts: a star overpaid for every year, a sure one, a yearly bargain, a boom that busts, and fillers."""
+    """Three drafts: a star who never gives his price's points, a safe one, a yearly bargain, a boom that busts, fillers."""
     prices = {"over": [300, 280, 260], "sure": [150, 160, 170], "gift": [5, 6, 7], "boom": [10, 200, 5]}
-    returns = {"over": [100, 90, 80], "sure": [140, 200, 190], "gift": [50, 60, 40], "boom": [150, 20, 90]}
-    drafts, worths = [], {}
+    returns = {"over": [5, 4, 3], "sure": [11, 12, 10], "gift": [9, 9, 8], "boom": [12, 2, 10]}
+    drafts, weekly = [], {}
     for i, s in enumerate(SEASONS):
         rows = [{"pid": p, "bid": float(v[i])} for p, v in prices.items()]
         rows += [{"pid": f"{s}-{k}", "bid": float(max(1, 90 - 4 * k))} for k in range(30)]
         rows.sort(key=lambda r: -r["bid"])
         drafts += [{"season": s, "pick": n, "name": f"{r['pid']} long", "pos": "M", "manager": f"m{n % 2}", **r} for n, r in enumerate(rows, 1)]  # fmt: skip
-        worths[s] = {p: float(v[i]) for p, v in returns.items()}
-    return drafts, worths
+        weekly[s] = {p: float(v[i]) for p, v in returns.items()} | {f"{s}-{k}": 6 - k / 10 for k in range(29)}
+    return drafts, weekly
 
 
 @pytest.fixture(scope="module")
 def story():
-    drafts, worths = _story()
+    drafts, weekly = _story()
     rows = [{"pid": "boom", "name": "boom", "exp_price": 120.0, "walk_away": 40}, {"pid": "gift", "name": "gift", "exp_price": 20.0, "walk_away": 9}]  # fmt: skip
-    return ac.board(drafts, worths, {"over": "Star"}, rows)
+    return ac.board(drafts, weekly, {"over": "Star"}, rows)
 
 
 def test_the_repeat_prices_are_told_apart(story):
     found = {k: [r["pid"] for r in v] for k, v in story["patterns"].items()}
-    assert found == {"over": ["over"], "safe": ["sure"], "under": ["gift"]}
-    assert story["repeats"] == 4 and story["patterns"]["over"][0]["name"] == "Star"
+    assert found["overpaid"] == ["over"] and found["safe"] == ["sure"]
+    assert set(found["beats"]) == {"sure", "gift"}
+    assert story["repeats"] == 4 and story["patterns"]["overpaid"][0]["name"] == "Star"
 
 
-def test_a_price_that_follows_last_year_is_set_against_the_other_dear_players(story):
+def test_a_price_that_follows_last_year_is_set_against_the_points_it_brought(story):
     j = story["jumps"]
-    assert [r["pid"] for r in j["worst"]] == ["boom"] and (j["worst"][0]["last_bid"], j["worst"][0]["bid"]) == (10, 200)
-    assert j["rose"]["n"] == 1 and j["rose"]["paid_off"] == 0 and j["rose"]["per_dollar"] == pytest.approx(21 / 200)
-    assert j["other"]["n"] == 4  # the star and the sure one, in the second and third drafts
-    assert j["beat"]["n"] + j["missed"]["n"] == 8  # each of the four repeats, twice
-    assert [r["pid"] for r in j["due"]] == ["boom"]  # $5 now, $120 expected; the bargain is not expected to jump
+    assert [r["pid"] for r in j["worst"]] == ["boom"]
+    assert j["rose"] == {"n": 1, "last_bid": 10, "bid": 200, "last_points": 12, "points": 2, "beat": 0, "better": 0}
+    assert j["other"]["n"] == 4  # the star and the safe one, in the second and third drafts
+    assert j["after_beat"]["n"] + j["after_miss"]["n"] == 8  # each of the four repeats, twice
+    [due] = j["due"]  # $5 now, $120 expected; the bargain is not expected to jump
+    assert due["pid"] == "boom" and due["last_points"] == 10 and due["usual"] == ac.usually(story["rate"], 120.0)
+    assert ac._change([])["points"] is None
 
 
 def test_the_groups_and_managers_count_every_buy_once(story):
     assert sum(g["n"] for g in story["groups"]) == len(story["buys"]) == sum(m["buys"] for m in story["managers"])
     assert all(sum(g["by_season"].values()) == g["n"] for g in story["groups"])
     assert all(sum(m["counts"].values()) == m["buys"] for m in story["managers"])
+    drafted = sum(x["points"] for x in story["buys"])
+    assert sum(m["points"] * m["drafts"] for m in story["managers"]) == pytest.approx(drafted)
     poor = next(g for g in story["groups"] if g["key"] == "dear_poor")
-    assert poor["examples"][0]["pid"] in ("over", "boom")  # the biggest loss first
-    empty = ac._group_row("low_win", "x", "y", [], SEASONS)
+    assert poor["examples"][0]["over"] == min(x["over"] for x in story["buys"] if x["group"] == "dear_poor")
+    empty = ac._group_row("low_star", "x", [], SEASONS)
     assert empty["n"] == 0 and empty["paid"] is None and empty["examples"] == []
 
 
+def test_the_picks_are_averaged_in_runs():
+    buys = [{"pick": n, "bid": 10.0 * n, "points": 5.0} for n in (1, 2, 5)]
+    assert ac._spans(buys, 2) == [
+        {"from": 1, "to": 2, "paid": 15.0, "points": 5.0, "cost": 3.0},
+        {"from": 5, "to": 6, "paid": 50.0, "points": 5.0, "cost": 10.0},  # nothing sold at 3 and 4
+    ]
+    assert ac._cost([{"bid": 3, "points": 0.0}]) is None
+
+
 def test_no_draft_long_enough_means_no_board():
-    drafts, worths = _story()
-    assert ac.board([d for d in drafts if d["pick"] < 10], worths, {}, []) is None
-    assert ac._outcome([]) == {"n": 0, "paid": None, "per_dollar": None, "paid_off": 0}
+    drafts, weekly = _story()
+    assert ac.board([d for d in drafts if d["pick"] < 10], weekly, {}, []) is None
 
 
-def test_the_drawings_keep_the_fall_and_the_diagonal(story):
+def test_the_drawings_set_points_against_money(story):
     shapes = charts.falls(story)
-    assert [e["season"] for e in shapes["each"]] == SEASONS and len(shapes["all"]["lines"]) == 3
+    assert [e["season"] for e in shapes["each"]] == SEASONS
     left, right, top, bottom = charts.FALL
     for e in shapes["each"]:
-        ys = [float(p.split(",")[1]) for p in e["line"].split()]
+        ys = [float(p.split(",")[1]) for p in e["money"].split()]
         assert ys == sorted(ys)  # price falls, so the line only goes down the page
         assert ys[0] < (top + bottom) / 2 < ys[-1]  # and it is drawn on plain dollars, not flattened
-        assert all(left <= d["x"] <= right and top <= d["y"] <= bottom for d in e["dots"])
+        assert len(e["paid"]) == len(e["gave"]) and [d["x"] for d in e["paid"]] == [d["x"] for d in e["gave"]]
+        assert all(left <= d["x"] <= right and top <= d["y"] <= bottom for d in e["paid"] + e["gave"])
     m = charts.value_map(story)
-    assert m["cheap"] < m["dear"] and len(m["dots"]) == len(story["buys"])
-    even = [d for d, buy in zip(m["dots"], story["buys"], strict=True) if buy["value"] == buy["bid"]]
-    assert even
-    x0, _, _, y0 = charts.MAP
-    slope = (y0 - m["even"]["y"]) / (m["even"]["x"] - x0)
-    assert all(y0 - d["y"] == pytest.approx(slope * (d["x"] - x0), abs=0.3) for d in even)
-    assert not any(d["paid"] for d in even)  # only the $1 players who never played sit on it here
+    assert m["cheap"] < m["dear"] and m["star"] < m["starter"] and len(m["dots"]) == len(story["buys"])
+    for d, buy in zip(m["dots"], story["buys"], strict=True):
+        cost, gave = buy["group"].split("_")
+        assert (cost == "dear") == (d["x"] > m["dear"]) and (gave == "star") == (d["y"] <= m["star"])
+        assert d["level"] == gave and f"{buy['points']:.1f} points a week" in d["tip"]
+    assert len(m["zones"]) == len(ac.GROUPS) and len({(z["x"], z["y"]) for z in m["zones"]}) == len(ac.GROUPS)
 
 
-def test_the_card_draws_each_year_and_names_the_groups(b):  # noqa: F811
+def test_the_card_draws_each_year_in_points_and_names_the_groups(b):  # noqa: F811
     html = _card(b)
-    assert "How the price falls" in html and html.count('class="fall"') == len(b["curves"]["curves"])
-    assert all(label in html for _, label, _ in ac.GROUPS) and "Overpaid for every year" in html
+    assert "How the price falls" in html and html.count('class="fall"') == 2 * len(b["curves"]["curves"])
+    assert all(label in html for _, label in ac.GROUPS) and "Overpaid for" in html and "points a week" in html
     assert "No draft history to draw yet" in _card(None)
     assert "No draft history to draw yet" in _card({**b, "curves": None})

@@ -10,6 +10,7 @@ from typing import Final
 
 import numpy as np
 
+from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
 RESERVE_SHARE: Final = 2 / 3  # the late window opens after this share of the picks: 120 of 180
@@ -19,7 +20,7 @@ MONEY: Final = (40, 60)  # dollars held for them
 BID: Final = (5, 10)  # the opening bids for a late target
 CHEAP: Final = 25  # the most a late target should cost
 REGULAR: Final = 0.75  # the share of gameweeks a regular starter plays
-HIT: Final = 80  # worth, in auction dollars, that makes a cheap buy a hit
+STAR: Final = 9  # points a week that make a buy a hit: eleven players on it make a 100-point week
 LISTED: Final = 20
 FORWARDS: Final = 3  # forwards in every LISTED targets: cheap ones have come good least often
 SPARES: Final = 2 * LISTED  # targets the coach knows, so the list refills as players go
@@ -42,19 +43,16 @@ def targets(rows: Sequence[Row], count: int) -> list[Row]:
     return out
 
 
-def summary(worths: Sequence[float]) -> Row:
-    """What a group of players came to: how many, their average worth, and how many were hits."""
-    return {
-        "n": len(worths),
-        "average": float(np.mean(worths)) if worths else None,
-        "hits": sum(w >= HIT for w in worths),
-    }
+def summary(points: Sequence[float]) -> Row:
+    """What a group of players gave: how many, their average points a week, and how many were hits."""
+    average = float(np.mean(points)) if points else None
+    return {"n": len(points), "average": average, "hits": sum(p >= STAR for p in points)}
 
 
-def _window(after: Sequence[Row], worth: Mapping[str, float]) -> Row:
+def _window(after: Sequence[Row], weekly: Mapping[str, float]) -> Row:
     """What sold after the late window opened, and the hits among it."""
     bids = [d["bid"] for d in after]
-    hits = [d["bid"] for d in after if worth.get(d["pid"], 0.0) >= HIT]
+    hits = [d["bid"] for d in after if weekly.get(d["pid"], 0.0) >= STAR]
     return {
         "sold": len(after), "price": float(np.mean(bids)) if bids else None, "hits": len(hits),
         "small": sum(b <= BID[1] for b in hits), "dearest": max(hits, default=None),
@@ -67,24 +65,24 @@ def _purse(before: Sequence[Row], manager: str, size: int, budget: float) -> tup
     return size - len(mine), budget - sum(mine)
 
 
-def _draft(season: str, picks: Sequence[Row], worth: Mapping[str, float], size: int, budget: float, user: str) -> Row:
+def _draft(season: str, picks: Sequence[Row], weekly: Mapping[str, float], size: int, budget: float, user: str) -> Row:
     managers = {d["manager"] for d in picks}
     late = marks(size * len(managers))["late"]
     before = [d for d in picks if d["pick"] <= late]
     yours = _purse(before, user, size, budget) if user in managers else (None, None)
     theirs = np.median([_purse(before, m, size, budget) for m in managers - {user}], axis=0).tolist()
     return {
-        "season": season, "from": late, **_window([d for d in picks if d["pick"] > late], worth),
+        "season": season, "from": late, **_window([d for d in picks if d["pick"] > late], weekly),
         "your_places": yours[0], "your_money": yours[1], "their_places": theirs[0], "their_money": theirs[1],
     }  # fmt: skip
 
 
-def history(drafts: Sequence[Row], worths: Mapping[str, Mapping[str, float]], size: int, budget: float, user: str) -> list[Row]:  # fmt: skip
+def history(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], size: int, budget: float, user: str) -> list[Row]:  # fmt: skip
     """How each past draft went once the late window opened: what sold, the hits, and who could still bid.
-    `worths` is each season's {pid: worth in dollars}."""
+    `weekly` is each season's {pid: points a week}."""
     return [
-        _draft(s, picks, worth, size, budget, user)
-        for s, worth in worths.items()
+        _draft(s, picks, points, size, budget, user)
+        for s, points in weekly.items()
         if (picks := [d for d in drafts if d["season"] == s])
     ]
 
@@ -95,5 +93,6 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, usual: Sequ
     return {
         **marks(teams * size), "size": size, "budget": budget, "places": PLACES, "money": MONEY, "bid": BID,
         "cheap": CHEAP, "regular": REGULAR, "listed": LISTED, "usual": list(usual), "targets": [r["pid"] for r in targets(rows, SPARES)],
-        "players": {r["pid"]: {"walk": r["walk_away"], "exp": r["exp_price"], "plays": r["avail"]} for r in rows},
+        "players": {r["pid"]: {"walk": r["walk_away"], "exp": r["exp_price"], "plays": r["avail"],
+                                "week": r["points"] / PAST_WEEKS} for r in rows},
     }  # fmt: skip
