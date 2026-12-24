@@ -41,7 +41,7 @@ def signed0(n: float | None) -> str:
 
 
 def signed1(n: float | None) -> str:
-    return Markup("&mdash;") if n is None else f"{n:+.1f}"
+    return Markup("&mdash;") if n is None else f"{round(n, 1) or 0.0:+.1f}"  # never -0.0
 
 
 def pct0(p: float | None) -> str:

@@ -54,7 +54,7 @@ def test_habits_and_past_sales_set_who_is_likely_to_buy():
 
     # past flops share their own chance of being sold
     before = {"2026-27": [{**_player("M0"), "rung": 90.0}, {**_player("M1", flop=True), "rung": 80.0}, {**_player("gone", flop=True), "rung": 9.0}]}  # fmt: skip
-    s = room.surprises(before, DRAFTS, {"beta": [0, 0, 0]})
+    s = room.surprises(before, DRAFTS, {"beta": [0, 0, 0], "caps": [0, 0, 0, 0]})
     assert s["sold"][room.FLOPS] == 0.5 and s["sold"][room._tier(_player("M0"))] == 1.0 and s["sold"][0] == 0.0
     assert s["new_a_draft"] == TEAMS * SIZE - 2 and 0 < s["order"] <= 1
 
@@ -215,7 +215,7 @@ def test_the_record_and_the_lessons_are_worked_out():
 
 
 def _card(board):
-    prices = ap.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, "m0", {})
+    prices = ap.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
     return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices, user="m0")
 
 

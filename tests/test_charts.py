@@ -18,6 +18,7 @@ def test_bars_ranges_and_pairs_draw_what_the_rows_say():
     two = [{"n": "x", "a": 2.0, "b": 5.0}]
     assert ">+3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T")
     assert ">-3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T", lead=True)
+    assert ">+0<" in charts.pairs([{"n": "x", "a": 2.2, "b": 2.0}], "n", "a", "b", ("a", "b"), "T", fmt="0")  # never -0
     split = charts.shares([{"n": "g", "x": 0.95, "y": 0.05}], "n", [("x", "win"), ("y", "loss")], "T")
     assert ">95%<" in split and ">5%<" not in split and "loss 5%" in split  # too thin for its number: pointing tells it
 

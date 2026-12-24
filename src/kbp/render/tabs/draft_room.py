@@ -1,5 +1,5 @@
-"""Draft Room tab: the draft-day simulator, the player guide (the `auction_prices` board's grades), and the plan
-for the end of the auction. The simulator is its own document: its player pool is re-projected from the live board, and a
+"""Draft Room tab: the draft-day simulator, and the player guide (the `auction_prices` board's grades).
+The simulator is its own document: its player pool is re-projected from the live board, and a
 coach (templates/auction_coach.html.j2) replaces its pricing with the auction boards' findings. The markup is
 templates/draft_room.html.j2. Nothing here computes: the boards' numbers are copied in."""
 
@@ -93,18 +93,20 @@ def _told(seasons: list[Mapping[str, Any]]) -> str:
 
 
 def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[str, Any]:
-    """What the coach works from: the plan, every player's prices, grade and warnings, and what moves each rival."""
-    plan, grades = prices["late"]["coach"], prices["grades"]
+    """What the coach works from: every player's prices, grade and warnings, and what moves each rival."""
+    told, grades = prices["coach"], prices["grades"]
     graded = {
         pid: {**p, **{k: g[k] for k in ("grade", "avoid", "check")}, "seasons": _told(g["seasons"])}
-        for pid, p in plan["players"].items()
+        for pid, p in told["players"].items()
         if (g := grades["players"][pid])
     }
     return {
-        **plan,
+        **told,
         "players": graded,
-        "over": grades["over"],
-        "slack": auction_grades.SLACK,
+        "steps": grades["steps"],
+        "unearned": auction_grades.UNEARNED,
+        "many": auction_grades.MANY,
+        "most": auction_grades.MOST,
         "levels": auction_grades.LEVELS,
         "proven": list(auction_grades.PROVEN),
         "rivals": sim["rivals"] if sim else None,

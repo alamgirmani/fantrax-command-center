@@ -5,6 +5,12 @@
 #tab-premier .pl-w { background: var(--pos-band); color: var(--pos-ink); }
 #tab-premier .pl-d { background: var(--surface-2); color: var(--text-secondary); }
 #tab-premier .pl-l { background: var(--neg-band); color: var(--neg-ink); }
+#tab-premier #plPlaces { display: flex; align-items: flex-end; height: 190px; padding-bottom: 18px; border-bottom: 1px solid var(--gridline); }
+#tab-premier #plPlaces > div { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 1px; }
+#tab-premier #plPlaces > div:hover { background: var(--surface-2); }
+#tab-premier #plPlaces i { width: 38%; max-width: 11px; border-radius: 3px 3px 0 0; background: var(--s1); }
+#tab-premier #plPlaces i.was { background: var(--gray-mark); }
+#tab-premier #plPlaces span { position: absolute; bottom: -17px; font-size: 11px; color: var(--text-muted); }
 #tab-premier .pl-heads th.num { white-space: normal; min-width: 74px; }
 </style>
 <section id="tab-premier" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-premier" tabindex="0" hidden>
@@ -43,6 +49,83 @@
 <tr><td><b>{{ r.name }}</b></td>{% for m in pl.measures %}{% set z = r.scores[m.key] %}<td class="num"{{ wash(z, 2.5) }}>{{ t | map(attribute="scores." ~ m.key) | select("gt", z) | list | length + 1 }}</td>{% endfor %}<td style="font-size:12px;">{% if r.good %}<b>Good:</b> {{ r.good | join(", ") | lower }}. {% endif %}{% if r.bad %}<b>Struggles:</b> {{ r.bad | join(", ") | lower }}.{% endif %}{% if not r.good and not r.bad %}Average across the board.{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
+  </div>
+
+{% set wi = pl.what_if %}
+  <div class="card" id="plWhatIf">
+    <h2>What if a club finishes its chances better?</h2>
+    <p class="card-sub">Pick a club and change how it finishes, or how many of the shots it faces go in, from here to the end of the season. It keeps the same number of shots, and nothing else changes. Built on the same {{ "{:,}".format(pl.sims) }} seasons as the forecast.</p>
+    <div class="flex-row" style="margin-bottom:8px;"><label for="plClub" style="font-size:12.5px;font-weight:700;">Club</label>
+      <select class="sel" id="plClub" style="width:auto;">{% for r in wi.clubs %}<option value="{{ r.club }}"{% if r.name == wi.even[0].name %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></div>
+{% for key, words in [("finishing", "Finishing its chances"), ("stopping", "Shots it faces")] %}
+    <div class="chip-row" role="group" aria-label="{{ words }}" data-pick="{{ key }}" style="margin-bottom:8px;align-items:center;"><span style="font-size:12.5px;font-weight:700;min-width:150px;">{{ words }}</span>
+{% for level in ["own", "average", "best"] %}
+      <button type="button" class="chip-btn" data-level="{{ level }}"></button>
+{% endfor %}
+    </div>
+{% endfor %}
+    <p id="plSays" aria-live="polite" style="font-size:15px;line-height:1.5;margin:10px 0;"></p>
+    <div class="ch-two" style="align-items:start;">
+      <div class="ch"><p class="ch-title">Where it finishes: the chance of each place</p>
+        <p class="ch-key"><span><i></i>with your changes</span><span><i style="background:var(--gray-mark);"></i>as things stand</span></p>
+        <div id="plPlaces"></div></div>
+      <div style="overflow-x:auto;"><table class="data-table fixed"><thead><tr><th></th><th class="num">As things stand</th><th class="num">With your changes</th></tr></thead><tbody id="plCase"></tbody></table></div>
+    </div>
+    <p class="card-sub" style="margin-top:10px;"><b>Could it happen?</b> {% if wi.carries < 0.3 %}Quite possibly: how well clubs finished in the first half of the weeks told almost nothing about the second half (correlation {{ wi.carries | f2 }}, where 1 is perfect), so much of it is luck.{% elif wi.carries < 0.6 %}Perhaps: how well clubs finished in the first half of the weeks told a little about the second half (correlation {{ wi.carries | f2 }}, where 1 is perfect).{% else %}Less easily: clubs that finished well in the first half of the weeks mostly did so in the second half too (correlation {{ wi.carries | f2 }}, where 1 is perfect).{% endif %} It is a question, not a forecast: the forecast above works from goals, because shots on target did not predict later goals better.</p>
+    {{ pairs(wi.even, "name", "now", "even", ("the forecast", "everybody finishing alike"), "Final points if every club scored from " ~ (wi.usual.finishing | pct0) ~ " of its shots on target, the league average", fmt="0") }}
+    <script>
+    (function(){
+      var DATA = {{ wi | tojson }}, FEW = {{ pl.top | tojson }}, box = document.getElementById('plWhatIf'), club = document.getElementById('plClub');
+      var picked = {finishing: 'average', stopping: 'own'}, WORDS = {own: 'as it does now', average: 'like the average club', best: 'like the best'};
+      var pct = function(v){ return v > 0 && v < 0.01 ? 'under 1%' : Math.round(v * 100) + '%'; };
+      var nth = function(n){ var t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'})[n % 10] || 'th'); };
+      var orBetter = function(n){ return nth(n) + (n > 1 ? ' or better' : ''); };
+      function rates(kind, r){ return {own: r[kind], average: DATA.usual[kind], best: DATA.best[kind].rate}; }
+      function draw(){
+        var r = DATA.clubs.filter(function(c){ return c.club === club.value; })[0];
+        var was = r.cases['own-own'], now = r.cases[picked.finishing + '-' + picked.stopping], same = was === now;
+        box.querySelectorAll('[data-pick]').forEach(function(row){
+          var kind = row.dataset.pick, at = rates(kind, r);
+          row.querySelectorAll('.chip-btn').forEach(function(b){
+            var level = b.dataset.level, on = picked[kind] === level;
+            b.textContent = WORDS[level] + (level === 'best' ? ', ' + DATA.best[kind].name : '') + ' (' + pct(at[level]) + (kind === 'finishing' ? ' scored)' : ' let in)');
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        });
+        var says = document.getElementById('plSays'), top = document.createElement('b');
+        top.textContent = r.name + (same ? ': ' : ' would go from ' + Math.round(was.points) + ' points to ') + Math.round(now.points) + (same ? ' points' : '');
+        says.replaceChildren(top, ' and finish ' + nth(Math.round(now.place)) + ' on average. In 1 season in 10 it is ' + orBetter(now.good) + ', in 1 in 100 ' + orBetter(now.great) + '.');
+        var lines = [['Final points', Math.round(was.points), Math.round(now.points)],
+          ['Four seasons in five', Math.round(was.low) + '\u2013' + Math.round(was.high), Math.round(now.low) + '\u2013' + Math.round(now.high)],
+          ['Average place', nth(Math.round(was.place)), nth(Math.round(now.place))],
+          ['1 season in 10', orBetter(was.good), orBetter(now.good)], ['1 season in 100', orBetter(was.great), orBetter(now.great)],
+          ['Champion', pct(was.champion), pct(now.champion)], ['Top ' + FEW, pct(was.top), pct(now.top)], ['Relegated', pct(was.down), pct(now.down)]];
+        document.getElementById('plCase').replaceChildren.apply(document.getElementById('plCase'), lines.map(function(l){
+          var tr = document.createElement('tr');
+          l.forEach(function(v, k){ var td = document.createElement('td'); td.textContent = v; if (k) td.className = 'num'; if (k === 2) td.style.fontWeight = 700; tr.appendChild(td); });
+          return tr;
+        }));
+        var most = Math.max.apply(null, was.places.concat(now.places));
+        document.getElementById('plPlaces').replaceChildren.apply(document.getElementById('plPlaces'), now.places.map(function(v, k){
+          var col = document.createElement('div'), name = document.createElement('span');
+          col.dataset.tip = nth(k + 1) + ': ' + pct(v) + ' with your changes, ' + pct(was.places[k]) + ' as things stand';
+          [[was.places[k], 'was'], [v, 'now']].forEach(function(b){ var i = document.createElement('i'); i.className = b[1]; i.style.height = (b[0] / most * 100).toFixed(1) + '%'; col.appendChild(i); });
+          name.textContent = k + 1;
+          col.appendChild(name);
+          return col;
+        }));
+      }
+      club.addEventListener('change', draw);
+      box.addEventListener('click', function(e){
+        var btn = e.target.closest('[data-pick] .chip-btn');
+        if (!btn) return;
+        picked[btn.closest('[data-pick]').dataset.pick] = btn.dataset.level;
+        draw();
+      });
+      draw();
+    })();
+    </script>
   </div>
 
 {% if pl.next %}

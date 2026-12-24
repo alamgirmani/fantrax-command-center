@@ -25,8 +25,10 @@ from kbp.analytics import (
     manager_report,
     matchup_backtest,
     next_opponent,
+    player_forecast,
     player_form,
     premier,
+    premier_what_if,
     projection,
     science_board,
     skill_history,
@@ -62,6 +64,18 @@ def _projection(s: Season) -> dict | None:
         s.league.season_gws,
         s.league.departed,
         s.league.next_season,
+    )
+
+
+def _player_forecast(s: Season) -> dict | None:
+    """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster pull."""
+    return player_forecast.board(
+        s.state,
+        [loaders.load_season_lines(code) for code in projection.PAST_SEASONS],
+        player_form.owners(loaders.load_wire_snapshot()),
+        loaders.load_scoring_rules(),
+        s.league.season_gws,
+        s.league.departed,
     )
 
 
@@ -111,9 +125,7 @@ def _auction_inputs(s: Season) -> dict[str, Any]:
 
 
 def _auction_prices(s: Season) -> dict | None:
-    return auction_prices.board(
-        **_auction_inputs(s), budget=s.league.auction_budget, user=s.league.user_team, idle=projection.idle(s.state)
-    )
+    return auction_prices.board(**_auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
 
 
 def _auction_sim(s: Season) -> dict | None:
@@ -134,6 +146,16 @@ def _auction_sim(s: Season) -> dict | None:
         s.league.user_team,
         s.league.auction_budget,
     )
+
+
+def _premier(s: Season) -> dict | None:
+    """The real Premier League: the table and its forecast, and what would change it, from the same played seasons."""
+    known = premier.rebuilt(s.state)
+    if known is None:
+        return None
+    df, fx, games, clubs = known
+    played = premier.seasons(games, clubs, premier.SIMS)
+    return {**premier.board(df, fx, games, clubs, played), "what_if": premier_what_if.cases(df, games, clubs, played)}
 
 
 @dataclass(frozen=True)
@@ -211,7 +233,7 @@ BOARDS = {
             ),
             ("data/raw/*/api/matchups_gw*.json",),
         ),
-        Board("premier", "kbp.analytics.premier", lambda s: premier.board(s.state)),
+        Board("premier", "kbp.analytics.premier_what_if", _premier),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_science", "kbp.analytics.science_board", science_board.players),
         Board(
@@ -236,6 +258,12 @@ BOARDS = {
             "kbp.analytics.projection",
             _projection,
             ("data/reference/stats_2627/*.csv", "data/reference/projections_2627_v2.csv"),
+        ),
+        Board(
+            "player_forecast",
+            "kbp.analytics.player_forecast",
+            _player_forecast,
+            ("data/reference/stats_2627/*.csv", "data/raw/2026-27/api/*", "data/raw/2026-27/players/*"),
         ),
         Board(
             "player_form",

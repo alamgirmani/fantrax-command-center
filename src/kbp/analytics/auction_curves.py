@@ -25,11 +25,11 @@ from typing import Any, Final
 import numpy as np
 from scipy.optimize import curve_fit
 
-from kbp.analytics.auction_late import STAR
 from kbp.records import Row
 
 STARTER: Final = 6  # points a week; under this a free player does as well
 DEAR: Final = 75  # above this a buy is high cost
+STAR: Final = 9  # points a week that make a buy a hit: eleven players on it make a 100-point week
 CHEAP: Final = 25  # at or under this a buy is low cost
 MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from
@@ -106,12 +106,6 @@ def fit(picks: Sequence[Row], may_rise: bool = True) -> Row | None:
 def price_at(curve: Mapping[str, Any], picks: Sequence[int]) -> list[float]:
     """The curve's price at each of `picks`."""
     return _fall(np.array(picks, float), *(curve[k] for k in ("start", "pace", "shape", "rise"))).tolist()
-
-
-def usual(curves: Sequence[Row], total: int) -> list[int]:
-    """The price the past drafts' curves give on average at each pick of an auction of `total` players."""
-    every = [price_at(c, range(1, total + 1)) for c in curves]
-    return [round(v) for v in np.mean(every, axis=0).tolist()] if every else []
 
 
 def group(bid: float, points: float) -> str:

@@ -2,6 +2,7 @@ from kbp.render.jinja_env import ENV, dpp, fmt0, money
 
 
 def test_the_number_filters():
+    assert [ENV.filters["signed1"](v) for v in (-0.04, 0.0, -0.06)] == ["+0.0", "+0.0", "-0.1"]
     # dpp keeps cents where money rounds to zero
     # the bug this guards: $/pt columns used money() and showed $0.04 as "$0"
     assert str(money(0.04)) == "$0"
