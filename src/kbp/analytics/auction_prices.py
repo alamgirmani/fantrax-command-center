@@ -253,14 +253,17 @@ def _rested(said: Mapping[str, Row], plays: Plays | None) -> dict[str, Row]:
 def _before(
     lines: Sequence[tuple[str, Mapping[str, Row], int]], i: int, teams: int, drafts: Sequence[Row]
 ) -> dict[str, Row]:
-    """{pid: {pos, avail, margin}} as the projection would have put it before season `i` of `lines`, from the seasons before it."""
+    """{pid: {pos, avail, points, margin}} as the projection would have put it before season `i` of `lines`, from the seasons before it."""
     prev = {pid: {"name": pid, "team": "", **v} for pid, v in lines[i - 1][1].items()}
     older = [past for _, past, _ in reversed(lines[: i - 1])]
     said = projection.project(prev, older, projection.PAST_WEEKS, projection.PAST_WEEKS)
     said = _rested(said, _plays_next(lines[:i], drafts))
     points = {pid: (p["pos"], p["points"]) for pid, p in said.items() if pid in lines[i][1] and p["points"] > 0}
     margins = _ahead(said, points, teams)[0]
-    return {pid: {"pos": said[pid]["pos"], "avail": said[pid]["avail"], "margin": m} for pid, m in margins.items()}
+    return {
+        pid: {"pos": said[pid]["pos"], "avail": said[pid]["avail"], "points": said[pid]["points"], "margin": m}
+        for pid, m in margins.items()
+    }
 
 
 def _finishes(now: Mapping[str, Row], weeks: int, repl: Mapping[str, float]) -> dict[str, float]:
@@ -437,7 +440,7 @@ def _usual_money(drafts: Sequence[Row]) -> float:
     return float(np.mean([_money(_drafted(drafts, s)) for s in {d["season"] for d in drafts}]))
 
 
-def _before_each(drafts: Sequence[Row], seasons: Mapping[str, Points], tests: Mapping[str, Row], ex: Sequence[Row], teams: int) -> tuple[dict[str, list[Row]], dict[str, float]]:  # fmt: skip
+def before_each(drafts: Sequence[Row], seasons: Mapping[str, Points], tests: Mapping[str, Row], ex: Sequence[Row], teams: int) -> tuple[dict[str, list[Row]], dict[str, float]]:  # fmt: skip
     """({season: the players of that draft as they could have been priced before it, with the weights of the other drafts},
     the weights learned from them all)."""
     seen = {s: d for s in tests if (d := _seen_before(drafts, seasons, tests, ex, s, teams))}
@@ -476,7 +479,7 @@ def priced(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | No
     if model is None or curve is None:
         return None
     fit, money = fit_market(ex), _usual_money(drafts)
-    before, weights = _before_each(drafts, seasons, tests, ex, teams)
+    before, weights = before_each(drafts, seasons, tests, ex, teams)
     rows, repl = players(ahead["players"], current, last, fit, model, teams, money,
                          ahead["season_gws"] - ahead["through_gw"], curve, _paid_before(drafts, season), _dearest(drafts), weights,
                          _plays_next(lines, drafts))  # fmt: skip
@@ -525,7 +528,7 @@ def going(drafts: Sequence[Row], before: Mapping[str, Sequence[Row]]) -> Row | N
     return {"model": model, "timing": auction_going.timing(every, model), "tested": auction_going.tested(sales, said)}  # fmt: skip
 
 
-def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
+def with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
     grades = auction_grades.graded(rows, histories, {})
     return [{**r, "grade": grades[r["pid"]]["grade"]} for r in rows]
 
@@ -533,61 +536,34 @@ def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) ->
 def _bands(base: Row) -> tuple[dict[str, auction_ladder.Bands], list[Row]]:
     """({pid: his price ladder}, what each colour gave in past drafts)."""
     stand_in = float(np.mean(list(base["repl"].values()))) / projection.PAST_WEEKS
-    before = {s: _with_grades(rows, auction_grades.until(base["histories"], s)) for s, rows in base["before"].items()}
+    before = {s: with_grades(rows, auction_grades.until(base["histories"], s)) for s, rows in base["before"].items()}
     cases = [r for rows in before.values() for r in rows]
     model = auction_ladder.learn(cases, stand_in, base["first"])
     if model is None:
         return {}, []
     limits = auction_going.overs([(r["fair"], r["bid"]) for r in cases if r["bid"]], auction_ladder.SHARES)
-    rows = _with_grades(base["rows"], base["histories"])
+    rows = with_grades(base["rows"], base["histories"])
     return {r["pid"]: auction_ladder.bands(r, model, limits) for r in rows}, auction_ladder.tested(
         before, stand_in, base["first"]
     )
 
 
-NAMED: Final = {"early": 1 / 18, "middle": 1 / 3, "late": 2 / 3}  # picks 10, 60 and 120 of 180
-
-
-def _costs(rows: Sequence[Row], learned: Row | None, sold: int) -> dict[str, Row]:
-    """{pid: what he should go for}: when named at each of NAMED, and at his likeliest moment (`goes`), since the highest
-    placed are named first. His rung alone without a past draft to learn the moments from."""
+def _goes(rows: Sequence[Row], learned: Row | None, sold: int) -> dict[str, float]:
+    """{pid: what he should go for at his likeliest moment}, since the highest placed are named first. His rung alone
+    without a past draft to learn the moments from."""
     if learned is None:
-        return {r["pid"]: {**dict.fromkeys(NAMED, r["rung"]), "goes": r["rung"]} for r in rows}
+        return {r["pid"]: r["rung"] for r in rows}
     model, over = learned["model"], auction_going.above((r["pid"], r["pos"], r["rung"]) for r in rows)
-    at = lambda r, stage: auction_going.named(model, r["rung"], over[r["pid"]], stage)  # noqa: E731
+    when = lambda r: min(r["place"] / sold, auction_going.latest(model["named_at"], r["rung"]))  # noqa: E731
+    return {r["pid"]: auction_going.named(model, r["rung"], over[r["pid"]], when(r)) for r in rows}
+
+
+def told(careers: Mapping[str, Row], grades: Mapping[str, Row], ladders: Mapping[str, auction_ladder.Bands]) -> dict[str, Row]:  # fmt: skip
+    """{pid: his grade, what to know of him, his seasons, his career and his price ladder}."""
     return {
-        r["pid"]: {
-            **{k: at(r, s) for k, s in NAMED.items()},
-            "goes": at(r, min(r["place"] / sold, auction_going.latest(model["named_at"], r["rung"]))),
-        }
-        for r in rows
-    }
-
-
-def _keepers_sold(drafts: Sequence[Row]) -> int:
-    """How many keepers a draft has sold, on average."""
-    return round(sum(d["pos"] == "G" for d in drafts) / len({d["season"] for d in drafts}))
-
-
-def _likeliest(rows: Sequence[Row], sold: int, keepers_sold: int) -> list[Row]:
-    """As many players as a draft sells: as many keepers as past drafts sold, then the first places the room gives. The hundreds below
-    them cost a dollar or two and would drown out the rest."""
-    keepers = sorted((r for r in rows if r["pos"] == "G"), key=lambda r: -r["fair"])[:keepers_sold]
-    kept = {r["pid"] for r in keepers}
-    others = sorted((r for r in rows if r["pid"] not in kept), key=lambda r: r["place"])
-    return [*keepers, *others[: sold - len(keepers)]]
-
-
-def _lists(rows: Sequence[Row], careers: Mapping[str, Row], grades: Mapping[str, Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, Row]) -> Row:  # fmt: skip
-    """Every priced player's grade and price ladder, and the players likely to be drafted, the dearest first, with what
-    each should go for by when he is named and the colour he has at that price."""
-    told = {p: {**{k: g[k] for k in ("grade", "avoid", "check", "seasons")}, "bands": ladders[p], "career": careers.get(p)} for p, g in grades.items() if p in ladders}  # fmt: skip
-    listed = [
-        {**{k: r[k] for k in ("pid", "name", "pos", "team", "fair")}, **told[r["pid"]], **costs[r["pid"]],
-         "colours": {k: v and auction_ladder.level(ladders[r["pid"]], v) for k, v in costs[r["pid"]].items()}}
-        for r in rows if r["pid"] in told
-    ]  # fmt: skip
-    return {"players": told, "listed": sorted(listed, key=lambda r: (-r["goes"], -r["fair"]))}
+        p: {**{k: g[k] for k in ("grade", "avoid", "check", "seasons")}, "bands": ladders[p], "career": careers.get(p)}
+        for p, g in grades.items() if p in ladders
+    }  # fmt: skip
 
 
 ZONES: Final = (1, 25, 60, 200, 260, 320)  # the prices, each up to the next, whose past buys are told together
@@ -638,7 +614,8 @@ def keepers_bought(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]
 def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Row | None, facts: Row) -> Row:
     """What the simulator's live coach needs: the auction's size, every player's prices, how prices move as it goes, and
     the `facts` of past auctions it tells."""
-    model = learned and {k: learned["model"][k] for k in ("beta", "top", "caps", "named_at")}
+    model = learned and {**{k: learned["model"][k] for k in ("beta", "top", "caps", "named_at", "still")},
+                         "parts": auction_going.middles()}  # fmt: skip
     return {
         "total": teams * size, "size": size, "xi": OUTFIELD + 1, "budget": budget, "going": model, "tiers": learned["model"]["tiers"] if learned else [],
         "players": {r["pid"]: {"walk": r["walk_away"], "exp": r["exp_price"], "rung": r["rung"],
@@ -647,12 +624,12 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
     }  # fmt: skip
 
 
-def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, Row]) -> list[Row]:
+def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float]) -> list[Row]:
     """The price list's players with their ladder, what they should go for and the colour they have there, those with
     the most room under the price they are good for first."""
     told = []
     for r in (r for r in rows if r["pid"] in ladders):
-        ladder, goes = ladders[r["pid"]], costs[r["pid"]]["goes"]
+        ladder, goes = ladders[r["pid"]], costs[r["pid"]]
         told.append({**r, "bands": ladder, "goes": goes, "level": auction_ladder.level(ladder, goes),
                      "good": auction_ladder.good_to(ladder), "room": auction_ladder.good_to(ladder) - goes})  # fmt: skip
     return sorted(told, key=lambda r: -r["room"])
@@ -678,13 +655,13 @@ def board(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | Non
     learned = going(drafts, base["before"])
     grades = auction_grades.graded(rows, base["histories"], idle)
     ladders, coloured = _bands(base)
-    costs = _costs(rows, learned, teams * size)
+    costs = _goes(rows, learned, teams * size)
     careers = _careers(ahead, base["lines"], drafts)
     facts = {"zones": zones(base["histories"]), "last_big": last_big(drafts),
              "keepers": keepers_bought(drafts, base["histories"])}  # fmt: skip
     return {
         "curves": auction_curves.board(drafts, weekly, names), "coach": coach(rows, teams, size, budget, learned, facts),
-        "grades": _lists(_likeliest(rows, teams * size, _keepers_sold(drafts)), careers["players"], grades, ladders, costs) if ladders else None, "coloured": coloured, "careers": {k: careers[k] for k in ("counts", "swing")}, "named": NAMED,
+        "grades": {"players": told(careers["players"], grades, ladders)} if ladders else None, "coloured": coloured, "careers": {k: careers[k] for k in ("counts", "swing")},
         "going": learned, "ladders": _ladders(drafts), "dearest": DEAREST, "first": FIRST, "weights": base["weights"],
         "season": next_label(season), "through_gw": ahead["through_gw"], "teams": teams, "budget": budget,
         "size": size, "money": round(base["money"]), "replacement": {p: round(v) for p, v in base["repl"].items()},

@@ -144,9 +144,10 @@ def _effects(stage: float, ahead: float) -> np.ndarray:
 
 
 def _still(sales: Sequence[Row]) -> list[float]:
-    """The share of a player's betters still to come when he is named, for each of the WHEN parts of an auction."""
+    """The share of a player's betters still to come when he is named: all of them before the first sale, then for each of
+    the WHEN parts of an auction."""
     share = lambda a, b: [s["better"] / s["above"] for s in sales if a <= s["stage"] < b and s["above"]]  # noqa: E731
-    return [float(np.mean(share(a, b) or [0.0])) for a, b in pairwise(WHEN)]
+    return [1.0, *(float(np.mean(share(a, b) or [0.0])) for a, b in pairwise(WHEN))]
 
 
 def latest(named_at: Sequence[Sequence[float]], rung: float) -> float:
@@ -182,13 +183,15 @@ def price(model: Row, rung: float, stage: float, ahead: float) -> float:
     return max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]))
 
 
-def named(model: Row, rung: float, over: int, stage: float) -> float | None:
+def middles() -> list[float]:
+    """The start of an auction and the middle of each of its WHEN parts: where `_still` holds."""
+    return [0.0, *((a + b) / 2 for a, b in pairwise(WHEN))]
+
+
+def named(model: Row, rung: float, over: int, stage: float) -> float:
     """What a player on `rung` should go for if he is named at `stage` of an auction that has run as past ones did, with
-    `over` better players of his kind in it at the start. None later than players of his price have been named."""
-    if stage > latest(model["named_at"], rung):
-        return None
-    middles = [(a + b) / 2 for a, b in pairwise(WHEN)]
-    return price(model, rung, stage, over * float(np.interp(stage, middles, model["still"])))
+    `over` better players of his kind in it at the start."""
+    return price(model, rung, stage, over * float(np.interp(stage, middles(), model["still"])))
 
 
 def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:
