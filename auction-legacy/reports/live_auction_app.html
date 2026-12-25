@@ -1235,7 +1235,7 @@ function loadNewSeasonCSV(text) {
   STATE.pool = poolFromPlayers(players);
   STATE.current = null;
   renderAll();
-  alert('Loaded ' + players.length + ' players from the new CSV. Budgets/rosters were kept as-is — use Reset auction if you want a clean slate too.');
+  alert('Loaded ' + players.length + ' players from the new CSV. Budgets, squads and sales so far are kept: use Reset auction for a clean slate.');
 }
 
 // ============================================================================
@@ -1290,7 +1290,7 @@ document.getElementById('csvFile').addEventListener('change', e => {
   e.target.value = '';
 });
 document.getElementById('resetBtn').addEventListener('click', () => {
-  if (!confirm('Reset the whole auction? Budgets, rosters and the log will be cleared. Manager profile edits are kept.')) return;
+  if (!confirm('Reset the whole auction? Budgets, squads and the log will be cleared. Export the state first if you want to keep it.')) return;
   const savedBias = {};
   MGR_ORDER.forEach(m => savedBias[m] = STATE.managers[m].bias);
   const savedPool = STATE.pool;

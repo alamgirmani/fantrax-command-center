@@ -18,6 +18,19 @@ state (a change to the state's shape is a minor version and ships with a migrati
   likely price, his price if named now or at a later pick, each in its colour, his ladder, career and what to know, all moving
   with each sale. How it is worked out folds away under the simulator. The old page's manager profiles, archetypes and shortage
   alarms are gone: they were opinions, not records.
+- **The room, live** (Draft Room). Every sale goes into the squad of the manager who won him: what each has left, can still
+  pay and still needs, how strong their best eleven should be, and whether they are overpaying, against what such players were
+  going for at the time and against what each is good for. Each player wears the colour he has at the price paid.
+- **The coach reads the other squads.** It names who can outbid you and who has gone furthest over the going price, and
+  suggests nominations of two kinds: players for you who will not get cheaper by waiting, and players the others would
+  overpay for, with who is likeliest to and what it would leave them. They are ideas, not
+  rules: anybody can be named and bought, past his limit too.
+- **Play the 2026-27 auction again** (`kbp.analytics.auction_replay`). The same players in the same order, with a coach that
+  knows only what was on file that day: take each at his real price or let him go. No price or buyer is made up: a player
+  you bought and now let go leaves the auction. Your squad is set against the one you bought, and at the end against what the players have given since.
+- **The simulator's controls do what they say.** Its menu loaded the whole app in place of the auction, and lost it. A sale
+  without a price was recorded at $1, and one over a manager's limit was lowered without a word: neither is recorded now. A
+  new season's list keeps the sales made and shows signings nobody has a record of, and only a saved auction is read back.
 - **A star gives 10 points a week or more** (it was 9): the league manager's own line.
 - **Where a player is in his career** (Draft Room, `kbp.analytics.auction_careers`): rising, holding or falling, read from his
   points a game season by season. What the manager says stands over it: `next_season` in `config/overrides.yaml` now also

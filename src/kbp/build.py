@@ -214,7 +214,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "draft_room",
         "tab_draft_room.html",
         ["@code/kbp/render/templates/*", "auction-legacy/reports/*.html"],
-        ["projection", "auction_prices", "auction_sim"],
+        ["projection", "auction_prices", "auction_sim", "auction_replay"],
     ),
 ]
 

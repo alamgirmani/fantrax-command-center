@@ -112,13 +112,23 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
     }
 
 
+def replay_for(replay: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The last real auction for the simulator to play again: its own coach, players and sales, or None without one."""
+    if not replay or not replay["grades"]["players"]:
+        return None
+    return {**{k: replay[k] for k in ("season", "weeks", "pool", "sales", "came")}, "coach": coach_for(replay, replay)}
+
+
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection, prices = boards.get("projection"), boards.get("auction_prices")
     simulator = SIMULATOR.read_text(encoding="utf-8") if SIMULATOR.exists() else None
     if simulator is not None and projection:
         simulator = with_projection(simulator, projection["players"])
     if simulator is not None and prices and prices["grades"]:
-        simulator = with_coach(simulator, coach_for(prices, boards.get("auction_sim")))
+        simulator = with_coach(
+            simulator,
+            {**coach_for(prices, boards.get("auction_sim")), "replay": replay_for(boards.get("auction_replay"))},
+        )
     return ENV.get_template("draft_room.html.j2").render(
         p=projection,
         ap=prices,

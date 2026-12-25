@@ -253,14 +253,17 @@ def _rested(said: Mapping[str, Row], plays: Plays | None) -> dict[str, Row]:
 def _before(
     lines: Sequence[tuple[str, Mapping[str, Row], int]], i: int, teams: int, drafts: Sequence[Row]
 ) -> dict[str, Row]:
-    """{pid: {pos, avail, margin}} as the projection would have put it before season `i` of `lines`, from the seasons before it."""
+    """{pid: {pos, avail, points, margin}} as the projection would have put it before season `i` of `lines`, from the seasons before it."""
     prev = {pid: {"name": pid, "team": "", **v} for pid, v in lines[i - 1][1].items()}
     older = [past for _, past, _ in reversed(lines[: i - 1])]
     said = projection.project(prev, older, projection.PAST_WEEKS, projection.PAST_WEEKS)
     said = _rested(said, _plays_next(lines[:i], drafts))
     points = {pid: (p["pos"], p["points"]) for pid, p in said.items() if pid in lines[i][1] and p["points"] > 0}
     margins = _ahead(said, points, teams)[0]
-    return {pid: {"pos": said[pid]["pos"], "avail": said[pid]["avail"], "margin": m} for pid, m in margins.items()}
+    return {
+        pid: {"pos": said[pid]["pos"], "avail": said[pid]["avail"], "points": said[pid]["points"], "margin": m}
+        for pid, m in margins.items()
+    }
 
 
 def _finishes(now: Mapping[str, Row], weeks: int, repl: Mapping[str, float]) -> dict[str, float]:
@@ -437,7 +440,7 @@ def _usual_money(drafts: Sequence[Row]) -> float:
     return float(np.mean([_money(_drafted(drafts, s)) for s in {d["season"] for d in drafts}]))
 
 
-def _before_each(drafts: Sequence[Row], seasons: Mapping[str, Points], tests: Mapping[str, Row], ex: Sequence[Row], teams: int) -> tuple[dict[str, list[Row]], dict[str, float]]:  # fmt: skip
+def before_each(drafts: Sequence[Row], seasons: Mapping[str, Points], tests: Mapping[str, Row], ex: Sequence[Row], teams: int) -> tuple[dict[str, list[Row]], dict[str, float]]:  # fmt: skip
     """({season: the players of that draft as they could have been priced before it, with the weights of the other drafts},
     the weights learned from them all)."""
     seen = {s: d for s in tests if (d := _seen_before(drafts, seasons, tests, ex, s, teams))}
@@ -476,7 +479,7 @@ def priced(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | No
     if model is None or curve is None:
         return None
     fit, money = fit_market(ex), _usual_money(drafts)
-    before, weights = _before_each(drafts, seasons, tests, ex, teams)
+    before, weights = before_each(drafts, seasons, tests, ex, teams)
     rows, repl = players(ahead["players"], current, last, fit, model, teams, money,
                          ahead["season_gws"] - ahead["through_gw"], curve, _paid_before(drafts, season), _dearest(drafts), weights,
                          _plays_next(lines, drafts))  # fmt: skip
@@ -525,7 +528,7 @@ def going(drafts: Sequence[Row], before: Mapping[str, Sequence[Row]]) -> Row | N
     return {"model": model, "timing": auction_going.timing(every, model), "tested": auction_going.tested(sales, said)}  # fmt: skip
 
 
-def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
+def with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
     grades = auction_grades.graded(rows, histories, {})
     return [{**r, "grade": grades[r["pid"]]["grade"]} for r in rows]
 
@@ -533,13 +536,13 @@ def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) ->
 def _bands(base: Row) -> tuple[dict[str, auction_ladder.Bands], list[Row]]:
     """({pid: his price ladder}, what each colour gave in past drafts)."""
     stand_in = float(np.mean(list(base["repl"].values()))) / projection.PAST_WEEKS
-    before = {s: _with_grades(rows, auction_grades.until(base["histories"], s)) for s, rows in base["before"].items()}
+    before = {s: with_grades(rows, auction_grades.until(base["histories"], s)) for s, rows in base["before"].items()}
     cases = [r for rows in before.values() for r in rows]
     model = auction_ladder.learn(cases, stand_in, base["first"])
     if model is None:
         return {}, []
     limits = auction_going.overs([(r["fair"], r["bid"]) for r in cases if r["bid"]], auction_ladder.SHARES)
-    rows = _with_grades(base["rows"], base["histories"])
+    rows = with_grades(base["rows"], base["histories"])
     return {r["pid"]: auction_ladder.bands(r, model, limits) for r in rows}, auction_ladder.tested(
         before, stand_in, base["first"]
     )
@@ -555,7 +558,7 @@ def _goes(rows: Sequence[Row], learned: Row | None, sold: int) -> dict[str, floa
     return {r["pid"]: auction_going.named(model, r["rung"], over[r["pid"]], when(r)) for r in rows}
 
 
-def _told(careers: Mapping[str, Row], grades: Mapping[str, Row], ladders: Mapping[str, auction_ladder.Bands]) -> dict[str, Row]:  # fmt: skip
+def told(careers: Mapping[str, Row], grades: Mapping[str, Row], ladders: Mapping[str, auction_ladder.Bands]) -> dict[str, Row]:  # fmt: skip
     """{pid: his grade, what to know of him, his seasons, his career and his price ladder}."""
     return {
         p: {**{k: g[k] for k in ("grade", "avoid", "check", "seasons")}, "bands": ladders[p], "career": careers.get(p)}
@@ -658,7 +661,7 @@ def board(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | Non
              "keepers": keepers_bought(drafts, base["histories"])}  # fmt: skip
     return {
         "curves": auction_curves.board(drafts, weekly, names), "coach": coach(rows, teams, size, budget, learned, facts),
-        "grades": {"players": _told(careers["players"], grades, ladders)} if ladders else None, "coloured": coloured, "careers": {k: careers[k] for k in ("counts", "swing")},
+        "grades": {"players": told(careers["players"], grades, ladders)} if ladders else None, "coloured": coloured, "careers": {k: careers[k] for k in ("counts", "swing")},
         "going": learned, "ladders": _ladders(drafts), "dearest": DEAREST, "first": FIRST, "weights": base["weights"],
         "season": next_label(season), "through_gw": ahead["through_gw"], "teams": teams, "budget": budget,
         "size": size, "money": round(base["money"]), "replacement": {p: round(v) for p, v in base["repl"].items()},

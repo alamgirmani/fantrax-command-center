@@ -14,6 +14,7 @@ from kbp.analytics import (
     all_time,
     auction_habits,
     auction_prices,
+    auction_replay,
     auction_sim,
     before_lock,
     behaviour_board,
@@ -151,6 +152,20 @@ def _auction_sim(s: Season) -> dict | None:
         history_science.club_claims(s.state, s.league),
         {k: dict(luck_tables.averages(w)) for k, w in weeks.items()},
         auction_prices.next_label(given["season"]),
+        s.league.auction_budget,
+    )
+
+
+def _auction_replay(s: Season) -> dict | None:
+    """The last real auction with what was known on the day, to play again (kbp.analytics.auction_replay)."""
+    given = _auction_inputs(s)
+    return auction_replay.board(
+        auction_prices.priced(**given),
+        given["drafts"],
+        given["seasons"],
+        history_science.club_claims(s.state, s.league),
+        given["season"],
+        given["teams"],
         s.league.auction_budget,
     )
 
@@ -301,6 +316,18 @@ BOARDS = {
             _auction_sim,
             (
                 "data/raw/*/api/matchups_gw*.json",
+                "data/reference/claims_*.csv",
+                "data/reference/drafts_*.csv",
+                "data/reference/players_*.csv",
+                "data/reference/stats_2627/*.csv",
+                "data/reference/projections_2627_v2.csv",
+            ),
+        ),
+        Board(
+            "auction_replay",
+            "kbp.analytics.auction_replay",
+            _auction_replay,
+            (
                 "data/reference/claims_*.csv",
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",

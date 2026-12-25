@@ -56,6 +56,19 @@ held; each manager's leans; the form model's four weights.
 | 25 | A manager's spending has changed when it moves by | 12% of the money | picked |
 | 26 | A career step counts when bigger than | the middle change from season to season | picked rule, learned size |
 
+### Nomination ideas
+
+Suggestions, not rules (the league manager, 2026-12-25): sometimes a player has to be bought even past his limit. They only
+decide who is listed as an idea; anybody can be named and bought at any price the purse allows.
+
+| # | Setting | Value | Why |
+|---|---|---|---|
+| N1 | Suggested "for you" | good up to at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
+| N2 | Suggested "against them" | goes for more than he is good for, and two rivals or more can pay | one bidder alone does not push a price up |
+
+The replay of the last auction has no setting: every price in it is the real one, and a player you bought and let go leaves
+the auction, because who else wanted him is not on file (the league manager's choice, 2026-12-25: only data, no guesses).
+
 ## D. Next season's and this season's points
 
 | # | Setting | Value | How it was chosen |

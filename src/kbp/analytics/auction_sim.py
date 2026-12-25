@@ -132,7 +132,7 @@ def _pulls(lifts: auction_room.Lifts, clubs: set[str]) -> Row:
     }
 
 
-def _rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]) -> Row:
+def rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]) -> Row:
     """What the simulator needs to say who will bid for a player: how much each pull counts, each manager's lean towards
     clubs and positions, and who owned whom."""
     clubs = {r["club"] for r in rows.values()}
@@ -258,6 +258,6 @@ def board(base: Row | None, before: Mapping[str, Sequence[Row]], drafts: Sequenc
         "going": _going(rows, odds, market["going"], len(managers) * size), "moments": MOMENTS, "script": _script(sims[0], rows, purse),
         "season": upcoming, "last": last, "sims": SIMS, "managers": len(managers),
         "likely": _likely(odds, rows, auction_room.seated(*table_of)), "trust": _checked(before, drafts, claims, size, budget),
-        "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
+        "rivals": rivals(auction_room.seated(*table_of), beta, rows),
         "seasons": seasons, "carry": carries(seasons),
     }  # fmt: skip
