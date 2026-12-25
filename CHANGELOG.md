@@ -6,6 +6,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Fixed
+- **Auction reports**: a player could be both a best and a worst buy of a manager with few good ones. The best buys now all
+  gave more than their price usually buys. The unsold list of a finished auction was headed by players who had no game
+  that season (Luis Diaz and Son in 2025-26); they are named apart, and the rest show what they gave and in how many games.
+
 ### Added
 - **Analyse auction** (Draft Room, `kbp auction-report`, the `auction-report` workflow). Pick a season beside the button for the
   report on its auction, or leave it on the auction on screen, a mock included; either can be saved as a PDF. Reports on finished
