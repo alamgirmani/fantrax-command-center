@@ -108,7 +108,7 @@ def _player_form(s: Season) -> dict | None:
     return form
 
 
-def _auction_inputs(s: Season) -> dict[str, Any]:
+def auction_inputs(s: Season) -> dict[str, Any]:
     """What the auction boards price next season from: the drafts, each season's points and the live projection."""
     current = projection.current_lines(s.state, s.league.departed)
     past = history_science.PAST.items()
@@ -133,12 +133,12 @@ def _auction_habits(s: Season) -> dict | None:
 
 
 def _auction_prices(s: Season) -> dict | None:
-    return auction_prices.board(**_auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
+    return auction_prices.board(**auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
 
 
 def _auction_sim(s: Season) -> dict | None:
     """Next season's auction simulated from every manager's habits (kbp.analytics.auction_sim)."""
-    given = _auction_inputs(s)
+    given = auction_inputs(s)
     base = auction_prices.priced(**given)
     if base is None:
         return None

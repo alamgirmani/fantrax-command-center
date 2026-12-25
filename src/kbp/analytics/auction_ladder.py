@@ -9,6 +9,10 @@ No player is good or bad value by himself, only at a price. Two questions set th
   need he cost that much?   How far the price is over his fair one, in dollars by price tier (auction_going.overs):
                             most players can be had for about that, so a long way over is a poor buy even of a good one.
 
+Both are learned from everybody who could have been bought, not only those who were, and the more games a player has on
+file the further he may land from what is expected of him: somebody who hardly plays seldom surprises. A player with no
+games on file has no ladder (auction_prices.unknown_buys).
+
 The worse answer is the colour. Epic is kept for the few: a player likely to give a star's season, or one who has beaten
 his price every time, for as long as he is an even bet, and anybody whose chance is GREAT. `tested` colours the buys of
 each past draft at the price paid, knowing the other drafts only."""
@@ -17,17 +21,17 @@ from collections.abc import Mapping, Sequence
 from typing import Final
 
 import numpy as np
-from scipy import stats
+from scipy import optimize, stats
 
 from kbp.analytics import auction_curves, auction_going
 from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
 LEVELS: Final = {  # the colours from the best down, and the word each goes with
-    "epic": "Epic find", "value": "Value find", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At your risk",
+    "epic": "Epic find", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At your risk",
 }  # fmt: skip
-GOOD: Final = ("epic", "value", "right")
-CHANCES: Final = (0.55, 0.45, 0.35, 0.25)  # the least chance of beating the price for value, right, doubt and warning
+GOOD: Final = ("epic", "right")
+CHANCES: Final = (0.45, 0.35, 0.25)  # the least chance of beating the price for right, doubt and warning
 GREAT: Final = 0.8  # the chance that makes anybody an epic find
 STAR: Final = (
     0.5  # the chance of a star's season (auction_curves.STAR points a week) that makes a player one of the few
@@ -44,22 +48,40 @@ def rules() -> Row:
     return {"chances": CHANCES, "great": GREAT, "star": auction_curves.STAR}
 
 
+def _misses(games: np.ndarray, off: np.ndarray) -> list[float]:
+    """How far players land from what was expected of them, by the games they had on file: the line through the log of the
+    usual miss that makes the misses `off` likeliest."""
+    known = np.log1p(games)
+
+    def unlikely(line: np.ndarray) -> float:
+        log = line[0] + line[1] * known
+        return float(np.sum(log + 0.5 * off**2 * np.exp(-2 * log)))
+
+    return optimize.minimize(unlikely, [np.log(off.std()), 0.0]).x.tolist()
+
+
+def miss(player: Row, model: Row) -> float:
+    """The usual miss, in points a week, for a player with his `games` on file."""
+    base, slope = model["miss"]
+    return float(np.exp(base + slope * np.log1p(player["games"])))
+
+
 def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Row | None:
     """What to expect of a player from his projected `margin` and his price, and what money buys, from past players
-    {margin, finish, bid}. `more` buys {finish, bid} from a draft with no season before it, so nothing to project from,
+    {margin, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before it, so nothing to project from,
     still tell what money buys. `stand_in` is a free player's points a week. None with too few buys."""
     bought = [c for c in cases if c["bid"]]
     if len(bought) < MIN_BUYS:
         return None
     came = lambda buys: [stand_in + c["finish"] / PAST_WEEKS for c in buys]  # noqa: E731
     buys = auction_curves.rate([c["bid"] for c in (*bought, *more)], came([*bought, *more]))
-    points = np.array(came(bought))
-    money = np.array([_money(buys, c["bid"]) for c in bought])
-    x = np.column_stack([np.ones(len(bought)), [c["margin"] / PAST_WEEKS for c in bought], money])
+    points = np.array(came(cases))
+    money = np.array([_money(buys, c["bid"]) for c in cases])
+    x = np.column_stack([np.ones(len(cases)), [c["margin"] / PAST_WEEKS for c in cases], money])
     base, margin, price = np.linalg.lstsq(x, points, rcond=None)[0].tolist()
     price = min(max(price, 0.0), HEARD * buys["gain"])
-    spread = float(np.std(points - x @ np.array([base, margin, price]), ddof=3))
-    return {"base": base, "margin": margin, "price": price, "spread": spread, "buys": buys}
+    line = _misses(np.array([c["games"] for c in cases], float), points - x @ np.array([base, margin, price]))
+    return {"base": base, "margin": margin, "price": price, "miss": line, "buys": buys}
 
 
 def _money(buys: Row, price: float) -> float:
@@ -73,18 +95,18 @@ def expected(player: Row, model: Row, price: float) -> float:
 
 def chance(player: Row, model: Row, price: float) -> float:
     """The chance he gives more than `price` usually buys."""
-    return float(stats.norm.sf(auction_curves.usually(model["buys"], price), expected(player, model, price), model["spread"]))  # fmt: skip
+    return float(stats.norm.sf(auction_curves.usually(model["buys"], price), expected(player, model, price), miss(player, model)))  # fmt: skip
 
 
 def star(player: Row, model: Row) -> float:
     """The chance he gives a star's season, at his fair price."""
-    return float(stats.norm.sf(auction_curves.STAR, expected(player, model, player["fair"]), model["spread"]))
+    return float(stats.norm.sf(auction_curves.STAR, expected(player, model, player["fair"]), miss(player, model)))
 
 
 def _worth(player: Row, model: Row, least: float) -> float:
     """The highest price at which his chance of beating it is still `least`."""
     buys = model["buys"]
-    spare = expected(player, model, 0.0) + model["spread"] * float(stats.norm.ppf(1 - least)) - buys["free"]
+    spare = expected(player, model, 0.0) + miss(player, model) * float(stats.norm.ppf(1 - least)) - buys["free"]
     return 100 * (spare / max(buys["gain"] - model["price"], 1e-9)) ** (1 / buys["bend"]) if spare > 0 else 0.0
 
 
@@ -94,12 +116,12 @@ def bands(player: Row, model: Row, limits: Row) -> Bands:
     near, far, most = (
         player["fair"] + over for over in limits["over"][auction_going.tier(player["fair"], limits["tiers"])]
     )
-    value, right, doubt, warning = (
-        min(_worth(player, model, c), top) for c, top in zip(CHANCES, (near, near, far, most), strict=True)
+    right, doubt, warning = (
+        min(_worth(player, model, c), top) for c, top in zip(CHANCES, (near, far, most), strict=True)
     )
     few = player["grade"] == "epic" or star(player, model) >= STAR
     epic = right if few else min(_worth(player, model, GREAT), near)
-    tops = np.floor(np.maximum.accumulate([epic, value, right, doubt, warning])).astype(int).tolist()
+    tops = np.floor(np.maximum.accumulate([epic, right, doubt, warning])).astype(int).tolist()
     out: Bands = []
     for key, top in zip(LEVELS, tops, strict=False):
         if top >= 1 and top > (out[-1][1] or 0 if out else 0):
@@ -144,7 +166,7 @@ def _bought(rows: Sequence[Row], others: Sequence[Row], stand_in: float, more: S
 
 def tested(before: Mapping[str, Sequence[Row]], stand_in: float, more: Sequence[Row] = ()) -> list[Row]:
     """Every past buy coloured at the price paid by a ladder made from the other drafts only, and what each colour gave.
-    `before` is each draft's players as known before it: {margin, finish, bid, grade, fair}."""
+    `before` is each draft's players as known before it: {margin, finish, bid, games, grade, fair}."""
     buys = []
     for season, rows in before.items():
         buys += _bought(rows, [r for s, v in before.items() if s != season for r in v], stand_in, more)

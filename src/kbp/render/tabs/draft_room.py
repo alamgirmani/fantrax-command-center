@@ -40,12 +40,8 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
 
 
 def pool(projected: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Everybody who can be named: the players in the league with games to project from."""
-    return [
-        {"id": pid, "player": p["name"], "team": p["team"], "pos": p["pos"]}
-        for pid, p in projected.items()
-        if p["points"] > 0
-    ]
+    """Everybody who can be named: every player on the league's list, with a record or without."""
+    return [{"id": pid, "player": p["name"], "team": p["team"], "pos": p["pos"]} for pid, p in projected.items()]
 
 
 def simulator(

@@ -1,0 +1,46 @@
+name: auction-report
+
+# Once the auction is over, run this by hand from the Actions tab ("Run workflow"): it asks Fantrax for the finished
+# auction and reports on every manager's squad. The short table is on the run's own page and the full report is attached
+# to it as `auction-report`. Give the league's id when the new season has one that is not yet in config/league.yaml.
+# Nothing is committed. The repository is public, so anybody signed in to GitHub can see a run and what it attached.
+#
+# The prices rest on what the repository holds, so load the last gameweek of the season before first. The run fails, and
+# says why, while the auction is still going on. The key is the one of the `pulls` workflow; no URL is ever printed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      league:
+        description: "Fantrax league id (empty: the one in config/league.yaml)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auction-report
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - name: Report on the auction
+        env:
+          FANTRAX_API_KEY: ${{ secrets.FANTRAX_API_KEY }}
+          LEAGUE: ${{ inputs.league }}
+        run: kbp auction-report ${LEAGUE:+--league "$LEAGUE"}
+      - run: cat build/auction_report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: auction-report
+          path: build/auction_report.html

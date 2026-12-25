@@ -1,0 +1,13 @@
+{% autoescape false %}
+## The {{ r.season }} auction: every squad
+
+{{ r.sold }} players for ${{ r.spent | fmt0 }}. The full page is attached to this run as `auction-report`.
+
+| # | Manager | Best eleven, points a week | Spent | Against the going price | Past limits | Best buy | Furthest past his limit |
+|---|---|---|---|---|---|---|---|
+{% for s in r.squads %}| {{ s.rank }} | {{ s.manager }} | {{ s.eleven | f1 }} | {{ s.spent | money }} | {{ s.over | signed_money }} | {{ s.past | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }}{% endif %} | {% if s.dearest %}{{ s.dearest[0].name }} {{ s.dearest[0].bid | money }}{% endif %} |
+{% endfor %}
+
+
+{% if r.held %}How well past orders held (1 the same, 0 chance):{% for h in r.held %} {{ h.season }} {{ "%.2f" | format(h.match) }}{{ "," if not loop.last else "." }}{% endfor %}{% endif %}
+{% endautoescape %}

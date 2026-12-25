@@ -38,15 +38,17 @@ def _simulator(board):
         {"id": r["pid"], "player": f"Player {r['pid']}", "team": "ARS", "pos": r["pos"]} for r in board["players"]
     ]
     players.append({"id": "new", "player": "New </script> Signing", "team": "MCI", "pos": "F"})
-    return tab.simulator(tab.coach_for(board, None), players, ["m1", "m0"], "m0")
+    some = {"n": 4, "beat": 1, "star": 1, "steady": 2}
+    new = {"low": 2, "middle": 9, "high": 44, "most": 300, **some, "cheap": some, "dear": some}
+    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m1", "m0"], "m0")
 
 
-def test_only_players_with_games_to_project_from_can_be_named():
+def test_everybody_on_the_list_can_be_named():
     live = {
         "a": {"name": "A", "team": "X", "pos": "M", "points": 9.0},
         "b": {"name": "B", "team": "X", "pos": "G", "points": 0},
     }
-    assert tab.pool(live) == [{"id": "a", "player": "A", "team": "X", "pos": "M"}]
+    assert tab.pool(live)[1:] == [{"id": "b", "player": "B", "team": "X", "pos": "G"}] and len(tab.pool(live)) == 2
 
 
 def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
@@ -77,4 +79,6 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         sim.locator("#undo").click()
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 1000, []]] and inner.evaluate("STATE.current") == first
         sim.locator("#search").fill("signing")
-        assert "No record of him" in sim.locator("#browseList").inner_text() and not errors
+        assert "Unknown" in sim.locator("#browseList").inner_text()
+        sim.locator('#browseList .put[data-id="new"]').click()
+        assert "no colour" in sim.locator("#block").inner_text() and not errors
