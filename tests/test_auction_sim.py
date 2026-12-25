@@ -106,7 +106,7 @@ def world():
         "players": players,
         "table": table,
         "beta": beta,
-        "market": sim._market(before, CLUBBED),
+        "market": sim._market(before, CLUBBED, 1000),
     }
 
 
@@ -127,7 +127,7 @@ def test_an_auction_keeps_the_real_rules(world):
     # no prices or no past draft means no board
     assert sim.board(None, world["before"], CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
     assert sim.board({}, {}, CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
-    assert sim._checked({"2026-27": []}, CLUBBED, CLAIMS, SIZE, 1000) is None
+    assert sim._checked({"2026-27": []}, CLUBBED, CLAIMS, SIZE, 1000, ()) is None
 
 
 # ---- the board and its card -------------------------------------------------------------------------------------

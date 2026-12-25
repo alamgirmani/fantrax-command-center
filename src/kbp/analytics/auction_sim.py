@@ -209,20 +209,22 @@ def _ready(rows: Sequence[Row]) -> list[Row]:
     return [{**r, "club": r["team"], "week": r["points"] / PAST_WEEKS} for r in rows]
 
 
-def _market(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row]) -> Row:
+def _market(
+    before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], budget: float, opening: Sequence[Row] = ()
+) -> Row:
     """What past drafts say of who is sold, when and for how much."""
-    sales = [m for s, rows in before.items() for m in auction_prices.moments(drafts, s, rows)]
-    return auction_room.surprises(before, drafts, auction_going.learn(sales))
+    sales = [m for s, rows in before.items() for m in auction_prices.moments(drafts, s, rows, budget)]
+    return auction_room.surprises(before, drafts, auction_going.learn([*sales, *opening]))
 
 
-def _checked(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims: Sequence[Row], size: int, budget: float) -> Row | None:  # fmt: skip
+def _checked(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims: Sequence[Row], size: int, budget: float, opening: Sequence[Row]) -> Row | None:  # fmt: skip
     """The last draft simulated from the ones before it, and how the odds came out. None with one draft to learn from."""
     *earlier, last = sorted(before)
     if not earlier:
         return None
     picks = _picks(drafts, last)
     beta = auction_room.learn([c for s in earlier for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market = _market({s: before[s] for s in earlier}, drafts)
+    market = _market({s: before[s] for s in earlier}, drafts, budget, opening)
     clubs = {d["pid"]: d["club"] for d in drafts}
     players = [{**r, "club": clubs.get(r["pid"], "")} for r in before[last]]
     table_of = (drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
@@ -250,14 +252,14 @@ def board(base: Row | None, before: Mapping[str, Sequence[Row]], drafts: Sequenc
     picks = _picks(drafts, last)
     managers = sorted({d["manager"] for d in picks})
     beta = auction_room.learn([c for s in before for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market, players = _market(before, drafts), _ready(base["rows"])
+    market, players = _market(before, drafts, budget, base["opening"]), _ready(base["rows"])
     rows, table_of = {r["pid"]: r for r in players}, (drafts, claims, upcoming, managers, size, budget)
     sims, purse = _play(players, market, table_of, beta, SIMS), len(managers) * budget
     odds, seasons = _odds(sims), after(elevens(drafts, weekly), averages)
     return {
         "going": _going(rows, odds, market["going"], len(managers) * size), "moments": MOMENTS, "script": _script(sims[0], rows, purse),
         "season": upcoming, "last": last, "sims": SIMS, "managers": len(managers),
-        "likely": _likely(odds, rows, auction_room.seated(*table_of)), "trust": _checked(before, drafts, claims, size, budget),
+        "likely": _likely(odds, rows, auction_room.seated(*table_of)), "trust": _checked(before, drafts, claims, size, budget, base["opening"]),
         "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
         "seasons": seasons, "carry": carries(seasons),
     }  # fmt: skip

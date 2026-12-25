@@ -7,6 +7,26 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Costs reset to what the managers really pay** (`kbp.analytics.auction_paid`). The going prices added up to 11-16% less than
+  the room spent, and players it had long paid well for were far too cheap. They now go by the club, the highest price
+  ever paid and the points themselves, are fitted to the dollars, and learn from all three auctions, the first for a quarter
+  since its players can only be judged by what they went on to give. Told from the other auctions, the average miss
+  went from $26 to $20 in 2025-26 and from $18 to $14 in 2026-27.
+- **Every sale moves the rest.** A price falls with each manager who can no longer pay it, and for the best few left it leans
+  on what an auction started now, with the money and players that remain, would bring: nobody saves, since the season has
+  money of its own. The league manager's theory, and it holds best for the stars. After a star goes, the next
+  of his position is told a little dearer: whoever missed out still wants one.
+- **The list costs what the room spends.** Next season's likeliest prices, with what newcomers take, add up to the $9,621 of an
+  average auction instead of $10,800.
+- **Next season is priced on a finished season.** The weeks so far stood in for all of it, so whoever has been hurt since
+  August looked finished. The weeks left now count at what the projection gives him. Where the price told is outside
+  what the league paid for a player in all three auctions, the simulator says so: it is not forced into that range, since
+  last summer that would have doubled the miss ($20 to $40).
+- **A range by phase.** The opening runs closest to what is said; in the middle of all three auctions a third of the players
+  went for half as much again and a fifth for half the price; the simulator says where half of them land.
+- **Where the points are, and where the money goes** (Auction, `kbp.analytics.auction_split`): every point scored in a season
+  by anybody, by position and by club, against the auction's money; how much of it the auction bought, what it left for
+  the season, and the best players nobody bought.
 - **New signings go by name in the report on the real auction.** `kbp auction-report` also reads Fantrax's list of players
   (`getPlayerIds`) for whoever is not on file yet. Without it the report still comes out, with his id.
 - **The simulator ends with a report** (Draft Room). After the last sale it opens by itself, and a button shows it sooner:

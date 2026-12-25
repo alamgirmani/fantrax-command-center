@@ -6,29 +6,35 @@ Line the players of a draft up from the dearest down and the price falls along t
 
 So the stars' going price is the top of that ladder and everybody else takes the rung he belongs on. A player's `fair`
 price is the rung of his place in our projection; his going price starts from the rung of the place the room gives him
-(mostly what it could see: last season, last price) and then moves with the auction (`price`):
+(what the managers have paid for players like him, auction_paid) and then moves with the auction (`price`):
 
 - the later he is named, the less he goes for: purses and places have run down;
 - the more better players of his kind are still to come, the more he goes for: he is named early for his place. There
   is no premium on the last good one. Midfielders and forwards are one kind, because a player's label moves between
   the two from season to season.
 
-Both effects are fitted on every past sale. What the room has left to spend, the clubs managers lean towards and a
-past owner at the table were tested as well and told nothing more about the price once these two were counted; they
-limit what can be paid and say who wins (kbp.analytics.auction_room)."""
+- the fewer managers can still pay his price, the less he goes for: every sale takes a bidder's money, so it moves the
+  price of everybody still to come.
 
-from collections.abc import Iterable, Mapping, Sequence
+- for the best few still there, what the room has left counts as if an auction started now (`anew`): nobody saves, since
+  the season has money of its own. Early overspending makes the stars still to come cheaper, and saving makes them dearer.
+
+All but the last two numbers of that (ANEW, STARS) are fitted on every past sale. How much money the room has left in all, and how far prices have run ahead so far, were
+tested as well and told nothing more on both auctions; who wins is another matter (kbp.analytics.auction_room)."""
+
+from collections import Counter
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from itertools import pairwise
 from typing import Final
 
 import numpy as np
-from scipy import stats
+from scipy import optimize, stats
 
+from kbp.analytics import auction_paid
 from kbp.analytics.auction_curves import fit, price_at
 from kbp.records import Row
 
-RIDGE: Final = 3.0  # how hard the fit holds each effect towards nothing
-WEIGHT: Final = 200.0  # a sale counts by the rung he stood on, up to this many dollars
+HOLD: Final = 0.003  # how hard the fit holds each effect of the moment towards nothing
 REACH: Final = 75  # the moment takes a price no further over its rung than this % of the overs of his tier went
 WHEN: Final = (
     0,
@@ -38,6 +44,13 @@ WHEN: Final = (
     1.01,
 )  # the parts of an auction: the opening, the first half, the second, the end
 EVEN: Final = 0.5  # two sides count alike until past drafts tell them apart
+FOLDS: Final = 5  # parts the sales are dealt into, so that each is priced by a model that has not seen it
+ANEW: Final = 0.3  # how much the price of an auction started now with what is left counts for the STARS best left
+STARS: Final = 3
+LATE: Final = (0.2, 2.0)  # where `coming` looks
+STEPS: Final = 30
+LEAST: Final = 30  # sales it takes to tell what a bidder fewer does
+SEED: Final = 3
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
 STAR: Final = 150  # a sale at or over this takes a star of his position off the board
 SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
@@ -97,19 +110,60 @@ def better(left: Iterable[tuple[str, float]], pos: str, rung: float) -> int:
     return sum(r >= rung and kind(p) == kind(pos) for p, r in left)
 
 
-def moments(picks: Sequence[Row], place: Mapping[str, int], rung: Mapping[str, float], pos: Mapping[str, str]) -> list[Row]:  # fmt: skip
+def anew(rung: float, left: Iterable[float], money: float, places: int, fresh: tuple[float, float] = (0.0, 0.0)) -> dict[str, float]:  # fmt: skip
+    """What a player on `rung` is worth if an auction started now with what remains, the league manager's own theory: the
+    `money` the room has left, beyond $1 for every place still to fill, is shared among the best players still there (`left`,
+    himself among them), as many as there are `places`, by their rungs. Part of it is kept for the players without a record
+    who are still to come: `fresh` is how many, and what one goes for. With it his `rank` among those left."""
+    new, each = fresh
+    dear = sorted(left, reverse=True)
+    share = rung / sum(dear[: max(round(places - new), 1)])
+    return {"price": 1 + max(money - places - new * each, 1.0) * share, "rank": 1 + sum(r > rung for r in dear)}
+
+
+class _Room:
+    """What the managers of a past auction had left as it went, each keeping $1 for every other place."""
+
+    def __init__(self, picks: Sequence[Row], purse: float, fresh: tuple[float, float]) -> None:
+        held = Counter(d["manager"] for d in picks)
+        self.size, self.money, self.bought = max(held.values()), dict.fromkeys(held, purse), Counter[str]()
+        self.fresh = fresh
+
+    def now(self, rung: float, left: Iterable[float]) -> Row:
+        """How the room stands for a player on `rung`: what each manager can pay, and his price in an auction started `anew`."""
+        spare = {m: self.size - 1 - self.bought[m] for m in self.money}
+        places = sum(max(n + 1, 0) for n in spare.values())
+        return {"purses": [self.money[m] - n if n >= 0 else 0.0 for m, n in spare.items()],
+                "anew": anew(rung, left, sum(self.money.values()), places, self.fresh)}  # fmt: skip
+
+    def sell(self, d: Row, known: bool) -> None:
+        self.money[d["manager"]] -= d["bid"]
+        self.bought[d["manager"]] += 1
+        if not known:
+            self.fresh = (max(self.fresh[0] - 1, 0.0), self.fresh[1])
+
+
+def moments(picks: Sequence[Row], place: Mapping[str, int], rung: Mapping[str, float], pos: Mapping[str, str],
+            purse: float | None = None, fresh: tuple[float, float] = (0.0, 0.0)) -> list[Row]:  # fmt: skip
     """Every sale of a past draft as it stood when he was named: how far in (`stage`, 0 to 1), how many `better`
-    players of his kind were still to come and how many of its stars had `gone`, his place and rung, and the price."""
+    players of his kind were still to come and how many of its stars had `gone`, whether the last one of his position was a star
+    (`chased`), his place and rung, and the price; with
+    the `purse` everybody started with, also how the `room` stood (`_Room.now`), `fresh` as in `anew`."""
     at = {**pos, **{d["pid"]: d["pos"] for d in picks}}
-    left, out, gone = dict(rung), [], dict.fromkeys("GDMF", 0)
+    left, out, gone, went = dict(rung), [], dict.fromkeys("GDMF", 0), dict.fromkeys("GDMF", 0.0)
     over = above((p, at[p], r) for p, r in rung.items())
+    room = _Room(picks, purse, fresh) if purse else None
     for n, d in enumerate(sorted(picks, key=lambda d: d["pick"]), 1):
+        stands = room.now(left[d["pid"]], left.values()) if room and d["pid"] in left else None
         own = left.pop(d["pid"], None)
         if own is not None:
             ahead = better(((at[p], r) for p, r in left.items()), d["pos"], own)
             out.append({"pid": d["pid"], "pos": d["pos"], "stage": n / len(picks), "better": ahead, "above": over[d["pid"]], "gone": gone[d["pos"]],
-                        "place": place[d["pid"]], "rung": own, "bid": d["bid"]})  # fmt: skip
+                        "place": place[d["pid"]], "rung": own, "bid": d["bid"], "room": stands, "chased": went[d["pos"]] >= STAR})  # fmt: skip
         gone[d["pos"]] += d["bid"] >= STAR
+        went[d["pos"]] = d["bid"]
+        if room:
+            room.sell(d, own is not None)
     return out
 
 
@@ -156,31 +210,94 @@ def latest(named_at: Sequence[Sequence[float]], rung: float) -> float:
     return max([stage for r, stage in named_at if r >= rung] or [stage for _, stage in named_at[:1]], default=1.0)
 
 
-def learn(sales: Sequence[Row]) -> Row:
-    """What the moment does to the price, from past sales: a weighted ridge line on the log of price over rung, with
-    what it left over (`noise`: the rung and the miss of each), the `top` price anybody has paid and how many dollars over
-    his rung a player of each tier can be taken (`caps`)."""
-    x = np.array([_effects(s["stage"], s["better"]) for s in sales])
-    y = np.log([s["bid"] / s["rung"] for s in sales])
-    w = np.minimum([s["rung"] for s in sales], WEIGHT)
-    spread = np.append(1.0, x[:, 1:].std(axis=0) + 1e-9)
-    hold = np.diag([0.0, *[RIDGE * float(np.sqrt(w).mean()) ** 2] * (x.shape[1] - 1)])
-    middle = np.append(0.0, x[:, 1:].mean(axis=0))
-    z = (x - middle) / spread
-    beta = np.linalg.solve(z.T @ (z * w[:, None]) + hold, z.T @ (y * w)) / spread
-    beta[0] -= float(beta[1:] @ middle[1:])
-    off = y - x @ beta
-    reach = overs([(s["rung"], s["bid"]) for s in sales], [REACH])
-    noise = [[s["rung"], float(e)] for s, e in zip(sales, off, strict=True)]
-    return {"beta": beta.tolist(), "noise": noise, "sales": len(sales), "top": max(s["bid"] for s in sales),
+def _moment(sales: Sequence[Row]) -> Row:
+    """What the moment does to the price, from past sales, fitted to the dollars (auction_paid.fit), so what it says adds up
+    to what was paid: `beta` is a start, how far in, how many better ones are still to come, and how much of a dear
+    player's lead over a cheap one the moment takes back. With it what was left over (`noise`: the rung and the miss of
+    each), the `top` price anybody has paid and how many dollars over his rung a player of each tier can be taken (`caps`)."""
+    rung, bid = (np.array([s[k] for s in sales], float) for k in ("rung", "bid"))
+    x = np.array([[*_effects(s["stage"], s["better"])[1:], np.log(s["rung"])] for s in sales])
+    middle, scale, held = auction_paid.fit(x, bid, np.log(rung), HOLD, auction_paid.says(sales))
+    slope = held[1:] / scale
+    beta = [float(held[0] - slope @ middle), *slope.tolist()]
+    said = np.exp(beta[0] + x @ slope + np.log(rung))
+    reach = overs(list(zip(rung.tolist(), bid.tolist(), strict=True)), [REACH])
+    return {"beta": beta, "noise": np.column_stack([rung, np.log(bid / said)]).tolist(), "sales": len(sales), "top": float(bid.max()),
             "still": _still(sales), "named_at": sorted(([s["rung"], s["stage"]] for s in sales), reverse=True),
-            "tiers": reach["tiers"], "caps": [c for (c,) in reach["over"]]}  # fmt: skip
+            "tiers": reach["tiers"], "caps": [c for (c,) in reach["over"]], "crowd": 0.0}  # fmt: skip
 
 
-def price(model: Row, rung: float, stage: float, ahead: float) -> float:
-    """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come."""
-    moved = rung * float(np.exp(_effects(min(stage, latest(model["named_at"], rung)), ahead) @ np.array(model["beta"])))
-    return max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]))
+def _still_in(purses: Sequence[float], price: float) -> float:
+    """The share of the room, a seat added, that can still pay `price`: 1 while everybody can."""
+    return (sum(p >= price for p in purses) + 1) / (len(purses) + 1)
+
+
+def _unseen(sales: Sequence[Row]) -> list[tuple[Row, float]]:
+    """Every sale with the price told by a model of the others: the sales are dealt into FOLDS, each priced by the rest.
+    A model asked about sales it has learned from has already made up for whatever else moved them."""
+    deal, out = np.random.default_rng(SEED).integers(0, FOLDS, len(sales)), []
+    for k in range(FOLDS):
+        model = _moment([s for s, f in zip(sales, deal, strict=True) if f != k])
+        out += [
+            (s, price(model, s["rung"], s["stage"], s["better"])) for s, f in zip(sales, deal, strict=True) if f == k
+        ]
+    return out
+
+
+def _crowd(sales: Sequence[Row]) -> float:
+    """How far a price falls as managers drop out who can no longer pay it: the power of the share still in it that comes
+    nearest to the dollars paid. Every sale takes a bidder's money, so each one moves the prices of all to come. Learned
+    on either past auction alone it is about 0.8 and 0.3, and prices the other one better."""
+    known = [s for s in sales if s.get("room")]
+    if len(known) < LEAST:
+        return 0.0
+    told = _unseen(known)
+    said, paid = np.array([p for _, p in told]), np.array([s["bid"] for s, _ in told], float)
+    seats = np.log([_still_in(s["room"]["purses"], p) for s, p in told])
+    off = lambda k: float((said * np.exp(k * seats) - paid * k * seats).sum())  # noqa: E731
+    return float(optimize.minimize_scalar(off, bounds=(0, 4), method="bounded").x)
+
+
+def _chase(told: Sequence[tuple[Row, float]]) -> float:
+    """What the next player of a position fetches after a star of it has gone, as a share of what is said: whoever missed
+    out still wants one. Small (5 to 12%), and mostly the opening's frenzy at first sight, but there in all three auctions."""
+    say, paid, said = auction_paid.says([s for s, _ in told]), *(np.array(x, float) for x in zip(*((s["bid"], p) for s, p in told), strict=True))  # fmt: skip
+    after = np.array([bool(s.get("chased")) for s, _ in told])
+    if after.sum() < NEAR or not (~after).any():
+        return 1.0
+    ratio = lambda k: float((paid * say)[k].sum() / (said * say)[k].sum())  # noqa: E731
+    return ratio(after) / ratio(~after)
+
+
+def _phases(told: Sequence[tuple[Row, float]]) -> list[list[float]]:
+    """How far prices land from what is said, by the part of the auction (WHEN): [its end, the share of the price a quarter
+    of the sales came under, the share a quarter came over]. The opening is a frenzy, but a predictable one; in the
+    middle managers are choosy, and as many are splurged on as go for next to nothing."""
+    ratio = lambda a, b: [s["bid"] / p for s, p in told if a <= s["stage"] < b]  # noqa: E731
+    every = [s["bid"] / p for s, p in told]
+    return [[b, *np.percentile(ratio(a, b) or every, [25, 75]).tolist()] for a, b in pairwise(WHEN)]
+
+
+def learn(sales: Sequence[Row]) -> Row:
+    """The going price from past sales: what the moment does (`_moment`), what each manager who drops out does (`crowd`),
+    and how far prices land from it in each part of an auction (`phases`)."""
+    told = _unseen(sales)
+    return {**_moment(sales), "crowd": _crowd(sales), "chase": _chase(told), "phases": _phases(told)}
+
+
+def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None, chased: bool = False) -> float:  # fmt: skip
+    """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come, and,
+    knowing how the `room` stands (`_Room.now`), with as many managers in it as can still pay. For the best STARS left the
+    price of an auction started anew counts for ANEW of it, and for less the further down he is: nobody saves money while
+    they are there. `chased` is whether the last one of his position was a star (`_chase`)."""
+    *moment, lead = model["beta"]
+    moved = rung ** (1 + lead) * float(np.exp(_effects(min(stage, latest(model["named_at"], rung)), ahead) @ np.array(moment)))  # fmt: skip
+    said = max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]) * (model["chase"] if chased else 1.0))
+    if room is None:
+        return said
+    seen, started = max(1.0, said * _still_in(room["purses"], said) ** model["crowd"]), room["anew"]
+    weight = ANEW * min(1.0, STARS / started["rank"])
+    return float(seen ** (1 - weight) * max(started["price"], 1.0) ** weight)
 
 
 def middles() -> list[float]:
@@ -188,10 +305,22 @@ def middles() -> list[float]:
     return [0.0, *((a + b) / 2 for a, b in pairwise(WHEN))]
 
 
-def named(model: Row, rung: float, over: int, stage: float) -> float:
+def named(model: Row, rung: float, over: int, stage: float, room: Row | None = None) -> float:
     """What a player on `rung` should go for if he is named at `stage` of an auction that has run as past ones did, with
     `over` better players of his kind in it at the start."""
-    return price(model, rung, stage, over * float(np.interp(stage, middles(), model["still"])))
+    return price(model, rung, stage, over * float(np.interp(stage, middles(), model["still"])), room)
+
+
+def coming(place: Mapping[str, int], total: Callable[[Mapping[str, float]], float], money: float) -> dict[str, float]:
+    """The stage each player should come up at, by his `place` (as a share of the sales, 0 to 1): the dearest first, but
+    never in perfect order. How far the rest come up later than their place is what makes the list cost the `money` the
+    room spends (`total` prices it): it cannot cost more, and has never cost much less."""
+    at = lambda late: {pid: min(p, 1.0) ** late for pid, p in place.items()}  # noqa: E731
+    low, high = LATE
+    for _ in range(STEPS):
+        middle = (low + high) / 2
+        low, high = (middle, high) if total(at(middle)) < money else (low, middle)
+    return at((low + high) / 2)
 
 
 def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:
@@ -202,7 +331,9 @@ def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:
 
 
 def _said(model: Row, sales: Sequence[Row]) -> np.ndarray:
-    return np.array([price(model, s["rung"], s["stage"], s["better"]) for s in sales])
+    return np.array(
+        [price(model, s["rung"], s["stage"], s["better"], s.get("room"), bool(s.get("chased"))) for s in sales]
+    )
 
 
 def _groups(sales: Sequence[Row], key: str, edges: Sequence[float], model: Row) -> list[Row]:
@@ -233,8 +364,9 @@ def _record(season: str, mine: Sequence[Row], model: Row, before: Mapping[str, f
             "old_miss": float(np.abs(old - paid).mean()), "stars": stars}  # fmt: skip
 
 
-def tested(sales: Mapping[str, Sequence[Row]], before: Mapping[str, Mapping[str, float]]) -> list[Row]:
+def tested(sales: Mapping[str, Sequence[Row]], before: Mapping[str, Mapping[str, float]], opening: Sequence[Row] = ()) -> list[Row]:  # fmt: skip
     """Each past draft priced as it went, by a model learned on the others only, against the price expected `before`
-    it: the average miss of both, and what was paid for the stars against what each said."""
+    it: the average miss of both, and what was paid for the stars against what each said. `opening` are the sales of the
+    first auction, which has nothing before it to be tested on."""
     others = {k: [s for q, v in sales.items() if q != k for s in v] for k in sales}
-    return [_record(k, mine, learn(others[k]), before[k]) for k, mine in sales.items() if others[k]]
+    return [_record(k, mine, learn([*others[k], *opening]), before[k]) for k, mine in sales.items() if others[k]]

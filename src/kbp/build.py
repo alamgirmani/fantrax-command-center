@@ -209,7 +209,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "auction",
         "tab_auction.html",
         ["@code/kbp/render/templates/*"],
-        ["auction_prices", "auction_sim"],
+        ["auction_prices", "auction_sim", "auction_split"],
     ),
     (
         "draft_room",
