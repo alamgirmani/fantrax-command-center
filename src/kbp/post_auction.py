@@ -1,7 +1,8 @@
 """`kbp auction-report`: the report on every manager's squad once the auction is over (analytics.auction_report).
 
-Fantrax keeps the auction itself (getDraftResults), so nothing is typed in: who bought whom, for how much and when. The
-result is one page of its own, build/auction_report.html, and a short table (build/auction_report.md) for the summary of
+Fantrax keeps the auction itself (getDraftResults), so nothing is typed in: who bought whom, for how much and when. A
+mock auction held in a Fantrax league of its own is read the same way, by that league's id. The result is one page of its
+own, build/auction_report.html, the same as a PDF, and a short table (build/auction_report.md) for the summary of
 the workflow run. The auction of a season already on file is judged by what was known on its day."""
 
 import json
@@ -111,27 +112,43 @@ def _on_file(given: Row, upcoming: str) -> dict[str, Row]:
     return {pid: {**p, "pos": drafted[True].get(pid, p)["pos"]} for pid, p in known.items()}
 
 
-def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season, signings: Mapping[str, Row] | None = None) -> Row:  # fmt: skip
-    """The report on a finished auction, with how the order of past reports held. `signings` (`fetch_players`) name the
-    players not on file yet."""
+def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season, signings: Mapping[str, Row] | None = None, held_for: str | None = None) -> Row:  # fmt: skip
+    """The report on a finished auction. `signings` (`fetch_players`) name the players not on file yet, and `held_for` is
+    the season to judge it by when that is not the year it was held in: a mock for next season held in spring."""
     upcoming, given = label(draft), boards.auction_inputs(season)
+    upcoming = held_for or upcoming
+    players = {**(signings or {}), **_on_file(given, upcoming)}
+    names = {**boards.player_names(given), **{pid: p["name"] for pid, p in players.items()}}
     base = auction_prices.priced(**given)
     if base is None:
         raise NotReadyError("nothing to price the auction on yet")
-    players = {**(signings or {}), **_on_file(given, upcoming)}
-    names = {pid: p["name"] for pid, p in players.items()}
-
-    def tell(s: str, sales: list[Row]) -> Row | None:
-        day = auction_prices.on_the_day(base, given["drafts"], s, season.league.auction_budget)
-        return auction_report.board(day, sales, s, season.league.auction_budget, names)
-
-    told = tell(upcoming, picks(draft, info, season.league, players))
+    sales = picks(draft, info, season.league, players)
+    told = auction_report.full(base, given["drafts"], sales, upcoming, season.league.auction_budget, names)
     if told is None:
         raise NotReadyError(f"the {upcoming} auction cannot be priced from what is on file")
-    past = {s: r for s in base["before"] if (r := tell(s, [d for d in given["drafts"] if d["season"] == s]))}
-    came = auction_prices.came(base, given["drafts"])
-    held = auction_report.held(past, came, auction_prices.stand_in(base))
-    return {**told, "held": held, "kept": boards.auction_kept_board(season), "user": season.league.user_team}
+    return {**told, "kept": boards.auction_kept_board(season), "user": season.league.user_team}
+
+
+def on_file(wanted: str, season: Season) -> Row:
+    """The report on an auction already on file, by its season."""
+    told = (boards.auction_reports(season) or {}).get(wanted)
+    if told is None:
+        raise NotReadyError(f"no {wanted} auction on file")
+    return {**told, "kept": boards.auction_kept_board(season), "user": season.league.user_team}
+
+
+def print_pdf(page: Path) -> Path:
+    """The page as a PDF beside it, printed by the browser the build checks itself with."""
+    from playwright.sync_api import sync_playwright
+
+    out = page.with_suffix(".pdf")
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        sheet = browser.new_page(color_scheme="light")
+        sheet.goto(page.resolve().as_uri())
+        sheet.pdf(path=out, format="A4", landscape=True, print_background=True, scale=0.75, margin=dict.fromkeys(("top", "bottom", "left", "right"), "10mm"))  # type: ignore[arg-type]  # fmt: skip
+        browser.close()
+    return out
 
 
 def write(told: Row, folder: Path = BUILD) -> list[Path]:

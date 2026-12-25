@@ -16,6 +16,7 @@ from kbp.analytics import (
     auction_habits,
     auction_kept,
     auction_prices,
+    auction_report,
     auction_sim,
     auction_split,
     before_lock,
@@ -43,6 +44,7 @@ from kbp.analytics import (
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
 from kbp.paths import RAW_SEASON
+from kbp.records import Row
 
 
 def _native(o: Any) -> Any:
@@ -171,6 +173,26 @@ def auction_kept_board(s: Season) -> dict | None:
     owners = {k: v for k, v in _kept_owners(s).items() if k in weekly}
     told = auction_kept.board(given["drafts"], owners, weekly, _kept_claims(s), _team_averages(s))
     return told and {**told, "going": now if played < projection.PAST_WEEKS else None}
+
+
+def player_names(given: Row) -> dict[str, str]:
+    """{pid: name} of everybody on file: the league's list has the last word, then the last season a player was in."""
+    past = {pid: n for code in history_science.PAST.values() for pid, n in loaders.load_season_names(code).items()}
+    return {**past, **{pid: p["name"] for pid, p in given["ahead"]["players"].items()}}
+
+
+def auction_reports(s: Season) -> dict | None:
+    """{season: the report on its auction} for every auction on file (kbp.analytics.auction_report)."""
+    given = auction_inputs(s)
+    base, drafts = auction_prices.priced(**given), given["drafts"]
+    if base is None:
+        return None
+    names = player_names(given)
+    every = {k: [d for d in drafts if d["season"] == k] for k in sorted({d["season"] for d in drafts}, reverse=True)}
+    told = {
+        k: auction_report.full(base, drafts, sales, k, s.league.auction_budget, names) for k, sales in every.items()
+    }
+    return {k: r for k, r in told.items() if r}
 
 
 def _auction_split(s: Season) -> dict | None:
@@ -351,6 +373,17 @@ BOARDS = {
             "auction_prices",
             "kbp.analytics.auction_prices",
             _auction_prices,
+            (
+                "data/reference/drafts_*.csv",
+                "data/reference/players_*.csv",
+                "data/reference/stats_2627/*.csv",
+                "data/reference/projections_2627_v2.csv",
+            ),
+        ),
+        Board(
+            "auction_reports",
+            "kbp.analytics.auction_report",
+            auction_reports,
             (
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",

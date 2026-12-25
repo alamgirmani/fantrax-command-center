@@ -536,7 +536,7 @@ def priced(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | No
     """Everything next season's prices rest on: the priced `rows`, each position's replacement points (`repl`), the
     `model` of how projections come out, the `fit` of what the room pays, the past cases (`tests`) and `examples`
     they were learned from, the `ladder` of the last draft's prices, each past draft's players as priced `before` it,
-    and each season's points a week. None without the projection, this season's draft or a
+    what a `free` player gives (`stand_in`) and each season's points a week. None without the projection, this season's draft or a
     draft with a season before it to fit prices on."""
     ex = examples(drafts, seasons, teams)
     last = _drafted(drafts, season)
@@ -559,10 +559,11 @@ def priced(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | No
     live = _rested(ahead["players"], _plays_next(lines, drafts))
     over = (season, _finished(current, live, ahead["season_gws"] - ahead["through_gw"]), projection.PAST_WEEKS)
     rows = _as_paid(_stepped(rows, _known_to_room([*lines[:-1], over], drafts, at, next_label(season))), room)
+    free = _stand_in(lines, teams)
     return {
-        "before": _by_others(stepped, opening), "opening": _opening_sales(drafts, lines[0][0], opening, room), "weights": weights, "ladder": curve,
+        "free": free, "before": _by_others(stepped, opening), "opening": _opening_sales(drafts, lines[0][0], opening, room), "weights": weights, "ladder": curve,
         "rows": [{**r, "games": games[r["pid"]]} for r in rows], "repl": repl, "model": model, "fit": fit, "money": money, "tests": tests, "examples": ex, "first": first_buys(drafts, lines, teams), "lines": lines,
-        "histories": auction_grades.histories(_seasons_played(lines, seasons), drafts, float(np.mean(list(repl.values()))) / projection.PAST_WEEKS),
+        "histories": auction_grades.histories(_seasons_played(lines, seasons), drafts, free),
         "size": _size(last), "weekly": _weekly(drafts, seasons, season, ahead["through_gw"]),
     }  # fmt: skip
 
@@ -620,9 +621,21 @@ def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) ->
     return [{**r, "grade": grades[r["pid"]]["grade"]} for r in rows]
 
 
+def _left_free(now: Mapping[str, Row], weeks: int, teams: int) -> dict[str, float]:
+    """{position: the points of the best player left free} in a season as it was played, at its pace over a whole one."""
+    final = {pid: (v["pos"], v["pts"] / weeks * projection.PAST_WEEKS) for pid, v in now.items()}
+    return worth(final, teams, 0.0)[1]
+
+
 def stand_in(base: Row) -> float:
-    """The points a week the best player left free gives."""
-    return float(np.mean(list(base["repl"].values()))) / projection.PAST_WEEKS
+    """The points a week the best player left free gives, over the seasons played. A projection puts everybody closer to
+    the average than a season does, the free ones too, so it says too little."""
+    return base["free"]
+
+
+def _stand_in(lines: Sequence[tuple[str, Mapping[str, Row], int]], teams: int) -> float:
+    each = [np.mean(list(_left_free(now, weeks, teams).values())) for _, now, weeks in lines]
+    return float(np.mean(each)) / projection.PAST_WEEKS
 
 
 def _graded_before(base: Row) -> dict[str, list[Row]]:
@@ -636,8 +649,7 @@ def came(base: Row, drafts: Sequence[Row]) -> dict[str, dict[str, float]]:
     raw points would set one season's players against another's scale."""
     out = {}
     for season, now, weeks in base["lines"]:
-        final = {pid: (v["pos"], v["pts"] / weeks * projection.PAST_WEEKS) for pid, v in now.items()}
-        repl = worth(final, len({d["manager"] for d in _drafted(drafts, season)}), 0.0)[1]
+        repl = _left_free(now, weeks, len({d["manager"] for d in _drafted(drafts, season)}))
         out[season] = {pid: stand_in(base) + above / projection.PAST_WEEKS for pid, above in _finishes(now, weeks, repl).items()}  # fmt: skip
     return out
 

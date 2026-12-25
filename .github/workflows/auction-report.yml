@@ -1,8 +1,11 @@
 name: auction-report
 
-# Once the auction is over, run this by hand from the Actions tab ("Run workflow"): it asks Fantrax for the finished
-# auction and reports on every manager's squad. The short table is on the run's own page and the full report is attached
-# to it as `auction-report`. Give the league's id when the new season has one that is not yet in config/league.yaml.
+# Run this by hand from the Actions tab ("Run workflow") and pick an auction. `latest` asks Fantrax for the auction of the
+# league in config/league.yaml; a past season comes from the repository's own files. The short table is on the run's own
+# page, and the full report is attached to it as `auction-report`, a page and a PDF.
+#
+# A mock auction held in a Fantrax league of its own is analysed the same way: give that league's id, and as the season
+# the one to judge it for. The id is also what to give when a new season's league is not yet in config/league.yaml.
 # Nothing is committed. The repository is public, so anybody signed in to GitHub can see a run and what it attached.
 #
 # The prices rest on what the repository holds, so load the last gameweek of the season before first. The run fails, and
@@ -11,8 +14,13 @@ name: auction-report
 on:
   workflow_dispatch:
     inputs:
+      season:
+        description: "Auction to analyse (with a league id: the season to judge it for)"
+        type: choice
+        default: latest
+        options: [latest, "2027-28", "2026-27", "2025-26", "2024-25"]
       league:
-        description: "Fantrax league id (empty: the one in config/league.yaml)"
+        description: "Fantrax league id, for a mock auction or a new league (empty: the one in config/league.yaml)"
         required: false
         default: ""
 
@@ -34,13 +42,15 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.lock
       - run: pip install -r requirements.lock && pip install -e . --no-deps
+      - run: python -m playwright install --with-deps chromium
       - name: Report on the auction
         env:
           FANTRAX_API_KEY: ${{ secrets.FANTRAX_API_KEY }}
           LEAGUE: ${{ inputs.league }}
-        run: kbp auction-report ${LEAGUE:+--league "$LEAGUE"}
+          SEASON: ${{ inputs.season == 'latest' && '' || inputs.season }}
+        run: kbp auction-report ${LEAGUE:+--league "$LEAGUE"} ${SEASON:+--season "$SEASON"}
       - run: cat build/auction_report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
           name: auction-report
-          path: build/auction_report.html
+          path: build/auction_report.*
