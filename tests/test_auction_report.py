@@ -108,7 +108,35 @@ def test_the_page_and_the_table_are_written(told, tmp_path):
     told["squads"][0]["manager"] = "Goal Digger's XI"
     page, table = (p.read_text(encoding="utf-8") for p in post_auction.write(told, tmp_path))
     assert page.count('class="data-table squad"') == TEAMS and "None" not in page and "Left unsold" in page
-    assert table.count("\n| ") == 1 + TEAMS and "Goal Digger's XI" in table
+    assert table.count("\n| ") == 2 * (1 + TEAMS) and "Goal Digger's XI" in table
+
+
+def test_a_finished_auction_is_also_told_by_what_came_of_it(told, season, tmp_path):
+    back = told["back"]
+    assert len(back) == TEAMS and [s["all"] for s in back] == sorted((s["all"] for s in back), reverse=True)
+    for s in back:
+        assert (
+            s["best"][0]["over"] >= s["best"][-1]["over"]
+            and all(b["over"] < 0 and b["bid"] > told["cheap"] for b in s["worst"])
+            and s["spent"] + s["left"] == 1000
+        )
+    assert "2026-27" not in [h["season"] for h in told["held"]]  # a season does not vouch for its own report
+    first = post_auction.on_file("2024-25", season)  # no season before it: only what came of it
+    assert first["back"] and not first["squads"]
+    page, table = (p.read_text(encoding="utf-8") for p in post_auction.write(first, tmp_path))
+    assert "What came of it" in page and "Left unsold" not in page and "None" not in page and "### What came" in table
+    with pytest.raises(post_auction.NotReadyError, match="no 2019-20 auction"):
+        post_auction.on_file("2019-20", season)
+
+
+def test_a_past_auction_is_written_as_a_page_and_a_pdf(told, monkeypatch, tmp_path, capsys):
+    pytest.importorskip("playwright.sync_api")
+    write = post_auction.write
+    monkeypatch.setattr(post_auction, "write", lambda r: write(r, tmp_path))
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["auction-report", "--season", "2025-26"])
+    assert not stop.value.code and "auction_report.pdf" in capsys.readouterr().out
+    assert (tmp_path / "auction_report.pdf").read_bytes().startswith(b"%PDF")
 
 
 def test_the_command_says_why_there_is_no_report(monkeypatch, capsys):

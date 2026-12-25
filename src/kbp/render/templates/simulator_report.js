@@ -62,18 +62,37 @@ function squadCard(r) {
     ${LINES.map(q => `<div class="line"><span class="meta">${q}</span> ${r.mine.filter(s => s.pos[0] === q).sort((a, b) => b.price - a.price).map(chip).join(' ') || '<span class="meta">nobody</span>'}</div>`).join('')}</section>`;
 }
 
+// Any report, over the auction: the one on screen, or a past one the build has written into the page.
+let title = '';
+function showReport(name, about, body) {
+  title = `${name} report`;
+  el('report').innerHTML = `<div class="row"><h1>${text(title)}</h1><span class="meta" style="flex:1;">${about}</span><button class="btn" id="report-print" type="button">Print or save as PDF</button><button class="btn primary" id="report-close" type="button">Back to the auction</button></div>${body}`;
+  el('toast').hidden = true;
+  el('report').hidden = false;
+  el('report').scrollTop = 0;
+}
+function analyse(season) {
+  if (season) showReport(`${season} auction`, '', el('past-' + season).innerHTML); else openReport();
+}
+function printReport() {  // the file is offered under the page's title, and paper is light
+  const page = window.frameElement ? parent.document : document, was = page.title;
+  page.title = document.title = title;
+  document.documentElement.setAttribute('data-theme', 'light');
+  print();
+  page.title = was;
+  document.documentElement.removeAttribute('data-theme');
+  settle();
+}
+
 function openReport() {
   const all = judged(), close = all.filter(r => r.chance.all.best > 0.05).length, pay = paying(STATE.log), cell = (x, n = true) => `<td${n ? ' class="num"' : ''}>${x}</td>`;
   const yours = STATE.log.filter(s => s.winner !== USER && s.could && s.good > s.price).sort((a, b) => (b.good - b.price) - (a.good - a.price)).slice(0, 10);
   const left = free().filter(p => priced(p.id)).map(p => ({p, week: gives(p, 1)})).sort((a, b) => b.week - a.week).slice(0, 10);
-  el('report').innerHTML = `<div class="row"><h1>Auction report</h1><span class="meta" style="flex:1;">${picks()} of ${PLAN.total} sold, ${signed(pay.over)} against the going price.</span><button class="btn" id="report-print" type="button">Print or save as PDF</button><button class="btn primary" id="report-close" type="button">Back to the auction</button></div>
+  showReport('Auction on screen', `${picks()} of ${PLAN.total} sold, ${signed(pay.over)} against the going price.`, `
     <section class="panel"><h2>Every squad side by side</h2><table class="data-table"><thead><tr><th>Manager</th>${['All they bought: points a week', `Top ${BEST} squad`, 'Best squad', 'Best eleven: points a week', `Top ${BEST} eleven`, 'Best eleven of all', 'Players', 'Spent', 'Left for waivers', 'Against the going price', 'Past their limits by', `On the ${NAMED} dearest`, 'No record'].map(h => `<th class="num">${h}</th>`).join('')}</tr></thead><tbody>
       ${all.map(r => `<tr class="${r.m === USER ? 'eu-row' : ''}">${cell(text(r.m) + (r.m === USER ? ' (you)' : ''), false)}${[...['all', 'eleven'].flatMap(k => [range(r.chance[k]), `<b>${share(r.chance[k].top)}</b>`, share(r.chance[k].best)]), r.mine.length, usd(r.spent), usd(money(r.m)), signed(r.pay.over), `${usd(r.pay.by)} (${r.pay.past})`, share(r.top), r.fresh].map(x => cell(x)).join('')}</tr>`).join('')}</tbody></table>
       <p class="meta" style="margin-top:5px;"><b>${close > 1 ? 'Too close to call' : 'One squad stands out'}:</b> ${close} of ${all.length} have more than a 1 in 20 chance of the best squad. Eight seasons in ten should fall in a range. One squad's luck is larger than the gaps between them, so these are chances and not places. An outlined player is in the best eleven; colours are at the price paid.</p></section>
     <div class="pair"><section class="panel"><h2>Could have been yours</h2>${yours.length ? `<p class="meta">Went to somebody else for less than they were good for, when you could have paid more. The other manager might have gone further.</p><ul>${yours.map(s => `<li>#${s.n} ${upTo(s)}, to ${text(s.winner)}</li>`).join('')}</ul>` : '<p class="meta">Nobody.</p>'}</section>
     <section class="panel"><h2>Left unsold, best first</h2><p class="meta">Whom to look at on waivers.</p><ul>${left.map(({p, week}) => `<li>${text(brief(p.player))} <span class="meta">${text(p.pos)} ${text(p.team)}</span> ${week.toFixed(1)} a week</li>`).join('')}</ul></section></div>
-    <div class="pair">${[...all.filter(r => r.m === USER), ...all.filter(r => r.m !== USER)].map(squadCard).join('')}</div>`;
-  el('toast').hidden = true;
-  el('report').hidden = false;
-  el('report').scrollTop = 0;
+    <div class="pair">${[...all.filter(r => r.m === USER), ...all.filter(r => r.m !== USER)].map(squadCard).join('')}</div>`);
 }

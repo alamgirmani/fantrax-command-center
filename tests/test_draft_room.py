@@ -1,6 +1,7 @@
 """The Draft Room tab: the player guide, and the live coach added to the draft-day simulator."""
 
 import importlib
+from html import escape
 
 import pytest
 
@@ -40,7 +41,10 @@ def _simulator(board):
     players.append({"id": "new", "player": "New </script> Signing", "team": "MCI", "pos": "F"})
     some = {"n": 4, "beat": 1, "star": 1, "steady": 2}
     new = {"low": 2, "middle": 9, "high": 44, "most": 300, **some, "cheap": some, "dear": some}
-    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m1", "m0"], "m0")
+    buy = {"name": "Old Buy", "bid": 9, "gave": 5.0}
+    squad = {"manager": "m1", "players": 2, "spent": 10, "all": 9.0, "eleven": 8.0, "best": [buy], "worst": [buy]}
+    past = {"2024-25": {"season": "2024-25", "squads": [], "back": [squad], "held": [], "weeks": None, "cheap": 25}}
+    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m1", "m0"], "m0", past)
 
 
 def test_everybody_on_the_list_can_be_named():
@@ -51,7 +55,7 @@ def test_everybody_on_the_list_can_be_named():
     assert tab.pool(live)[1:] == [{"id": "b", "player": "B", "team": "X", "pos": "G"}] and len(tab.pool(live)) == 2
 
 
-def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
+def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp_path):
     sync_api = pytest.importorskip("playwright.sync_api")
     html, first = _simulator(board), board["players"][0]["pid"]
     assert html.count("</script>") == 2  # a name cannot end the script
@@ -60,8 +64,11 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("dialog", lambda d: d.accept())
-        page.set_content("<html data-theme='dark'><iframe id='f' style='width:1400px;height:600px'></iframe></html>")
-        page.evaluate("html => { document.getElementById('f').srcdoc = html; }", html)
+        shell = (
+            "<html data-theme='dark'><iframe id='f' style='width:1400px;height:600px' srcdoc=\"%s\"></iframe></html>"
+        )
+        (tmp_path / "app.html").write_text(shell % escape(html), encoding="utf-8")
+        page.goto((tmp_path / "app.html").as_uri())
         sim, inner = page.frame_locator("#f"), page.query_selector("#f").content_frame()
         sim.locator(f'#browseList .put[data-id="{first}"]').click()
         assert inner.evaluate("document.documentElement.scrollHeight <= innerHeight")
@@ -79,6 +86,10 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         now = "MANAGERS.map(m => [m, money(m), squad(m).map(s => s.id)])"
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 960, [first]]]
         assert first in sim.locator("#squads").inner_text()
+        page.reload()  # as after a crash: the sale is still there
+        inner = page.query_selector("#f").content_frame()
+        assert "Picked up where you left off" in sim.locator("#where").inner_text()
+        assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 960, [first]]]
         sim.locator("#undo").click()
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 1000, []]] and inner.evaluate("STATE.current") == first
         # the report opens by itself once every squad is full
@@ -94,7 +105,11 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         assert report.locator(".squad").count() == TEAMS and report.locator(".squad .lv").count() == TEAMS * SIZE
         sim.locator("#report-close").click()
         sim.locator("#reset").click()
-        assert sim.locator("#report-open").is_disabled()
+        assert sim.locator("#report-open").is_disabled() and inner.evaluate("JSON.parse(localStorage.getItem(KEY)).log") == []  # fmt: skip
+        sim.locator("#which").select_option("2024-25")
+        sim.locator("#report-open").click()
+        assert "What came of it" in report.inner_text() and "Old Buy" in report.inner_text()
+        sim.locator("#report-close").click()
         sim.locator("#search").fill("signing")
         assert "Unknown" in sim.locator("#browseList").inner_text()
         sim.locator('#browseList .put[data-id="new"]').click()
