@@ -107,8 +107,11 @@ const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels
 const pill = (v, price) => price === null ? '&mdash;' : `<span class="lv lv-${level(v, price)}" title="${PLAN.levels[level(v, price)]}">${usd(Math.max(price, 1))}</span>`;
 const namedAt = (p, pick) => pick <= picks() || pick / PLAN.total > latest(priced(p.id).rung) ? null : likelyPrice(p, pick - picks() - 1);
 
-// What a bought player should give a week: his projection, or what past newcomers gave on average without a record.
-const gives = s => priced(s.id) ? priced(s.id).week : NEW ? NEW.average : 0;
+// What to expect a week of a player at the price he fetched, as auction_ladder.expected has it, and how far such players
+// land from it (auction_ladder.miss). Without a record, what past newcomers gave.
+const E = PLAN.expects;
+const gives = (s, price = s.price) => { const v = priced(s.id); return !v ? PLAN.newcomer.average : E ? E.base + E.margin * v.margin + E.price * (price / 100) ** E.buys.bend : v.week; };
+const misses = s => { const v = priced(s.id); return v && E ? Math.exp(E.miss[0] + E.miss[1] * Math.log1p(v.games)) : PLAN.newcomer.spread; };
 // The best legal eleven of a squad: the fewest of each line first, then the best of the rest within the caps. Without a
 // keeper it is ten men.
 function side(rows) {
@@ -116,7 +119,7 @@ function side(rows) {
   best.forEach(s => { const q = s.pos[0]; if (!chosen.includes(s) && q !== 'G' && chosen.filter(c => c.pos[0] !== 'G').length < PLAN.xi - 1 && chosen.filter(c => c.pos[0] === q).length < XI[q][1]) chosen.push(s); });
   return chosen;
 }
-const eleven = rows => sum(side(rows).map(gives));
+const eleven = rows => sum(side(rows).map(s => gives(s)));
 // What a set of sales cost against what such players were going for at the time, and against what they are good for.
 function paying(sales) {
   const told = sales.filter(s => 'going' in s), past = told.filter(s => s.price > Math.max(s.good, 1));
@@ -134,7 +137,7 @@ function drawSquads() {
     line('Places / needs', 'Places left, and the starters they still have to find', r => `${places(r.m)}${r.need.length ? ' / ' + LINES.map(q => [q, r.need.filter(x => x === q).length]).filter(([, n]) => n).map(([q, n]) => (n > 1 ? n : '') + q).join(' ') : ''}`),
     line('Over price', 'Paid over (+) or under what such players were going for at the time', r => r.pay.n ? signed(r.pay.over) : '&mdash;'),
     line('Past limits', 'Paid past what their players are good for, and for how many of them', r => r.pay.past ? `${usd(r.pay.by)} (${r.pay.past} of ${r.pay.n})` : r.pay.n ? '$0' : '&mdash;'),
-    line('Best eleven', 'Points a week the best eleven so far should give; a player without a record counts as past newcomers did on average', r => squad(r.m).length ? r.xi.toFixed(1) : '&mdash;'),
+    line('Eleven / all', 'Points a week to expect of the best eleven so far, and of everybody bought', r => squad(r.m).length ? `<b>${r.xi.toFixed(0)}</b> / ${sum(squad(r.m).map(s => gives(s))).toFixed(0)}` : '&mdash;'),
     up ? line('If you pass', 'The chance that they buy the player on the block if you do not', r => r.m === USER ? '' : odds[r.m] ? `<span title="${text(odds[r.m].why.join(', '))}"><b>${Math.round(100 * odds[r.m].chance)}%</b> ${text(odds[r.m].why[0] || '')}</span>` : 'cannot pay') : '',
     line('Squad', 'By line, the dearest first, each in the colour he has at the price paid', r => LINES.flatMap(q => squad(r.m).filter(s => s.pos[0] === q).sort((a, b) => b.price - a.price)).map(got).join('')),
   ].join('')}</tbody></table>`;

@@ -8,8 +8,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ### Added
 - **The simulator ends with a report** (Draft Room). After the last sale it opens by itself, and a button shows it sooner:
-  every squad ranked by its best eleven, what each paid against the going prices and past its players' limits, strongest
-  and weakest line, best and dearest buys, whom you could have had, and the best players left unsold. It prints to a PDF.
+  each squad's range and chances, what it paid against the going prices and past its players' limits, strongest and weakest
+  line, best and dearest buys, whom you could have had, and the best players left unsold. It prints to a PDF.
+- **Chances instead of places for squads.** Ranked by their best eleven, squads came out in that order in 2025-26 (0.87)
+  and in the wrong one in 2026-27 so far (-0.25): they leave an auction close together, and one squad's luck is larger than
+  the gaps. Now each gets the range its points should fall in and its chance of a top squad, for the best eleven and for
+  everybody it bought; the whole squad's order held in both seasons (0.84 and 0.50). In those two seasons 31 of 40 results
+  fell inside ranges meant to hold 32.
+- **After the auction** (Managers, `kbp.analytics.auction_kept`): how many of the players each manager bought were still
+  theirs at each season's end, and what those who stayed, were let go and were picked up later gave.
 - **The same report for the real auction** (`kbp auction-report`, and the `auction-report` workflow to run by
   hand). It takes the finished auction from Fantrax and judges each squad by what was known on the day: its best eleven,
   what it paid against the going prices and past its players' limits, its strongest and weakest line, best and dearest

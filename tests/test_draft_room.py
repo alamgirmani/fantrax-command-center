@@ -85,6 +85,9 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         inner.evaluate(fill)
         report = sim.locator("#report")
         assert report.is_visible() and "Every squad side by side" in report.inner_text()
+        assert "chances and not places" in report.inner_text()
+        best = inner.evaluate("chances(MANAGERS.map(squad)).map(c => [c.all.best, c.all.low < c.all.high])")
+        assert sum(b for b, _ in best) == pytest.approx(1) and all(wide for _, wide in best)
         assert report.locator(".squad").count() == TEAMS and report.locator(".squad .lv").count() == TEAMS * SIZE
         sim.locator("#report-close").click()
         sim.locator("#reset").click()

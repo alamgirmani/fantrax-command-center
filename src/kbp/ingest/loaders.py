@@ -344,6 +344,17 @@ def load_season_names(code: str) -> dict[str, str]:
         return {r["PlayerID"]: r["Player"] for r in csv.DictReader(f)}
 
 
+def load_season_owners(code: str, lg: League) -> dict[str, str]:
+    """{pid: the manager who owned him when a past season (`2425`, `2526`) ended}; free players are left out."""
+    path = REFERENCE / f"players_{code}.csv"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {
+            r["PlayerID"]: lg.status_codes[r["Status"]] for r in csv.DictReader(f) if r["Status"] in lg.status_codes
+        }
+
+
 def load_season_clubs(code: str) -> dict[str, str]:
     """{player's name: his club} in a past season (`2425`, `2526`), as the claims exports name them; empty without
     its players file."""

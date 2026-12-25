@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from kbp import boards
-from kbp.analytics import auction_prices, auction_report, auction_sim
+from kbp.analytics import auction_prices, auction_report
 from kbp.analytics.season import Season
 from kbp.ingest import roster_pull
 from kbp.ingest.csv_parsers import canon_mgr
@@ -93,8 +93,9 @@ def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season) ->
     if told is None:
         raise NotReadyError(f"the {upcoming} auction cannot be priced from what is on file")
     past = {s: r for s in base["before"] if (r := tell(s, [d for d in given["drafts"] if d["season"] == s]))}
-    came = auction_sim.elevens(given["drafts"], base["weekly"])
-    return {**told, "held": auction_report.held(past, came), "user": season.league.user_team}
+    came = auction_prices.came(base, given["drafts"])
+    held = auction_report.held(past, came, auction_prices.stand_in(base))
+    return {**told, "held": held, "kept": boards.auction_kept_board(season), "user": season.league.user_team}
 
 
 def write(told: Row, folder: Path = BUILD) -> list[Path]:

@@ -61,7 +61,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection, prices = boards.get("projection"), boards.get("auction_prices")
     page = None
     if projection and prices and prices["grades"]:
-        coach = coach_for(prices, boards.get("auction_sim"))
+        coach = {**coach_for(prices, boards.get("auction_sim")), "kept": boards.get("auction_kept")}
         page = simulator(coach, pool(projection["players"]), season.league.managers, season.league.user_team)
     return ENV.get_template("draft_room.html.j2").render(
         p=projection, ap=prices, levels=auction_ladder.LEVELS, rules=auction_ladder.rules(), simulator=page

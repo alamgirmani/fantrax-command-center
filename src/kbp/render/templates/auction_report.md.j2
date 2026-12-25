@@ -3,11 +3,11 @@
 
 {{ r.sold }} players for ${{ r.spent | fmt0 }}. The full page is attached to this run as `auction-report`.
 
-| # | Manager | Best eleven, points a week | Spent | Against the going price | Past limits | Best buy | Furthest past his limit |
-|---|---|---|---|---|---|---|---|
-{% for s in r.squads %}| {{ s.rank }} | {{ s.manager }} | {{ s.eleven | f1 }} | {{ s.spent | money }} | {{ s.over | signed_money }} | {{ s.past | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }}{% endif %} | {% if s.dearest %}{{ s.dearest[0].name }} {{ s.dearest[0].bid | money }}{% endif %} |
+| Manager | All they bought, points a week | Top {{ r.top }} squad | Best eleven, points a week | Top {{ r.top }} eleven | Spent | Against the going price | Past limits | Best buy | Furthest past his limit |
+|---|---|---|---|---|---|---|---|---|---|
+{% for s in r.squads %}| {{ s.manager }} | {{ s.chances["all"].low | fmt0 }} to {{ s.chances["all"].high | fmt0 }} | {{ s.chances["all"].top | pct0 }} | {{ s.chances.eleven.low | fmt0 }} to {{ s.chances.eleven.high | fmt0 }} | {{ s.chances.eleven.top | pct0 }} | {{ s.spent | money }} | {{ s.over | signed_money }} | {{ s.past | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }}{% endif %} | {% if s.dearest %}{{ s.dearest[0].name }} {{ s.dearest[0].bid | money }}{% endif %} |
 {% endfor %}
 
 
-{% if r.held %}How well past orders held (1 the same, 0 chance, below 0 the wrong way round):{% for h in r.held %} {{ h.season }} {{ "%.2f" | format(h.match) }}{{ "," if not loop.last else "." }}{% endfor %}{% endif %}
+These are chances, not places: one squad's luck is larger than the gaps between squads.
 {% endautoescape %}

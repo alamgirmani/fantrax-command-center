@@ -142,6 +142,18 @@
 {% endfor %}
 </tbody></table></div>
     <p class="card-sub" style="margin-top:8px;"><b>Bought back</b>: their own players of the auction before that they bought again, of those who were sold again. The room as a whole:{% for s in habits.seasons %} {{ s }} spent {{ habits.auctions[s].early | pct0 }} of its money in the first third of the sales and sold {{ habits.auctions[s].least | pct0 }} of its players for $1{{ ";" if not loop.last else "." }}{% endfor %}</p>
+{% endif %}
+{% if kept %}
+    <h3 style="font-size:14px;margin:16px 0 4px;">After the auction: who kept what they bought</h3>
+    <p class="card-sub">The auction is the start, not the end. How many of the players each manager bought were still theirs when the season ended{% if kept.going %} ({{ kept.going }}: today){% endif %}, how much of their auction money that was, and the points a week the ones who <b>stayed</b>, the ones <b>let go</b> and the ones <b>picked up later</b> gave over the whole season, whoever had them at the time.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th>{% for s in kept.seasons %}<th class="num">Kept<br>{{ s }}</th>{% endfor %}{% for s in kept.seasons %}<th class="num">Stayed, let go,<br>later {{ s }}</th>{% endfor %}{% for s in kept.seasons %}<th class="num">Claims<br>{{ s }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in kept.managers %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>{% for s in kept.seasons %}{% set d = r.by[s] %}<td class="num">{% if d %}<b>{{ d.kept }} of {{ d.bought }}</b> <span class="muted" style="font-size:11px;">{{ d.money | pct0 }} of the money</span>{% else %}&mdash;{% endif %}</td>{% endfor %}{% for s in kept.seasons %}{% set d = r.by[s] %}<td class="num">{% if d %}{{ d.stayed | f1 }} &middot; {{ d.gone | f1 }} &middot; {{ d.later | f1 }}{% else %}&mdash;{% endif %}</td>{% endfor %}{% for s in kept.seasons %}<td class="num">{{ r.by[s].claims if r.by[s] else "&mdash;" | safe }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+    <p class="card-sub" style="margin-top:8px;">The league kept{% for s in kept.seasons %} {{ kept.league[s].kept }} of {{ kept.league[s].bought }} in {{ s }}{{ "," if not loop.last else "." }}{% endfor %} <b>A habit?</b> The same managers keep their players from one season to the next:{% for a in kept.again %} {{ a.match | f2 }} from {{ a["from"] }} to {{ a.to }}{{ "," if not loop.last else "" }}{% endfor %} (1 is the same order, 0 no link). <b>Does it pay?</b> Set against the team's average score:{% for s in kept.seasons %} {{ kept.pays[s] | f2 }} in {{ s }}{{ "," if not loop.last else "." }}{% endfor %} Below 0, those who kept more scored less.</p>
+{% endif %}
+{% if habits or kept %}
     <h3 style="font-size:14px;margin:16px 0 4px;">On waivers</h3>
 {% endif %}
 {% set t = b.traits %}
