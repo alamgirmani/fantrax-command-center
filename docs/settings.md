@@ -21,7 +21,8 @@ tested it.
 
 ## B. Learned from the data on every build (nothing to approve)
 
-What money buys; the price tiers; how the price falls with nomination and with better players left; how much the room's
+What the managers pay for: a player's place in the last draft's prices, his club, the most ever paid for him, his points and
+his position; what money buys; the price tiers; how the price falls with nomination and with better players left; how much the room's
 view and past prices count; how much a price says about a player; how far
 players land from what is expected of them, by their games on file (from everybody, bought or not); the weeks a player goes on to play; keepers sold and
 held; each manager's leans; the form model's four weights.
@@ -49,7 +50,10 @@ held; each manager's leans; the form model's four weights.
 | 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
 | 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
-| 20 | How firmly the nomination effects are held back | 3 | tested: hardly matters |
+| 20 | How firmly the nomination effects are held back | 0.003 | tested: the best of 0.003, 0.02 and 0.1 on both auctions |
+| 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
+| 20b | How much "as if an auction started now" counts, for the 3 best left and fading below | 30% | tested: 30, 50, 70% and 3, 5, 8 players; the one that helped in both auctions |
+| 20c | What the first auction (2024-25) counts for, its players judged by the points they went on to give | a quarter | tested: 0, 10, 25, 50, 100%; the lowest average miss |
 | 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |

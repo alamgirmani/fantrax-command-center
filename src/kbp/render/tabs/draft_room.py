@@ -24,7 +24,12 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
     """What the coach works from: every player's prices, ladder, grade and warnings, and what moves each rival."""
     told, grades = prices["coach"], prices["grades"]
     graded = {
-        pid: {**p, **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")}, "seasons": _told(g["seasons"])}
+        pid: {
+            **p,
+            **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")},
+            "seasons": _told(g["seasons"]),
+            "paid": [s["bid"] for s in g["seasons"] if s["bid"] is not None],
+        }
         for pid, p in told["players"].items()
         if (g := grades["players"].get(pid))
     }

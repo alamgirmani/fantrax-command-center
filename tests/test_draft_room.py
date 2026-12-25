@@ -70,6 +70,9 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
             sim.locator("#price").fill(typed)
             sim.locator("#sell").click()
             assert inner.evaluate("STATE.log.length") == 0 and "Not recorded" in sim.locator("#toast").inner_text()
+        told = "everyTime({paid: [41, 47, 44]}, %s)"
+        assert inner.evaluate(told % 23) == "the league paid $41 to $47 in all 3 auctions, so he may well cost more"
+        assert inner.evaluate(told % 45) == "" and inner.evaluate("everyTime({paid: [201, 201]}, 25)") == ""
         sim.locator("#winner").select_option("m1")
         sim.locator("#price").fill("40")
         sim.locator("#price").press("Enter")

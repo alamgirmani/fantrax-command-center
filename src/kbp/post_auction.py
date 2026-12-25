@@ -122,7 +122,7 @@ def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season, si
     names = {pid: p["name"] for pid, p in players.items()}
 
     def tell(s: str, sales: list[Row]) -> Row | None:
-        day = auction_prices.on_the_day(base, given["drafts"], s)
+        day = auction_prices.on_the_day(base, given["drafts"], s, season.league.auction_budget)
         return auction_report.board(day, sales, s, season.league.auction_budget, names)
 
     told = tell(upcoming, picks(draft, info, season.league, players))

@@ -85,6 +85,16 @@ class Table:
         self.bought = np.zeros(len(self.managers))
         self.keepers = np.zeros(len(self.managers))
 
+    def most(self) -> list[float]:
+        """What each manager can pay for one player and still fill every other place for $1."""
+        return np.where(self.bought < self.size, self.budget - self.spent - (self.size - 1 - self.bought), 0.0).tolist()
+
+    def money(self) -> float:
+        return float((self.budget - self.spent).sum())
+
+    def places(self) -> int:
+        return int(np.maximum(self.size - self.bought, 0).sum())
+
     def able(self, player: Row, price: float) -> np.ndarray:
         """Who can pay `price` and still fill every other place for $1."""
         room = (self.bought < self.size) & (self.budget - self.spent - (self.size - 1 - self.bought) >= price)
@@ -208,13 +218,15 @@ def _named(rng: np.random.Generator, players: Sequence[Row], market: Row, places
     return [lots[i] for i in order]
 
 
-def _asked(rng: np.random.Generator, going: Row, player: Row, left: Collection[Row], stage: float) -> int:
+def _asked(rng: np.random.Generator, going: Row, player: Row, left: Collection[Row], stage: float, table: Table) -> int:  # fmt: skip
     """What the room puts on a player at this moment: his going price, and what such players have come to over it."""
     if "bid" in player:
         return max(1, round(player["bid"]))
-    ahead = auction_going.better(((p["pos"], p["rung"]) for p in left), player["pos"], player["rung"])
-    price = auction_going.price(going, player["rung"], stage, ahead)
-    return max(1, round(min(price * auction_going.surprise(rng, going, player["rung"]), going["top"])))
+    rung = player["rung"]
+    ahead = auction_going.better(((p["pos"], p["rung"]) for p in left), player["pos"], rung)
+    room = {"purses": table.most(), "anew": auction_going.anew(rung, [rung, *(p["rung"] for p in left)], table.money(), table.places())}  # fmt: skip
+    price = auction_going.price(going, rung, stage, ahead, room)
+    return max(1, round(min(price * auction_going.surprise(rng, going, rung), going["top"])))
 
 
 def _winner(rng: np.random.Generator, table: Table, player: Row, price: int, beta: np.ndarray) -> tuple[str, int] | None:  # fmt: skip
@@ -236,7 +248,7 @@ def auction(rng: np.random.Generator, players: Sequence[Row], market: Row, table
     lots = _named(rng, players, market, len(table.managers) * table.size)
     for n, player in enumerate(lots):
         left.pop(player["pid"], None)
-        price = _asked(rng, market["going"], player, left.values(), (n + 1) / len(lots))
+        price = _asked(rng, market["going"], player, left.values(), (n + 1) / len(lots), table)
         if won := _winner(rng, table, player, price, beta):
             table.sell(won[0], player, won[1])
             out.append({"pid": player["pid"], "pos": player["pos"], "manager": won[0], "bid": won[1], "pick": n + 1})

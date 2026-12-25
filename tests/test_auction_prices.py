@@ -257,6 +257,12 @@ def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():
     assert ap.unknown_buys([d for d in drafts if d["pid"] in known], histories) is None
 
 
+def test_a_season_still_going_is_judged_as_the_bidders_will_see_it():
+    current = {"hurt": {"pos": "F", "pts": 40.0, "gp": 8}, "gone": {"pos": "M", "pts": 10.0, "gp": 2}}
+    done = ap._finished(current, {"hurt": {"avail": 0.5, "ppg": 6.0}}, 22)
+    assert (done["hurt"]["pts"], done["hurt"]["gp"]) == (106.0, 19.0) and done["gone"]["pts"] == 10.0
+
+
 def test_past_cases_set_each_projection_against_the_season_that_followed():
     lines = [(s, v, 38) for s, v in PAST] + [("2026-27", CURRENT, 13)]
     out = ap.past_cases(DRAFTS, lines, TEAMS)

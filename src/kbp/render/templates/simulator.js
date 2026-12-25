@@ -60,15 +60,32 @@ const tier = value => PLAN.tiers.filter(t => value > t).length;
 
 // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
 const betters = p => Math.max(0, rungs(p.pos).filter(r => r >= priced(p.id).rung).length - 1);
+// What he is worth if an auction started now with the money, places and players that are left, as auction_going.anew has it.
+function anew(rung) {
+  rungs('G');
+  const G = PLAN.going, seats = sum(MANAGERS.map(m => Math.max(places(m), 0))), fresh = Math.max(Math.min(G.fresh[0] - STATE.log.filter(s => !priced(s.id)).length, G.fresh[0] * seats / PLAN.total), 0);
+  board.all = board.all || [...board.G, ...board.D, ...board.A].sort((a, b) => b - a);
+  const dear = sum(board.all.slice(0, Math.max(Math.round(seats - fresh), 1)));
+  return {price: 1 + Math.max((sum(MANAGERS.map(money)) - seats) * (1 - Math.min(fresh / Math.max(seats, 1), 1)), 1) * rung / Math.max(dear, rung), rank: 1 + board.all.filter(r => r > rung).length};
+}
 function goingPrice(p, later = 0, better = null) {
   const v = priced(p.id);
   if (!v || !PLAN.going) return v ? v.exp : NEW ? NEW.middle : 1;
-  const [base, late, ahead] = PLAN.going.beta;
+  const [base, late, ahead, lead] = PLAN.going.beta;
   if (better === null) better = betters(p);
-  const moved = v.rung * Math.exp(base + late * Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung)) + ahead * Math.log1p(better));
-  const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]);
-  return Math.max(1, Math.min(now, PLAN.going.top, rivals()[0].most));
+  const moved = v.rung ** (1 + lead) * Math.exp(base + late * Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung)) + ahead * Math.log1p(better));
+  // Whoever missed out on a star of his position still wants one, so the next is chased (auction_going._chase).
+  const gone = !later && STATE.log.find(s => s.pos[0] === p.pos[0]), chased = gone && gone.price >= PLAN.going.star ? PLAN.going.chase : 1;
+  const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]) * chased;
+  // Whoever can no longer pay is one bidder fewer, and the price falls with each, as auction_going.price has it.
+  const said = Math.max(1, now), still = MANAGERS.filter(m => most(m) >= said).length;
+  const seen = Math.max(1, said * ((still + 1) / (MANAGERS.length + 1)) ** PLAN.going.crowd), from = anew(v.rung), weight = PLAN.going.anew * Math.min(1, PLAN.going.stars / from.rank);
+  return Math.max(1, Math.min(seen ** (1 - weight) * Math.max(from.price, 1) ** weight, PLAN.going.top, rivals()[0].most));
 }
+
+// Where half the sales at this part of an auction land around a price: in the middle managers are choosy, and as many are
+// splurged on as go for next to nothing.
+const between = price => { const stage = (picks() + 1) / PLAN.total, [, low, high] = PLAN.going.phases.find(([end]) => stage < end) || PLAN.going.phases.at(-1); return `${usd(Math.max(price * low, 1))}\u2013${Math.max(Math.round(price * high), 1)}`; };
 
 // The share of a player's betters still to come at a stage of the auction, as past ones ran.
 function still(stage) {
@@ -80,6 +97,21 @@ function likelyPrice(p, turn) {
   if (!PLAN.going) return goingPrice(p);
   const now = (picks() + 1) / PLAN.total, then = Math.min((picks() + 1 + turn) / PLAN.total, Math.max(now, latest(priced(p.id).rung)));
   return goingPrice(p, turn, betters(p) * Math.min(1, still(then) / still(now)));
+}
+
+// In how many picks each player should come up: the dearest first, but never in perfect order. How far the rest come up
+// later than their place is what makes the list cost the money the room has left to spend, as auction_going.coming has it.
+function coming() {
+  const list = free().filter(p => priced(p.id)).sort((a, b) => priced(b.id).rung - priced(a.id).rung), G = PLAN.going;
+  const left = Math.max(PLAN.total - picks(), 1), turn = (i, late) => left * Math.min(1, (i + 1) / left) ** late - 1;
+  if (!G) return Object.fromEntries(list.map((p, i) => [p.id, i]));
+  const seats = sum(MANAGERS.map(m => Math.max(places(m), 0))), fresh = Math.max(Math.min(G.fresh[0] - STATE.log.filter(s => !priced(s.id)).length, G.fresh[0] * seats / PLAN.total), 0);
+  // newcomers take about their share: 19 of 180 places, and a tenth of the money
+  const cash = Math.max(sum(MANAGERS.filter(m => places(m) > 0).map(money)) - G.unspent * left / PLAN.total, seats) * (1 - Math.min(fresh / Math.max(seats, 1), 1)), near = list.slice(0, Math.round(1.5 * left) + 20), sold = Math.max(Math.round(seats - fresh), 1);
+  const total = late => sum(near.map((p, i) => likelyPrice(p, turn(i, late))).sort((a, b) => b - a).slice(0, sold));
+  let [low, high] = G.late;
+  for (let k = 0; k < 12; k++) { const middle = (low + high) / 2; if (total(middle) < cash) low = middle; else high = middle; }
+  return Object.fromEntries(list.map((p, i) => [p.id, turn(i, (low + high) / 2)]));
 }
 
 // Who will bid against you: each rival's pull towards the player and what they have left, as past sales weigh them.
@@ -145,6 +177,13 @@ function drawSquads() {
 
 const said = why => { const s = text(why.join('; ')); return s[0].toUpperCase() + s.slice(1) + '.'; };
 const share = x => `${Math.round(x * 100)}%`;
+// What the league has paid for him every time, when he was bought in three auctions or more and the price told is outside
+// it. Told, not enforced: last summer those told below their old range went for less than it too.
+function everyTime(v, price) {
+  const low = Math.min(...v.paid), high = Math.max(...v.paid), n = v.paid.length;
+  if (n < 3 || (price >= low && price <= high)) return '';
+  return `the league paid ${usd(low)}${high > low ? ` to ${usd(high)}` : ''} in all ${n} auctions, so he may well cost ${price < low ? 'more' : 'less'}`;
+}
 function pastBuys(price) {
   const z = PLAN.zones.find(z => price >= z.from && (z.to === null || price < z.to));
   return z ? `Past buys at ${usd(z.from)}${z.to === null ? ' or more' : '\u2013' + (z.to - 1)}: ${share(z.star)} gave ${PLAN.star}+ a week, ${share(z.poor)} under ${PLAN.steady} (${z.n} buys).` : '';
@@ -154,8 +193,8 @@ function pastBuys(price) {
 function drawBlock() {
   const p = block(), v = p && priced(p.id), was = el('winner') && el('winner').value;
   if (!p) { el('block').innerHTML = '<h2>On the block</h2><p class="meta">Nobody yet. Press + beside a player in the guide, or an idea of the coach.</p>'; return; }
-  const about = v ? `<p>Good up to <b class="big">${usd(limit(v))}</b> &nbsp;Should go for <b class="big">${usd(goingPrice(p))}</b> <span class="meta">30 picks on ${usd(goingPrice(p, 30))}</span></p><p id="verdict"></p>` : `<p>${badge('note', 'Unknown')} No games in the league on file, or next to none.</p><p id="verdict"></p>`;
-  const facts = v ? [`${v.week.toFixed(1)} points a week. ${text(v.seasons)}.`, v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`, v.check.length && `<b>Worth checking:</b> ${said(v.check)}`, pastBuys(goingPrice(p))].filter(Boolean)
+  const about = v ? `<p>Good up to <b class="big">${usd(limit(v))}</b> &nbsp;Should go for <b class="big">${usd(goingPrice(p))}</b>${PLAN.going ? ` <span class="meta" title="Half the players sold at this part of past auctions landed in this range around the price">half land at ${between(goingPrice(p))}</span>` : ''}</p><p class="meta">30 picks on ${usd(goingPrice(p, 30))}</p><p id="verdict"></p>` : `<p>${badge('note', 'Unknown')} No games in the league on file, or next to none.</p><p id="verdict"></p>`;
+  const facts = v ? [`${v.week.toFixed(1)} points a week. ${text(v.seasons)}.`, v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`, v.check.length && `<b>Worth checking:</b> ${said(v.check)}`, everyTime(v, goingPrice(p)) && `<b>His price before:</b> ${everyTime(v, goingPrice(p))}.`, pastBuys(goingPrice(p))].filter(Boolean)
     : NEW ? [`<b>${NEW.n} players new to the league</b> were bought in past drafts: half of them for ${newRange.replace('\u2013', ' to $')}, the dearest for ${usd(NEW.most)}.`,
       `${NEW.steady} gave ${PLAN.steady}+ points a week and ${NEW.star} gave ${PLAN.star}+. ${newBuys(NEW.cheap, ` for ${usd(PLAN.cheap)} or less`)}, ${newBuys(NEW.dear, ' for more')}.`, 'He gets no colour: so few buys do not tell good from bad.'] : [];
   el('block').innerHTML = `<div><span class="who">${text(brief(p.player))}</span> <span class="meta">${text(p.pos)} &middot; ${text(p.team)}${v ? ` &middot; ${text(v.grade)}${v.career && v.career.stage ? ', ' + v.career.stage : ''}` : ''}</span></div>${about}
@@ -232,7 +271,7 @@ function career(v) {
 }
 function drawGuide() {
   const words = plain(show.words).split(' ').filter(Boolean), left = sum(MANAGERS.map(m => Math.max(places(m), 0)));
-  const turns = Object.fromEntries(free().filter(p => priced(p.id)).sort((a, b) => priced(b.id).rung - priced(a.id).rung).map((p, i) => [p.id, i]));
+  const turns = coming();
   const found = free().filter(p => p.pos.startsWith(show.pos)).filter(p => { const name = plain(p.player + ' ' + p.team); return words.every(w => name.includes(w)); })
     .map(p => { const v = priced(p.id), now = v ? likelyPrice(p, turns[p.id]) : 0; return {p, v, now, key: v ? level(v, now) : 'new'}; })
     .sort((a, b) => b.now - a.now || (b.v ? b.v.week : 0) - (a.v ? a.v.week : 0) || a.p.player.localeCompare(b.p.player))
@@ -243,7 +282,7 @@ function drawGuide() {
   el('colours').innerHTML = [['', 'All'], ...PLAN.order.map(key => [key, badge(key)]), ['new', badge('note', 'Unknown')]].map(([key, name]) => chip(show.colour === key, `data-colour="${key}"`, `${name} ${key === 'new' ? found.filter(x => !x.v).length : shown.filter(x => key ? x.key === key : words.length || show.pos || x.v).length}`)).join('');
   const later = PLAN.picks.filter(n => n > picks());
   const heads = ['', 'Player', '#Likeliest', '#Now', ...later.map(n => `#Pick ${n}`), 'Worth up to', '#Points', 'Grade', 'Career', 'Seasons (price)', 'To know'];
-  const cells = ({p, v, now}) => v ? [pill(v, now), pill(v, goingPrice(p)), ...later.map(n => pill(v, namedAt(p, n))), ladder(v, now), v.week.toFixed(1), text(v.grade), career(v), text(v.seasons), text([...v.avoid, ...v.check].join('; '))]
+  const cells = ({p, v, now}) => v ? [pill(v, now), pill(v, goingPrice(p)), ...later.map(n => pill(v, namedAt(p, n))), ladder(v, now), v.week.toFixed(1), text(v.grade), career(v), text(v.seasons), text([everyTime(v, now), ...v.avoid, ...v.check].filter(Boolean).join('; '))]
     : [newRange ? `<span class="meta">if bought</span> ${newRange}` : '&mdash;', ...Array(heads.length - 4).fill('&mdash;'), 'Unknown: no games in the league on file, or next to none'];
   const list = el('browseList'), rows = shown.filter(x => !show.colour || x.key === show.colour);
   const sorted = list.querySelector('th[aria-sort]'), was = sorted && [sorted.dataset.head, sorted.getAttribute('aria-sort')], at = [list.scrollLeft, list.scrollTop];

@@ -34,8 +34,8 @@ def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
     """Every sale in order: what he was `going` for then, the most he was `good` for, his colour and his points a `week`."""
     known = {r["pid"]: r for r in day["rows"]}
     place, rung, pos = ({p: r[k] for p, r in known.items()} for k in ("place", "rung", "pos"))
-    price = lambda m: auction_going.price(day["going"], m["rung"], m["stage"], m["better"])  # noqa: E731
-    going = {m["pid"]: price(m) for m in auction_going.moments(picks, place, rung, pos)}
+    price = lambda m: auction_going.price(day["going"], m["rung"], m["stage"], m["better"], m["room"], m["chased"])  # noqa: E731
+    going = {m["pid"]: price(m) for m in auction_going.moments(picks, place, rung, pos, day["purse"], day["fresh"])}
     out = []
     for d in sorted(picks, key=lambda d: d["pick"]):
         r = known.get(d["pid"])
