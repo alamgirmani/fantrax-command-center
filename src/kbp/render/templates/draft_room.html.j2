@@ -1,29 +1,26 @@
 {# The draft-day tab: the simulator with its coach, and the players by colour. `ap` is the
    auction_prices board. #}
-{% from "auction_coach.html.j2" import colours, says %}
+{% from "colours.html.j2" import colours, says %}
 <style>
 {{ colours() }}
 #tab-draftroom .grid2 > div { min-width: 0; }
 #tab-draftroom .muted { color: var(--text-muted); }
-#tab-draftroom iframe.sim { width: 100%; height: 1250px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+/* The simulator takes the window: its full width, and the height left under the tabs (simulator.js sets it exactly). */
+body:has(#tab-draftroom:not([hidden])) :is(.cc-top .eyebrow, .cc-sub, .main-tab-group-label) { display: none; }
+body:has(#tab-draftroom:not([hidden])) .main-tab-nav { margin-bottom: 12px; }
+#tab-draftroom iframe.sim { display: block; width: calc(100vw - 48px); margin: -6px 0 12px calc(50% - 50vw + 24px); height: calc(100vh - 112px); min-height: 540px; border: 0; }
 #tab-draftroom .grade { font-weight: 700; text-transform: capitalize; }
 </style>
 <section id="tab-draftroom" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-draftroom" tabindex="0" hidden>
-  <h1 style="font-size:19px;margin:0 0 10px;">Draft room &mdash; the auction, sale by sale</h1>
+{% if simulator %}
+  <iframe class="sim" title="Draft-day simulator" srcdoc="{{ simulator }}"></iframe>
+{% endif %}
   <div class="card">
     <h2>Draft-day simulator</h2>
 {% if simulator %}
-{% if p %}
-    <p class="card-sub">The auction assistant with every price, rival and warning taken from the Auction tab's findings: the {{ p.players.values() | selectattr("points", "gt", 0) | list | length }} players in the league with games to project from through GW{{ p.through_gw }}.</p>
+    <p class="card-sub">Put the player up for sale on the block, then record who won him and the price. Every price, rival and warning comes from the Auction tab's findings, for the {{ p.players.values() | selectattr("points", "gt", 0) | list | length }} players in the league with games to project from through GW{{ p.through_gw }}. The coach's ideas are suggestions; point at a heading or a player for more. It only knows the sales you enter, and closing or reloading the page clears them. Made for a laptop or desktop screen.</p>
 {% else %}
-    <p class="card-sub">The auction assistant as built for the 2026-27 draft, from that pre-season's projections: no live projection is available, so its prices are draft-day reference only.</p>
-{% endif %}
-{% if ap %}
-    <p class="card-sub"><b>Live coach:</b> put the player up for sale on the block, then record who won him and the price. Type a price to see at once whether it is too much. It says who is likely to bid against you, warns you about players who have not earned their price, and after each sale what changed. It only knows the sales you enter; export the state before you close the tab.</p>
-{% endif %}
-    <iframe class="sim" title="Draft-day simulator" loading="lazy" srcdoc="{{ simulator }}"></iframe>
-{% else %}
-    <p class="card-sub">The simulator page (auction-legacy/reports/live_auction_app.html) is not in this checkout.</p>
+    <p class="card-sub">Nothing to price yet: the simulator needs the live projection and a draft with a season of points before it.</p>
 {% endif %}
 {% if ap and ap.grades %}
     <details style="margin-top:12px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How the colours, prices and careers in the player guide are worked out, and how they have held</summary>
