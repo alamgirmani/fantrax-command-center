@@ -7,6 +7,7 @@ from kbp import boards, cli, post_auction
 from kbp.analytics import auction_ladder
 from kbp.analytics import auction_prices as ap
 from kbp.analytics import auction_report as ar
+from kbp.ingest import roster_pull
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
 LAST = [d for d in DRAFTS if d["season"] == "2026-27"]
@@ -68,6 +69,32 @@ def test_a_new_leagues_teams_and_players_are_read_from_its_info(season):
     assert (sale["manager"], sale["pos"], sale["name"]) == ("Goal Digger's XI", "F", "New player zz")
     with pytest.raises(post_auction.NotReadyError, match="no position"):
         post_auction.picks(draft, {}, season.league, {})
+
+
+def test_a_signing_not_on_file_goes_by_the_name_on_fantraxs_list(season, monkeypatch):
+    raw = {
+        "zz": {"name": "Saka, Bukayo", "position": "M"},
+        "yy": {"name": "Estevao"},
+        "xx": "odd",
+        "ww": {"team": "ARS"},
+    }
+    names = post_auction.listed(raw)
+    assert names == {"zz": {"name": "Bukayo Saka", "pos": "M"}, "yy": {"name": "Estevao", "pos": "?"}}
+    draft = {"draftPicks": [{"playerId": "new"}, {"playerId": "zz"}]}
+    assert "2 names, 1 of the 2 players bought among them (the first is Bukayo Saka)" in post_auction.read_from(
+        names, draft
+    )
+    assert post_auction.read_from({}, {}).endswith("0 of the 0 players bought among them")
+    assert post_auction.listed([1, 2]) == {} and post_auction.listed({"error": {"message": "no"}}) == {}
+    draft = {"draftPicks": [{"pick": k, "teamId": "x", "playerId": p, "bid": 1} for k, p in enumerate(["zz", "yy"], 1)]}
+    sales = post_auction.picks(draft, {"playerInfo": {"yy": {"eligiblePos": "F"}}}, season.league, names)
+    assert [(s["name"], s["pos"]) for s in sales] == [("Bukayo Saka", "M"), ("Estevao", "F")]
+
+    def refused(_):
+        raise roster_pull.FantraxRequestError("getPlayerIds failed")
+
+    monkeypatch.setattr(roster_pull, "fetch", refused)
+    assert post_auction.fetch_players() == {}  # the report does without
 
 
 def test_there_is_no_report_before_the_auction_is_over():
