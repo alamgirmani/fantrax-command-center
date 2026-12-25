@@ -116,7 +116,7 @@ def test_a_finished_auction_is_also_told_by_what_came_of_it(told, season, tmp_pa
     assert len(back) == TEAMS and [s["all"] for s in back] == sorted((s["all"] for s in back), reverse=True)
     for s in back:
         assert (
-            s["best"][0]["over"] >= s["best"][-1]["over"]
+            all(b["over"] > 0 for b in s["best"])  # so nobody is among the best and the worst
             and all(b["over"] < 0 and b["bid"] > told["cheap"] for b in s["worst"])
             and s["spent"] + s["left"] == 1000
         )
@@ -127,6 +127,18 @@ def test_a_finished_auction_is_also_told_by_what_came_of_it(told, season, tmp_pa
     assert "What came of it" in page and "Left unsold" not in page and "None" not in page and "### What came" in table
     with pytest.raises(post_auction.NotReadyError, match="no 2019-20 auction"):
         post_auction.on_file("2019-20", season)
+
+
+def test_an_unsold_player_without_a_game_is_named_apart(told, tmp_path):
+    best = [{"pid": p, "name": p.upper()} for p in "abc"]
+    split = ar._left(best, {"a": {"games": 0, "gave": 5.0}, "c": {"games": 3, "gave": 8.0}})
+    assert [p["pid"] for p in split["left"]] == ["c"] and split["idle"] == ["A", "B"]  # no game, and not on file at all
+    assert ar._left(best, None)["left"] == best  # nothing is known yet
+    assert told["left"] and all(p["games"] > 0 for p in told["left"])
+    assert not {p["name"] for p in told["left"]} & set(told["idle"])
+    told["idle"] = ["Gone Abroad"]
+    page = post_auction.write(told, tmp_path)[0].read_text(encoding="utf-8")
+    assert "Not one game" in page and "Gone Abroad" in page
 
 
 def test_a_past_auction_is_written_as_a_page_and_a_pdf(told, monkeypatch, tmp_path, capsys):

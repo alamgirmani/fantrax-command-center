@@ -161,12 +161,39 @@ def chances(squads: list[Row]) -> list[Row]:
     return sorted(out, key=lambda s: -s["chances"]["all"]["said"])
 
 
-def _left(day: Row, sold: set[str], names: Mapping[str, str]) -> list[Row]:
-    """The best players nobody bought, by what they should give for the least bid: whom to look at on waivers first."""
+def _unsold(day: Row, sold: set[str], names: Mapping[str, str]) -> list[Row]:
+    """Everybody nobody bought, by what he should give for the least bid."""
     free = [{"pid": r["pid"], "name": names.get(r["pid"], r["pid"]), "pos": r["pos"], "grade": r["grade"],
              "good": auction_ladder.good_to(day["ladders"][r["pid"]]), "week": auction_ladder.expected(r, day["model"], auction_prices.LEAST)}
             for r in day["rows"] if r["pid"] not in sold]  # fmt: skip
-    return sorted(free, key=lambda r: -r["week"])[:LEFT]
+    return sorted(free, key=lambda r: -r["week"])
+
+
+def _left(best: Sequence[Row], since: Mapping[str, Row] | None) -> Row:
+    """The first of the unsold (`left`): whom to look at on waivers. `since` {pid: {games, gave}} is what came of them
+    once the season is on: those without a game would only take the places of others, so they are named apart (`idle`).
+    Why they did not play is not on file: some had left, some were injured."""
+    if since is None:
+        return {"left": best[:LEFT], "idle": []}
+    left: list[Row] = []
+    idle: list[str] = []
+    for r in best:
+        came = since.get(r["pid"], {"games": 0})
+        if came["games"]:
+            left.append({**r, **came})
+        else:
+            idle.append(r["name"])
+        if len(left) == LEFT:
+            break
+    return {"left": left, "idle": idle}
+
+
+def _since(base: Row, came: Mapping[str, Mapping[str, float]], season: str) -> dict[str, Row] | None:
+    """{pid: {games, gave}}: the games of everybody in `season` and the points a week he gave, or None before it starts."""
+    now = {s: lines for s, lines, _ in base["lines"]}.get(season)
+    if now is None or season not in came:
+        return None
+    return {pid: {"games": round(r["gp"]), "gave": came[season][pid]} for pid, r in now.items() if pid in came[season]}
 
 
 def _gave(squad: Sequence[Row], came: Mapping[str, float], stand_in: float) -> dict[str, float]:
@@ -194,12 +221,12 @@ def held(past: Mapping[str, Row], came: Mapping[str, Mapping[str, float]], stand
 
 
 def _hindsight(manager: str, squad: Sequence[Row], budget: float) -> Row:
-    """What a squad cost and gave, with the buys that gave the most against their price, and those that gave the
-    least among the ones that cost real money (over auction_curves.CHEAP)."""
+    """What a squad cost and gave, with the buys that gave the most beyond what their price usually buys, and those that
+    fell the furthest short of it among the ones that cost real money (over auction_curves.CHEAP). Nobody is both."""
     order, spent = sorted(squad, key=lambda b: -b["over"]), sum(b["bid"] for b in squad)
     gave, dear = {b["pid"]: b["gave"] for b in squad}, [b for b in order if b["bid"] > auction_curves.CHEAP]
     return {"manager": manager, "players": len(squad), "spent": spent, "left": budget - spent, **_gave(squad, gave, 0.0),
-            "best": order[:TOLD], "worst": [b for b in reversed(dear) if b["over"] < 0][:TOLD]}  # fmt: skip
+            "best": [b for b in order if b["over"] > 0][:TOLD], "worst": [b for b in reversed(dear) if b["over"] < 0][:TOLD]}  # fmt: skip
 
 
 def looking_back(picks: Sequence[Row], came: Mapping[str, float], stand_in: float, usual: Row, budget: float) -> list[Row]:  # fmt: skip
@@ -230,7 +257,8 @@ def full(base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, bu
     """The whole report on one auction: what could be said on the day, how such reports `held` in the other seasons, and
     what came of it (`back`, over so many `weeks` while the season is going). None when neither half can be told."""
     came, free = auction_prices.came(base, drafts), auction_prices.stand_in(base)
-    now = board(auction_prices.on_the_day(base, drafts, season, budget), picks, season, budget, names)
+    day, since = auction_prices.on_the_day(base, drafts, season, budget), _since(base, came, season)
+    now = board(day, picks, season, budget, names, since)
     back = looking_back(picks, came[season], free, usual(drafts, came, free), budget) if season in came else None
     if not now and not back:
         return None
@@ -240,15 +268,15 @@ def full(base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, bu
             "held": held(_others(base, drafts, season, budget, names), came, free)}  # fmt: skip
 
 
-def board(day: Row | None, picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> Row | None:
+def board(day: Row | None, picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str], since: Mapping[str, Row] | None = None) -> Row | None:  # fmt: skip
     """The report on the auction `picks` {pick, pid, name, pos, manager, bid}, or None when it cannot be priced. `day` is
-    auction_prices.on_the_day."""
+    auction_prices.on_the_day, and `since` is what came of the players nobody bought."""
     if day is None or not picks:
         return None
     buys = _buys(picks, day)
     managers = sorted({b["manager"] for b in buys})
     squads = chances([_squad(m, [b for b in buys if b["manager"] == m], budget) for m in managers])
     return {
-        "season": season, "squads": squads, "sold": len(buys), "left": _left(day, {b["pid"] for b in buys}, names),
+        "season": season, "squads": squads, "sold": len(buys), **_left(_unsold(day, {b["pid"] for b in buys}, names), since),
         **{k: sum(s[k] for s in squads) for k in ("spent", "over", "new")}, "star": auction_curves.STAR, "steady": auction_grades.STEADY, "top": TOP,
     }  # fmt: skip
