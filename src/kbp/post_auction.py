@@ -21,6 +21,7 @@ from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
 
 DRAFT_URL = "https://www.fantrax.com/fxea/general/getDraftResults?leagueId={league}"
+PLAYERS_URL = "https://www.fantrax.com/fxea/general/getPlayerIds?sport=EPL"
 
 
 class NotReadyError(RuntimeError):
@@ -31,6 +32,28 @@ def fetch(league_id: str) -> tuple[Mapping[str, Any], Mapping[str, Any]]:
     """(the auction, the league's info) from Fantrax."""
     draft = roster_pull.fetch(DRAFT_URL.format(league=league_id))
     return draft, roster_pull.fetch(roster_pull.LEAGUE_INFO_URL.format(league=league_id))
+
+
+def _entry(p: Mapping[str, Any]) -> Row:
+    """{name, pos} from one entry of Fantrax's list; "Saka, Bukayo" is Bukayo Saka."""
+    last, _, first = str(p["name"]).partition(",")
+    return {"name": f"{first.strip()} {last.strip()}".strip(), "pos": str(p.get("position") or "?")[:1]}
+
+
+def listed(raw: Any) -> dict[str, Row]:
+    """{pid: {name, pos}} from Fantrax's list of every player in the sport. Its documents do not say what it looks like, so
+    an entry that is not {id: {name, ...}} is passed over instead of trusted."""
+    entries = raw.items() if isinstance(raw, Mapping) else []
+    return {str(pid): _entry(p) for pid, p in entries if isinstance(p, Mapping) and p.get("name")}
+
+
+def fetch_players() -> dict[str, Row]:
+    """Fantrax's list, for the names of players not on file yet; nothing when it cannot be read, since the report does
+    without."""
+    try:
+        return listed(roster_pull.fetch(PLAYERS_URL))
+    except roster_pull.FantraxRequestError:
+        return {}
 
 
 def label(draft: Mapping[str, Any]) -> str:
@@ -50,9 +73,13 @@ def _manager(team: str, info: Mapping[str, Any], league: League) -> str:
 
 
 def _player(pid: str, info: Mapping[str, Any], players: Mapping[str, Row]) -> Row:
-    """{name, pos} of a player; one not on file yet goes by his id, with the position Fantrax gives him."""
-    listed = (info.get("playerInfo") or {}).get(pid) or {}
-    return players.get(pid) or {"name": f"New player {pid}", "pos": (listed.get("eligiblePos") or "?")[:1]}
+    """{name, pos} of a player. One nobody knows goes by his id, and a position nobody knows is the one Fantrax gives him
+    in the league."""
+    known = players.get(pid) or {"name": f"New player {pid}", "pos": "?"}
+    if known["pos"] in auction_report.LINES:
+        return known
+    eligible = ((info.get("playerInfo") or {}).get(pid) or {}).get("eligiblePos") or "?"
+    return {**known, "pos": eligible[:1]}
 
 
 def picks(draft: Mapping[str, Any], info: Mapping[str, Any], league: League, players: Mapping[str, Row]) -> list[Row]:
@@ -76,13 +103,14 @@ def _on_file(given: Row, upcoming: str) -> dict[str, Row]:
     return {pid: {**p, "pos": drafted[True].get(pid, p)["pos"]} for pid, p in known.items()}
 
 
-def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season) -> Row:
-    """The report on a finished auction, with how the order of past reports held."""
+def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season, signings: Mapping[str, Row] | None = None) -> Row:  # fmt: skip
+    """The report on a finished auction, with how the order of past reports held. `signings` (`fetch_players`) name the
+    players not on file yet."""
     upcoming, given = label(draft), boards.auction_inputs(season)
     base = auction_prices.priced(**given)
     if base is None:
         raise NotReadyError("nothing to price the auction on yet")
-    players = _on_file(given, upcoming)
+    players = {**(signings or {}), **_on_file(given, upcoming)}
     names = {pid: p["name"] for pid, p in players.items()}
 
     def tell(s: str, sales: list[Row]) -> Row | None:

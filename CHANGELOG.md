@@ -7,6 +7,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **New signings go by name in the report on the real auction.** `kbp auction-report` also reads Fantrax's list of players
+  (`getPlayerIds`) for whoever is not on file yet. Without it the report still comes out, with his id.
 - **The simulator ends with a report** (Draft Room). After the last sale it opens by itself, and a button shows it sooner:
   each squad's range and chances, what it paid against the going prices and past its players' limits, strongest and weakest
   line, best and dearest buys, whom you could have had, and the best players left unsold. It prints to a PDF.
