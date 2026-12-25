@@ -8,7 +8,10 @@ others, for the best eleven and for all the players it bought: DRAWS seasons are
 from what is expected of him as players with his games on file have. `held` says how that went in past seasons.
 
 What to expect of a player is the ladder's own view of him at the price he fetched. A player without games on file is
-given what past newcomers gave, and is counted. Nothing that happened after the auction is used."""
+given what past newcomers gave, and is counted. Nothing that happened after the auction is used for any of it.
+
+`looking_back` is the other half, once the season has been played or part of it: what every squad and buy went on to
+give. The first auction on file has only that half, with no season before it to judge anybody by."""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -18,6 +21,7 @@ import numpy as np
 from scipy import stats
 
 from kbp.analytics import auction_curves, auction_going, auction_grades, auction_ladder, auction_prices
+from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
 LINES: Final = ("G", "D", "M", "F")
@@ -187,6 +191,53 @@ def held(past: Mapping[str, Row], came: Mapping[str, Mapping[str, float]], stand
             row[key] = {"inside": inside, "match": match}
         out.append(row)
     return out
+
+
+def _hindsight(manager: str, squad: Sequence[Row], budget: float) -> Row:
+    """What a squad cost and gave, with the buys that gave the most against their price, and those that gave the
+    least among the ones that cost real money (over auction_curves.CHEAP)."""
+    order, spent = sorted(squad, key=lambda b: -b["over"]), sum(b["bid"] for b in squad)
+    gave, dear = {b["pid"]: b["gave"] for b in squad}, [b for b in order if b["bid"] > auction_curves.CHEAP]
+    return {"manager": manager, "players": len(squad), "spent": spent, "left": budget - spent, **_gave(squad, gave, 0.0),
+            "best": order[:TOLD], "worst": [b for b in reversed(dear) if b["over"] < 0][:TOLD]}  # fmt: skip
+
+
+def looking_back(picks: Sequence[Row], came: Mapping[str, float], stand_in: float, usual: Row, budget: float) -> list[Row]:  # fmt: skip
+    """What each squad's players went on to give a week, whoever held them by then and with a stand-in for the weeks they
+    missed, the best squad first; `over` is a buy's points beyond what its price usually buys (`usual`)."""
+    buys = []
+    for d in picks:
+        gave = came.get(d["pid"], stand_in)
+        buys.append({**d, "gave": gave, "over": gave - auction_curves.usually(usual, d["bid"])})
+    squads = [_hindsight(m, [b for b in buys if b["manager"] == m], budget) for m in {b["manager"] for b in buys}]
+    return sorted(squads, key=lambda s: (-s["all"], s["manager"]))
+
+
+def usual(drafts: Sequence[Row], came: Mapping[str, Mapping[str, float]], stand_in: float) -> Row:
+    """What a price usually buys, over every auction on file."""
+    buys = [(d["bid"], came[d["season"]].get(d["pid"], stand_in)) for d in drafts if d["season"] in came]
+    return auction_curves.rate([b for b, _ in buys], [g for _, g in buys])
+
+
+def _others(base: Row, drafts: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> dict[str, Row]:
+    """The reports on the auctions on file but that of `season`, each as it would have been told on its day."""
+    sold = {s: [d for d in drafts if d["season"] == s] for s in base["before"] if s != season}
+    told = {s: board(auction_prices.on_the_day(base, drafts, s, budget), sales, s, budget, names) for s, sales in sold.items()}  # fmt: skip
+    return {s: r for s, r in told.items() if r}
+
+
+def full(base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> Row | None:  # fmt: skip
+    """The whole report on one auction: what could be said on the day, how such reports `held` in the other seasons, and
+    what came of it (`back`, over so many `weeks` while the season is going). None when neither half can be told."""
+    came, free = auction_prices.came(base, drafts), auction_prices.stand_in(base)
+    now = board(auction_prices.on_the_day(base, drafts, season, budget), picks, season, budget, names)
+    back = looking_back(picks, came[season], free, usual(drafts, came, free), budget) if season in came else None
+    if not now and not back:
+        return None
+    facts = {"season": season, "sold": len(picks), "spent": sum(d["bid"] for d in picks), "top": TOP, "squads": []}
+    weeks = {s: n for s, _, n in base["lines"]}.get(season)
+    return {**facts, **(now or {}), "back": back, "cheap": auction_curves.CHEAP, "weeks": weeks if weeks != PAST_WEEKS else None,
+            "held": held(_others(base, drafts, season, budget, names), came, free)}  # fmt: skip
 
 
 def board(day: Row | None, picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> Row | None:

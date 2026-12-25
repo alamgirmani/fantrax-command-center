@@ -5,7 +5,7 @@ boards' numbers are copied in."""
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from kbp.analytics import auction_grades, auction_ladder
+from kbp.analytics import auction_grades, auction_ladder, auction_report
 from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
@@ -35,6 +35,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
     }
     return {
         **told,
+        "season": prices["season"],
         "players": graded,
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
@@ -50,15 +51,21 @@ def pool(projected: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
 
 
 def simulator(
-    coach: Mapping[str, Any], players: Sequence[Mapping[str, Any]], managers: Sequence[str], user: str
+    coach: Mapping[str, Any],
+    players: Sequence[Mapping[str, Any]],
+    managers: Sequence[str],
+    user: str,
+    reports: Mapping[str, Any] | None = None,
 ) -> str:
-    """The simulator's page, the user's column first in the room."""
+    """The simulator's page, the user's column first in the room, with the `reports` on past auctions by season."""
     return ENV.get_template("simulator.html.j2").render(
         css=extract_shared_css(),
         coach=coach,
         pool=players,
         managers=[user, *(m for m in managers if m != user)],
         user=user,
+        reports=reports or {},
+        lines=auction_report.LINES,
     )
 
 
@@ -67,7 +74,13 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     page = None
     if projection and prices and prices["grades"]:
         coach = {**coach_for(prices, boards.get("auction_sim")), "kept": boards.get("auction_kept")}
-        page = simulator(coach, pool(projection["players"]), season.league.managers, season.league.user_team)
+        page = simulator(
+            coach,
+            pool(projection["players"]),
+            season.league.managers,
+            season.league.user_team,
+            boards.get("auction_reports"),
+        )
     return ENV.get_template("draft_room.html.j2").render(
         p=projection, ap=prices, levels=auction_ladder.LEVELS, rules=auction_ladder.rules(), simulator=page
     )

@@ -21,6 +21,29 @@ function fresh() {
   };
 }
 
+// The sales are kept in this browser after every one, so a closed page or a crash loses nothing. `kept` is false where the
+// browser does not allow it, and then the page asks before it is closed.
+const KEY = 'kbp-auction-' + PLAN.season;
+let kept = false, resumed = false;
+function save() {
+  resumed = false;
+  try { localStorage.setItem(KEY, JSON.stringify({log: STATE.log, current: STATE.current})); kept = true; } catch { kept = false; }
+}
+function resume() {
+  try {
+    const was = JSON.parse(localStorage.getItem(KEY));
+    if (!was || !was.log.length || was.log.some(s => !STATE.managers[s.winner])) return;
+    [...was.log].reverse().forEach(s => {  // as they were sold; somebody off the list since then is still sold
+      STATE.pool[s.id] = {id: s.id, player: s.player, pos: s.pos, team: '', ...STATE.pool[s.id], sold: true};
+      STATE.managers[s.winner].money -= s.price;
+      STATE.managers[s.winner].squad.push(s);
+      STATE.log.unshift(s);
+    });
+    STATE.current = was.current && STATE.pool[was.current] && !STATE.pool[was.current].sold ? was.current : null;
+    kept = resumed = true;
+  } catch { /* nothing kept, or not readable: a new auction */ }
+}
+
 // A player without a ladder is unknown: no games in the league on file, or next to none. What past ones cost and gave is
 // all there is to go by, and it is told as it is, without a colour.
 const priced = id => PLAN.players[id] || null, NEW = PLAN.unknown;
@@ -297,8 +320,9 @@ function drawGuide() {
 function draw() {
   board.at = -1;
   const pay = paying(STATE.log), left = sum(MANAGERS.map(money)), open = sum(MANAGERS.map(m => Math.max(places(m), 0)));
-  el('where').innerHTML = `<b>${picks()} of ${PLAN.total} sold.</b> You: <b>${usd(money(USER))}</b>, ${many(places(USER), 'place')}, up to <b>${usd(most(USER))}</b> for one player. <span class="meta">The room: ${pay.n ? `${signed(pay.over)} against the going price, ` : ''}${open ? `${usd(left / open)} left for each place` : 'full'}.</span>`;
-  el('undo').disabled = el('report-open').disabled = !picks();
+  el('where').innerHTML = `<b>${picks()} of ${PLAN.total} sold.</b> ${resumed ? '<b>Picked up where you left off.</b> ' : ''}You: <b>${usd(money(USER))}</b>, ${many(places(USER), 'place')}, up to <b>${usd(most(USER))}</b> for one player. <span class="meta">The room: ${pay.n ? `${signed(pay.over)} against the going price, ` : ''}${open ? `${usd(left / open)} left for each place` : 'full'}.</span>`;
+  el('undo').disabled = !picks();
+  el('report-open').disabled = !el('which').value && !picks();
   el('feed').innerHTML = STATE.log.slice(0, 3).map(s => `<li>#${s.n} ${text(short(s.player))} to ${s.winner === USER ? 'you' : text(s.winner)}, <b>${usd(s.price)}</b>${'going' in s ? ` <span class="meta">(going for ${usd(s.going)}, good up to ${usd(s.good)})</span>` : ''}</li>`).join('') || '<li class="meta">Nothing sold yet.</li>';
   drawBlock(); drawSquads(); drawTips(); drawIdeas(); drawGuide();
 }
@@ -312,7 +336,7 @@ function toast(html) {
   clearTimeout(timer);
   timer = setTimeout(() => { el('toast').hidden = true; }, 6000);
 }
-function putUp(id) { STATE.current = id; draw(); el('price').focus(); }
+function putUp(id) { STATE.current = id; save(); draw(); el('price').focus(); }
 // Records the sale, with what he was going for and good for at that moment. Nothing is recorded that was not typed.
 function sell() {
   const p = block(), winner = el('winner').value, price = Math.round(parseFloat(el('price').value)), v = priced(p.id);
@@ -325,6 +349,7 @@ function sell() {
   squad(winner).push(sale);
   STATE.log.unshift(sale);
   STATE.current = null;
+  save();
   draw();
   if (MANAGERS.every(m => places(m) <= 0)) { openReport(); return; }
   toast(`<b>${text(brief(p.player))}</b> to ${winner === USER ? 'you' : text(winner)} for ${usd(price)}. ${winner !== USER ? (places(winner) ? `They can now pay ${usd(most(winner))} at most.` : 'Their squad is full: one bidder fewer.') : v && price > limit(v) ? `That is ${usd(price - limit(v))} past his limit.` : ''}`);
@@ -336,6 +361,7 @@ function undo() {
   squad(last.winner).pop();
   STATE.pool[last.id].sold = false;
   STATE.current = last.id;
+  save();
   el('toast').hidden = true;
   draw();
 }
@@ -345,19 +371,19 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.classList.contains('put-up')) putUp(b.dataset.id);
   else if (b.id === 'sell') sell();
-  else if (b.id === 'clear') { STATE.current = null; draw(); }
+  else if (b.id === 'clear') { STATE.current = null; save(); draw(); }
   else if (b.id === 'undo') undo();
-  else if (b.id === 'report-open') openReport();
+  else if (b.id === 'report-open') analyse(el('which').value);
   else if (b.id === 'report-close') el('report').hidden = true;
-  else if (b.id === 'report-print') print();
-  else if (b.id === 'reset') { if (confirm('Start the auction again? Every sale so far is lost.')) { fresh(); draw(); } }
+  else if (b.id === 'report-print') printReport();
+  else if (b.id === 'reset') { if (confirm('Start the auction again? Every sale so far is lost.')) { fresh(); save(); draw(); } }
   else if ('pos' in b.dataset) { show.pos = b.dataset.pos; drawGuide(); }
   else if ('colour' in b.dataset) { show.colour = b.dataset.colour; drawGuide(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'price') judge(); if (e.target.id === 'search') { show.words = e.target.value; drawGuide(); } });
+el('which').addEventListener('change', draw);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'price') sell(); });
-// The sales live in this page only: ask before it is closed or loaded again with some recorded.
-addEventListener('beforeunload', e => { if (picks()) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (picks() && !kept) e.preventDefault(); });
 
 // In the command center it takes the app's light or dark, and the height the window has left.
 function settle() {
@@ -374,4 +400,5 @@ if (window.frameElement) {
 addEventListener('resize', () => { settle(); drawIdeas(); });
 settle();
 fresh();
+resume();
 draw();

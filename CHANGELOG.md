@@ -7,6 +7,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Analyse auction** (Draft Room, `kbp auction-report`, the `auction-report` workflow). Pick a season beside the button for the
+  report on its auction, or leave it on the auction on screen, a mock included; either can be saved as a PDF. Reports on finished
+  seasons now also tell what came of it: what every squad went on to give against the range told, and its best and worst
+  buys. That covers 2024-25 too, which has no season before it to judge by. The workflow takes a season, and the id of a
+  Fantrax mock league, and attaches a PDF.
+- **The simulator saves every sale** in the browser, with the player on the block, and picks up where it was after a reload or a
+  crash. It asks before closing only where the browser does not allow saving.
 - **The price by pick has two lines** (Auction): the stars, at $200 or more, and everybody else, each the average of what was
   really paid around that pick. The single fitted curve ran between the two, where hardly anybody was sold: in the
   opening of 2024-25 only 9 of 30 players went for within a quarter of it.
@@ -422,6 +429,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Points a week read about 1.2 too low, and likely stars were undercounted** (Auction, Draft Room). A free player was taken to give
+  the 4.5 a week a projection says of the best player left over; in the seasons played he gave 5.7. "Good up to" compares a
+  player with what money buys on the same scale, so none of the 544 limits moves. The star's 10 points is a fixed mark:
+  told from the other auctions, the buys of 2025-26 were expected to hold 6.8 stars, 12 came, and it is 12.8 now.
 - **Best lineups count players who can fill two slots.** A midfielder also eligible in attack was only ever placed in
   midfield, so the sixth midfielder was benched for a weaker forward. Both best-XI searches (`wire_board.best_xi`,
   `matchup_sim`) now place him in either, which changes the lineup, the pickups and the odds that rest on them.
