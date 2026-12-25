@@ -14,6 +14,7 @@ from kbp.render.jinja_env import ENV
 
 SIMULATOR = ROOT / "auction-legacy" / "reports" / "live_auction_app.html"
 DATA_START = "const DATA = "
+PICKS = (10, 60, 120)  # the later picks the guide gives prices for
 COACH_BEFORE = '<div class="grid2" id="sec-strategy">'
 ANCHOR_RATIO = (0.6, 1.8)  # the simulator's own clamp on projected-to-past points when it scales a past price
 
@@ -96,7 +97,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
     """What the coach works from: every player's prices, ladder, grade and warnings, and what moves each rival."""
     told, grades = prices["coach"], prices["grades"]
     graded = {
-        pid: {**p, **{k: g[k] for k in ("grade", "avoid", "check", "bands")}, "seasons": _told(g["seasons"])}
+        pid: {**p, **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")}, "seasons": _told(g["seasons"])}
         for pid, p in told["players"].items()
         if (g := grades["players"].get(pid))
     }
@@ -104,9 +105,18 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
         **told,
         "players": graded,
         "levels": auction_ladder.LEVELS,
+        "order": list(auction_ladder.LEVELS),
+        "picks": PICKS,
         "proven": list(auction_grades.PROVEN),
         "rivals": sim["rivals"] if sim else None,
     }
+
+
+def replay_for(replay: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The last real auction for the simulator to play again: its own coach, players and sales, or None without one."""
+    if not replay or not replay["grades"]["players"]:
+        return None
+    return {**{k: replay[k] for k in ("season", "weeks", "pool", "sales", "came")}, "coach": coach_for(replay, replay)}
 
 
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
@@ -115,7 +125,10 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     if simulator is not None and projection:
         simulator = with_projection(simulator, projection["players"])
     if simulator is not None and prices and prices["grades"]:
-        simulator = with_coach(simulator, coach_for(prices, boards.get("auction_sim")))
+        simulator = with_coach(
+            simulator,
+            {**coach_for(prices, boards.get("auction_sim")), "replay": replay_for(boards.get("auction_replay"))},
+        )
     return ENV.get_template("draft_room.html.j2").render(
         p=projection,
         ap=prices,

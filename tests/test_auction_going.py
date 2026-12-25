@@ -63,11 +63,13 @@ def test_the_moment_is_learned_from_the_other_drafts():
     assert np.std(np.log([go.surprise(rng, model, 200.0) for _ in range(300)])) == pytest.approx(0.1, abs=0.05)
 
     # named late he costs less, but nobody guesses past the last time a player like him was named
-    assert go.named(model, 200, 6, 0.05) > go.named(model, 200, 6, 0.6) and model["still"][0] == pytest.approx(0.5)
-    early_only = {**model, "named_at": [[300.0, 0.3], [250.0, 0.4], [200.0, 0.35], [20.0, 0.9]]}
-    assert go.named(early_only, 200, 6, 0.6) is None and go.price(early_only, 200, 0.9, 0) == go.price(
-        model, 200, 0.4, 0
+    assert go.named(model, 200, 6, 0.05) > go.named(model, 200, 6, 0.6) and model["still"][:2] == pytest.approx(
+        [1.0, 0.5]
     )
+    early_only = {**model, "named_at": [[300.0, 0.3], [250.0, 0.4], [200.0, 0.35], [20.0, 0.9]]}
+    assert go.named(early_only, 200, 0, 0.6) == go.named(early_only, 200, 0, 0.4) and go.price(
+        early_only, 200, 0.9, 0
+    ) == go.price(model, 200, 0.4, 0)
     assert go.latest([], 50.0) == 1.0 and [go.latest(early_only["named_at"], r) for r in (10.0, 200.0, 400.0)] == [
         0.9,
         0.4,

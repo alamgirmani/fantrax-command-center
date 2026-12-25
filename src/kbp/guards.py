@@ -207,7 +207,6 @@ UNIQUE_CARD_TITLES = [
     "How the price falls &mdash; what the money bought in points",
     "The next auction, simulated &mdash; who ends up with whom",
     "Draft-day simulator",
-    "Player guide &mdash; what to pay for whom",
     "How much of the gap between managers is skill?",
 ]
 
