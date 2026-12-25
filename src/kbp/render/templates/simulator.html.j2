@@ -1,0 +1,70 @@
+{# The draft-day simulator: a page of its own, shown in a frame on the Draft Room tab. Everything fits one window of a
+   laptop or desktop screen and only the player list scrolls; it is not made for a phone. #}
+{% from "colours.html.j2" import colours, says %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draft-day simulator</title>
+<style>
+{{ css | safe }}
+{{ colours() }}
+  body { display: grid; gap: 8px; padding: 8px; font-size: 11.5px; line-height: 1.4; }
+  .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; min-width: 0; min-height: 0; }
+  h2 { font-size: 12.5px; margin: 0 0 3px; } h3 { font-size: 11.5px; margin: 7px 0 2px; } p { margin: 0 0 3px; }
+  ul { margin: 0; padding: 0; list-style: none; } #tips li { margin-bottom: 4px; }
+  .meta { color: var(--text-muted); font-weight: 400; } .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .lv { cursor: default; } button.lv { border: 0; cursor: pointer; font-family: inherit; }
+  .btn { padding: 4px 10px; font-size: 11.5px; } .btn:disabled { opacity: .5; cursor: default; }
+  input.text-input, select.sel, input.search-box { padding: 4px 7px; font-size: 12px; width: auto; }
+  #bar { display: flex; gap: 4px 14px; align-items: center; flex-wrap: wrap; } #where { flex: 1; min-width: 220px; }
+  #block .who { font-size: 15px; font-weight: 700; } #block .big { font-size: 16px; }
+  #guide { display: flex; flex-direction: column; } #guide .row { margin-bottom: 5px; }
+  #browseList { flex: 1; min-height: 0; max-height: none; overflow: auto; }
+  #browseList table, #squads table { font-size: 11.5px; } #browseList td, #browseList th { padding: 2px 6px; white-space: nowrap; }
+  #browseList thead th { position: sticky; top: 0; background: var(--surface-1); z-index: 1; font-size: 10px; cursor: pointer; user-select: none; }
+  #browseList .name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+  th[aria-sort="descending"]::after { content: " \25BE"; } th[aria-sort="ascending"]::after { content: " \25B4"; } .ch-tip { display: none; }
+  .put { width: 20px; height: 20px; padding: 0; border-radius: 50%; line-height: 1; font-size: 14px; }
+  .chip-btn { padding: 2px 8px; }
+  #squads table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  #squads th, #squads td { padding: 0 4px; text-align: left; vertical-align: top; font-size: 10.5px; line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #squads tr > :first-child { width: 88px; color: var(--text-muted); font-weight: 400; } #squads td.last, #squads th.last { background: var(--surface-2); } #squads .you { background: var(--pos-band); }
+  #squads thead th { font-weight: 700; }
+  .got { display: flex; justify-content: space-between; gap: 3px; border-radius: 3px; margin-bottom: 1px; padding: 0 4px; font-size: 10px; line-height: 11px; } .got span { overflow: hidden; text-overflow: ellipsis; } .got i { font-style: normal; font-weight: 400; opacity: .75; }
+  @media (min-height: 780px) { .got { font-size: 11px; line-height: 14px; } #squads th, #squads td { font-size: 11.5px; line-height: 16px; } }
+  #toast { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100% - 28px)); z-index: 50; background: var(--text-primary); color: var(--page-plane); border-radius: 10px; padding: 9px 13px; font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  #toast[hidden] { display: none; }
+  body { height: 100vh; min-width: 1100px; overflow-y: hidden; grid-template: "bar bar bar" auto "block guide coach" minmax(0, 1fr) "squads squads coach" auto / 320px minmax(0, 1fr) 340px; }
+  #bar { grid-area: bar; } #block { grid-area: block; overflow: auto; } #guide { grid-area: guide; } #coach { grid-area: coach; overflow: auto; } #squads { grid-area: squads; }
+</style>
+</head>
+<body>
+<section class="panel" id="bar">
+  <span id="where"></span>
+  <span class="row">{% for key, name in coach.levels.items() %}<span class="lv lv-{{ key }}" title="{{ says[key] }}">{{ name }}</span>{% endfor %}</span>
+  <span class="row"><button class="btn" id="undo" type="button">Undo last sale</button><button class="btn danger" id="reset" type="button">Reset auction</button></span>
+</section>
+<section class="panel" id="block" aria-label="On the block"></section>
+<section class="panel" id="guide" aria-label="Player guide">
+  <div class="row"><h2 style="margin:0;">Player guide</h2><input class="search-box" id="search" type="search" placeholder="Player or club" aria-label="Search by player or club" style="width:130px;"><span class="row" id="positions" role="group" aria-label="Position" style="margin:0;"></span></div>
+  <div class="row" id="colours" role="group" aria-label="Colour at his likeliest price"></div>
+  <div id="browseList"></div>
+</section>
+<section class="panel" id="coach" aria-label="Live coach">
+  <h2>Live coach</h2><ul id="tips"></ul>
+  <div id="ideas"></div>
+  <h3>Last sales</h3><ul id="feed"></ul>
+</section>
+<section class="panel" id="squads" aria-label="The room"></section>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+{% include "page.js" %}
+</script>
+<script>
+const PLAN = {{ coach | tojson }}, POOL = {{ pool | tojson }}, MANAGERS = {{ managers | tojson }}, USER = {{ user | tojson }};
+{% include "simulator.js" %}
+</script>
+</body>
+</html>
