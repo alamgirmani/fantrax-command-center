@@ -22,14 +22,15 @@ tested it.
 ## B. Learned from the data on every build (nothing to approve)
 
 What money buys; the price tiers; how the price falls with nomination and with better players left; how much the room's
-view and past prices count; how much a price says about a player; the weeks a player goes on to play; keepers sold and
+view and past prices count; how much a price says about a player; how far
+players land from what is expected of them, by their games on file (from everybody, bought or not); the weeks a player goes on to play; keepers sold and
 held; each manager's leans; the form model's four weights.
 
 ## C. Auction
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 1 | Chance to beat the price: Value, Right, Small doubt, Warning | 55%, 45%, 35%, 25% | picked |
+| 1 | Chance to beat the price: Right, Small doubt, Warning | 45%, 35%, 25% | picked; Value (55%) went into Right on 2026-12-25: past buys of either beat their price about as often |
 | 2 | Chance that makes anybody Epic | 80% | picked |
 | 3 | Epic also for a player likelier than this to give a star's season | 50% | picked |
 | 4 | How far over his fair price before the colour drops (share of past overpays) | 25%, 50%, 90% | picked |

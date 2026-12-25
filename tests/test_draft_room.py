@@ -7,7 +7,7 @@ import pytest
 from kbp.analytics import auction_ladder as al
 from kbp.analytics import auction_prices as ap
 from kbp.render.jinja_env import ENV
-from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, TEAMS
+from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
 tab = importlib.import_module("kbp.render.tabs.draft_room")
 
@@ -38,15 +38,17 @@ def _simulator(board):
         {"id": r["pid"], "player": f"Player {r['pid']}", "team": "ARS", "pos": r["pos"]} for r in board["players"]
     ]
     players.append({"id": "new", "player": "New </script> Signing", "team": "MCI", "pos": "F"})
-    return tab.simulator(tab.coach_for(board, None), players, ["m1", "m0"], "m0")
+    some = {"n": 4, "beat": 1, "star": 1, "steady": 2}
+    new = {"low": 2, "middle": 9, "high": 44, "most": 300, **some, "cheap": some, "dear": some}
+    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m1", "m0"], "m0")
 
 
-def test_only_players_with_games_to_project_from_can_be_named():
+def test_everybody_on_the_list_can_be_named():
     live = {
         "a": {"name": "A", "team": "X", "pos": "M", "points": 9.0},
         "b": {"name": "B", "team": "X", "pos": "G", "points": 0},
     }
-    assert tab.pool(live) == [{"id": "a", "player": "A", "team": "X", "pos": "M"}]
+    assert tab.pool(live)[1:] == [{"id": "b", "player": "B", "team": "X", "pos": "G"}] and len(tab.pool(live)) == 2
 
 
 def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
@@ -76,5 +78,21 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         assert first in sim.locator("#squads").inner_text()
         sim.locator("#undo").click()
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 1000, []]] and inner.evaluate("STATE.current") == first
+        # the report opens by itself once every squad is full
+        fill = """() => { while (MANAGERS.some(m => places(m) > 0)) {
+            putUp((free().find(p => p.pos === 'G' && MANAGERS.some(m => places(m) > 0 && missing(m).includes('G'))) || free()[0]).id);
+            el('winner').value = MANAGERS.find(m => places(m) > 0); el('price').value = 1; sell(); } }"""
+        inner.evaluate(fill)
+        report = sim.locator("#report")
+        assert report.is_visible() and "Every squad side by side" in report.inner_text()
+        assert "chances and not places" in report.inner_text()
+        best = inner.evaluate("chances(MANAGERS.map(squad)).map(c => [c.all.best, c.all.low < c.all.high])")
+        assert sum(b for b, _ in best) == pytest.approx(1) and all(wide for _, wide in best)
+        assert report.locator(".squad").count() == TEAMS and report.locator(".squad .lv").count() == TEAMS * SIZE
+        sim.locator("#report-close").click()
+        sim.locator("#reset").click()
+        assert sim.locator("#report-open").is_disabled()
         sim.locator("#search").fill("signing")
-        assert "No record of him" in sim.locator("#browseList").inner_text() and not errors
+        assert "Unknown" in sim.locator("#browseList").inner_text()
+        sim.locator('#browseList .put[data-id="new"]').click()
+        assert "no colour" in sim.locator("#block").inner_text() and not errors

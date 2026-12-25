@@ -1,0 +1,13 @@
+{% autoescape false %}
+## The {{ r.season }} auction: every squad
+
+{{ r.sold }} players for ${{ r.spent | fmt0 }}. The full page is attached to this run as `auction-report`.
+
+| Manager | All they bought, points a week | Top {{ r.top }} squad | Best eleven, points a week | Top {{ r.top }} eleven | Spent | Against the going price | Past limits | Best buy | Furthest past his limit |
+|---|---|---|---|---|---|---|---|---|---|
+{% for s in r.squads %}| {{ s.manager }} | {{ s.chances["all"].low | fmt0 }} to {{ s.chances["all"].high | fmt0 }} | {{ s.chances["all"].top | pct0 }} | {{ s.chances.eleven.low | fmt0 }} to {{ s.chances.eleven.high | fmt0 }} | {{ s.chances.eleven.top | pct0 }} | {{ s.spent | money }} | {{ s.over | signed_money }} | {{ s.past | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }}{% endif %} | {% if s.dearest %}{{ s.dearest[0].name }} {{ s.dearest[0].bid | money }}{% endif %} |
+{% endfor %}
+
+
+These are chances, not places: one squad's luck is larger than the gaps between squads.
+{% endautoescape %}

@@ -29,6 +29,7 @@ class League:
     next_season: dict[str, dict[str, Any]] = field(default_factory=dict)  # name -> {plays, note}
     skipped_gameweeks: tuple[int, ...] = ()  # played, but never exported (see ADR 0009)
     fantrax_id: str = ""  # Fantrax's leagueId, for the public fxea endpoints
+    status_codes: dict[str, Manager] = field(default_factory=dict)  # an owner's short name in a past players file
 
     @property
     def season_budget(self) -> float:
@@ -98,6 +99,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         next_season={name: _known(d) for name, d in _listed(ov, "next_season").items()},
         skipped_gameweeks=_skipped(cfg),
         fantrax_id=str(cfg.get("fantrax_league_id") or ""),
+        status_codes=_named(cfg.get("status_codes") or {}),
     )
 
 

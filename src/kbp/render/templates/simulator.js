@@ -21,7 +21,11 @@ function fresh() {
   };
 }
 
-const priced = id => PLAN.players[id] || null;
+// A player without a ladder is unknown: no games in the league on file, or next to none. What past ones cost and gave is
+// all there is to go by, and it is told as it is, without a colour.
+const priced = id => PLAN.players[id] || null, NEW = PLAN.unknown;
+const newRange = NEW ? `${usd(NEW.low)}\u2013${Math.round(NEW.high)}` : '';
+const newBuys = (rows, at) => `${rows.beat} of ${rows.n}${at} beat their price`;
 const money = m => STATE.managers[m].money;
 const squad = m => STATE.managers[m].squad;
 const places = m => PLACES - squad(m).length;
@@ -58,7 +62,7 @@ const tier = value => PLAN.tiers.filter(t => value > t).length;
 const betters = p => Math.max(0, rungs(p.pos).filter(r => r >= priced(p.id).rung).length - 1);
 function goingPrice(p, later = 0, better = null) {
   const v = priced(p.id);
-  if (!v || !PLAN.going) return v ? v.exp : 1;
+  if (!v || !PLAN.going) return v ? v.exp : NEW ? NEW.middle : 1;
   const [base, late, ahead] = PLAN.going.beta;
   if (better === null) better = betters(p);
   const moved = v.rung * Math.exp(base + late * Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung)) + ahead * Math.log1p(better));
@@ -97,19 +101,25 @@ function bidders(p, price = goingPrice(p)) {
 const level = (v, price) => v ? v.bands.find(([, upTo]) => upTo === null || Math.max(Math.round(price), 1) <= upTo)[0] : 'risk';
 const ladder = (v, price) => v.bands.map(([key, upTo], i) => `<span class="lv step lv-${key}${level(v, price) === key ? ' at' : ''}" title="${PLAN.levels[key]}">${usd(upTo || (i ? v.bands[i - 1][1] : 0) + 1)}${upTo ? '' : '+'}</span>`).join('');
 // The most to pay before the odds turn against you.
-const limit = v => Math.max(0, ...v.bands.filter(([key]) => ['epic', 'value', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
+const limit = v => Math.max(0, ...v.bands.filter(([key]) => ['epic', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // A price in the colour he has at it, or a dash where nobody as dear as him has been named or the moment has passed.
 const pill = (v, price) => price === null ? '&mdash;' : `<span class="lv lv-${level(v, price)}" title="${PLAN.levels[level(v, price)]}">${usd(Math.max(price, 1))}</span>`;
 const namedAt = (p, pick) => pick <= picks() || pick / PLAN.total > latest(priced(p.id).rung) ? null : likelyPrice(p, pick - picks() - 1);
 
-// The points of the best legal eleven, as auction_sim.eleven has it: a keeper and ten outfielders.
-function eleven(rows) {
-  const used = {D: 0, M: 0, F: 0}, best = [...rows].sort((a, b) => b.points - a.points);
-  let total = 0, left = 10;
-  best.forEach(r => { const at = r.pos[0]; if (at in used && used[at] < XI[at][1] && left) { used[at]++; left--; total += r.points; } });
-  return total + ((best.find(r => r.pos[0] === 'G') || {}).points || 0);
+// What to expect a week of a player at the price he fetched, as auction_ladder.expected has it, and how far such players
+// land from it (auction_ladder.miss). Without a record, what past newcomers gave.
+const E = PLAN.expects;
+const gives = (s, price = s.price) => { const v = priced(s.id); return !v ? PLAN.newcomer.average : E ? E.base + E.margin * v.margin + E.price * (price / 100) ** E.buys.bend : v.week; };
+const misses = s => { const v = priced(s.id); return v && E ? Math.exp(E.miss[0] + E.miss[1] * Math.log1p(v.games)) : PLAN.newcomer.spread; };
+// The best legal eleven of a squad: the fewest of each line first, then the best of the rest within the caps. Without a
+// keeper it is ten men.
+function side(rows) {
+  const best = [...rows].sort((a, b) => gives(b) - gives(a)), chosen = LINES.flatMap(q => best.filter(s => s.pos[0] === q).slice(0, XI[q][0]));
+  best.forEach(s => { const q = s.pos[0]; if (!chosen.includes(s) && q !== 'G' && chosen.filter(c => c.pos[0] !== 'G').length < PLAN.xi - 1 && chosen.filter(c => c.pos[0] === q).length < XI[q][1]) chosen.push(s); });
+  return chosen;
 }
+const eleven = rows => sum(side(rows).map(s => gives(s)));
 // What a set of sales cost against what such players were going for at the time, and against what they are good for.
 function paying(sales) {
   const told = sales.filter(s => 'going' in s), past = told.filter(s => s.price > Math.max(s.good, 1));
@@ -119,15 +129,15 @@ function paying(sales) {
 // The room: a column for each manager, their squad by line and the dearest first.
 function drawSquads() {
   const up = block(), odds = up ? Object.fromEntries(bidders(up).map(r => [r.m, r])) : {}, buyer = STATE.log[0] && STATE.log[0].winner;
-  const all = MANAGERS.map(m => ({m, pay: paying(squad(m)), need: missing(m), xi: eleven(squad(m).filter(s => priced(s.id)).map(s => ({pos: s.pos, points: priced(s.id).week})))}));
+  const all = MANAGERS.map(m => ({m, pay: paying(squad(m)), need: missing(m), xi: eleven(squad(m))}));
   const line = (name, title, cell) => `<tr><td title="${title}">${name}</td>${all.map(r => `<td class="${r.m === USER ? 'you' : r.m === buyer ? 'last' : ''}">${cell(r)}</td>`).join('')}</tr>`;
-  const got = s => { const v = priced(s.id), key = v ? level(v, s.price) : 'note'; return `<div class="got lv-${key}" style="background:var(--lv);color:${['doubt', 'warning'].includes(key) ? '#2c2a00' : '#fff'};" title="#${s.n} ${text(s.player)}, ${s.pos[0]}. ${v ? `${PLAN.levels[key]}: ${usd(s.price)}, going for about ${usd(s.going)} then, good up to ${usd(s.good)}` : 'No record of him in the data'}"><span><i>${s.pos[0]}</i> ${text(last(s.player))}</span><b>${Math.round(s.price)}</b></div>`; };
+  const got = s => { const v = priced(s.id), key = v ? level(v, s.price) : 'note'; return `<div class="got lv-${key}" style="background:var(--lv);color:${['doubt', 'warning'].includes(key) ? '#2c2a00' : '#fff'};" title="#${s.n} ${text(s.player)}, ${s.pos[0]}. ${v ? `${PLAN.levels[key]}: ${usd(s.price)}, going for about ${usd(s.going)} then, good up to ${usd(s.good)}` : 'Unknown: no games in the league on file, or next to none'}"><span><i>${s.pos[0]}</i> ${text(last(s.player))}</span><b>${Math.round(s.price)}</b></div>`; };
   el('squads').innerHTML = `<table class="fixed"><thead><tr><th>The room</th>${all.map(r => `<th class="${r.m === USER ? 'you' : r.m === buyer ? 'last' : ''}" title="${text(r.m)}">${text(r.m)}</th>`).join('')}</tr></thead><tbody>${[
     line('Left / can pay', 'Money left, and the most they can pay for one player with $1 for every other place', r => `<b>${usd(money(r.m))}</b> / ${usd(most(r.m))}`),
     line('Places / needs', 'Places left, and the starters they still have to find', r => `${places(r.m)}${r.need.length ? ' / ' + LINES.map(q => [q, r.need.filter(x => x === q).length]).filter(([, n]) => n).map(([q, n]) => (n > 1 ? n : '') + q).join(' ') : ''}`),
     line('Over price', 'Paid over (+) or under what such players were going for at the time', r => r.pay.n ? signed(r.pay.over) : '&mdash;'),
     line('Past limits', 'Paid past what their players are good for, and for how many of them', r => r.pay.past ? `${usd(r.pay.by)} (${r.pay.past} of ${r.pay.n})` : r.pay.n ? '$0' : '&mdash;'),
-    line('Best eleven', 'Points a week the best eleven so far should give, without players nobody has a record of', r => squad(r.m).length ? r.xi.toFixed(1) : '&mdash;'),
+    line('Eleven / all', 'Points a week to expect of the best eleven so far, and of everybody bought', r => squad(r.m).length ? `<b>${r.xi.toFixed(0)}</b> / ${sum(squad(r.m).map(s => gives(s))).toFixed(0)}` : '&mdash;'),
     up ? line('If you pass', 'The chance that they buy the player on the block if you do not', r => r.m === USER ? '' : odds[r.m] ? `<span title="${text(odds[r.m].why.join(', '))}"><b>${Math.round(100 * odds[r.m].chance)}%</b> ${text(odds[r.m].why[0] || '')}</span>` : 'cannot pay') : '',
     line('Squad', 'By line, the dearest first, each in the colour he has at the price paid', r => LINES.flatMap(q => squad(r.m).filter(s => s.pos[0] === q).sort((a, b) => b.price - a.price)).map(got).join('')),
   ].join('')}</tbody></table>`;
@@ -144,8 +154,10 @@ function pastBuys(price) {
 function drawBlock() {
   const p = block(), v = p && priced(p.id), was = el('winner') && el('winner').value;
   if (!p) { el('block').innerHTML = '<h2>On the block</h2><p class="meta">Nobody yet. Press + beside a player in the guide, or an idea of the coach.</p>'; return; }
-  const about = v ? `<p>Good up to <b class="big">${usd(limit(v))}</b> &nbsp;Should go for <b class="big">${usd(goingPrice(p))}</b> <span class="meta">30 picks on ${usd(goingPrice(p, 30))}</span></p><p id="verdict"></p>` : '<p><b>No record of him in the data:</b> there is nothing to judge a price by.</p><p id="verdict"></p>';
-  const facts = v ? [`${v.week.toFixed(1)} points a week. ${text(v.seasons)}.`, v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`, v.check.length && `<b>Worth checking:</b> ${said(v.check)}`, pastBuys(goingPrice(p))].filter(Boolean) : [];
+  const about = v ? `<p>Good up to <b class="big">${usd(limit(v))}</b> &nbsp;Should go for <b class="big">${usd(goingPrice(p))}</b> <span class="meta">30 picks on ${usd(goingPrice(p, 30))}</span></p><p id="verdict"></p>` : `<p>${badge('note', 'Unknown')} No games in the league on file, or next to none.</p><p id="verdict"></p>`;
+  const facts = v ? [`${v.week.toFixed(1)} points a week. ${text(v.seasons)}.`, v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`, v.check.length && `<b>Worth checking:</b> ${said(v.check)}`, pastBuys(goingPrice(p))].filter(Boolean)
+    : NEW ? [`<b>${NEW.n} players new to the league</b> were bought in past drafts: half of them for ${newRange.replace('\u2013', ' to $')}, the dearest for ${usd(NEW.most)}.`,
+      `${NEW.steady} gave ${PLAN.steady}+ points a week and ${NEW.star} gave ${PLAN.star}+. ${newBuys(NEW.cheap, ` for ${usd(PLAN.cheap)} or less`)}, ${newBuys(NEW.dear, ' for more')}.`, 'He gets no colour: so few buys do not tell good from bad.'] : [];
   el('block').innerHTML = `<div><span class="who">${text(brief(p.player))}</span> <span class="meta">${text(p.pos)} &middot; ${text(p.team)}${v ? ` &middot; ${text(v.grade)}${v.career && v.career.stage ? ', ' + v.career.stage : ''}` : ''}</span></div>${about}
     <div class="row" style="margin:5px 0;"><select class="sel" id="winner" aria-label="Who won him" style="flex:1;min-width:0;">${MANAGERS.map(m => `<option value="${text(m)}"${m === was ? ' selected' : ''}>${text(m)}</option>`).join('')}</select>
     <input class="text-input" id="price" type="number" min="1" placeholder="Price $" aria-label="Price" style="width:72px;"><button class="btn primary" id="sell" type="button">Sold</button><button class="btn" id="clear" type="button" title="Take him off the block" aria-label="Take him off the block">&times;</button></div>
@@ -155,7 +167,11 @@ function drawBlock() {
 // The colour of the price being typed, or of what he should go for.
 function judge() {
   const p = block(), v = p && priced(p.id), bid = parseFloat(el('price').value) || 0;
-  if (!v) return;
+  if (!v) {
+    const like = NEW && (bid > PLAN.cheap ? NEW.dear : NEW.cheap);
+    el('verdict').innerHTML = bid && like && like.n ? `At ${usd(bid)}: ${newBuys(like, bid > PLAN.cheap ? ` new players over ${usd(PLAN.cheap)}` : ` new players for ${usd(PLAN.cheap)} or less`)}.` : '';
+    return;
+  }
   const at = bid || goingPrice(p), over = bid - limit(v);
   el('verdict').innerHTML = `${ladder(v, at)} ${badge(level(v, at))}${bid ? ` ${over > 0 ? `${usd(over)} past his limit` : 'within his limit'}` : ''}`;
 }
@@ -218,16 +234,18 @@ function drawGuide() {
   const words = plain(show.words).split(' ').filter(Boolean), left = sum(MANAGERS.map(m => Math.max(places(m), 0)));
   const turns = Object.fromEntries(free().filter(p => priced(p.id)).sort((a, b) => priced(b.id).rung - priced(a.id).rung).map((p, i) => [p.id, i]));
   const found = free().filter(p => p.pos.startsWith(show.pos)).filter(p => { const name = plain(p.player + ' ' + p.team); return words.every(w => name.includes(w)); })
-    .map(p => { const v = priced(p.id), now = v ? likelyPrice(p, turns[p.id]) : 0; return {p, v, now, key: v ? level(v, now) : ''}; })
-    .sort((a, b) => b.now - a.now || (b.v ? b.v.week : 0) - (a.v ? a.v.week : 0)).slice(0, words.length || show.pos ? Infinity : left);
+    .map(p => { const v = priced(p.id), now = v ? likelyPrice(p, turns[p.id]) : 0; return {p, v, now, key: v ? level(v, now) : 'new'}; })
+    .sort((a, b) => b.now - a.now || (b.v ? b.v.week : 0) - (a.v ? a.v.week : 0) || a.p.player.localeCompare(b.p.player))
+  // the likeliest to be sold, as many as there are places, and the unknown behind their own button
+  const shown = words.length || show.pos ? found : [...found.filter(x => x.v).slice(0, left), ...(show.colour === 'new' ? found.filter(x => !x.v) : [])];
   const chip = (on, data, name) => `<button type="button" class="chip-btn${on ? ' on' : ''}" ${data} aria-pressed="${on}">${name}</button>`;
   el('positions').innerHTML = [['', 'All'], ...LINES.map(q => [q, q])].map(([q, name]) => chip(show.pos === q, `data-pos="${q}"`, name)).join('');
-  el('colours').innerHTML = [['', 'All'], ...PLAN.order.map(key => [key, badge(key)])].map(([key, name]) => chip(show.colour === key, `data-colour="${key}"`, `${name} ${key ? found.filter(x => x.key === key).length : found.length}`)).join('');
+  el('colours').innerHTML = [['', 'All'], ...PLAN.order.map(key => [key, badge(key)]), ['new', badge('note', 'Unknown')]].map(([key, name]) => chip(show.colour === key, `data-colour="${key}"`, `${name} ${key === 'new' ? found.filter(x => !x.v).length : shown.filter(x => key ? x.key === key : words.length || show.pos || x.v).length}`)).join('');
   const later = PLAN.picks.filter(n => n > picks());
   const heads = ['', 'Player', '#Likeliest', '#Now', ...later.map(n => `#Pick ${n}`), 'Worth up to', '#Points', 'Grade', 'Career', 'Seasons (price)', 'To know'];
   const cells = ({p, v, now}) => v ? [pill(v, now), pill(v, goingPrice(p)), ...later.map(n => pill(v, namedAt(p, n))), ladder(v, now), v.week.toFixed(1), text(v.grade), career(v), text(v.seasons), text([...v.avoid, ...v.check].join('; '))]
-    : [...Array(heads.length - 3).fill('&mdash;'), 'No record of him in the data'];
-  const list = el('browseList'), rows = found.filter(x => !show.colour || x.key === show.colour);
+    : [newRange ? `<span class="meta">if bought</span> ${newRange}` : '&mdash;', ...Array(heads.length - 4).fill('&mdash;'), 'Unknown: no games in the league on file, or next to none'];
+  const list = el('browseList'), rows = shown.filter(x => !show.colour || x.key === show.colour);
   const sorted = list.querySelector('th[aria-sort]'), was = sorted && [sorted.dataset.head, sorted.getAttribute('aria-sort')], at = [list.scrollLeft, list.scrollTop];
   list.innerHTML = rows.length ? `<table class="data-table"><thead><tr>${heads.map(h => `<th data-head="${h}"${h[0] === '#' ? ' class="num"' : ''}>${h.replace('#', '')}</th>`).join('')}</tr></thead><tbody>${rows.map(x => `<tr data-id="${text(x.p.id)}"><td><button class="btn primary put put-up" data-id="${text(x.p.id)}" type="button" title="Put him on the block" aria-label="Put ${text(x.p.player)} on the block">+</button></td><td class="name" title="${text(x.p.player)}"><b>${text(brief(x.p.player))}</b> <span class="meta">${text(x.p.pos)} ${text(x.p.team)}</span></td>${cells(x).map((c, i) => `<td${heads[i + 2][0] === '#' ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="meta">Nobody like that is left.</p>';
   if (was && rows.length) {  // the heading he was sorted by, the way it was
@@ -241,10 +259,12 @@ function draw() {
   board.at = -1;
   const pay = paying(STATE.log), left = sum(MANAGERS.map(money)), open = sum(MANAGERS.map(m => Math.max(places(m), 0)));
   el('where').innerHTML = `<b>${picks()} of ${PLAN.total} sold.</b> You: <b>${usd(money(USER))}</b>, ${many(places(USER), 'place')}, up to <b>${usd(most(USER))}</b> for one player. <span class="meta">The room: ${pay.n ? `${signed(pay.over)} against the going price, ` : ''}${open ? `${usd(left / open)} left for each place` : 'full'}.</span>`;
-  el('undo').disabled = !picks();
+  el('undo').disabled = el('report-open').disabled = !picks();
   el('feed').innerHTML = STATE.log.slice(0, 3).map(s => `<li>#${s.n} ${text(short(s.player))} to ${s.winner === USER ? 'you' : text(s.winner)}, <b>${usd(s.price)}</b>${'going' in s ? ` <span class="meta">(going for ${usd(s.going)}, good up to ${usd(s.good)})</span>` : ''}</li>`).join('') || '<li class="meta">Nothing sold yet.</li>';
   drawBlock(); drawSquads(); drawTips(); drawIdeas(); drawGuide();
 }
+
+{% include "simulator_report.js" %}
 
 let timer = null;
 function toast(html) {
@@ -260,13 +280,14 @@ function sell() {
   if (!(price >= 1)) { toast('<b>Not recorded.</b> Type the price he went for first.'); el('price').focus(); return; }
   if (places(winner) <= 0) { toast(`<b>Not recorded.</b> ${text(winner)} already has ${PLACES} players. Check the winner.`); return; }
   if (price > most(winner)) { toast(`<b>Not recorded.</b> ${text(winner)} can pay ${usd(most(winner))} at most, with $1 for every other place. Check the price and the winner.`); return; }
-  const sale = {n: picks() + 1, id: p.id, player: p.player, pos: p.pos, winner, price, ...(v ? {going: goingPrice(p), good: limit(v)} : {})};
+  const sale = {n: picks() + 1, id: p.id, player: p.player, pos: p.pos, winner, price, could: places(USER) > 0 && most(USER) > price, ...(v ? {going: goingPrice(p), good: limit(v)} : {})};
   p.sold = true;
   STATE.managers[winner].money -= price;
   squad(winner).push(sale);
   STATE.log.unshift(sale);
   STATE.current = null;
   draw();
+  if (MANAGERS.every(m => places(m) <= 0)) { openReport(); return; }
   toast(`<b>${text(brief(p.player))}</b> to ${winner === USER ? 'you' : text(winner)} for ${usd(price)}. ${winner !== USER ? (places(winner) ? `They can now pay ${usd(most(winner))} at most.` : 'Their squad is full: one bidder fewer.') : v && price > limit(v) ? `That is ${usd(price - limit(v))} past his limit.` : ''}`);
 }
 function undo() {
@@ -287,6 +308,9 @@ document.addEventListener('click', e => {
   else if (b.id === 'sell') sell();
   else if (b.id === 'clear') { STATE.current = null; draw(); }
   else if (b.id === 'undo') undo();
+  else if (b.id === 'report-open') openReport();
+  else if (b.id === 'report-close') el('report').hidden = true;
+  else if (b.id === 'report-print') print();
   else if (b.id === 'reset') { if (confirm('Start the auction again? Every sale so far is lost.')) { fresh(); draw(); } }
   else if ('pos' in b.dataset) { show.pos = b.dataset.pos; drawGuide(); }
   else if ('colour' in b.dataset) { show.colour = b.dataset.colour; drawGuide(); }
