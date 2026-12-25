@@ -7,7 +7,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
-- **A report on every squad once the auction is over** (`kbp auction-report`, and the `auction-report` workflow to run by
+- **The simulator ends with a report** (Draft Room). After the last sale it opens by itself, and a button shows it sooner:
+  every squad ranked by its best eleven, what each paid against the going prices and past its players' limits, strongest
+  and weakest line, best and dearest buys, whom you could have had, and the best players left unsold. It prints to a PDF.
+- **The same report for the real auction** (`kbp auction-report`, and the `auction-report` workflow to run by
   hand). It takes the finished auction from Fantrax and judges each squad by what was known on the day: its best eleven,
   what it paid against the going prices and past its players' limits, its strongest and weakest line, best and dearest
   buys, and the best players left unsold. It also says how well the order of past reports held.

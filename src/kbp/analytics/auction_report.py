@@ -42,18 +42,14 @@ def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
 
 
 def side(squad: Sequence[Row]) -> list[Row]:
-    """The best legal eleven of a squad: a keeper and ten outfielders, the fewest of each line first."""
+    """The best legal eleven of a squad: a keeper and ten outfielders, the fewest of each line first. Without a keeper it
+    is ten men."""
     best = sorted(squad, key=lambda b: -b["week"])
-    chosen = [b for q in LINES for b in [x for x in best if x["pos"] == q][: FEWEST[q]]]
-    for b in best:
-        used = sum(c["pos"] == b["pos"] for c in chosen)
-        if (
-            b not in chosen
-            and used < auction_prices.CAPS.get(b["pos"], 0)
-            and len(chosen) < auction_prices.OUTFIELD + 1
-        ):
-            chosen.append(b)
-    return chosen
+    lines = {q: [b for b in best if b["pos"] == q] for q in LINES}
+    chosen = [b for q in LINES for b in lines[q][: FEWEST[q]]]
+    spare = [b for q, most in auction_prices.CAPS.items() for b in lines[q][FEWEST[q] : most]]
+    open_places = auction_prices.OUTFIELD - sum(b["pos"] != "G" for b in chosen)
+    return chosen + sorted(spare, key=lambda b: -b["week"])[:open_places]
 
 
 def _past(buy: Row) -> float:

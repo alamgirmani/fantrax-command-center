@@ -7,7 +7,7 @@ import pytest
 from kbp.analytics import auction_ladder as al
 from kbp.analytics import auction_prices as ap
 from kbp.render.jinja_env import ENV
-from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, TEAMS
+from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
 tab = importlib.import_module("kbp.render.tabs.draft_room")
 
@@ -78,6 +78,17 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board):
         assert first in sim.locator("#squads").inner_text()
         sim.locator("#undo").click()
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 1000, []]] and inner.evaluate("STATE.current") == first
+        # the report opens by itself once every squad is full
+        fill = """() => { while (MANAGERS.some(m => places(m) > 0)) {
+            putUp((free().find(p => p.pos === 'G' && MANAGERS.some(m => places(m) > 0 && missing(m).includes('G'))) || free()[0]).id);
+            el('winner').value = MANAGERS.find(m => places(m) > 0); el('price').value = 1; sell(); } }"""
+        inner.evaluate(fill)
+        report = sim.locator("#report")
+        assert report.is_visible() and "Every squad side by side" in report.inner_text()
+        assert report.locator(".squad").count() == TEAMS and report.locator(".squad .lv").count() == TEAMS * SIZE
+        sim.locator("#report-close").click()
+        sim.locator("#reset").click()
+        assert sim.locator("#report-open").is_disabled()
         sim.locator("#search").fill("signing")
         assert "Unknown" in sim.locator("#browseList").inner_text()
         sim.locator('#browseList .put[data-id="new"]').click()

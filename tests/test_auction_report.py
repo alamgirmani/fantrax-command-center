@@ -48,6 +48,7 @@ def test_the_best_eleven_is_a_side_that_may_be_fielded():
     chosen = ar.side(squad)
     assert {q: sum(b["pos"] == q for b in chosen) for q in ar.LINES} == {"G": 1, "D": 3, "M": 4, "F": 3}
     assert {"pos": "G", "week": 9} in chosen
+    assert len(ar.side([b for b in squad if b["pos"] != "G"])) == 10  # nobody stands in for a keeper
 
 
 def test_a_new_leagues_teams_and_players_are_read_from_its_info(season):

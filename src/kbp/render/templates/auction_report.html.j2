@@ -27,7 +27,7 @@
 {% endfor %}
 </tbody></table></div>
 {% if r.held %}
-  <p class="card-sub" style="margin-top:10px;"><b>How far to trust the order:</b> set against what the squads went on to give, the same ranking matched{% for h in r.held %} {{ "%.2f" | format(h.match) }} in {{ h.season }}{{ "," if not loop.last else "." }}{% endfor %} 1 is the same order, 0 no better than chance. The elevens are close together, so read a place or two as a tie.</p>
+  <p class="card-sub" style="margin-top:10px;"><b>How far to trust the order:</b> set against what the squads went on to give, the same ranking matched{% for h in r.held %} {{ "%.2f" | format(h.match) }} in {{ h.season }}{{ "," if not loop.last else "." }}{% endfor %} 1 is the same order, 0 no better than chance, below 0 the wrong way round. The elevens are close together, so read a place or two as a tie.</p>
 {% endif %}
   <p class="card-sub">{% for key, words in says.items() %}<span class="lv lv-{{ key }}">&nbsp;</span>{{ words }}{{ "; " if not loop.last else ". " }}{% endfor %}<span class="lv lv-note">&nbsp;</span>no record of him. An outline marks the best eleven; point at a player for the numbers.</p>
 </section>
