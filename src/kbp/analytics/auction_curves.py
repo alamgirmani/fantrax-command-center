@@ -40,7 +40,8 @@ SHOWN: Final = 10  # players in each list
 EXAMPLES: Final = 3
 RUN: Final = 15  # picks averaged together where the points are drawn by pick
 STAGE: Final = 30  # picks in each stage of the table
-AT: Final = (1, 15, 30, 45, 60, 90, 120, 150)  # the picks the card gives prices for
+BIG: Final = 200  # a price only stars fetch
+FEWEST: Final = 3  # sales an average is drawn from
 GROUPS: Final = (
     ("dear_star", "High cost, great return"),
     ("dear_fair", "High cost, steady return"),
@@ -230,11 +231,26 @@ def _against(buys: Sequence[Row], model: Row) -> list[Row]:
     return [{**b, "over": b["points"] - usually(model, b["bid"])} for b in buys]
 
 
+def _running(buys: Sequence[Row], last: int) -> list[list[float]]:
+    """[pick, average price] of the sales within half a RUN of each pick, where there are FEWEST of them."""
+    near = lambda n: [b["bid"] for b in buys if abs(b["pick"] - n) <= RUN // 2]  # noqa: E731
+    return [[n, float(np.mean(bids))] for n in range(1, last + 1) if len(bids := near(n)) >= FEWEST]
+
+
+def _split(mine: Sequence[Row], last: int) -> Row:
+    """The prices of a draft as it went, the stars (BIG or more) apart from everybody else. One line for both would run
+    through the gap between them, where hardly anybody was sold."""
+    stars, rest = [b for b in mine if b["bid"] >= BIG], [b for b in mine if b["bid"] < BIG]
+    return {
+        "stars": {"line": _running(stars, last), "n": len(stars), "paid": _average(stars, "bid"), "last": max((b["pick"] for b in stars), default=0)},
+        "rest": {"line": _running(rest, last), "n": len(rest), "paid": _average(rest, "bid")},
+    }  # fmt: skip
+
+
 def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
-    """One draft's curve with its price at each pick of AT, and its own buys averaged in runs and stages."""
+    """What the card shows of one draft: its prices as it went, and how its picks did in runs and in stages."""
     mine = [b for b in buys if b["season"] == curve["season"]]
-    at = [price if n <= curve["last"] else None for n, price in zip(AT, price_at(curve, AT), strict=True)]
-    return {**curve, "at": at, "runs": _spans(mine, RUN), "stages": _spans(mine, STAGE)}
+    return {**curve, "split": _split(mine, curve["last"]), "runs": _spans(mine, RUN), "stages": _spans(mine, STAGE)}
 
 
 def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> Row | None:
@@ -248,7 +264,7 @@ def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], name
     buys = _against(buys, model)
     return {
         "curves": [_drawn(c, buys) for c in curves],
-        "at": AT, "run": RUN, "buys": buys, "seasons": seasons, "rate": model,
+        "big": BIG, "run": RUN, "buys": buys, "seasons": seasons, "rate": model,
         "groups": [_group_row(*g, buys, seasons) for g in GROUPS], "managers": _managers(buys),
         "jumps": _jumps(buys, seasons),
         "dear": DEAR, "cheap": CHEAP, "jump": JUMP, "star": STAR, "starter": STARTER,

@@ -7,6 +7,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **The price by pick has two lines** (Auction): the stars, at $200 or more, and everybody else, each the average of what was
+  really paid around that pick. The single fitted curve ran between the two, where hardly anybody was sold: in the
+  opening of 2024-25 only 9 of 30 players went for within a quarter of it.
 - **Costs reset to what the managers really pay** (`kbp.analytics.auction_paid`). The going prices added up to 11-16% less than
   the room spent, and players it had long paid well for were far too cheap. They now go by the club, the highest price
   ever paid and the points themselves, are fitted to the dollars, and learn from all three auctions, the first for a quarter

@@ -728,7 +728,6 @@ def _told(careers: Mapping[str, Row], grades: Mapping[str, Row], ladders: Mappin
 
 
 ZONES: Final = (1, 25, 60, 200, 260, 320)  # the prices, each up to the next, whose past buys are told together
-BIG: Final = 200  # a price only stars fetch
 
 
 def _gave(came: Sequence[float], low: int, high: float) -> Row:
@@ -779,9 +778,9 @@ def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
 
 
 def last_big(drafts: Sequence[Row]) -> dict[str, int]:
-    """{season: the pick at which its last player at BIG or more was sold}."""
+    """{season: the pick at which its last player at auction_curves.BIG or more was sold}."""
     out: dict[str, int] = {}
-    for d in (d for d in drafts if d["bid"] >= BIG):
+    for d in (d for d in drafts if d["bid"] >= auction_curves.BIG):
         out[d["season"]] = max(out.get(d["season"], 0), d["pick"])
     return out
 
@@ -815,7 +814,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "total": teams * size, "size": size, "xi": OUTFIELD + 1, "budget": budget, "going": model, "tiers": learned["model"]["tiers"] if learned else [],
         "players": {r["pid"]: {"walk": r["walk_away"], "exp": r["exp_price"], "rung": r["rung"],
                                 "week": r["points"] / projection.PAST_WEEKS, "margin": r["margin"] / projection.PAST_WEEKS, "games": r["games"]} for r in rows},
-        "star": auction_curves.STAR, "steady": auction_grades.STEADY, "cheap": auction_curves.CHEAP, "big": BIG, **facts,
+        "star": auction_curves.STAR, "steady": auction_grades.STEADY, "cheap": auction_curves.CHEAP, "big": auction_curves.BIG, **facts,
     }  # fmt: skip
 
 
