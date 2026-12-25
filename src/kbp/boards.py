@@ -17,6 +17,7 @@ from kbp.analytics import (
     auction_kept,
     auction_prices,
     auction_sim,
+    auction_split,
     before_lock,
     behaviour_board,
     edge_form,
@@ -116,8 +117,12 @@ def auction_inputs(s: Season) -> dict[str, Any]:
     past = history_science.PAST.items()
     seasons = {season: pts for season, code in past if (pts := loaders.load_season_players(code))}
     seasons[history_science.CURRENT] = {pid: (r["pos"], r["pts"]) for pid, r in current.items()}
+    now = {pid: r["team"] for pid, r in current.items()}
+    clubs = {k: {pid: p["club"] for pid, p in loaders.load_season_scorers(code).items()} for k, code in past}
+    clubs |= {history_science.CURRENT: now, auction_prices.next_label(history_science.CURRENT): now}
     return {
         "drafts": loaders.load_drafts(s.league),
+        "clubs": clubs,
         "seasons": seasons,
         "ahead": _projection(s),
         "current": current,
@@ -166,6 +171,16 @@ def auction_kept_board(s: Season) -> dict | None:
     owners = {k: v for k, v in _kept_owners(s).items() if k in weekly}
     told = auction_kept.board(given["drafts"], owners, weekly, _kept_claims(s), _team_averages(s))
     return told and {**told, "going": now if played < projection.PAST_WEEKS else None}
+
+
+def _auction_split(s: Season) -> dict | None:
+    """Where the points are and where the auction's money goes (kbp.analytics.auction_split)."""
+    now = history_science.CURRENT
+    scored = {k: loaders.load_season_scorers(code) for k, code in history_science.PAST.items()}
+    lines = projection.current_lines(s.state).items()
+    scored[now] = {pid: {"name": v["name"], "club": v["team"], "pos": v["pos"], "pts": v["pts"]} for pid, v in lines}
+    weeks = dict.fromkeys(history_science.PAST, projection.PAST_WEEKS) | {now: len(s.state["player_weeks"])}
+    return auction_split.board(loaders.load_drafts(s.league), scored, weeks, s.league.auction_budget)
 
 
 def _auction_prices(s: Season) -> dict | None:
@@ -300,6 +315,12 @@ BOARDS = {
             "auction_habits",
             "kbp.analytics.auction_habits",
             _auction_habits,
+            ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
+        ),
+        Board(
+            "auction_split",
+            "kbp.analytics.auction_split",
+            _auction_split,
             ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
         ),
         Board(

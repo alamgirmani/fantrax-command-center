@@ -1,0 +1,42 @@
+{# Every point scored in a season against the auction's money. `split` is the board of kbp.analytics.auction_split. #}
+<div class="card">
+  <h2>Where the points are, and where the money goes</h2>
+{% if not split %}
+  <p class="card-sub">No season with both an auction and points on file yet.</p>
+{% else %}
+  <p class="card-sub">Every point scored by anybody in the Premier League, bought or not, against what the auction paid. A player counts for the last club and the first position he had that season.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Season</th><th class="num">Points of<br>all players</th><th class="num">A week</th><th class="num">Players<br>bought</th><th class="num">Share of the<br>points bought</th><th class="num">Points the<br>auction left</th><th class="num">Unbought players<br>on {{ split.floor | fmt0 }}+ a week</th><th class="num">Money<br>unspent</th><th>The five dearest clubs</th></tr></thead><tbody>
+{% for s in split.seasons %}
+<tr><td><b>{{ s.season }}</b>{% if s.weeks < 38 %} <span class="muted" style="font-size:11px;">{{ s.weeks }} weeks</span>{% endif %}</td><td class="num">{{ s.points | fmt0 }}</td><td class="num">{{ s.week | fmt0 }}</td><td class="num">{{ s.sold }}</td><td class="num"><b>{{ s.bought | pct0 }}</b></td><td class="num">{{ s.left | fmt0 }}</td><td class="num">{{ s.steady }}</td><td class="num">{{ s.unspent | money }}</td><td>{{ s.dearest.clubs | join(", ") }}: <b>{{ s.dearest.money | pct0 }}</b> of the money, <b>{{ s.dearest.points | pct0 }}</b> of the points</td></tr>
+{% endfor %}
+</tbody></table></div>
+  <div class="chip-row views" role="group" aria-label="Season" style="margin-top:12px;">
+{% for s in split.seasons %}
+    <button type="button" class="chip-btn{{ " on" if loop.first }}" data-view="split-{{ s.season }}" aria-pressed="{{ "true" if loop.first else "false" }}">{{ s.season }}</button>
+{% endfor %}
+  </div>
+{% for s in split.seasons %}
+  <div data-panel="split-{{ s.season }}"{{ "" if loop.first else " hidden" }}>
+    <div class="ch-two">
+      <div>
+        {{ pairs(s.positions, "name", "points", "money", ("share of all points", "share of the money"), "By position: points against money", fmt="%") }}
+        <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Position</th><th class="num">Points</th><th class="num">Bought</th><th class="num">Of their points,<br>bought</th></tr></thead><tbody>
+{% for p in s.positions %}<tr><td>{{ p.name }}</td><td class="num">{{ p.scored | fmt0 }}</td><td class="num">{{ p.n }}</td><td class="num">{{ p.bought | pct0 }}</td></tr>
+{% endfor %}</tbody></table></div>
+        <h3 style="font-size:14px;margin:14px 0 4px;">The best nobody bought</h3>
+        <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Points</th><th class="num">A week</th></tr></thead><tbody>
+{% for p in s.unbought %}<tr><td>{{ p.name }}</td><td>{{ p.pos }}</td><td>{{ p.club }}</td><td class="num">{{ p.pts | fmt0 }}</td><td class="num">{{ p.week | f1 }}</td></tr>
+{% endfor %}</tbody></table></div>
+      </div>
+      <div>
+        {{ pairs(s.clubs, "name", "points", "money", ("share of all points", "share of the money"), "By club: points against money, most points first", fmt="%") }}
+        <div style="overflow:auto;max-height:420px;"><table class="data-table"><thead><tr><th>Club</th><th class="num">Points</th><th class="num">Bought</th><th class="num">Of their points,<br>bought</th></tr></thead><tbody>
+{% for c in s.clubs %}<tr><td>{{ c.name }}</td><td class="num">{{ c.scored | fmt0 }}</td><td class="num">{{ c.n }}</td><td class="num">{{ c.bought | pct0 }}</td></tr>
+{% endfor %}</tbody></table></div>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+  <p class="card-sub" style="margin-top:10px;">A club or position that takes more of the money than it gives of the points is not a bad buy for that alone: a star costs more than his points, since he fills only one of your places, and you can start five defenders at most. It shows where the room looks, and where it does not.</p>
+{% endif %}
+</div>

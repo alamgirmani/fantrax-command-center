@@ -124,9 +124,8 @@ def test_the_drawings_set_points_against_money(story):
     assert [e["season"] for e in shapes["each"]] == SEASONS
     left, right, top, bottom = charts.FALL
     for e in shapes["each"]:
-        ys = [float(p.split(",")[1]) for p in e["money"].split()]
-        assert ys == sorted(ys)  # price falls, so the line only goes down the page
-        assert ys[0] < (top + bottom) / 2 < ys[-1]  # and it is drawn on plain dollars, not flattened
+        ys = [float(p.split(",")[1]) for p in e["rest"].split()]
+        assert ys and all(top <= y <= bottom for y in ys)
         assert len(e["paid"]) == len(e["gave"]) and [d["x"] for d in e["paid"]] == [d["x"] for d in e["gave"]]
         assert all(left <= d["x"] <= right and top <= d["y"] <= bottom for d in e["paid"] + e["gave"])
     m = charts.value_map(story)
@@ -138,9 +137,20 @@ def test_the_drawings_set_points_against_money(story):
     assert len(m["zones"]) == len(ac.GROUPS) and len({(z["x"], z["y"]) for z in m["zones"]}) == len(ac.GROUPS)
 
 
+def test_the_stars_and_the_rest_have_a_line_each_of_what_was_really_paid():
+    bids = [300, 20, 280, 40, 260, 30, *[10] * 14]
+    split = ac._split([{"pick": n, "bid": bid} for n, bid in enumerate(bids, 1)], len(bids))
+    assert (split["stars"]["n"], split["stars"]["last"], split["rest"]["n"]) == (3, 5, 17)
+    assert split["stars"]["line"][0] == [1, 280.0] and split["stars"]["line"][-1][0] == 8  # too few of them further on
+    rest = dict(split["rest"]["line"])
+    assert rest[1] == pytest.approx((20 + 40 + 30 + 10 * 2) / 5) and rest[20] == 10.0
+    assert ac._split([{"pick": 1, "bid": 5}], 1)["stars"] == {"line": [], "n": 0, "paid": None, "last": 0}
+
+
 def test_the_card_draws_each_year_in_points_and_names_the_groups(b):  # noqa: F811
     html = _card(b)
     assert "How the price falls" in html and html.count('class="fall"') == 2 * len(b["curves"]["curves"])
+    assert html.count('class="fall star"') == len(b["curves"]["curves"])
     assert all(label in html for _, label in ac.GROUPS) and "points a week" in html
     assert "No draft history to draw yet" in _card(None)
     assert "No draft history to draw yet" in _card({**b, "curves": None})

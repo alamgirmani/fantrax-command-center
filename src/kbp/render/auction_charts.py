@@ -50,14 +50,14 @@ def _path(points: Sequence[tuple[float, float]]) -> str:
 
 
 def _panel(curve: Mapping[str, Any], buys: Sequence[Mapping[str, Any]], picks: int, money: int, points: int) -> dict[str, Any]:  # fmt: skip
-    """One draft's two drawings: `paid` and the price curve, `gave` and the average points of each run of picks."""
+    """One draft's two drawings: `paid` with the average price of the stars and of the rest as it went, `gave` with the
+    average points of each run of picks."""
     last, mine = curve["last"], [(b, _across(b["pick"], picks, FALL)) for b in buys if b["season"] == curve["season"]]
-    ns = range(1, last + 1)
-    paid = [(_across(n, picks, FALL), _up(p, money, FALL)) for n, p in zip(ns, price_at(curve, ns), strict=True)]
+    line = lambda who: _path([(_across(n, picks, FALL), _up(p, money, FALL)) for n, p in curve["split"][who]["line"]])  # noqa: E731
     middle = lambda r: min((r["from"] + r["to"]) / 2, last)  # noqa: E731
     gave = [(_across(middle(r), picks, FALL), _up(r["points"], points, FALL)) for r in curve["runs"]]
     return {
-        "season": curve["season"], "money": _path(paid), "points": _path(gave),
+        "season": curve["season"], "stars": line("stars"), "rest": line("rest"), "points": _path(gave),
         "paid": [_dot(b, x, _up(b["bid"], money, FALL)) for b, x in mine],
         "gave": [_dot(b, x, _up(b["points"], points, FALL)) for b, x in mine],
     }  # fmt: skip

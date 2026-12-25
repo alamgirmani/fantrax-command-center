@@ -22,7 +22,7 @@
 #tab-auction .curves .buy { fill: var(--text-muted); fill-opacity: .5; stroke: var(--surface-1); stroke-width: 1; }
 #tab-auction .curves .buy.fair { fill: var(--s1); fill-opacity: .45; }
 #tab-auction .curves .buy.star { fill: var(--s1); fill-opacity: 1; }
-#tab-auction .curves .fall { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+#tab-auction .curves .fall { fill: none; stroke: var(--text-primary); stroke-width: 2; } #tab-auction .curves .fall.star { stroke: var(--s2); }
 #tab-auction .curves .trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
 #tab-auction .curves .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: -1px; }
 #tab-auction .curves h3 { font-size: 14px; margin: 16px 0 4px; }
@@ -35,16 +35,17 @@
 {% else %}
 {% set usual = v.rate %}
   <p class="card-sub">You spend money to buy points, so every return here is in <b>points a week</b>: a player's season points over the gameweeks played, which sets {{ v.seasons[-1] }} (so far) beside a full season. <b>{{ v.star }} or more</b> is a great return: eleven players on {{ v.star }} make {{ 11 * v.star }} points a week. <b>Under {{ v.starter }}</b> is a poor one: a player left free does about as well. Point at a dot to see the player.</p>
-  <p class="card-sub">{{ legend() }}</p>
+  <p class="card-sub">{{ legend() }}<span class="key" style="background:var(--s2);border-radius:0;height:3px;vertical-align:4px;width:16px;"></span>average of the stars, ${{ v.big }} or more<span class="key" style="background:var(--text-primary);border-radius:0;height:3px;vertical-align:4px;width:16px;"></span>average of everybody else. Both are the real prices of the {{ v.run }} picks around each one.</p>
   <div class="trio">
 {% for c in falls.each %}{% set f = v.curves[loop.index0] %}
     <div>
       <div style="font-size:13px;font-weight:700;">{{ c.season }}{% if loop.last %} <span class="muted">(so far)</span>{% endif %}</div>
-      <div class="muted" style="font-size:12px;">Price paid at each pick: {% if f.peak_at > 1 %}climbs to ${{ f.peak | fmt0 }} at pick {{ f.peak_at }}{% else %}opens at ${{ f.peak | fmt0 }}{% endif %}, half of that by pick {{ f.half }}</div>
-      <svg viewBox="0 0 380 206" role="img" aria-label="{{ c.season }}: price paid at each pick, with the fitted curve">
+      <div class="muted" style="font-size:12px;">{{ f.split.stars.n }} went for ${{ v.big }} or more, ${{ f.split.stars.paid | fmt0 }} on average, the last at pick {{ f.split.stars.last }}. The other {{ f.split.rest.n }}: ${{ f.split.rest.paid | fmt0 }} on average.</div>
+      <svg viewBox="0 0 380 206" role="img" aria-label="{{ c.season }}: price paid at each pick, with the average of the stars and of everybody else as the auction went">
 {{ plot_frame(falls.money) }}
 {{ dots(c.paid) }}
-        <polyline class="fall" points="{{ c.money }}"/>
+        <polyline class="fall star" points="{{ c.stars }}"/>
+        <polyline class="fall" points="{{ c.rest }}"/>
       </svg>
       <div class="muted" style="font-size:12px;margin-top:6px;">Points a week from the same players: the line is the average of each {{ v.run }} picks</div>
       <svg viewBox="0 0 380 206" role="img" aria-label="{{ c.season }}: points a week the player bought at each pick gave, with the average of every {{ v.run }} picks">
@@ -62,13 +63,6 @@
 {% endfor %}
 </tbody></table></div>
   <p class="card-sub" style="margin-top:6px;">Averages of the players sold in each stretch. <b>$ per point</b> is what one point a week cost.</p>
-  <details style="margin-top:8px;font-size:13px;"><summary>Each year's price curve in numbers</summary>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Price at pick</th>{% for n in v.at %}<th class="num">{{ n }}</th>{% endfor %}<th class="num">Shape</th><th class="num">Rise</th><th class="num">Follows the bids</th><th class="num">Typical miss</th></tr></thead><tbody>
-{% for c in v.curves %}
-<tr><td>{{ c.season }}</td>{% for p in c.at %}<td class="num">{{ money0(p) }}</td>{% endfor %}<td class="num">{{ c.shape | f2 }}</td><td class="num">{{ c.rise | f2 }}</td><td class="num">{{ c.follows | pct0 }}</td><td class="num">${{ c.miss | fmt0 }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-  <p class="card-sub" style="margin-top:6px;"><b>Shape</b> under 1 drops at once and then trails off; over 1 holds its price and then drops; <b>Rise</b> over 0 means prices climbed before they fell. <b>Follows the bids</b> is the share of the difference between bids that the curve explains.</p></details>
 
 {% if ladder %}
   <h3>The same prices, dearest first</h3>
