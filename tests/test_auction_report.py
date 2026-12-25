@@ -80,6 +80,11 @@ def test_a_signing_not_on_file_goes_by_the_name_on_fantraxs_list(season, monkeyp
     }
     names = post_auction.listed(raw)
     assert names == {"zz": {"name": "Bukayo Saka", "pos": "M"}, "yy": {"name": "Estevao", "pos": "?"}}
+    draft = {"draftPicks": [{"playerId": "new"}, {"playerId": "zz"}]}
+    assert "2 names, 1 of the 2 players bought among them (the first is Bukayo Saka)" in post_auction.read_from(
+        names, draft
+    )
+    assert post_auction.read_from({}, {}).endswith("0 of the 0 players bought among them")
     assert post_auction.listed([1, 2]) == {} and post_auction.listed({"error": {"message": "no"}}) == {}
     draft = {"draftPicks": [{"pick": k, "teamId": "x", "playerId": p, "bid": 1} for k, p in enumerate(["zz", "yy"], 1)]}
     sales = post_auction.picks(draft, {"playerInfo": {"yy": {"eligiblePos": "F"}}}, season.league, names)

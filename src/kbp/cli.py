@@ -192,7 +192,7 @@ def cmd_auction_report(args: argparse.Namespace) -> int:
         else:
             pulls = post_auction.fetch(args.league or league.LEAGUE.fantrax_id)
             signings = post_auction.fetch_players()
-            print(f"Fantrax's player list: {len(signings)} names")
+            print(post_auction.read_from(signings, pulls[0]))
         written = post_auction.write(post_auction.report(*pulls, Season(), signings))
     except (post_auction.NotReadyError, roster_pull.MissingApiKeyError, roster_pull.FantraxRequestError) as e:
         print(f"no report: {e}")

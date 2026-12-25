@@ -56,6 +56,14 @@ def fetch_players() -> dict[str, Row]:
         return {}
 
 
+def read_from(signings: Mapping[str, Row], draft: Mapping[str, Any]) -> str:
+    """What came of the list, for the log: how many names, how many of the players bought are on it, and one of them."""
+    bought = [p["playerId"] for p in draft.get("draftPicks") or []]
+    there = [signings[pid]["name"] for pid in bought if pid in signings]
+    example = f" (the first is {there[0]})" if there else ""
+    return f"Fantrax's player list: {len(signings)} names, {len(there)} of the {len(bought)} players bought among them{example}"
+
+
 def label(draft: Mapping[str, Any]) -> str:
     """The season an auction was for, by the year it was held in: 2026-08-16 is 2026-27."""
     if found := roster_pull.refusal(draft):
