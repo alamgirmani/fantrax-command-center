@@ -26,7 +26,6 @@ def _short_simulations():
     from kbp.analytics import auction_sim
 
     auction_sim.SIMS = auction_sim.CHECKS = 6  # type: ignore[misc]
-    auction_sim.PLANS = 2  # type: ignore[misc]
 
 
 def pytest_addoption(parser):

@@ -7,6 +7,110 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Analyse auction** (Draft Room, `kbp auction-report`, the `auction-report` workflow). Pick a season beside the button for the
+  report on its auction, or leave it on the auction on screen, a mock included; either can be saved as a PDF. Reports on finished
+  seasons now also tell what came of it: what every squad went on to give against the range told, and its best and worst
+  buys. That covers 2024-25 too, which has no season before it to judge by. The workflow takes a season, and the id of a
+  Fantrax mock league, and attaches a PDF.
+- **The simulator saves every sale** in the browser, with the player on the block, and picks up where it was after a reload or a
+  crash. It asks before closing only where the browser does not allow saving.
+- **The price by pick has two lines** (Auction): the stars, at $200 or more, and everybody else, each the average of what was
+  really paid around that pick. The single fitted curve ran between the two, where hardly anybody was sold: in the
+  opening of 2024-25 only 9 of 30 players went for within a quarter of it.
+- **Costs reset to what the managers really pay** (`kbp.analytics.auction_paid`). The going prices added up to 11-16% less than
+  the room spent, and players it had long paid well for were far too cheap. They now go by the club, the highest price
+  ever paid and the points themselves, are fitted to the dollars, and learn from all three auctions, the first for a quarter
+  since its players can only be judged by what they went on to give. Told from the other auctions, the average miss
+  went from $26 to $20 in 2025-26 and from $18 to $14 in 2026-27.
+- **Every sale moves the rest.** A price falls with each manager who can no longer pay it, and for the best few left it leans
+  on what an auction started now, with the money and players that remain, would bring: nobody saves, since the season has
+  money of its own. The league manager's theory, and it holds best for the stars. After a star goes, the next
+  of his position is told a little dearer: whoever missed out still wants one.
+- **The list costs what the room spends.** Next season's likeliest prices, with what newcomers take, add up to the $9,621 of an
+  average auction instead of $10,800.
+- **Next season is priced on a finished season.** The weeks so far stood in for all of it, so whoever has been hurt since
+  August looked finished. The weeks left now count at what the projection gives him. Where the price told is outside
+  what the league paid for a player in all three auctions, the simulator says so: it is not forced into that range, since
+  last summer that would have doubled the miss ($20 to $40).
+- **A range by phase.** The opening runs closest to what is said; in the middle of all three auctions a third of the players
+  went for half as much again and a fifth for half the price; the simulator says where half of them land.
+- **Where the points are, and where the money goes** (Auction, `kbp.analytics.auction_split`): every point scored in a season
+  by anybody, by position and by club, against the auction's money; how much of it the auction bought, what it left for
+  the season, and the best players nobody bought.
+- **New signings go by name in the report on the real auction.** `kbp auction-report` also reads Fantrax's list of players
+  (`getPlayerIds`) for whoever is not on file yet. Without it the report still comes out, with his id.
+- **The simulator ends with a report** (Draft Room). After the last sale it opens by itself, and a button shows it sooner:
+  each squad's range and chances, what it paid against the going prices and past its players' limits, strongest and weakest
+  line, best and dearest buys, whom you could have had, and the best players left unsold. It prints to a PDF.
+- **Chances instead of places for squads.** Ranked by their best eleven, squads came out in that order in 2025-26 (0.87)
+  and in the wrong one in 2026-27 so far (-0.25): they leave an auction close together, and one squad's luck is larger than
+  the gaps. Now each gets the range its points should fall in and its chance of a top squad, for the best eleven and for
+  everybody it bought; the whole squad's order held in both seasons (0.84 and 0.50). In those two seasons 31 of 40 results
+  fell inside ranges meant to hold 32.
+- **After the auction** (Managers, `kbp.analytics.auction_kept`): how many of the players each manager bought were still
+  theirs at each season's end, and what those who stayed, were let go and were picked up later gave.
+- **The same report for the real auction** (`kbp auction-report`, and the `auction-report` workflow to run by
+  hand). It takes the finished auction from Fantrax and judges each squad by what was known on the day: its best eleven,
+  what it paid against the going prices and past its players' limits, its strongest and weakest line, best and dearest
+  buys, and the best players left unsold. It also says how well the order of past reports held.
+- **Value find is part of Right price.** Past buys of either colour beat their price about as often (46% and 49%).
+- **Players who have left the league count in the drafts they were bought in.** The stats exports no longer list them, so 54
+  buys of 2024-25 and 23 of 2025-26 were missing from what money buys, most of them poor ones. Their games now come from
+  that season's own file, and what money buys is read from all three drafts.
+- **An injury no longer follows a player into next season's price.** Good players who missed half a season played as much of
+  the next one as anybody else, so his share of the weeks goes most of the way back to the usual.
+- **No price is guessed later in the auction than past drafts went.** No player on a star's price was named after the first
+  third of a draft, so the going price stops falling there.
+- **The player guide is the simulator's own player list** instead of a card of its own: every player still to be had with his
+  likely price, his price if named now or at a later pick, each in its colour, his ladder, career and what to know, all moving
+  with each sale. How it is worked out folds away under the simulator. The old page's manager profiles, archetypes and shortage
+  alarms are gone: they were opinions, not records.
+- **The room, live** (Draft Room). Every sale goes into the squad of the manager who won him: what each has left, can still
+  pay and still needs, how strong their best eleven should be, and whether they are overpaying, against what such players were
+  going for at the time and against what each is good for. Each player wears the colour he has at the price paid.
+- **The coach reads the other squads.** It names who can outbid you and who has gone furthest over the going price, and
+  suggests nominations of two kinds: players for you who will not get cheaper by waiting, and players the others would
+  overpay for, with who is likeliest to. They are ideas, not rules: anybody can be named and bought, past his limit too.
+- **The simulator fits one window.** The player on the block, the guide, the coach and all ten squads are in view together
+  on a laptop or desktop screen, and only the player list scrolls. It is a page of its own now
+  (`templates/simulator.html.j2`), no longer the old one patched. Gone: the replay of the 2026-27 auction, export, import, a
+  new season's list, its own dark mode (it takes the app's) and the auction log (point at a player for his pick).
+- **A sale is recorded as typed or not at all.** One without a price was recorded at $1, and one over a manager's limit was
+  lowered without a word. Closing the page with sales on it asks first.
+- **The model holds for the whole list, not only the players likely to be drafted.** What to expect of a player was learned
+  from those who were bought, with one margin of error for all. Now everybody counts, and the margin grows with the games a
+  player has on file. On drafts it had not seen, the chance of beating a price was off by less for bought players (Brier
+  score 0.244 against 0.247) and by much less for the rest (0.150 against 0.203). Prices of stars hardly move; most
+  players below the likely 180 lose their green.
+- **Everybody on the league's list can be named.** Players without games on file, left out until now, are marked Unknown:
+  what the 36 newcomers bought in past drafts cost and gave is told as it is, and they get no colour, because no way of
+  colouring them held in both drafts it could be tried on.
+- **A star gives 10 points a week or more** (it was 9): the league manager's own line.
+- **Where a player is in his career** (Draft Room, `kbp.analytics.auction_careers`): rising, holding or falling, read from his
+  points a game season by season. What the manager says stands over it: `next_season` in `config/overrides.yaml` now also
+  takes `career` and the `points` a game to expect, and the share of a season a player can play now reaches his value too.
+- **Numbers that were typed in are learned from the drafts on every build:** the price tiers, how much the room's view and
+  past prices count, the weeks a player goes on to play (from past players like him), how many keepers are sold and held.
+  The guide says which lines are a choice and not a finding.
+- **Gone, for resting on assumptions:** the manager who bids by a plan (`auction_plan`), the one that got away, and the word
+  that a player whose price jumped usually falls back.
+- **The Auction tab's price list uses the ladders** in place of the fair and expected prices: what each player should go for
+  in his colour, the most he is good for, and the room between the two.
+- **The live coach tells what past auctions say:** what buys at the price on the block gave, how early the stars went while
+  you have none, who is good for $25 or less at the moment, and what managers have done about keepers.
+- **No player is priced past what his position has ever fetched.** Keepers stood on the same price ladder as everybody else,
+  which put one at $89 when none has gone for more than $35.
+- **What managers do at every auction** (Managers tab, Habits over seasons, `kbp.analytics.auction_habits`). Which habits come
+  back from one draft to the next, and each manager's own way: how much went on their dearest players in every draft, who
+  they were, the clubs they go back to and the players they buy back. It shows what they did and does not guess why.
+- **Money left says who wins a dear player.** The simulated auction and the live coach now count it; it told the winner
+  better on both drafts it could be tried on. A swing between spending big and spreading the money was tried as well
+  and did not.
+- **Every player has a price ladder** (Draft Room, `kbp.analytics.auction_ladder`). A colour no longer belongs to a player but
+  to a player at a price: epic up to one price, a small doubt up to another, at your risk above the last. It asks how
+  likely he is to beat what the money usually buys and how far the price is past his fair one, and it counts what the
+  room pays for him as news about him. Coloured from the other drafts only, past buys follow it far better than they did
+  the old colours. The guide also shows what each player should cost named early, midway or late.
 - **Players by colour** (Draft Room, `auction_grades.LEVELS`). Green is now **Right price** instead of Info: no more than he
   is worth and nothing to warn about. **Small doubt** is new between it and Warning. Doubts now add up, so one alone never
   makes a player a risk unless the price is far beyond his fair one, and the guide counts the 180 likeliest to be drafted at the price they should go for: before, 500
@@ -325,6 +429,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   missing.
 
 ### Fixed
+- **Points a week read about 1.2 too low, and likely stars were undercounted** (Auction, Draft Room). A free player was taken to give
+  the 4.5 a week a projection says of the best player left over; in the seasons played he gave 5.7. "Good up to" compares a
+  player with what money buys on the same scale, so none of the 544 limits moves. The star's 10 points is a fixed mark:
+  told from the other auctions, the buys of 2025-26 were expected to hold 6.8 stars, 12 came, and it is 12.8 now.
 - **Best lineups count players who can fill two slots.** A midfielder also eligible in attack was only ever placed in
   midfield, so the sixth midfielder was benched for a weaker forward. Both best-XI searches (`wire_board.best_xi`,
   `matchup_sim`) now place him in either, which changes the lineup, the pickups and the odds that rest on them.

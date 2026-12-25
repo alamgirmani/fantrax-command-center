@@ -40,6 +40,21 @@ team_ids:
   254ny96bms4ko7z3: Emperors United
   c1p2t8xtms4ko7z3: Feviquick 11
 
+# The short names Fantrax's past players files (data/reference/players_*.csv) give the owner of each player at the
+# season's end. Read off the squads: each is the team most of whose auction players it still held.
+status_codes:
+  EmpUtd: Emperors United
+  fck11: Feviquick 11
+  LB: "Goal Digger's XI"
+  GW: Grey Wardens
+  M11: Masters xi
+  k14: "Pontifex ⚜️"
+  RP1117: Red Pichu1117
+  Sutta_Va: Sutta_Vada_London
+  BlaMa: TrustTheProcessFC
+  BuCo: Building Contrect
+  nasheeli: nasheelimuniya
+
 # Confirmed 2026-08-27: $1,500 season purse = $1,000 live-auction purse plus a
 # separate $500 waiver base. Unspent auction money also funds waivers, so the
 # waiver pool is WAIVER_BASE + (AUCTION - auction_spend).

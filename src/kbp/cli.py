@@ -8,6 +8,7 @@ import logging
 import os
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from kbp import gameweek, league
 from kbp.paths import RAW_SEASON, STATE_PATH
@@ -178,6 +179,36 @@ def _rebuild_after_pull(args: argparse.Namespace) -> bool:
     return build.run(verify_browser=not args.no_verify, tests=not args.no_tests)
 
 
+def _wrote(paths: list[Path]) -> int:
+    for path in paths:
+        print(f"wrote {path}")
+    return 0
+
+
+def cmd_auction_report(args: argparse.Namespace) -> int:
+    """The report on every squad once the auction is over: from Fantrax, or from pulls saved earlier."""
+    from kbp import post_auction
+    from kbp.analytics.season import Season
+    from kbp.ingest import roster_pull
+
+    try:
+        if args.season and args.season != league.LEAGUE.season and not (args.league or args.draft):
+            written = post_auction.write(post_auction.on_file(args.season, Season()))
+            return _wrote([*written, post_auction.print_pdf(written[0])])
+        if args.draft:
+            pulls = post_auction.saved(args.draft), post_auction.saved(args.info) if args.info else {}
+            signings = {}
+        else:
+            pulls = post_auction.fetch(args.league or league.LEAGUE.fantrax_id)
+            signings = post_auction.fetch_players()
+            print(post_auction.read_from(signings, pulls[0]))
+        written = post_auction.write(post_auction.report(*pulls, Season(), signings, args.season))
+    except (post_auction.NotReadyError, roster_pull.MissingApiKeyError, roster_pull.FantraxRequestError) as e:
+        print(f"no report: {e}")
+        return 1
+    return _wrote([*written, post_auction.print_pdf(written[0])])
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     from kbp.ingest.state_io import load_state
 
@@ -236,6 +267,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--no-verify", action="store_true", help="skip the browser check of the build")
     p.add_argument("--no-tests", action="store_true", help="skip pytest in the build")
     p.set_defaults(fn=cmd_pull_rosters)
+    p = sub.add_parser("auction-report", help="report on every manager's squad once the auction is over")
+    p.add_argument("--season", help="which auction, such as 2025-26: a past one comes from the files")
+    p.add_argument("--league", help="Fantrax's id of the league, when it is not the one in config/league.yaml")
+    p.add_argument("--draft", type=Path, help="a saved getDraftResults pull to use instead of asking Fantrax")
+    p.add_argument("--info", type=Path, help="the saved getLeagueInfo pull that goes with it")
+    p.set_defaults(fn=cmd_auction_report)
     p = sub.add_parser("check", help="validate the season state")
     p.set_defaults(fn=cmd_check)
     args = ap.parse_args(argv)
