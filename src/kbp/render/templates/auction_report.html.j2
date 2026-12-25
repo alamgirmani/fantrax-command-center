@@ -1,0 +1,60 @@
+{# The report on a finished auction, a page of its own (kbp.post_auction). `r` is analytics.auction_report's board. #}
+{% from "colours.html.j2" import colours, says %}
+{% set line = {"G": "in goal", "D": "in defence", "M": "in midfield", "F": "up front"} %}
+{% macro buy(b, eleven) %}<span class="lv lv-{{ b.level or "note" }}{{ " xi" if b.pid in eleven }}" title="Pick {{ b.pick }}{% if b.new %}. No record of him{% else %}: going for {{ b.going | money }} then, good up to {{ b.good | money }}, {{ b.grade }}{% endif %}. Expected {{ b.week | f1 }} a week">{{ b.name }} {{ b.bid | money }}</span>{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ r.season }} auction report</title>
+<style>
+{{ css | safe }}
+{{ colours() }}
+  .app-root { max-width: 1200px; } .lv { margin: 0 3px 4px 0; } .lv.xi { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+  .squad td:first-child { width: 90px; color: var(--text-muted); } .squad td { vertical-align: top; } li { margin-bottom: 3px; } ul { font-size: 13px; padding-left: 18px; }
+  @media print { .card { break-inside: avoid; box-shadow: none; } .lv { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body><div class="app-root">
+<h1 style="font-size:20px;">The {{ r.season }} auction: every squad</h1>
+<section class="card">
+  <h2>The squads side by side</h2>
+  <p class="card-sub">{{ r.sold }} players for ${{ r.spent | fmt0 }}, {{ r.over | signed_money }} against what they were going for. Everything here was known on auction day. <b>All</b> is every player a squad bought, <b>eleven</b> its best keeper and ten outfielders: the range eight seasons in ten should fall in, in points a week, and the chance of being among the league's best {{ r.top }}.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">All: range</th><th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Eleven: range</th><th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Players</th><th class="num">Spent</th><th class="num">Left for<br>waivers</th><th class="num">Against the<br>going price</th><th class="num">Past their<br>limits by</th><th class="num">On the three<br>dearest</th><th class="num">No<br>record</th></tr></thead><tbody>
+{% for s in r.squads %}
+<tr{{ s.manager | user_row(r.user) }}><td>{{ s.manager }}</td>{% for key in ("all", "eleven") %}{% set c = s.chances[key] %}<td class="num">{{ c.low | fmt0 }}&ndash;{{ c.high | fmt0 }}</td><td class="num"><b>{{ c.top | pct0 }}</b></td><td class="num">{{ c.best | pct0 }}</td>{% endfor %}<td class="num">{{ s.players }}</td><td class="num">{{ s.spent | money }}</td><td class="num">{{ s.left | money }}</td><td class="num">{{ s.over | signed_money }}</td><td class="num">{{ s.past | money }} ({{ s.n_past }})</td><td class="num">{{ s.top | pct0 }}</td><td class="num">{{ s.new }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  <p class="card-sub" style="margin-top:10px;"><b>{{ "Too close to call" if r.squads | selectattr("chances.all.best", "gt", 0.05) | list | length > 1 else "One squad stands out" }}:</b> {{ r.squads | selectattr("chances.all.best", "gt", 0.05) | list | length }} of {{ r.squads | length }} have more than a 1 in 20 chance of the best squad. One squad's luck is larger than the gaps between them, so these are chances and not places.</p>
+{% if r.held %}
+  <p class="card-sub"><b>How this held before:</b>{% for h in r.held %} in {{ h.season }}, {{ h["all"].inside }} of {{ h.squads }} squads landed in their range and {{ h.eleven.inside }} of {{ h.squads }} elevens, and the order matched {{ "%.2f" | format(h["all"].match) }} for squads and {{ "%.2f" | format(h.eleven.match) }} for elevens{{ ";" if not loop.last else "." }}{% endfor %} 1 is the same order, 0 no better than chance, below 0 the wrong way round.</p>
+{% endif %}
+  <p class="card-sub">{% for key, words in says.items() %}<span class="lv lv-{{ key }}">&nbsp;</span>{{ words }}{{ "; " if not loop.last else ". " }}{% endfor %}<span class="lv lv-note">&nbsp;</span>no record of him. An outline marks the best eleven; point at a player for the numbers.</p>
+</section>
+{% for s in r.squads %}
+<section class="card">
+  <h2>{{ s.manager }}</h2>
+  <ul>
+    <li>All {{ s.players }}: <b>{{ s.chances["all"].low | fmt0 }} to {{ s.chances["all"].high | fmt0 }}</b> points a week, {{ s.chances["all"].top | pct0 }} for a top {{ r.top }} squad. Best eleven: <b>{{ s.chances.eleven.low | fmt0 }} to {{ s.chances.eleven.high | fmt0 }}</b>, {{ s.chances.eleven.top | pct0 }}. Strongest {{ line[s.strong] }} ({{ s.against[s.strong] | signed1 }} a starter against the league), weakest {{ line[s.weak] }} ({{ s.against[s.weak] | signed1 }}).{% if s.missing %} <b>Cannot field a side yet:</b> short of {{ s.missing | join(", ") }}.{% endif %}</li>
+    <li>Spent {{ s.spent | money }}, {{ s.over | signed_money }} against the going price; {{ s.top | pct0 }} of it on three players. {{ s.left | money }} goes to waivers.</li>
+{% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }} (good up to {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
+
+{% if s.dearest %}    <li><b>Furthest past their limit:</b> {% for b in s.dearest %}{{ b.name }} {{ b.bid | money }} (good up to {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
+
+{% set after = (r.kept.managers | selectattr("manager", "equalto", s.manager) | list | first) if r.kept else none %}
+{% if after %}    <li><b>After past auctions</b> they still had{% for y, d in after.by.items() %} {{ d.kept }} of {{ d.bought }} {{ "so far in" if y == r.kept.going else "at the end of" }} {{ y }} ({{ d.claims }} claims){{ "," if not loop.last else "." }}{% endfor %}</li>{% endif %}
+
+{% if s.new %}    <li>{{ s.new }} without a record: nobody can say yet.</li>{% endif %}
+  </ul>
+  <table class="data-table squad"><tbody>{% for q in lines %}<tr><td>{{ {"G": "Keepers", "D": "Defenders", "M": "Midfielders", "F": "Forwards"}[q] }}</td><td>{% for b in s.squad if b.pos == q %}{{ buy(b, s.eleven_pids) }} {% else %}nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endfor %}
+<section class="card">
+  <h2>Left unsold: whom to look at on waivers first</h2>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Grade</th><th class="num">Expected<br>points a week</th></tr></thead><tbody>
+{% for p in r.left %}<tr><td>{{ p.name }}</td><td>{{ p.pos }}</td><td>{{ p.grade }}</td><td class="num">{{ p.week | f1 }}</td></tr>
+{% endfor %}</tbody></table></div>
+</section>
+</div></body>
+</html>

@@ -4,6 +4,7 @@ A board is a pure function of a Season. The build writes each to build/data/<nam
 from those files, so tests check the numbers without parsing HTML and no page recomputes another's analysis."""
 
 import json
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -13,6 +14,7 @@ import numpy as np
 from kbp.analytics import (
     all_time,
     auction_habits,
+    auction_kept,
     auction_prices,
     auction_sim,
     before_lock,
@@ -108,7 +110,7 @@ def _player_form(s: Season) -> dict | None:
     return form
 
 
-def _auction_inputs(s: Season) -> dict[str, Any]:
+def auction_inputs(s: Season) -> dict[str, Any]:
     """What the auction boards price next season from: the drafts, each season's points and the live projection."""
     current = projection.current_lines(s.state, s.league.departed)
     past = history_science.PAST.items()
@@ -132,13 +134,47 @@ def _auction_habits(s: Season) -> dict | None:
     return auction_habits.board(loaders.load_drafts(s.league), {**names, **now})
 
 
+def _kept_owners(s: Season) -> dict[str, dict[str, str]]:
+    """{season: {pid: his owner}}: at the end of each past season, and today."""
+    owners = {k: loaders.load_season_owners(code, s.league) for k, code in history_science.PAST.items()}
+    rosters = list(s.state["team_rosters"].values())
+    return {
+        **owners,
+        history_science.CURRENT: {pid: m for m, pids in rosters[-1].items() for pid in pids} if rosters else {},
+    }
+
+
+def _kept_claims(s: Season) -> dict[str, Counter]:
+    """{season: how many claims each manager made}."""
+    past = {k: history_science.past_claims(code, s.league) for k, code in history_science.PAST.items()}
+    every = {**past, history_science.CURRENT: history_science.current_claims(s.state)}
+    return {k: Counter(c["manager"] for c in v) for k, v in every.items()}
+
+
+def _team_averages(s: Season) -> dict[str, dict[str, float]]:
+    """{season: {manager: the team's average score}}, the one going on included."""
+    past = {k: all_time.renamed(w, s.league.renames) for k, w in loaders.load_past_matchups().items()}
+    return {k: luck_tables.averages(w) for k, w in {**past, history_science.CURRENT: s.state["matchups"]}.items()}
+
+
+def auction_kept_board(s: Season) -> dict | None:
+    """Who still had their auction players at the end of each season (kbp.analytics.auction_kept), with the season still
+    `going`, if one is."""
+    given, now, played = auction_inputs(s), history_science.CURRENT, len(s.state["player_weeks"])
+    weeks = {k: played if k == now else projection.PAST_WEEKS for k in given["seasons"]}
+    weekly = {k: {pid: pts / weeks[k] for pid, (_, pts) in v.items()} for k, v in given["seasons"].items()}
+    owners = {k: v for k, v in _kept_owners(s).items() if k in weekly}
+    told = auction_kept.board(given["drafts"], owners, weekly, _kept_claims(s), _team_averages(s))
+    return told and {**told, "going": now if played < projection.PAST_WEEKS else None}
+
+
 def _auction_prices(s: Season) -> dict | None:
-    return auction_prices.board(**_auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
+    return auction_prices.board(**auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
 
 
 def _auction_sim(s: Season) -> dict | None:
     """Next season's auction simulated from every manager's habits (kbp.analytics.auction_sim)."""
-    given = _auction_inputs(s)
+    given = auction_inputs(s)
     base = auction_prices.priced(**given)
     if base is None:
         return None
@@ -265,6 +301,12 @@ BOARDS = {
             "kbp.analytics.auction_habits",
             _auction_habits,
             ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
+        ),
+        Board(
+            "auction_kept",
+            "kbp.analytics.auction_kept",
+            auction_kept_board,
+            ("data/reference/*.csv", "data/reference/stats_2627/*.csv", "data/raw/*/api/matchups_gw*.json"),
         ),
         Board(
             "projection",

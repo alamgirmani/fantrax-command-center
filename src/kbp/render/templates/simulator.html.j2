@@ -27,7 +27,7 @@
   #browseList .name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
   th[aria-sort="descending"]::after { content: " \25BE"; } th[aria-sort="ascending"]::after { content: " \25B4"; } .ch-tip { display: none; }
   .put { width: 20px; height: 20px; padding: 0; border-radius: 50%; line-height: 1; font-size: 14px; }
-  .chip-btn { padding: 2px 8px; }
+  .chip-btn { padding: 2px 6px; } #colours { gap: 4px; } #colours .lv { padding: 1px 6px; }
   #squads table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   #squads th, #squads td { padding: 0 4px; text-align: left; vertical-align: top; font-size: 10.5px; line-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
   #squads tr > :first-child { width: 88px; color: var(--text-muted); font-weight: 400; } #squads td.last, #squads th.last { background: var(--surface-2); } #squads .you { background: var(--pos-band); }
@@ -35,6 +35,10 @@
   .got { display: flex; justify-content: space-between; gap: 3px; border-radius: 3px; margin-bottom: 1px; padding: 0 4px; font-size: 10px; line-height: 11px; } .got span { overflow: hidden; text-overflow: ellipsis; } .got i { font-style: normal; font-weight: 400; opacity: .75; }
   @media (min-height: 780px) { .got { font-size: 11px; line-height: 14px; } #squads th, #squads td { font-size: 11.5px; line-height: 16px; } }
   #toast { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100% - 28px)); z-index: 50; background: var(--text-primary); color: var(--page-plane); border-radius: 10px; padding: 9px 13px; font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  #report { position: fixed; inset: 0; z-index: 40; overflow: auto; padding: 10px; background: var(--page-plane); font-size: 12.5px; } #report[hidden] { display: none; }
+  #report h1 { font-size: 17px; margin: 0; } #report h2 { font-size: 14px; } #report th { white-space: normal; vertical-align: bottom; } #report .panel { margin-top: 8px; padding: 10px 14px; } #report .lv { margin: 3px 4px 3px 2px; } #report .line { padding-left: 16px; text-indent: -16px; } #report .line .lv { text-indent: 0; } #report .panel.mine { border: 2px solid var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } .pair .panel { break-inside: avoid; } #report li { margin-bottom: 2px; }
+  @media print { body { display: block; height: auto; min-width: 0; overflow: visible; } body > :not(#report) { display: none; } #report { position: static; overflow: visible; } #report button { display: none; } #report .lv { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
   #toast[hidden] { display: none; }
   body { height: 100vh; min-width: 1100px; overflow-y: hidden; grid-template: "bar bar bar" auto "block guide coach" minmax(0, 1fr) "squads squads coach" auto / 320px minmax(0, 1fr) 340px; }
   #bar { grid-area: bar; } #block { grid-area: block; overflow: auto; } #guide { grid-area: guide; } #coach { grid-area: coach; overflow: auto; } #squads { grid-area: squads; }
@@ -44,7 +48,7 @@
 <section class="panel" id="bar">
   <span id="where"></span>
   <span class="row">{% for key, name in coach.levels.items() %}<span class="lv lv-{{ key }}" title="{{ says[key] }}">{{ name }}</span>{% endfor %}</span>
-  <span class="row"><button class="btn" id="undo" type="button">Undo last sale</button><button class="btn danger" id="reset" type="button">Reset auction</button></span>
+  <span class="row"><button class="btn" id="report-open" type="button">Report</button><button class="btn" id="undo" type="button">Undo last sale</button><button class="btn danger" id="reset" type="button">Reset auction</button></span>
 </section>
 <section class="panel" id="block" aria-label="On the block"></section>
 <section class="panel" id="guide" aria-label="Player guide">
@@ -58,6 +62,7 @@
   <h3>Last sales</h3><ul id="feed"></ul>
 </section>
 <section class="panel" id="squads" aria-label="The room"></section>
+<div id="report" role="dialog" aria-label="Auction report" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 {% include "page.js" %}

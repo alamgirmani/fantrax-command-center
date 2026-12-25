@@ -242,6 +242,21 @@ def test_what_managers_did_about_keepers_is_counted_not_assumed():
     assert told["tells"] == pytest.approx(-1.0) and ap.keepers_bought(drafts[2:3], {})["tells"] is None
 
 
+def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():
+    season = lambda s, filled, bid, share=1.0: {"season": s, "filled": filled, "bid": bid, "share": share}  # noqa: E731
+    known = {f"k{i}": [season("a", 6.0, i + 1), season("b", 6.0, i + 1)] for i in range(12)}
+    new = {
+        "n1": [season("b", 12.0, 5)],
+        "n2": [season("a", 4.5, None, 0.0), season("b", 3.0, 60)],
+    }  # n2 sat out season a
+    histories = {**known, **new}
+    drafts = [{"season": s["season"], "pid": p, "bid": s["bid"]} for p, v in histories.items() for s in v if s["bid"]]
+    told = ap.unknown_buys(drafts, histories)
+    assert (told["n"], told["beat"], told["star"], told["most"]) == (2, 1, 1, 60)
+    assert (told["cheap"]["n"], told["cheap"]["beat"], told["dear"]["n"], told["dear"]["beat"]) == (1, 1, 1, 0)
+    assert ap.unknown_buys([d for d in drafts if d["pid"] in known], histories) is None
+
+
 def test_past_cases_set_each_projection_against_the_season_that_followed():
     lines = [(s, v, 38) for s, v in PAST] + [("2026-27", CURRENT, 13)]
     out = ap.past_cases(DRAFTS, lines, TEAMS)

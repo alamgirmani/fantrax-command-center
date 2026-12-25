@@ -7,6 +7,21 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **The simulator ends with a report** (Draft Room). After the last sale it opens by itself, and a button shows it sooner:
+  each squad's range and chances, what it paid against the going prices and past its players' limits, strongest and weakest
+  line, best and dearest buys, whom you could have had, and the best players left unsold. It prints to a PDF.
+- **Chances instead of places for squads.** Ranked by their best eleven, squads came out in that order in 2025-26 (0.87)
+  and in the wrong one in 2026-27 so far (-0.25): they leave an auction close together, and one squad's luck is larger than
+  the gaps. Now each gets the range its points should fall in and its chance of a top squad, for the best eleven and for
+  everybody it bought; the whole squad's order held in both seasons (0.84 and 0.50). In those two seasons 31 of 40 results
+  fell inside ranges meant to hold 32.
+- **After the auction** (Managers, `kbp.analytics.auction_kept`): how many of the players each manager bought were still
+  theirs at each season's end, and what those who stayed, were let go and were picked up later gave.
+- **The same report for the real auction** (`kbp auction-report`, and the `auction-report` workflow to run by
+  hand). It takes the finished auction from Fantrax and judges each squad by what was known on the day: its best eleven,
+  what it paid against the going prices and past its players' limits, its strongest and weakest line, best and dearest
+  buys, and the best players left unsold. It also says how well the order of past reports held.
+- **Value find is part of Right price.** Past buys of either colour beat their price about as often (46% and 49%).
 - **Players who have left the league count in the drafts they were bought in.** The stats exports no longer list them, so 54
   buys of 2024-25 and 23 of 2025-26 were missing from what money buys, most of them poor ones. Their games now come from
   that season's own file, and what money buys is read from all three drafts.
@@ -30,6 +45,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
   new season's list, its own dark mode (it takes the app's) and the auction log (point at a player for his pick).
 - **A sale is recorded as typed or not at all.** One without a price was recorded at $1, and one over a manager's limit was
   lowered without a word. Closing the page with sales on it asks first.
+- **The model holds for the whole list, not only the players likely to be drafted.** What to expect of a player was learned
+  from those who were bought, with one margin of error for all. Now everybody counts, and the margin grows with the games a
+  player has on file. On drafts it had not seen, the chance of beating a price was off by less for bought players (Brier
+  score 0.244 against 0.247) and by much less for the rest (0.150 against 0.203). Prices of stars hardly move; most
+  players below the likely 180 lose their green.
+- **Everybody on the league's list can be named.** Players without games on file, left out until now, are marked Unknown:
+  what the 36 newcomers bought in past drafts cost and gave is told as it is, and they get no colour, because no way of
+  colouring them held in both drafts it could be tried on.
 - **A star gives 10 points a week or more** (it was 9): the league manager's own line.
 - **Where a player is in his career** (Draft Room, `kbp.analytics.auction_careers`): rising, holding or falling, read from his
   points a game season by season. What the manager says stands over it: `next_season` in `config/overrides.yaml` now also

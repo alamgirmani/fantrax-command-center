@@ -40,12 +40,8 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
 
 
 def pool(projected: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Everybody who can be named: the players in the league with games to project from."""
-    return [
-        {"id": pid, "player": p["name"], "team": p["team"], "pos": p["pos"]}
-        for pid, p in projected.items()
-        if p["points"] > 0
-    ]
+    """Everybody who can be named: every player on the league's list, with a record or without."""
+    return [{"id": pid, "player": p["name"], "team": p["team"], "pos": p["pos"]} for pid, p in projected.items()]
 
 
 def simulator(
@@ -65,7 +61,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection, prices = boards.get("projection"), boards.get("auction_prices")
     page = None
     if projection and prices and prices["grades"]:
-        coach = coach_for(prices, boards.get("auction_sim"))
+        coach = {**coach_for(prices, boards.get("auction_sim")), "kept": boards.get("auction_kept")}
         page = simulator(coach, pool(projection["players"]), season.league.managers, season.league.user_team)
     return ENV.get_template("draft_room.html.j2").render(
         p=projection, ap=prices, levels=auction_ladder.LEVELS, rules=auction_ladder.rules(), simulator=page

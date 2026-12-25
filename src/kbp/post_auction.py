@@ -1,0 +1,114 @@
+"""`kbp auction-report`: the report on every manager's squad once the auction is over (analytics.auction_report).
+
+Fantrax keeps the auction itself (getDraftResults), so nothing is typed in: who bought whom, for how much and when. The
+result is one page of its own, build/auction_report.html, and a short table (build/auction_report.md) for the summary of
+the workflow run. The auction of a season already on file is judged by what was known on its day."""
+
+import json
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from kbp import boards
+from kbp.analytics import auction_prices, auction_report
+from kbp.analytics.season import Season
+from kbp.ingest import roster_pull
+from kbp.ingest.csv_parsers import canon_mgr
+from kbp.league import League
+from kbp.paths import BUILD
+from kbp.records import Row
+from kbp.render.jinja_env import ENV
+from kbp.render.shared_css import extract_shared_css
+
+DRAFT_URL = "https://www.fantrax.com/fxea/general/getDraftResults?leagueId={league}"
+
+
+class NotReadyError(RuntimeError):
+    """The auction cannot be reported on; the message says why."""
+
+
+def fetch(league_id: str) -> tuple[Mapping[str, Any], Mapping[str, Any]]:
+    """(the auction, the league's info) from Fantrax."""
+    draft = roster_pull.fetch(DRAFT_URL.format(league=league_id))
+    return draft, roster_pull.fetch(roster_pull.LEAGUE_INFO_URL.format(league=league_id))
+
+
+def label(draft: Mapping[str, Any]) -> str:
+    """The season an auction was for, by the year it was held in: 2026-08-16 is 2026-27."""
+    if found := roster_pull.refusal(draft):
+        raise NotReadyError(found[0])
+    if draft.get("draftType") != "auction" or draft.get("draftState") != "completed" or not draft.get("draftPicks"):
+        raise NotReadyError(f"no finished auction yet: Fantrax says {draft.get('draftState') or 'nothing'}")
+    year = int(draft["startDate"][:4])
+    return f"{year}-{(year + 1) % 100:02d}"
+
+
+def _manager(team: str, info: Mapping[str, Any], league: League) -> str:
+    """Who a team is: by its id, or by its name in a league whose ids are new."""
+    named = (info.get("teamInfo") or {}).get(team) or {}
+    return league.team_ids.get(team) or canon_mgr(named.get("name") or team, league)
+
+
+def _player(pid: str, info: Mapping[str, Any], players: Mapping[str, Row]) -> Row:
+    """{name, pos} of a player; one not on file yet goes by his id, with the position Fantrax gives him."""
+    listed = (info.get("playerInfo") or {}).get(pid) or {}
+    return players.get(pid) or {"name": f"New player {pid}", "pos": (listed.get("eligiblePos") or "?")[:1]}
+
+
+def picks(draft: Mapping[str, Any], info: Mapping[str, Any], league: League, players: Mapping[str, Row]) -> list[Row]:
+    """Every sale {pick, pid, name, pos, manager, bid}."""
+    out = [
+        {"pick": p["pick"], "pid": p["playerId"], "bid": float(p["bid"]), "manager": _manager(p["teamId"], info, league),
+         **_player(p["playerId"], info, players)}
+        for p in draft["draftPicks"]
+    ]  # fmt: skip
+    if odd := [d["name"] for d in out if d["pos"] not in auction_report.LINES]:
+        raise NotReadyError(f"no position on file for {', '.join(odd)}")
+    return out
+
+
+def _on_file(given: Row, upcoming: str) -> dict[str, Row]:
+    """{pid: {name, pos}} of everybody in a past draft or on the league's list, which has the last word, but for the
+    position a player had at the auction of `upcoming` when that one is on file."""
+    drafted = {s: {d["pid"]: {"name": d["name"], "pos": d["pos"]} for d in given["drafts"] if (d["season"] == upcoming) == s} for s in (True, False)}  # fmt: skip
+    listed = {pid: {"name": p["name"], "pos": p["pos"]} for pid, p in given["ahead"]["players"].items()}
+    known = {**drafted[False], **drafted[True], **listed}
+    return {pid: {**p, "pos": drafted[True].get(pid, p)["pos"]} for pid, p in known.items()}
+
+
+def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season) -> Row:
+    """The report on a finished auction, with how the order of past reports held."""
+    upcoming, given = label(draft), boards.auction_inputs(season)
+    base = auction_prices.priced(**given)
+    if base is None:
+        raise NotReadyError("nothing to price the auction on yet")
+    players = _on_file(given, upcoming)
+    names = {pid: p["name"] for pid, p in players.items()}
+
+    def tell(s: str, sales: list[Row]) -> Row | None:
+        day = auction_prices.on_the_day(base, given["drafts"], s)
+        return auction_report.board(day, sales, s, season.league.auction_budget, names)
+
+    told = tell(upcoming, picks(draft, info, season.league, players))
+    if told is None:
+        raise NotReadyError(f"the {upcoming} auction cannot be priced from what is on file")
+    past = {s: r for s in base["before"] if (r := tell(s, [d for d in given["drafts"] if d["season"] == s]))}
+    came = auction_prices.came(base, given["drafts"])
+    held = auction_report.held(past, came, auction_prices.stand_in(base))
+    return {**told, "held": held, "kept": boards.auction_kept_board(season), "user": season.league.user_team}
+
+
+def write(told: Row, folder: Path = BUILD) -> list[Path]:
+    """The page and the short table, written to `folder`."""
+    folder.mkdir(parents=True, exist_ok=True)
+    out = []
+    for name in ("auction_report.html", "auction_report.md"):
+        text = ENV.get_template(f"{name}.j2").render(r=told, css=extract_shared_css(), lines=auction_report.LINES)
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
+        out.append(folder / name)
+    return out
+
+
+def saved(path: Path) -> Mapping[str, Any]:
+    """A pull saved earlier."""
+    return json.loads(path.read_text(encoding="utf-8"))

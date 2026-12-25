@@ -14,7 +14,7 @@ def _cases(n=300, heard=0.6, seed=0):
     for _ in range(n):
         margin, news = rng.normal(60, 90), rng.normal(0, 90)
         bid = float(np.clip(60 + 0.8 * margin + 0.8 * news + rng.normal(0, 25), 1, 500))
-        out.append({"margin": margin, "finish": 0.6 * margin + heard * news + rng.normal(0, 40), "bid": bid, "grade": "fair", "fair": max(bid * 0.9, 1.0)})  # fmt: skip
+        out.append({"margin": margin, "finish": 0.6 * margin + heard * news + rng.normal(0, 40), "bid": bid, "games": 38, "grade": "fair", "fair": max(bid * 0.9, 1.0)})  # fmt: skip
     return out
 
 
@@ -23,8 +23,8 @@ def model():
     return al.learn(_cases(), 5.0)
 
 
-def _player(margin, fair, grade="fair"):
-    return {"margin": margin, "fair": fair, "grade": grade}
+def _player(margin, fair, grade="fair", games=38):
+    return {"margin": margin, "fair": fair, "grade": grade, "games": games}
 
 
 def test_a_ladder_goes_from_the_best_colour_to_the_worst_as_the_price_rises(model):
@@ -42,7 +42,7 @@ def test_some_are_worth_a_lot_and_some_not_a_dollar(model):
     assert al.level(al.bands(_player(300, 5.0), model, LIMITS), 60) == "risk"
     # one who has always beaten his price is epic for as long as he is an even bet
     proven = al.bands(_player(100, 100.0, "epic"), model, LIMITS)
-    assert proven[0][0] == "epic" and proven[0][1] > (al.bands(_player(100, 100.0), model, LIMITS)[0][1] or 0)
+    assert proven[0][0] == "epic" and proven[0][1] == al.good_to(al.bands(_player(100, 100.0), model, LIMITS))
 
 
 def test_what_the_room_pays_is_news_about_the_player(model):
@@ -50,6 +50,17 @@ def test_what_the_room_pays_is_news_about_the_player(model):
     assert model["price"] > 0 and al.expected(p, model, 300) > al.expected(p, model, 10)
     assert al.chance(p, model, 300) < al.chance(p, model, 10)  # and still the more he costs the worse the odds
     assert al.learn(_cases(20), 5.0) is None
+
+
+def test_the_margin_of_error_grows_with_the_games_on_file_and_everybody_counts():
+    rng = np.random.default_rng(3)
+    never = [{"margin": m, "finish": 0.6 * m + rng.normal(0, 4), "bid": 0, "games": 2, "grade": "unproven", "fair": 1.0}
+             for m in rng.normal(-60, 20, 200)]  # fmt: skip
+    model = al.learn([*_cases(), *never], 5.0)
+    assert al.miss(_player(0, 1.0, games=2), model) < 0.6 < 1.1 < al.miss(_player(0, 1.0), model)
+    fringe = _player(-60, 1.0, games=2)
+    sure = lambda p: abs(al.chance(p, model, 1) - 0.5)  # noqa: E731
+    assert sure(fringe) > sure({**fringe, "games": 38})
 
 
 def test_past_buys_are_coloured_by_the_other_drafts_only():
