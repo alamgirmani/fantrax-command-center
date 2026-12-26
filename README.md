@@ -65,6 +65,8 @@ kbp ingest GW10      # fold the week into data/state (validated, atomic, previou
 kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
 kbp auction-report   # the report on an auction, as a page and a PDF: the league's last one from Fantrax, --season 2025-26 for a past one, --league ID for a mock
+                     # an export that is not the file it should be is refused by name: last week's saved again, cut short,
+                     #   a scored column missing, a sign-in page (kbp.ingest.export_checks)
 kbp build            # pytest -> fold new weeks -> rebuild changed cards -> regression guards -> browser check
                      #   (--force: ignore checkpoints and stamps, fold from GW1, rebuild everything)
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state

@@ -17,6 +17,7 @@ jobs:
   release:
     name: releases come from dev as merge commits
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: A pull request into main comes from dev
         if: github.event_name == 'pull_request'

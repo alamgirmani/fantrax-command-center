@@ -23,7 +23,7 @@ A departed player that Fantrax still exports belongs in `config/overrides.yaml`,
 """
 
 import logging
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
@@ -38,7 +38,7 @@ from kbp.domain import rules as rules
 from kbp.domain import standings as standings
 from kbp.domain.rules import SeasonFptsFn
 from kbp.ingest import csv_parsers as csvp
-from kbp.ingest import lineup_log, loaders, provenance
+from kbp.ingest import export_checks, lineup_log, loaders, provenance
 from kbp.ingest import state_io as state_io
 from kbp.league import League
 from kbp.paths import STATE_PATH
@@ -141,7 +141,7 @@ def run_weekly_update(
     # The claims/trades logs carry no ids, so names are matched against everyone the live stats know, not just
     # the draft-day index (waiver finds and new signings were never in it).
     known = dplayers.with_live_players(players, state["player_weeks"])
-    _ingest_claims(state, inputs.claims_csv, known, season_fpts_fn, lg)
+    _ingest_claims(state, gw_label, inputs.claims_csv, known, season_fpts_fn, lg)
     _ingest_trades(state, inputs.trades_csv, known, season_fpts_fn, lg)
     _ingest_standings(state, gw_label, inputs.standings_csv, lg)
     _ingest_matchups(state, gw_label, inputs, lg)
@@ -255,6 +255,14 @@ def _ingest_player_stats(
         return
     of_text = of_csv_path.read_text(encoding="utf-8") if of_csv_path else None
     gk_text = gk_csv_path.read_text(encoding="utf-8") if gk_csv_path else None
+    for path, text, kind in (
+        (of_csv_path, of_text, export_checks.OUTFIELD),
+        (gk_csv_path, gk_text, export_checks.KEEPERS),
+    ):
+        if path and text is not None:
+            export_checks.check_stats(
+                path.name, csvp.parse_player_stats(text), kind, state, gw_label, loaders.load_scoring_rules()
+            )
     week = csvp.load_week(of_text, gk_text, gw_label)
     state["player_weeks"] = [w for w in state["player_weeks"] if w["label"] != gw_label]
     state["player_weeks"] = _in_gameweek_order([*state["player_weeks"], week], lambda w: w["label"])
@@ -262,6 +270,7 @@ def _ingest_player_stats(
 
 def _ingest_claims(
     state: SeasonState,
+    gw_label: GwLabel,
     claims_csv_path: Path | None,
     players: PlayerLookup,
     season_fpts_fn: SeasonFptsFn,
@@ -271,8 +280,7 @@ def _ingest_claims(
         return
     cf = csvp.parse_claims_file(claims_csv_path.read_text(encoding="utf-8"), lg)
     if not cf["ok"]:
-        log.warning("claims file did not parse: %s", cf.get("error"))
-        return
+        raise export_checks.ExportError(f"{claims_csv_path.name} is not a claims export: {cf['error']}")
     pc = claims.pair_claims(cf["rows"], players, season_fpts_fn)
 
     def key(p: ClaimPair) -> tuple[Any, ...]:
@@ -283,9 +291,17 @@ def _ingest_claims(
     fresh = {key(p): p for p in pc["pairs"]}
     kept = [fresh.get(key(p), p) if _unresolved(p) else p for p in state["claim_pairs"]]
     seen = {key(p) for p in kept}
+    _note_no_new_claims(state, gw_label, claims_csv_path.name, fresh.keys() - seen)
     state["claim_pairs"] = kept + [p for p in pc["pairs"] if key(p) not in seen]
     state["unmatched_claims"] = pc["unmatched"]
     state["failed_bids"] = pc["failedBids"]
+
+
+def _note_no_new_claims(state: SeasonState, gw_label: GwLabel, name: str, new: Collection[Any]) -> None:
+    """Say so when a new gameweek's cumulative claims log brings no claim: a week without any is possible but has not
+    happened yet, and last week's file saved again looks the same."""
+    if state["claim_pairs"] and gw_label not in state["meta"]["weeks_loaded"] and not new:
+        log.warning("%s: %s has no claim the week before did not: is it an earlier week's file?", gw_label, name)
 
 
 def _unresolved(pair: ClaimPair) -> bool:
@@ -307,8 +323,7 @@ def _ingest_trades(
         return
     tf = csvp.parse_trades_file(trades_csv_path.read_text(encoding="utf-8"), lg)
     if not tf["ok"]:
-        log.warning("trades file did not parse: %s", tf.get("error"))
-        return
+        raise export_checks.ExportError(f"{trades_csv_path.name} is not a trades export: {tf['error']}")
     gt = rules.group_trades(tf["rows"], players, season_fpts_fn)
 
     def key(e: TradeEvent) -> tuple[Any, ...]:
@@ -326,8 +341,7 @@ def _ingest_standings(state: SeasonState, gw_label: GwLabel, standings_csv_path:
         return
     sf = csvp.parse_standings_file(standings_csv_path.read_text(encoding="utf-8"), lg)
     if not sf["ok"]:
-        log.warning("standings file did not parse: %s", sf.get("error"))
-        return
+        raise export_checks.ExportError(f"{standings_csv_path.name} is not a detailed standings export: {sf['error']}")
     snap: StandingsWeek = {
         "label": gw_label,
         "standings": sf["standings"],

@@ -189,12 +189,13 @@ def lines(series: Rows, xname: str, yname: str, title: str, fmt: str = "0", user
 
 
 def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
-    """Heights for the labels beside their dots, moved down where two would print over each other."""
+    """Heights for the labels beside their dots, moved down where two would print over each other. A label moved just clear
+    of another counts as clear: rounding can leave the two a hair closer than CLOSE, and it would be moved for ever."""
     placed: list[tuple[float, float, float]] = []
     out = {}
     for x, y, name in sorted(spots, key=lambda s: (s[1], s[0])):
         wide = 7 * len(name) + 12
-        while hit := next((p for p in placed if abs(p[1] - y) < CLOSE and x < p[2] and p[0] < x + wide), None):
+        while hit := next((p for p in placed if abs(p[1] - y) < CLOSE - 1e-6 and x < p[2] and p[0] < x + wide), None):
             y = hit[1] + CLOSE
         placed.append((x, y, x + wide))
         out[name] = y

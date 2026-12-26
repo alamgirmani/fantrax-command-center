@@ -17,6 +17,7 @@ from kbp.paths import RAW_SEASON, STATE_PATH
 def cmd_ingest(args: argparse.Namespace) -> int:
     """Fold one gameweek's raw exports from data/raw/2026-27/gwNN/ (and the API pulls) into the state."""
     from kbp import replay, weekly
+    from kbp.ingest import export_checks
 
     n = gameweek.number(args.gw)
     if n is None:
@@ -32,7 +33,10 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     print(f"{label}: ingesting {inputs.provided()} from {d}")
     if args.dry_run:
         return 0
-    state, _ = weekly.run_weekly_update(label, inputs)
+    try:
+        state, _ = weekly.run_weekly_update(label, inputs)
+    except (weekly.GapError, export_checks.ExportError) as e:
+        sys.exit(f"nothing ingested: {e}")
     print(f"state now through {state['meta']['weeks_loaded'][-1]}, elapsed_gw={state['meta']['elapsed_gw']}")
     record_forecast()
     return 0

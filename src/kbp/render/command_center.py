@@ -208,7 +208,11 @@ def build(out_path: str | Path | None = None) -> str:
         with open(TABS_DIR / LIVE_TAB_FILES[key], encoding="utf-8") as f:
             body_fragments += f.read() + "\n"
 
-    out = _head(extract_shared_css(), _nav_html()) + body_fragments + _tail([k for k, _, _ in NAV_TABS])
+    out = (
+        _head(extract_shared_css(), _nav_html())
+        + f"<main>\n{body_fragments}</main>\n"
+        + _tail([k for k, _, _ in NAV_TABS])
+    )
     out_path = str(out_path or SHELL_PATH)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

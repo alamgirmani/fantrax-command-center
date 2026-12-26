@@ -41,7 +41,7 @@ from kbp.boards import BOARDS, Board, to_json
 from kbp.guards import check_guards
 from kbp.ingest import loaders
 from kbp.paths import API_DIR, BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
-from kbp.records import Log, Manifest
+from kbp.records import Log, Manifest, SeasonState
 from kbp.render import command_center
 from kbp.render.command_center import publishable
 from kbp.verify import verify
@@ -374,10 +374,20 @@ def fold_seed() -> str:
     return hash_inputs([*module_closure("kbp.replay"), *replay.fold_files()])
 
 
+def broken_checks(state: SeasonState) -> list[str]:
+    """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape and
+    still be wrong, and only setting the files against each other shows it."""
+    from kbp import invariants, league
+
+    found = invariants.run_all(state, league.LEAGUE)
+    return [f"{name}: {'; '.join(problems[:3])}" for name, problems in found.items() if problems]
+
+
 def rebuild_state(log: Log = print, force: bool = False) -> int:
     """Bring the state every card reads up to the newest week in data/raw: resume from the newest checkpoint whose
     chain still matches the inputs and fold only the weeks after it (`force`: drop the checkpoints, fold from GW1).
-    Returns the last gameweek in the state. A gap stops the build: weeks after it would be silently missing."""
+    Returns the last gameweek in the state. A gap stops the build: weeks after it would be silently missing. So does
+    a state that does not add up, before it replaces the stored one."""
     from kbp import league, replay
     from kbp.ingest import state_io
 
@@ -386,6 +396,8 @@ def rebuild_state(log: Log = print, force: bool = False) -> int:
     result = replay.replay(league.LEAGUE, checkpoints=CHECKPOINTS, seed=fold_seed())
     if result.stopped_at:
         raise StaleInputs([f"the replay stopped at {result.stopped_at}: {result.reason}"])
+    if broken := broken_checks(result.state):
+        raise StaleInputs(broken)
     state_io.save_state(result.state, STATE_PATH)
     start = f"from the {result.resumed_from} checkpoint" if result.resumed_from else "from GW1"
     folded = ", ".join(result.folded) or "nothing new"
@@ -394,7 +406,8 @@ def rebuild_state(log: Log = print, force: bool = False) -> int:
 
 
 class StaleInputs(Exception):
-    """Inputs that stop short of what Fantrax has already played; each item says which file to supply."""
+    """Inputs that stop short of what Fantrax has already played, or do not add up; each item says what to supply or
+    what is wrong."""
 
     def __init__(self, problems: list[str]):
         super().__init__("; ".join(problems))
@@ -536,15 +549,15 @@ def _log_stale_inputs(through_gw: int, log: Log) -> None:
 
 
 def _fresh_state(log: Log, force: bool = False) -> bool:
-    """Replay the state and check the inputs reach the gameweek Fantrax is on. False (with the reasons logged)
-    when a card would be built on stale data; the earlier outputs are deleted too, so none is left to mislead."""
+    """Replay the state, check the inputs reach the gameweek Fantrax is on and that they add up. False (with the reasons
+    logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to mislead."""
     try:
         through = rebuild_state(log, force=force)
         if problems := freshness_problems(through):
             raise StaleInputs(problems)
     except StaleInputs as e:
         clean_outputs()
-        log("=== build REFUSED: stale inputs; no card is built on them ===")
+        log("=== build REFUSED: stale or broken inputs; no card is built on them ===")
         for p in e.problems:
             log(f"    {p}")
         return False
