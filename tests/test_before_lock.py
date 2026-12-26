@@ -92,6 +92,8 @@ def test_the_bid_beats_every_rival_in_nine_of_ten_claims():
     assert bl.bid_advice(rivals, {"me": 3.0, "you": 100.0}, "me")["bid"] == 3  # all he has
     assert bl.bid_advice(rivals, {"me": 100.0, "you": 1.0}, "me")["bid"] == 2  # enough for the richest rival
     assert bl.bid_advice([], {"me": 1.0}, "me") is None
+    low = bl.LADDER[0]  # a bid that only equals a rival's has not won
+    assert bl.bid_advice([low, low - 1.0], {"me": 100.0, "you": 100.0}, "me")["ladder"][0] == {"bid": low, "won": 0.5}
 
 
 def test_players_fill_the_slots_they_are_eligible_for():

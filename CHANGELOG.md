@@ -6,6 +6,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Tests
+- Random one-character bugs were planted to see what gets past: 144 of them, and 28 that could change what somebody sees had.
+  Each has a test now (`tests/test_small_choices.py`), among them that the going price is never tested on the sales it learned
+  from. An approved file that no test reads fails too.
+- The numbers in `docs/settings.md` are checked against the code, 70 of them, so an approved setting cannot change by itself.
+
 ### Added
 - **Lucky, Underrated and Steady** (Players): labels on the player forecast, with buttons to list each, and what every player
   gives without his luck with goals and assists. Every build tests them on the seasons on file and the halves of this one.

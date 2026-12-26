@@ -160,8 +160,15 @@ def test_who_will_bid_is_what_python_learned_from_past_sales(played, lg):
             assert set(told) == {m for m in others if most[m] >= t["going"]}, d["name"]
             wants = {m: np.exp(pull[table.managers.index(m)]) for m in told}
             assert told == pytest.approx({m: w / sum(wants.values()) for m, w in wants.items()}), d["name"]
-            leans = {m: rivals["pulls"][m]["club"].get(player["club"].split("/")[0], 0) >= 0.25 for m in told}
-            assert {m: any(w.startswith("leans towards") for w in why[m]) for m in told} == leans, d["name"]
+            club = player["club"].split("/")[0]
+            for m in told:
+                reasons = {
+                    "had him last season": rivals["owners"].get(d["pid"]) == m,
+                    f"leans towards {club}": rivals["pulls"][m]["club"].get(club, 0) >= 0.25,
+                    "spends on his position": rivals["pulls"][m]["pos"].get(d["pos"], 0) >= 0.25,
+                    "plenty of money": most[m] >= 3 * t["going"],
+                }
+                assert why[m] == [said for said, holds in reasons.items() if holds], (d["name"], m)
         table.sell(d["manager"], d, d["bid"])
 
 
