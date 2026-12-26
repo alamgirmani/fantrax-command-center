@@ -68,7 +68,7 @@ def test_every_club_still_plays_every_game_it_has_left():
     assert all(met.count(p) == 2 for p in itertools.combinations(CLUBS, 2))
     played = pl.seasons(games, CLUBS, 200)
     points, places = played.points, pl.placed(played.merits)
-    now = pl._tally(games, CLUBS)
+    now = pl.tally(games, CLUBS)
     assert (points >= [now[c]["pts"] for c in CLUBS]).all() and (np.sort(places, axis=1) == np.arange(1, 7)).all()
     assert (pl.seasons(games, CLUBS, 200).points == points).all()  # the same games give the same forecast
 
@@ -139,6 +139,6 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
 def test_a_week_is_forecast_without_a_look_at_it_or_anything_after():
     games = _season(10)
     rewritten = [{**g, "hg": g["ag"] + 3, "ag": g["hg"]} if g["gw"] >= 6 else g for g in games]
-    honest, changed = (pl._week_test(played, CLUBS, 6) for played in (games, rewritten))
+    honest, changed = (pl._week_test(played, CLUBS, 6, pl.LEVEL) for played in (games, rewritten))
     assert [r["said"] for r in changed] == [r["said"] for r in honest]
     assert [r["ours"] for r in changed] != [r["ours"] for r in honest]  # the rewrite did reach the results

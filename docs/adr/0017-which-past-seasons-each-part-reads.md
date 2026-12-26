@@ -1,0 +1,35 @@
+# 0017. The auction reads its own seasons, the other tabs all of them
+
+**Status:** Accepted
+**Date:** 2026-12-26
+
+## Context
+The league manager supplied Fantrax's player exports of 2020-21 to 2023-24, and allowed the Premier League's results of
+2020-21 to 2025-26 to come from football-data.co.uk: the one source outside Fantrax, for the Premier League tab only. The
+league held a draft before 2024-25, not an auction, so older seasons say nothing about its prices. But every module took any
+season with a players file.
+
+## Decision
+- **Two lists of seasons.** `loaders.past_seasons` are the league's own, with a `players_<code>.csv`; everything about
+  auctions goes by it. `loaders.stat_seasons` are all with a stats export (`outfield_<code>.csv`); the older ones have no
+  players file on purpose. A test fails when an auction board, or the projection it is priced from, opens an older one.
+- **2023-24 is the season before the first auction, and nothing else** (`Given.prelude`). The players of 2024-25 are judged
+  by it, as those of the later auctions are by the season before each. Until now that auction was judged by what its players
+  went on to give, which nobody could know on the day.
+- **The price model is as it was.** Fed the same season, it placed the players of 2026-27 better (rank correlation 0.68
+  against 0.62) but was further off as the auctions went on ($18.3 against $17.1 a sale, over two auctions). A first try had
+  looked much worse only because the season put in front made the code drop the first auction's own sales.
+- **The Premier League forecast starts each club from last season** (`premier_past`). Over five past seasons that missed a
+  club's remaining points by less from every round tried, most of all early: 10.8 against 14.2 before a ball is kicked, 6.2
+  against 6.5 after 16 rounds.
+- **The results file holds dates, clubs and scores.** The betting odds in the source are left out. Every total agrees with
+  the goals conceded in Fantrax's exports, club by club where no keeper moved.
+
+## What was tried and left out
+- **The player forecast** reads no season it did not before. On this season's weeks the older ones changed nothing (24.01
+  points off against 24.02), and steadier settings that do better from one season to the next did worse within one.
+- **"Lucky" clubs.** Points beyond what a club's goals say are not luck: part of them came again, a third or so.
+
+## Consequences
+- A finished season is filed in three places: see `docs/new-season.md`.
+- 2020-21 was scored by other rules, so its players' points are only set against each other, never against today's.

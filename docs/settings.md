@@ -47,7 +47,9 @@ held; each manager's leans; the form model's four weights.
 | 14 | A price jump worth a note | $50 | picked |
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
-| 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; such buys beat their price 20% of the time over the three auctions |
+| 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
+| 16b | A dear buy, and too little of last season played, for the warnings on kinds of buys | $60, under half | picked |
+| 16c | A kind of buy is warned of when it has beaten its price in fewer than | a third of 8 buys or more | picked |
 | 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
 | 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
@@ -133,7 +135,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 62 | How far a club is thought to lie from the average before any game | 0.25 | picked |
+| 62 | The same without a season before it on file | 0.25 | picked |
+| 62a | What a club keeps of last season's strength, and how far off that may be | 80%, 0.18 | tested on five seasons, each with what did best in the others: the same every time |
 | 63 | Home edge before any game | 0.25, give or take 0.1 | picked |
 | 64 | A club's recent form | 5 games | picked |
 

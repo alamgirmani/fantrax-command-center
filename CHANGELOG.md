@@ -7,10 +7,23 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Added
+- **Why players cost what they did** (Auction): how closely each auction's prices followed the season before, and how well the
+  price and last season's points each told what came, what moves the price and not the points, and how kinds of dear buys have
+  done. In all three auctions last season's points told better.
+- **Warnings on kinds of buys** (Draft Room): forwards who cannot play in midfield, and players who missed half of last season,
+  have seldom beaten a price of $60 or more.
+- **What past seasons add** (Premier League): six seasons of results, the test of starting each club from last season, and the
+  points it has taken to win the title, reach the top four and stay up.
 - **Lucky, Underrated and Steady** (Players): labels on the player forecast, with buttons to list each, and what every player
   gives without his luck with goals and assists. Every build tests them on the seasons on file and the halves of this one.
 
 ### Changed
+- **What a player is worth comes from his last season** (Draft Room, Auction; ADR 0018), his position and his price, in place of
+  a projection over several seasons. Good colours beat their price in 52% of past buys, from 50%, and warnings in 27%, from 31%.
+- **The first auction is judged by the season before it**, no longer by what its players went on to give, and has a full report.
+- **The Premier League forecast starts each club from what it was last season**, not as an average one, and a promoted club from
+  what such clubs have usually been. It was off by less from every round tried over five past seasons.
+- **Luck is tested on six seasons** and the one going on, beside how everybody's points changed.
 - **The wire board starts with its answer** (Players): whom to pick up, whom to drop for him, what your best eleven gains next
   week and over the rest of the season, and by when, with his labels; two others to take instead. How it is made is folded
   away below. The bar chart of the table is gone.

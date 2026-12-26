@@ -28,9 +28,9 @@
   <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">What the labels mean, and how they have held</summary>
   <p class="card-sub">{% for k, says in pf.labels.items() %}<span class="player-label label-{{ k }}">{{ k | capitalize }}</span> {{ says }}{{ "." if loop.last else "; " }}{% endfor %} Each goes to a fifth of the outfield players at most; Steady and Underrated only to somebody who gives more than a free player. Cheap is ${{ pf.cheap }} or less at the auction.</p>
 {% if t.luck %}
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>From one stretch to the next</th><th class="num">Players</th><th class="num">Luckiest fifth,<br>points a game</th><th class="num">Unluckiest fifth,<br>points a game</th></tr></thead><tbody>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>From one stretch to the next</th><th class="num">Players</th><th class="num">Luckiest fifth,<br>points a game</th><th class="num">Unluckiest fifth,<br>points a game</th><th class="num">Everybody</th></tr></thead><tbody>
 {% for r in t.luck %}
-<tr><td>{{ r.name }}</td><td class="num">{{ r.players }}</td><td class="num"><b>{{ r.lucky | signed1 }}</b></td><td class="num"><b>{{ r.unlucky | signed1 }}</b></td></tr>
+<tr><td>{{ r.name }}</td><td class="num">{{ r.players }}</td><td class="num"><b>{{ r.lucky | signed1 }}</b></td><td class="num"><b>{{ r.unlucky | signed1 }}</b></td><td class="num">{{ r.everybody | signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}

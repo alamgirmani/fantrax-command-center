@@ -89,7 +89,8 @@ def _rest(first: Lines, last: Lines) -> dict[str, dict[str, Any]]:
 
 
 def _turn(name: str, before: Lines, after: Lines, rules: Mapping[str, Any], least: tuple[int, int]) -> Row | None:
-    """How the points a game of the luckiest and unluckiest fifth changed from one stretch to the next."""
+    """How the points a game of the luckiest and unluckiest fifth, and of everybody, changed from one stretch to the
+    next: a season with other scoring moves everybody."""
     had = {p: v for p, v in luck(before, rules, least[0]).items() if after.get(p, {"gp": 0})["gp"] >= least[1]}
     low, high = _ends(had)
     if len(had) < 30:
@@ -100,7 +101,7 @@ def _turn(name: str, before: Lines, after: Lines, rules: Mapping[str, Any], leas
             np.mean([after[p]["pts"] / after[p]["gp"] - before[p]["pts"] / before[p]["gp"] for p in sorted(who)])
         )
 
-    return {"name": name, "players": len(had), "lucky": change(high), "unlucky": change(low)}
+    return {"name": name, "players": len(had), "lucky": change(high), "unlucky": change(low), "everybody": change(had)}
 
 
 def _still_steady(weekly: Sequence[Lines], half: int) -> float | None:

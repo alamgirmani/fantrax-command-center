@@ -24,6 +24,7 @@ from kbp.analytics import (
     auction_going,
     auction_grades,
     auction_ladder,
+    auction_patterns,
     auction_sales,
     auction_worth,
     projection,
@@ -142,7 +143,8 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
                 "exp": r["exp_price"],
                 "rung": r["rung"],
                 "week": r["points"] / projection.PAST_WEEKS,
-                "margin": r["margin"] / projection.PAST_WEEKS,
+                "record": r["record"],
+                "pos": r["pos"],
                 "games": r["games"],
             }
             for r in rows
@@ -180,6 +182,22 @@ def _careers(given: Given) -> Row:
     return auction_careers.board(given.lines, given.drafts, said)
 
 
+def _warned(grades: Mapping[str, Row], base: auction_base.Base, given: Given) -> dict[str, Row]:
+    """The grades with what buys like each player have done, where that is poor (kbp.analytics.auction_patterns)."""
+    weeks = max(given.weeks_played, 1)
+    players = {
+        r["pid"]: {
+            "pos": r["pos"],
+            "bid": r["rung"],
+            "share": given.current.get(r["pid"], {"gp": 0.0})["gp"] / weeks,
+            "epic": grades[r["pid"]]["grade"] == "epic",
+        }
+        for r in base.rows
+    }
+    said = auction_patterns.warnings(auction_patterns.groups(auction_patterns.buys(base, given)), players)
+    return {p: {**g, "avoid": [*g["avoid"], *said.get(p, [])]} for p, g in grades.items()}
+
+
 def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     """The auction price board for next season, or None when there is nothing to price it on (`priced`). `idle` is the
     gameweeks since each player last had a game."""
@@ -189,7 +207,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     drafts, teams, rows, size = given.drafts, given.teams, base.rows, base.size
     names = {pid: p["name"] for pid, p in given.projected.items()}
     learned = going(drafts, base.before, budget, base.opening)
-    grades = auction_grades.graded(rows, base.histories, idle)
+    grades = _warned(auction_grades.graded(rows, base.histories, idle), base, given)
     ladders, coloured, model_at = auction_base.bands(base)
     usual = auction_base.usual_spent(drafts)
     learned = learned and {**learned, "unspent": teams * budget - usual}

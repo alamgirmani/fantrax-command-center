@@ -22,7 +22,8 @@ class Played(NamedTuple):
 @dataclass(frozen=True)
 class Given:
     """`ahead` is the projection board, `current` this season's player lines so far, and `past` those of the finished
-    seasons, oldest first. `season` is the one being played; the prices are for the auction after it."""
+    seasons, oldest first. `season` is the one being played; the prices are for the auction after it. `prelude` is the
+    season before the first auction, when it is on file: what that auction's players are judged by."""
 
     drafts: Sequence[Row]
     seasons: Mapping[str, Points]
@@ -32,6 +33,7 @@ class Given:
     season: str
     teams: int
     clubs: Clubs = field(default_factory=dict)
+    prelude: Played | None = None
 
     @property
     def last(self) -> list[Row]:

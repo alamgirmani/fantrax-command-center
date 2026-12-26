@@ -24,3 +24,5 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0014](0014-the-simulator-is-compared-with-python-and-pages-with-an-approved-text.md) | The simulator is compared with the Python it copies, and every page with an approved text | Accepted |
 | [0015](0015-no-check-is-switched-off-in-the-package.md) | No check is switched off in the package: formatter, lint and strict types | Accepted |
 | [0016](0016-a-field-no-board-has-stops-the-build.md) | A field no board has stops the build, in place of a type for every board | Accepted |
+| [0017](0017-which-past-seasons-each-part-reads.md) | The auction reads its own seasons, the Players and Premier League tabs all of them | Accepted |
+| [0018](0018-a-players-worth-comes-from-his-last-season.md) | What a player is worth comes from his last season, not his reputation | Accepted |

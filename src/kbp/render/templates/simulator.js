@@ -172,7 +172,7 @@ const namedAt = (p, pick) => pick <= picks() || pick / PLAN.total > latest(price
 // What to expect a week of a player at the price he fetched, as auction_ladder.expected has it, and how far such players
 // land from it (auction_ladder.miss). Without a record, what past newcomers gave.
 const E = PLAN.expects;
-const gives = (s, price = s.price) => { const v = priced(s.id); return !v ? PLAN.newcomer.average : E ? E.base + E.margin * v.margin + E.price * (price / 100) ** E.buys.bend : v.week; };
+const gives = (s, price = s.price) => { const v = priced(s.id); return !v ? PLAN.newcomer.average : E ? E.base + E.record * v.record + E.lines[v.pos] + E.price * (price / 100) ** E.buys.bend : v.week; };
 const misses = s => { const v = priced(s.id); return v && E ? Math.exp(E.miss[0] + E.miss[1] * Math.log1p(v.games)) : PLAN.newcomer.spread; };
 // The best legal eleven of a squad: the fewest of each line first, then the best of the rest within the caps. Without a
 // keeper it is ten men.

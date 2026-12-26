@@ -17,10 +17,12 @@ from kbp.analytics import (
     auction_base,
     auction_habits,
     auction_kept,
+    auction_patterns,
     auction_prices,
     auction_report,
     auction_sim,
     auction_split,
+    auction_why,
     before_lock,
     behaviour_board,
     edge_form,
@@ -36,15 +38,14 @@ from kbp.analytics import (
     player_forecast,
     player_form,
     player_labels,
-    premier,
-    premier_what_if,
+    premier_past,
     projection,
     science_board,
     skill_history,
     stat_signals,
     table_board,
 )
-from kbp.analytics.auction_given import Given
+from kbp.analytics.auction_given import Given, Played
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
 from kbp.paths import CODE, SEASON
@@ -96,7 +97,7 @@ def _player_forecast(s: Season) -> Row | None:
     return player_labels.board(
         forecast,
         [stat_signals.snapshot(w["stats"]) for w in s.state["player_weeks"]],
-        [(season, loaders.load_season_categories(code)) for season, code in loaders.past_seasons().items()],
+        [(season, loaders.load_season_categories(code)) for season, code in loaders.stat_seasons().items()],
         SEASON,
         {d["pid"]: d["bid"] for d in loaders.load_drafts(s.league) if d["season"] == SEASON},
         rules,
@@ -140,7 +141,7 @@ def _player_form(s: Season) -> Row | None:
 
 def auction_inputs(s: Season) -> Given:
     """What the auction boards price next season from: the drafts, each season's points and the live projection."""
-    current = projection.current_lines(s.state, s.league.departed)
+    current, drafts = projection.current_lines(s.state, s.league.departed), loaders.load_drafts(s.league)
     past = loaders.past_seasons().items()
     seasons = {season: pts for season, code in past if (pts := loaders.load_season_players(code))}
     seasons[history_science.CURRENT] = {pid: (r["pos"], r["pts"]) for pid, r in current.items()}
@@ -148,7 +149,7 @@ def auction_inputs(s: Season) -> Given:
     clubs = {k: {pid: p["club"] for pid, p in loaders.load_season_scorers(code).items()} for k, code in past}
     clubs |= {history_science.CURRENT: now, season_name.after(history_science.CURRENT): now}
     return Given(
-        drafts=loaders.load_drafts(s.league),
+        drafts=drafts,
         seasons=seasons,
         ahead=_projection(s),
         current=current,
@@ -156,7 +157,16 @@ def auction_inputs(s: Season) -> Given:
         season=history_science.CURRENT,
         teams=len(s.league.managers),
         clubs=clubs,
+        prelude=_before_the_first(drafts),
     )
+
+
+def _before_the_first(drafts: Sequence[Row]) -> Played | None:
+    """The season before the first auction on file, which that auction's players are judged by. Nothing about auctions
+    looks further back (docs/adr/0017)."""
+    first = season_name.before(min((d["season"] for d in drafts), default=SEASON))
+    lines = loaders.load_season_lines(season_name.code(first))
+    return Played(first, lines, projection.PAST_WEEKS) if lines else None
 
 
 def _auction_habits(s: Season) -> Row | None:
@@ -230,6 +240,14 @@ def _auction_split(s: Season) -> Row | None:
     return auction_split.board(loaders.load_drafts(s.league), scored, weeks, s.league.auction_budget)
 
 
+def _auction_why(s: Season) -> Row | None:
+    """Each auction against the season before it, and what the room has overpaid for (kbp.analytics.auction_why)."""
+    given = auction_inputs(s)
+    lines = [*([given.prelude] if given.prelude else []), *given.lines]
+    told = auction_why.board(given.drafts, lines, player_names(given))
+    return told and {**told, **auction_patterns.board(auction_base.priced(given), given)}
+
+
 def _auction_prices(s: Season) -> Row | None:
     return auction_prices.board(auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
 
@@ -251,16 +269,6 @@ def _auction_sim(s: Season) -> Row | None:
         season_name.after(given.season),
         s.league.auction_budget,
     )
-
-
-def _premier(s: Season) -> Row | None:
-    """The real Premier League: the table and its forecast, and what would change it, from the same played seasons."""
-    known = premier.rebuilt(s.state)
-    if known is None:
-        return None
-    df, fx, games, clubs = known
-    played = premier.seasons(games, clubs, premier.SIMS)
-    return {**premier.board(df, fx, games, clubs, played), "what_if": premier_what_if.cases(df, games, clubs, played)}
 
 
 @dataclass(frozen=True)
@@ -334,7 +342,12 @@ BOARDS = {
             lambda s: skill_history.board(SEASON, s.state["matchups"], loaders.load_past_matchups(), s.league.renames),
             ("data/raw/*/api/*matchups_gw*.json",),
         ),
-        Board("premier", "kbp.analytics.premier_what_if", _premier),
+        Board(
+            "premier",
+            "kbp.analytics.premier_past",
+            lambda s: premier_past.board(s.state, loaders.load_results(), SEASON),
+            ("data/reference/premier_results.csv",),
+        ),
         Board("edge_form", "kbp.analytics.edge_form", lambda s: edge_form.form_board(s.state)),
         Board("player_science", "kbp.analytics.science_board", science_board.players),
         Board(
@@ -365,6 +378,12 @@ BOARDS = {
             "kbp.analytics.auction_split",
             _auction_split,
             ("data/reference/drafts_*.csv", "data/reference/players_*.csv"),
+        ),
+        Board(
+            "auction_why",
+            "kbp.analytics.auction_why",
+            _auction_why,
+            ("data/reference/drafts_*.csv", "data/reference/players_*.csv", PAST_STATS, PROJECTIONS),
         ),
         Board(
             "auction_kept",
