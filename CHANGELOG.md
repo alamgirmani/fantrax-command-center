@@ -38,7 +38,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
+### Removed
+- The week-by-week tables of past seasons (League Tables). The card on every season together stays, and so do the scores they
+  were made from.
+
 ### Fixed
+- **The simulator's list of past auctions starts with the latest.** It called 2024-25 the latest, being first in the alphabet.
+- **The wire board no longer says every waiver clears on Thursday.** It did whenever Fantrax named no day; waivers clear on
+  Tuesday too.
 - **A misspelt or missing field stops the build** (ADR 0016). Until now a page printed nothing for it, or dropped the card. It
   found one: the table of how the price falls was to follow the longest auction and followed the first.
 - **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
@@ -75,6 +82,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   secret). A pull, build or test that fails leaves its pull request open.
 
 ### Added
+- **What a free player should give after next week** (Players, wire board): a gameweek over the rest of the season, beside the
+  points expected next gameweek, with the best three by it listed at each position. Every build replays the past gameweeks and
+  says which of the two numbers picked the better free players.
 - **A bolder range** (Players, Premier League): beside the range that should hold four times in five, a narrow one that should hold
   half the time. The players' ranges are now stretched or tightened to what past forecasts of similar players needed: the
   best players' held 57-64% of the time, not 80%. The clubs' wide range is now the narrowest that holds 80% of seasons.

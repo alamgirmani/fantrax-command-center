@@ -216,6 +216,8 @@ def best_xi(players: Sequence[Row]) -> tuple[float, list[Row]]:
 
 
 TOP_N = {"D": 6, "M": 5, "F": 4}  # rows shown per position
+LATER_N = 3  # and the best over the weeks after, where they are not among those
+MIN_GP, MIN_LATELY = 4, 2  # games, and appearances in the last three gameweeks, before a free player is listed
 
 
 def candidates(rows: Mapping[str, Row]) -> list[Row]:
@@ -224,8 +226,8 @@ def candidates(rows: Mapping[str, Row]) -> list[Row]:
         r
         for r in rows.values()
         if r["owner"] in ("FA", "WW")
-        and r["gp"] >= 4
-        and r["app3"] >= 2
+        and r["gp"] >= MIN_GP
+        and r["app3"] >= MIN_LATELY
         and r["exp"] is not None
         and r["pos"] in MAXPOS
     ]
@@ -261,6 +263,7 @@ def _row(r: Row) -> Row:
         "p_plays": r["p_play"],
         "expected": r["exp"],
         "lift": r["lift"],
+        "later": r.get("later"),
     }
 
 
@@ -270,9 +273,19 @@ def _best_add(pool: Sequence[Row]) -> Row | None:
     return _row(top) if top and top["lift"] >= MIN_GAIN else None
 
 
-def board(state: SeasonState, lg: League, expectations: Any = None) -> Row | None:
+def _listed(pool: Sequence[Row], n: int) -> list[Row]:
+    """The `n` with the most expected points next gameweek and the LATER_N best over the weeks after, by the first."""
+    soon = sorted(pool, key=lambda r: -r["exp"])[:n]
+    later = sorted((r for r in pool if r["later"] is not None), key=lambda r: -r["later"])[:LATER_N]
+    return sorted([*soon, *(r for r in later if r not in soon)], key=lambda r: -r["exp"])
+
+
+def board(
+    state: SeasonState, lg: League, expectations: Any = None, later: Mapping[str, float] | None = None
+) -> Row | None:
     """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
-    the user team's best XI. None until a roster lock and a wire-status pull exist."""
+    the user team's best XI. `later` is what each player should give a gameweek over the rest of the season
+    (kbp.analytics.pickups). None until a roster lock and a wire-status pull exist."""
     d = compute(state, lg, expectations)
     if not d:
         return None
@@ -280,10 +293,8 @@ def board(state: SeasonState, lg: League, expectations: Any = None) -> Row | Non
     pool = candidates(d["rows"])
     for r in pool:
         r["lift"] = best_xi(d["me"] + [r])[0] - base
-    tables = {
-        pos: [_row(r) for r in sorted((r for r in pool if r["pos"] == pos), key=lambda r: -r["exp"])[:n]]
-        for pos, n in TOP_N.items()
-    }
+        r["later"] = (later or {}).get(r["pid"])
+    tables = {pos: [_row(r) for r in _listed([r for r in pool if r["pos"] == pos], n)] for pos, n in TOP_N.items()}
     df = form_model.prepared(weekly_rows(state))
     return {
         "team": lg.user_team,

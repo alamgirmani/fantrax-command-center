@@ -1,5 +1,7 @@
 """The ghost-opponent league tables and the experiment that compares them."""
 
+import importlib
+
 import pytest
 
 from kbp.analytics import luck_tables as L
@@ -106,8 +108,6 @@ def test_every_gameweek_has_its_own_tables_and_the_last_is_the_season_so_far(sta
 
 def test_the_league_tables_tab_shows_every_week_season_and_projection(season, board_data):
     # the league tables tab has every gameweek and the projection
-    import importlib
-
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
     assert 'id="tab-leaguetables"' in html and "Real<br>pts" in html
     assert "Which method is better?" not in html and "Place after every gameweek" not in html
@@ -116,43 +116,18 @@ def test_the_league_tables_tab_shows_every_week_season_and_projection(season, bo
     assert 'id="lt-GW9">' in html and 'id="lt-GW8" hidden>' in html  # the latest week shows, the others wait
 
     # the league tables tab without matchups says so
-    import importlib
-
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, {"luck_tables": None})
     assert "Needs one week of matchups" in html and "ltPicker" not in html
 
 
-def test_past_seasons_get_every_gameweek_newest_first_with_each_tables_winner(state):
-    from kbp.analytics import table_board
+def test_a_gameweeks_button_shows_its_tables_alone(season, board_data):
+    from playwright.sync_api import sync_playwright
 
-    old = {"2024-25": state["matchups"], "2025-26": state["matchups"], "2023-24": {}}
-    past = table_board.past(old)["seasons"]
-    assert table_board.past({}) is None and table_board.past({"2023-24": {}}) is None
-    assert [p["season"] for p in past] == ["2025-26", "2024-25"]  # a season with no weeks is left out
-    final = L.board(state["matchups"])["by_week"][-1]["rows"]
-    assert past[0]["winners"]["h2h"] == next(r["manager"] for r in final if r["h2h"]["rank"] == 1)
-    assert set(past[0]["winners"]) == {"h2h", "mean", "median", "allplay"}
-    assert "projection" not in past[0]  # a finished season has nothing left to project
-
-
-def test_the_league_tables_tab_switches_between_this_season_and_past_ones(season, board_data, state):
-    import importlib
-
-    from kbp.analytics import table_board
-
-    tab = importlib.import_module("kbp.render.tabs.league_tables")
-    bare = tab.build_page(season, board_data)
-    assert 'id="ltSeason"' not in bare and bare.count('class="lt-season"') == 1
-    past = table_board.past({"2025-26": state["matchups"]})
-    assert past is not None
-    html = tab.build_page(season, {**board_data, "past_tables": past})
-    assert 'id="ltSeason"' in html and 'data-season="2025-26" hidden>' in html
-    assert 'id="lt-GW9">' in html and 'id="lt-2025-26-GW9">' in html and 'id="lt-2025-26-GW8" hidden>' in html
-    assert "2025-26, final after GW9." in html
-    split = {**past["seasons"][0], "winners": {"h2h": "A", "mean": "B", "median": "A", "allplay": "C"}}
-    mixed = tab.build_page(season, {**board_data, "past_tables": {"seasons": [split]}})
-    assert "Won the real table: <b>A</b>; + mean: <b>B</b>" in mixed and "won all four" not in mixed
-    same = tab.build_page(
-        season, {**board_data, "past_tables": {"seasons": [{**split, "winners": dict.fromkeys(split["winners"], "A")}]}}
-    )
-    assert "<b>A</b> won all four tables." in same
+    html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
+    with sync_playwright() as p:
+        page = p.chromium.launch().new_page()
+        page.set_content(html.replace(" hidden>", ">", 1))  # the tab itself waits hidden for its button
+        for gw in ("GW3", "GW9"):
+            page.click(f'#ltPicker [data-gw="{gw}"]')
+            assert page.locator(".lt-week:visible").evaluate_all("all => all.map(w => w.id)") == [f"lt-{gw}"]
+            assert page.locator("#ltPicker .on").all_inner_texts() == [gw]
