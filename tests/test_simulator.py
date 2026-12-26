@@ -7,7 +7,7 @@ import importlib
 import numpy as np
 import pytest
 
-from kbp.analytics import auction_going, auction_ladder, auction_report, auction_room
+from kbp.analytics import auction_going, auction_grades, auction_ladder, auction_report, auction_room
 from kbp.ingest import loaders
 from tests import page_text
 
@@ -189,3 +189,12 @@ def test_the_simulator_and_its_report_say_what_was_approved(played):
     *moments, report = (page_text.read(html) for html in played["seen"])
     text = "".join(f"==== pick {pick} ====\n{said}" for pick, said in zip(SHOWN, moments, strict=True))
     page_text.approved("simulator", f"{text}==== the report ====\n{report}")
+
+
+def test_a_players_seasons_are_told_once_the_latest_first():
+    tab = importlib.import_module("kbp.render.tabs.draft_room")
+    mine = [{"season": "2029-30", "filled": 9.0}, {"season": "2031-32", "filled": 7.5}]
+    told = tab._told(mine, ["2032-33", "2031-32", "2030-31", "2029-30", "2028-29"])
+    # a season away shows as a gap, so that every place in the list is a season; nothing before his first
+    assert told == [("2032-33", None), ("2031-32", 7.5), ("2030-31", None), ("2029-30", 9.0)]
+    assert tab._told([], ["2032-33"]) == [] and set(tab.GRADES) == set(auction_grades.GRADES)

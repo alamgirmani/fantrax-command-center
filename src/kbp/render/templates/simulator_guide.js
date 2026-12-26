@@ -3,12 +3,6 @@
 const show = { words: '', pos: '', colour: '' };
 const DASH = '&mdash;';
 
-function career(v) {
-  const c = v.career || {};
-  const games = (c.a_game || []).map(g => g.toFixed(1)).join(' &rarr; ');
-  const stage = c.stage || '<span class="meta">too few seasons</span>';
-  return `${stage}${only(c.said, ' (you said)')} <span class="meta">${games}</span>`;
-}
 // Everybody the search and the position leave, with what each should go for when he is likely to be named.
 function found() {
   const words = plain(show.words).split(' ').filter(Boolean);
@@ -22,7 +16,7 @@ function found() {
     const now = v ? likelyPrice(p, turns[p.id]) : 0;
     return { p, v, now, key: v ? level(v, now) : 'new' };
   };
-  const week = x => (x.v ? x.v.week : 0);
+  const week = x => (x.v ? gives(x.p, x.now) : 0);
   return free()
     .filter(p => p.pos.startsWith(show.pos) && named(p))
     .map(told)
@@ -60,10 +54,9 @@ function columns() {
     ['#Went for', x => went(x.p.id) || DASH],
     ...later.map(n => [`#Pick ${n}`, x => pill(x.v, namedAt(x.p, n))]),
     ['Worth up to', x => ladder(x.v, x.now)],
-    ['#Points', x => x.v.week.toFixed(1)],
-    ['Grade', x => text(x.v.grade)],
-    ['Career', x => career(x.v)],
-    ['Seasons', x => text(x.v.seasons)],
+    ['#Points a week', x => gives(x.p, x.now).toFixed(1)],
+    ['Grade', x => gradeOf(x.v)],
+    ['Seasons', x => seasonsOf(x.v)],
     ['To know', x => text(toKnow(x))],
   ];
 }

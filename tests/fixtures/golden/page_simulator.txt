@@ -5,7 +5,7 @@ The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
-Erling Haaland F · MCI · epic, holding
+Erling Haaland F · MCI epic
 Went for $465, $315, $400
 Good up to $451 Should go for $430 half land at $372–582
 30 picks on $293
@@ -22,7 +22,7 @@ TrustTheProcessFC
 Building Contrect
 Sold
 ×
-9.7 points a week. 2024-25 11.6, 2025-26 13.0, 2026-27 13.9.
+Expect 12.1 points a week. His seasons, the latest first: 13.9, 13.0, 11.6 holding.
 Past buys at $320 or more: 62% gave 10+ a week, 8% under 7 (13 buys).
 Player guide
 All
@@ -37,13 +37,13 @@ Small doubt 68
 Warning 28
 At your risk 7
 Unknown 182
-| | Player | Likeliest | Now | Went for | Pick 10 | Pick 60 | Pick 120 | Worth up to | Points | Grade | Career | Seasons | To know
-| + | Erling Haaland F MCI | $413 | $430 | $465, $315, $400 | $382 | — | — | $451$486$573$574+ | 9.7 | epic | holding 13.0 → 13.6 → 13.9 | 2024-25 11.6, 2025-26 13.0, 2026-27 13.9 |
-| + | Florian Wirtz M LIV | $387 | $449 | $304, $310 | $371 | — | — | $414$449$536$537+ | 9.3 | steady | too few seasons 9.0 → 15.5 | 2025-26 8.5, 2026-27 15.5 | his price is up about $137 on what he last cost
-| + | Bukayo Saka F ARS | $354 | $394 | $400, $405, $351 | $350 | — | — | $133$254$392$393+ | 7.3 | steady | holding 13.0 → 12.6 → 11.9 | 2024-25 10.5, 2025-26 11.3, 2026-27 8.4 | played under half of last season, $60 or more: 0% of 9 past buys beat their price; no game for 9 gameweeks: check the injury news
-| + | Joao Pedro F CHE | $329 | $383 | $398, $169, $31 | $336 | — | — | $217$252$339$340+ | 7.0 | steady | up and down 9.7 → 10.2 → 14.4 | 2024-25 8.6, 2025-26 9.8, 2026-27 9.5 | forwards who cannot play in midfield, $60 or more: 24% of 33 past buys beat their price; played under half of last season, $60 or more: 0% of 9 past buys beat their price
+| | Player | Likeliest | Now | Went for | Pick 10 | Pick 60 | Pick 120 | Worth up to | Points a week | Grade | Seasons | To know
+| + | Erling Haaland F MCI | $413 | $430 | $465, $315, $400 | $382 | — | — | $451$486$573$574+ | 12.0 | epic | 13.9, 13.0, 11.6 holding |
+| + | Florian Wirtz M LIV | $387 | $449 | $304, $310 | $371 | — | — | $414$449$536$537+ | 12.3 | steady | 15.5, 8.5 | his price is up about $137 on what he last cost
+| + | Bukayo Saka F ARS | $354 | $394 | $400, $405, $351 | $350 | — | — | $133$254$392$393+ | 9.5 | steady | 8.4, 11.3, 10.5 holding | played under half of last season, $60 or more: 0% of 9 past buys beat their price; no game for 9 gameweeks: check the injury news
+| + | Joao Pedro F CHE | $329 | $383 | $398, $169, $31 | $336 | — | — | $217$252$339$340+ | 9.7 | steady | 9.5, 9.8, 8.6 up and down | forwards who cannot play in midfield, $60 or more: 24% of 33 past buys beat their price; played under half of last season, $60 or more: 0% of 9 past buys beat their price
 ... 174 more rows
-| + | Leon Bailey M AVL | $2 | $44 | $59 | $39 | $27 | $8 | $13$52$53+ | 2.3 | below | too few seasons 3.4 → 3.7 | 2024-25 4.3, 2025-26 5.0 | no game for 16 gameweeks: check the injury news
+| + | Leon Bailey M AVL | $2 | $44 | $59 | $39 | $27 | $8 | $13$52$53+ | 5.5 | below | –, 5.0, 4.3 | no game for 16 gameweeks: check the injury news
 Live coach
 Stars go early: the last player at $200 or more was sold between pick 20 and 32. You have none yet.
 Keepers: Konstantinos Tzolakis $40 (up to $47), James Trafford $43 (up to $47). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
@@ -93,7 +93,7 @@ The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
-Piero Hincapie D · ARS · below
+Piero Hincapie D · ARS below
 Went for $26
 Good up to $0 Should go for $39 half land at $25–56
 30 picks on $21
@@ -110,7 +110,7 @@ TrustTheProcessFC
 Building Contrect
 Sold
 ×
-2.7 points a week. 2025-26 6.1, 2026-27 4.1.
+Expect 5.4 points a week. His seasons, the latest first: 4.1, 6.1.
 Past buys at $25–59: 13% gave 10+ a week, 61% under 7 (93 buys).
 Player guide
 All
@@ -125,13 +125,13 @@ Small doubt 46
 Warning 12
 At your risk 6
 Unknown 182
-| | Player | Likeliest | Now | Went for | Pick 60 | Pick 120 | Worth up to | Points | Grade | Career | Seasons | To know
-| + | Pascal Gross M BHA | $93 | $111 | $39 | $91 | $38 | $384$419$506$507+ | 9.4 | steady | too few seasons 10.9 → 14.7 | 2025-26 8.2, 2026-27 14.7 | his price is up about $146 on what he last cost
-| + | Pedro Neto F CHE | $75 | $93 | $62, $130, $86 | $77 | $32 | $118$153$240$241+ | 7.4 | steady | up and down 7.4 → 8.4 → 11.9 | 2024-25 7.2, 2025-26 8.2, 2026-27 11.9 | his price is up about $69 on what he last cost
-| + | Nicolas Jackson F AVL | $69 | $89 | $50, $20 | $75 | $31 | $160$195$282$283+ | 7.5 | steady | too few seasons 7.9 → 12.3 | 2024-25 7.5, 2026-27 11.9 | forwards who cannot play in midfield, $60 or more: 24% of 33 past buys beat their price
-| + | Maxim De Cuyper D BHA | $59 | $83 | $14, $34 | $68 | $26 | $207$242$329$330+ | 8.7 | fair | too few seasons 6.1 → 15.7 | 2025-26 6.0, 2026-27 15.7 | his price is up about $85 on what he last cost
+| | Player | Likeliest | Now | Went for | Pick 60 | Pick 120 | Worth up to | Points a week | Grade | Seasons | To know
+| + | Pascal Gross M BHA | $93 | $111 | $39 | $91 | $38 | $384$419$506$507+ | 9.6 | steady | 14.7, 8.2 | his price is up about $146 on what he last cost
+| + | Pedro Neto F CHE | $75 | $93 | $62, $130, $86 | $77 | $32 | $118$153$240$241+ | 8.4 | steady | 11.9, 8.2, 7.2 up and down | his price is up about $69 on what he last cost
+| + | Nicolas Jackson F AVL | $69 | $89 | $50, $20 | $75 | $31 | $160$195$282$283+ | 8.4 | steady | 11.9, –, 7.5 | forwards who cannot play in midfield, $60 or more: 24% of 33 past buys beat their price
+| + | Maxim De Cuyper D BHA | $59 | $83 | $14, $34 | $68 | $26 | $207$242$329$330+ | 9.9 | fair | 15.7, 6.0 | his price is up about $85 on what he last cost
 ... 131 more rows
-| + | Konstantinos Tzolakis G HUL | $2 | $37 | — | $27 | $8 | $47$65$139$140+ | 8.4 | unproven | too few seasons 12.9 | 2026-27 12.9 |
+| + | Konstantinos Tzolakis G HUL | $2 | $37 | — | $27 | $8 | $47$65$139$140+ | 8.6 | unproven | 12.9 |
 Live coach
 Keepers: Konstantinos Tzolakis $37 (up to $47), James Trafford $43 (up to $47). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 4 rivals can outbid you on anybody: Red Pichu1117 ($599), Goal Digger's XI ($485), Building Contrect ($305) and others.
@@ -179,7 +179,7 @@ The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
-Georginio Rutter F · BHA · overpaid, up and down
+Georginio Rutter F · BHA overpaid
 Went for $25, $1
 Good up to $0 Should go for $8 half land at $3–12
 30 picks on $4
@@ -196,7 +196,7 @@ TrustTheProcessFC
 Building Contrect
 Sold
 ×
-2.9 points a week. 2024-25 6.2, 2025-26 5.2, 2026-27 4.0.
+Expect 5.0 points a week. His seasons, the latest first: 4.0, 5.2, 6.2 up and down.
 Be careful: Gave 1.6 points a week less than his price buys, on average.
 Past buys at $1–24: 6% gave 10+ a week, 71% under 7 (284 buys).
 Player guide
@@ -212,13 +212,13 @@ Small doubt 19
 Warning 3
 At your risk 0
 Unknown 182
-| | Player | Likeliest | Now | Went for | Pick 120 | Worth up to | Points | Grade | Career | Seasons | To know
-| + | Nicolas Jackson F AVL | $7 | $8 | $50, $20 | $8 | $160$195$282$283+ | 7.5 | steady | too few seasons 7.9 → 12.3 | 2024-25 7.5, 2026-27 11.9 | forwards who cannot play in midfield, $60 or more: 24% of 33 past buys beat their price
-| + | James Hill D BOU | $7 | $10 | $12 | $10 | $88$123$210$211+ | 7.3 | steady | too few seasons 8.9 → 11.5 | 2024-25 5.3, 2025-26 8.1, 2026-27 11.5 |
-| + | Hugo Ekitike F LIV | $7 | $10 | $187 | $10 | $20$112$113+ | 4.3 | unproven | too few seasons 8.7 | 2025-26 7.9 | fewer than 2 full seasons in the league, and the room will want about $36; no game for 16 gameweeks: check the injury news
-| + | Oliver McBurnie F HUL | $7 | $10 | $9 | $10 | $43$142$177$264$265+ | 7.0 | unproven | too few seasons 11.5 | 2026-27 10.8 | fewer than 2 full seasons in the league, and the room will want about $37
+| | Player | Likeliest | Now | Went for | Pick 120 | Worth up to | Points a week | Grade | Seasons | To know
+| + | Nicolas Jackson F AVL | $7 | $8 | $50, $20 | $8 | $160$195$282$283+ | 7.8 | steady | 11.9, –, 7.5 | forwards who cannot play in midfield, $60 or more: 24% of 33 past buys beat their price
+| + | James Hill D BOU | $7 | $10 | $12 | $10 | $88$123$210$211+ | 7.8 | steady | 11.5, 8.1, 5.3 |
+| + | Hugo Ekitike F LIV | $7 | $10 | $187 | $10 | $20$112$113+ | 5.6 | unproven | –, 7.9 | fewer than 2 full seasons in the league, and the room will want about $36; no game for 16 gameweeks: check the injury news
+| + | Oliver McBurnie F HUL | $7 | $10 | $9 | $10 | $43$142$177$264$265+ | 7.4 | unproven | 10.8 | fewer than 2 full seasons in the league, and the room will want about $37
 ... 56 more rows
-| + | Harry Maguire D MUN | $2 | $8 | $5, $3 | $8 | $14$53$54+ | 3.7 | below | holding 5.0 → 6.8 → 5.3 | 2024-25 5.1, 2025-26 6.3, 2026-27 5.3 |
+| + | Harry Maguire D MUN | $2 | $8 | $5, $3 | $8 | $14$53$54+ | 5.6 | below | 5.3, 6.3, 5.1 holding |
 Live coach
 You have a full side, so you can ask the commissioner to stop here: $9 would go to your waiver money.
 8 rivals can outbid you on anybody: Goal Digger's XI ($157), Building Contrect ($157), Red Pichu1117 ($132) and others.

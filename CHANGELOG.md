@@ -24,6 +24,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   gives without his luck with goals and assists. Every build tests them on the seasons on file and the halves of this one.
 
 ### Changed
+- **The simulator tells a player's seasons once** (Draft Room): one column in place of Career and Seasons, the latest first like
+  what he went for. Grades have a colour, and Points a week is what the squads are counted with: his last season, his
+  position and his price.
 - **What a player is worth comes from his last season** (Draft Room, Auction; ADR 0018), his position and his price, in place of
   a projection over several seasons. Good colours beat their price in 52% of past buys, from 50%, and warnings in 27%, from 31%.
 - **The first auction is judged by the season before it**, no longer by what its players went on to give, and has a full report.
