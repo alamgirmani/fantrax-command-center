@@ -36,6 +36,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
+### Removed
+- The week-by-week tables of past seasons (League Tables). The card on every season together stays, and so do the scores they
+  were made from.
+
 ### Fixed
 - **The simulator's list of past auctions starts with the latest.** It called 2024-25 the latest, being first in the alphabet.
 - **The wire board no longer says every waiver clears on Thursday.** It did whenever Fantrax named no day; waivers clear on
