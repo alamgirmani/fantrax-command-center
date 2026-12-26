@@ -11,7 +11,7 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 - `data/raw/2026-27/` exports exactly as received, never edited: `gwNN/` (outfield.csv, goalkeepers.csv, claims_cumulative.csv, standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup logs), `api/` (fxea pulls: rosters_gwN*.json, matchups_gwN*.json, wire_status_*.json), plus season-level files (current_rosters_v2.csv, free_agent_pool_2627.csv, players_2627_live.csv).
 - `data/reference/` projections, past seasons, fitted models, stats_2627. `data/state/live-season-state.json` the running state.
 - `build/` generated tabs, shell, `build/data/*.json`, `manifest.json`. Gitignored; never hand-edited.
-- `tests/` pytest on a frozen GW9 fixture (`tests/make_fixture.py` refreezes). The pre-season auction builders, reports and data (`auction-legacy/`) were removed on 2026-12-26; git history has them up to `7ba3021`. The one-off live-season studies that used to sit in `research/` were removed (they imported a module that no longer exists); git history has them.
+- `tests/` pytest on a frozen GW9 fixture (`tests/make_fixture.py` refreezes). The pre-season auction builders, reports and data (`auction-legacy/`) were removed on 2026-12-26; git history has them up to `7ba3021`, and its league records with no other copy (past trades and standings, Fantrax's 2026-27 projections) are in `data/reference/`. The one-off live-season studies that used to sit in `research/` were removed (they imported a module that no longer exists); git history has them.
 - The repo lives in the git bundle on the PC (`Fantrax-Git\fantrax-repo.bundle`), not in this Project.
 
 ## Commands

@@ -14,7 +14,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ### Changed
 - `auction_prices.py`, 882 lines, is nine modules by what each answers: worth, what the room pays, weeks to expect, past cases,
   the price ladder, past sales, what every auction board rests on, facts of past auctions, and the board. No number changed.
-- Removed `auction-legacy/` (60 files, 2.7 MB): the pre-season builders and pages, which nothing ran. Git history has them.
+- Removed `auction-legacy/` (60 files, 2.7 MB): the pre-season builders and pages, which nothing ran. Git history has them. Its five
+  league records with no other copy are in `data/reference/`: both past seasons' trades and final standings, and Fantrax's
+  pre-season projections for 2026-27.
 - **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
   code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
   a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
