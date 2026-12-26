@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 
@@ -106,6 +107,18 @@ def test_matchup_scores_follow_the_standings_when_the_two_disagree(mutable_state
     assert len(notes) == 2 and all(n.startswith("GW4 ") for n in notes)
     assert (row["awayFPts"], row["homeFPts"]) == truth
     assert state_io.reconcile_matchups_with_standings(mutable_state) == []  # idempotent
+
+
+def test_fantraxs_final_record_stands_against_the_standings(mutable_state):
+    """GW4 has a snapshot on either side, so the standings would correct it: only its final record stops them (ADR 0013)."""
+    row = mutable_state["matchups"]["GW4"][0]
+    row["awayFPts"] += 1.0
+    official = copy.deepcopy(mutable_state["matchups"]["GW4"])
+    mutable_state["provenance"]["matchups"]["GW4"] = {"kind": "api_final", "file": "final_matchups_gw4.json"}
+    assert state_io.reconcile_matchups_with_standings(mutable_state) == []
+    assert mutable_state["matchups"]["GW4"] == official
+    mutable_state["provenance"]["matchups"]["GW4"]["kind"] = "api_pull"
+    assert state_io.reconcile_matchups_with_standings(mutable_state) != []
 
 
 def test_a_changed_score_recomputes_the_result(mutable_state):

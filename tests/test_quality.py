@@ -26,6 +26,20 @@ def test_no_dead_or_unreferenced_code():
     assert q.dead_functions() == []
 
 
+def test_the_dead_code_gate_flags_an_unused_import(tmp_path, monkeypatch):
+    (tmp_path / "m.py").write_text("import os\n", encoding="utf-8")
+    monkeypatch.setattr(q, "PKG", tmp_path)
+    assert len(found := q.dead_code()) == 1 and "unused import 'os'" in found[0]
+
+
+def test_a_checker_that_is_missing_or_crashes_fails_the_gate():
+    """No output from a checker that never ran must not read as nothing found."""
+    with pytest.raises(RuntimeError, match="no_such_checker is not installed"):
+        q.tool_output("no_such_checker", findings=1)
+    with pytest.raises(RuntimeError, match="ruff exited 2"):
+        q.tool_output("ruff", "check", "--no-such-option", findings=1)
+
+
 def test_the_layers_and_imports_stay_clean(baseline):
     # layering has no new violations
     now = [list(v) for v in q.layering_violations()]

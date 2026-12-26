@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy", "pandas", "pyyaml", "pydantic>=2", "jinja2", "scipy"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "playwright", "ruff", "mypy", "radon", "hypothesis", "mutmut", "pip-audit"]
+dev = ["pytest", "pytest-cov", "playwright", "ruff", "mypy", "radon", "hypothesis", "mutmut", "pip-audit", "vulture"]
 
 [project.scripts]
 kbp = "kbp.cli:main"

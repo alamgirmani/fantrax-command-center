@@ -33,7 +33,8 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - **Raw data** in `data/raw/` is exactly as received and is never edited. Fixes belong in code or in
   `config/overrides.yaml`.
 - **Boards**: an analytics function returns plain data; a template renders it; golden files pin the numbers
-  (`KBP_UPDATE_GOLDEN=1 pytest` approves an intended change, and the diff is reviewed like code).
+  (`KBP_UPDATE_GOLDEN=1 pytest` approves an intended change, and the diff is reviewed like code). A new
+  board fails until it has its golden file. A backtest comes with a test that later weeks cannot move its forecasts.
 - **A bug found in a page** gets a regression test and, if it was a string on the page, an entry in `kbp.guards`.
 - **Decisions** that others would otherwise re-argue get an ADR (`docs/adr/`).
 

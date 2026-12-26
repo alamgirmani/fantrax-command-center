@@ -1,0 +1,83 @@
+"""Every registered board pinned to a checked-in file. Most are computed on the frozen GW9 inputs; those the inputs cannot
+fill (they need finished gameweeks' locked squads or past seasons' scores) are computed on the small made-up leagues
+their own tests use. A new board fails here until it has a golden file, and one that comes out empty until it has inputs."""
+
+import json
+import math
+
+import pytest
+
+from kbp.analytics import all_time, auction_sim, matchup_backtest, player_form, stat_signals, table_board
+from kbp.boards import BOARDS, to_json
+from kbp.ingest import loaders
+from tests import test_all_time, test_auction_sim, test_player_form, test_stat_signals
+from tests.conftest import GOLDEN, near, thin
+
+# pinned whole, by the tests of the board itself
+PINNED_APART = {
+    "behaviour", "edge_form", "edge_lab", "efficiency", "luck_tables", "manager_report", "next_opponent",
+    "player_science", "wire_board",
+}  # fmt: skip
+
+
+def _matchup_backtest(state, lg):
+    locked = loaders.load_wire_snapshot()  # the frozen inputs' own lock stands in for each week's
+    return matchup_backtest.board(state, lg, {7: locked, 9: locked})
+
+
+def _auction_sim(state, lg):
+    given = test_auction_sim
+    priced = given._priced()
+    return auction_sim.board(priced, priced["before"], given.CLUBBED, given.CLAIMS, given.AVERAGES, "2027-28", 1000)
+
+
+def _player_form(state, lg):
+    form, stats = test_player_form, test_stat_signals
+    return {
+        **player_form.board(form.WEEKS, form.LAST, [f"GW{w}" for w in range(1, 15)]),
+        "stats": stat_signals.fit(stats.BEFORE, stats.AFTER),
+    }
+
+
+BUILT = {
+    "matchup_backtest": _matchup_backtest,
+    "auction_sim": _auction_sim,
+    "player_form": _player_form,
+    "all_time": lambda state, lg: all_time.board(
+        "2026-27", test_all_time.NOW, test_all_time.PAST, test_all_time.RENAMES
+    ),
+    "past_tables": lambda state, lg: table_board.past(test_all_time.PAST),
+}
+
+
+DRAWN = ("low", "high", "top", "worse")  # each player's numbers that come from the seasons played out at random
+
+
+def _without_draws(board):
+    """The player forecast without what it draws at random, and the average of each drawn number. The same seed draws
+    other seasons on another kind of computer, so those are held to the simulation's own error instead."""
+    players = board["players"]
+    tested = {k: v for k, v in board["tested"].items() if k != "inside"}
+    drawn = {k: math.fsum(p[k] for p in players) / len(players) for k in DRAWN}
+    fixed = [{k: v for k, v in p.items() if k not in DRAWN} for p in players]
+    return {**board, "players": fixed, "tested": tested}, {**drawn, "inside": board["tested"]["inside"]}
+
+
+def test_the_seasons_drawn_at_random_match_their_golden(board_data, golden):
+    drawn = _without_draws(board_data["player_forecast"])[1]
+    close = lambda a, b: a.keys() == b.keys() and all(math.isclose(v, b[k], rel_tol=0.02) for k, v in a.items())  # noqa: E731
+    golden("board_player_forecast_drawn", drawn, same=close)
+
+
+@pytest.mark.parametrize("name", sorted(set(BOARDS) - PINNED_APART))
+def test_the_board_matches_its_golden(name, board_data, state, lg, golden):
+    board = json.loads(to_json(BUILT[name](state, lg))) if name in BUILT else board_data[name]
+    assert board, f"{name} is empty on the frozen inputs: give it inputs in BUILT"
+    if name == "player_forecast":
+        board = _without_draws(board)[0]
+    golden(f"board_{name}", thin(board), same=near)
+
+
+def test_the_boards_pinned_apart_have_their_files():
+    assert set(BOARDS) >= PINNED_APART
+    assert [n for n in sorted(PINNED_APART) if not (GOLDEN / f"{n}_gw9.json").exists()] == []
