@@ -719,7 +719,7 @@ def _goes(rows: Sequence[Row], learned: Row | None, sold: int, spends: Row) -> d
         return {p: auction_going.named(model, r["rung"], over[p], min(at[p], latest[p]), stands[p]) for r in rows for p in [r["pid"]]}  # fmt: skip
 
     def total(at: Mapping[str, float]) -> float:
-        return sum(sorted(prices(at).values(), reverse=True)[: max(round(sold - new), 1)])
+        return sum(sorted(prices(at).values(), reverse=True)[: max(auction_going.whole(sold - new), 1)])
 
     return prices(
         auction_going.coming({r["pid"]: r["place"] / sold for r in rows}, total, spends["money"] - new * each)

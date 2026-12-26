@@ -74,6 +74,12 @@ def test_a_late_correction_is_told_and_a_table_a_week_old_refused(mutable_state,
     assert any(p.startswith("matchups_tie_to_standings") for p in build.broken_checks(mutable_state))
 
 
+def test_what_passes_for_a_correction_is_less_than_any_team_scores_in_a_week(state):
+    """A table a week old is short of a week's score for every team, so none of them may pass for a correction."""
+    scores = [m[side] for week in state["matchups"].values() for m in week for side in ("homeFPts", "awayFPts")]
+    assert 3.25 < build.CORRECTION < min(scores) / 2
+
+
 def test_no_lineup_is_asked_for_after_the_last_gameweek(monkeypatch, lg):
     monkeypatch.setattr(loaders, "roster_lock_gw", lambda: lg.season_gws)
     monkeypatch.setattr(build, "finished_gw", lambda: lg.season_gws)

@@ -83,14 +83,19 @@ const tier = value => PLAN.tiers.filter(t => value > t).length;
 
 // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
 const betters = p => Math.max(0, rungs(p.pos).filter(r => r >= priced(p.id).rung).length - 1);
+// The players without a record still to come: as many as a past auction had, less those already sold.
+const newcomers = () => Math.max(PLAN.going.fresh[0] - STATE.log.filter(s => !priced(s.id)).length, 0);
+const seatsLeft = () => sum(MANAGERS.map(m => Math.max(places(m), 0)));
 // What he is worth if an auction started now with the money, places and players that are left, as auction_going.anew has it.
 function anew(rung) {
   rungs('G');
-  const G = PLAN.going, seats = sum(MANAGERS.map(m => Math.max(places(m), 0))), fresh = Math.max(Math.min(G.fresh[0] - STATE.log.filter(s => !priced(s.id)).length, G.fresh[0] * seats / PLAN.total), 0);
+  const seats = seatsLeft(), fresh = newcomers(), kept = fresh * PLAN.going.fresh[1];
   board.all = board.all || [...board.G, ...board.D, ...board.A].sort((a, b) => b - a);
   const dear = sum(board.all.slice(0, Math.max(Math.round(seats - fresh), 1)));
-  return {price: 1 + Math.max((sum(MANAGERS.map(money)) - seats) * (1 - Math.min(fresh / Math.max(seats, 1), 1)), 1) * rung / Math.max(dear, rung), rank: 1 + board.all.filter(r => r > rung).length};
+  return {price: 1 + Math.max(sum(MANAGERS.map(money)) - seats - kept, 1) * rung / dear, rank: 1 + board.all.filter(r => r > rung).length};
 }
+// auction_going.price, sale by sale the same (tests/test_simulator.py), but never over the dearest price on file or what the
+// richest rival can pay.
 function goingPrice(p, later = 0, better = null) {
   const v = priced(p.id);
   if (!v || !PLAN.going) return v ? v.exp : NEW ? NEW.middle : 1;
@@ -128,9 +133,9 @@ function coming() {
   const list = free().filter(p => priced(p.id)).sort((a, b) => priced(b.id).rung - priced(a.id).rung), G = PLAN.going;
   const left = Math.max(PLAN.total - picks(), 1), turn = (i, late) => left * Math.min(1, (i + 1) / left) ** late - 1;
   if (!G) return Object.fromEntries(list.map((p, i) => [p.id, i]));
-  const seats = sum(MANAGERS.map(m => Math.max(places(m), 0))), fresh = Math.max(Math.min(G.fresh[0] - STATE.log.filter(s => !priced(s.id)).length, G.fresh[0] * seats / PLAN.total), 0);
-  // newcomers take about their share: 19 of 180 places, and a tenth of the money
-  const cash = Math.max(sum(MANAGERS.filter(m => places(m) > 0).map(money)) - G.unspent * left / PLAN.total, seats) * (1 - Math.min(fresh / Math.max(seats, 1), 1)), near = list.slice(0, Math.round(1.5 * left) + 20), sold = Math.max(Math.round(seats - fresh), 1);
+  // newcomers take their places and their money out of it, no more of either than their share of the places left
+  const seats = seatsLeft(), fresh = Math.min(newcomers(), G.fresh[0] * seats / PLAN.total);
+  const cash = Math.max(sum(MANAGERS.filter(m => places(m) > 0).map(money)) - G.unspent * left / PLAN.total - fresh * G.fresh[1], seats), near = list.slice(0, Math.round(1.5 * left) + 20), sold = Math.max(Math.round(seats - fresh), 1);
   const total = late => sum(near.map((p, i) => likelyPrice(p, turn(i, late))).sort((a, b) => b - a).slice(0, sold));
   let [low, high] = G.late;
   for (let k = 0; k < 12; k++) { const middle = (low + high) / 2; if (total(middle) < cash) low = middle; else high = middle; }

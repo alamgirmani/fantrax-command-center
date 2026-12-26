@@ -7,6 +7,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Tests
+- What every page says is compared with an approved text: which sentence is told, who is named, what is called good.
 - Every board is pinned by a golden file (16 of 25 were not), and the matchup, season, player and Premier League
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
@@ -28,6 +29,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
 ### Fixed
+- **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
+  on past auctions: over the 2026-27 auction 20 of 177 going prices were more than $5 apart, one $21, and in all 6% too high.
+  The auction is now played again in a test and both are asked at every sale.
 - **The page builds from the first gameweek.** It crashed through GW5 and was refused through GW8, in any season. A card without
   enough weeks now says what it waits for ("Still to come"), early in a season and after its last gameweek; at any other
   time a missing card still fails the build. The last build of a season no longer asks for a lineup of GW39.

@@ -72,6 +72,14 @@ def board_data(season):
     return {name: json.loads(to_json(b.compute(season))) for name, b in BOARDS.items()}
 
 
+@pytest.fixture(scope="session")
+def page_boards():
+    """Every board of a real build, all of them full and the same on every computer (tests/make_page_boards.py)."""
+    from tests import make_page_boards
+
+    return make_page_boards.load()
+
+
 @pytest.fixture
 def mutable_state(state):
     return copy.deepcopy(state)
