@@ -37,6 +37,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
 ### Fixed
+- **The simulator's list of past auctions starts with the latest.** It called 2024-25 the latest, being first in the alphabet.
+- **The wire board no longer says every waiver clears on Thursday.** It did whenever Fantrax named no day; waivers clear on
+  Tuesday too.
 - **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
   on past auctions: over the 2026-27 auction 20 of 177 going prices were more than $5 apart, one $21, and in all 6% too high.
   The auction is now played again in a test and both are asked at every sale.
@@ -71,6 +74,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   secret). A pull, build or test that fails leaves its pull request open.
 
 ### Added
+- **What a free player should give after next week** (Players, wire board): a gameweek over the rest of the season, beside the
+  points expected next gameweek, with the best three by it listed at each position. Every build replays the past gameweeks and
+  says which of the two numbers picked the better free players.
 - **A bolder range** (Players, Premier League): beside the range that should hold four times in five, a narrow one that should hold
   half the time. The players' ranges are now stretched or tightened to what past forecasts of similar players needed: the
   best players' held 57-64% of the time, not 80%. The clubs' wide range is now the narrowest that holds 80% of seasons.

@@ -32,6 +32,7 @@ from kbp.analytics import (
     manager_report,
     matchup_backtest,
     next_opponent,
+    pickups,
     player_forecast,
     player_form,
     premier,
@@ -41,7 +42,6 @@ from kbp.analytics import (
     skill_history,
     stat_signals,
     table_board,
-    wire_board,
 )
 from kbp.analytics.auction_given import Given
 from kbp.analytics.season import Season
@@ -69,11 +69,16 @@ def _past_newest_first() -> list[str]:
     return list(loaders.past_seasons().values())[::-1]
 
 
+def _past_lines() -> list[dict[str, Row]]:
+    """Every finished season's points and games by player, last season's first."""
+    return [loaders.load_season_lines(code) for code in _past_newest_first()]
+
+
 def _projection(s: Season) -> Row | None:
     preseason = loaders.load_projections().set_index("PlayerID")["proj_Points"].dropna()
     return projection.board(
         s.state,
-        [loaders.load_season_lines(code) for code in _past_newest_first()],
+        _past_lines(),
         {str(pid): float(v) for pid, v in preseason.items()},
         s.league.season_gws,
         s.league.departed,
@@ -86,7 +91,7 @@ def _player_forecast(s: Season) -> Row | None:
     pull."""
     return player_forecast.board(
         s.state,
-        [loaders.load_season_lines(code) for code in _past_newest_first()],
+        _past_lines(),
         player_form.owners(loaders.load_wire_snapshot(), s.league),
         loaders.load_scoring_rules(),
         s.league.season_gws,
@@ -278,9 +283,9 @@ BOARDS = {
         ),
         Board(
             "wire_board",
-            "kbp.analytics.wire_board",
-            lambda s: wire_board.board(s.state, s.league, s.expectations),
-            PULLS,
+            "kbp.analytics.pickups",
+            lambda s: pickups.board(s.state, s.league, s.expectations, _past_lines()),
+            (PAST_STATS, *PULLS),
         ),
         Board(
             "next_opponent",

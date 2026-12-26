@@ -51,7 +51,7 @@
 <section class="panel" id="bar">
   <span id="where"></span>
   <span class="row">{% for key, name in coach.levels.items() %}<span class="lv lv-{{ key }}" title="{{ says[key] }}">{{ name }}</span>{% endfor %}</span>
-  <span class="row"><select class="sel" id="which" aria-label="Auction to analyse"><option value="">The auction on screen</option>{% for season in reports %}<option value="{{ season }}">{{ season }}{{ " (latest)" if loop.first }}</option>{% endfor %}</select><button class="btn" id="report-open" type="button">Analyse auction</button><button class="btn" id="undo" type="button">Undo last sale</button><button class="btn danger" id="reset" type="button">Reset auction</button></span>
+  <span class="row"><select class="sel" id="which" aria-label="Auction to analyse"><option value="">The auction on screen</option>{% for season in reports | sort(reverse=true) %}<option value="{{ season }}">{{ season }}{{ " (latest)" if loop.first }}</option>{% endfor %}</select><button class="btn" id="report-open" type="button">Analyse auction</button><button class="btn" id="undo" type="button">Undo last sale</button><button class="btn danger" id="reset" type="button">Reset auction</button></span>
 </section>
 <section class="panel" id="block" aria-label="On the block"></section>
 <section class="panel" id="guide" aria-label="Player guide">
