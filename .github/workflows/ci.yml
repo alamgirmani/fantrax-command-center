@@ -19,6 +19,7 @@ jobs:
   static:
     name: lint, types, dependency audit
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -37,6 +38,7 @@ jobs:
   tests:
     name: tests ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +66,7 @@ jobs:
   state:
     name: state check, replay, build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -85,6 +88,7 @@ jobs:
     needs: [tests, state]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Every group and the build passed
         run: test "${{ needs.tests.result }} ${{ needs.state.result }}" = "success success"

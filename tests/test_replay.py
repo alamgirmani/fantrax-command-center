@@ -1,6 +1,7 @@
 """Replay: rebuild the state from raw exports, stop honestly at gaps, and say what differs from the live state."""
 
 import copy
+import csv
 import dataclasses
 import shutil
 from pathlib import Path
@@ -10,6 +11,16 @@ import pytest
 from kbp import replay, weekly
 from kbp.ingest import loaders
 from kbp.paths import API_DIR, RAW_SEASON
+
+
+def _week_on(folder: Path, games: int) -> None:
+    """Turn a copy of a week's stats exports into those of a later week: everybody has played `games` more."""
+    for name in ("outfield.csv", "goalkeepers.csv"):
+        with (folder / name).open(encoding="utf-8", newline="") as f:
+            head, *rows = csv.reader(f)
+        gp = head.index("GP")
+        with (folder / name).open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows([head, *([*r[:gp], str(int(r[gp]) + games), *r[gp + 1 :]] for r in rows)])
 
 
 @pytest.fixture
@@ -252,6 +263,7 @@ def test_improve_lineups_without_a_log_changes_nothing(with_log, lg, tmp_path):
 def test_weeks_the_league_declares_never_exported_are_stepped_over(raw, lg):
     """GW1 and then GW4: GW2 and GW3 have no folder because no export of them exists (ADR 0009)."""
     shutil.copytree(raw / "gw01", raw / "gw04")
+    _week_on(raw / "gw04", 1)
     declared = dataclasses.replace(lg, skipped_gameweeks=(2, 3))
     result = replay.replay(declared, raw_dir=raw, through=4)
     assert result.replayed == ["GW1", "GW4"] and result.stopped_at is None
@@ -287,11 +299,11 @@ def test_a_final_lineup_pull_comes_with_the_logs_autosub_rows_for_its_week(lg, t
 
 @pytest.fixture
 def three_weeks(tmp_path):
-    """Three replayable weeks (the fixture's GW9 export as GW1-GW3); the cumulative snapshots being equal is fine
-    for the fold's mechanics."""
+    """Three replayable weeks (the fixture's GW9 export as GW1-GW3), with a game more for everybody each week."""
     d = tmp_path / "raw3"
     for n in (1, 2, 3):
         shutil.copytree(RAW_SEASON / "gw09", d / f"gw{n:02d}")
+        _week_on(d / f"gw{n:02d}", n)
     return d
 
 
@@ -314,6 +326,7 @@ def test_a_new_week_folds_only_that_week(three_weeks, lg, tmp_path):
     cp, api = tmp_path / "cp", three_weeks / "no_api"
     replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
     shutil.copytree(three_weeks / "gw03", three_weeks / "gw04")
+    _week_on(three_weeks / "gw04", 1)
     r = replay.replay(lg, raw_dir=three_weeks, api_dir=api, checkpoints=cp, seed="s")
     assert r.resumed_from == "GW3" and r.folded == ["GW4"]
     assert _same(r.state, replay.replay(lg, raw_dir=three_weeks, api_dir=api).state)
@@ -338,6 +351,7 @@ def test_new_ingest_code_or_fold_files_refold_the_season(three_weeks, lg, tmp_pa
 
 
 def test_a_weeks_fingerprint_is_its_content_not_its_path(three_weeks, lg):
+    shutil.copytree(three_weeks / "gw01", three_weeks / "gw02", dirs_exist_ok=True)
     one, two = (replay.week_inputs(n, lg, three_weeks, three_weeks / "no_api") for n in (1, 2))
     assert one.of_csv != two.of_csv and replay.week_fingerprint(one) == replay.week_fingerprint(two)
     assert replay.week_fingerprint(dataclasses.replace(one, lineup_batch=[{"row": 1}])) != replay.week_fingerprint(one)

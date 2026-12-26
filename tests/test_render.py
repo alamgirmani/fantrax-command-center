@@ -1,3 +1,6 @@
+import re
+
+from kbp.paths import DESIGN_CSS
 from kbp.render.jinja_env import ENV, dpp, fmt0, money
 
 
@@ -50,3 +53,25 @@ def test_a_template_escapes_names_and_waits_for_data():
 
     # empty board shows the waiting message
     assert "No live gameweek data" in ENV.get_template("efficiency.html.j2").render(board=None)
+
+
+def _contrast(one: str, other: str) -> float:
+    """WCAG's contrast ratio of two #rrggbb colours."""
+
+    def light(colour: str) -> float:
+        parts = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (p / 12.92 if p <= 0.03928 else ((p + 0.055) / 1.055) ** 2.4 for p in parts)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    low, high = sorted((light(one), light(other)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def test_small_print_can_be_read_in_both_themes():
+    css = DESIGN_CSS.read_text(encoding="utf-8")
+    for block in (css.split("@media", 1)[0], css.split(':root[data-theme="dark"] {', 1)[1].split("}", 1)[0]):
+        colour = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6})\b", block))
+        for ink in ("text-primary", "text-secondary", "text-muted"):
+            for surface in ("surface-1", "page-plane"):
+                assert _contrast(colour[ink], colour[surface]) >= 4.5, (ink, surface)
+    assert _contrast("#ffffff", re.findall(r"--accent-fill:\s*(#[0-9a-f]{6})", css)[0]) >= 4.5

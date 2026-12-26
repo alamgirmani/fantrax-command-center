@@ -20,8 +20,8 @@ from typing import Any
 from kbp import gameweek, read_guard, weekly
 from kbp.domain import players as dplayers
 from kbp.domain import rules
+from kbp.ingest import export_checks, lineup_log, loaders, state_io
 from kbp.ingest import fantrax_api as fx
-from kbp.ingest import lineup_log, loaders, state_io
 from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.league import League
 from kbp.paths import API_DIR, CONFIG, RAW_SEASON, REFERENCE
@@ -255,7 +255,8 @@ def replay(
     checkpoints: Path | None = None,
     seed: str = "",
 ) -> Replay:
-    """Fold the raw weeks into a state, in order, stopping at the first week that cannot be replayed. Week 1 up
+    """Fold the raw weeks into a state, in order, stopping at the first week that cannot be replayed (a file is missing
+    or is not the export it should be). Week 1 up
     to `through` (a number) are considered; a week with no folder counts as a gap too, unless the league declares
     it skipped. With a `checkpoints` folder the fold resumes from the newest checkpoint on the chain (see above)
     and leaves one per week; without one it starts from an empty state (`kbp replay`, the independent check)."""
@@ -272,7 +273,12 @@ def replay(
         allowed = [*fold_files(), path]
         for w in weeks[start:]:
             with read_guard.declared(f"the {w.label} fold", [*allowed, *_paths(w.inputs)]):
-                result.state, _ = weekly.run_weekly_update(w.label, w.inputs, state_path=path, lg=lg)
+                try:
+                    result.state, _ = weekly.run_weekly_update(w.label, w.inputs, state_path=path, lg=lg)
+                except export_checks.ExportError as e:
+                    result.stopped_at, result.reason = w.label, str(e)
+                    weeks = weeks[: weeks.index(w)]
+                    break
             result.folded.append(w.label)
             if checkpoints is not None:
                 checkpoints.mkdir(parents=True, exist_ok=True)

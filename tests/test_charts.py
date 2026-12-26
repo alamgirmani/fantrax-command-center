@@ -1,5 +1,7 @@
 """The shared charts (kbp.render.charts) and the script every page carries (templates/page.js)."""
 
+import itertools
+import random
 import re
 
 from kbp.analytics import behaviour_board as bb
@@ -21,6 +23,19 @@ def test_bars_ranges_and_pairs_draw_what_the_rows_say():
     assert ">+0<" in charts.pairs([{"n": "x", "a": 2.2, "b": 2.0}], "n", "a", "b", ("a", "b"), "T", fmt="0")  # never -0
     split = charts.shares([{"n": "g", "x": 0.95, "y": 0.05}], "n", [("x", "win"), ("y", "loss")], "T")
     assert ">95%<" in split and ">5%<" not in split and "loss 5%" in split  # too thin for its number: pointing tells it
+
+
+def test_labels_are_moved_apart_whatever_the_rounding():
+    """Ten heights that round a hair under CLOSE once moved: a label was then moved to the same place for ever."""
+    rng = random.Random(0)
+    for _ in range(300):
+        spots = [
+            (round(rng.uniform(46, 400), 1) + 8, round(rng.uniform(14, 268), 1) + 4, f"Player {i}") for i in range(14)
+        ]
+        heights = charts._apart(spots)
+        for (x, _, one), (z, _, other) in itertools.combinations(spots, 2):
+            wide = 7 * len(one) + 12
+            assert abs(x - z) >= wide - 7 or abs(heights[one] - heights[other]) > charts.CLOSE - 1e-5
 
 
 def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():

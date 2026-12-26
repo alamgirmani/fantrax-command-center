@@ -94,8 +94,9 @@ class PlayerNameIndex:
 
 def _read_rows(text: str) -> list[list[str]]:
     """Quote-aware CSV row reader; mirrors the hand-rolled JS parser's tokenizing
-    but relies on Python's csv module for correctness. Returns list[list[str]]."""
-    return list(csv.reader(io.StringIO(text, newline="")))
+    but relies on Python's csv module for correctness. Returns list[list[str]].
+    A file saved again by a spreadsheet starts with a byte-order mark, which would hide the first column's name."""
+    return list(csv.reader(io.StringIO(text.removeprefix("\ufeff"), newline="")))
 
 
 def parse_csv(text: str) -> list[list[str]]:
