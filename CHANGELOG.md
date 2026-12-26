@@ -53,6 +53,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **The build could hang for ever** on a chart: a label moved just clear of another could be a rounding error too close, and was
   moved to the same place again. It took no more than an unlucky set of points. Workflows also have a time limit now.
 - **Small print is dark enough to read** in light mode (contrast 3.2-3.5 to at least 4.5), as are the words on blue buttons.
+- **The daily pull runs soon after the 18:30 clear.** GitHub started it two to six hours late and dropped some days. It is now
+  asked every hour and pulls once after each clear, and once more if that failed.
 
 ### Added
 - **A bolder range** (Players, Premier League): beside the range that should hold four times in five, a narrow one that should hold
