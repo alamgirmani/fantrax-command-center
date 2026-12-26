@@ -11,12 +11,28 @@ state (a change to the state's shape is a minor version and ships with a migrati
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
+  code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
+  a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
+  `docs/new-season.md` has the steps. Rosters are matched to managers by Fantrax's team id, not its spelling of the name.
+- **One number for a player** (Next Opponent): his expected points were 1.7 higher in "Your lineup against them" than in "Do this
+  before lock". Over the weeks played, players scored what the lower number says, so it is now used everywhere. What teams
+  score beyond their best eleven is added to the team's projected score, on a line of its own.
+- **Nothing told twice**: Next Opponent has one win chance and no longer repeats the last meeting, the form, the lines and the benched
+  players; how much of a gap is skill is explained on League Tables only; Edge Lab loses the rank and record (League Tables) and
+  the club card, whose one useful test is a line under "What predicts next week"; the wire board names a best add only
+  when he would lift your eleven by 0.1 a week or more.
 - **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.
   It now tells only who is likely to end up with whom; the price list says what they go for.
 - **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
 ### Fixed
+- **The page builds from the first gameweek.** It crashed through GW5 and was refused through GW8, in any season. A card without
+  enough weeks now says what it waits for ("Still to come"), early in a season and after its last gameweek; at any other
+  time a missing card still fails the build. The last build of a season no longer asks for a lineup of GW39.
+- **A late stat correction no longer stops the build.** A league table a few points off the matchups (GW3 of 2026-27 was) is
+  warned of; one a week old is refused as before.
 - **Daily pull**: a call to Fantrax that failed stopped everything after it, so a failure on the finished week's scores also
   lost that day's waiver wire. Each part is now tried, and the failure is reported with the rest.
 - **Premier League odds** are the same on every computer. The simulated seasons were drawn differently from one processor to
@@ -39,6 +55,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **Small print is dark enough to read** in light mode (contrast 3.2-3.5 to at least 4.5), as are the words on blue buttons.
 
 ### Added
+- **A bolder range** (Players, Premier League): beside the range that should hold four times in five, a narrow one that should hold
+  half the time. The players' ranges are now stretched or tightened to what past forecasts of similar players needed: the
+  best players' held 57-64% of the time, not 80%. The clubs' wide range is now the narrowest that holds 80% of seasons.
 - **A pick for every Premier League game**: the next round shows the likeliest result, its likeliest score and both clean sheet
   chances on one row a game, and how the last round's picks turned out. The forecast table shows how far the last round
   moved each club's chances.

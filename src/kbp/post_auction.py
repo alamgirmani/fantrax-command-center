@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from kbp import boards
+from kbp import boards, season_name
 from kbp.analytics import auction_prices, auction_report
 from kbp.analytics.season import Season
 from kbp.ingest import roster_pull
@@ -71,8 +71,7 @@ def label(draft: Mapping[str, Any]) -> str:
         raise NotReadyError(found[0])
     if draft.get("draftType") != "auction" or draft.get("draftState") != "completed" or not draft.get("draftPicks"):
         raise NotReadyError(f"no finished auction yet: Fantrax says {draft.get('draftState') or 'nothing'}")
-    year = int(draft["startDate"][:4])
-    return f"{year}-{(year + 1) % 100:02d}"
+    return season_name.starting(int(draft["startDate"][:4]))
 
 
 def _manager(team: str, info: Mapping[str, Any], league: League) -> str:

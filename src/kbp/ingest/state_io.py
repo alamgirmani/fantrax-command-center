@@ -14,9 +14,9 @@ from kbp import gameweek
 from kbp.ingest import provenance
 from kbp.ingest.csv_parsers import _parse_pos_eligible, canon_mgr, matchup_results, to_float
 from kbp.ingest.migrations import migrate
-from kbp.ingest.schema import SCHEMA_VERSION, validate_state
+from kbp.ingest.schema import SCHEMA_VERSION, StateError, validate_state
 from kbp.league import League
-from kbp.paths import RAW_SEASON, REFERENCE
+from kbp.paths import FREE_AGENT_POOL, REFERENCE, SEASON, START_PLAYERS, START_ROSTERS
 from kbp.records import (
     GwLabel,
     Manager,
@@ -202,10 +202,10 @@ def _owned_player(pid: Pid, r: Mapping[str, str], fair_value: Mapping[str, Any],
 
 def build_players_index(
     lg: League,
-    rosters_csv_path: Path = RAW_SEASON / "current_rosters_v2.csv",
+    rosters_csv_path: Path = START_ROSTERS,
     fair_value_csv_path: Path = REFERENCE / "fair_value_v3_full.csv",
-    free_agents_csv_path: Path = RAW_SEASON / "free_agent_pool_2627.csv",
-    extra_universe_csv_path: Path = RAW_SEASON / "players_2627_live.csv",
+    free_agents_csv_path: Path = FREE_AGENT_POOL,
+    extra_universe_csv_path: Path = START_PLAYERS,
 ) -> PlayerIndex:
     """{pid: player} from three layers, highest priority first: rostered players (with fair value),
     the preseason free-agent pool, then the broader live player list.
@@ -242,7 +242,7 @@ def build_players_index(
 def build_empty_state() -> SeasonState:
     return {
         "meta": {
-            "season": "2026-27",
+            "season": SEASON,
             "last_updated": None,
             "elapsed_gw": 0,
             "weeks_loaded": [],
@@ -266,8 +266,17 @@ def build_empty_state() -> SeasonState:
 
 
 def load_state_or_empty(json_path: str | Path) -> SeasonState:
-    """The saved state, or a fresh empty season when none has been written yet."""
-    return load_state(json_path=json_path) if os.path.exists(json_path) else build_empty_state()
+    """The saved state, or a fresh empty season when none has been written yet. Last season's state is refused, so a new
+    season is never folded into it or shown with its numbers."""
+    if not os.path.exists(json_path):
+        return build_empty_state()
+    state = load_state(json_path=json_path)
+    if state["meta"]["season"] != SEASON:
+        raise StateError(
+            f"the stored state is of {state['meta']['season']} and config/league.yaml says {SEASON}: `kbp build` starts "
+            f"the new season from data/raw/{SEASON}"
+        )
+    return state
 
 
 def load_state(json_path: str | Path | None = None, json_text: str | None = None) -> SeasonState:

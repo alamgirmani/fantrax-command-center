@@ -2,11 +2,10 @@
 the real W-D-L rank, schedule luck, and the blend of preseason and live rank."""
 
 from collections.abc import Iterator, Mapping, Sequence
-from typing import Any
 
 from kbp import gameweek
 from kbp.ingest.csv_parsers import matchup_results
-from kbp.records import GwLabel, Manager, Matchup, Row, StandingsLine, StandingsWeek, TableLine
+from kbp.records import GwLabel, Manager, Matchup, Row, StandingsWeek, TableLine
 
 WIN_POINTS, DRAW_POINTS = 3, 1  # the league's league-table points per result
 
@@ -111,50 +110,6 @@ def real_schedule_luck(
         )
     out.sort(key=lambda r: r["luckPts"], reverse=True)
     return out
-
-
-def real_standings_rank(
-    matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], standings_weeks: Sequence[StandingsWeek]
-) -> list[Row]:
-    """The real Fantrax league rank: win/draw/loss record in league points, ties broken by cumulative FPts.
-
-    The detailed standings export's own 'Rk' column sorts by total FPts alone, which ranks a high-scoring,
-    unlucky team above a lower-scoring team that wins more matchups. Returns [{manager, rank, w, d, l, gp,
-    actualPts, fpts}] best first (rank 1), or [] when no matchups are loaded."""
-    if not matchups_by_gw:
-        return []
-    latest_fpts: Mapping[Manager, Any] = standings_weeks[-1]["standings"] if standings_weeks else {}
-    out: list[Row] = []
-    for mgr, d in _records(matchups_by_gw).items():
-        out.append(
-            {
-                "manager": mgr,
-                "w": d["w"],
-                "d": d["d"],
-                "l": d["l"],
-                "gp": d["gp"],
-                "actualPts": d["w"] * WIN_POINTS + d["d"] * DRAW_POINTS,
-                "fpts": latest_fpts.get(mgr, {}).get("fpts", 0.0),
-            }
-        )
-    out.sort(key=lambda r: (-r["actualPts"], -r["fpts"]))
-    for i, r in enumerate(out):
-        r["rank"] = i + 1
-    return out
-
-
-def live_standings_with_real_rank(
-    standings_weeks: Sequence[StandingsWeek], matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]
-) -> dict[Manager, StandingsLine]:
-    """The latest standings with 'rank' replaced by the real W-D-L rank. Every other field (fpts, fpg, gp, pbl)
-    is a legitimate FPts statistic and is left alone. Before any matchup is loaded the export's own rank stays."""
-    if not standings_weeks:
-        return {}
-    base = standings_weeks[-1]["standings"]
-    real_rank = {r["manager"]: r["rank"] for r in real_standings_rank(matchups_by_gw, standings_weeks)}
-    if not real_rank:
-        return base
-    return {team: {**row, "rank": real_rank.get(team, row["rank"])} for team, row in base.items()}
 
 
 # ---- a gameweek with no export of its own ----

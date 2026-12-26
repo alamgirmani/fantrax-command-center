@@ -1,0 +1,3 @@
+{# Cards that cannot be drawn yet, by their titles, and what they wait for. The page guard (kbp.guards) reads the titles and
+   accepts them early in a season and after its last gameweek only. #}
+{% macro waiting(why, titles) %}<div class="card" data-waiting="{{ titles | join('|') }}"><p class="card-sub" style="margin:0;"><b>Still to come:</b> {{ titles | join('; ') }}. {{ why }}</p></div>{% endmacro %}

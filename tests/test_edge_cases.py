@@ -51,18 +51,8 @@ def test_dates_and_games_that_cannot_be_read():
 
 def test_analyses_with_no_weeks_loaded_answer_empty_or_not_ready():
     from kbp.domain import players as dp
-    from kbp.domain import standings
 
     assert dp.make_season_fpts_fn(None)("x") is None
     index = {"x": {"pos": "D"}}
     dp.refresh_positions_from_live_stats(index, [])
     assert index == {"x": {"pos": "D"}}
-    assert standings.real_standings_rank({}, []) == []
-    assert standings.live_standings_with_real_rank([], {}) == {}
-
-
-def test_a_standings_table_without_matchups_keeps_the_exports_own_rank():
-    from kbp.domain import standings
-
-    week = {"label": "GW1", "standings": {"A": {"rank": 3, "fpts": 1.0}}}
-    assert standings.live_standings_with_real_rank([week], {}) == {"A": {"rank": 3, "fpts": 1.0}}

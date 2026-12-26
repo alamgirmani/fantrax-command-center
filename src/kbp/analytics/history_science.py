@@ -1,4 +1,4 @@
-"""The two past seasons as inputs to live cards: which manager habits persist from season to season, and how the
+"""The past seasons as inputs to live cards: which manager habits persist from season to season, and how the
 auction prices players against the points they go on to score.
 
 The past seasons are fixed, but every number here is set against this season as it stands: the waiver habits are
@@ -15,10 +15,10 @@ from kbp import gameweek
 from kbp.ingest import loaders
 from kbp.ingest.csv_parsers import canon_mgr
 from kbp.league import League
+from kbp.paths import SEASON
 from kbp.records import Manager, Row, SeasonState
 
-PAST = {"2024-25": "2425", "2025-26": "2526"}
-CURRENT = "2026-27"
+CURRENT = SEASON
 BIG_BID = 50.0
 EARLY_GW = 5  # "early money": the share of a season's waiver money spent by this gameweek
 
@@ -74,7 +74,7 @@ def _wired(code: str, lg: League) -> list[Row]:
 
 def club_claims(state: SeasonState, lg: League) -> list[Row]:
     """Every executed claim of every season as {season, manager, club}: the clubs each manager goes to the wire for."""
-    out: list[Row] = [{"season": s, **r} for s, code in PAST.items() for r in _wired(code, lg)]
+    out: list[Row] = [{"season": s, **r} for s, code in loaders.past_seasons().items() for r in _wired(code, lg)]
     out += [{"season": CURRENT, "manager": c["manager"], "club": c["addTeam"] or ""} for c in state["claim_pairs"]]
     return [c for c in out if c["manager"] and c["club"] and not c["club"].startswith("(")]  # (N/A): left the league
 
@@ -119,9 +119,9 @@ def traits(state: SeasonState, lg: League) -> Row:
     """Waiver habits in each season through the gameweek this season has reached, how stable each habit is from
     one season to the next (rank correlation across managers), and last season's early money."""
     upto = int(state["meta"]["elapsed_gw"])
-    past = {s: past_claims(code, lg) for s, code in PAST.items()}
+    past = {s: past_claims(code, lg) for s, code in loaders.past_seasons().items()}
     seasons = {s: habits(c, upto) for s, c in past.items()} | {CURRENT: habits(current_claims(state), upto)}
-    early = early_money(past["2025-26"])
+    early = early_money(list(past.values())[-1] if past else [])
     rows = [
         {
             "manager": m,
@@ -148,7 +148,7 @@ def traits(state: SeasonState, lg: League) -> Row:
 def season_points(state: SeasonState) -> dict[str, dict[str, float]]:
     """{season: {pid: season points}}: the past seasons' final totals and this season's total so far."""
     out = {}
-    for s, code in PAST.items():
+    for s, code in loaders.past_seasons().items():
         if (past := loaders.load_season_fpts(code)) is not None:
             out[s] = past
     latest = state["player_weeks"][-1]["stats"] if state["player_weeks"] else {}

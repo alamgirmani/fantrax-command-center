@@ -1,5 +1,5 @@
 """What the money bought: dollars per fantasy point for rostered players, and how auction dollars compare with
-waiver dollars (this season live, and across the two prior seasons)."""
+waiver dollars this season."""
 
 from collections.abc import Sequence
 
@@ -46,30 +46,3 @@ def cost_points_list(
             continue
         rows.append(_cost_point_row(pid, p, bid, acquisition, owner_points(pid, p, latest_week, player_weeks)))
     return rows
-
-
-# Auction $ vs waiver $: is a dollar bid at auction worth more than one bid on waivers, and does the gap move with
-# how late in the auction or the season the money is spent? That is a market question, separate from manager
-# decision quality (points_since_acquisition), and it needs a real sample, so the historical functions reach back
-# to the two prior seasons, where the only per-player number on file is an end-of-season FPts total. That is fine
-# for pricing (a season total does not depend on when a claim happened) and wrong for crediting a manager's hold,
-# which is why this stays apart from manager_engines and cost_points_list.
-HIST_SEASONS = [
-    ("2024-25", "claims_2425.csv", "players_2425.csv"),
-    ("2025-26", "claims_2526.csv", "players_2526.csv"),
-]
-
-
-AUCTION_PRICE_TIERS = [
-    ("late/cheap ($1-10)", 0, 10),
-    ("cheap ($11-20)", 11, 20),
-    ("mid ($21-60)", 21, 60),
-    ("premium ($61+)", 61, float("inf")),
-]
-
-
-WAIVER_GW_BUCKETS = [
-    ("early (GW1-9)", 1, 9),
-    ("mid (GW10-25)", 10, 25),
-    ("late (GW26-38)", 26, 38),
-]

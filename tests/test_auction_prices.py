@@ -118,7 +118,6 @@ def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
     assert (
         ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, {}) is None
     )  # nothing to learn from
-    assert ap.next_label("2026-27") == "2027-28" and ap.next_label("2099-00") == "2100-01"
 
 
 def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
@@ -188,7 +187,7 @@ def test_a_player_who_has_left_the_league_still_counts_in_his_season(tmp_path):
     )
     text = "PlayerID,Position,FPts,FP/G\nhere,M,101,5.05\ngone,F,252,9.69\nidle,D,0,0\n"
     (tmp_path / "players_2526.csv").write_text(text, encoding="utf-8")
-    lines = loaders.load_season_everybody("2526", tmp_path)
+    lines = loaders.load_season_everybody("2526", tmp_path, tmp_path / "stats_2627")
     assert lines["here"]["pts"] == 100 and lines["gone"] == {"pts": 252.0, "gp": 26.0, "pos": "F"}
     assert lines["idle"]["gp"] == 0 and loaders.load_season_everybody("1999", tmp_path) == {}
 

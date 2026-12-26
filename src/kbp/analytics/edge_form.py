@@ -51,21 +51,7 @@ def form_windows(state: SeasonState) -> Row | None:
     }
 
 
-def club_link(state: SeasonState) -> Row | None:
-    """Do clubs carry information about their players' scores beyond the player's own history?"""
-    df = fm.prepared(weekly_rows(state))
-    return fm.club_tests(df, fixtures(state))
-
-
-def club_view(club: Row) -> Row:
-    """club_link's result without its raw table, with the repeat tests as an ordered list (a JSON object
-    would be re-sorted by key, and the order of these rows is deliberate)."""
-    view = {k: v for k, v in club.items() if k != "table"}
-    view["persist"] = [{"measure": k, "split_half_r": v[0], "full_season_r": v[1]} for k, v in club["persist"].items()]
-    return view
-
-
 def form_board(state: SeasonState) -> Row:
     """The out-of-sample tests that fit the form model many times: slow, so a board of their own."""
-    club = club_link(state)
-    return {"windows": form_windows(state), "club": club_view(club) if club else None}
+    df = fm.prepared(weekly_rows(state))
+    return {"windows": form_windows(state), "club_form": fm.club_form_gain(df, fixtures(state))}

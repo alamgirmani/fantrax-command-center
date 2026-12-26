@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {# The real Premier League. `pl` is the board of kbp.analytics.premier, `names` {club code: name}. #}
 {% macro runs(form) %}{% for x in form %}<span class="pl-{{ x }}" title="{{ {'w': 'won', 'd': 'drew', 'l': 'lost'}[x] }}">{{ x | upper }}</span>{% endfor %}{% endmacro %}
 {% macro picked(g) %}{{ [names[g.home], "Draw", names[g.away]][g.pick] }}{% endmacro %}
@@ -19,7 +20,7 @@
 <section id="tab-premier" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-premier" tabindex="0" hidden>
 {% if not pl %}
   <h1 style="font-size:19px;margin:0 0 10px;">Premier League</h1>
-  <div class="card"><p class="card-sub">Needs five weeks of stats to rebuild the real results from.</p></div>
+  {{ waiting("Needs five weeks of stats to rebuild the real results from.", ["The forecast table", "Where each club is strong, and where it struggles", "What if a club finishes its chances better?", "The next round, game by game"]) }}
 {% else %}
 {% set t = pl.table %}
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Premier League &middot; {{ pl.games }} real results rebuilt from the players&rsquo; stats, through GW{{ pl.through }}</div>
@@ -29,16 +30,16 @@
     <h2>The forecast table</h2>
     <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% set c = t | sort(attribute="champion", reverse=true) %}<b>{{ c[0].name }}</b> win the league in {{ c[0].champion | pct0 }} of seasons played out from here, <b>{{ c[1].name }}</b> in {{ c[1].champion | pct0 }}. Most often relegated: {% for r in (t | sort(attribute="down", reverse=true))[:pl.bottom] %}{{ r.name }} ({{ r.down | pct0 }}){{ ", " if not loop.last }}{% endfor %}.</p>
     <p class="card-sub">Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines{% if pl.filled %} (the export for GW{{ pl.filled | join(", GW") }} did not name its fixtures; only one set of pairings fits its scores){% endif %}{% if pl.missing %}; GW{{ pl.missing | join(", GW") }} could not be rebuilt and is left out{% endif %}. Each club gets an attack and a defence from all its results, counting who it played. The rest of the season is then played {{ "{:,}".format(pl.sims) }} times. It knows nothing of injuries, transfers or a change of manager. The small numbers in the table are how far GW{{ pl.through }} moved each forecast.</p>
-    {{ ranges(t, "name", "low", "expected", "high", "Final points: the likeliest total and the range four seasons in five fall in", now="pts") }}
+    {{ ranges(t, "name", "low", "expected", "high", "Final points: the likeliest total; the dark band holds half the time, the pale one four times in five", now="pts", likely=("likely_low", "likely_high")) }}
     <p class="ch-key"><span><i></i>expected final points</span><span><b>|</b> points now</span></p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Club</th><th class="num" data-sort="asc">Now</th><th class="num">Points</th><th class="num">W-D-L</th><th class="num">Goals</th><th class="num">+/&minus;</th><th>Last five</th><th class="num">Final<br>points</th><th class="num">Range</th><th class="num">Champion</th><th class="num">Top {{ pl.top }}</th><th class="num">Relegated</th></tr></thead><tbody>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Club</th><th class="num" data-sort="asc">Now</th><th class="num">Points</th><th class="num">W-D-L</th><th class="num">Goals</th><th class="num">+/&minus;</th><th>Last five</th><th class="num">Final<br>points</th><th class="num">Half the<br>time</th><th class="num">Four times<br>in five</th><th class="num">Champion</th><th class="num">Top {{ pl.top }}</th><th class="num">Relegated</th></tr></thead><tbody>
 {% for r in t %}
-<tr><td><b>{{ r.name }}</b></td><td class="num">#{{ r.place }}</td><td class="num">{{ r.pts }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.gf }}&ndash;{{ r.ga }}</td><td class="num">{{ r.gd | signed0 }}</td><td style="white-space:nowrap;">{{ runs(r.form) }}</td><td class="num"><b>{{ r.expected | fmt0 }}</b>{{ moved(r.moved.expected) }}</td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.champion) }}>{{ r.champion | pct0 }}{{ moved(100 * r.moved.champion) }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}{{ moved(100 * r.moved.top) }}</td><td class="num"{{ wash(-r.down) }}>{{ r.down | pct0 }}{{ moved(100 * r.moved.down) }}</td></tr>
+<tr><td><b>{{ r.name }}</b></td><td class="num">#{{ r.place }}</td><td class="num">{{ r.pts }}</td><td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.gf }}&ndash;{{ r.ga }}</td><td class="num">{{ r.gd | signed0 }}</td><td style="white-space:nowrap;">{{ runs(r.form) }}</td><td class="num"><b>{{ r.expected | fmt0 }}</b>{{ moved(r.moved.expected) }}</td><td class="num"><b>{{ r.likely_low | fmt0 }}&ndash;{{ r.likely_high | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.champion) }}>{{ r.champion | pct0 }}{{ moved(100 * r.moved.champion) }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}{{ moved(100 * r.moved.top) }}</td><td class="num"{{ wash(-r.down) }}>{{ r.down | pct0 }}{{ moved(100 * r.moved.down) }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% if pl.tested %}
 {% set q = pl.tested %}
-    <p class="card-sub" style="margin-top:10px;"><b>Does it work?</b> Every game from GW{{ q["from"] }} on was forecast from the weeks before it only: {{ q.games }} games. The side it favoured was given {{ q.said | pct0 }} on average and won {{ q.right | pct0 }}. On the ranked probability score (lower is better) it made {{ "%.3f" | format(q.ours) }} against {{ "%.3f" | format(q.base) }} for simply saying how often home sides win, {% if q.gain > 2 * q.unsure %}more than luck explains{% elif q.gain > 0 %}a gain that could still be luck{% else %}so it adds nothing yet{% endif %}. Its miss on the points a club went on to win was {{ q.points.ours | f1 }}, against {{ q.points.pace | f1 }} for keeping up today&rsquo;s pace and {{ q.points.level | f1 }} for calling every club equal. Single games stay hard to call.</p>
+    <p class="card-sub" style="margin-top:10px;"><b>Does it work?</b> Every game from GW{{ q["from"] }} on was forecast from the weeks before it only: {{ q.games }} games. The side it favoured was given {{ q.said | pct0 }} on average and won {{ q.right | pct0 }}. On the ranked probability score (lower is better) it made {{ "%.3f" | format(q.ours) }} against {{ "%.3f" | format(q.base) }} for simply saying how often home sides win, {% if q.gain > 2 * q.unsure %}more than luck explains{% elif q.gain > 0 %}a gain that could still be luck{% else %}so it adds nothing yet{% endif %}. Its miss on the points a club went on to win was {{ q.points.ours | f1 }}, against {{ q.points.pace | f1 }} for keeping up today&rsquo;s pace and {{ q.points.level | f1 }} for calling every club equal. The wide range held {{ q.inside | pct0 }} of the time (it should hold 80%) and the narrow one {{ q.half | pct0 }} (50%). Single games stay hard to call.</p>
 {% endif %}
   </div>
 
@@ -151,6 +152,8 @@
 {% endfor %}
 </tbody></table></div></details>
   </div>
+{% else %}
+{{ waiting("Needs the fixtures of a gameweek still to play.", ["The next round, game by game"]) }}
 {% endif %}
 {% endif %}
 </section>

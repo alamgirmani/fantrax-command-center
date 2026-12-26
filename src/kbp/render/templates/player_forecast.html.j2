@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {# Where every player's season is heading, and what he lives off. `pf` is the board of kbp.analytics.player_forecast. #}
 {% macro filters(first) %}
     <div class="flex-row players-pick" data-first="{{ first }}" style="margin-bottom:10px;">
@@ -15,24 +16,25 @@
 <div class="card">
   <h2>The player forecast</h2>
   <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;"><b>{{ pf.players[0].name }}</b> is heading for {{ pf.players[0].final | fmt0 }} points, <b>{{ pf.players[1].name }}</b> for {{ pf.players[1].final | fmt0 }}.{% if user in place %} From here your best eleven is worth <b>{{ (pf.squads | selectattr("manager", "equalto", user) | first).week | f1 }} points a gameweek</b>, number {{ place.index(user) + 1 }} of {{ place | length }}.{% endif %}{% if weak %} A free player would more likely than not outscore {% for r in weak %}{{ r.name }} ({{ r.worse | pct0 }}){{ " and " if loop.revindex == 2 else (", " if not loop.last) }}{% endfor %} over the rest of the season.{% endif %}</p>
-  <p class="card-sub">Points still to come are a player&rsquo;s <b>rate</b> (this season, a little of the last two, and his position&rsquo;s average while games are few) times the share of the {{ pf.left }} gameweeks left he should <b>play</b> (mostly his recent weeks). Each season is played out {{ "{:,}".format(pf.sims) }} times for the range. It cannot see injury news, transfers or a new manager: check those before you act on it.</p>
+  <p class="card-sub">Points still to come are a player&rsquo;s <b>rate</b> (this season, a little of the last two, and his position&rsquo;s average while games are few) times the share of the {{ pf.left }} gameweeks left he should <b>play</b> (mostly his recent weeks). Each season is played out {{ "{:,}".format(pf.sims) }} times for the ranges, which are then stretched or tightened to what past forecasts of players like him needed. It cannot see injury news, transfers or a new manager: check those before you act on it.</p>
   <div class="ch-two">
-  {{ ranges(pf.players[:20], "name", "low", "final", "high", "The twenty heading highest: final points and the range four seasons in five fall in (the mark is today)", now="points") }}
+  {{ ranges(pf.players[:20], "name", "low", "final", "high", "The twenty heading highest: final points; the dark band holds half the time, the pale one four times in five (the mark is today)", now="points", likely=("likely_low", "likely_high")) }}
   {{ bars(pf.squads, "manager", "week", "Each squad's best eleven from here, points a gameweek", user=user) }}
   </div>
 {{ filters("all") }}
-  <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th class="num">Points<br>now</th><th class="num">A game</th><th class="num">Last {{ pf.form_weeks }}<br>weeks</th><th class="num">Rate<br>from here</th><th class="num">Plays</th><th class="num">Final<br>points</th><th class="num">Range</th><th class="num">Top {{ pf.top }}<br>scorer</th><th class="num">Worse than a<br>free player</th></tr></thead><tbody>
+  <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th class="num">Points<br>now</th><th class="num">A game</th><th class="num">Last {{ pf.form_weeks }}<br>weeks</th><th class="num">Rate<br>from here</th><th class="num">Plays</th><th class="num">Final<br>points</th><th class="num">Half the<br>time</th><th class="num">Four times<br>in five</th><th class="num">Top {{ pf.top }}<br>scorer</th><th class="num">Worse than a<br>free player</th></tr></thead><tbody>
 {% for r in pf.players %}
-{{ row(r) }}<td>{{ r.owner }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.ppg | f1 }}</td><td class="num">{{ r.form | f1 }}</td><td class="num">{{ r.rate | f1 }}</td><td class="num">{{ r.plays | pct0 }}</td><td class="num"><b>{{ r.final | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}</td><td class="num"{{ wash(-r.worse) }}>{{ r.worse | pct0 }}</td></tr>
+{{ row(r) }}<td>{{ r.owner }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.ppg | f1 }}</td><td class="num">{{ r.form | f1 }}</td><td class="num">{{ r.rate | f1 }}</td><td class="num">{{ r.plays | pct0 }}</td><td class="num"><b>{{ r.final | fmt0 }}</b></td><td class="num"><b>{{ r.likely_low | fmt0 }}&ndash;{{ r.likely_high | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}</td><td class="num"{{ wash(-r.worse) }}>{{ r.worse | pct0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
   <p class="card-sub" style="margin-top:8px;">Everybody on a team, and the best {{ pf.players | selectattr("owner", "equalto", "wire") | list | length }} free players. <b>A free player</b> is the average of the best three nobody owns at his position:{% for p, name in [("G", "keepers"), ("D", "defenders"), ("M", "midfielders"), ("F", "forwards")] if pf.free[p] %} {{ name }} {{ pf.free[p].week | f1 }} a gameweek ({{ pf.free[p].names | join(", ") }}){{ ";" if not loop.last else "." }}{% endfor %}</p>
 {% if pf.tested %}
 {% set q = pf.tested %}
-  <p class="card-sub"><b>Does it work?</b> From each of {{ q.weeks }} past weeks, about {{ q.players }} players were forecast from the weeks before it only. The typical miss on the points they went on to score was <b>{{ q.ours | f1 }}</b>, against {{ q.pace | f1 }} for keeping up the pace they were on. The range held what really happened {{ q.inside | pct0 }} of the time; it should hold 80%. At naming the final top {{ pf.top }} it is {{ "better than" if q.top > q.top_pace + 0.5 else ("no better than" if q.top >= q.top_pace - 0.5 else "worse than") }} the pace: {{ q.top | f1 }} right on average against {{ q.top_pace | f1 }}.</p>
+  <p class="card-sub"><b>Does it work?</b> From each of {{ q.weeks }} past weeks, about {{ q.players }} players were forecast from the weeks before it only. The typical miss on the points they went on to score was <b>{{ q.ours | f1 }}</b>, against {{ q.pace | f1 }} for keeping up the pace they were on. The wide range held what really happened {{ q.inside | pct0 }} of the time (it should hold 80%) and the narrow one {{ q.half | pct0 }} (50%); for the {{ pf.top }} best players of each week, {{ q.top_inside | pct0 }} and {{ q.top_half | pct0 }}. The past forecasts looked fewer weeks ahead than the {{ pf.left }} now left, so trust the ranges less the longer the wait. At naming the final top {{ pf.top }} it is {{ "better than" if q.top > q.top_pace + 0.5 else ("no better than" if q.top >= q.top_pace - 0.5 else "worse than") }} the pace: {{ q.top | f1 }} right on average against {{ q.top_pace | f1 }}.</p>
 {% endif %}
 </div>
 
+{% if pf.players | selectattr("scores") | list %}
 <div class="card">
   <h2>What each player lives off, and where he struggles</h2>
   <p class="card-sub">Points from tackles, key passes, shots and the like come back week after week; goals, assists and clean sheets come and go. A player far to the right earns his points steadily. One who sits high but to the left lives on moments, and may cool.</p>
@@ -45,6 +47,9 @@
 {% endfor %}
 </tbody></table></div>
 </div>
+{% else %}
+{{ waiting("Needs outfield players with " ~ pf.min_rated ~ " games.", ["What each player lives off, and where he struggles"]) }}
+{% endif %}
 <script>
 // Each table shows the players its own buttons and search box ask for.
 document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function(bar){
@@ -77,4 +82,5 @@ document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function(bar){
 </script>
 {% else %}
 <div class="card"><h2>The player forecast</h2><p class="card-sub">Needs five weeks of stats, and weeks still to play.</p></div>
+{{ waiting("Needs the same.", ["What each player lives off, and where he struggles"]) }}
 {% endif %}
