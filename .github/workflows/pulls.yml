@@ -1,7 +1,7 @@
 name: pulls
 
-# Fantrax's lineups once a day, so no computer has to be on (see the schedule below for when): `kbp pull-rosters`
-# saves the coming gameweek's lineups as they stand, and the finished gameweek's final lineups and scores whenever
+# Fantrax's lineups on Tuesday, Thursday and Friday, so no computer has to be on (see the schedule below for when):
+# `kbp pull-rosters` saves the coming gameweek's lineups as they stand, and the finished gameweek's final lineups and scores whenever
 # Fantrax's record of it changed (its autosub batch runs about two hours after the last match, and stat corrections
 # count for six hours), and the waiver wire (who is on waivers, who is free) whenever a status changed. The endpoints
 # need no sign-in, but every call carries the league's Fantrax API key, from the FANTRAX_API_KEY repository secret
@@ -14,21 +14,25 @@ name: pulls
 # gameweek without its stat exports), so the run fails and GitHub notifies you which file to supply. The built page
 # is attached to the run as the `command-center` artifact.
 #
-# Pulls are committed to the long-lived `data/pulls` branch, with one PR into dev kept open for review; main is never
-# touched. A pull that finds a problem (a team missing, not eleven starters, a player on two rosters) is not saved,
+# Pulls are committed to the long-lived `data/pulls` branch, with one PR into dev. When the pull, the build
+# and its CI all passed, the last job merges it; otherwise it stays open. main is never touched. A pull that finds a
+# problem (a team missing, not eleven starters, a player on two rosters) is not saved,
 # and the run fails so GitHub sends a notification. Run it by hand from the Actions tab at any time.
 #
 # A scheduled workflow runs from the default branch, so the schedule starts once this file is on main. Commits pushed
-# with the workflow's own token do not start other workflows, and the PR's CI waits for approval (see ci.yml).
+# with the workflow's own token start no CI, and the CI of a PR it opens waits for the owner's approval. CI started from
+# here with workflow_dispatch needs none, but GitHub does not count it towards dev's required checks. So the data is
+# pushed with the repository's deploy key (the PULLS_DEPLOY_KEY secret), which starts CI like anyone's push. Without
+# that secret the PR waits for approval and is merged by hand.
 
 on:
-  # One pull a day, soon after the daily clear: waivers (Tue, Thu) and paid free-agent bids (every weekday) clear at
-  # 18:30 league time, 17:30 UTC in winter and 16:30 UTC in summer. GitHub starts scheduled runs late (two to six hours
-  # in December 2026) and drops some, so it is asked every hour, off the hour, from well before the clear. The first run
+  # Tuesday, Thursday and Friday, soon after the day's clear: waivers (Tue, Thu) and paid free-agent bids (every weekday)
+  # clear at 18:30 league time, 17:30 UTC in winter and 16:30 UTC in summer. GitHub starts scheduled runs late (two to
+  # six hours in December 2026) and drops some, so it is asked every hour, off the hour, from well before the clear. The first run
   # to start after the clear pulls; the others see that in a few seconds and stop (.github/scripts/pull_due.py). A run
   # started by hand always pulls.
   schedule:
-    - cron: "17 11-21 * * *"
+    - cron: "17 11-21 * * 2,4,5" # the days of PULL_DAYS in pull_due.py
   workflow_dispatch:
 
 permissions:
@@ -66,6 +70,8 @@ jobs:
     if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
     env:
       BRANCH: data/pulls
       GH_TOKEN: ${{ github.token }}
@@ -121,6 +127,8 @@ jobs:
 
       - name: Commit and push what was saved
         id: push
+        env:
+          DEPLOY_KEY: ${{ secrets.PULLS_DEPLOY_KEY }}
         run: |
           git add data/raw data/state/live-season-state.json data/forecasts
           if git diff --cached --quiet; then
@@ -129,8 +137,20 @@ jobs:
             git commit -m "Fantrax pulls $(date -u +%F)"
           fi
           if [ "$(git rev-list --count "origin/dev..HEAD")" -gt 0 ]; then
-            git push origin "$BRANCH"
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            if [ -n "$DEPLOY_KEY" ]; then
+              keys=$(mktemp -d)
+              trap 'rm -rf "$keys"' EXIT
+              (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$keys/id")
+              gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$keys/hosts"
+              export GIT_SSH_COMMAND="ssh -i $keys/id -o IdentitiesOnly=yes -o UserKnownHostsFile=$keys/hosts"
+              git push "git@github.com:$GITHUB_REPOSITORY.git" "$BRANCH"
+              git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" # a push to a URL leaves it behind
+              if ! git diff --quiet origin/dev HEAD; then
+                echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              fi
+            else
+              git push origin "$BRANCH"
+            fi
           fi
 
       - name: Keep one PR open into dev
@@ -142,7 +162,7 @@ jobs:
           ahead=$(git rev-list --count "origin/dev..origin/$BRANCH")
           if [ "$open" = "0" ] && [ "$ahead" -gt 0 ]; then
             gh pr create --head "$BRANCH" --base dev --title "Fantrax pulls" \
-              --body "Daily lineup pulls and finished-gameweek records from the \`pulls\` workflow. Merge whenever convenient; the next run starts a new PR."
+              --body "Lineup pulls and finished-gameweek records from the \`pulls\` workflow, which merges this once CI passes. If it stays open, that run says why."
           fi
 
       - name: Attach the built command center
@@ -157,3 +177,32 @@ jobs:
         run: |
           echo "pull: ${{ steps.pull.outcome }}, build: ${{ steps.build.outcome }}; see those steps for what to supply"
           exit 1
+
+  # Only after a clean pull and build (a failed `pull` job skips this one), and only what CI tested: dev's rules are not
+  # bypassed, and a commit pushed since is not merged.
+  merge:
+    needs: pull
+    if: needs.pull.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ needs.pull.outputs.sha }}
+    steps:
+      - name: Wait for CI on what was pushed
+        run: |
+          runs="repos/$GH_REPO/actions/workflows/ci.yml/runs?event=push&head_sha=$SHA"
+          for _ in $(seq 100); do
+            result=$(gh api "$runs" --jq '.workflow_runs[0] | .conclusion // empty')
+            if [ -n "$result" ]; then break; fi
+            sleep 30
+          done
+          echo "CI: ${result:-no result after 50 minutes}"
+          test "$result" = success
+      - name: Merge the PR into dev
+        run: gh pr merge data/pulls --squash --match-head-commit "$SHA"

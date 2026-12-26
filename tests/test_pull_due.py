@@ -45,13 +45,21 @@ def test_the_last_clear_that_is_over(pd_, now, clear):
 
 
 def test_one_pull_after_each_clear(pd_):
-    now, before, after = utc(12, 21, 20), utc(12, 21, 15), utc(12, 21, 18)
+    now, before, after = utc(12, 22, 20), utc(12, 22, 15), utc(12, 22, 18)
     assert pd_.due(now, [])
     assert pd_.due(now, [(before, "success")])  # that one saw the wire as it was before the clear
     assert not pd_.due(now, [(before, "success"), (after, "success")])
     assert pd_.due(now, [(after, "failure")])  # once more
     assert not pd_.due(now, [(after, "failure"), (after, "failure")])
     assert not pd_.due(now, [(after, "failure"), (after, "success")])
+
+
+def test_only_after_a_pull_days_clear(pd_):
+    """21 December 2026 is a Monday."""
+    assert [d for d in range(21, 28) if pd_.due(utc(12, d, 20), [])] == [22, 24, 25]
+    assert pd_.due(utc(12, 23, 1), [])  # Tuesday's, started after midnight
+    (cron,) = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
+    assert cron["cron"].split()[-1] == ",".join(str(d + 1) for d in pd_.PULL_DAYS)  # cron counts from Sunday
 
 
 def test_a_run_that_only_looked_is_no_pull(pd_, monkeypatch):
@@ -77,6 +85,6 @@ def test_however_late_github_is_a_run_starts_soon_after_the_clear(pd_, month, la
     (cron,) = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
     minute, hours, *_ = cron["cron"].split()
     first, last = map(int, hours.split("-"))
-    starts = [utc(month, 21, h, int(minute)) + late for h in range(first, last + 1)]
-    clear = pd_.last_clear(utc(month, 21, 23))
+    starts = [utc(month, 22, h, int(minute)) + late for h in range(first, last + 1)]
+    clear = pd_.last_clear(utc(month, 22, 23))
     assert min(s for s in starts if s >= clear) - clear <= timedelta(hours=1)
