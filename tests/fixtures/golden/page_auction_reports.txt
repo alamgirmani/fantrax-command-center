@@ -1,9 +1,9 @@
 Draft-day simulator
 Epic findRight priceSmall doubtWarningAt your risk
 The auction on screen
-2024-25 (latest)
+2026-27 (latest)
 2025-26
-2026-27
+2024-25
 Analyse auction
 Undo last sale
 Reset auction
