@@ -160,7 +160,7 @@ const limit = v => Math.max(0, ...v.bands.filter(([key]) => ['epic', 'right'].in
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // A price in the colour he has at it, or a dash where nobody as dear as him has been named or the moment has passed.
 // What he went for in each past auction, the latest first; told of everybody ever bought, a colour or not.
-const went = id => (PLAN.bought[id] || []).map(b => `<span class="went" title="Went for ${usd(b.bid)} in the ${b.season} auction"><b>${usd(b.bid)}</b> ${b.season.slice(2).replace('-', '/')}</span>`).join('');
+const went = id => { const b = PLAN.bought[id]; return b ? `<span class="went" title="${b.map(x => `${x.season} ${usd(x.bid)}`).join(', ')}">${b.map(x => usd(x.bid)).join(', ')}</span>` : ''; };
 const pill = (v, price) => price === null ? '&mdash;' : `<span class="lv lv-${level(v, price)}" title="${PLAN.levels[level(v, price)]}">${usd(Math.max(price, 1))}</span>`;
 const namedAt = (p, pick) => pick <= picks() || pick / PLAN.total > latest(priced(p.id).rung) ? null : likelyPrice(p, pick - picks() - 1);
 

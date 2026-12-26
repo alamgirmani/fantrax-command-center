@@ -21,8 +21,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
   that season (Luis Diaz and Son in 2025-26); they are named apart, and the rest show what they gave and in how many games.
 
 ### Added
-- **What he went for before** (Draft Room): the simulator shows a pill for every past auction a player was bought in, beside today's
-  prices in the player guide and on the block, also for players without a colour.
+- **What he went for before** (Draft Room): a pill in the simulator with every price a player has gone for, the latest first, beside
+  today's prices in the player guide and on the block, also for players without a colour.
 - **Analyse auction** (Draft Room, `kbp auction-report`, the `auction-report` workflow). Pick a season beside the button for the
   report on its auction, or leave it on the auction on screen, a mock included; either can be saved as a PDF. Reports on finished
   seasons now also tell what came of it: what every squad went on to give against the range told, and its best and worst
