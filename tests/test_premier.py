@@ -46,6 +46,7 @@ def test_the_ratings_find_the_better_clubs_and_the_chances_add_up():
     assert np.corrcoef(attack + defence, list(LEVEL.values()))[0, 1] > 0.8 and (np.diag(spread) > 0).all()
     win, draw, loss = pl.chances(2.0, 1.0)
     assert win + draw + loss == pytest.approx(1) and win > loss
+    assert [pl.likeliest(2.3, 0.9, how) for how in (0, 1, 2)] == [[2, 0], [1, 1], [1, 2]]
     assert pl.chances(1.3, 1.3)[0] == pytest.approx(pl.chances(1.3, 1.3)[2])
 
 
@@ -99,7 +100,13 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
     own = {r["club"]: r["cases"]["own-own"] for r in w["clubs"]}
     assert all(own[r["club"]]["points"] == pytest.approx(r["expected"]) and own[r["club"]]["down"] == pytest.approx(r["down"]) for r in table)  # fmt: skip
     assert all(sum(c["places"]) == pytest.approx(1, abs=0.01) and c["great"] <= c["good"] for r in w["clubs"] for c in r["cases"].values())  # fmt: skip
+    was = b["called"]
+    assert (
+        was["gw"] == b["through"] and len(was["games"]) == 10 and was["right"] == sum(g["right"] for g in was["games"])
+    )
+    assert sum(r["moved"]["champion"] for r in table) == pytest.approx(0, abs=1e-9)  # what one club gains another loses
     html = tab.build_page(season, board_data)
+    assert "Last round:" in html and html.count("pl-move") > 10
     assert all(r["name"] in html for r in table) and "Clean sheet" in html
     assert "Needs five weeks" in tab.build_page(season, {"premier": None})
 
