@@ -13,12 +13,12 @@ played and moves on by itself as weeks load. The report has five parts:
                differ only when the gain is more than the simulation can resolve);
   behaviour    how the opponent runs a team: waiver and trade activity, bid habits, lineup habits.
 
-Projections are level-adjusted: the form model is shrunk toward each player's mean, so ten best XIs average well
-below what the league actually scores. A single constant per player moves every squad up by the same amount so the
-league's projected XIs average what the league has scored a week this season. Differences between squads, which is
-what decides a game, are untouched. Tested on GW5-13 (each week from the season before it), the whole season's level
-misses each team's next score as narrowly as the last three or six weeks' (the league's weekly average swings on
-luck), and so needs no window to be chosen. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
+A player's expected points are the form model's own, the same number on every card: over the weeks played, players
+scored what it expected of them, so nothing is added to a player. Teams do score more than their best XIs' expected
+points add up to, so a team's projected score adds what the league's teams have scored beyond that this season, the
+same for every team. Differences between squads, which is what decides a game, are untouched. Tested on GW5-13 (each
+week from the season before it), the whole season's level misses each team's next score as narrowly as the last three
+or six weeks' (the league's weekly average swings on luck), and so needs no window to be chosen. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
 his best XI by expected points, which is the strongest assumption for him and so the conservative one for the user."""
 
 import math
@@ -149,23 +149,12 @@ def _modelled(
     return modelled, len(pids) - len(modelled)
 
 
-def _with_level(players: Sequence[Row], offset: float) -> list[Row]:
-    return [{**p, "mean": p["mean"] + offset, "exp": (p["mean"] + offset) * p["p_play"]} for p in players]
-
-
-def level_offset(squads: Mapping[Manager, Sequence[Row]], target: float) -> float:
-    """The constant to add to every player's expected points so the league's best XIs average `target`, what the
-    league scores a week. One constant, so no difference between squads changes. A player's expected points rise by
-    the constant times his chance of playing, so the shortfall is spread over the XIs' summed chances of playing
-    (dividing by eleven left the XIs about two points short of the target)."""
-    totals, plays = [], []
-    for players in squads.values():
-        xi = matchup_sim.best_xi_indices(players)
-        if xi is not None:
-            totals.append(sum(players[i]["mean"] * players[i]["p_play"] for i in xi))
-            plays.append(sum(players[i]["p_play"] for i in xi))
-    played = statistics.fmean(plays) if plays else 0.0
-    return (target - statistics.fmean(totals)) / played if played else 0.0
+def league_extra(squads: Mapping[Manager, Sequence[Row]], target: float) -> float:
+    """What the league's teams score a week beyond the expected points of their best XIs: `target`, what they do score,
+    less the average of those XIs. One number for every team, so no gap between two of them changes."""
+    xis = ((players, matchup_sim.best_xi_indices(players)) for players in squads.values())
+    totals = [sum(players[i]["exp"] for i in xi) for players, xi in xis if xi is not None]
+    return target - statistics.fmean(totals) if totals else 0.0
 
 
 # ---- the two XIs --------------------------------------------------------------------------------------------
@@ -241,13 +230,10 @@ def _concentration(opponent: Row) -> Row:
     }
 
 
-def reads(me: Row, opp: Row, meets: Sequence[Row], behave: Row) -> list[Row]:
-    """The findings the page leads with, as plain data (the template words them): where the game is decided by line,
-    the opponent's form against his own level, how reactive he is, who he keeps benching, how the last meeting went
-    and how much of his XI rides on two players."""
-    gaps = {pos: round(me["xi"]["lines"][pos] - opp["xi"]["lines"][pos], 1) for pos in LINES}
-    out: list[Row] = [{"kind": "lines", "gaps": gaps}]
-    out.append({"kind": "form", "recent": opp["scoreboard"]["recent"], "average": opp["scoreboard"]["average"]})
+def reads(opp: Row, behave: Row) -> list[Row]:
+    """What no other card says about the opponent, as plain data (the template words it): how reactive he is, who he
+    keeps benching and how much of his XI rides on two players."""
+    out: list[Row] = []
     opponent, league = behave["opponent"], behave["league"]
     if opponent["moves"] * 4 <= league["median_moves"]:
         out.append(
@@ -260,9 +246,6 @@ def reads(me: Row, opp: Row, meets: Sequence[Row], behave: Row) -> list[Row]:
         )
     if opponent["repeat_benched"]:
         out.append({"kind": "bench_blind", "names": opponent["repeat_benched"]})
-    if meets:
-        last = meets[-1]
-        out.append({"kind": "meeting", **last, "their_best": last["theirs"] == opp["scoreboard"]["best"]["pts"]})
     out.append({"kind": "concentration", **_concentration(opp)})
     return out
 
@@ -308,29 +291,31 @@ def _lineup_view(me: Sequence[Row], expected: Row, choice: Row) -> Row:
 def projected_squads(
     state: SeasonState, wire: Mapping[str, Any], scores: Mapping[GwLabel, Mapping[Manager, float]], lg: League
 ) -> tuple[dict[Manager, list[Pid]], dict[Manager, list[Row]], dict[Manager, int], float]:
-    """(who is on each roster, each squad's projected players at the league's level, how many players of each
-    squad have no projection, the level offset applied)."""
+    """(who is on each roster, each squad's projected players, how many players of each squad have no projection, what
+    a team scores a week beyond its best XI's expected points)."""
     weekly = weekly_rows(state)
     by_pos = matchup_sim.position_spread(weekly)
     spread = (matchup_sim.spreads(weekly, by_pos), by_pos, matchup_sim.club_link(weekly))
     latest = state["player_weeks"][-1]["stats"]
     squads = squads_by_manager(wire, lg)
     modelled = {m: _modelled(pids, wire, latest, spread) for m, pids in squads.items()}
-    offset = level_offset({m: v[0] for m, v in modelled.items()}, _league_level(scores))
-    return (
-        squads,
-        {m: _with_level(v[0], offset) for m, v in modelled.items()},
-        {m: v[1] for m, v in modelled.items()},
-        offset,
-    )
+    players = {m: v[0] for m, v in modelled.items()}
+    extra = league_extra(players, _league_level(scores))
+    return squads, players, {m: v[1] for m, v in modelled.items()}, extra
 
 
 def habit_odds(
-    season: Season, mine: Sequence[Row], my_xi: Sequence[int], their_xi: Sequence[Row], opp: Manager, weight: float
+    season: Season,
+    mine: Sequence[Row],
+    my_xi: Sequence[int],
+    their_xi: Sequence[Row],
+    opp: Manager,
+    weight: float,
+    extra: float,
 ) -> Row | None:
     """The win chance once the opponent's lineup habits are counted: his best XI's projection lowered by how many
     more points a week than the league's typical manager his real lineups leave on the bench (flips.leak_gap,
-    shrunk for sample size). The level adjustment already sets the league's XIs to what the league really scores,
+    shrunk for sample size). `extra` already sets the league's teams to what they really score,
     so only his distance from the typical leak moves his number. None until he has enough verified weeks."""
     gap = flips.leak_gap(flips.lineup_leaks(season.state, season.players), opp)
     plays = sum(p["p_play"] for p in their_xi)
@@ -338,7 +323,7 @@ def habit_odds(
         return None
     shift = gap["gap"] / plays  # per point of chance-to-play, so the XI's expected total moves by exactly `gap`
     adjusted = [{**p, "mean": p["mean"] - shift} for p in their_xi]
-    projected = sum(p["mean"] * p["p_play"] for p in adjusted)
+    projected = extra + sum(p["mean"] * p["p_play"] for p in adjusted)
     # both on the same simulated weeks (one seed), so `change` is his habits and none of it simulation noise
     p, p_best_xi = (matchup_sim.win_chance(mine, my_xi, xi, weight) for xi in (adjusted, their_xi))
     return {**gap, "p": p, "change": round(p - p_best_xi, 4), "projected": round(projected, 1)}
@@ -359,7 +344,7 @@ def board(season: Season) -> Row | None:
         return None
     me, opp = lg.user_team, schedule.opponent(cycle, next_gw, lg.user_team)
     scores = luck_tables.week_scores(state["matchups"])
-    squads, players, unprojected, offset = projected_squads(state, wire, scores, lg)
+    squads, players, unprojected, extra = projected_squads(state, wire, scores, lg)
     xi_me, xi_opp = (matchup_sim.best_xi_indices(players[m]) for m in (me, opp))
     if xi_me is None or xi_opp is None:
         return None
@@ -385,15 +370,13 @@ def board(season: Season) -> Row | None:
         "me": sides[0],
         "opponent": sides[1],
         "meetings": met,
-        "reads": reads(*sides, met, behave),
+        "reads": reads(sides[1], behave),
         "odds": {
             "player_model": choice["p_expected"],
             "history": history_odds(own, theirs, weight),
-            "player_model_raw": matchup_sim.win_chance(players[me], choice["expected_xi"], their_xi),
-            "history_raw": history_odds(own, theirs),
             "skill": measured,
-            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp, weight),
-            "level_offset": round(offset, 2),
+            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp, weight, extra),
+            "extra": round(extra, 1),
         },
         "lineup": _lineup_view(players[me], sides[0]["xi"], choice),
         "behaviour": behave,

@@ -16,7 +16,9 @@ def test_bars_ranges_and_pairs_draw_what_the_rows_say():
     assert "A&amp;B: 4.0" in html and "none" not in html and html.count("ch-row me") == 1
     assert "left:33.3%;width:66.7%" in html and 'ch-bar down" style="left:0.0%;width:33.3%' in html  # one shared zero
     band = charts.ranges(ROWS, "n", "w.lo", "v", "w.hi", "T")
-    assert "most likely 1 to 6" in band and band.count("ch-band") == 2
+    assert "most likely 1 to 6" in band and band.count("ch-band") == 2 and "ch-likely" not in band
+    inner = charts.ranges(ROWS, "n", "w.lo", "v", "w.hi", "T", likely=("v", "w.hi"))
+    assert "4 to 6 half the time, 1 to 6 four times in five" in inner and inner.count("ch-likely") == 2
     two = [{"n": "x", "a": 2.0, "b": 5.0}]
     assert ">+3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T")
     assert ">-3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T", lead=True)

@@ -8,7 +8,7 @@ endpoint). Nothing is hand-typed: verdict words are chosen by thresholds on the
 computed numbers, so a finding that stops holding changes its own wording.
 
 Tests (each was run out-of-sample or against a null before being adopted):
-  league_signal   -- is team-level skill visible in weekly scores, or is the table noise?
+  league_signal   -- what is a standing edge of a few points worth over the weeks left?
   points_dna      -- which scoring categories repeat (split-half reliability) and which don't
   line_decider    -- which line of the XI (keeper, defence, midfield, attack) carries the winning margin?
   club_stacks     -- who fields a same-club keeper-defender pair, the one pairing that moves together?
@@ -20,22 +20,18 @@ into stable/noise components did not beat plain shrinkage out-of-sample
 publish buy/sell lists built from component "luck".
 """
 
-from collections.abc import Mapping, Sequence
-from typing import Any
+from collections.abc import Sequence
 
-from kbp.analytics.edge_core import SEASON_WEEKS, weekly_rows
+from kbp.analytics.edge_core import weekly_rows
 from kbp.analytics.edge_edits import bench_rescue
 from kbp.analytics.edge_lines import club_stacks, line_decider
 from kbp.analytics.edge_signal import CAT_NAMES, league_signal, points_dna
-from kbp.domain import standings
-from kbp.league import League
 from kbp.records import Row, SeasonState
 
 # --------------------------------------------------------------------------
 # Boards: the plain data the Edge Lab page shows. Wording thresholds live here, as flags, so a template
 # only chooses sentences; it never decides what the numbers mean.
 # --------------------------------------------------------------------------
-SKILL_P = 0.05  # the chance of luck alone under which team skill counts as visible
 
 
 def _dna_view(dna: Sequence[Row]) -> Row:
@@ -51,37 +47,13 @@ def _dna_view(dna: Sequence[Row]) -> Row:
     }
 
 
-def _kpis(state: SeasonState, lg: League) -> Row:
-    live = (
-        standings.live_standings_with_real_rank(state["standings_weeks"], state.get("matchups", {}))
-        if state["standings_weeks"]
-        else {}
-    )
-    row: Mapping[str, Any] = live.get(lg.user_team) or {}
-    record = None
-    if state.get("matchups"):
-        luck = standings.real_schedule_luck(state["matchups"], state["standings_weeks"], lg.managers)
-        me = next((r for r in luck if r["manager"] == lg.user_team), None)
-        record = f"{me['w']}-{me['d']}-{me['l']}" if me else None
-    return {
-        "manager": lg.user_team,
-        "rank": row.get("rank"),
-        "behind_leader": row.get("pbl"),
-        "record": record,
-        "elapsed_gw": state["meta"]["elapsed_gw"],
-        "season_weeks": SEASON_WEEKS,
-    }
-
-
-def board(state: SeasonState, lg: League) -> Row:
+def board(state: SeasonState) -> Row:
     """The quick Edge Lab tests (the slow out-of-sample form tests are `form_board`)."""
     rows = weekly_rows(state)
-    sig = league_signal(state)
     dna = points_dna(rows)
     return {
         "weeks_loaded": state["meta"]["weeks_loaded"],
-        "kpis": _kpis(state, lg),
-        "signal": {**sig, "skill_visible": sig["pSkill"] < SKILL_P} if sig else None,
+        "signal": league_signal(state),
         "dna": _dna_view(dna) if dna else None,
         "lines": line_decider(state) if state.get("matchups") else None,
         "stacks": club_stacks(state),

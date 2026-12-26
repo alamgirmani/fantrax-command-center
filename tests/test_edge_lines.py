@@ -65,14 +65,7 @@ def test_stacks_are_keepers_and_defenders_of_one_club():
         "matchups": {},
     }
     out = edge_lines.club_stacks(state)
-    assert out["gw"] == "GW10" and out["holders"] == 1
-    assert out["spread_gain"] is None  # no scores yet, so no spread to illustrate with
+    assert out["gw"] == "GW10" and [bool(m["stacks"]) for m in out["managers"]] == [True]
 
     # club stacks is none before any xi is stored
     assert edge_lines.club_stacks({"player_weeks": [], "starting_xi": {}}) is None
-
-    # spread gain is small and positive for the weaker side
-    gain = edge_lines.spread_gain(20.0, gap=5)
-    assert 0 < gain < 0.05
-    assert edge_lines.spread_gain(20.0, gap=0) == pytest.approx(0.0)  # level sides gain nothing
-    assert edge_lines.spread_gain(0.0) == 0.0

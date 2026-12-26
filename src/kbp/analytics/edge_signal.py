@@ -1,4 +1,4 @@
-"""Edge Lab league-level tests: is team skill visible in weekly scores or is the table noise, and which scoring
+"""Edge Lab league-level tests: what a standing edge is worth against the week-to-week luck, and which scoring
 categories repeat (split-half reliability) and which are luck."""
 
 import math
@@ -12,8 +12,7 @@ from kbp.records import Pid, Row, SeasonState
 
 # --------------------------------------------------------------------------
 def league_signal(state: SeasonState) -> Row | None:
-    """How far one team swings from week to week, what a standing edge is then worth over the weeks left, and the chance
-    that luck alone makes the gaps between teams (skill.gap_chance)."""
+    """How far one team swings from week to week, and what a standing edge is then worth over the weeks left."""
     scores = luck_tables.week_scores(state["matchups"])
     measured = skill.measure(scores)
     if measured is None or len(scores) < 3:
@@ -22,7 +21,6 @@ def league_signal(state: SeasonState) -> Row | None:
     remaining = max(0, SEASON_WEEKS - len(scores))
     return {
         "weeks": len(scores),
-        "pSkill": skill.gap_chance(scores),
         "sigmaWeekly": swing,
         "worth": _edge_worth(swing * math.sqrt(2), remaining),
         "remaining": remaining,
