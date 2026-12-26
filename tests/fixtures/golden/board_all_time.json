@@ -527,64 +527,89 @@
   "records": {
     "best_season": [
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 219,
-          "pts": 105,
-          "weeks": 38
-        },
-        "sum": 5537.5,
-        "sum_of_sizes": 5537.5
+        "ap_games": 114,
+        "ap_w": 103,
+        "avg": 120.5,
+        "d": 0,
+        "l": 3,
+        "luck": 2.0,
+        "manager": "A",
+        "mean_pts": 219,
+        "median_pts": 219,
+        "pf": 4578.0,
+        "pts": 105,
+        "rank": 1,
+        "season": "2024-25",
+        "w": 35,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 195,
-          "pts": 99,
-          "weeks": 38
-        },
-        "sum": 5393.2,
-        "sum_of_sizes": 5393.2
+        "ap_games": 114,
+        "ap_w": 98,
+        "avg": 118.2,
+        "d": 0,
+        "l": 5,
+        "luck": 1.0,
+        "manager": "B",
+        "mean_pts": 195,
+        "median_pts": 198,
+        "pf": 4493.0,
+        "pts": 99,
+        "rank": 1,
+        "season": "2025-26",
+        "w": 33,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 150,
-          "pts": 69,
-          "weeks": 38
-        },
-        "sum": 4539.2,
-        "sum_of_sizes": 4541.2
+        "ap_games": 114,
+        "ap_w": 70,
+        "avg": 100.2,
+        "d": 0,
+        "l": 15,
+        "luck": -1.0,
+        "manager": "B",
+        "mean_pts": 150,
+        "median_pts": 150,
+        "pf": 3809.0,
+        "pts": 69,
+        "rank": 2,
+        "season": "2024-25",
+        "w": 23,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 126,
-          "pts": 63,
-          "weeks": 38
-        },
-        "sum": 4311.5,
-        "sum_of_sizes": 4315.5
+        "ap_games": 114,
+        "ap_w": 65,
+        "avg": 95.5,
+        "d": 0,
+        "l": 17,
+        "luck": -2.0,
+        "manager": "A",
+        "mean_pts": 126,
+        "median_pts": 144,
+        "pf": 3628.0,
+        "pts": 63,
+        "rank": 2,
+        "season": "2025-26",
+        "w": 21,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 102,
-          "pts": 54,
-          "weeks": 38
-        },
-        "sum": 4093.0,
-        "sum_of_sizes": 4093.0
+        "ap_games": 114,
+        "ap_w": 53,
+        "avg": 92.0,
+        "d": 0,
+        "l": 20,
+        "luck": 1.0,
+        "manager": "C",
+        "mean_pts": 102,
+        "median_pts": 102,
+        "pf": 3496.0,
+        "pts": 54,
+        "rank": 3,
+        "season": "2025-26",
+        "w": 18,
+        "weeks": 38
       }
     ],
     "high": [
@@ -798,64 +823,89 @@
     ],
     "worst_season": [
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 12,
-          "pts": 12,
-          "weeks": 38
-        },
-        "sum": 3027.4,
-        "sum_of_sizes": 3027.4
+        "ap_games": 114,
+        "ap_w": 12,
+        "avg": 71.4,
+        "d": 0,
+        "l": 34,
+        "luck": 0.0,
+        "manager": "Gone",
+        "mean_pts": 12,
+        "median_pts": 12,
+        "pf": 2714.0,
+        "pts": 12,
+        "rank": 4,
+        "season": "2024-25",
+        "w": 4,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 12,
-          "pts": 12,
-          "weeks": 38
-        },
-        "sum": 3066.4,
-        "sum_of_sizes": 3066.4
+        "ap_games": 114,
+        "ap_w": 12,
+        "avg": 72.4,
+        "d": 0,
+        "l": 34,
+        "luck": 0.0,
+        "manager": "D",
+        "mean_pts": 12,
+        "median_pts": 12,
+        "pf": 2752.0,
+        "pts": 12,
+        "rank": 4,
+        "season": "2025-26",
+        "w": 4,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 72,
-          "pts": 42,
-          "weeks": 38
-        },
-        "sum": 3934.0,
-        "sum_of_sizes": 3936.0
+        "ap_games": 114,
+        "ap_w": 43,
+        "avg": 90.0,
+        "d": 0,
+        "l": 24,
+        "luck": -1.0,
+        "manager": "C",
+        "mean_pts": 72,
+        "median_pts": 75,
+        "pf": 3420.0,
+        "pts": 42,
+        "rank": 3,
+        "season": "2024-25",
+        "w": 14,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 102,
-          "pts": 54,
-          "weeks": 38
-        },
-        "sum": 4093.0,
-        "sum_of_sizes": 4093.0
+        "ap_games": 114,
+        "ap_w": 53,
+        "avg": 92.0,
+        "d": 0,
+        "l": 20,
+        "luck": 1.0,
+        "manager": "C",
+        "mean_pts": 102,
+        "median_pts": 102,
+        "pf": 3496.0,
+        "pts": 54,
+        "rank": 3,
+        "season": "2025-26",
+        "w": 18,
+        "weeks": 38
       },
       {
-        "entries": 15,
-        "kept": {
-          "ap_games": 114,
-          "d": 0,
-          "mean_pts": 126,
-          "pts": 63,
-          "weeks": 38
-        },
-        "sum": 4311.5,
-        "sum_of_sizes": 4315.5
+        "ap_games": 114,
+        "ap_w": 65,
+        "avg": 95.5,
+        "d": 0,
+        "l": 17,
+        "luck": -2.0,
+        "manager": "A",
+        "mean_pts": 126,
+        "median_pts": 144,
+        "pf": 3628.0,
+        "pts": 63,
+        "rank": 2,
+        "season": "2025-26",
+        "w": 21,
+        "weeks": 38
       }
     ]
   },
@@ -872,64 +922,105 @@
   ],
   "table": [
     {
-      "entries": 14,
-      "kept": {
-        "ap_pct": 0.757,
-        "l": 20,
-        "mean_pts": 399,
-        "pts": 195,
-        "weeks": 85
-      },
-      "sum": 1295.647,
-      "sum_of_sizes": 1295.647
+      "ap_pct": 0.757,
+      "avg": 109.6,
+      "d": 0,
+      "l": 20,
+      "luck": 2.0,
+      "manager": "A",
+      "mean_pts": 399,
+      "median_pts": 417,
+      "per_week": 2.29,
+      "pts": 195,
+      "seasons": [
+        "2024-25",
+        "2025-26",
+        "2026-27"
+      ],
+      "titles": [
+        "2024-25"
+      ],
+      "w": 65,
+      "weeks": 85
     },
     {
-      "entries": 14,
-      "kept": {
-        "ap_pct": 0.718,
-        "l": 25,
-        "mean_pts": 375,
-        "pts": 180,
-        "weeks": 85
-      },
-      "sum": 1211.038,
-      "sum_of_sizes": 1217.038
+      "ap_pct": 0.718,
+      "avg": 108.2,
+      "d": 0,
+      "l": 25,
+      "luck": -3.0,
+      "manager": "B",
+      "mean_pts": 375,
+      "median_pts": 378,
+      "per_week": 2.12,
+      "pts": 180,
+      "seasons": [
+        "2024-25",
+        "2025-26",
+        "2026-27"
+      ],
+      "titles": [
+        "2025-26"
+      ],
+      "w": 60,
+      "weeks": 85
     },
     {
-      "entries": 14,
-      "kept": {
-        "ap_pct": 0.42,
-        "l": 49,
-        "mean_pts": 192,
-        "pts": 108,
-        "weeks": 85
-      },
-      "sum": 761.79,
-      "sum_of_sizes": 761.79
+      "ap_pct": 0.42,
+      "avg": 91.1,
+      "d": 0,
+      "l": 49,
+      "luck": 1.0,
+      "manager": "C",
+      "mean_pts": 192,
+      "median_pts": 198,
+      "per_week": 1.27,
+      "pts": 108,
+      "seasons": [
+        "2024-25",
+        "2025-26",
+        "2026-27"
+      ],
+      "titles": [],
+      "w": 36,
+      "weeks": 85
     },
     {
-      "entries": 14,
-      "kept": {
-        "ap_pct": 0.106,
-        "l": 42,
-        "mean_pts": 15,
-        "pts": 15,
-        "weeks": 47
-      },
-      "sum": 212.326,
-      "sum_of_sizes": 212.326
+      "ap_pct": 0.106,
+      "avg": 72.9,
+      "d": 0,
+      "l": 42,
+      "luck": 0.0,
+      "manager": "D",
+      "mean_pts": 15,
+      "median_pts": 15,
+      "per_week": 0.32,
+      "pts": 15,
+      "seasons": [
+        "2025-26",
+        "2026-27"
+      ],
+      "titles": [],
+      "w": 5,
+      "weeks": 47
     },
     {
-      "entries": 14,
-      "kept": {
-        "ap_pct": 0.105,
-        "l": 34,
-        "mean_pts": 12,
-        "pts": 12,
-        "weeks": 38
-      },
-      "sum": 183.82500000000002,
-      "sum_of_sizes": 183.82500000000002
+      "ap_pct": 0.105,
+      "avg": 71.4,
+      "d": 0,
+      "l": 34,
+      "luck": 0.0,
+      "manager": "Gone",
+      "mean_pts": 12,
+      "median_pts": 12,
+      "per_week": 0.32,
+      "pts": 12,
+      "seasons": [
+        "2024-25"
+      ],
+      "titles": [],
+      "w": 4,
+      "weeks": 38
     }
   ],
   "through": 9

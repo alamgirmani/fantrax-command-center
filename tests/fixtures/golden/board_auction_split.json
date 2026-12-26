@@ -2,283 +2,559 @@
   "floor": 7.0,
   "seasons": [
     {
-      "entries": 13,
-      "kept": {
-        "bought": 0.5788249617581869,
-        "left": 6745.75,
-        "season": "2026-27",
-        "unbought": [
-          {
-            "bid": null,
-            "club": "LEE",
-            "name": "Jayden Bogle",
-            "pos": "D",
-            "pts": 108.0,
-            "week": 12.0
+      "bought": 0.5788249617581869,
+      "clubs": {
+        "entries": 20,
+        "kept": {
+          "0": {
+            "bought": 0.6261564339781329,
+            "money": 0.014455074875207986,
+            "n": 11,
+            "name": "BHA",
+            "points": 0.07423594418256173,
+            "scored": 1189.0
           },
-          {
-            "bid": null,
-            "club": "LEE",
-            "name": "Tarik Muharemovic",
-            "pos": "D",
-            "pts": 103.5,
-            "week": 11.5
+          "14": {
+            "bought": 0.46844217438890917,
+            "money": 0.03858153078202995,
+            "n": 7,
+            "name": "NOT",
+            "points": 0.04278400399587925,
+            "scored": 685.25
           },
-          {
-            "bid": null,
-            "club": "BHA",
-            "name": "Olivier Boscagli",
-            "pos": "D",
-            "pts": 101.25,
-            "week": 11.25
+          "19": {
+            "bought": 0.41461305663640297,
+            "money": 0.01622296173044925,
+            "n": 8,
+            "name": "CRY",
+            "points": 0.03610339337558143,
+            "scored": 578.25
           },
-          {
-            "bid": null,
-            "club": "HUL",
-            "name": "Konstantinos Tzolakis",
-            "pos": "G",
-            "pts": 100.75,
-            "week": 11.194444444444445
+          "4": {
+            "bought": 0.3440065681444992,
+            "money": 0.021214642262895173,
+            "n": 6,
+            "name": "LEE",
+            "points": 0.057034932725626694,
+            "scored": 913.5
           },
-          {
-            "bid": null,
-            "club": "AVL",
-            "name": "Nicolas Jackson",
-            "pos": "F",
-            "pts": 92.5,
-            "week": 10.277777777777779
-          },
-          {
-            "bid": null,
-            "club": "IPS",
-            "name": "Julio Enciso",
-            "pos": "M",
-            "pts": 92.0,
-            "week": 10.222222222222221
-          },
-          {
-            "bid": null,
-            "club": "EVE",
-            "name": "Thierno Barry",
-            "pos": "F",
-            "pts": 91.5,
-            "week": 10.166666666666666
-          },
-          {
-            "bid": null,
-            "club": "LEE",
-            "name": "James Justin",
-            "pos": "D",
-            "pts": 88.25,
-            "week": 9.805555555555555
-          },
-          {
-            "bid": null,
-            "club": "BHA",
-            "name": "Charalampos Kostoulas",
-            "pos": "F",
-            "pts": 87.5,
-            "week": 9.722222222222221
-          },
-          {
-            "bid": null,
-            "club": "BRF",
-            "name": "Kristoffer Ajer",
-            "pos": "D",
-            "pts": 86.25,
-            "week": 9.583333333333334
+          "9": {
+            "bought": 0.5829734731647132,
+            "money": 0.014975041597337771,
+            "n": 8,
+            "name": "EVE",
+            "points": 0.050604064558424124,
+            "scored": 810.5
           }
-        ],
-        "weeks": 9
+        },
+        "sum": 16209.634672564576,
+        "sum_of_sizes": 16209.634672564576
       },
-      "sum": 58611.067669829405,
-      "sum_of_sizes": 58611.067669829405
+      "dearest": {
+        "clubs": [
+          "MCI",
+          "ARS",
+          "MUN",
+          "LIV",
+          "CHE"
+        ],
+        "money": 0.7324251247920133,
+        "points": 0.28637654918365435
+      },
+      "left": 6745.75,
+      "points": 16016.5,
+      "positions": [
+        {
+          "bought": 0.5379708989435917,
+          "money": 0.004991680532445923,
+          "n": 10,
+          "name": "Keepers",
+          "points": 0.07830986794867792,
+          "scored": 1254.25
+        },
+        {
+          "bought": 0.47879605062850683,
+          "money": 0.16378951747088186,
+          "n": 54,
+          "name": "Defenders",
+          "points": 0.35886429619454935,
+          "scored": 5747.75
+        },
+        {
+          "bought": 0.6740458563933013,
+          "money": 0.6398710482529119,
+          "n": 85,
+          "name": "Midfielders",
+          "points": 0.4343333437392689,
+          "scored": 6956.5
+        },
+        {
+          "bought": 0.5612244897959183,
+          "money": 0.1913477537437604,
+          "n": 31,
+          "name": "Forwards",
+          "points": 0.12849249211750383,
+          "scored": 2058.0
+        }
+      ],
+      "season": "2026-27",
+      "sold": 180,
+      "steady": 27,
+      "unbought": [
+        {
+          "bid": null,
+          "club": "LEE",
+          "name": "Jayden Bogle",
+          "pos": "D",
+          "pts": 108.0,
+          "week": 12.0
+        },
+        {
+          "bid": null,
+          "club": "LEE",
+          "name": "Tarik Muharemovic",
+          "pos": "D",
+          "pts": 103.5,
+          "week": 11.5
+        },
+        {
+          "bid": null,
+          "club": "BHA",
+          "name": "Olivier Boscagli",
+          "pos": "D",
+          "pts": 101.25,
+          "week": 11.25
+        },
+        {
+          "bid": null,
+          "club": "HUL",
+          "name": "Konstantinos Tzolakis",
+          "pos": "G",
+          "pts": 100.75,
+          "week": 11.194444444444445
+        },
+        {
+          "bid": null,
+          "club": "AVL",
+          "name": "Nicolas Jackson",
+          "pos": "F",
+          "pts": 92.5,
+          "week": 10.277777777777779
+        },
+        {
+          "bid": null,
+          "club": "IPS",
+          "name": "Julio Enciso",
+          "pos": "M",
+          "pts": 92.0,
+          "week": 10.222222222222221
+        },
+        {
+          "bid": null,
+          "club": "EVE",
+          "name": "Thierno Barry",
+          "pos": "F",
+          "pts": 91.5,
+          "week": 10.166666666666666
+        },
+        {
+          "bid": null,
+          "club": "LEE",
+          "name": "James Justin",
+          "pos": "D",
+          "pts": 88.25,
+          "week": 9.805555555555555
+        },
+        {
+          "bid": null,
+          "club": "BHA",
+          "name": "Charalampos Kostoulas",
+          "pos": "F",
+          "pts": 87.5,
+          "week": 9.722222222222221
+        },
+        {
+          "bid": null,
+          "club": "BRF",
+          "name": "Kristoffer Ajer",
+          "pos": "D",
+          "pts": 86.25,
+          "week": 9.583333333333334
+        }
+      ],
+      "unspent": 384.0,
+      "week": 1779.611111111111,
+      "weeks": 9
     },
     {
-      "entries": 13,
-      "kept": {
-        "bought": 0.45987586626186605,
-        "left": 35092.0,
-        "season": "2025-26",
-        "unbought": [
-          {
-            "bid": null,
-            "club": "BRF",
-            "name": "Igor Thiago",
-            "pos": "F",
-            "pts": 400.0,
-            "week": 10.526315789473685
+      "bought": 0.45987586626186605,
+      "clubs": {
+        "entries": 20,
+        "kept": {
+          "0": {
+            "bought": 0.768167657887284,
+            "money": 0.12328482328482329,
+            "n": 16,
+            "name": "MCI",
+            "points": 0.06793493945305736,
+            "scored": 4413.75
           },
-          {
-            "bid": null,
-            "club": "EVE",
-            "name": "James Garner",
-            "pos": "D",
-            "pts": 361.0,
-            "week": 9.5
+          "14": {
+            "bought": 0.47070622649394067,
+            "money": 0.03471933471933472,
+            "n": 9,
+            "name": "TOT",
+            "points": 0.04604030306178597,
+            "scored": 2991.25
           },
-          {
-            "bid": null,
-            "club": "LEE",
-            "name": "Anton Stach",
-            "pos": "M",
-            "pts": 338.5,
-            "week": 8.907894736842104
+          "19": {
+            "bought": 0.0904130109137599,
+            "money": 0.0031185031185031187,
+            "n": 2,
+            "name": "BUR",
+            "points": 0.03596261365778953,
+            "scored": 2336.5
           },
-          {
-            "bid": null,
-            "club": "BOU",
-            "name": "Adrien Truffert",
-            "pos": "D",
-            "pts": 326.0,
-            "week": 8.578947368421053
+          "4": {
+            "bought": 0.38144483297373705,
+            "money": 0.017151767151767153,
+            "n": 7,
+            "name": "BHA",
+            "points": 0.051719825612491874,
+            "scored": 3360.25
           },
-          {
-            "bid": null,
-            "club": "LEE",
-            "name": "Ethan Ampadu",
-            "pos": "D",
-            "pts": 311.75,
-            "week": 8.203947368421053
-          },
-          {
-            "bid": null,
-            "club": "SUN",
-            "name": "Nordi Mukiele",
-            "pos": "D",
-            "pts": 311.25,
-            "week": 8.19078947368421
-          },
-          {
-            "bid": null,
-            "club": "BOU",
-            "name": "Marcos Senesi",
-            "pos": "D",
-            "pts": 309.75,
-            "week": 8.151315789473685
-          },
-          {
-            "bid": null,
-            "club": "BHA",
-            "name": "Jan-Paul van Hecke",
-            "pos": "D",
-            "pts": 304.25,
-            "week": 8.006578947368421
-          },
-          {
-            "bid": null,
-            "club": "MUN",
-            "name": "Casemiro",
-            "pos": "M",
-            "pts": 302.5,
-            "week": 7.9605263157894735
-          },
-          {
-            "bid": null,
-            "club": "CRY",
-            "name": "Maxence Lacroix",
-            "pos": "D",
-            "pts": 299.25,
-            "week": 7.875
+          "9": {
+            "bought": 0.5559037065341995,
+            "money": 0.04126819126819127,
+            "n": 11,
+            "name": "NEW",
+            "points": 0.05034996786990969,
+            "scored": 3271.25
           }
-        ],
-        "weeks": 38
+        },
+        "sum": 65134.858777618414,
+        "sum_of_sizes": 65134.858777618414
       },
-      "sum": 235975.4736186453,
-      "sum_of_sizes": 235975.4736186453
+      "dearest": {
+        "clubs": [
+          "LIV",
+          "MUN",
+          "ARS",
+          "MCI",
+          "CHE"
+        ],
+        "money": 0.7218295218295219,
+        "points": 0.29709366979502155
+      },
+      "left": 35092.0,
+      "points": 64970.25,
+      "positions": [
+        {
+          "bought": 0.35763271526543056,
+          "money": 0.010706860706860707,
+          "n": 9,
+          "name": "Keepers",
+          "points": 0.0757462069177816,
+          "scored": 4921.25
+        },
+        {
+          "bought": 0.35639859113589667,
+          "money": 0.12765072765072766,
+          "n": 44,
+          "name": "Defenders",
+          "points": 0.3670757000319377,
+          "scored": 23849.0
+        },
+        {
+          "bought": 0.5575554268977966,
+          "money": 0.6515592515592515,
+          "n": 81,
+          "name": "Midfielders",
+          "points": 0.4519453134319169,
+          "scored": 29363.0
+        },
+        {
+          "bought": 0.47491589878601725,
+          "money": 0.20488565488565488,
+          "n": 20,
+          "name": "Forwards",
+          "points": 0.10523277961836379,
+          "scored": 6837.0
+        }
+      ],
+      "season": "2025-26",
+      "sold": 155,
+      "steady": 16,
+      "unbought": [
+        {
+          "bid": null,
+          "club": "BRF",
+          "name": "Igor Thiago",
+          "pos": "F",
+          "pts": 400.0,
+          "week": 10.526315789473685
+        },
+        {
+          "bid": null,
+          "club": "EVE",
+          "name": "James Garner",
+          "pos": "D",
+          "pts": 361.0,
+          "week": 9.5
+        },
+        {
+          "bid": null,
+          "club": "LEE",
+          "name": "Anton Stach",
+          "pos": "M",
+          "pts": 338.5,
+          "week": 8.907894736842104
+        },
+        {
+          "bid": null,
+          "club": "BOU",
+          "name": "Adrien Truffert",
+          "pos": "D",
+          "pts": 326.0,
+          "week": 8.578947368421053
+        },
+        {
+          "bid": null,
+          "club": "LEE",
+          "name": "Ethan Ampadu",
+          "pos": "D",
+          "pts": 311.75,
+          "week": 8.203947368421053
+        },
+        {
+          "bid": null,
+          "club": "SUN",
+          "name": "Nordi Mukiele",
+          "pos": "D",
+          "pts": 311.25,
+          "week": 8.19078947368421
+        },
+        {
+          "bid": null,
+          "club": "BOU",
+          "name": "Marcos Senesi",
+          "pos": "D",
+          "pts": 309.75,
+          "week": 8.151315789473685
+        },
+        {
+          "bid": null,
+          "club": "BHA",
+          "name": "Jan-Paul van Hecke",
+          "pos": "D",
+          "pts": 304.25,
+          "week": 8.006578947368421
+        },
+        {
+          "bid": null,
+          "club": "MUN",
+          "name": "Casemiro",
+          "pos": "M",
+          "pts": 302.5,
+          "week": 7.9605263157894735
+        },
+        {
+          "bid": null,
+          "club": "CRY",
+          "name": "Maxence Lacroix",
+          "pos": "D",
+          "pts": 299.25,
+          "week": 7.875
+        }
+      ],
+      "unspent": 380.0,
+      "week": 1709.7434210526317,
+      "weeks": 38
     },
     {
-      "entries": 13,
-      "kept": {
-        "bought": 0.5405900115421833,
-        "left": 29553.5,
-        "season": "2024-25",
-        "unbought": [
-          {
-            "bid": null,
-            "club": "CHE",
-            "name": "Enzo Fernandez",
-            "pos": "M",
-            "pts": 369.5,
-            "week": 9.723684210526315
+      "bought": 0.5405900115421833,
+      "clubs": {
+        "entries": 20,
+        "kept": {
+          "0": {
+            "bought": 0.8084883720930233,
+            "money": 0.1236235196343237,
+            "n": 13,
+            "name": "LIV",
+            "points": 0.0668436209033993,
+            "scored": 4300.0
           },
-          {
-            "bid": null,
-            "club": "BRF",
-            "name": "Mikkel Damsgaard",
-            "pos": "M",
-            "pts": 351.5,
-            "week": 9.25
+          "14": {
+            "bought": 0.33445620789220404,
+            "money": 0.004570953667151465,
+            "n": 4,
+            "name": "WOL",
+            "points": 0.048453852640905966,
+            "scored": 3117.0
           },
-          {
-            "bid": null,
-            "club": "WHU",
-            "name": "Aaron Wan-Bissaka",
-            "pos": "D",
-            "pts": 337.0,
-            "week": 8.868421052631579
+          "19": {
+            "bought": 0.03102121851346321,
+            "money": 0.00010388531061707874,
+            "n": 1,
+            "name": "SOU",
+            "points": 0.03131934539886599,
+            "scored": 2014.75
           },
-          {
-            "bid": null,
-            "club": "BRF",
-            "name": "Mark Flekken",
-            "pos": "G",
-            "pts": 329.75,
-            "week": 8.677631578947368
+          "4": {
+            "bought": 0.3201784967229117,
+            "money": 0.002804903386661126,
+            "n": 4,
+            "name": "BOU",
+            "points": 0.05573669831375307,
+            "scored": 3585.5
           },
-          {
-            "bid": null,
-            "club": "BOU",
-            "name": "Justin Kluivert",
-            "pos": "M",
-            "pts": 329.0,
-            "week": 8.657894736842104
-          },
-          {
-            "bid": null,
-            "club": "BRF",
-            "name": "Kevin Schade",
-            "pos": "M",
-            "pts": 318.5,
-            "week": 8.381578947368421
-          },
-          {
-            "bid": null,
-            "club": "NOT",
-            "name": "Matz Sels",
-            "pos": "G",
-            "pts": 306.25,
-            "week": 8.05921052631579
-          },
-          {
-            "bid": null,
-            "club": "FUL",
-            "name": "Raul Jimenez",
-            "pos": "F",
-            "pts": 305.5,
-            "week": 8.039473684210526
-          },
-          {
-            "bid": null,
-            "club": "NOT",
-            "name": "Nikola Milenkovic",
-            "pos": "D",
-            "pts": 298.5,
-            "week": 7.855263157894737
-          },
-          {
-            "bid": null,
-            "club": "CRY",
-            "name": "Ismaila Sarr",
-            "pos": "F",
-            "pts": 278.5,
-            "week": 7.328947368421052
+          "9": {
+            "bought": 0.3990280777537797,
+            "money": 0.014647828797008104,
+            "n": 8,
+            "name": "BHA",
+            "points": 0.050381436127422595,
+            "scored": 3241.0
           }
-        ],
-        "weeks": 38
+        },
+        "sum": 64521.545310253554,
+        "sum_of_sizes": 64521.545310253554
       },
-      "sum": 228525.78334771545,
-      "sum_of_sizes": 228525.78334771545
+      "dearest": {
+        "clubs": [
+          "ARS",
+          "MCI",
+          "LIV",
+          "MUN",
+          "TOT"
+        ],
+        "money": 0.6117805942239767,
+        "points": 0.27553173711802953
+      },
+      "left": 29553.5,
+      "points": 64329.25,
+      "positions": [
+        {
+          "bought": 0.4675858732462506,
+          "money": 0.017764388115520464,
+          "n": 11,
+          "name": "Keepers",
+          "points": 0.08032893279495719,
+          "scored": 5167.5
+        },
+        {
+          "bought": 0.4343947908304344,
+          "money": 0.1485559941824226,
+          "n": 53,
+          "name": "Defenders",
+          "points": 0.3049817928858179,
+          "scored": 19619.25
+        },
+        {
+          "bought": 0.6070047935673419,
+          "money": 0.6379596924994806,
+          "n": 91,
+          "name": "Midfielders",
+          "points": 0.5026484841654457,
+          "scored": 32335.0
+        },
+        {
+          "bought": 0.5840443981963233,
+          "money": 0.19571992520257636,
+          "n": 25,
+          "name": "Forwards",
+          "points": 0.11204079015377919,
+          "scored": 7207.5
+        }
+      ],
+      "season": "2024-25",
+      "sold": 180,
+      "steady": 13,
+      "unbought": [
+        {
+          "bid": null,
+          "club": "CHE",
+          "name": "Enzo Fernandez",
+          "pos": "M",
+          "pts": 369.5,
+          "week": 9.723684210526315
+        },
+        {
+          "bid": null,
+          "club": "BRF",
+          "name": "Mikkel Damsgaard",
+          "pos": "M",
+          "pts": 351.5,
+          "week": 9.25
+        },
+        {
+          "bid": null,
+          "club": "WHU",
+          "name": "Aaron Wan-Bissaka",
+          "pos": "D",
+          "pts": 337.0,
+          "week": 8.868421052631579
+        },
+        {
+          "bid": null,
+          "club": "BRF",
+          "name": "Mark Flekken",
+          "pos": "G",
+          "pts": 329.75,
+          "week": 8.677631578947368
+        },
+        {
+          "bid": null,
+          "club": "BOU",
+          "name": "Justin Kluivert",
+          "pos": "M",
+          "pts": 329.0,
+          "week": 8.657894736842104
+        },
+        {
+          "bid": null,
+          "club": "BRF",
+          "name": "Kevin Schade",
+          "pos": "M",
+          "pts": 318.5,
+          "week": 8.381578947368421
+        },
+        {
+          "bid": null,
+          "club": "NOT",
+          "name": "Matz Sels",
+          "pos": "G",
+          "pts": 306.25,
+          "week": 8.05921052631579
+        },
+        {
+          "bid": null,
+          "club": "FUL",
+          "name": "Raul Jimenez",
+          "pos": "F",
+          "pts": 305.5,
+          "week": 8.039473684210526
+        },
+        {
+          "bid": null,
+          "club": "NOT",
+          "name": "Nikola Milenkovic",
+          "pos": "D",
+          "pts": 298.5,
+          "week": 7.855263157894737
+        },
+        {
+          "bid": null,
+          "club": "CRY",
+          "name": "Ismaila Sarr",
+          "pos": "F",
+          "pts": 278.5,
+          "week": 7.328947368421052
+        }
+      ],
+      "unspent": 374.0,
+      "week": 1692.875,
+      "weeks": 38
     }
   ]
 }

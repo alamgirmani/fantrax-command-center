@@ -3,6 +3,7 @@ fill (they need finished gameweeks' locked squads or past seasons' scores) are c
 their own tests use. A new board fails here until it has a golden file, and one that comes out empty until it has inputs."""
 
 import json
+import math
 
 import pytest
 
@@ -49,10 +50,31 @@ BUILT = {
 }
 
 
+DRAWN = ("low", "high", "top", "worse")  # each player's numbers that come from the seasons played out at random
+
+
+def _without_draws(board):
+    """The player forecast without what it draws at random, and the average of each drawn number. The same seed draws
+    other seasons on another kind of computer, so those are held to the simulation's own error instead."""
+    players = board["players"]
+    tested = {k: v for k, v in board["tested"].items() if k != "inside"}
+    drawn = {k: math.fsum(p[k] for p in players) / len(players) for k in DRAWN}
+    fixed = [{k: v for k, v in p.items() if k not in DRAWN} for p in players]
+    return {**board, "players": fixed, "tested": tested}, {**drawn, "inside": board["tested"]["inside"]}
+
+
+def test_the_seasons_drawn_at_random_match_their_golden(board_data, golden):
+    drawn = _without_draws(board_data["player_forecast"])[1]
+    close = lambda a, b: a.keys() == b.keys() and all(math.isclose(v, b[k], rel_tol=0.02) for k, v in a.items())  # noqa: E731
+    golden("board_player_forecast_drawn", drawn, same=close)
+
+
 @pytest.mark.parametrize("name", sorted(set(BOARDS) - PINNED_APART))
 def test_the_board_matches_its_golden(name, board_data, state, lg, golden):
     board = json.loads(to_json(BUILT[name](state, lg))) if name in BUILT else board_data[name]
     assert board, f"{name} is empty on the frozen inputs: give it inputs in BUILT"
+    if name == "player_forecast":
+        board = _without_draws(board)[0]
     golden(f"board_{name}", thin(board), same=near)
 
 

@@ -142,10 +142,12 @@ def _numbers(obj):
 
 def thin(obj):
     """obj small enough to review: a long list or table keeps THIN_KEEPS entries spread over it, with how many there are
-    and what all their numbers and their sizes add up to, so a changed number in an entry left out still shows."""
+    and what all their numbers and their sizes add up to, so a changed number in an entry left out still shows. A dict
+    with plain values in it is one record, not a table, and keeps its fields."""
     if not isinstance(obj, dict | list):
         return obj
-    if len(obj) <= THIN_ABOVE:
+    record = isinstance(obj, dict) and not all(isinstance(v, dict | list) for v in obj.values())
+    if record or len(obj) <= THIN_ABOVE:
         return {k: thin(v) for k, v in obj.items()} if isinstance(obj, dict) else [thin(v) for v in obj]
     keys = sorted(obj) if isinstance(obj, dict) else range(len(obj))
     numbers = list(_numbers(obj))
