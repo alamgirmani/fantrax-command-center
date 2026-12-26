@@ -14,7 +14,9 @@ import sys
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
+from typing import Any
 
 from kbp.paths import ROOT
 
@@ -53,7 +55,6 @@ class Watch:
 
 
 _watches: list[Watch] = []
-_installed = False
 
 
 def is_read(mode: object, flags: object) -> bool:
@@ -63,7 +64,7 @@ def is_read(mode: object, flags: object) -> bool:
     return isinstance(flags, int) and not flags & WRITE_FLAGS
 
 
-def _hook(event: str, args: tuple) -> None:
+def _hook(event: str, args: tuple[Any, ...]) -> None:
     if event != "open" or not _watches:
         return
     path, mode, flags = args
@@ -73,13 +74,16 @@ def _hook(event: str, args: tuple) -> None:
             w.see(p)
 
 
+@cache
+def _install() -> None:
+    """Listen to every `open` from now on. Once is enough, and an audit hook cannot be taken away again."""
+    sys.addaudithook(_hook)
+
+
 @contextmanager
 def declared(step: str, files: Iterable[Path]) -> Iterator[Watch]:
     """Run the body, then raise UndeclaredRead if it read a data file not among `files`."""
-    global _installed
-    if not _installed:
-        sys.addaudithook(_hook)
-        _installed = True
+    _install()
     w = Watch(step, frozenset(Path(f).resolve() for f in files))
     _watches.append(w)
     try:

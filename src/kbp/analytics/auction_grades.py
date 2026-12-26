@@ -47,7 +47,13 @@ def histories(seasons: Mapping[str, Season], drafts: Sequence[Row], stand_in: fl
         for pid, (points, share) in seasons[season].items():
             bid = paid.get((season, pid))
             if share or bid is not None:
-                row = {"season": season, "points": points, "share": share, "filled": filled(points, share, stand_in), "bid": bid}  # fmt: skip
+                row = {
+                    "season": season,
+                    "points": points,
+                    "share": share,
+                    "filled": filled(points, share, stand_in),
+                    "bid": bid,
+                }
                 out.setdefault(pid, []).append(row)
     return out
 
@@ -105,7 +111,7 @@ def _check(player: Row, given: str, idle: int) -> list[str]:
     return out
 
 
-def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:  # fmt: skip
+def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:
     """{pid: {grade, over, seasons, avoid, check}} for every priced player."""
     model, out = usual_buys(history), {}
     for r in rows:
@@ -114,9 +120,12 @@ def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapp
         over = float(np.mean(shorts)) if shorts else None
         given = grade(mine, model)
         out[r["pid"]] = {
-            "grade": given, "over": over, "avoid": _avoid(r, given, over), "check": _check(r, given, idle.get(r["pid"], 0)),
+            "grade": given,
+            "over": over,
+            "avoid": _avoid(r, given, over),
+            "check": _check(r, given, idle.get(r["pid"], 0)),
             "seasons": list(mine),
-        }  # fmt: skip
+        }
     return out
 
 

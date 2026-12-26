@@ -67,7 +67,9 @@ def _solve(n: np.ndarray, bid: np.ndarray, rises: bool) -> list[float]:
     """[start, pace, shape, rise] of one of the two shapes through the bids."""
     start, long = [bid.max(), n.max() / 5], 20000
     if rises:
-        a, pace, rise = curve_fit(_rise, n, bid, p0=[*start, 0.3], bounds=([1, 0.5, -0.5], [9000, 500, 4]), maxfev=long)[0]  # fmt: skip
+        a, pace, rise = curve_fit(
+            _rise, n, bid, p0=[*start, 0.3], bounds=([1, 0.5, -0.5], [9000, 500, 4]), maxfev=long
+        )[0]
         return [float(a), float(pace), 1.0, float(rise)]
     found = curve_fit(_fall, n, bid, p0=[*start, 1.0], bounds=([1, 0.5, 0.2], [5000, 500, 4]), maxfev=long)[0]
     return [*found.tolist(), 0.0]
@@ -96,12 +98,20 @@ def fit(picks: Sequence[Row], may_rise: bool = True) -> Row | None:
         return None
     off, line = bid - _fall(n, *found), _fall(np.arange(1.0, 1000.0), *found)
     top = int(line.argmax())
-    when = lambda price: top + 1 + int((line[top:] <= price).argmax())  # noqa: E731
+
+    def when(price: float) -> int:
+        return top + 1 + int((line[top:] <= price).argmax())
+
     return {
-        **dict(zip(("start", "pace", "shape", "rise"), found, strict=True)), "last": int(n.max()),
-        "follows": 1 - float((off**2).sum() / ((bid - bid.mean()) ** 2).sum()), "miss": float(np.median(np.abs(off))),
-        "peak": float(line[top]), "peak_at": top + 1, "half": when(line[top] / 2), "tenth": when(line[top] / 10),
-    }  # fmt: skip
+        **dict(zip(("start", "pace", "shape", "rise"), found, strict=True)),
+        "last": int(n.max()),
+        "follows": 1 - float((off**2).sum() / ((bid - bid.mean()) ** 2).sum()),
+        "miss": float(np.median(np.abs(off))),
+        "peak": float(line[top]),
+        "peak_at": top + 1,
+        "half": when(line[top] / 2),
+        "tenth": when(line[top] / 10),
+    }
 
 
 def price_at(curve: Mapping[str, Any], picks: Sequence[int]) -> list[float]:
@@ -143,11 +153,14 @@ def _group_row(key: str, label: str, buys: Sequence[Row], seasons: Sequence[str]
     inside = [b for b in buys if b["group"] == key]
     sign = 1 if key.endswith("poor") else -1  # examples: the furthest under what the price buys, else the furthest over
     return {
-        "key": key, "label": label, "n": len(inside),
+        "key": key,
+        "label": label,
+        "n": len(inside),
         "by_season": {s: sum(b["season"] == s for b in inside) for s in seasons},
-        "paid": _average(inside, "bid"), "points": _average(inside, "points"),
+        "paid": _average(inside, "bid"),
+        "points": _average(inside, "points"),
         "examples": sorted(inside, key=lambda b: sign * b["over"])[:EXAMPLES],
-    }  # fmt: skip
+    }
 
 
 def _cost(buys: Sequence[Row]) -> float | None:
@@ -163,11 +176,16 @@ def _managers(buys: Sequence[Row]) -> list[Row]:
     for m in sorted({b["manager"] for b in buys}):
         mine = [b for b in buys if b["manager"] == m]
         drafts = len({b["season"] for b in mine})
-        out.append({
-            "manager": m, "buys": len(mine), "drafts": drafts, "cost": _cost(mine),
-            "counts": {k: sum(b["group"] == k for b in mine) for k, _ in GROUPS},
-            "points": sum(b["points"] for b in mine) / drafts,
-        })  # fmt: skip
+        out.append(
+            {
+                "manager": m,
+                "buys": len(mine),
+                "drafts": drafts,
+                "cost": _cost(mine),
+                "counts": {k: sum(b["group"] == k for b in mine) for k, _ in GROUPS},
+                "points": sum(b["points"] for b in mine) / drafts,
+            }
+        )
     return sorted(out, key=lambda r: -r["points"])
 
 
@@ -177,17 +195,26 @@ def _spans(buys: Sequence[Row], width: int) -> list[Row]:
     for first in range(1, max(b["pick"] for b in buys) + 1, width):
         inside = [b for b in buys if first <= b["pick"] < first + width]
         if inside:
-            out.append({"from": first, "to": first + width - 1, "paid": _average(inside, "bid"),
-                        "points": _average(inside, "points"), "cost": _cost(inside)})  # fmt: skip
+            out.append(
+                {
+                    "from": first,
+                    "to": first + width - 1,
+                    "paid": _average(inside, "bid"),
+                    "points": _average(inside, "points"),
+                    "cost": _cost(inside),
+                }
+            )
     return out
 
 
 def _change(buys: Sequence[Row]) -> Row:
     """What a set of players bought two drafts running cost and gave, the year before and then."""
     return {
-        "n": len(buys), **{k: _average(buys, k) for k in ("last_bid", "bid", "last_points", "points")},
-        "beat": sum(b["over"] >= 0 for b in buys), "better": sum(b["points"] > b["last_points"] for b in buys),
-    }  # fmt: skip
+        "n": len(buys),
+        **{k: _average(buys, k) for k in ("last_bid", "bid", "last_points", "points")},
+        "beat": sum(b["over"] >= 0 for b in buys),
+        "better": sum(b["points"] > b["last_points"] for b in buys),
+    }
 
 
 def _again(buys: Sequence[Row], seasons: Sequence[str]) -> list[Row]:
@@ -211,9 +238,10 @@ def _jumps(buys: Sequence[Row], seasons: Sequence[str]) -> Row:
     again = _again(buys, seasons)
     rose = [b for b in again if _rose(b)]
     return {
-        "rose": _change(rose), "other": _change([b for b in again if b["bid"] > DEAR and not _rose(b)]),
+        "rose": _change(rose),
+        "other": _change([b for b in again if b["bid"] > DEAR and not _rose(b)]),
         "worst": sorted(rose, key=lambda b: b["points"] - b["last_points"])[:SHOWN],
-    }  # fmt: skip
+    }
 
 
 def _buys(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> list[Row]:
@@ -233,7 +261,10 @@ def _against(buys: Sequence[Row], model: Row) -> list[Row]:
 
 def _running(buys: Sequence[Row], last: int) -> list[list[float]]:
     """[pick, average price] of the sales within half a RUN of each pick, where there are FEWEST of them."""
-    near = lambda n: [b["bid"] for b in buys if abs(b["pick"] - n) <= RUN // 2]  # noqa: E731
+
+    def near(n: int) -> list[float]:
+        return [b["bid"] for b in buys if abs(b["pick"] - n) <= RUN // 2]
+
     return [[n, float(np.mean(bids))] for n in range(1, last + 1) if len(bids := near(n)) >= FEWEST]
 
 
@@ -242,9 +273,14 @@ def _split(mine: Sequence[Row], last: int) -> Row:
     through the gap between them, where hardly anybody was sold."""
     stars, rest = [b for b in mine if b["bid"] >= BIG], [b for b in mine if b["bid"] < BIG]
     return {
-        "stars": {"line": _running(stars, last), "n": len(stars), "paid": _average(stars, "bid"), "last": max((b["pick"] for b in stars), default=0)},
+        "stars": {
+            "line": _running(stars, last),
+            "n": len(stars),
+            "paid": _average(stars, "bid"),
+            "last": max((b["pick"] for b in stars), default=0),
+        },
         "rest": {"line": _running(rest, last), "n": len(rest), "paid": _average(rest, "bid")},
-    }  # fmt: skip
+    }
 
 
 def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
@@ -264,8 +300,17 @@ def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], name
     buys = _against(buys, model)
     return {
         "curves": [_drawn(c, buys) for c in curves],
-        "big": BIG, "run": RUN, "buys": buys, "seasons": seasons, "rate": model,
-        "groups": [_group_row(*g, buys, seasons) for g in GROUPS], "managers": _managers(buys),
+        "big": BIG,
+        "run": RUN,
+        "buys": buys,
+        "seasons": seasons,
+        "rate": model,
+        "groups": [_group_row(*g, buys, seasons) for g in GROUPS],
+        "managers": _managers(buys),
         "jumps": _jumps(buys, seasons),
-        "dear": DEAR, "cheap": CHEAP, "jump": JUMP, "star": STAR, "starter": STARTER,
-    }  # fmt: skip
+        "dear": DEAR,
+        "cheap": CHEAP,
+        "jump": JUMP,
+        "star": STAR,
+        "starter": STARTER,
+    }

@@ -60,8 +60,16 @@ def test_the_scores_and_meetings_are_read():
 
 
 def _p(pid, pos, exp, mean=None, p=0.9, **extra):
-    return {"pid": pid, "name": pid.upper(), "pos": pos, "exp": exp, "mean": mean or exp, "p_play": p, "risky": p < 0.75,
-            **extra}  # fmt: skip
+    return {
+        "pid": pid,
+        "name": pid.upper(),
+        "pos": pos,
+        "exp": exp,
+        "mean": mean or exp,
+        "p_play": p,
+        "risky": p < 0.75,
+        **extra,
+    }
 
 
 def test_the_level_and_the_xi_add_up():
@@ -95,10 +103,13 @@ STATE = {
     "failed_bids": [{"manager": ME}, {"manager": ME}, {"manager": OPP}],
     "trade_events": [{"teams": [ME, "C"]}],
     "bench_watch": {
-        OPP: {"p1": {"name": "Kept", "weeksFlagged": 3}, "p2": {"name": "Once", "weeksFlagged": 1},
-              "p3": {"name": "Gone", "weeksFlagged": 4}},
+        OPP: {
+            "p1": {"name": "Kept", "weeksFlagged": 3},
+            "p2": {"name": "Once", "weeksFlagged": 1},
+            "p3": {"name": "Gone", "weeksFlagged": 4},
+        },
     },
-}  # fmt: skip
+}
 
 
 def test_behaviour_counts_moves_bids_trades_and_lineup_habits():
@@ -146,9 +157,8 @@ def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden
     # both best xis are legal and the odds are probabilities
     for side in ("me", "opponent"):
         xi = {p["pid"]: p for p in report[side]["players"] if p["in_xi"]}
-        assert (
-            len(xi) == 11 and list(xi) == report[side]["xi"]["players"] or set(xi) == set(report[side]["xi"]["players"])
-        )
+        named = report[side]["xi"]["players"]
+        assert (len(xi) == 11 and list(xi) == named) or set(xi) == set(named)
         moved = wire_board.out_of_line(list(xi.values()))
         counts = {pos: sum(moved.get(p["pid"], p["pos"]) == pos for p in xi.values()) for pos in "GDMF"}
         assert counts["G"] == 1 and counts["D"] <= 5 and counts["M"] <= 5 and counts["F"] <= 3
@@ -194,9 +204,20 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     assert all(p["name"] in html for p in report["opponent"]["players"])
 
     # an opponent who leaves less on the bench than most is projected higher, not lower
-    habits = {"weeks": 9, "leak": 6.0, "league": 14.0, "weight": 0.5, "gap": -4.0, "projected": 91.0, "p": 0.4, "change": -0.05}  # fmt: skip
+    habits = {
+        "weeks": 9,
+        "leak": 6.0,
+        "league": 14.0,
+        "weight": 0.5,
+        "gap": -4.0,
+        "projected": 91.0,
+        "p": 0.4,
+        "change": -0.05,
+    }
     told = {**report, "odds": {**report["odds"], "habits": habits}}
-    html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, {**board_data, "next_opponent": told})  # fmt: skip
+    html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(
+        season, {**board_data, "next_opponent": told}
+    )
     assert "moves by +4.0 to 91.0" in html
 
     # the tab without a report says what it needs

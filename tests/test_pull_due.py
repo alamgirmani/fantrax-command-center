@@ -1,4 +1,5 @@
-"""When the `pulls` workflow pulls (.github/scripts/pull_due.py): once after each daily clear, however late GitHub is."""
+"""When the `pulls` workflow pulls (.github/scripts/pull_due.py): once after each daily clear, however late GitHub
+is."""
 
 import importlib.util
 from datetime import UTC, datetime, timedelta

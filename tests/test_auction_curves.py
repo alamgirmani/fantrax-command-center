@@ -80,7 +80,8 @@ def test_prices_and_runs_are_summed_up():
 
 
 def _story():
-    """Three drafts: a star who never gives his price's points, a safe one, a yearly bargain, a boom that busts, fillers."""
+    """Three drafts: a star who never gives his price's points, a safe one, a yearly bargain, a boom that busts,
+    fillers."""
     prices = {"over": [300, 280, 260], "sure": [150, 160, 170], "gift": [5, 6, 7], "boom": [10, 200, 5]}
     returns = {"over": [5, 4, 3], "sure": [11, 12, 10], "gift": [9, 9, 8], "boom": [12, 2, 10]}
     drafts, weekly = [], {}
@@ -88,7 +89,10 @@ def _story():
         rows = [{"pid": p, "bid": float(v[i])} for p, v in prices.items()]
         rows += [{"pid": f"{s}-{k}", "bid": float(max(1, 90 - 4 * k))} for k in range(30)]
         rows.sort(key=lambda r: -r["bid"])
-        drafts += [{"season": s, "pick": n, "name": f"{r['pid']} long", "pos": "M", "manager": f"m{n % 2}", **r} for n, r in enumerate(rows, 1)]  # fmt: skip
+        drafts += [
+            {"season": s, "pick": n, "name": f"{r['pid']} long", "pos": "M", "manager": f"m{n % 2}", **r}
+            for n, r in enumerate(rows, 1)
+        ]
         weekly[s] = {p: float(v[i]) for p, v in returns.items()} | {f"{s}-{k}": 6 - k / 10 for k in range(29)}
     return drafts, weekly
 

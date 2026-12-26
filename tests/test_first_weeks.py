@@ -1,4 +1,5 @@
-"""The page in the first weeks of a season: every card is there or says what it waits for, and nothing divides by zero."""
+"""The page in the first weeks of a season: every card is there or says what it waits for, and nothing divides by
+zero."""
 
 import html
 import importlib
@@ -51,11 +52,18 @@ def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
     )
     drawn, waiting = {html.unescape(t) for t in re.findall(r"<h2>(.*?)</h2>", page)}, guards._waiting(page)
     titles = [html.unescape(t) for t in guards.UNIQUE_CARD_TITLES]
-    ours = titles[: titles.index("Four kinds of manager")] + titles[titles.index("The forecast table") : titles.index("Next season's prices — what they will cost and what they are good for")]  # fmt: skip
+    ours = (
+        titles[: titles.index("Four kinds of manager")]
+        + titles[
+            titles.index("The forecast table") : titles.index(
+                "Next season's prices — what they will cost and what they are good for"
+            )
+        ]
+    )
     assert [t for t in ours if t not in drawn | waiting] == []
     assert not drawn & waiting and waiting <= set(titles)  # one or the other, under the name the guard knows
     assert "Do this before lock" in waiting and ("The forecast table" in waiting) == (weeks < 5)
-    text = re.sub(r"<script>.*?</script>", "", page, flags=re.S)
+    text = re.sub(r"<script>.*?</script>", "", page, flags=re.DOTALL)
     assert not re.search(r"\b(nan|None|Undefined)\b", text)
 
 

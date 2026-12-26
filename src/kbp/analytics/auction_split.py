@@ -1,5 +1,5 @@
-"""Where the points are and where the auction's money goes: every point scored in a season by anybody, by position and by
-club, against what the auction bought and paid, and what it left for the season.
+"""Where the points are and where the auction's money goes: every point scored in a season by anybody, by position and
+by club, against what the auction bought and paid, and what it left for the season.
 
 A player counts for the last club and the first position the season's file gives him. Shares of points are of all the
 points scored; shares of money are of all the money spent. That a club's share of the money is larger than its share of
@@ -24,15 +24,21 @@ def _part(name: str, mine: Sequence[Row], points: float, money: float) -> Row:
     """One position or club: its `points` and `money` shares, and how many of its points were `bought`."""
     scored, sold = _sum(mine, "pts"), [p for p in mine if p["bid"] is not None]
     return {
-        "name": name, "scored": scored, "points": scored / points, "money": _sum(sold, "bid") / money, "n": len(sold),
+        "name": name,
+        "scored": scored,
+        "points": scored / points,
+        "money": _sum(sold, "bid") / money,
+        "n": len(sold),
         "bought": _sum(sold, "pts") / scored if scored > 0 else 0.0,
-    }  # fmt: skip
+    }
 
 
 def _clubs(players: Sequence[Row], points: float, money: float) -> list[Row]:
     """Every club, the one with the most points first."""
     names = sorted({p["club"] for p in players if p["club"]})
-    return sorted((_part(c, [p for p in players if p["club"] == c], points, money) for c in names), key=lambda c: -c["scored"])  # fmt: skip
+    return sorted(
+        (_part(c, [p for p in players if p["club"] == c], points, money) for c in names), key=lambda c: -c["scored"]
+    )
 
 
 def _dearest(clubs: Sequence[Row]) -> Row:
@@ -45,9 +51,10 @@ def _left(free: Sequence[Row], weeks: int) -> Row:
     """What the players nobody bought gave: their points, how many were steady starters, and the best of them."""
     best = sorted(free, key=lambda p: -p["pts"])[:SHOWN]
     return {
-        "left": _sum(free, "pts"), "steady": sum(p["pts"] / weeks >= auction_grades.STEADY for p in free),
+        "left": _sum(free, "pts"),
+        "steady": sum(p["pts"] / weeks >= auction_grades.STEADY for p in free),
         "unbought": [{**p, "week": p["pts"] / weeks} for p in best],
-    }  # fmt: skip
+    }
 
 
 def _season(season: str, scored: Mapping[str, Row], weeks: int, bids: Mapping[str, float], purse: float) -> Row:
@@ -56,15 +63,27 @@ def _season(season: str, scored: Mapping[str, Row], weeks: int, bids: Mapping[st
     points, money = _sum(players, "pts"), float(sum(bids.values()))
     left, clubs = _left([p for p in players if p["bid"] is None], weeks), _clubs(players, points, money)
     return {
-        "season": season, "weeks": weeks, "points": points, "week": points / weeks, "sold": len(bids), "unspent": purse - money,
-        "bought": 1 - left["left"] / points, **left, "clubs": clubs, "dearest": _dearest(clubs),
-        "positions": [_part(name, [p for p in players if p["pos"] == q], points, money) for q, name in POSITIONS.items()],
-    }  # fmt: skip
+        "season": season,
+        "weeks": weeks,
+        "points": points,
+        "week": points / weeks,
+        "sold": len(bids),
+        "unspent": purse - money,
+        "bought": 1 - left["left"] / points,
+        **left,
+        "clubs": clubs,
+        "dearest": _dearest(clubs),
+        "positions": [
+            _part(name, [p for p in players if p["pos"] == q], points, money) for q, name in POSITIONS.items()
+        ],
+    }
 
 
-def board(drafts: Sequence[Row], scored: Mapping[str, Mapping[str, Row]], weeks: Mapping[str, int], budget: float) -> Row | None:  # fmt: skip
-    """{seasons, floor}: every season with both an auction and points on file, the latest first; `floor` is the points a week
-    of a steady starter. None without one."""
+def board(
+    drafts: Sequence[Row], scored: Mapping[str, Mapping[str, Row]], weeks: Mapping[str, int], budget: float
+) -> Row | None:
+    """{seasons, floor}: every season with both an auction and points on file, the latest first; `floor` is the points a
+    week of a steady starter. None without one."""
     out = []
     for season in sorted({d["season"] for d in drafts if scored.get(d["season"])}, reverse=True):
         picks = [d for d in drafts if d["season"] == season]

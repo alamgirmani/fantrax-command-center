@@ -95,7 +95,20 @@ def make_env() -> Environment:
         pos_badge=pos_badge,
         when=when,
     )
-    env.globals.update({f.__name__: f for f in (charts.bars, charts.ranges, charts.pairs, charts.shares, charts.lines, charts.scatter, charts.wash)})  # fmt: skip
+    env.globals.update(
+        {
+            f.__name__: f
+            for f in (
+                charts.bars,
+                charts.ranges,
+                charts.pairs,
+                charts.shares,
+                charts.lines,
+                charts.scatter,
+                charts.wash,
+            )
+        }
+    )
     return env
 
 

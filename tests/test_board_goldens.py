@@ -1,6 +1,7 @@
-"""Every registered board pinned to a checked-in file. Most are computed on the frozen GW9 inputs; those the inputs cannot
-fill (they need finished gameweeks' locked squads or past seasons' scores) are computed on the small made-up leagues
-their own tests use. A new board fails here until it has a golden file, and one that comes out empty until it has inputs."""
+"""Every registered board pinned to a checked-in file. Most are computed on the frozen GW9 inputs; those the inputs
+cannot fill (they need finished gameweeks' locked squads or past seasons' scores) are computed on the small made-up
+leagues their own tests use. A new board fails here until it has a golden file, and one that comes out empty until it
+has inputs."""
 
 import json
 import math
@@ -15,9 +16,16 @@ from tests.conftest import GOLDEN, near, thin
 
 # pinned whole, by the tests of the board itself
 PINNED_APART = {
-    "behaviour", "edge_form", "edge_lab", "efficiency", "luck_tables", "manager_report", "next_opponent",
-    "player_science", "wire_board",
-}  # fmt: skip
+    "behaviour",
+    "edge_form",
+    "edge_lab",
+    "efficiency",
+    "luck_tables",
+    "manager_report",
+    "next_opponent",
+    "player_science",
+    "wire_board",
+}
 
 
 def _matchup_backtest(state, lg):
@@ -28,7 +36,7 @@ def _matchup_backtest(state, lg):
 def _auction_sim(state, lg):
     given = test_auction_sim
     priced = given._priced()
-    return auction_sim.board(priced, priced["before"], given.CLUBBED, given.CLAIMS, given.AVERAGES, "2027-28", 1000)
+    return auction_sim.board(priced, priced.before, given.CLUBBED, given.CLAIMS, given.AVERAGES, "2027-28", 1000)
 
 
 def _player_form(state, lg):
@@ -79,7 +87,10 @@ def _without_draws(board):
 
 def test_the_seasons_drawn_at_random_match_their_golden(board_data, golden):
     drawn = _without_draws(board_data["player_forecast"])[1]
-    close = lambda a, b: a.keys() == b.keys() and all(math.isclose(v, b[k], rel_tol=0.02) for k, v in a.items())  # noqa: E731
+
+    def close(a, b):
+        return a.keys() == b.keys() and all(math.isclose(v, b[k], rel_tol=0.02) for k, v in a.items())
+
     golden("board_player_forecast_drawn", drawn, same=close)
 
 

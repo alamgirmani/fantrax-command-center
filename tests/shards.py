@@ -3,8 +3,9 @@
 
 from collections.abc import Iterable
 
-# Seconds measured with four groups running side by side, for the units that take long enough to matter; anything not listed counts as DEFAULT.
-# Each CI group prints its slowest tests: refresh these when one group runs well behind the others.
+# Seconds measured with four groups running side by side, for the units that take long enough to matter; anything not
+# listed counts as DEFAULT. Each CI group prints its slowest tests: refresh these when one group runs well behind the
+# others.
 DEFAULT = 2
 SECONDS = {
     "cards": 152,

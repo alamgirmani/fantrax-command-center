@@ -69,8 +69,15 @@ def _known(entry: Mapping[str, Any]) -> dict[str, Any]:
     if not 0 <= plays <= 1:
         raise ValueError(f"overrides.yaml next_season: plays for {who} must be 0 to 1, not {plays}")
     if career is not None and career not in CAREERS:
-        raise ValueError(f"overrides.yaml next_season: career for {who} must be one of {', '.join(CAREERS)}, not {career}")  # fmt: skip
-    return {"plays": plays, "career": career, "points": None if points is None else float(points), "note": entry.get("note", "")}  # fmt: skip
+        raise ValueError(
+            f"overrides.yaml next_season: career for {who} must be one of {', '.join(CAREERS)}, not {career}"
+        )
+    return {
+        "plays": plays,
+        "career": career,
+        "points": None if points is None else float(points),
+        "note": entry.get("note", ""),
+    }
 
 
 def _skipped(cfg: Mapping[str, Any]) -> tuple[int, ...]:

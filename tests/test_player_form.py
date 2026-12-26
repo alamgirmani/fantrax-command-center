@@ -17,8 +17,19 @@ def _weeks(n=14):
             hot = 12 if i % 2 and w in (3, 4, 5, 6, 11, 12, 13, 14) else 0
             tot[f"p{i}"][0] += level + hot + ((i * w) % 5 - 2)
             tot[f"p{i}"][1] += 1
-        out.append({p: {"FPts": v[0], "GP": v[1], "name": p, "team": "X", "pos": "M", "raw": {"Status": "W (Tue)" if p == "p1" else "ABC"}}
-                    for p, v in tot.items()})  # fmt: skip
+        out.append(
+            {
+                p: {
+                    "FPts": v[0],
+                    "GP": v[1],
+                    "name": p,
+                    "team": "X",
+                    "pos": "M",
+                    "raw": {"Status": "W (Tue)" if p == "p1" else "ABC"},
+                }
+                for p, v in tot.items()
+            }
+        )
     return out
 
 
@@ -58,8 +69,8 @@ def test_runs_are_found_and_listed_biggest_first(b):
     )
 
     # a span is the difference of two cumulative exports
-    assert pf._span(WEEKS, "p0", 0, 2) == (WEEKS[1]["p0"]["FPts"], 2.0)  # noqa: SLF001
-    assert pf._span(WEEKS, "p0", 2, 4)[1] == 2.0 and pf._span(WEEKS, "nobody", 0, 4) is None  # noqa: SLF001
+    assert pf._span(WEEKS, "p0", 0, 2) == (WEEKS[1]["p0"]["FPts"], 2.0)
+    assert pf._span(WEEKS, "p0", 2, 4)[1] == 2.0 and pf._span(WEEKS, "nobody", 0, 4) is None
 
     # cases need a run behind and the weeks after played
     rows = pf.cases(WEEKS, {})

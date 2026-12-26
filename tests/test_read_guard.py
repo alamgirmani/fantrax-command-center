@@ -38,7 +38,7 @@ def test_an_undeclared_read_fails_and_names_the_file(files):
 
 
 def test_writes_code_and_files_outside_the_data_root_are_not_reads_of_data(files, tmp_path):
-    a, b = files
+    _, b = files
     with read_guard.declared("step", []):
         b.write_text("new", encoding="utf-8")
         (tmp_path / "scratch.txt").write_text("x", encoding="utf-8")
