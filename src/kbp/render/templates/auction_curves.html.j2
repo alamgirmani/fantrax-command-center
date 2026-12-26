@@ -57,9 +57,9 @@
 {% endfor %}
   </div>
   <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Picks</th>{% for c in v.curves %}<th class="num">{{ c.season }}<br>paid</th><th class="num">Points<br>a week</th><th class="num">$ per<br>point</th>{% endfor %}</tr></thead><tbody>
-{% set longest = v.curves | map(attribute='stages') | sort(attribute='length', reverse=true) | first %}
-{% for s in longest %}
-<tr><td>{{ s.from }}&ndash;{{ s.to }}</td>{% for c in v.curves %}{% set r = c.stages | selectattr('from', 'equalto', s.from) | first %}{% if r %}<td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.points | f1 }}</b></td><td class="num">{% if r.cost is none %}&mdash;{% else %}${{ r.cost | f1 }}{% endif %}</td>{% else %}<td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td>{% endif %}{% endfor %}</tr>
+{% set most = namespace(stages=[]) %}{% for c in v.curves if c.stages | length > most.stages | length %}{% set most.stages = c.stages %}{% endfor %}
+{% for s in most.stages %}
+<tr><td>{{ s.from }}&ndash;{{ s.to }}</td>{% for c in v.curves %}{% set r = c.stages | row_with("from", s.from) %}{% if r %}<td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.points | f1 }}</b></td><td class="num">{% if r.cost is none %}&mdash;{% else %}${{ r.cost | f1 }}{% endif %}</td>{% else %}<td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td>{% endif %}{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
   <p class="card-sub" style="margin-top:6px;">Averages of the players sold in each stretch. <b>$ per point</b> is what one point a week cost.</p>

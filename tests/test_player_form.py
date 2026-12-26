@@ -82,7 +82,7 @@ def test_runs_are_found_and_listed_biggest_first(b):
 
 
 def _card(f):
-    return ENV.get_template("player_form.html.j2").render(f=f)
+    return ENV.get_template("player_form.html.j2").render(f=f and {"stats": None, **f})
 
 
 def test_the_card_shows_the_runs_or_says_why_not(b):

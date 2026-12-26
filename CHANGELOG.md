@@ -46,6 +46,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **The simulator's list of past auctions starts with the latest.** It called 2024-25 the latest, being first in the alphabet.
 - **The wire board no longer says every waiver clears on Thursday.** It did whenever Fantrax named no day; waivers clear on
   Tuesday too.
+- **A misspelt or missing field stops the build** (ADR 0016). Until now a page printed nothing for it, or dropped the card. It
+  found one: the table of how the price falls was to follow the longest auction and followed the first.
 - **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
   on past auctions: over the 2026-27 auction 20 of 177 going prices were more than $5 apart, one $21, and in all 6% too high.
   The auction is now played again in a test and both are asked at every sale.

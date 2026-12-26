@@ -218,7 +218,7 @@ def _shapes(ap_board) -> dict:
 
 def _card(ap_board):
     return ENV.get_template("auction.html.j2").render(
-        a=None, p=None, ap=ap_board, simulator=None, user="m0", **_shapes(ap_board)
+        a=None, p=None, ap=ap_board, sim=None, split=None, simulator=None, user="m0", **_shapes(ap_board)
     )
 
 

@@ -11,7 +11,7 @@ from kbp.render.jinja_env import TEMPLATES
 ROWS = [
     {"n": "A&B", "v": 4.0, "w": {"lo": 1, "hi": 6}},
     {"n": "Me", "v": -2.0, "w": {"lo": -3, "hi": 0}},
-    {"n": "none", "v": None},
+    {"n": "none", "v": None, "w": None},
 ]
 
 

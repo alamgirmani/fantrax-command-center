@@ -31,10 +31,10 @@ FORMATS: Final[Mapping[str, Callable[[float], str]]] = {
 
 
 def field(row: Mapping[str, Any], path: str) -> Any:
-    """The value at a dotted path, None where any part is missing."""
+    """The value at a dotted path, None from where a part of it is None. A name no row has is an error, not a gap."""
     value: Any = row
     for part in path.split("."):
-        value = value.get(part) if isinstance(value, Mapping) else None
+        value = None if value is None else value[part]
     return value
 
 
