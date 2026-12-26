@@ -32,7 +32,6 @@ FREE_AGENT_DAYS: Final = (0, 1, 2, 3, 4)
 WAIVER_DAYS: Final = (1, 3)
 LOCK_MINUTES: Final = 5
 MAX_MOVES: Final = 3
-MIN_GAIN: Final = 0.1  # expected points a week; a smaller gain prints as +0.0 and is not worth a move
 SAFE: Final = 0.9
 LADDER: Final = (1, 2, 5, 10, 20)
 _KICKOFF = re.compile(r"^@?[A-Z]{3} (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}):(\d{2})(AM|PM)$")
@@ -128,7 +127,7 @@ def _best_move(squad: Sequence[Row], pool: Sequence[Row]) -> Move | None:
 def pickups(squad: Sequence[Row], pool: Sequence[Row]) -> list[Move]:
     """Up to MAX_MOVES moves, each the best one once the moves before it are made."""
     out: list[Move] = []
-    while len(out) < MAX_MOVES and (move := _best_move(squad, pool)) and move.gain >= MIN_GAIN:
+    while len(out) < MAX_MOVES and (move := _best_move(squad, pool)) and move.gain >= wire_board.MIN_GAIN:
         out.append(move)
         squad = [r for r in squad if r is not move.drop] + [move.add]
         pool = [r for r in pool if r is not move.add]
@@ -182,7 +181,7 @@ def _lineup(d: Row, locks: Mapping[Pid, datetime]) -> Row | None:
     """The swaps, or None when the ownership data is newer than the lineup (it could name a player who left)."""
     if not wire_board.lock_is_current(d):
         return None
-    active = [p for p, (team, status) in d["owned"].items() if team == wire_board.ME and status == "ACTIVE"]
+    active = [p for p, (team, status) in d["owned"].items() if team == d["user"] and status == "ACTIVE"]
     swaps = lineup_swaps(d["me"], active)
     changed = [locks[r["pid"]] for r in (*swaps["start"], *swaps["bench"]) if r["pid"] in locks]
     sides = {side: [_player(r, locks.get(r["pid"])) for r in swaps[side]] for side in ("start", "bench")}
@@ -208,7 +207,7 @@ def _moves(d: Row, locks: Mapping[Pid, datetime], today: date) -> list[Row]:
 def board(season: Season, show_bids: bool = False) -> Row | None:
     """The card, or None until there is ownership data for the gameweek after the last one loaded."""
     state = season.state
-    d = wire_board.compute(state, season.expectations)
+    d = wire_board.compute(state, season.league, season.expectations)
     if d is None or loaders.gameweek_of(d["rosters_file"]) != state["meta"]["elapsed_gw"] + 1:
         return None
     gw = state["meta"]["elapsed_gw"] + 1

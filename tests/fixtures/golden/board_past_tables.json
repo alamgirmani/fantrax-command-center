@@ -1,0 +1,2432 @@
+{
+  "seasons": [
+    {
+      "above_ghost": {
+        "mean": 1.82,
+        "median": 2.0
+      },
+      "by_week": {
+        "entries": 38,
+        "kept": {
+          "0": {
+            "ghost": {
+              "mean": 107.5,
+              "median": 104.0
+            },
+            "gw": "GW1",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 127.0,
+                  "played": 3,
+                  "pts": 9,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 3
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 127.0,
+                  "played": 1,
+                  "pts": 3,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 127.0,
+                  "played": 2,
+                  "pts": 6,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 127.0,
+                  "played": 2,
+                  "pts": 6,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 127.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 110.0,
+                  "played": 3,
+                  "pts": 6,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 110.0,
+                  "played": 1,
+                  "pts": 3,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 110.0,
+                  "played": 2,
+                  "pts": 6,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 110.0,
+                  "played": 2,
+                  "pts": 6,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 110.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 98.0,
+                  "played": 3,
+                  "pts": 3,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": -1.0,
+                  "manager": "D",
+                  "pf": 98.0,
+                  "played": 1,
+                  "pts": 0,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "manager": "D",
+                "mean": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": -2.0,
+                  "manager": "D",
+                  "pf": 98.0,
+                  "played": 2,
+                  "pts": 0,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "median": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": -2.0,
+                  "manager": "D",
+                  "pf": 98.0,
+                  "played": 2,
+                  "pts": 0,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 98.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 95.0,
+                  "played": 3,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 95.0,
+                  "played": 1,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "manager": "A",
+                "mean": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 95.0,
+                  "played": 2,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "median": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 95.0,
+                  "played": 2,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 95.0
+                }
+              }
+            ]
+          },
+          "18": {
+            "ghost": {
+              "mean": 96.25,
+              "median": 89.0
+            },
+            "gw": "GW19",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 9,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 2269.0,
+                  "played": 57,
+                  "pts": 144,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 48
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 2269.0,
+                  "played": 19,
+                  "pts": 48,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 16
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 6,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 2269.0,
+                  "played": 38,
+                  "pts": 96,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 32
+                },
+                "median": {
+                  "d": 0,
+                  "l": 6,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 2269.0,
+                  "played": 38,
+                  "pts": 96,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 32
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 145.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 25,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 1823.0,
+                  "played": 57,
+                  "pts": 96,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 32
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 9,
+                  "luckPts": -2.0,
+                  "manager": "A",
+                  "pf": 1823.0,
+                  "played": 19,
+                  "pts": 30,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 10
+                },
+                "manager": "A",
+                "mean": {
+                  "d": 0,
+                  "l": 18,
+                  "luckPts": -4.0,
+                  "manager": "A",
+                  "pf": 1823.0,
+                  "played": 38,
+                  "pts": 60,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 20
+                },
+                "median": {
+                  "d": 0,
+                  "l": 15,
+                  "luckPts": 5.0,
+                  "manager": "A",
+                  "pf": 1823.0,
+                  "played": 38,
+                  "pts": 69,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 23
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 77.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 29,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 1784.0,
+                  "played": 57,
+                  "pts": 84,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 28
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 9,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 1784.0,
+                  "played": 19,
+                  "pts": 30,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 10
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 19,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 1784.0,
+                  "played": 38,
+                  "pts": 57,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 19
+                },
+                "median": {
+                  "d": 0,
+                  "l": 19,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 1784.0,
+                  "played": 38,
+                  "pts": 57,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 19
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 101.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 51,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 1394.0,
+                  "played": 57,
+                  "pts": 18,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 6
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 17,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 1394.0,
+                  "played": 19,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "manager": "D",
+                "mean": {
+                  "d": 0,
+                  "l": 36,
+                  "luckPts": -6.0,
+                  "manager": "D",
+                  "pf": 1394.0,
+                  "played": 38,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 36,
+                  "luckPts": -6.0,
+                  "manager": "D",
+                  "pf": 1394.0,
+                  "played": 38,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 62.0
+                }
+              }
+            ]
+          },
+          "27": {
+            "ghost": {
+              "mean": 67.0,
+              "median": 66.5
+            },
+            "gw": "GW28",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 12,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 3304.0,
+                  "played": 84,
+                  "pts": 216,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 72
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 4,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 3304.0,
+                  "played": 28,
+                  "pts": 72,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 24
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 3304.0,
+                  "played": 56,
+                  "pts": 144,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 48
+                },
+                "median": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 3304.0,
+                  "played": 56,
+                  "pts": 144,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 48
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 91.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 36,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 2660.0,
+                  "played": 84,
+                  "pts": 144,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 48
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 12,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 2660.0,
+                  "played": 28,
+                  "pts": 48,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 16
+                },
+                "manager": "A",
+                "mean": {
+                  "d": 0,
+                  "l": 24,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 2660.0,
+                  "played": 56,
+                  "pts": 96,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 32
+                },
+                "median": {
+                  "d": 0,
+                  "l": 20,
+                  "luckPts": 12.0,
+                  "manager": "A",
+                  "pf": 2660.0,
+                  "played": 56,
+                  "pts": 108,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 36
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "l",
+                  "score": 68.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 44,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 2576.0,
+                  "played": 84,
+                  "pts": 120,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 40
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 14,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 2576.0,
+                  "played": 28,
+                  "pts": 42,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 14
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 30,
+                  "luckPts": -2.0,
+                  "manager": "C",
+                  "pf": 2576.0,
+                  "played": 56,
+                  "pts": 78,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 26
+                },
+                "median": {
+                  "d": 0,
+                  "l": 30,
+                  "luckPts": -2.0,
+                  "manager": "C",
+                  "pf": 2576.0,
+                  "played": 56,
+                  "pts": 78,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 26
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "w",
+                  "score": 65.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 76,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 1988.0,
+                  "played": 84,
+                  "pts": 24,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 8
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 26,
+                  "luckPts": -2.0,
+                  "manager": "D",
+                  "pf": 1988.0,
+                  "played": 28,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "manager": "D",
+                "mean": {
+                  "d": 0,
+                  "l": 54,
+                  "luckPts": -10.0,
+                  "manager": "D",
+                  "pf": 1988.0,
+                  "played": 56,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 54,
+                  "luckPts": -10.0,
+                  "manager": "D",
+                  "pf": 1988.0,
+                  "played": 56,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 44.0
+                }
+              }
+            ]
+          },
+          "37": {
+            "ghost": {
+              "mean": 94.0,
+              "median": 83.0
+            },
+            "gw": "GW38",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 16,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 4493.0,
+                  "played": 114,
+                  "pts": 294,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 98
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 5,
+                  "luckPts": 1.0,
+                  "manager": "B",
+                  "pf": 4493.0,
+                  "played": 38,
+                  "pts": 99,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 33
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 11,
+                  "luckPts": -1.0,
+                  "manager": "B",
+                  "pf": 4493.0,
+                  "played": 76,
+                  "pts": 195,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 65
+                },
+                "median": {
+                  "d": 0,
+                  "l": 10,
+                  "luckPts": 2.0,
+                  "manager": "B",
+                  "pf": 4493.0,
+                  "played": 76,
+                  "pts": 198,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 66
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 136.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 49,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 3628.0,
+                  "played": 114,
+                  "pts": 195,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 65
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 17,
+                  "luckPts": -2.0,
+                  "manager": "A",
+                  "pf": 3628.0,
+                  "played": 38,
+                  "pts": 63,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 21
+                },
+                "manager": "A",
+                "mean": {
+                  "d": 0,
+                  "l": 34,
+                  "luckPts": -4.0,
+                  "manager": "A",
+                  "pf": 3628.0,
+                  "played": 76,
+                  "pts": 126,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 42
+                },
+                "median": {
+                  "d": 0,
+                  "l": 28,
+                  "luckPts": 14.0,
+                  "manager": "A",
+                  "pf": 3628.0,
+                  "played": 76,
+                  "pts": 144,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 48
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "w",
+                  "real": "w",
+                  "score": 86.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 61,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 3496.0,
+                  "played": 114,
+                  "pts": 159,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 53
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 20,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 3496.0,
+                  "played": 38,
+                  "pts": 54,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 18
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 42,
+                  "luckPts": -4.0,
+                  "manager": "C",
+                  "pf": 3496.0,
+                  "played": 76,
+                  "pts": 102,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 34
+                },
+                "median": {
+                  "d": 0,
+                  "l": 42,
+                  "luckPts": -4.0,
+                  "manager": "C",
+                  "pf": 3496.0,
+                  "played": 76,
+                  "pts": 102,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 34
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 74.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 102,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 2752.0,
+                  "played": 114,
+                  "pts": 36,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 12
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 34,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 2752.0,
+                  "played": 38,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "manager": "D",
+                "mean": {
+                  "d": 0,
+                  "l": 72,
+                  "luckPts": -12.0,
+                  "manager": "D",
+                  "pf": 2752.0,
+                  "played": 76,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "median": {
+                  "d": 0,
+                  "l": 72,
+                  "luckPts": -12.0,
+                  "manager": "D",
+                  "pf": 2752.0,
+                  "played": 76,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 80.0
+                }
+              }
+            ]
+          },
+          "9": {
+            "ghost": {
+              "mean": 94.0,
+              "median": 83.0
+            },
+            "gw": "GW10",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 4,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 1189.0,
+                  "played": 30,
+                  "pts": 78,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 26
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 1.0,
+                  "manager": "B",
+                  "pf": 1189.0,
+                  "played": 10,
+                  "pts": 27,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 9
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": -1.0,
+                  "manager": "B",
+                  "pf": 1189.0,
+                  "played": 20,
+                  "pts": 51,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 17
+                },
+                "median": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 2.0,
+                  "manager": "B",
+                  "pf": 1189.0,
+                  "played": 20,
+                  "pts": 54,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 18
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 136.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 13,
+                  "luckPts": 0.0,
+                  "manager": "A",
+                  "pf": 968.0,
+                  "played": 30,
+                  "pts": 51,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 17
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 5,
+                  "luckPts": -2.0,
+                  "manager": "A",
+                  "pf": 968.0,
+                  "played": 10,
+                  "pts": 15,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 5
+                },
+                "manager": "A",
+                "mean": {
+                  "d": 0,
+                  "l": 10,
+                  "luckPts": -4.0,
+                  "manager": "A",
+                  "pf": 968.0,
+                  "played": 20,
+                  "pts": 30,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 10
+                },
+                "median": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 2.0,
+                  "manager": "A",
+                  "pf": 968.0,
+                  "played": 20,
+                  "pts": 36,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 12
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "w",
+                  "real": "l",
+                  "score": 86.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 17,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 920.0,
+                  "played": 30,
+                  "pts": 39,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 13
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 5,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 920.0,
+                  "played": 10,
+                  "pts": 15,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 5
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 11,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 920.0,
+                  "played": 20,
+                  "pts": 27,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 9
+                },
+                "median": {
+                  "d": 0,
+                  "l": 11,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 920.0,
+                  "played": 20,
+                  "pts": 27,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 9
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 74.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 26,
+                  "luckPts": 0.0,
+                  "manager": "D",
+                  "pf": 764.0,
+                  "played": 30,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 9,
+                  "luckPts": -1.0,
+                  "manager": "D",
+                  "pf": 764.0,
+                  "played": 10,
+                  "pts": 3,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "manager": "D",
+                "mean": {
+                  "d": 0,
+                  "l": 19,
+                  "luckPts": -5.0,
+                  "manager": "D",
+                  "pf": 764.0,
+                  "played": 20,
+                  "pts": 3,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "median": {
+                  "d": 0,
+                  "l": 19,
+                  "luckPts": -5.0,
+                  "manager": "D",
+                  "pf": 764.0,
+                  "played": 20,
+                  "pts": 3,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "w",
+                  "score": 80.0
+                }
+              }
+            ]
+          }
+        },
+        "sum": 1231901.25,
+        "sum_of_sizes": 1233605.25
+      },
+      "min_weeks": 6,
+      "season": "2025-26",
+      "season_weeks": 38,
+      "titles": {
+        "allplay": "All-play (reference)",
+        "h2h": "Real head-to-head",
+        "mean": "Head-to-head + the week's mean",
+        "median": "Head-to-head + the week's median"
+      },
+      "weeks": 38,
+      "winners": {
+        "allplay": "B",
+        "h2h": "B",
+        "mean": "B",
+        "median": "B"
+      }
+    },
+    {
+      "above_ghost": {
+        "mean": 1.97,
+        "median": 2.0
+      },
+      "by_week": {
+        "entries": 38,
+        "kept": {
+          "0": {
+            "ghost": {
+              "mean": 108.5,
+              "median": 108.5
+            },
+            "gw": "GW1",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 120.0,
+                  "played": 3,
+                  "pts": 9,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 3
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 120.0,
+                  "played": 1,
+                  "pts": 3,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "manager": "Old A",
+                "mean": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 120.0,
+                  "played": 2,
+                  "pts": 6,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 120.0,
+                  "played": 2,
+                  "pts": 6,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 120.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 108.0,
+                  "played": 3,
+                  "pts": 3,
+                  "rank": 3,
+                  "vsRealRank": -1,
+                  "w": 1
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 0,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 108.0,
+                  "played": 1,
+                  "pts": 3,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 1
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 108.0,
+                  "played": 2,
+                  "pts": 3,
+                  "rank": 3,
+                  "vsRealRank": -1,
+                  "w": 1
+                },
+                "median": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 108.0,
+                  "played": 2,
+                  "pts": 3,
+                  "rank": 3,
+                  "vsRealRank": -1,
+                  "w": 1
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "w",
+                  "score": 108.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 109.0,
+                  "played": 3,
+                  "pts": 6,
+                  "rank": 2,
+                  "vsRealRank": 1,
+                  "w": 2
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": -2.0,
+                  "manager": "B",
+                  "pf": 109.0,
+                  "played": 1,
+                  "pts": 0,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": -1.0,
+                  "manager": "B",
+                  "pf": 109.0,
+                  "played": 2,
+                  "pts": 3,
+                  "rank": 2,
+                  "vsRealRank": 1,
+                  "w": 1
+                },
+                "median": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": -1.0,
+                  "manager": "B",
+                  "pf": 109.0,
+                  "played": 2,
+                  "pts": 3,
+                  "rank": 2,
+                  "vsRealRank": 1,
+                  "w": 1
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "l",
+                  "score": 109.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 97.0,
+                  "played": 3,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 97.0,
+                  "played": 1,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "manager": "Gone",
+                "mean": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 97.0,
+                  "played": 2,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "median": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 97.0,
+                  "played": 2,
+                  "pts": 0,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 0
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 97.0
+                }
+              }
+            ]
+          },
+          "18": {
+            "ghost": {
+              "mean": 97.25,
+              "median": 100.5
+            },
+            "gw": "GW19",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 6,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 2298.0,
+                  "played": 57,
+                  "pts": 153,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 51
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 2298.0,
+                  "played": 19,
+                  "pts": 51,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 17
+                },
+                "manager": "Old A",
+                "mean": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 6.0,
+                  "manager": "Old A",
+                  "pf": 2298.0,
+                  "played": 38,
+                  "pts": 108,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 36
+                },
+                "median": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 6.0,
+                  "manager": "Old A",
+                  "pf": 2298.0,
+                  "played": 38,
+                  "pts": 108,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 36
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "l",
+                  "score": 102.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 22,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 1927.0,
+                  "played": 57,
+                  "pts": 105,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 35
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": -2.0,
+                  "manager": "B",
+                  "pf": 1927.0,
+                  "played": 19,
+                  "pts": 33,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 11
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 14,
+                  "luckPts": 2.0,
+                  "manager": "B",
+                  "pf": 1927.0,
+                  "played": 38,
+                  "pts": 72,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 24
+                },
+                "median": {
+                  "d": 0,
+                  "l": 14,
+                  "luckPts": 2.0,
+                  "manager": "B",
+                  "pf": 1927.0,
+                  "played": 38,
+                  "pts": 72,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 24
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 127.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 35,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 1746.0,
+                  "played": 57,
+                  "pts": 66,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 22
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 11,
+                  "luckPts": 2.0,
+                  "manager": "C",
+                  "pf": 1746.0,
+                  "played": 19,
+                  "pts": 24,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 8
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 24,
+                  "luckPts": -2.0,
+                  "manager": "C",
+                  "pf": 1746.0,
+                  "played": 38,
+                  "pts": 42,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 14
+                },
+                "median": {
+                  "d": 0,
+                  "l": 24,
+                  "luckPts": -2.0,
+                  "manager": "C",
+                  "pf": 1746.0,
+                  "played": 38,
+                  "pts": 42,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 14
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "l",
+                  "real": "w",
+                  "score": 99.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 51,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 1375.0,
+                  "played": 57,
+                  "pts": 18,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 6
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 17,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 1375.0,
+                  "played": 19,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "manager": "Gone",
+                "mean": {
+                  "d": 0,
+                  "l": 36,
+                  "luckPts": -6.0,
+                  "manager": "Gone",
+                  "pf": 1375.0,
+                  "played": 38,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 36,
+                  "luckPts": -6.0,
+                  "manager": "Gone",
+                  "pf": 1375.0,
+                  "played": 38,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 61.0
+                }
+              }
+            ]
+          },
+          "27": {
+            "ghost": {
+              "mean": 68.0,
+              "median": 68.0
+            },
+            "gw": "GW28",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 3360.0,
+                  "played": 84,
+                  "pts": 228,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 76
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 2.0,
+                  "manager": "Old A",
+                  "pf": 3360.0,
+                  "played": 28,
+                  "pts": 78,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 26
+                },
+                "manager": "Old A",
+                "mean": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 10.0,
+                  "manager": "Old A",
+                  "pf": 3360.0,
+                  "played": 56,
+                  "pts": 162,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 54
+                },
+                "median": {
+                  "d": 0,
+                  "l": 2,
+                  "luckPts": 10.0,
+                  "manager": "Old A",
+                  "pf": 3360.0,
+                  "played": 56,
+                  "pts": 162,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 54
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 93.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 32,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 2800.0,
+                  "played": 84,
+                  "pts": 156,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 52
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 12,
+                  "luckPts": -4.0,
+                  "manager": "B",
+                  "pf": 2800.0,
+                  "played": 28,
+                  "pts": 48,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 16
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 20,
+                  "luckPts": 4.0,
+                  "manager": "B",
+                  "pf": 2800.0,
+                  "played": 56,
+                  "pts": 108,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 36
+                },
+                "median": {
+                  "d": 0,
+                  "l": 20,
+                  "luckPts": 4.0,
+                  "manager": "B",
+                  "pf": 2800.0,
+                  "played": 56,
+                  "pts": 108,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 36
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "l",
+                  "score": 73.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 52,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 2520.0,
+                  "played": 84,
+                  "pts": 96,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 32
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 17,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 2520.0,
+                  "played": 28,
+                  "pts": 33,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 11
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 37,
+                  "luckPts": -7.0,
+                  "manager": "C",
+                  "pf": 2520.0,
+                  "played": 56,
+                  "pts": 57,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 19
+                },
+                "median": {
+                  "d": 0,
+                  "l": 37,
+                  "luckPts": -7.0,
+                  "manager": "C",
+                  "pf": 2520.0,
+                  "played": 56,
+                  "pts": 57,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 19
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "w",
+                  "score": 63.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 76,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 1960.0,
+                  "played": 84,
+                  "pts": 24,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 8
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 25,
+                  "luckPts": 1.0,
+                  "manager": "Gone",
+                  "pf": 1960.0,
+                  "played": 28,
+                  "pts": 9,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 3
+                },
+                "manager": "Gone",
+                "mean": {
+                  "d": 0,
+                  "l": 53,
+                  "luckPts": -7.0,
+                  "manager": "Gone",
+                  "pf": 1960.0,
+                  "played": 56,
+                  "pts": 9,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 3
+                },
+                "median": {
+                  "d": 0,
+                  "l": 53,
+                  "luckPts": -7.0,
+                  "manager": "Gone",
+                  "pf": 1960.0,
+                  "played": 56,
+                  "pts": 9,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 3
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 43.0
+                }
+              }
+            ]
+          },
+          "37": {
+            "ghost": {
+              "mean": 95.0,
+              "median": 95.0
+            },
+            "gw": "GW38",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 11,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 4578.0,
+                  "played": 114,
+                  "pts": 309,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 103
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 2.0,
+                  "manager": "Old A",
+                  "pf": 4578.0,
+                  "played": 38,
+                  "pts": 105,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 35
+                },
+                "manager": "Old A",
+                "mean": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 13.0,
+                  "manager": "Old A",
+                  "pf": 4578.0,
+                  "played": 76,
+                  "pts": 219,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 73
+                },
+                "median": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 13.0,
+                  "manager": "Old A",
+                  "pf": 4578.0,
+                  "played": 76,
+                  "pts": 219,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 73
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 111.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 44,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 3809.0,
+                  "played": 114,
+                  "pts": 210,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 70
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 15,
+                  "luckPts": -1.0,
+                  "manager": "B",
+                  "pf": 3809.0,
+                  "played": 38,
+                  "pts": 69,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 23
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 26,
+                  "luckPts": 10.0,
+                  "manager": "B",
+                  "pf": 3809.0,
+                  "played": 76,
+                  "pts": 150,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 50
+                },
+                "median": {
+                  "d": 0,
+                  "l": 26,
+                  "luckPts": 10.0,
+                  "manager": "B",
+                  "pf": 3809.0,
+                  "played": 76,
+                  "pts": 150,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 50
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 118.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 71,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 3420.0,
+                  "played": 114,
+                  "pts": 129,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 43
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 24,
+                  "luckPts": -1.0,
+                  "manager": "C",
+                  "pf": 3420.0,
+                  "played": 38,
+                  "pts": 42,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 14
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 52,
+                  "luckPts": -14.0,
+                  "manager": "C",
+                  "pf": 3420.0,
+                  "played": 76,
+                  "pts": 72,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 24
+                },
+                "median": {
+                  "d": 0,
+                  "l": 51,
+                  "luckPts": -11.0,
+                  "manager": "C",
+                  "pf": 3420.0,
+                  "played": 76,
+                  "pts": 75,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 25
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 72.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 102,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 2714.0,
+                  "played": 114,
+                  "pts": 36,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 12
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 34,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 2714.0,
+                  "played": 38,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "manager": "Gone",
+                "mean": {
+                  "d": 0,
+                  "l": 72,
+                  "luckPts": -12.0,
+                  "manager": "Gone",
+                  "pf": 2714.0,
+                  "played": 76,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "median": {
+                  "d": 0,
+                  "l": 72,
+                  "luckPts": -12.0,
+                  "manager": "Gone",
+                  "pf": 2714.0,
+                  "played": 76,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 79.0
+                }
+              }
+            ]
+          },
+          "9": {
+            "ghost": {
+              "mean": 95.0,
+              "median": 95.0
+            },
+            "gw": "GW10",
+            "rows": [
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 3,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 1218.0,
+                  "played": 30,
+                  "pts": 81,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 27
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 0.0,
+                  "manager": "Old A",
+                  "pf": 1218.0,
+                  "played": 10,
+                  "pts": 27,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 9
+                },
+                "manager": "Old A",
+                "mean": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 3.0,
+                  "manager": "Old A",
+                  "pf": 1218.0,
+                  "played": 20,
+                  "pts": 57,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 19
+                },
+                "median": {
+                  "d": 0,
+                  "l": 1,
+                  "luckPts": 3.0,
+                  "manager": "Old A",
+                  "pf": 1218.0,
+                  "played": 20,
+                  "pts": 57,
+                  "rank": 1,
+                  "vsRealRank": 0,
+                  "w": 19
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "l",
+                  "score": 111.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 12,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 1009.0,
+                  "played": 30,
+                  "pts": 54,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 18
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 5,
+                  "luckPts": -3.0,
+                  "manager": "B",
+                  "pf": 1009.0,
+                  "played": 10,
+                  "pts": 15,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 5
+                },
+                "manager": "B",
+                "mean": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 1009.0,
+                  "played": 20,
+                  "pts": 36,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 12
+                },
+                "median": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 0.0,
+                  "manager": "B",
+                  "pf": 1009.0,
+                  "played": 20,
+                  "pts": 36,
+                  "rank": 2,
+                  "vsRealRank": 0,
+                  "w": 12
+                },
+                "week": {
+                  "mean": "w",
+                  "median": "w",
+                  "real": "w",
+                  "score": 118.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 19,
+                  "luckPts": 0.0,
+                  "manager": "C",
+                  "pf": 900.0,
+                  "played": 30,
+                  "pts": 33,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 11
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 6,
+                  "luckPts": 1.0,
+                  "manager": "C",
+                  "pf": 900.0,
+                  "played": 10,
+                  "pts": 12,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "manager": "C",
+                "mean": {
+                  "d": 0,
+                  "l": 14,
+                  "luckPts": -4.0,
+                  "manager": "C",
+                  "pf": 900.0,
+                  "played": 20,
+                  "pts": 18,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 6
+                },
+                "median": {
+                  "d": 0,
+                  "l": 13,
+                  "luckPts": -1.0,
+                  "manager": "C",
+                  "pf": 900.0,
+                  "played": 20,
+                  "pts": 21,
+                  "rank": 3,
+                  "vsRealRank": 0,
+                  "w": 7
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "l",
+                  "score": 72.0
+                }
+              },
+              {
+                "allplay": {
+                  "d": 0,
+                  "l": 26,
+                  "luckPts": 0.0,
+                  "manager": "Gone",
+                  "pf": 754.0,
+                  "played": 30,
+                  "pts": 12,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 4
+                },
+                "h2h": {
+                  "d": 0,
+                  "l": 8,
+                  "luckPts": 2.0,
+                  "manager": "Gone",
+                  "pf": 754.0,
+                  "played": 10,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "manager": "Gone",
+                "mean": {
+                  "d": 0,
+                  "l": 18,
+                  "luckPts": -2.0,
+                  "manager": "Gone",
+                  "pf": 754.0,
+                  "played": 20,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "median": {
+                  "d": 0,
+                  "l": 18,
+                  "luckPts": -2.0,
+                  "manager": "Gone",
+                  "pf": 754.0,
+                  "played": 20,
+                  "pts": 6,
+                  "rank": 4,
+                  "vsRealRank": 0,
+                  "w": 2
+                },
+                "week": {
+                  "mean": "l",
+                  "median": "l",
+                  "real": "w",
+                  "score": 79.0
+                }
+              }
+            ]
+          }
+        },
+        "sum": 1244655.25,
+        "sum_of_sizes": 1246527.25
+      },
+      "min_weeks": 6,
+      "season": "2024-25",
+      "season_weeks": 38,
+      "titles": {
+        "allplay": "All-play (reference)",
+        "h2h": "Real head-to-head",
+        "mean": "Head-to-head + the week's mean",
+        "median": "Head-to-head + the week's median"
+      },
+      "weeks": 38,
+      "winners": {
+        "allplay": "Old A",
+        "h2h": "Old A",
+        "mean": "Old A",
+        "median": "Old A"
+      }
+    }
+  ]
+}

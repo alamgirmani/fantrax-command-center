@@ -36,10 +36,10 @@ def rescored(goals: np.ndarray, rate: np.ndarray, k: float, rng: np.random.Gener
 def _told(points: np.ndarray, places: np.ndarray, clubs: int) -> Row:
     """One case in numbers: a season's points and places in, the averages and chances out."""
     share = np.bincount(places, minlength=clubs + 1)[1:] / len(places)
-    low, high = np.percentile(points, [10, 90])
+    low, high = premier.narrowest(points, premier.SHARES[0])
     reached = {k: int(np.percentile(places, q, method="inverted_cdf")) for k, q in ODDS.items()}
     return {
-        "points": float(points.mean()), "low": float(low), "high": float(high), "place": float(places.mean()), **reached,
+        "points": float(points.mean()), "low": low, "high": high, "place": float(places.mean()), **reached,
         "champion": float(share[0]), "top": float(share[: premier.TOP].sum()), "down": float(share[-premier.BOTTOM :].sum()),
         "places": [round(float(v), 4) for v in share],
     }  # fmt: skip

@@ -5,8 +5,8 @@ import types
 
 import pytest
 
+from kbp.analytics import before_lock, wire_board
 from kbp.analytics import next_opponent as no
-from kbp.analytics import wire_board
 from kbp.domain import schedule
 
 ME, OPP = "Emperors United", "Sutta_Vada_London"
@@ -77,21 +77,12 @@ def test_the_level_and_the_xi_add_up():
     assert v["players"] == ["g1", "d1", "d2", "m1", "f1"] and v["total"] == 30.0
     assert v["lines"] == {"G": 6.0, "D": 13.0, "M": 7.0, "F": 4.0} and v["risks"] == ["d2"]
 
-    # the level offset moves every player by the same amount
-    def squad():  # a legal squad whose best XI projects 11 * 6 = 66
-        return [_p(f"{pos}{i}", pos, 6.0, p=1.0) for pos, n in (("G", 1), ("D", 5), ("M", 5)) for i in range(n)]
+    # what teams score beyond their best xis is one number for all of them, and touches no player
+    def squad(exp):  # a legal squad of eleven
+        return [_p(f"{pos}{i}", pos, exp) for pos, n in (("G", 1), ("D", 5), ("M", 5)) for i in range(n)]
 
-    offset = no.level_offset({"A": squad(), "B": squad()}, 77.0)
-    assert offset == pytest.approx(1.0)  # 11 starters, 11 points short
-    moved = no._with_level(squad(), offset)
-    assert {p["mean"] for p in moved} == {7.0} and moved[0]["exp"] == pytest.approx(7.0)
-    assert no.level_offset({}, 77.0) == 0.0
-
-    # the level offset lands on the target when starters may not play
-    half = [_p(f"{pos}{i}", pos, 6.0, p=0.5) for pos, n in (("G", 1), ("D", 5), ("M", 5)) for i in range(n)]
-    offset = no.level_offset({"A": half}, 44.0)  # projects 11 * 6 * 0.5 = 33: 11 short, over 5.5 games played
-    assert offset == pytest.approx(2.0)
-    assert sum(p["exp"] for p in no._with_level(half, offset)) == pytest.approx(44.0)
+    assert no.league_extra({"A": squad(6.0), "B": squad(7.0)}, 80.0) == pytest.approx(80.0 - (66.0 + 77.0) / 2)
+    assert no.league_extra({}, 77.0) == 0.0
 
 
 STATE = {
@@ -120,29 +111,21 @@ def test_behaviour_counts_moves_bids_trades_and_lineup_habits():
     assert theirs["bench_flags"] == 8 and theirs["repeat_benched"] == ["Kept"] and theirs["trades"] == 0
 
 
-def _side(name, xi_pids, exp, lines, average=90.0, recent=90.0, best=120.0):
+def _side(name, xi_pids, exp):
     players = [{"pid": p, "name": p.upper(), "exp": e} for p, e in zip(xi_pids, exp, strict=True)]
-    return {"manager": name, "players": players, "xi": {"players": xi_pids, "total": sum(exp), "lines": lines},
-            "scoreboard": {"recent": recent, "average": average, "best": {"gw": "GW4", "pts": best}}}  # fmt: skip
+    return {"manager": name, "players": players, "xi": {"players": xi_pids, "total": sum(exp)}}
 
 
 def test_reads_lead_with_what_the_data_supports_and_say_nothing_else():
-    lines = {"G": 6.0, "D": 20.0, "M": 30.0, "F": 12.0}
-    me, opp = (
-        _side(ME, ["a", "b", "c"], [8, 6, 4], lines),
-        _side(OPP, ["x", "y", "z"], [10, 6, 4], {**lines, "D": 26.0}),
-    )
+    opp = _side(OPP, ["x", "y", "z"], [10, 6, 4])
     quiet = {"opponent": {"moves": 20, "repeat_benched": [], "last_move": None}, "league": {"median_moves": 21}}
-    kinds = [r["kind"] for r in no.reads(me, opp, [], quiet)]
-    assert kinds == ["lines", "form", "concentration"]
+    assert [r["kind"] for r in no.reads(opp, quiet)] == ["concentration"]
     loud = {
         "opponent": {"moves": 1, "repeat_benched": ["Kept"], "last_move": "2026-10-09T15"},
         "league": {"median_moves": 21},
     }
-    meet = [{"gw": "GW4", "mine": 55.0, "theirs": 120.0, "result": "L"}]
-    reads = {r["kind"]: r for r in no.reads(me, opp, meet, loud)}
-    assert set(reads) == {"lines", "form", "passive", "bench_blind", "meeting", "concentration"}
-    assert reads["lines"]["gaps"]["D"] == -6.0 and reads["meeting"]["their_best"] is True
+    reads = {r["kind"]: r for r in no.reads(opp, loud)}
+    assert set(reads) == {"passive", "bench_blind", "concentration"}
     assert reads["concentration"]["names"] == ["X", "Y"] and reads["concentration"]["share"] == 0.8
 
 
@@ -177,6 +160,14 @@ def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden
     flags = [p["in_xi"] for p in report["opponent"]["players"]]
     assert flags == sorted(flags, reverse=True)
 
+    # a player's expected points are the same number here as on the wire board and in the advice before the lock
+    rows = wire_board.compute(state, season.league, season.expectations)["rows"]
+    for side in ("me", "opponent"):
+        assert all(p["exp"] == rows[p["pid"]]["exp"] for p in report[side]["players"])
+    outfield = {p["name"] for p in report["me"]["players"] if p["in_xi"] and p["pos"] != "G"}
+    advised = before_lock.board(season)["lineup"]
+    assert advised is None or {p["name"] for p in advised["start"]} <= outfield
+
     # the gw9 board matches its golden
     golden("next_opponent_gw9", report)
 
@@ -202,7 +193,13 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     assert report["opponent"]["manager"] in html and "The read on your next opponent" in html
     assert all(p["name"] in html for p in report["opponent"]["players"])
 
+    # an opponent who leaves less on the bench than most is projected higher, not lower
+    habits = {"weeks": 9, "leak": 6.0, "league": 14.0, "weight": 0.5, "gap": -4.0, "projected": 91.0, "p": 0.4, "change": -0.05}  # fmt: skip
+    told = {**report, "odds": {**report["odds"], "habits": habits}}
+    html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, {**board_data, "next_opponent": told})  # fmt: skip
+    assert "moves by +4.0 to 91.0" in html
+
     # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
     html = page(season, {**board_data, "next_opponent": None})
-    assert "Needs the fixture cycle" in html and "Their squad" not in html
+    assert "Needs every pairing played once" in html and "<h2>Their squad</h2>" not in html

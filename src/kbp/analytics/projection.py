@@ -26,7 +26,6 @@ SHRINK_GAMES = 4.0  # games of the position mean added to every player's record
 AVAIL_DECAY = 0.1  # the same for availability: the most recent season dominates
 LONG_DECAY = 0.5  # the same for the rate over a longer run, which every season has a say in
 PAST_WEEKS = 38
-PAST_SEASONS = ("2526", "2425")  # newest first; files in data/reference/stats_2627
 TOP_MOVERS = 10
 
 

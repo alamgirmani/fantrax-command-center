@@ -1,0 +1,224 @@
+Players · 423 forecast through GW16
+Where every player is heading, and who to add this week
+The player forecast
+Bruno Fernandes is heading for 573 points, Florian Wirtz for 514. From here your best eleven is worth 80.6 points a gameweek, number 9 of 10. A free player would more likely than not outscore Benjamin Sesko (97%), Jacob Ramsey (83%), Jack Hinshelwood (67%), Luke Shaw (67%) and Phil Foden (61%) over the rest of the season.
+Points still to come are a player’s rate (this season, a little of the last two, and his position’s average while games are few) times the share of the 22 gameweeks left he should play (mostly his recent weeks). Each season is played out 4,000 times for the ranges, which are then stretched or tightened to what past forecasts of players like him needed. It cannot see injury news, transfers or a new manager: check those before you act on it.
+The twenty heading highest: final points; the dark band holds half the time, the pale one four times in five (the mark is today)
+Bruno Fernandes573
+Florian Wirtz514
+Maxim De Cuyper499
+Erling Haaland498
+Pascal Gross492
+Diego Gomez464
+Morgan Gibbs-White461
+Luka Vuskovic437
+Konstantinos Tzolakis424
+Harvey Barnes410
+Morgan Rogers408
+Marcus Tavernier406
+Pedro Neto403
+Cole Palmer398
+James Hill392
+Jack Rudoni382
+Nicolas Jackson379
+Jan-Paul van Hecke376
+Ethan Ampadu375
+Tarik Muharemovic375
+Each squad's best eleven from here, points a gameweek
+TrustTheProcessFC89.8
+Masters xi89.0
+Goal Digger's XI86.8
+Building Contrect86.5
+Sutta_Vada_London86.2
+Feviquick 1185.9
+Pontifex ⚜️85.1
+Grey Wardens80.7
+Emperors United80.6
+Red Pichu111775.2
+Everybody
+Yours
+Free
+All positions
+GK
+DEF
+MID
+FWD
+| Player | Owner | Points
+now | A game | Last 4
+weeks | Rate
+from here | Plays | Final
+points | Half the
+... 239 more rows
+| Benjamin Sesko F MUN | Emperors United | 14 | 3.5 | — | 5.8 | 18% | 37 | 14–32 | 14–80 | 0% | 97%
+Everybody on a team, and the best 60 free players. A free player is the average of the best three nobody owns at his position: keepers 6.1 a gameweek (Jordan Pickford, Gianluigi Donnarumma, Djordje Petrovic); defenders 5.3 a gameweek (Reinildo, David Affengruber, Chris Richards); midfielders 5.7 a gameweek (Adam Wharton, Vitaly Janelt, Tatsuhiro Sakamoto); forwards 4.6 a gameweek (Brandon Thomas-Asante, Noah Okafor, Dominic Solanke).
+Does it work? From each of 8 past weeks, about 412 players were forecast from the weeks before it only. The typical miss on the points they went on to score was 24.5, against 28.9 for keeping up the pace they were on. The wide range held what really happened 80% of the time (it should hold 80%) and the narrow one 50% (50%); for the 20 best players of each week, 78% and 46%. The past forecasts looked fewer weeks ahead than the 22 now left, so trust the ranges less the longer the wait. At naming the final top 20 it is no better than the pace: 12.6 right on average against 13.0.
+What each player lives off, and where he struggles
+Points from tackles, key passes, shots and the like come back week after week; goals, assists and clean sheets come and go. A player far to the right earns his points steadily. One who sits high but to the left lives on moments, and may cool.
+Your outfield players
+(chart: Your outfield players)
+The dashed lines are the average of the players listed. In the table each number is a player’s place at his own position, 1 the best, blue where he is well above it and red where he is well below. Under each heading is how well his odd weeks tell his even weeks (1 = perfectly, 0 = not at all). Goals over shots is how many more goals he has than his shots on target usually bring: a big number is often luck. Outfield players with 6+ games.
+Everybody
+Yours
+Free
+All positions
+GK
+DEF
+MID
+FWD
+| Player | Chances created
+0.6 | Shots on target
+0.3 | Goals
+0.1 | Assists
+0.3 | Accurate crosses
+... 218 more rows
+| Brian Madjo F AVL | 43 | 35 | 13 | 29 | 23 | 50 | 47 | 30 | 47 | 1 | +1.2 | Good: losing the ball. Struggles: dribbles won, clearances, tackles and interceptions. Note: hot finisher.
+Wire board — best unowned players by expected points
+Nobody unowned would lift your best XI by a tenth of a point a week or more.
+Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points = expected FP/G if he plays × chance he plays. The first blends the pre-season model with the games so far: a player’s own record counts n/(n+K) (K 2–3), repeatable points (tackles, key passes, clearances, aerials, interceptions, shots on target) at full weight, goals/assists/clean sheets at 25–60%, and the pre-season prior fades as games accumulate (trusted least for defenders, whose pre-season numbers barely matched results). Chance he plays = how often players with that many appearances in the last three weeks played the next one (0: 5%, 1: 45%, 2: 65%, 3: 90%). Keepers are not ranked: nothing predicted a keeper’s next week better than the keeper average. Out-of-sample on GW4–16 this beats the position average by 0.34 RMSE and the old pre-season blend by -0.01. Lift assumes at most 5 D, 5 M, 3 F. Wire status as of 2026-12-24, lineup GW17 lock.
+The best twelve on the wire, expected points next gameweek
+Dara O'Shea6.0
+Bobby Thomas5.9
+Vitaly Janelt5.8
+Tatsuhiro Sakamoto5.7
+Jules Ahoka5.7
+Harry Maguire5.6
+Moises Caicedo5.6
+Adam Wharton5.5
+Timothy Castagne5.5
+Reinildo5.3
+Micky van de Ven5.2
+Dominic Solanke5.1
+Defenders
+| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | Lifts your XI /wk
+| Dara O'Shea | IPS | Free agent | 16 | 5.3 | 9.3 | 3.8 | 3/3 | 6.6 | 90% | 6.0 | +0.0
+| Bobby Thomas | COV | Free agent | 14 | 5.9 | 8.2 | 1.5 | 3/3 | 6.6 | 90% | 5.9 | +0.0
+| Harry Maguire | MUN | Free agent | 15 | 5.3 | 8.1 | 9.4 | 3/3 | 6.3 | 90% | 5.6 | +0.0
+| Timothy Castagne | FUL | Free agent | 13 | 7.3 | 4.9 | 3.0 | 3/3 | 6.1 | 90% | 5.5 | +0.0
+... 1 more rows
+| Micky van de Ven | TOT | Free agent | 14 | 6.3 | 5.5 | 6.0 | 3/3 | 5.8 | 90% | 5.2 | +0.0
+Midfielders
+| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | Lifts your XI /wk
+| Vitaly Janelt | BRF | Free agent | 15 | 6.8 | 5.1 | 2.5 | 3/3 | 6.4 | 90% | 5.8 | +0.0
+| Tatsuhiro Sakamoto | COV | Free agent | 12 | 7.2 | 4.8 | 9.8 | 3/3 | 6.4 | 90% | 5.7 | +0.0
+| Jules Ahoka | SUN | Free agent | 8 | 6.0 | 5.6 | 6.8 | 3/3 | 6.3 | 90% | 5.7 | +0.0
+| Moises Caicedo | CHE | Waivers (Thu) | 12 | 6.0 | 5.0 | 15.2 | 3/3 | 6.2 | 90% | 5.6 | +0.0
+| Adam Wharton | CRY | Free agent | 16 | 5.9 | 4.9 | 4.0 | 3/3 | 6.2 | 90% | 5.5 | +0.0
+Forwards
+| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | Lifts your XI /wk
+| Dominic Solanke | TOT | Free agent | 15 | 4.6 | 3.4 | 5.0 | 3/3 | 5.7 | 90% | 5.1 | +0.0
+| Brandon Thomas-Asante | COV | Free agent | 16 | 5.6 | 3.7 | 2.5 | 3/3 | 5.2 | 90% | 4.7 | +0.0
+| Emmanuel Emegha | CHE | Free agent | 6 | 8.2 | 2.8 | 4.5 | 2/3 | 6.2 | 65% | 4.1 | +0.0
+| Kevin | FUL | Free agent | 8 | 2.8 | 2.8 | 4.8 | 3/3 | 4.4 | 90% | 4.0 | +0.0
+Form against the season rate — is the run real?
+Of 164 hot runs this season (a player's last 4 weeks at least 3 points a game above his season rate, +4.5 on average), the next 4 weeks came in +0.4 against the season rate. Cold runs (150, -4.4) came in at -0.9. So bid on a player's season rate, not his last month.
+How it is measured
+How it is measured. Each week from GW6 to GW12, every player with 5+ games to date and 3+ games in both his last 4 weeks and the 4 after: 1545 cases, rebuilt on every pull. The rate he went on to score is fitted on his season rate, his run above or below it, and last season's rate: expected = 1.72 + 0.38 × season + 0.09 × run + 0.42 × last season (points a game). Only 9% of a run carries on, and every rate is pulled toward the league's, the high ones most: a season rate is part luck too. Fitted on the weeks to GW8 and tested on GW9-GW12, the season rate alone missed by 3.91 points a game, the last 4 weeks alone by 4.00, both together by 3.89. Through GW16.
+Running hot: points a game
+seasonlast 4 weeks
+Trai Hume+10.5
+Dario Osorio+9.3
+Dan Ndoye+8.8
+Harvey Barnes+8.6
+Bruno Fernandes+8.2
+Alysson+7.8
+Matias Fernandez-Pardo+7.8
+Pascal Struijk+7.2
+Ferdi Kadioglu+7.2
+Jean-Philippe Mateta+6.9
+Malick Thiaw+5.7
+Wilson Isidor+5.3
+Running cold: points a game
+seasonlast 4 weeks
+Evanilson-6.5
+Rayan Cherki-6.3
+Alexander Isak-5.6
+Emersonn-5.6
+Vitalii Mykolenko-5.3
+Marcus Tavernier-5.0
+Antoine Semenyo-4.9
+Yasin Ayari-4.7
+Michael Kayode-4.7
+Noni Madueke-4.7
+Vitaly Janelt-4.4
+James Justin-4.4
+What his stats say — volume repeats, conversion does not
+A player's shots on target, key passes, crosses, tackles, interceptions, clearances and aerials a game hold from one season or half-season to the next far better than his points do; his goals and assists a game do not (docs/research/scripts/stat_signals.py). Points say is his next weeks' points a game from his points a game and position alone; stats say adds every category. Both are fitted on 176 outfielders from 2024-25 to 2025-26 and applied to this season's rates. Hot finisher: top third for shots on target a game and for goals per shot on target; cold finisher: the same shots, bottom third for goals per shot; creating without assists: top third for key passes a game, bottom third for assists per key pass.
+Tested on this season: flagged from the stats to GW8, the fifth the stats rated most above their points went on to change by +0.9 points a game, the fifth rated most below by -1.4 (p < 0.01); everyone +0.2. Hot finishers -1.7 (28), cold finishers -0.1 (37), creating without assists +0.9 (32). Across a summer the stats add nothing: transfers and new roles reset them, so this is a read for the waiver wire, not the auction.
+Stats say more than his points: points a game to come
+points saystats say
+Thierno Barry+3.8
+Danny Ballard+3.5
+Rayan+3.1
+Igor Thiago+2.4
+Gonzalo Garcia+2.4
+Savio+2.1
+Dominic Calvert-Lewin+2.0
+Antonio Silva+1.9
+Diego Gomez+1.9
+Pascal Struijk+1.9
+Jan-Paul van Hecke+1.8
+Amad Diallo+1.8
+Stats say less: points a game to come
+points saystats say
+Fabio Carvalho-3.0
+Dario Osorio-2.9
+Alysson-2.3
+Johan Manzambi-2.2
+Brian Madjo-1.9
+Joao Pedro-1.9
+Ben White-1.8
+Daniel James-1.8
+Jorrel Hato-1.7
+Yankuba Minteh-1.6
+Josko Gvardiol-1.5
+Emmanuel Emegha-1.5
+What the money has bought, player by player
+Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored since that acquisition. Each manager’s totals are on the Managers tab.
+Best value so far, points scored
+Diego Gomez231
+Luka Vuskovic214
+Tarik Muharemovic160
+John McGinn153
+Ethan Ampadu140
+Antonio Silva115
+Ferdi Kadioglu102
+Alex Scott94
+Daichi Kamada93
+Abdul Fatawu82
+Diogo Dalot81
+Granit Xhaka80
+Boubacar Kamara72
+Anthony Elanga62
+Jean-Philippe Mateta56
+Biggest bids with least to show, price paid
+Bukayo Saka$400
+Joao Pedro$398
+Antoine Semenyo$302
+Matheus Cunha$237
+Christos Tzolis$168
+Bruno Guimaraes$150
+Igor Thiago$140
+Phil Foden$103
+Alysson Edward$98
+Pedro Porro$93
+Benjamin Sesko$86
+Yasin Ayari$82
+Amad Diallo$71
+Jack Grealish$71
+Harry Wilson$70
+Best value so far ($/pt) — top 15
+| Player | Owner | Pool | Bid | FPts | $/pt
+| Tarik Muharemovic | Feviquick 11 | Waiver | $1 | 160 | $0.01
+| John McGinn | Pontifex ⚜️ | Auction | $1 | 153 | $0.01
+| Ethan Ampadu | Emperors United | Waiver | $1 | 140 | $0.01
+| Ferdi Kadioglu | Masters xi | Auction | $1 | 102 | $0.01
+... 10 more rows
+| Granit Xhaka | Sutta_Vada_London | Auction | $2 | 80 | $0.02
+Biggest bids, least to show ($50+, lowest FPts) — top 15
+| Player | Owner | Pool | Bid | FPts | $/pt
+| Benjamin Sesko | Emperors United | Auction | $86 | 14 | $6.14
+| Alysson Edward | Masters xi | Waiver | $98 | 22 | $4.36
+| Yasin Ayari | Goal Digger's XI | Waiver | $82 | 36 | $2.25
+| Amad Diallo | Pontifex ⚜️ | Auction | $71 | 39 | $1.82
+... 10 more rows
+| Christos Tzolis | Red Pichu1117 | Auction | $168 | 102 | $1.66

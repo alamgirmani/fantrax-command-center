@@ -46,6 +46,7 @@ def test_the_ratings_find_the_better_clubs_and_the_chances_add_up():
     assert np.corrcoef(attack + defence, list(LEVEL.values()))[0, 1] > 0.8 and (np.diag(spread) > 0).all()
     win, draw, loss = pl.chances(2.0, 1.0)
     assert win + draw + loss == pytest.approx(1) and win > loss
+    assert [pl.likeliest(2.3, 0.9, how) for how in (0, 1, 2)] == [[2, 0], [1, 1], [1, 2]]
     assert pl.chances(1.3, 1.3)[0] == pytest.approx(pl.chances(1.3, 1.3)[2])
 
 
@@ -79,9 +80,15 @@ def test_better_finishing_helps_that_club_and_nothing_changed_is_the_forecast():
     assert wi._targets({"a": 0.5, "b": 0.25, "c": 0.0}, 0.3)["b"] == {"own": 1.0, "average": 1.2, "best": 2.0}
 
 
+def test_the_range_is_the_narrowest_that_holds_its_share():
+    points = np.array([0.0] + [5.0] * 4 + [6.0] * 4 + [20.0])
+    assert pl.narrowest(points, 0.8) == (5.0, 6.0) and pl.narrowest(points, 1.0) == (0.0, 20.0)
+
+
 def test_the_forecast_is_tested_on_later_weeks_only():
     r = pl.tested(_season(10), CLUBS)
     assert r is not None and r["games"] == 18 and 0 < r["ours"] < 0.5 and set(r["points"]) == {"ours", "pace", "level"}
+    assert 0 <= r["half"] <= r["inside"] <= 1
     assert pl.tested(_season(pl.FIRST), CLUBS) is None
     assert pl._off((1.0, 0.0, 0.0), 0) == 0 and pl._off((1.0, 0.0, 0.0), 2) == 1
 
@@ -93,12 +100,26 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
     table = b["table"]
     assert len(table) == 20 and not b["missing"] and b["games"] == 10 * b["through"]
     assert sum(r["champion"] for r in table) == pytest.approx(1) and sum(r["down"] for r in table) == pytest.approx(3)
-    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["expected"] <= r["high"] for r in table)  # fmt: skip
+    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["likely_low"] <= r["expected"] + 1 and r["expected"] - 1 <= r["likely_high"] <= r["high"] for r in table)  # fmt: skip
     assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
     w = b["what_if"]
     own = {r["club"]: r["cases"]["own-own"] for r in w["clubs"]}
     assert all(own[r["club"]]["points"] == pytest.approx(r["expected"]) and own[r["club"]]["down"] == pytest.approx(r["down"]) for r in table)  # fmt: skip
     assert all(sum(c["places"]) == pytest.approx(1, abs=0.01) and c["great"] <= c["good"] for r in w["clubs"] for c in r["cases"].values())  # fmt: skip
+    was = b["called"]
+    assert (
+        was["gw"] == b["through"] and len(was["games"]) == 10 and was["right"] == sum(g["right"] for g in was["games"])
+    )
+    assert sum(r["moved"]["champion"] for r in table) == pytest.approx(0, abs=1e-9)  # what one club gains another loses
     html = tab.build_page(season, board_data)
+    assert "Last round:" in html and html.count("pl-move") > 10
     assert all(r["name"] in html for r in table) and "Clean sheet" in html
     assert "Needs five weeks" in tab.build_page(season, {"premier": None})
+
+
+def test_a_week_is_forecast_without_a_look_at_it_or_anything_after():
+    games = _season(10)
+    rewritten = [{**g, "hg": g["ag"] + 3, "ag": g["hg"]} if g["gw"] >= 6 else g for g in games]
+    honest, changed = (pl._week_test(played, CLUBS, 6) for played in (games, rewritten))
+    assert [r["said"] for r in changed] == [r["said"] for r in honest]
+    assert [r["ours"] for r in changed] != [r["ours"] for r in honest]  # the rewrite did reach the results

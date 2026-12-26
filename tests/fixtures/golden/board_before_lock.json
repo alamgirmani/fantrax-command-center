@@ -1,0 +1,123 @@
+{
+  "asof": "2026-11-03",
+  "bids": null,
+  "gw": "GW10",
+  "lineup": {
+    "attack": [
+      "Cody Gakpo",
+      "Kevin Schade"
+    ],
+    "bench": [
+      {
+        "exp": 4.711275150605307,
+        "exp_play": 7.653916264090176,
+        "lock": null,
+        "name": "Brian Brobbey",
+        "pos": "F",
+        "team": "SUN"
+      },
+      {
+        "exp": 5.351696284794111,
+        "exp_play": 6.009076949620428,
+        "lock": null,
+        "name": "Kai Havertz",
+        "pos": "F",
+        "team": "ARS"
+      },
+      {
+        "exp": 4.940244176355388,
+        "exp_play": 5.547083733055266,
+        "lock": null,
+        "name": "Micky van de Ven",
+        "pos": "D",
+        "team": "TOT"
+      }
+    ],
+    "current": 64.36057968919593,
+    "deadline": null,
+    "gain": 2.274904853449911,
+    "start": [
+      {
+        "exp": 5.825196705466727,
+        "exp_play": 6.540740241422656,
+        "lock": null,
+        "name": "Phil Foden",
+        "pos": "M",
+        "team": "MCI"
+      },
+      {
+        "exp": 5.7564582810576495,
+        "exp_play": 6.463558267766297,
+        "lock": null,
+        "name": "Ethan Ampadu",
+        "pos": "D",
+        "team": "LEE"
+      },
+      {
+        "exp": 5.696465478680339,
+        "exp_play": 6.396196192879325,
+        "lock": null,
+        "name": "Kevin Schade",
+        "pos": "M",
+        "team": "BRF"
+      }
+    ],
+    "total": 66.63548454264584
+  },
+  "moves": [
+    {
+      "add": {
+        "exp": 6.609855850364197,
+        "exp_play": 7.421783733055265,
+        "lock": null,
+        "name": "Milan van Ewijk",
+        "pos": "D",
+        "team": "COV"
+      },
+      "attack": [
+        "Cody Gakpo"
+      ],
+      "deadline": "2026-11-04T18:30:00+01:00",
+      "drop": {
+        "exp": 2.1273353072474324,
+        "exp_play": 3.4560593017417833,
+        "lock": null,
+        "name": "Myles Lewis-Skelly",
+        "pos": "D",
+        "team": "ARS"
+      },
+      "gain": 0.9133903716838603,
+      "how": "bid",
+      "over": [
+        "Kevin Schade"
+      ]
+    },
+    {
+      "add": {
+        "exp": 6.098156636784286,
+        "exp_play": 6.847229463561581,
+        "lock": null,
+        "name": "David Affengruber",
+        "pos": "D",
+        "team": "FUL"
+      },
+      "attack": [
+        "Cody Gakpo"
+      ],
+      "deadline": "2026-11-04T18:30:00+01:00",
+      "drop": {
+        "exp": 4.940244176355388,
+        "exp_play": 5.547083733055266,
+        "lock": null,
+        "name": "Micky van de Ven",
+        "pos": "D",
+        "team": "TOT"
+      },
+      "gain": 0.3416983557266349,
+      "how": "bid",
+      "over": [
+        "Ethan Ampadu"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ The endpoint needs no sign-in, but every call carries the league's API key (FANT
 returns every team's roster with each player's slot (ACTIVE or RESERVE) for the current lineup period, which is the
 anchor the lineup rebuild walks back from (`kbp.ingest.lineup_log`) and the lineup the Next Opponent and Wire boards
 read. A pull is only as good as its timing: taken before a gameweek locks it
-is that gameweek's lineup as set, so `kbp pull-rosters` is meant to run every day, each pull overwriting the same
+is that gameweek's lineup as set, so `kbp pull-rosters` is meant to run often, each pull overwriting the same
 day's file, and the newest before the lock is the one that counts.
 
 A pull is checked before it is saved: every team the league knows is there, each fields eleven ACTIVE players, and
@@ -13,7 +13,7 @@ no player is on two rosters. A pull that fails the check is not saved.
 `daily` also keeps Fantrax's record of the gameweek just finished: its lineups after the end-of-week autosub batch
 (`final_rosters_gw<n>`, which the ingest turns back into the lineups the managers set) and its official scores
 (`final_matchups_gw<n>`). The batch runs about two hours after the week's last match and stat corrections count for
-six hours, so the finished week is pulled again every day while it is the latest one, and saved only when Fantrax's
+six hours, so the finished week is pulled again every time while it is the latest one, and saved only when Fantrax's
 record of it changed.
 
 It also keeps the waiver wire: getLeagueInfo lists every player's status (WW on waivers, FA free, T on a team), saved
@@ -205,14 +205,30 @@ def _settings(info: Mapping[str, Any] | None) -> dict[str, Any] | None:
     return None if info is None else {k: v for k, v in info.items() if k != "playerInfo"}
 
 
+def reported(pull_part: Callable[[], tuple[list[Path], list[str]]]) -> tuple[list[Path], list[str]]:
+    """One part of a pull, with a failed call turned into a problem like any other, so the parts after it still run."""
+    try:
+        return pull_part()
+    except FantraxRequestError as e:
+        return [], [str(e)]
+
+
 def daily(league: str, team_ids: TeamIds, api_dir: Path, day: date, get: Fetch = fetch) -> tuple[list[Path], list[str]]:
     """The day's run: the current lineups, the finished gameweek before them, and the waiver wire. (files saved,
-    problems found); a problem with one does not stop the others."""
-    path, found, period = _pull_current(league, team_ids, api_dir, day, get)
-    saved = [path] if path else []
+    problems found); a problem with one, a failed call included, does not stop the others. Only the finished gameweek
+    depends on another part: without the current lineups nothing says which gameweek has finished."""
+    period: int | None = None
+
+    def current() -> tuple[list[Path], list[str]]:
+        nonlocal period
+        path, found, period = _pull_current(league, team_ids, api_dir, day, get)
+        return [path] if path else [], found
+
+    saved, found = reported(current)
     if period and period > 1:
-        more, wrong = pull_final(league, team_ids, api_dir, day, period - 1, get)
+        finished = period - 1
+        more, wrong = reported(lambda: pull_final(league, team_ids, api_dir, day, finished, get))
         saved += more
-        found += [f"GW{period - 1} final: {w}" for w in wrong]
-    wire, wrong = pull_wire(league, api_dir, day, get)
+        found += [f"GW{finished} final: {w}" for w in wrong]
+    wire, wrong = reported(lambda: pull_wire(league, api_dir, day, get))
     return saved + wire, found + wrong

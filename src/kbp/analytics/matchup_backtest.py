@@ -57,13 +57,13 @@ def week_games(state: SeasonState, gw: int, rosters: Row, lg: League) -> tuple[l
     """(gameweek `gw`'s real games, each forecast from the season as it stood the week before and settled; the skill
     measured on that season)."""
     before = as_of(state, gw - 1)
-    wire = wire_board.compute(before, form_model.current_expectations(before), rosters)
+    wire = wire_board.compute(before, lg, form_model.current_expectations(before), rosters)
     if wire is None:
         return [], None
     scores = luck_tables.week_scores(before["matchups"])
     measured = skill.measure(scores)
     weight = float(measured["weight"]) if measured else 0.0
-    _squads, players, _unprojected, _offset = next_opponent.projected_squads(before, wire, scores, lg)
+    _squads, players, _unprojected, _extra = next_opponent.projected_squads(before, wire, scores, lg)
     label = gameweek.label(gw)
     out = []
     for m in state["matchups"].get(label, []):

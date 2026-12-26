@@ -118,7 +118,6 @@ def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
     assert (
         ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, {}) is None
     )  # nothing to learn from
-    assert ap.next_label("2026-27") == "2027-28" and ap.next_label("2099-00") == "2100-01"
 
 
 def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
@@ -188,7 +187,7 @@ def test_a_player_who_has_left_the_league_still_counts_in_his_season(tmp_path):
     )
     text = "PlayerID,Position,FPts,FP/G\nhere,M,101,5.05\ngone,F,252,9.69\nidle,D,0,0\n"
     (tmp_path / "players_2526.csv").write_text(text, encoding="utf-8")
-    lines = loaders.load_season_everybody("2526", tmp_path)
+    lines = loaders.load_season_everybody("2526", tmp_path, tmp_path / "stats_2627")
     assert lines["here"]["pts"] == 100 and lines["gone"] == {"pts": 252.0, "gp": 26.0, "pos": "F"}
     assert lines["idle"]["gp"] == 0 and loaders.load_season_everybody("1999", tmp_path) == {}
 
@@ -307,3 +306,24 @@ def test_next_season_facts_come_from_the_overrides_and_must_be_a_share(tmp_path)
     path.write_text("next_season:\n  - {player: A B, plays: 5}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="A B must be 0 to 1"):
         load_league(overrides_path=path)
+
+
+def test_a_past_auction_is_judged_without_its_own_prices():
+    """Deal the last draft's bids out the other way round: what could be known before it must not move."""
+    last = [d for d in DRAFTS if d["season"] == "2026-27"]
+    turned = [{**d, "bid": other["bid"]} for d, other in zip(last, reversed(last), strict=True)]
+    turned[0] = {**turned[0], "bid": turned[0]["bid"] + 900}  # and a price nobody had ever seen
+    turned[-1] = {**turned[-1], "bid": turned[-1]["bid"] - 900}  # for the same money in all
+    lines = [(s, p, 38) for s, p in PAST] + [("2026-27", CURRENT, 13)]
+    tests, ex = ap.past_cases(DRAFTS, lines, TEAMS), ap.examples(DRAFTS, SEASONS, TEAMS)
+    rest = [d for d in DRAFTS if d["season"] != "2026-27"]
+    honest, changed = (ap._seen_before(d, SEASONS, tests, ex, "2026-27", TEAMS) for d in (DRAFTS, rest + turned))
+    assert honest is not None and changed == honest
+
+
+def test_the_upside_is_the_average_of_the_seasons_a_player_could_have():
+    model = {"slope": 0.6, "shift": -9.0, "spread": 66.0}
+    margins = [-50.0, 0.0, 80.0, 200.0]
+    drawn = np.random.default_rng(0).normal(size=400_000) * model["spread"]
+    played = [np.maximum(model["shift"] + model["slope"] * m + drawn, 0).mean() for m in margins]
+    assert af.upside(margins, model) == pytest.approx(played, rel=0.01)

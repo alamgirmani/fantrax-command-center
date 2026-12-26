@@ -21,3 +21,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0011](0011-fixture-cycle-season-projection-and-next-opponent-report.md) | The fixed fixture cycle, the end-of-season projection and the next-opponent report | Accepted |
 | [0012](0012-forecast-log-and-opponent-lineup-habits.md) | Forecasts are logged before the games and scored after; the opponent's lineup habits adjust his projection | Accepted |
 | [0013](0013-fantraxs-final-record-decides-a-finished-week.md) | Fantrax's final record, when it exists, decides a finished week's score | Accepted |
+| [0014](0014-the-simulator-is-compared-with-python-and-pages-with-an-approved-text.md) | The simulator is compared with the Python it copies, and every page with an approved text | Accepted |

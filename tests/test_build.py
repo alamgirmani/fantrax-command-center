@@ -354,7 +354,7 @@ def test_run_checks_the_browser_on_every_build(monkeypatch):
     monkeypatch.setattr(build, "_fresh_state", lambda log, force=False: True)
     monkeypatch.setattr(build, "build_targets", lambda **_: {})
     monkeypatch.setattr(build, "stamp_shell", lambda: MANIFEST)
-    monkeypatch.setattr(build, "check_guards", lambda html, log=print: True)
+    monkeypatch.setattr(build, "check_guards", lambda html, log=print, waits=False: True)
     monkeypatch.setattr(build, "verify", lambda path: seen.append("browser") or True)
     build.write_atomic(build.SHELL_PATH, "<html></html>")
     assert build.run(tests=False, log=lambda *_: None) is True
@@ -414,10 +414,28 @@ def test_a_replay_gap_or_stale_input_refuses_the_build_and_deletes_old_cards(mon
     monkeypatch.setattr(build, "build_targets", lambda **_: pytest.fail("must not build on stale inputs"))
     lines: list[str] = []
     assert build.run(tests=False, verify_browser=False, log=lines.append) is False
-    assert any("REFUSED: stale inputs" in line for line in lines) and any("stopped at GW2" in line for line in lines)
+    assert any("REFUSED: stale or broken inputs" in line for line in lines) and any(
+        "stopped at GW2" in line for line in lines
+    )
     assert not build.DATA_OUT.exists() and not build.SHELL_PATH.exists()
     monkeypatch.setattr(build, "rebuild_state", lambda log=print, force=False: 9)
     monkeypatch.setattr(build, "freshness_problems", lambda through: ["GW10 is finished"])
     lines.clear()
     assert build.run(tests=False, verify_browser=False, log=lines.append) is False
     assert "    GW10 is finished" in lines
+
+
+def test_a_state_that_does_not_add_up_refuses_the_build_and_is_not_stored(monkeypatch, mutable_state, state):
+    from kbp import replay
+
+    assert build.broken_checks(state) == []
+    mutable_state["claim_pairs"][0]["addPid"] = None
+    monkeypatch.setattr(replay, "replay", lambda lg, **_: replay.Replay(mutable_state))
+    monkeypatch.setattr(build, "clean_outputs", lambda: None)
+    monkeypatch.setattr(
+        build, "build_targets", lambda **_: pytest.fail("must not build on a state that does not add up")
+    )
+    stored, lines = build.STATE_PATH.read_bytes(), []
+    assert build.run(tests=False, verify_browser=False, log=lines.append) is False
+    assert any(line.startswith("    every_logged_player_resolves_to_an_id: ") for line in lines)
+    assert build.STATE_PATH.read_bytes() == stored

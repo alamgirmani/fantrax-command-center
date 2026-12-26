@@ -3,6 +3,7 @@ KBP_ROOT before kbp is imported, so no test depends on the live repo data moving
 
 import copy
 import json
+import math
 import os
 import tarfile
 import tempfile
@@ -71,6 +72,14 @@ def board_data(season):
     return {name: json.loads(to_json(b.compute(season))) for name, b in BOARDS.items()}
 
 
+@pytest.fixture(scope="session")
+def page_boards():
+    """Every board of a real build, all of them full and the same on every computer (tests/make_page_boards.py)."""
+    from tests import make_page_boards
+
+    return make_page_boards.load()
+
+
 @pytest.fixture
 def mutable_state(state):
     return copy.deepcopy(state)
@@ -110,20 +119,70 @@ def settle_floats(obj):
     return obj
 
 
+def near(a, b):
+    """Whether two documents agree, numbers to a part in ten million or a millionth: a fit that searches for its answer
+    stops that close to it on one machine and another, which is coarser than the last-bit noise `settle_floats` absorbs."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(near(v, b[k]) for k, v in a.items())
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(near, a, b))
+    if isinstance(a, float) and isinstance(b, int | float) and not isinstance(b, bool):
+        return math.isclose(a, b, rel_tol=1e-7, abs_tol=1e-6)
+    return type(a) is type(b) and a == b
+
+
+def alike(a, b):
+    return settle_floats(a) == settle_floats(b)
+
+
+THIN_ABOVE = 12  # a list or table longer than this is thinned in a board's golden file
+THIN_KEEPS = 5
+
+
+def _numbers(obj):
+    """Every number anywhere in obj."""
+    if isinstance(obj, dict | list):
+        for v in obj.values() if isinstance(obj, dict) else obj:
+            yield from _numbers(v)
+    elif isinstance(obj, int | float) and not isinstance(obj, bool):
+        yield obj
+
+
+def thin(obj):
+    """obj small enough to review: a long list or table keeps THIN_KEEPS entries spread over it, with how many there are
+    and what all their numbers and their sizes add up to, so a changed number in an entry left out still shows. A dict
+    with plain values in it is one record, not a table, and keeps its fields."""
+    if not isinstance(obj, dict | list):
+        return obj
+    record = isinstance(obj, dict) and not all(isinstance(v, dict | list) for v in obj.values())
+    if record or len(obj) <= THIN_ABOVE:
+        return {k: thin(v) for k, v in obj.items()} if isinstance(obj, dict) else [thin(v) for v in obj]
+    keys = sorted(obj) if isinstance(obj, dict) else range(len(obj))
+    numbers = list(_numbers(obj))
+    return {
+        "entries": len(obj),
+        "sum": math.fsum(numbers),
+        "sum_of_sizes": math.fsum(map(abs, numbers)),
+        "kept": {str(keys[i * (len(keys) - 1) // (THIN_KEEPS - 1)]): thin(obj[keys[i * (len(keys) - 1) // (THIN_KEEPS - 1)]])
+                 for i in range(THIN_KEEPS)},
+    }  # fmt: skip
+
+
 @pytest.fixture
 def golden():
     """golden(name, obj): compare obj with tests/fixtures/golden/<name>.json, floats to GOLDEN_DIGITS
-    significant digits. A changed number fails with a diff you review; KBP_UPDATE_GOLDEN=1 rewrites the
-    file to approve it."""
+    significant digits. A changed number, or a missing file, fails; KBP_UPDATE_GOLDEN=1 rewrites the file to approve
+    it."""
 
-    def check(name, obj):
+    def check(name, obj, same=alike):
         path = GOLDEN / f"{name}.json"
         actual = json.loads(json.dumps(obj, sort_keys=True, default=str))
-        if os.environ.get("KBP_UPDATE_GOLDEN") or not path.exists():
+        if os.environ.get("KBP_UPDATE_GOLDEN"):
             path.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             return
+        assert path.exists(), f"no golden file {path.name}: write it with KBP_UPDATE_GOLDEN=1, review it and commit it"
         expected = json.loads(path.read_text(encoding="utf-8"))
-        assert settle_floats(actual) == settle_floats(expected), (
+        assert same(actual, expected), (
             f"{name} differs from golden; review the change, then rerun with KBP_UPDATE_GOLDEN=1"
         )
 

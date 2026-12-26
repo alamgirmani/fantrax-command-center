@@ -1,5 +1,7 @@
 """The shared charts (kbp.render.charts) and the script every page carries (templates/page.js)."""
 
+import itertools
+import random
 import re
 
 from kbp.analytics import behaviour_board as bb
@@ -14,13 +16,37 @@ def test_bars_ranges_and_pairs_draw_what_the_rows_say():
     assert "A&amp;B: 4.0" in html and "none" not in html and html.count("ch-row me") == 1
     assert "left:33.3%;width:66.7%" in html and 'ch-bar down" style="left:0.0%;width:33.3%' in html  # one shared zero
     band = charts.ranges(ROWS, "n", "w.lo", "v", "w.hi", "T")
-    assert "most likely 1 to 6" in band and band.count("ch-band") == 2
+    assert "most likely 1 to 6" in band and band.count("ch-band") == 2 and "ch-likely" not in band
+    inner = charts.ranges(ROWS, "n", "w.lo", "v", "w.hi", "T", likely=("v", "w.hi"))
+    assert "4 to 6 half the time, 1 to 6 four times in five" in inner and inner.count("ch-likely") == 2
     two = [{"n": "x", "a": 2.0, "b": 5.0}]
     assert ">+3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T")
     assert ">-3.0<" in charts.pairs(two, "n", "a", "b", ("a", "b"), "T", lead=True)
     assert ">+0<" in charts.pairs([{"n": "x", "a": 2.2, "b": 2.0}], "n", "a", "b", ("a", "b"), "T", fmt="0")  # never -0
     split = charts.shares([{"n": "g", "x": 0.95, "y": 0.05}], "n", [("x", "win"), ("y", "loss")], "T")
     assert ">95%<" in split and ">5%<" not in split and "loss 5%" in split  # too thin for its number: pointing tells it
+
+
+def test_labels_are_moved_apart_whatever_the_rounding():
+    """Ten heights that round a hair under CLOSE once moved: a label was then moved to the same place for ever."""
+    rng = random.Random(0)
+    for _ in range(300):
+        spots = [
+            (round(rng.uniform(46, 400), 1) + 8, round(rng.uniform(14, 268), 1) + 4, f"Player {i}") for i in range(14)
+        ]
+        heights = charts._apart(spots)
+        for (x, _, one), (z, _, other) in itertools.combinations(spots, 2):
+            wide = 7 * len(one) + 12
+            assert abs(x - z) >= wide - 7 or abs(heights[one] - heights[other]) > charts.CLOSE - 1e-5
+
+
+def test_one_point_is_drawn():
+    """The first gameweek of a season: one value each way, and still an axis to put it on."""
+    html = charts.lines([{"name": "Me", "points": [(1, 3)]}], "gameweek", "points", "T", user="Me")
+    assert html.count("ch-point") == 1 and "nan" not in html
+    for v in (0.0, 1.0, 3.0, 87.25):
+        ticks = charts._ticks(v, v)
+        assert len(ticks) >= 2 and ticks[0] <= v <= ticks[-1]
 
 
 def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():

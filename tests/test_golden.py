@@ -19,4 +19,4 @@ def test_the_gw9_boards_match_their_goldens(state, players, lg, golden):
     # wire board gw9
     from kbp.analytics import wire_board
 
-    golden("wire_board_gw9", wire_board.board(state))
+    golden("wire_board_gw9", wire_board.board(state, lg))

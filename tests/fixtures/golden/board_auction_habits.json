@@ -1,0 +1,984 @@
+{
+  "auctions": {
+    "2024-25": {
+      "early": 0.7919177228339913,
+      "least": 0.18888888888888888,
+      "sold": 180
+    },
+    "2025-26": {
+      "early": 0.8357588357588358,
+      "least": 0.14193548387096774,
+      "sold": 155
+    },
+    "2026-27": {
+      "early": 0.8272670549084858,
+      "least": 0.15555555555555556,
+      "sold": 180
+    }
+  },
+  "managers": [
+    {
+      "back": {
+        "again": 1,
+        "sold": 10
+      },
+      "clubs": [
+        {
+          "club": "MUN",
+          "drafts": 2,
+          "players": 8
+        },
+        {
+          "club": "ARS",
+          "drafts": 2,
+          "players": 6
+        },
+        {
+          "club": "LIV",
+          "drafts": 2,
+          "players": 4
+        }
+      ],
+      "drafts": {
+        "2025-26": {
+          "n": 18,
+          "small": 3,
+          "spent": 854.0,
+          "stars": [
+            {
+              "bid": 300.0,
+              "name": "Benjamin Sesko"
+            },
+            {
+              "bid": 233.0,
+              "name": "Ollie Watkins"
+            },
+            {
+              "bid": 49.0,
+              "name": "Yankuba Minteh"
+            }
+          ],
+          "top": 0.6814988290398126
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 3,
+          "spent": 885.0,
+          "stars": [
+            {
+              "bid": 304.0,
+              "name": "Florian Wirtz"
+            },
+            {
+              "bid": 252.0,
+              "name": "Dominik Szoboszlai"
+            },
+            {
+              "bid": 105.0,
+              "name": "Youri Tielemans"
+            }
+          ],
+          "top": 0.7468926553672316
+        }
+      },
+      "manager": "Building Contrect",
+      "path": "short"
+    },
+    {
+      "back": {
+        "again": 4,
+        "sold": 15
+      },
+      "clubs": [
+        {
+          "club": "MUN",
+          "drafts": 3,
+          "players": 13
+        },
+        {
+          "club": "LIV",
+          "drafts": 3,
+          "players": 9
+        },
+        {
+          "club": "MCI",
+          "drafts": 3,
+          "players": 8
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 0,
+          "spent": 850.0,
+          "stars": [
+            {
+              "bid": 140.0,
+              "name": "Gabriel Martinelli"
+            },
+            {
+              "bid": 127.0,
+              "name": "Rasmus Hojlund"
+            },
+            {
+              "bid": 126.0,
+              "name": "Jeremy Doku"
+            }
+          ],
+          "top": 0.4623529411764706
+        },
+        "2025-26": {
+          "n": 18,
+          "small": 6,
+          "spent": 997.0,
+          "stars": [
+            {
+              "bid": 406.0,
+              "name": "Bruno Fernandes"
+            },
+            {
+              "bid": 232.0,
+              "name": "Alexander Isak"
+            },
+            {
+              "bid": 117.0,
+              "name": "Jeremie Frimpong"
+            }
+          ],
+          "top": 0.757271815446339
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 1,
+          "spent": 999.0,
+          "stars": [
+            {
+              "bid": 241.0,
+              "name": "Jeremy Doku"
+            },
+            {
+              "bid": 110.0,
+              "name": "Cody Gakpo"
+            },
+            {
+              "bid": 106.0,
+              "name": "Enzo Fernandez"
+            }
+          ],
+          "top": 0.4574574574574575
+        }
+      },
+      "manager": "Emperors United",
+      "path": "swings"
+    },
+    {
+      "back": {
+        "again": 2,
+        "sold": 16
+      },
+      "clubs": [
+        {
+          "club": "TOT",
+          "drafts": 3,
+          "players": 9
+        },
+        {
+          "club": "BHA",
+          "drafts": 3,
+          "players": 4
+        },
+        {
+          "club": "CRY",
+          "drafts": 3,
+          "players": 4
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 0,
+          "spent": 844.0,
+          "stars": [
+            {
+              "bid": 271.0,
+              "name": "Kevin De Bruyne"
+            },
+            {
+              "bid": 97.0,
+              "name": "Bernardo Silva"
+            },
+            {
+              "bid": 81.0,
+              "name": "Darwin Nunez"
+            }
+          ],
+          "top": 0.5319905213270142
+        },
+        "2025-26": {
+          "n": 13,
+          "small": 2,
+          "spent": 998.0,
+          "stars": [
+            {
+              "bid": 501.0,
+              "name": "Cole Palmer"
+            },
+            {
+              "bid": 201.0,
+              "name": "Eberechi Eze"
+            },
+            {
+              "bid": 159.0,
+              "name": "Cody Gakpo"
+            }
+          ],
+          "top": 0.8627254509018036
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 5,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 237.0,
+              "name": "Matheus Cunha"
+            },
+            {
+              "bid": 150.0,
+              "name": "Bruno Guimaraes"
+            },
+            {
+              "bid": 148.0,
+              "name": "Mohammed Kudus"
+            }
+          ],
+          "top": 0.535
+        }
+      },
+      "manager": "Feviquick 11",
+      "path": "swings"
+    },
+    {
+      "back": {
+        "again": 2,
+        "sold": 14
+      },
+      "clubs": [
+        {
+          "club": "ARS",
+          "drafts": 3,
+          "players": 6
+        },
+        {
+          "club": "NEW",
+          "drafts": 3,
+          "players": 6
+        },
+        {
+          "club": "EVE",
+          "drafts": 3,
+          "players": 4
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 11,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 262.0,
+              "name": "Trent Alexander-Arnold"
+            },
+            {
+              "bid": 252.0,
+              "name": "Martin Odegaard"
+            },
+            {
+              "bid": 252.0,
+              "name": "Phil Foden"
+            }
+          ],
+          "top": 0.766
+        },
+        "2025-26": {
+          "n": 13,
+          "small": 6,
+          "spent": 991.0,
+          "stars": [
+            {
+              "bid": 348.0,
+              "name": "Viktor Gyokeres"
+            },
+            {
+              "bid": 170.0,
+              "name": "Daniel Munoz"
+            },
+            {
+              "bid": 158.0,
+              "name": "Phil Foden"
+            }
+          ],
+          "top": 0.6821392532795156
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 3,
+          "spent": 867.0,
+          "stars": [
+            {
+              "bid": 288.0,
+              "name": "Cole Palmer"
+            },
+            {
+              "bid": 180.0,
+              "name": "Martin Odegaard"
+            },
+            {
+              "bid": 70.0,
+              "name": "Elliot Anderson"
+            }
+          ],
+          "top": 0.6205305651672434
+        }
+      },
+      "manager": "Goal Digger's XI",
+      "path": "less"
+    },
+    {
+      "back": {
+        "again": 1,
+        "sold": 17
+      },
+      "clubs": [
+        {
+          "club": "EVE",
+          "drafts": 3,
+          "players": 5
+        },
+        {
+          "club": "MUN",
+          "drafts": 3,
+          "players": 5
+        },
+        {
+          "club": "LIV",
+          "drafts": 3,
+          "players": 4
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 0,
+          "spent": 982.0,
+          "stars": [
+            {
+              "bid": 155.0,
+              "name": "Dominic Solanke"
+            },
+            {
+              "bid": 135.0,
+              "name": "Anthony Gordon"
+            },
+            {
+              "bid": 110.0,
+              "name": "Morgan Gibbs-White"
+            }
+          ],
+          "top": 0.4073319755600815
+        },
+        "2025-26": {
+          "n": 11,
+          "small": 1,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 455.0,
+              "name": "Mohamed Salah"
+            },
+            {
+              "bid": 275.0,
+              "name": "Matheus Cunha"
+            },
+            {
+              "bid": 99.0,
+              "name": "Anthony Elanga"
+            }
+          ],
+          "top": 0.829
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 5,
+          "spent": 999.0,
+          "stars": [
+            {
+              "bid": 273.0,
+              "name": "Rayan Cherki"
+            },
+            {
+              "bid": 202.0,
+              "name": "Morgan Gibbs-White"
+            },
+            {
+              "bid": 139.0,
+              "name": "Patrick Dorgu"
+            }
+          ],
+          "top": 0.6146146146146146
+        }
+      },
+      "manager": "Grey Wardens",
+      "path": "swings"
+    },
+    {
+      "back": {
+        "again": 6,
+        "sold": 22
+      },
+      "clubs": [
+        {
+          "club": "CHE",
+          "drafts": 3,
+          "players": 12
+        },
+        {
+          "club": "AVL",
+          "drafts": 2,
+          "players": 5
+        },
+        {
+          "club": "MCI",
+          "drafts": 2,
+          "players": 5
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 6,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 320.0,
+              "name": "Cole Palmer"
+            },
+            {
+              "bid": 220.0,
+              "name": "Kai Havertz"
+            },
+            {
+              "bid": 160.0,
+              "name": "Alexander Isak"
+            }
+          ],
+          "top": 0.7
+        },
+        "2025-26": {
+          "n": 17,
+          "small": 5,
+          "spent": 999.0,
+          "stars": [
+            {
+              "bid": 310.0,
+              "name": "Florian Wirtz"
+            },
+            {
+              "bid": 170.0,
+              "name": "Morgan Gibbs-White"
+            },
+            {
+              "bid": 169.0,
+              "name": "Joao Pedro"
+            }
+          ],
+          "top": 0.6496496496496497
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 8,
+          "spent": 992.0,
+          "stars": [
+            {
+              "bid": 398.0,
+              "name": "Joao Pedro"
+            },
+            {
+              "bid": 220.0,
+              "name": "Morgan Rogers"
+            },
+            {
+              "bid": 140.0,
+              "name": "Igor Thiago"
+            }
+          ],
+          "top": 0.7641129032258065
+        }
+      },
+      "manager": "Masters xi",
+      "path": "steady"
+    },
+    {
+      "back": {
+        "again": 5,
+        "sold": 24
+      },
+      "clubs": [
+        {
+          "club": "MUN",
+          "drafts": 3,
+          "players": 8
+        },
+        {
+          "club": "AVL",
+          "drafts": 3,
+          "players": 5
+        },
+        {
+          "club": "BRF",
+          "drafts": 3,
+          "players": 5
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 4,
+          "spent": 986.0,
+          "stars": [
+            {
+              "bid": 351.0,
+              "name": "Bukayo Saka"
+            },
+            {
+              "bid": 144.0,
+              "name": "Marcus Rashford"
+            },
+            {
+              "bid": 111.0,
+              "name": "Pedro Porro"
+            }
+          ],
+          "top": 0.6146044624746451
+        },
+        "2025-26": {
+          "n": 18,
+          "small": 4,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 266.0,
+              "name": "Bryan Mbeumo"
+            },
+            {
+              "bid": 211.0,
+              "name": "Martin Odegaard"
+            },
+            {
+              "bid": 183.0,
+              "name": "Amad Diallo"
+            }
+          ],
+          "top": 0.66
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 3,
+          "spent": 961.0,
+          "stars": [
+            {
+              "bid": 400.0,
+              "name": "Bukayo Saka"
+            },
+            {
+              "bid": 252.0,
+              "name": "Bryan Mbeumo"
+            },
+            {
+              "bid": 71.0,
+              "name": "Amad Diallo"
+            }
+          ],
+          "top": 0.7523413111342352
+        }
+      },
+      "manager": "Pontifex \u269c\ufe0f",
+      "path": "more"
+    },
+    {
+      "back": {
+        "again": 3,
+        "sold": 17
+      },
+      "clubs": [
+        {
+          "club": "ARS",
+          "drafts": 3,
+          "players": 7
+        },
+        {
+          "club": "CHE",
+          "drafts": 3,
+          "players": 6
+        },
+        {
+          "club": "LIV",
+          "drafts": 3,
+          "players": 5
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 4,
+          "spent": 968.0,
+          "stars": [
+            {
+              "bid": 277.0,
+              "name": "Mohamed Salah"
+            },
+            {
+              "bid": 201.0,
+              "name": "Eberechi Eze"
+            },
+            {
+              "bid": 182.0,
+              "name": "Christopher Nkunku"
+            }
+          ],
+          "top": 0.6818181818181818
+        },
+        "2025-26": {
+          "n": 18,
+          "small": 2,
+          "spent": 799.0,
+          "stars": [
+            {
+              "bid": 187.0,
+              "name": "Hugo Ekitike"
+            },
+            {
+              "bid": 132.0,
+              "name": "Omar Marmoush"
+            },
+            {
+              "bid": 75.0,
+              "name": "Kaoru Mitoma"
+            }
+          ],
+          "top": 0.493116395494368
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 2,
+          "spent": 922.0,
+          "stars": [
+            {
+              "bid": 250.0,
+              "name": "Alexander Isak"
+            },
+            {
+              "bid": 168.0,
+              "name": "Christos Tzolis"
+            },
+            {
+              "bid": 136.0,
+              "name": "Rayan"
+            }
+          ],
+          "top": 0.6008676789587852
+        }
+      },
+      "manager": "Red Pichu1117",
+      "path": "mixed"
+    },
+    {
+      "back": {
+        "again": 3,
+        "sold": 18
+      },
+      "clubs": [
+        {
+          "club": "ARS",
+          "drafts": 3,
+          "players": 10
+        },
+        {
+          "club": "AVL",
+          "drafts": 3,
+          "players": 4
+        },
+        {
+          "club": "MUN",
+          "drafts": 2,
+          "players": 4
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 1,
+          "spent": 997.0,
+          "stars": [
+            {
+              "bid": 260.0,
+              "name": "Son Heung-Min"
+            },
+            {
+              "bid": 235.0,
+              "name": "Ollie Watkins"
+            },
+            {
+              "bid": 99.0,
+              "name": "Alejandro Garnacho"
+            }
+          ],
+          "top": 0.5957873620862588
+        },
+        "2025-26": {
+          "n": 11,
+          "small": 0,
+          "spent": 995.0,
+          "stars": [
+            {
+              "bid": 405.0,
+              "name": "Bukayo Saka"
+            },
+            {
+              "bid": 315.0,
+              "name": "Erling Haaland"
+            },
+            {
+              "bid": 75.0,
+              "name": "Enzo Fernandez"
+            }
+          ],
+          "top": 0.7989949748743719
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 3,
+          "spent": 991.0,
+          "stars": [
+            {
+              "bid": 465.0,
+              "name": "Erling Haaland"
+            },
+            {
+              "bid": 200.0,
+              "name": "Gabriel Magalhaes"
+            },
+            {
+              "bid": 65.0,
+              "name": "Adrien Truffert"
+            }
+          ],
+          "top": 0.7366296670030272
+        }
+      },
+      "manager": "Sutta_Vada_London",
+      "path": "mixed"
+    },
+    {
+      "back": {
+        "again": 2,
+        "sold": 21
+      },
+      "clubs": [
+        {
+          "club": "TOT",
+          "drafts": 3,
+          "players": 7
+        },
+        {
+          "club": "MCI",
+          "drafts": 3,
+          "players": 6
+        },
+        {
+          "club": "BOU",
+          "drafts": 3,
+          "players": 3
+        }
+      ],
+      "drafts": {
+        "2024-25": {
+          "n": 18,
+          "small": 10,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 400.0,
+              "name": "Erling Haaland"
+            },
+            {
+              "bid": 150.0,
+              "name": "James Maddison"
+            },
+            {
+              "bid": 136.0,
+              "name": "Ivan Toney"
+            }
+          ],
+          "top": 0.686
+        },
+        "2025-26": {
+          "n": 18,
+          "small": 0,
+          "spent": 987.0,
+          "stars": [
+            {
+              "bid": 147.0,
+              "name": "Mohammed Kudus"
+            },
+            {
+              "bid": 130.0,
+              "name": "Pedro Neto"
+            },
+            {
+              "bid": 126.0,
+              "name": "Dominik Szoboszlai"
+            }
+          ],
+          "top": 0.4083080040526849
+        },
+        "2026-27": {
+          "n": 18,
+          "small": 6,
+          "spent": 1000.0,
+          "stars": [
+            {
+              "bid": 476.0,
+              "name": "Bruno Fernandes"
+            },
+            {
+              "bid": 302.0,
+              "name": "Antoine Semenyo"
+            },
+            {
+              "bid": 125.0,
+              "name": "Daniel Munoz"
+            }
+          ],
+          "top": 0.903
+        }
+      },
+      "manager": "TrustTheProcessFC",
+      "path": "swings"
+    }
+  ],
+  "seasons": [
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "small": 2,
+  "stability": [
+    {
+      "habit": "Clubs they buy from",
+      "pairs": [
+        {
+          "chance": 0.009,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.2523496211790858,
+          "to": "2025-26"
+        },
+        {
+          "chance": 0.0245,
+          "from": "2025-26",
+          "managers": 10,
+          "match": 0.16652039934490592,
+          "to": "2026-27"
+        },
+        {
+          "chance": 0.0975,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.15375384491284796,
+          "to": "2026-27"
+        }
+      ]
+    },
+    {
+      "habit": "Money by position",
+      "pairs": [
+        {
+          "chance": 0.742,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.10351095363698455,
+          "to": "2025-26"
+        },
+        {
+          "chance": 0.576,
+          "from": "2025-26",
+          "managers": 10,
+          "match": -0.17964912235616284,
+          "to": "2026-27"
+        },
+        {
+          "chance": 0.023,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.6478927266193911,
+          "to": "2026-27"
+        }
+      ]
+    },
+    {
+      "habit": "Money on their 3 dearest",
+      "pairs": [
+        {
+          "chance": 0.053,
+          "from": "2024-25",
+          "managers": 9,
+          "match": -0.6508116964641231,
+          "to": "2025-26"
+        },
+        {
+          "chance": 0.088,
+          "from": "2025-26",
+          "managers": 10,
+          "match": -0.5700161431889907,
+          "to": "2026-27"
+        },
+        {
+          "chance": 0.1605,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.5109368280877151,
+          "to": "2026-27"
+        }
+      ]
+    },
+    {
+      "habit": "Players for $2 or less",
+      "pairs": [
+        {
+          "chance": 0.4495,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.28200791174669554,
+          "to": "2025-26"
+        },
+        {
+          "chance": 0.6375,
+          "from": "2025-26",
+          "managers": 10,
+          "match": -0.16958905473080912,
+          "to": "2026-27"
+        },
+        {
+          "chance": 0.5015,
+          "from": "2024-25",
+          "managers": 9,
+          "match": 0.2685108067705273,
+          "to": "2026-27"
+        }
+      ]
+    }
+  ],
+  "top": 3
+}

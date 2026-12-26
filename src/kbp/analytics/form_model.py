@@ -163,6 +163,9 @@ def tune(rows: pd.DataFrame, positions: Iterable[str] = ("D", "M", "F")) -> dict
     return best
 
 
+type Expectations = tuple[pd.DataFrame, dict[str, dict[str, float]], int]  # the players, the tuning, the last week
+
+
 def origins_for(df: pd.DataFrame) -> range:
     """The forecast origins to score: from GW3 (enough games to have a form) to the last gameweek with a next week
     to score against, so the test window grows with the season."""
@@ -170,7 +173,10 @@ def origins_for(df: pd.DataFrame) -> range:
 
 
 def nested_cv(df: pd.DataFrame, origins: Iterable[int] | None = None) -> pd.DataFrame:
+    """Every origin's next week, predicted by the model tuned on the other origins; empty with fewer than two."""
     rows = build_eval_frame(df, origins_for(df) if origins is None else origins)
+    if len(rows) < 2:
+        return pd.DataFrame()
     out = []
     for i, (f, base) in enumerate(rows):
         train = [r for j, r in enumerate(rows) if j != i]
@@ -220,13 +226,14 @@ def holdout_gains(df: pd.DataFrame, origins: Sequence[int] | None = None) -> Row
     }
 
 
-def current_expectations(
-    state: SeasonState, origins: Sequence[int] | None = None
-) -> tuple[pd.DataFrame, dict[str, dict[str, float]], int]:
-    """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player."""
+def current_expectations(state: SeasonState, origins: Sequence[int] | None = None) -> Expectations | None:
+    """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player. None before
+    GW4: the model is tuned on weeks that have a week after them, from GW3 on."""
     df = prepared(weekly_rows(state))
     last = int(df.gw.max())
     origins = origins or origins_for(df)
+    if not origins:
+        return None
     rows = build_eval_frame(df, origins)
     prm = tune(rows)
     f = features(df, last)
@@ -246,21 +253,6 @@ def current_expectations(
 
 
 # ---------------------------------------------------------------- club tests
-
-
-def club_tests(df: pd.DataFrame, fx: Fixtures, seed: int = 0) -> Row:
-    """Do clubs and their players move together, and does club form predict player points?"""
-    cr = club_results(df, fx)
-    P = teammate_residuals(df)
-    out = _teammate_correlation(P, np.random.default_rng(seed))
-    out["swing"] = _result_swing(P, cr)
-    out["persist"] = _club_persistence(df, cr)
-    out["club_feat"] = _club_feature_gain(df, fx, cr)
-    out["pre_rank_r"] = _preseason_rank_corr(cr)
-    out["table"] = (
-        cr.groupby("club").agg(P=("pts", "sum"), GF=("GF", "sum"), GA=("GA", "sum")).sort_values("P", ascending=False)
-    )
-    return out
 
 
 LINE_GROUPS: Final = (("D+G", ("D", "G")), ("M+F", ("M", "F")))  # keepers and defenders share clean sheets
@@ -293,59 +285,6 @@ def pair_corr(fr: pd.DataFrame, by: Any) -> float:
         num += (r.sum() ** 2 - (r**2).sum()) / (n * (n - 1))
         den += (r**2).mean()
     return num / den if den else 0.0
-
-
-def _teammate_correlation(P: pd.DataFrame, rng: np.random.Generator) -> Row:
-    """Teammates' same-week deviations (after removing each player's own mean) against a null where the club
-    labels are shuffled within each gameweek. {co_<group>: (observed, null mean, null sd)}."""
-    out = {}
-    for name, poss in LINE_GROUPS:
-        sub = P[P.pos.isin(poss)].copy()
-        nulls = []
-        for _ in range(60):
-            sub["fake"] = sub.groupby("gw")["team"].transform(lambda x: rng.permutation(x.values))
-            nulls.append(pair_corr(sub, "fake"))
-        out["co_" + name] = (pair_corr(sub, "team"), float(np.mean(nulls)), float(np.std(nulls)))
-    return out
-
-
-def _result_swing(P: pd.DataFrame, cr: pd.DataFrame) -> Row:
-    """Mean deviation by position when the club wins / loses."""
-    m = P.merge(cr[["club", "gw", "pts"]], left_on=["team", "gw"], right_on=["club", "gw"])
-    return {
-        p: (float(m[(m.pos == p) & (m.pts == 3)].res.mean()), float(m[(m.pos == p) & (m.pts == 0)].res.mean()))
-        for p in "DMFG"
-    }
-
-
-_PERSIST_COLUMNS = (
-    ("pts", "Points"),
-    ("GF", "Goals for"),
-    ("GA", "Goals against"),
-    ("KP", "Key passes"),
-    ("TkW", "Tackles won"),
-    ("AER", "Aerials won"),
-    ("CLR", "Clearances"),
-)
-
-
-def _club_persistence(df: pd.DataFrame, cr: pd.DataFrame) -> dict[str, tuple[float, float]]:
-    """Odd- vs even-gameweek correlation of each club metric, with the Spearman-Brown full-length value."""
-    vol = (
-        df[df.pos != "G"]
-        .groupby(["team", "gw"])[["SOT", "KP", "TkW", "CLR", "AER"]]
-        .sum()
-        .reset_index()
-        .rename(columns={"team": "club"})
-    )
-    c = cr.merge(vol, on=["club", "gw"])
-    pers = {}
-    for col, lab in _PERSIST_COLUMNS:
-        a = c[c.gw % 2 == 1].groupby("club")[col].mean()
-        b = c[c.gw % 2 == 0].groupby("club")[col].mean()
-        r = float(np.corrcoef(a, b.reindex(a.index))[0, 1])
-        pers[lab] = (r, 2 * r / (1 + r))
-    return pers
 
 
 def _club_feature_records(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> pd.DataFrame:
@@ -390,10 +329,13 @@ def _club_feature_records(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> p
     return pd.DataFrame(recs)
 
 
-def _club_feature_gain(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> Row:
+def club_form_gain(df: pd.DataFrame, fx: Fixtures) -> dict[str, tuple[float, float]] | None:
     """Out of sample (leave one origin week out): per position, (rmse of the plain model's miss, rmse after
-    adding own/opponent club form and home advantage)."""
-    X = _club_feature_records(df, fx, cr)
+    adding own/opponent club form and home advantage). None with fewer than two origins: each week is asked of the
+    others."""
+    if len(origins_for(df)) < 2:
+        return None
+    X = _club_feature_records(df, fx, club_results(df, fx))
     gain = {}
     for p in ("D", "M", "F"):
         S = X[X.pos == p]
@@ -406,16 +348,3 @@ def _club_feature_gain(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> Row:
             pr[te.index] = np.c_[np.ones(len(te)), te[["own", "opp", "home"]].values] @ b
         gain[p] = (float(np.sqrt((S.y**2).mean())), float(np.sqrt(((S.y - pr) ** 2).mean())))
     return gain
-
-
-def _preseason_rank_corr(cr: pd.DataFrame) -> float | None:
-    """Correlation between a club's pre-season projected rank and its live points; None when unavailable."""
-    try:
-        pj = loaders.load_projections().groupby("Team").teamRank.first()
-    except (OSError, ValueError):
-        return None
-    pts = cr.groupby("club").pts.sum()
-    ranks = pj.reindex(pts.index).dropna()
-    if len(ranks) < 3:
-        return None
-    return float(np.corrcoef(ranks, pts.reindex(ranks.index))[0, 1])

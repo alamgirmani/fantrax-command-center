@@ -35,13 +35,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from kbp import read_guard
+from kbp import paths, read_guard, season_name
 from kbp.analytics.season import Season
 from kbp.boards import BOARDS, Board, to_json
-from kbp.guards import check_guards
+from kbp.guards import check_guards, may_wait
 from kbp.ingest import loaders
 from kbp.paths import API_DIR, BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
-from kbp.records import Log, Manifest
+from kbp.records import Log, Manifest, SeasonState
 from kbp.render import command_center
 from kbp.render.command_center import publishable
 from kbp.verify import verify
@@ -157,8 +157,8 @@ COMMON_DATA = [
     "requirements.lock",
     "config/**/*",
     "data/reference/**/*",
-    "data/raw/2026-27/*.csv",
-    "data/raw/2026-27/*.json",
+    f"data/raw/{paths.SEASON}/*.csv",
+    f"data/raw/{paths.SEASON}/*.json",
 ]
 
 DATA_OUT = BUILD / "data"
@@ -236,7 +236,9 @@ def _tab_fn(modname: str, needs: Sequence[str]) -> Callable[[], str]:
 
 
 def _shell_fn() -> str:
-    path = command_center.build(out_path=CORE)
+    from kbp import league
+
+    path = command_center.build(league.LEAGUE, out_path=CORE)
     return Path(path).read_text(encoding="utf-8")
 
 
@@ -262,7 +264,7 @@ def targets() -> list[Target]:
             CORE,
             "kbp.render.command_center",
             _shell_fn,
-            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js"],
+            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js", "config/league.yaml"],
             after=[t.name for t in ts if t.name.startswith("tab:")],
         )
     )
@@ -362,7 +364,7 @@ def missing_week_problem(through_gw: int, finished: int | None) -> str | None:
     n = finished
     return (
         f"GW{n} is finished on Fantrax but the stats stop at GW{through_gw}. Export the Players stats "
-        f"(outfield.csv, goalkeepers.csv; with claims, trades and standings) to data/raw/2026-27/gw{n:02d}/."
+        f"(outfield.csv, goalkeepers.csv; with claims, trades and standings) to data/raw/{paths.SEASON}/gw{n:02d}/."
     )
 
 
@@ -374,11 +376,25 @@ def fold_seed() -> str:
     return hash_inputs([*module_closure("kbp.replay"), *replay.fold_files()])
 
 
+CORRECTION = 10.0  # points a team's season total may be off by late stat corrections; a table a week old is off by a week's score, 44 or more so far
+
+
+def broken_checks(state: SeasonState) -> list[str]:
+    """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape and
+    still be wrong, and only setting the files against each other shows it. The league table may be a few points off: a
+    stat corrected after the standings were exported (GW3 of 2026-27, 3.25 points) is right again in the next export."""
+    from kbp import invariants, league
+
+    found = invariants.run_all(state, league.LEAGUE, points_off=CORRECTION)
+    return [f"{name}: {'; '.join(problems[:3])}" for name, problems in found.items() if problems]
+
+
 def rebuild_state(log: Log = print, force: bool = False) -> int:
     """Bring the state every card reads up to the newest week in data/raw: resume from the newest checkpoint whose
     chain still matches the inputs and fold only the weeks after it (`force`: drop the checkpoints, fold from GW1).
-    Returns the last gameweek in the state. A gap stops the build: weeks after it would be silently missing."""
-    from kbp import league, replay
+    Returns the last gameweek in the state. A gap stops the build: weeks after it would be silently missing. So does
+    a state that does not add up, before it replaces the stored one."""
+    from kbp import invariants, league, replay
     from kbp.ingest import state_io
 
     if force:
@@ -386,6 +402,10 @@ def rebuild_state(log: Log = print, force: bool = False) -> int:
     result = replay.replay(league.LEAGUE, checkpoints=CHECKPOINTS, seed=fold_seed())
     if result.stopped_at:
         raise StaleInputs([f"the replay stopped at {result.stopped_at}: {result.reason}"])
+    if broken := broken_checks(result.state):
+        raise StaleInputs(broken)
+    for off in invariants.matchups_tie_to_standings(result.state):
+        log(f"  WARNING: {off}: a late stat correction, or an old standings export; the next export should agree")
     state_io.save_state(result.state, STATE_PATH)
     start = f"from the {result.resumed_from} checkpoint" if result.resumed_from else "from GW1"
     folded = ", ".join(result.folded) or "nothing new"
@@ -394,7 +414,8 @@ def rebuild_state(log: Log = print, force: bool = False) -> int:
 
 
 class StaleInputs(Exception):
-    """Inputs that stop short of what Fantrax has already played; each item says which file to supply."""
+    """Inputs that stop short of what Fantrax has already played, or do not add up; each item says what to supply or
+    what is wrong."""
 
     def __init__(self, problems: list[str]):
         super().__init__("; ".join(problems))
@@ -402,8 +423,12 @@ class StaleInputs(Exception):
 
 
 def freshness_problems(through_gw: int) -> list[str]:
-    """Every input that would make a card describe an older week than the one Fantrax is on."""
-    found = [missing_week_problem(through_gw, finished_gw()), stale_lock_warning(loaders.roster_lock_gw(), through_gw)]
+    """Every input that would make a card describe an older week than the one Fantrax is on. After the last gameweek there
+    is no coming lineup to ask for."""
+    found = [
+        missing_week_problem(through_gw, finished_gw()),
+        None if through_gw >= _season_gws() else stale_lock_warning(loaders.roster_lock_gw(), through_gw),
+    ]
     return [p.strip().removeprefix("WARNING: ") for p in found if p]
 
 
@@ -535,16 +560,48 @@ def _log_stale_inputs(through_gw: int, log: Log) -> None:
         log(stale)
 
 
+def missing_for_season() -> list[str]:
+    """What must be on file before the season config/league.yaml names can be built, and is not (docs/new-season.md)."""
+    last = season_name.code(season_name.before(paths.SEASON))
+    wanted = [
+        *(paths.REFERENCE / f"{kind}_{last}.csv" for kind in ("players", "claims")),
+        *(paths.PAST_STATS / f"{kind}_{last}.csv" for kind in ("outfield", "gk")),
+        paths.PROJECTIONS,
+        paths.START_ROSTERS,
+        paths.FREE_AGENT_POOL,
+        paths.START_PLAYERS,
+    ]
+    found = [f.relative_to(ROOT).as_posix() for f in wanted if not f.is_file()]
+    if not list(paths.RAW_SEASON.glob("gw[0-9]*")):
+        found.append(f"data/raw/{paths.SEASON}/gw01/ (the first gameweek's exports)")
+    return found
+
+
+def _season_gws() -> int:
+    from kbp import league
+
+    return league.LEAGUE.season_gws
+
+
+def _season_ready(log: Log) -> bool:
+    missing = missing_for_season()
+    if missing:
+        log(f"=== build REFUSED: {paths.SEASON} is not set up; see docs/new-season.md. Missing: ===")
+        for name in missing:
+            log(f"    {name}")
+    return not missing
+
+
 def _fresh_state(log: Log, force: bool = False) -> bool:
-    """Replay the state and check the inputs reach the gameweek Fantrax is on. False (with the reasons logged)
-    when a card would be built on stale data; the earlier outputs are deleted too, so none is left to mislead."""
+    """Replay the state, check the inputs reach the gameweek Fantrax is on and that they add up. False (with the reasons
+    logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to mislead."""
     try:
         through = rebuild_state(log, force=force)
         if problems := freshness_problems(through):
             raise StaleInputs(problems)
     except StaleInputs as e:
         clean_outputs()
-        log("=== build REFUSED: stale inputs; no card is built on them ===")
+        log("=== build REFUSED: stale or broken inputs; no card is built on them ===")
         for p in e.problems:
             log(f"    {p}")
         return False
@@ -558,7 +615,7 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     if tests and not run_tests(log, force=force):
         log("=== tests FAILED; nothing built ===")
         return False
-    if not _fresh_state(log, force=force):
+    if not _season_ready(log) or not _fresh_state(log, force=force):
         return False
     try:
         build_targets(log=log, force=force)
@@ -568,7 +625,7 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     m = stamp_shell()
     log(f"  {footer_line(m).replace('&middot;', '-')}")
     _log_stale_inputs(m["through_gw"], log)
-    ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log)
+    ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log, waits=may_wait(m["through_gw"], _season_gws()))
     if verify_browser:
         ok = verify(SHELL_PATH) and ok
     log("=== build OK ===" if ok else "=== build FAILED verification; do not deliver this file ===")

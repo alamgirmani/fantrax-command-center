@@ -1,0 +1,65 @@
+Edge Lab · tests re-run on every rebuild · live through GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, GW9, GW10, GW11, GW12, GW13, GW14, GW15, GW16
+Emperors United — what the data can and cannot tell us
+What a point is worth
+What a real edge over an opponent does to one head-to-head and to the 22 weeks left. One team swings ±22.3 points from week to week, so a small edge pays slowly.
+| Edge over opponent | Win chance | Extra wins to season end
+| +5 pts / week | 56% | +1.4
+| +10 pts / week | 62% | +2.7
+| +15 pts / week | 68% | +4.0
+Where outfield points come from — what repeats and what is luck
+Each category's per-game rate, odd gameweeks vs even gameweeks, for every outfielder with 3+ games in each half, measured inside each position so that role differences (defenders vs forwards) do not pose as skill (r = how well one half predicts the other). Share = portion of all category points (in absolute terms) this category carries. Categories that repeat are role and volume: buy them. Categories that do not are events: do not pay for last week's. Goals repeat at r 0.11 and yellow cards at r 0.14. About 46% of points sit in categories that repeat and 13% in ones that do not.
+How well a player's odd weeks tell his even weeks (r)
+Clearances0.78
+Aerials won0.75
+Goals against while on field (mostly tracks minutes played)0.72
+Dribbles won0.60
+Key passes0.59
+Accurate crosses0.54
+Dispossessed0.48
+Interceptions0.44
+Clean sheets (on field)0.42
+Tackles won0.38
+Shots on target0.35
+Assists0.32
+Yellow cards0.14
+Goals0.11
+| Category | Share of points | Repeat r | Read
+| Key passes | 16% | 0.59 | [good] repeats
+| Goals | 10% | 0.11 | [bad] mostly luck
+| Aerials won | 10% | 0.75 | [good] repeats
+| Goals against while on field (mostly tracks minutes played) | 9% | 0.72 | [good] repeats
+... 9 more rows
+| Accurate crosses | 2% | 0.54 | [good] repeats
+What a slot is worth — dual-position players and positions
+Fantrax scores a player by the slot he fills, not his own position. A D/M player earns a defender's clean-sheet, goal, clearance and aerial points only in a D slot: across 22 D/M players with 5+ appearances he scored +2.5 points an appearance more at D than at M, better at D for 100% of them. An M/F player gains +0.3 at M over F (82% of 55). The Managers tab shows who has lost points this way.
+Your dual-position players (points an appearance at the first slot minus the second): Ethan Ampadu D/M +3.8 (16 apps); Justin Kluivert M/F +0.6 (13 apps); Cody Gakpo M/F +0.6 (10 apps); Jeremy Doku M/F +0.2 (12 apps).
+| Position (regulars, 8+ apps) | Points an appearance | Spread (sd) | Blank (1 pt or fewer) | Haul (15+) | Appearances
+| G | 7.1 | 7.2 | 20% | 16% | 306
+| D | 6.0 | 6.9 | 28% | 12% | 1,577
+| M | 6.3 | 6.7 | 23% | 11% | 1,995
+| F | 5.6 | 7.1 | 35% | 11% | 565
+What predicts next week — and who will play
+Error is the typical miss in points on a player-week (3925 player-weeks, each scored only with data from before it). The raw season average is worse than ignoring the player: with a handful of games it is mostly noise. The fix is not a shorter window but shrinkage toward the position average, plus the pre-season model while games are few. The current model beats the position average by 0.34 points (95% interval 0.24 to 0.46) and the old pre-season blend by -0.01 (-0.04 to 0.02); it explains about 10% of the variance in single scores. Keepers: nothing beats the keeper average.
+| Predictor of next gameweek's score | Miss, all | D | M | F | G
+| Position average (ignore the player) | 6.82 | 6.86 | 6.66 | 6.98 | 7.25
+| Last game only | 8.58 | 8.77 | 8.15 | 8.59 | 10.13
+| Last 3 games, raw | 7.14 | 7.26 | 6.84 | 7.17 | 8.17
+| Season average, raw | 6.75 | 6.85 | 6.47 | 6.88 | 7.51
+... 2 more rows
+| Current model (pre-season + games, repeatable vs event split) | 6.48 | 6.58 | 6.19 | 6.66 | 7.25
+Adding his club's form, the opponent's and the venue changes the miss to 6.56 from 6.57 for defenders, 6.21 from 6.21 for midfielders, 6.66 from 6.69 for forwards (a simpler model, tested the same way): no clear help, so it is left out.
+For players with 6+ appearances, one who played last week plays the next 88% of the time; one who missed last week plays the next only 44% of the time (5,610 week pairs). Fantrax shows no minutes, so a missed week is the earliest warning there is: start the alternative unless you know why he missed.
+On your roster and missed GW16: Benjamin Sesko (F, 4 apps).
+Which line decides matches?
+Each game's official margin split into the points gap at keeper, defence, midfield and attack (76 games where both stored lineups, after autosubs, reproduce the official scores). Share is how much of the difference between winning and losing that line carries; the four add up to about 100%. Midfield carries the most, 45% (90% interval 33% to 57%), and the side that won that line won the game 74% of the time. A line with a small share is one where the two sides usually score about the same, so money spent there buys little difference; spend where the gaps are.
+Share of the winning margin, with its 90% range
+Goalkeeper7%
+Defence36%
+Midfield45%
+Attack14%
+| Line | Share of the margin | 90% interval | Won the line, won the game | Typical gap (sd, pts)
+| Goalkeeper | 7% | 2% to 12% | 58% | 9.0
+| Defence | 36% | 26% to 46% | 58% | 22.5
+| Midfield | 45% | 33% to 57% | 74% | 25.6
+| Attack | 14% | 4% to 24% | 55% | 17.3
+Tested at GW9 and not adopted: splitting every player score into stable and luck components and predicting next week from the stable part. Out of sample (origins GW4-GW8) it improved RMSE only from 6.21 to 6.15 (interval includes zero), so no buy/sell list is built on it. A single player-week is about 98% unexplained by anything in these exports.

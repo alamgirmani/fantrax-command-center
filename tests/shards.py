@@ -7,12 +7,14 @@ from collections.abc import Iterable
 # Each CI group prints its slowest tests: refresh these when one group runs well behind the others.
 DEFAULT = 2
 SECONDS = {
-    "cards": 145,
+    "cards": 152,
     "test_build.py": 140,
     "test_replay.py": 107,
     "test_weekly.py": 63,
     "test_matchup_backtest.py": 51,
     "test_cli.py": 48,
+    "test_first_weeks.py": 40,
+    "test_simulator.py": 18,
     "test_state.py": 35,
     "test_forecasts.py": 19,
     "test_migrations.py": 19,

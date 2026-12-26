@@ -1,0 +1,108 @@
+{
+  "calibration": [
+    {
+      "bands": [
+        {
+          "forecast": 0.517,
+          "games": 9,
+          "hi": 0.55,
+          "lo": 0.5,
+          "won": 0.333
+        },
+        {
+          "forecast": 0.558,
+          "games": 1,
+          "hi": 0.65,
+          "lo": 0.55,
+          "won": 0.0
+        }
+      ],
+      "method": "players"
+    },
+    {
+      "bands": [
+        {
+          "forecast": 0.505,
+          "games": 8,
+          "hi": 0.55,
+          "lo": 0.5,
+          "won": 0.375
+        },
+        {
+          "forecast": 0.653,
+          "games": 2,
+          "hi": 1.0,
+          "lo": 0.65,
+          "won": 0.0
+        }
+      ],
+      "method": "history"
+    }
+  ],
+  "coin_flip_brier": 0.25,
+  "games": 10,
+  "methods": [
+    {
+      "brier": 0.2705,
+      "called": 10,
+      "gap": 0.0205,
+      "gap_hi": 0.0329,
+      "gap_lo": 0.0092,
+      "method": "players",
+      "right": 3
+    },
+    {
+      "brier": 0.3438,
+      "called": 10,
+      "gap": 0.0938,
+      "gap_hi": 0.1348,
+      "gap_lo": 0.0494,
+      "method": "players_raw",
+      "right": 2
+    },
+    {
+      "brier": 0.2873,
+      "called": 5,
+      "gap": 0.0373,
+      "gap_hi": 0.075,
+      "gap_lo": 0.0019,
+      "method": "history",
+      "right": 2
+    },
+    {
+      "brier": 0.3741,
+      "called": 10,
+      "gap": 0.1241,
+      "gap_hi": 0.2469,
+      "gap_lo": 0.0156,
+      "method": "history_raw",
+      "right": 5
+    }
+  ],
+  "skill": [
+    {
+      "between_sd": 11.23,
+      "central_weight": 0.5841,
+      "gw": "GW7",
+      "noise_sd": 17.75,
+      "skill_low": 5.0,
+      "skill_sd": 8.59,
+      "weeks": 6,
+      "weight": 0.3224
+    },
+    {
+      "between_sd": 6.01,
+      "central_weight": 0.0,
+      "gw": "GW9",
+      "noise_sd": 19.96,
+      "skill_low": 0.0,
+      "skill_sd": 0.0,
+      "weeks": 8,
+      "weight": 0.0
+    }
+  ],
+  "weeks": [
+    "GW7",
+    "GW9"
+  ]
+}

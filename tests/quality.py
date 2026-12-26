@@ -2,6 +2,7 @@
 
 import ast
 import collections
+import importlib.util
 import json
 import subprocess
 import sys
@@ -12,7 +13,17 @@ PKG = SRC / "kbp"
 BASELINE = Path(__file__).resolve().parent / "quality_baseline.json"
 
 # Lower layers never import higher ones.
-LAYERS = {"paths": 0, "league": 0, "gameweek": 0, "records": 0, "ingest": 1, "domain": 2, "analytics": 3, "render": 4}
+LAYERS = {
+    "season_name": 0,
+    "paths": 0,
+    "league": 0,
+    "gameweek": 0,
+    "records": 0,
+    "ingest": 1,
+    "domain": 2,
+    "analytics": 3,
+    "render": 4,
+}
 TOP = 5  # orchestration: build, cli, weekly, guards, verify, invariants
 
 
@@ -92,14 +103,20 @@ def import_cycles():
     return _cycles(_import_graph())
 
 
+def tool_output(tool, *args, findings):
+    """What a checker prints. It exits 0 when clean and `findings` when it found something; anything else (it is not
+    installed, or it crashed) raises, because no output would otherwise read as nothing found."""
+    if importlib.util.find_spec(tool) is None:
+        raise RuntimeError(f"{tool} is not installed: pip install -r requirements.lock")
+    r = subprocess.run([sys.executable, "-m", tool, *args], capture_output=True, text=True, check=False)
+    if r.returncode not in (0, findings):
+        raise RuntimeError(f"{tool} exited {r.returncode}: {(r.stderr or r.stdout)[-500:]}")
+    return r.stdout
+
+
 def ruff_counts():
-    r = subprocess.run(
-        [sys.executable, "-m", "ruff", "check", str(PKG), str(Path(__file__).parent), "--output-format", "json"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return dict(sorted(collections.Counter(d["code"] for d in json.loads(r.stdout or "[]")).items()))
+    out = tool_output("ruff", "check", str(PKG), str(Path(__file__).parent), "--output-format", "json", findings=1)
+    return dict(sorted(collections.Counter(d["code"] for d in json.loads(out)).items()))
 
 
 def _code_lines(node):
@@ -172,13 +189,8 @@ def unspecified_encodings(roots=None):
 
 
 def dead_code():
-    r = subprocess.run(
-        [sys.executable, "-m", "vulture", str(PKG), "--min-confidence", "80"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return [ln for ln in r.stdout.splitlines() if ln.strip()]
+    out = tool_output("vulture", str(PKG), "--min-confidence", "80", findings=3)
+    return [ln for ln in out.splitlines() if ln.strip()]
 
 
 ENTRY_POINTS = {"build_page", "main"}  # called by name from the build graph / console script

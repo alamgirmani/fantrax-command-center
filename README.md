@@ -41,14 +41,17 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 - No function above radon grade B (cyclomatic complexity 10) and none over 60 lines of code. A hard limit, not a
   ratchet: split the function.
 - Layering, an acyclic import graph, no dead code, and analytics modules never open a file themselves.
-- Golden files pin every board's numbers: `KBP_UPDATE_GOLDEN=1 pytest` approves an intended change.
+- Golden files pin every board's numbers: `KBP_UPDATE_GOLDEN=1 pytest` approves an intended change. A board without one
+  fails (`tests/test_board_goldens.py`), and so does a missing file. Long tables are pinned by a few rows and their sums.
+- The backtests are tested for look-ahead: rewriting the weeks after a forecast must not move it.
+- A checker that is missing or crashes fails its gate; silence is never read as nothing found.
 - Property tests (Hypothesis) state what must hold for any input; `HYPOTHESIS_PROFILE=deep` runs 3000 examples each.
 - Mutation testing (`mutmut run`, then `python tests/mutation_gate.py`) of the league rules and the lineup rebuild
   runs weekly in CI, not in the normal suite.
 - Dependencies are locked (`requirements.lock`) and audited (`pip-audit`); CI installs from the lock.
 - `python -m tests.quality` re-baselines the lint and layering ratchets after a genuine improvement.
 
-How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
+A new season: `docs/new-season.md`. How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
 `CONTRIBUTING.md`. What changed: `CHANGELOG.md`.
 
 ## Weekly cycle
@@ -62,6 +65,8 @@ kbp ingest GW10      # fold the week into data/state (validated, atomic, previou
 kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
 kbp auction-report   # the report on an auction, as a page and a PDF: the league's last one from Fantrax, --season 2025-26 for a past one, --league ID for a mock
+                     # an export that is not the file it should be is refused by name: last week's saved again, cut short,
+                     #   a scored column missing, a sign-in page (kbp.ingest.export_checks)
 kbp build            # pytest -> fold new weeks -> rebuild changed cards -> regression guards -> browser check
                      #   (--force: ignore checkpoints and stamps, fold from GW1, rebuild everything)
 kbp replay           # rebuild the state from data/raw alone and list every difference from the live state

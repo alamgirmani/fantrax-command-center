@@ -1,8 +1,8 @@
 """Wire Board: best unowned players ranked by REPEATABLE points, and what each
-would add to Emperors United's expected XI. Self-recomputing from:
+would add to the user team's expected XI. Self-recomputing from:
   - the season state (cumulative per-GW player stats)
-  - data/raw/2026-27/api/rosters_gw*.json (latest = who is owned, EU lineup)
-  - data/raw/2026-27/api/wire_status_*.json (latest = which unowned players are on
+  - data/raw/<season>/api/rosters_gw*.json (latest = who is owned, the lineup)
+  - data/raw/<season>/api/wire_status_*.json (latest = which unowned players are on
     waivers (Thu clear) vs free agents)
   - scoring_rules.json (league weights)
 Method is the Edge Lab's: categories that repeat (tackles, key passes,
@@ -28,14 +28,16 @@ from kbp.analytics import form_model
 from kbp.analytics.form_data import weekly_rows
 from kbp.domain.rules import stat_weight
 from kbp.ingest import loaders
-from kbp.records import Row, SeasonState
+from kbp.ingest.fantrax_api import manager_of
+from kbp.league import League
+from kbp.records import Manager, Row, SeasonState
 
-ME = "Emperors United"
 STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
 type Cum = dict[str, dict[str, Any]]  # pid -> {name, team, pos, c: {gw: (FPts, GP, raw)}}
 
 MAXPOS = {"D": 5, "M": 5, "F": 3}
 OUTFIELD = 10
+MIN_GAIN = 0.1  # expected points a week; a smaller gain prints as +0.0 and is not worth a move
 FLEX = frozenset("MF")  # a player eligible for both may fill either slot
 
 
@@ -128,16 +130,24 @@ def _attach_expectations(rows: Mapping[str, Row], fx_: pd.DataFrame) -> None:
             r["exp"] = r["exp_play"] * r["p_play"]
 
 
-def _owner(pid: str, owned: Mapping[str, tuple[str, str]], waivers: Container[str]) -> str:
+def _attach_owners(rows: Mapping[str, Row], owned: Mapping[str, tuple[Manager, str]], snapshot: Row) -> None:
+    for pid, r in rows.items():
+        r["owner"] = _owner(pid, owned, snapshot["ww"])
+        r["clears"] = snapshot["ww_clear"].get(pid)
+
+
+def _owner(pid: str, owned: Mapping[str, tuple[Manager, str]], waivers: Container[str]) -> str:
     """Whose roster a player is on: a manager's name, "WW" (on waivers) or "FA"."""
     if pid in owned:
         return owned[pid][0]
     return "WW" if pid in waivers else "FA"
 
 
-def _owned_by(snapshot: Mapping[str, Any]) -> dict[str, tuple[str, str]]:
-    """{player id: (manager's team name, roster status)} for everyone on a roster in the snapshot."""
-    return {r["id"]: (t["teamName"], r["status"]) for t in snapshot["rosters"].values() for r in t["rosterItems"]}
+def _owned_by(snapshot: Mapping[str, Any], lg: League) -> dict[str, tuple[Manager, str]]:
+    """{player id: (manager, roster status)} for everyone on a roster in the snapshot."""
+    return {
+        r["id"]: (manager_of(k, t, lg), r["status"]) for k, t in snapshot["rosters"].items() for r in t["rosterItems"]
+    }
 
 
 def _gk_mean(rows: Mapping[str, Row]) -> float:
@@ -165,25 +175,27 @@ def file_date(name: str) -> str:
     return _first_match(r"\d{4}-\d{2}-\d{2}", name)
 
 
-def compute(state: SeasonState, expectations: Any = None, snapshot: Row | None = None) -> Row | None:
+def compute(state: SeasonState, lg: League, expectations: Any = None, snapshot: Row | None = None) -> Row | None:
     """The board's rows. `snapshot` (who is owned) defaults to the newest roster lock and wire pull; a past week's
     rosters can be passed instead, to see the league as it stood then."""
     snapshot = snapshot or loaders.load_wire_snapshot()
     if snapshot is None or not state.get("player_weeks"):
         return None
-    owned = _owned_by(snapshot)
+    told = expectations or form_model.current_expectations(state)
+    if told is None:
+        return None
+    owned = _owned_by(snapshot, lg)
     cum = _cum(state)
     last = _last_week(cum)
     rules = loaders.load_scoring_rules()
     rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in cum.items()}
-    fx_, _prm, form_through = expectations or form_model.current_expectations(state)
+    fx_, _prm, form_through = told
     _attach_expectations(rows, fx_)
-    for pid, r in rows.items():
-        r["owner"] = _owner(pid, owned, snapshot["ww"])
-        r["clears"] = snapshot["ww_clear"].get(pid)
+    _attach_owners(rows, owned, snapshot)
     return {
         "rows": rows,
-        "me": [rows[p] for p, v in owned.items() if v[0] == ME and p in rows],
+        "user": lg.user_team,
+        "me": [rows[p] for p, v in owned.items() if v[0] == lg.user_team and p in rows],
         "owned": owned,
         "last": last,
         "form_through": form_through,  # the form model only sees single gameweeks; short of `last` after a skip
@@ -233,20 +245,6 @@ def lock_is_current(d: Row) -> bool:
     return lock is not None and wire is not None and lock.group(0) >= wire.group(0)
 
 
-def _current_lock_total(d: Row) -> float:
-    """Expected points of the lineup as currently locked (ACTIVE slots), on the same basis as the best XI."""
-    rows = d["rows"]
-    return sum(
-        rows[p]["exp"]
-        for p, v in d["owned"].items()
-        if v[0] == ME and v[1] == "ACTIVE" and p in rows and rows[p]["exp"] is not None and rows[p]["pos"] in MAXPOS
-    )
-
-
-def _lock_total_if_current(d: Row) -> float | None:
-    return _current_lock_total(d) if lock_is_current(d) else None
-
-
 def _row(r: Row) -> Row:
     return {
         "name": r["name"],
@@ -266,32 +264,35 @@ def _row(r: Row) -> Row:
     }
 
 
-def board(state: SeasonState, expectations: Any = None) -> Row | None:
+def _best_add(pool: Sequence[Row]) -> Row | None:
+    """The unowned player who lifts the best XI most, or None when nobody does by MIN_GAIN."""
+    top = max(pool, key=lambda r: r["lift"], default=None)
+    return _row(top) if top and top["lift"] >= MIN_GAIN else None
+
+
+def board(state: SeasonState, lg: League, expectations: Any = None) -> Row | None:
     """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
-    Emperors United's best XI. None until a roster lock and a wire-status pull exist."""
-    d = compute(state, expectations)
+    the user team's best XI. None until a roster lock and a wire-status pull exist."""
+    d = compute(state, lg, expectations)
     if not d:
         return None
     base, xi = best_xi(d["me"])
     pool = candidates(d["rows"])
     for r in pool:
         r["lift"] = best_xi(d["me"] + [r])[0] - base
-    top = max(pool, key=lambda r: r["lift"], default=None)
     tables = {
         pos: [_row(r) for r in sorted((r for r in pool if r["pos"] == pos), key=lambda r: -r["exp"])[:n]]
         for pos, n in TOP_N.items()
     }
     df = form_model.prepared(weekly_rows(state))
     return {
-        "team": ME,
+        "team": lg.user_team,
         "max_per_position": MAXPOS,
         "play_chance": [{"appearances": k, "p": v} for k, v in sorted(form_model.p_play_table(df).items())],
         "holdout": form_model.holdout_gains(df),
         "wire_date": file_date(d["wire_file"]),
         "lineup_gw": _first_match(r"gw\d+", d["rosters_file"]).upper(),
-        "best_xi_total": base,
-        "current_lock_total": _lock_total_if_current(d),
-        "best_add": _row(top) if top else None,
+        "best_add": _best_add(pool),
         "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in drop_room(d["me"], xi)],
         "tables": tables,
     }

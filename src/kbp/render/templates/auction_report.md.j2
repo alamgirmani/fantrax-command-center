@@ -17,7 +17,7 @@ These are chances, not places: one squad's luck is larger than the gaps between 
 
 | Manager | All gave, points a week | Best eleven gave | Spent | Best buy | Worst buy |
 |---|---|---|---|---|---|
-{% for s in r.back %}| {{ s.manager }} | {{ s["all"] | fmt0 }} | {{ s.eleven | fmt0 }} | {{ s.spent | money }} | {{ s.best[0].name }} {{ s.best[0].bid | money }} ({{ s.best[0].gave | f1 }}) | {% if s.worst %}{{ s.worst[0].name }} {{ s.worst[0].bid | money }} ({{ s.worst[0].gave | f1 }}){% endif %} |
+{% for s in r.back %}| {{ s.manager }} | {{ s["all"] | fmt0 }} | {{ s.eleven | fmt0 }} | {{ s.spent | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }} ({{ s.best[0].gave | f1 }}){% endif %} | {% if s.worst %}{{ s.worst[0].name }} {{ s.worst[0].bid | money }} ({{ s.worst[0].gave | f1 }}){% endif %} |
 {% endfor %}
 {% endif %}
 {% endautoescape %}

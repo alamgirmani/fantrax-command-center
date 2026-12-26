@@ -3,7 +3,8 @@ protected here so it cannot come back unnoticed."""
 
 import re
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
+from html import unescape
 
 from kbp.records import Log
 
@@ -165,6 +166,14 @@ REGRESSION_GUARD = [
         "Misses &mdash; bids that lost",
         "cut outright 2026-09-30 -- genuine duplicate of Bias Map's canonical build_bidloss_card(), which also covers the repeat-rival tell this card never had",
     ),
+    (
+        "Club and player &mdash; do they move together, and can you use it?",
+        "cut outright 2026-12-26 (user: fix the repeats) -- it found nothing usable in advance; its one test that matters is a line under 'What predicts next week'",
+    ),
+    (
+        "Both win chances keep",
+        "cut outright 2026-12-26 (user: fix the repeats) -- how much of a gap is skill is explained once, on League Tables",
+    ),
 ]
 
 UNIQUE_CARD_TITLES = [
@@ -182,7 +191,6 @@ UNIQUE_CARD_TITLES = [
     "Where outfield points come from &mdash; what repeats and what is luck",
     "What a slot is worth &mdash; dual-position players and positions",
     "What predicts next week &mdash; and who will play",
-    "Club and player &mdash; do they move together, and can you use it?",
     "Which line decides matches?",
     # League Tables
     "The tables after any gameweek",
@@ -212,6 +220,21 @@ UNIQUE_CARD_TITLES = [
 ]
 
 
+FULL_FROM = (
+    10  # every card has what it needs once each pairing has been played (nine weeks of ten managers) and one more
+)
+
+
+def may_wait(through_gw: int, season_gws: int) -> bool:
+    """Whether a card may say what it waits for instead of being drawn: early in a season, and once it is over."""
+    return through_gw < FULL_FROM or through_gw >= season_gws
+
+
+def _waiting(html: str) -> set[str]:
+    """The titles of the cards the page says are still to come (templates/waiting.html.j2)."""
+    return {unescape(t) for told in re.findall(r'data-waiting="([^"]*)"', html) for t in told.split("|")}
+
+
 def _regression_ok(html: str, log: Log) -> bool:
     ok = True
     for forbidden, note in REGRESSION_GUARD:
@@ -221,12 +244,17 @@ def _regression_ok(html: str, log: Log) -> bool:
     return ok
 
 
-def _titles_ok(seen: Mapping[str, int], log: Log) -> bool:
+def _missing(seen: Collection[str], waiting: Collection[str]) -> list[str]:
+    """The cards that are neither on the page nor named as still to come."""
+    return [t for t in UNIQUE_CARD_TITLES if t not in seen and unescape(t) not in waiting]
+
+
+def _titles_ok(seen: Mapping[str, int], waiting: Collection[str], log: Log) -> bool:
     ok = True
     if dupes := {t: n for t, n in seen.items() if n > 1}:
         log(f"FAIL (unique-title guard): duplicate <h2> titles found: {dupes}")
         ok = False
-    if missing := [t for t in UNIQUE_CARD_TITLES if t not in seen]:
+    if missing := _missing(seen, waiting):
         log(f"FAIL (unique-title guard): expected titles not found in rebuilt shell: {missing}")
         ok = False
     if unexpected := [t for t in seen if t not in UNIQUE_CARD_TITLES]:
@@ -236,15 +264,18 @@ def _titles_ok(seen: Mapping[str, int], log: Log) -> bool:
     return ok
 
 
-def check_guards(html: str, log: Log = print) -> bool:
+def check_guards(html: str, log: Log = print, waits: bool = False) -> bool:
     """Regression-string guard + unique-card-title guard. Reads the just-
     rebuilt shell and fails loudly (returns False, reasons sent to `log`) rather
     than silently, per house-rules.md rule #7 -- a cut card or reverted bug
-    fix is protected here so it can't come back unnoticed."""
+    fix is protected here so it can't come back unnoticed. With `waits` (see `may_wait`) a card may be named as still to come instead."""
+    waiting = _waiting(html) if waits else set()
     seen = Counter(re.findall(r"<h2>(.*?)</h2>", html, re.S))
     regression_ok = _regression_ok(html, log)
-    titles_ok = _titles_ok(seen, log)
+    titles_ok = _titles_ok(seen, waiting, log)
     ok = regression_ok and titles_ok
     if ok:
+        if waiting:
+            log(f"  {len(waiting)} card(s) still to come: {'; '.join(sorted(waiting))}")
         log(f"  guards clean ({len(seen)} unique titles, {len(REGRESSION_GUARD)} regression strings checked)")
     return ok

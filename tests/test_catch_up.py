@@ -212,7 +212,7 @@ def test_a_week_after_a_gap_is_never_read_as_one_gameweek(caught_up):
     assert weekly._is_single_week(state, "GW20")  # not loaded: nothing to refuse
 
     # the wire board says how far the form model sees
-    board = wire_board.compute(caught_up)
+    board = wire_board.compute(caught_up, _lg())
     if board is not None:  # needs the wire snapshot the repo may not carry
         assert board["last"] == 12 and board["form_through"] == 9
 

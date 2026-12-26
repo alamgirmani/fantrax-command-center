@@ -26,28 +26,14 @@
 {% endfor %}
 </tbody></table></div>
     </div>
-    <p class="card-sub" style="margin-top:6px;">From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. <b>Does it work?</b> Priced sale by sale, learning from the other draft only:{% for t in g.tested %} in {{ t.season }} it missed by ${{ t.miss | fmt0 }} on average against ${{ t.old_miss | fmt0 }} for the expected price set before the auction{% if t.stars[0] is not none %}, and put the $150+ players at ${{ t.stars[1] | fmt0 }} when they cost ${{ t.stars[0] | fmt0 }} (expected price: ${{ t.stars[2] | fmt0 }}){% endif %}{{ ';' if not loop.last else '.' }}{% endfor %} The money left in the room, a past owner and club loyalty were tried too and told nothing more about the price.</p>
-    <p class="card-sub">Below, <b>went for</b> is the middle price over the {{ sim.sims }} auctions and where four in five fell. The last columns are the price if he is named at that pick with nobody better to come.</p>
-    {{ ranges(sim.going[:20], "name", "low", "middle", "high", "What the dearest went for in the simulated auctions", fmt="$") }}
-    <div style="overflow:auto;max-height:520px;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th class="num">Points a week</th><th class="num">Fair</th><th class="num">Rung</th><th class="num">Went for</th><th class="num">Range</th><th class="num">Usual pick</th>{% for n in sim.moments %}<th class="num">Pick {{ n }}</th>{% endfor %}</tr></thead><tbody>
-{% for r in sim.going %}
-<tr><td>{{ r.name }}</td><td>{{ r.pos }}</td><td class="num">{{ r.week | f1 }}</td><td class="num">${{ r.fair | fmt0 }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num"><b>${{ r.middle | fmt0 }}</b></td><td class="num">${{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num">{{ r.pick | fmt0 }}</td>{% for a in r.at %}<td class="num">${{ a | fmt0 }}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-    <details style="margin-top:8px;font-size:13px;"><summary>One auction, pick by pick</summary>
-    <p class="card-sub">The first {{ sim.script | length }} sales of one of the auctions played, as an example. It is one roll of the dice, not a forecast.</p>
-    <div style="overflow:auto;max-height:420px;"><table class="data-table"><thead><tr><th class="num">Pick</th><th>Player</th><th>Pos</th><th>Bought by</th><th class="num">Price</th><th class="num">Fair</th><th class="num">Money left in the room</th></tr></thead><tbody>
-{% for s in sim.script %}
-<tr{{ s.manager | user_row(user) }}><td class="num">{{ s.pick }}</td><td>{{ s.name or 'a new signing' }}</td><td>{{ s.pos }}</td><td>{{ s.manager }}</td><td class="num"><b>${{ s.bid | fmt0 }}</b></td><td class="num">{% if s.fair is none %}&mdash;{% else %}${{ s.fair | fmt0 }}{% endif %}</td><td class="num">${{ s.left | fmt0 }}</td></tr>
-{% endfor %}
-</tbody></table></div></details>
+    <p class="card-sub" style="margin-top:6px;">From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. <b>Does it work?</b> Priced sale by sale, learning from the other drafts only:{% for t in g.tested %} in {{ t.season }} it missed by ${{ t.miss | fmt0 }} on average against ${{ t.old_miss | fmt0 }} for the expected price set before the auction{% if t.stars[0] is not none %}, and put the $150+ players at ${{ t.stars[1] | fmt0 }} when they cost ${{ t.stars[0] | fmt0 }} (expected price: ${{ t.stars[2] | fmt0 }}){% endif %}{{ ';' if not loop.last else '.' }}{% endfor %} The price also falls with every manager who can no longer pay it, and for the best few left it leans on what the room still has. How far prices had already run ahead was tried too and told nothing more. What each player should go for is in the price list above.</p>
 {% endif %}
 
     <h3 style="font-size:14px;margin:14px 0 4px;">Where habits lead each manager</h3>
-    <p class="card-sub">The dearest players of each likely squad, no player on two of them. The dollars are where four prices in five fall: the range is wide because a price needs two bidders, and a player only one manager wants goes for $1. The percentage is the chance that this manager gets him.</p>
+    <p class="card-sub">The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th style="min-width:110px;">Leans towards</th><th style="min-width:420px;">Likely core</th></tr></thead><tbody>
 {% for m in sim.likely %}
-<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}</td><td>{% for x in m.pulls.clubs + m.pulls.pos %}{{ names.get(x, x) }}{{ ', ' if not loop.last }}{% else %}&mdash;{% endfor %}</td><td style="font-weight:400;">{% for c in m.core %}<b>{{ c.name }}</b> <span class="muted">${{ c.low | fmt0 }}&ndash;{{ c.high | fmt0 }}, {{ c.odds | pct0 }}</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>
+<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}</td><td>{% for x in m.pulls.clubs + m.pulls.pos %}{{ names.get(x, x) }}{{ ', ' if not loop.last }}{% else %}&mdash;{% endfor %}</td><td style="font-weight:400;">{% for c in m.core %}<b>{{ c.name }}</b> <span class="muted">{{ c.odds | pct0 }}</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}

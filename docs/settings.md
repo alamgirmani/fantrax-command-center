@@ -83,6 +83,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 32 | Weight of his longer record in how often he plays | 30% | tested |
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
+| 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |

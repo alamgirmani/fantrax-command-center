@@ -9,6 +9,7 @@ import pytest
 
 from kbp import weekly
 from kbp.ingest import fantrax_api, lineup_log, state_io
+from kbp.ingest.export_checks import ExportError
 from kbp.paths import API_DIR, STATE_PATH
 
 
@@ -132,16 +133,24 @@ def test_team_roster_csv_becomes_the_starting_xi(ingested):
     assert "Emperors United" in state["team_rosters"]["GW9"] and "Emperors United" in computed["startingXiReports"]
 
 
-def test_a_file_that_does_not_parse_warns_and_leaves_the_state_alone(ingested, caplog):
-    fresh, _, path = ingested
+@pytest.mark.parametrize("kind", ["claims", "trades", "standings"])
+def test_a_file_that_is_not_its_export_is_refused_and_leaves_the_state_alone(ingested, kind):
+    _, _, path = ingested
+    before = path.read_bytes()
     bad = path.parent / "bad.csv"
-    bad.write_text("a,b\n1,2\n", encoding="utf-8")
-    state, _ = weekly.run_weekly_update(
-        "GW9", weekly.WeekInputs(claims_csv=bad, trades_csv=bad, standings_csv=bad), state_path=path
-    )
-    assert [r.levelname for r in caplog.records].count("WARNING") == 3
-    assert "claims file did not parse" in caplog.text
-    assert len(state["claim_pairs"]) == len(fresh["claim_pairs"])
+    bad.write_text("<!DOCTYPE html><html><body>Sign in, please</body></html>", encoding="utf-8")
+    with pytest.raises(ExportError, match=f"bad.csv is not a .*{kind} export"):
+        weekly.run_weekly_update("GW9", weekly.WeekInputs(**{f"{kind}_csv": bad}), state_path=path)
+    assert path.read_bytes() == before
+
+
+def test_a_claims_file_with_nothing_new_is_told_of(ingested, caplog):
+    _, _, path = ingested
+    again = weekly.WeekInputs(claims_csv=GW9 / "claims_cumulative.csv")
+    weekly.run_weekly_update("GW9", again, state_path=path)
+    assert "no claim the week before did not" not in caplog.text  # the same week again
+    weekly.run_weekly_update("GW10", again, state_path=path)
+    assert "GW10: claims_cumulative.csv has no claim the week before did not" in caplog.text
 
 
 def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingested, lg):

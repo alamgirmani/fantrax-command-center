@@ -26,3 +26,16 @@ def test_the_page_guard_catches_doubled_missing_and_returning_cards(capsys):
     # a new unlisted title is a note not a failure
     assert guards.check_guards(_page(guards.UNIQUE_CARD_TITLES + ["A brand new card"]))
     assert "A brand new card" in capsys.readouterr().out
+
+
+def test_a_card_may_be_still_to_come_early_and_late_in_a_season_only(capsys):
+    from kbp.render.jinja_env import ENV
+
+    late = "Where outfield points come from &mdash; what repeats and what is luck"
+    page = _page([t for t in guards.UNIQUE_CARD_TITLES if t != late])
+    told = ENV.from_string('{% from "waiting.html.j2" import waiting %}{{ waiting("Needs more.", titles) }}')
+    waiting = told.render(titles=[late.replace("&mdash;", "—")])
+    assert guards.check_guards(page + waiting, waits=True) and "1 card(s) still to come" in capsys.readouterr().out
+    assert not guards.check_guards(page + waiting)  # by now it has what it needs
+    assert not guards.check_guards(page, waits=True)  # gone without a word
+    assert [guards.may_wait(n, 38) for n in (1, 9, 10, 37, 38)] == [True, True, False, False, True]

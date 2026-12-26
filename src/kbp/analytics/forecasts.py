@@ -3,7 +3,7 @@ scored once the result is in.
 
 Two methods are forecast and scored side by side, the same two the Next Opponent tab shows:
 
-  players  both best XIs, simulated (matchup_sim.win_chance on the level-adjusted form model);
+  players  both best XIs, simulated (matchup_sim.win_chance on the form model);
   history  each side scoring as its season has gone (next_opponent.history_odds, a normal approximation).
 
 Both keep only the share of the gap between the two sides that the league's scores show to be skill
@@ -53,12 +53,12 @@ def week_forecast(season: Season) -> Row | None:
     known (or the season is over)."""
     state = season.state
     cycle = schedule.fixture_cycle(state.get("matchups") or {})
-    wire = wire_board.compute(state, season.expectations)
+    wire = wire_board.compute(state, season.league, season.expectations)
     gw = state["meta"]["elapsed_gw"] + 1
     if cycle is None or wire is None or gw > season.league.season_gws:
         return None
     scores = luck_tables.week_scores(state["matchups"])
-    _squads, players, _unprojected, _offset = next_opponent.projected_squads(state, wire, scores, season.league)
+    _squads, players, _unprojected, _extra = next_opponent.projected_squads(state, wire, scores, season.league)
     weight = skill.weight(scores)
     games = [game_odds(players, scores, a, b, weight) for a, b in schedule.pairings(cycle, gw)]
     return {"gw": gameweek.label(gw), "through_gw": gw - 1, "games": [g for g in games if g]}

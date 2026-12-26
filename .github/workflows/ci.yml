@@ -1,11 +1,13 @@
 name: ci
 
 # Once per change: on pull requests into dev and main, not on every push as well (that ran each PR twice). What lands
-# on dev or main was tested as its PR. A Fantrax pulls PR is opened by a workflow, so its runs wait for approval on the
-# PR. Run it by hand from the Actions tab at any time.
+# on dev or main was tested as its PR. A Fantrax pulls PR is opened by a workflow, so its own runs wait for approval; the
+# push to data/pulls is tested instead (see pulls.yml). Run it by hand from the Actions tab at any time.
 on:
   pull_request:
     branches: [dev, main]
+  push:
+    branches: [data/pulls]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +21,7 @@ jobs:
   static:
     name: lint, types, dependency audit
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -37,6 +40,7 @@ jobs:
   tests:
     name: tests ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +68,7 @@ jobs:
   state:
     name: state check, replay, build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -85,6 +90,7 @@ jobs:
     needs: [tests, state]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Every group and the build passed
         run: test "${{ needs.tests.result }} ${{ needs.state.result }}" = "success success"

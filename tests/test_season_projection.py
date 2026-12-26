@@ -5,6 +5,7 @@ import pytest
 
 from kbp.analytics import luck_tables, table_backtest, table_board
 from kbp.analytics import season_projection as sp
+from kbp.domain import schedule
 
 TEAMS = ["A", "B", "C", "D"]
 ROUND = [[("A", "B"), ("C", "D")], [("A", "C"), ("B", "D")], [("A", "D"), ("B", "C")]]
@@ -111,3 +112,27 @@ def test_the_method_is_tested_on_played_weeks():
     # nothing to test without a cycle or a week after the first origin
     assert table_backtest.board(_league(2)) is None  # no full round: no fixture cycle
     assert table_backtest.board(_league(table_backtest.FIRST_ORIGIN)) is None  # no week after the first origin
+
+
+def test_a_projection_from_a_past_week_never_sees_the_weeks_after_it():
+    """Turn the table upside down after the origin: what was expected from it must not move, only what was gained."""
+    origin, last = 7, 10
+    league = _league(last)
+    upset = {
+        **league,
+        **{g: w for g, w in _league(last, base=(70.0, 90.0, 100.0, 120.0)).items() if int(g[2:]) > origin},
+    }
+    cycle = schedule.fixture_cycle(league)
+
+    def expected(played):
+        errors, kept = table_backtest.origin_errors(played, origin, last, cycle)
+        won = table_backtest.gained(played, [f"GW{n}" for n in range(origin + 1, last + 1)])
+        actual = [won[t][m] for t in luck_tables.TABLES for m in TEAMS]
+        return kept, {v: [e + a for e, a in zip(es, actual, strict=True)] for v, es in errors.items()}, actual
+
+    kept, told, actual = expected(league)
+    kept_again, told_again, actual_again = expected(upset)
+    assert actual != actual_again  # the upset did reach the results
+    assert kept_again == kept
+    for variant, points in told.items():
+        assert told_again[variant] == pytest.approx(points), variant
