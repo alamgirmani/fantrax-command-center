@@ -6,6 +6,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Tests
+- Random one-character bugs were planted to see what gets past: 144 of them, and 28 that could change what somebody sees had.
+  Each has a test now (`tests/test_small_choices.py`), among them that the going price is never tested on the sales it learned
+  from. An approved file that no test reads fails too.
+- The numbers in `docs/settings.md` are checked against the code, 70 of them, so an approved setting cannot change by itself.
+
 ### Added
 - **Why players cost what they did** (Auction): how closely each auction's prices followed the season before, and how well the
   price and last season's points each told what came, what moves the price and not the points, and how kinds of dear buys have
@@ -24,12 +30,20 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **The Premier League forecast starts each club from what it was last season**, not as an average one, and a promoted club from
   what such clubs have usually been. It was off by less from every round tried over five past seasons.
 - **Luck is tested on six seasons** and the one going on, beside how everybody's points changed.
+- What the repo runs is what was looked at: workflows name GitHub's actions by commit, and `requirements.lock` holds the hash of
+  every package file, so pip refuses any other.
 - **The wire board starts with its answer** (Players): whom to pick up, whom to drop for him, what your best eleven gains next
   week and over the rest of the season, and by when, with his labels; two others to take instead. How it is made is folded
   away below. The bar chart of the table is gone.
 - **Red at any price** (Draft Room, Auction): a player under 6 points a game in each of his last three seasons is At your risk
   even at $1, and the guide says why. 57 of these 73 players had shown Small doubt.
 - "What each player lives off" no longer lists goals over shots and finishing notes: the luck above says it in points.
+- The page's JavaScript, CSS and templates are held to the standards of the package (ADR 0017). The simulator is ten parts
+  with one job each instead of a script with lines of up to 757 characters. The page does the same as before.
+
+### Fixed
+- Green figures, the numbers on Next Opponent's badges, the bars of the Premier League's next round and the moves in its table
+  are dark enough to read, in light and dark mode (contrast 3.3-4.4 to at least 4.5), and two tables name their first column.
 
 ## [0.4.0] - 2026-12-26
 

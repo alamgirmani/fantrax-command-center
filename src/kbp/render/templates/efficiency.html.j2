@@ -1,18 +1,26 @@
 <section class="card"><h2>What the money has bought, player by player</h2>
 {% if not board %}
-<p class="card-sub">No live gameweek data loaded yet &mdash; send this week's GK + Outfielder stats exports in chat to populate this section.</p></section>
+<p class="card-sub">No live gameweek data loaded yet &mdash; send this week's GK + Outfielder stats exports in chat to
+  populate this section.</p></section>
 {% else %}
-<p class="card-sub">Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored since that acquisition. Each manager&rsquo;s totals are on the Managers tab.</p>
+<p class="card-sub">Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored
+  since that acquisition. Each manager&rsquo;s totals are on the Managers tab.</p>
 <div class="ch-two">
-{{ bars(board.steals | sort(attribute="fpts", reverse=true), "name", "fpts", "Best value so far, points scored", fmt="0") }}
-{{ bars(board.concerns | sort(attribute="bid", reverse=true), "name", "bid", "Biggest bids with least to show, price paid", fmt="$") }}
+{{ bars(board.steals | sort(attribute="fpts", reverse=true), "name", "fpts", "Best value so far, points scored",
+  fmt="0") }}
+{{ bars(board.concerns | sort(attribute="bid", reverse=true), "name", "bid",
+  "Biggest bids with least to show, price paid", fmt="$") }}
 </div>
 <div class="ch-two">
-{% for title, rows in [('Best value so far ($/pt) &mdash; top ' ~ board.rules.top_n, board.steals), ('Biggest bids, least to show ($' ~ board.rules.big_bid ~ '+, lowest FPts) &mdash; top ' ~ board.rules.top_n, board.concerns)] %}
+{% for title, rows in [('Best value so far ($/pt) &mdash; top ' ~ board.rules.top_n, board.steals),
+  ('Biggest bids, least to show ($' ~ board.rules.big_bid ~ '+, lowest FPts) &mdash; top ' ~ board.rules.top_n,
+  board.concerns)] %}
 <div><p style="font-size:12.5px;font-weight:700;margin:10px 0 6px;">{{ title | safe }}</p>
-<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th>Pool</th><th class="num">Bid</th><th class="num">FPts</th><th class="num">$/pt</th></tr></thead><tbody>
+<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th>Pool</th>
+  <th class="num">Bid</th><th class="num">FPts</th><th class="num">$/pt</th></tr></thead><tbody>
 {% for r in rows %}
-<tr><td>{{ r.name }}</td><td>{{ r.owner }}</td><td>{{ r.pool }}</td><td class="num">{{ r.bid | money }}</td><td class="num">{{ r.fpts | fmt0 }}</td><td class="num">{{ r.dollars_per_pt | dpp }}</td></tr>
+<tr><td>{{ r.name }}</td><td>{{ r.owner }}</td><td>{{ r.pool }}</td><td class="num">{{ r.bid | money }}</td>
+  <td class="num">{{ r.fpts | fmt0 }}</td><td class="num">{{ r.dollars_per_pt | dpp }}</td></tr>
 {% endfor %}
 </tbody></table></div></div>
 {% endfor %}

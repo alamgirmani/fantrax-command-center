@@ -1,30 +1,56 @@
 {% from "colours.html.j2" import ladder as colour_steps %}
 <style>
-#tab-auction .muted { color: var(--text-muted); }
+{% include "auction.css" %}
 </style>
 <section id="tab-auction" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-auction" tabindex="0" hidden>
-  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Auction &middot; every draft on file priced against the points they bought{% if ap %} &middot; this season through GW{{ ap.through_gw }}{% endif %}</div>
+  <div class="tab-eyebrow">Auction
+    &middot; every draft on file priced against the points they bought{% if ap %} &middot; this season through
+    GW{{ ap.through_gw }}{% endif %}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">What a dollar buys at the auction, and who bids on what</h1>
   <div class="card">
     <h2>Next season's prices &mdash; what they will cost and what they are good for</h2>
 {% if not ap %}
-    <p class="card-sub">Nothing to price yet: this needs the live projection and a draft with a season of points before it (data/reference/drafts_2024_2027.csv, players_*.csv).</p>
+    <p class="card-sub">Nothing to price yet: this needs the live projection and a draft with a season of points before
+      it (data/reference/drafts_2024_2027.csv, players_*.csv).</p>
 {% else %}
-    <p class="card-sub">Priced for the {{ ap.season }} auction. <b>Likeliest price</b> is what he should go for at the moment he would usually be named, in the colour he has at it. <b>Good up to</b> is the most he is worth before the odds turn against you, and <b>his ladder</b> is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. <b>Room</b> is what lies between the two: a plus is a player going for less than he is good for. <b>Plays</b> is the share of the weeks he should play next season, and <b>Starter</b> the chance he beats a stand-in: on {{ ap.model.players }} past players, each point projected came in as {{ ap.model.slope | f2 }}.</p>
-    <p class="card-sub"><b>Check before bidding:</b> the stats cannot see a move abroad, an expiring contract, a ban or a fresh injury. Add what you know under <code>next_season</code> in config/overrides.yaml and every price here follows; the player's note then shows beside his name.</p>
+    <p class="card-sub">Priced for the {{ ap.season }} auction. <b>Likeliest price</b> is what he should go for at the
+      moment he would usually be named, in the colour he has at it. <b>Good up to</b> is the most he is worth before the
+      odds turn against you, and <b>his ladder</b> is the most in each colour; the Draft Room says, under the simulator,
+      how the colours are worked out and how they have held. <b>Room</b> is what lies between the two: a plus is a
+      player going for less than he is good for. <b>Plays</b> is the share of the weeks he should play next season,
+      and <b>Starter</b> the chance he beats a stand-in: on {{ ap.model.players }} past players, each point projected
+      came in as {{ ap.model.slope | f2 }}.</p>
+    <p class="card-sub"><b>Check before bidding:</b> the stats cannot see a move abroad, an expiring contract, a ban or
+      a fresh injury. Add what you know under <code>next_season</code> in config/overrides.yaml and every price here
+      follows; the player's note then shows beside his name.</p>
 {% macro price_list(rows) %}
-<table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th><th class="num">Plays</th><th class="num">Starter</th><th class="num">Likeliest<br>price</th><th class="num">Good<br>up to</th><th class="num">Room</th><th style="min-width:300px;">His ladder</th><th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
+<table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th class="num">Proj</th>
+  <th class="num">Plays</th><th class="num">Starter</th><th class="num">Likeliest<br>price</th>
+  <th class="num">Good<br>up to</th><th class="num">Room</th><th style="min-width:300px;">His ladder</th>
+  <th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
 {% for r in rows %}
-<tr{% if r.last_owner %}{{ r.last_owner | user_row(user) }}{% endif %}><td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td><td>{{ r.pos }}</td><td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.odds | pct0 }}</td><td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max | fmt0 }}</span></td><td class="num"><b>{% if r.good %}${{ r.good }}{% else %}&mdash;{% endif %}</b></td><td class="num">{{ r.room | signed0 }}</td><td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">{% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td><td>{{ r.last_owner or '' }}</td></tr>
+<tr{% if r.last_owner %}{{ r.last_owner | user_row(user) }}{% endif %}>
+  <td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td><td>{{ r.pos }}</td>
+  <td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.avail | pct0 }}</td>
+  <td class="num">{{ r.odds | pct0 }}</td><td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max |
+  fmt0 }}</span></td><td class="num"><b>{% if r.good %}${{ r.good }}{% else %}&mdash;{% endif %}</b></td>
+  <td class="num">{{ r.room | signed0 }}</td><td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
+  {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td>
+  <td>{{ r.last_owner or '' }}</td></tr>
 {% endfor %}
 </tbody></table>
 {% endmacro %}
-    {{ pairs((ap.players | sort(attribute="goes", reverse=true))[:20], "name", "goes", "good", ("likeliest price", "good up to"), "The twenty dearest: what they should go for against what they are good for", fmt="$") }}
+    {{ pairs((ap.players | sort(attribute="goes", reverse=true))[:20], "name", "goes", "good", ("likeliest price",
+      "good up to"), "The twenty dearest: what they should go for against what they are good for", fmt="$") }}
     <h3 style="font-size:14px;margin:14px 0 4px;">Outfield players, most room first</h3>
     <div style="overflow:auto;max-height:520px;">{{ price_list(ap.players) }}</div>
     <h3 style="font-size:14px;margin:14px 0 4px;">Keepers, most room first</h3>
 {% set k = ap.coach.keepers %}
-    <p class="card-sub">Of {{ k.squads }} squads in past auctions,{% for c in k.counts %} {{ c.squads }} bought {{ c.keepers or "no" }} keeper{{ "s" if c.keepers != 1 }}{{ "," if not loop.last else "." }}{% endfor %}{% if k.later %} The second one cost ${{ k.later | min | fmt0 }}{% if k.later | max > k.later | min %}&ndash;{{ k.later | max | fmt0 }}{% endif %}.{% endif %}{% if k.tells is not none %} A keeper's price and the points he went on to give go together by {{ k.tells | f2 }} (1 is always, 0 not at all).{% endif %}</p>
+    <p class="card-sub">Of {{ k.squads }} squads in past auctions,{% for c in k.counts %} {{ c.squads }} bought
+      {{ c.keepers or "no" }} keeper{{ "s" if c.keepers != 1 }}{{ "," if not loop.last else "." }}{% endfor %}{% if
+      k.later %} The second one cost ${{ k.later | min | fmt0 }}{% if k.later | max > k.later | min %}&ndash;{{ k.later
+      | max | fmt0 }}{% endif %}.{% endif %}{% if k.tells is not none %} A keeper's price and the points he went on to
+      give go together by {{ k.tells | f2 }} (1 is always, 0 not at all).{% endif %}</p>
     <div style="overflow-x:auto;">{{ price_list(ap.keepers) }}</div>
 {% endif %}
   </div>

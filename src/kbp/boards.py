@@ -163,7 +163,7 @@ def auction_inputs(s: Season) -> Given:
 
 def _before_the_first(drafts: Sequence[Row]) -> Played | None:
     """The season before the first auction on file, which that auction's players are judged by. Nothing about auctions
-    looks further back (docs/adr/0017)."""
+    looks further back (docs/adr/0019)."""
     first = season_name.before(min((d["season"] for d in drafts), default=SEASON))
     lines = loaders.load_season_lines(season_name.code(first))
     return Played(first, lines, projection.PAST_WEEKS) if lines else None

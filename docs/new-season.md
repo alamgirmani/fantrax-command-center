@@ -11,7 +11,7 @@ seasons the cards look back on and every label on the page follow from it. File 
    nothing: the scheduled pulls left them in `data/raw/2026-27/api/`.
    Add its Premier League results to `data/reference/premier_results.csv` (season, date, home, away, home_goals,
    away_goals): the next season's forecast starts from them. Never give a season before 2024-25 a players file: the auction
-   would read it (ADR 0017).
+   would read it (ADR 0019).
 3. **Add the new season's start.** `kbp build` names whatever is missing:
    - `data/raw/2027-28/current_rosters_v2.csv`, `free_agent_pool_2728.csv`, `players_2728_live.csv`
    - `data/reference/projections_2728_v2.csv`

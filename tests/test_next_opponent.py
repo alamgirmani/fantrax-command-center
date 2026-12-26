@@ -8,6 +8,7 @@ import pytest
 from kbp.analytics import before_lock, wire_board
 from kbp.analytics import next_opponent as no
 from kbp.domain import schedule
+from tests.page_text import flowing
 
 ME, OPP = "Emperors United", "Sutta_Vada_London"
 
@@ -198,7 +199,7 @@ def test_the_board_is_none_without_a_fixture_cycle_or_after_the_season(season):
 
 def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     # the tab renders both squads and each read
-    html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, board_data)
+    html = flowing(importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, board_data))
     assert 'id="tab-opponent"' in html and "Their squad" in html and "Your whole squad, bench included" in html
     assert report["opponent"]["manager"] in html and "The read on your next opponent" in html
     assert all(p["name"] in html for p in report["opponent"]["players"])
@@ -215,9 +216,8 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
         "change": -0.05,
     }
     told = {**report, "odds": {**report["odds"], "habits": habits}}
-    html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(
-        season, {**board_data, "next_opponent": told}
-    )
+    page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
+    html = flowing(page(season, {**board_data, "next_opponent": told}))
     assert "moves by +4.0 to 91.0" in html
 
     # the tab without a report says what it needs

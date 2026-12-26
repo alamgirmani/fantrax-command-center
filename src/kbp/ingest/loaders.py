@@ -277,7 +277,7 @@ def past_seasons(folder: Path = REFERENCE, current: str = CODE) -> dict[str, str
 def stat_seasons(folder: Path = PAST_STATS, current: str = CODE) -> dict[str, str]:
     """{season: its code} for every finished season with a stats export (outfield_2324.csv), oldest first. They go
     back past the league's first auction, so nothing about auctions may read them: that is what `past_seasons` is for
-    (docs/adr/0017)."""
+    (docs/adr/0019)."""
     codes = sorted(m.group(1) for f in folder.glob("outfield_*.csv") if (m := re.search(r"_(\d{4})\.csv$", f.name)))
     return {season_name.named(c): c for c in codes if c < current}
 

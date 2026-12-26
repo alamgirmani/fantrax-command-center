@@ -1,0 +1,11 @@
+#tab-behaviour .good {
+  color: var(--status-good);
+  font-weight: 700;
+}
+#tab-behaviour .bad {
+  color: var(--status-critical);
+  font-weight: 700;
+}
+#tab-behaviour .muted {
+  color: var(--text-muted);
+}

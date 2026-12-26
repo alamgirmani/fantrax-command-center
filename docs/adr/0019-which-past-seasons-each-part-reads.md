@@ -1,4 +1,4 @@
-# 0017. The auction reads its own seasons, the other tabs all of them
+# 0019. The auction reads its own seasons, the other tabs all of them
 
 **Status:** Accepted
 **Date:** 2026-12-26

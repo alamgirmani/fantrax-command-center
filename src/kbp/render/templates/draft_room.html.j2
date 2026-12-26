@@ -8,35 +8,78 @@
 /* The simulator takes the window: its full width, and the height left under the tabs (simulator.js sets it exactly). */
 body:has(#tab-draftroom:not([hidden])) :is(.cc-top .eyebrow, .cc-sub, .main-tab-group-label) { display: none; }
 body:has(#tab-draftroom:not([hidden])) .main-tab-nav { margin-bottom: 12px; }
-#tab-draftroom iframe.sim { display: block; width: calc(100vw - 48px); margin: -6px 0 12px calc(50% - 50vw + 24px); height: calc(100vh - 112px); min-height: 540px; border: 0; }
+#tab-draftroom iframe.sim {
+  display: block; width: calc(100vw - 48px); margin: -6px 0 12px calc(50% - 50vw + 24px);
+  height: calc(100vh - 112px); min-height: 540px; border: 0;
+}
 #tab-draftroom .grade { font-weight: 700; text-transform: capitalize; }
 </style>
-<section id="tab-draftroom" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-draftroom" tabindex="0" hidden>
+<section id="tab-draftroom" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-draftroom" tabindex="0"
+  hidden>
 {% if simulator %}
   <iframe class="sim" title="Draft-day simulator" srcdoc="{{ simulator }}"></iframe>
 {% endif %}
   <div class="card">
     <h2>Draft-day simulator</h2>
 {% if simulator %}
-    <p class="card-sub">Put the player up for sale on the block, then record who won him and the price. Every price, rival and warning comes from the Auction tab's findings, through GW{{ p.through_gw }}. All {{ p.players | length }} players on the league's list can be named; those with next to no games on file are marked Unknown and get what past newcomers cost and gave instead of a colour. The coach's ideas are suggestions; point at a heading or a player for more. Every sale is saved in this browser, so the auction can be closed and picked up again; Reset auction clears it. After the last sale a report on every squad opens. <b>Analyse auction</b> shows it sooner, or, for a season picked beside it, the report on that auction: what could be said on the day, and what came of it. Either can be saved as a PDF. Made for a laptop or desktop screen.</p>
+    <p class="card-sub">Put the player up for sale on the block, then record who won him and the price. Every price,
+      rival and warning comes from the Auction tab's findings, through GW{{ p.through_gw }}.
+      All {{ p.players | length }} players on the league's list can be named; those with next to no games on file are
+      marked Unknown and get what past newcomers cost and gave instead of a colour. The coach's ideas are suggestions;
+      point at a heading or a player for more. Every sale is saved in this browser, so the auction can be closed and
+      picked up again; Reset auction clears it. After the last sale a report on every squad opens. <b>Analyse
+      auction</b> shows it sooner, or, for a season picked beside it, the report on that auction: what could be said on
+      the day, and what came of it. Either can be saved as a PDF. Made for a laptop or desktop screen.</p>
 {% else %}
-    <p class="card-sub">Nothing to price yet: the simulator needs the live projection and a draft with a season of points before it.</p>
+    <p class="card-sub">Nothing to price yet: the simulator needs the live projection and a draft with a season of
+      points before it.</p>
 {% endif %}
 {% if ap and ap.grades %}
-    <details style="margin-top:12px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How the colours, prices and careers in the player guide are worked out, and how they have held</summary>
-    <p class="card-sub">No player is good value by himself, only at a price. His colour answers two questions: how likely is he to give more points than that money usually buys, going by his seasons and by what the room pays for him, and how far is the price past what players like him cost? <b>Grade</b> is his record: <b>epic</b> beat his price every time he was bought, <b>steady</b> gave a starter's points in every full season, <b>fair</b> did on average.</p>
+    <details style="margin-top:12px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How the colours,
+      prices and careers in the player guide are worked out, and how they have held</summary>
+    <p class="card-sub">No player is good value by himself, only at a price. His colour answers two questions:
+      how likely is he to give more points than that money usually buys, going by his seasons and by what the room pays
+      for him, and how far is the price past what players like him cost? <b>Grade</b> is his record: <b>epic</b>
+      beat his price every time he was bought, <b>steady</b> gave a starter's points in every full season, <b>fair</b>
+      did on average.</p>
 {% if ap.coloured %}
-    <p class="card-sub"><b>Do the colours hold?</b> Every past buy, coloured at the price paid by ladders made from the other drafts only: how often the player gave more than such a price usually buys, and by how many points a week. The first draft on file cannot be tested this way, with no season before it to judge players by, but its buys count towards what money buys.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Colour at the price paid</th><th class="num">Bought</th><th class="num">Paid</th><th class="num">Beat the price</th><th class="num">Points a week over it</th></tr></thead><tbody>
+    <p class="card-sub"><b>Do the colours hold?</b> Every past buy, coloured at the price paid by ladders made from the
+      other drafts only: how often the player gave more than such a price usually buys, and by how many points a week.
+      The first draft on file cannot be tested this way, with no season before it to judge players by, but its buys
+      count towards what money buys.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Colour at the price paid</th>
+      <th class="num">Bought</th><th class="num">Paid</th><th class="num">Beat the price</th><th class="num">Points a
+      week over it</th></tr></thead><tbody>
 {% for r in ap.coloured %}
-<tr><td><span class="lv lv-{{ r.key }}">{{ levels[r.key] }}</span></td><td class="num">{{ r.n }}</td><td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.beat | pct0 }}</b></td><td class="num">{{ r.over | signed1 }}</td></tr>
+<tr><td><span class="lv lv-{{ r.key }}">{{ levels[r.key] }}</span></td><td class="num">{{ r.n }}</td>
+  <td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.beat | pct0 }}</b></td>
+  <td class="num">{{ r.over | signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}
-    <p class="card-sub">{% for key, name in levels.items() %}<span class="lv lv-{{ key }}">{{ name }}</span> {{ says[key] }}{{ '. ' if loop.last else '; ' }}{% endfor %}</p>
-    <p class="card-sub"><b>The price</b> moves with every sale: he costs less the later he is named and the fewer better ones are left, and never more than the richest rival can pay. Past the point where anybody as dear as him has been named, it stops falling: nobody knows. <b>What to know</b> is for you to weigh and does not change the colour. The choice is always yours.</p>
-    <p class="card-sub"><b>Where a colour changes is a choice, not a finding.</b> Right needs a chance of {{ rules.chances[0] | pct0 }} or more to beat the price, doubt {{ rules.chances[1] | pct0 }} and warning {{ rules.chances[2] | pct0 }}. Epic needs {{ rules.great | pct0 }}, or an even bet on a player who beat his price every time or is likelier than not to give {{ rules.star }} points a week. How far over the usual price a player may go before his colour drops comes from past overpays in his price tier; whether that makes the colours truer is not proven yet. A player who gave under {{ rules.low.points | fmt0 }} points a game in each of his last {{ rules.low.seasons }} seasons is <span class="lv lv-risk">{{ levels.risk }}</span> at any price: that is what he did, not a guess.</p>
-    <p class="card-sub"><b>Career</b> is read from his points a game in the seasons he played in full: rising or falling when two steps running go the same way by more than {{ ap.careers.swing | f1 }}, the usual change from one season to the next, holding when he stays within it. Among everybody ever bought:{% for c in ap.careers.counts %} {{ c.found }} {{ c.stage }}{% if c.stage in ("rising", "falling") %} ({{ c.chance | fmt0 }} if the seasons came in a random order){% endif %}{{ "," if not loop.last else "." }}{% endfor %} It is there to weigh and moves no price. Ages are not in the data, so say what you know under <code>next_season</code> in config/overrides.yaml: <code>career</code> (rising, holding or falling) stands over what is read here, and <code>points</code> (a game) and <code>plays</code> (the share of the season) do move his price.</p>
+    <p class="card-sub">{% for key, name in levels.items() %}<span class="lv lv-{{ key }}">{{ name }}</span>
+      {{ says[key] }}{{ '. ' if loop.last else '; ' }}{% endfor %}</p>
+    <p class="card-sub"><b>The price</b> moves with every sale: he costs less the later he is named and the fewer better
+      ones are left, and never more than the richest rival can pay. Past the point where anybody as dear as him has been
+      named, it stops falling: nobody knows. <b>What to know</b> is for you to weigh and does not change the colour.
+      The choice is always yours.</p>
+    <p class="card-sub"><b>Where a colour changes is a choice, not a finding.</b> Right needs a chance of
+      {{ rules.chances[0] | pct0 }} or more to beat the price, doubt {{ rules.chances[1] | pct0 }} and warning
+      {{ rules.chances[2] | pct0 }}. Epic needs {{ rules.great | pct0 }}, or an even bet on a player who beat his price
+      every time or is likelier than not to give {{ rules.star }} points a week. How far over the usual price a player
+      may go before his colour drops comes from past overpays in his price tier; whether that makes the colours truer is
+      not proven yet. A player who gave under {{ rules.low.points | fmt0 }} points a game in each of his last
+      {{ rules.low.seasons }} seasons is <span class="lv lv-risk">{{ levels.risk }}</span> at any price: that is what he
+      did, not a guess.</p>
+    <p class="card-sub"><b>Career</b> is read from his points a game in the seasons he played in full: rising or falling
+      when two steps running go the same way by more than {{ ap.careers.swing | f1 }}, the usual change from one season
+      to the next, holding when he stays within it. Among everybody ever
+      bought:{% for c in ap.careers.counts %} {{ c.found }}
+      {{ c.stage }}{% if c.stage in ("rising", "falling") %} ({{ c.chance | fmt0 }} if the seasons came in a random
+      order){% endif %}{{ "," if not loop.last else "." }}{% endfor %} It is there to weigh and moves no price. Ages are
+      not in the data, so say what you know under <code>next_season</code> in config/overrides.yaml: <code>career</code>
+      (rising, holding or falling) stands over what is read here, and <code>points</code> (a game) and
+      <code>plays</code> (the share of the season) do move his price.</p>
     </details>
 {% endif %}
   </div>

@@ -1,0 +1,41 @@
+.wire-pick {
+  border: 1px solid var(--border);
+  border-left: 5px solid #0a7a35;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 6px 0 8px;
+  position: relative;
+}
+.wire-line {
+  font-size: 15px;
+  line-height: 2;
+}
+.wire-line .lv {
+  min-width: 58px;
+  text-align: center;
+  font-size: 12px;
+}
+.wire-name {
+  font-size: 20px;
+}
+.wire-gains {
+  display: flex;
+  gap: 28px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.wire-gains b {
+  display: block;
+  font-size: 24px;
+  color: var(--text-primary);
+}
+@media (min-width: 900px) {
+  .wire-gains {
+    position: absolute;
+    right: 24px;
+    top: 22px;
+    margin: 0;
+    text-align: right;
+  }
+}

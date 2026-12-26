@@ -11,11 +11,15 @@ python -m playwright install chromium                            # the browser c
 ```
 On Windows (PowerShell) the same, with `py -3.13 -m venv .venv` and `.venv\Scripts\Activate.ps1`. Every file the code
 reads or writes names `encoding="utf-8"` (a test enforces it), so nothing depends on the Windows code page.
-`pip install -e ".[dev]"` resolves fresh versions instead; use it only when you mean to update the lock.
+`pip install -e ".[dev]"` resolves fresh versions instead; use it only when you mean to update the lock:
+`uv pip compile pyproject.toml --extra dev --python-version 3.13 --universal --generate-hashes -o requirements.lock`.
+The lock holds the hash of every file, so pip refuses one that is not the file that was audited, and workflows name GitHub's
+actions by commit, which nobody can move. Dependabot updates both.
 
 ## The loop
 ```
 ruff check && ruff format --check && mypy     # static gates
+npm ci && npm run check                       # the same for the page's JavaScript and CSS (Node 20 or later; `npm run format` fixes layout)
 python -m pytest                              # unit, golden, property, quality gates; branch-coverage floor
 kbp check && kbp replay --strict              # the live state is sound and the raw files still reproduce it
 kbp build                                     # what changed, regression guards, browser check
@@ -28,6 +32,9 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - **Complexity**: no function above radon grade B (cyclomatic complexity 10). Split it; do not raise the limit.
 - **Layout**: the formatter decides, 120 characters a line. A line in `src` never switches a check off (`noqa`,
   `type: ignore`, `fmt:`); write it another way. See ADR 0015.
+- **Scripts and templates** (`src/kbp/render/templates/`): JavaScript and CSS are files of their own, laid out by Prettier and
+  checked by ESLint with the limits the package has: 120 characters, 60 lines and complexity 10 to a function. A template has
+  lines of at most 120 characters too. See ADR 0017.
 - **Inputs**: at most 8 to a function. Past that, name what belongs together, as `kbp.analytics.auction_given` does.
 - **Types**: `mypy` in strict mode is clean. Data crossing the file boundary is validated by the pydantic
   models in `kbp/ingest/schema.py`.

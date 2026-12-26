@@ -265,7 +265,12 @@ def targets() -> list[Target]:
             CORE,
             "kbp.render.command_center",
             _shell_fn,
-            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js", "config/league.yaml"],
+            data=[
+                "@code/kbp/render/design_system.css",
+                "@code/kbp/render/templates/page.js",
+                "@code/kbp/render/templates/shell.js",
+                "config/league.yaml",
+            ],
             after=[t.name for t in ts if t.name.startswith("tab:")],
         )
     )
