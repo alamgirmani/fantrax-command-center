@@ -63,7 +63,7 @@ def week_games(state: SeasonState, gw: int, rosters: Row, lg: League) -> tuple[l
     scores = luck_tables.week_scores(before["matchups"])
     measured = skill.measure(scores)
     weight = float(measured["weight"]) if measured else 0.0
-    _squads, players, _unprojected, _offset = next_opponent.projected_squads(before, wire, scores, lg)
+    _squads, players, _unprojected, _extra = next_opponent.projected_squads(before, wire, scores, lg)
     label = gameweek.label(gw)
     out = []
     for m in state["matchups"].get(label, []):

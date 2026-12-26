@@ -7,12 +7,11 @@ line_decider  -- each verified game's official margin split by line (keeper, def
                  stored lineups reproduce the official score (flips.verified_lineups) are used, and the interval is
                  a bootstrap over games.
 club_stacks   -- the one pairing whose weekly scores move together is a club's keeper and defenders (clean sheets
-                 pay 8 and 7; the Club card measures the link). Holding two or more of them is one bet placed
+                 pay 8 and 7; form_model.teammate_link). Holding two or more of them is one bet placed
                  twice: it widens the weekly swing without raising the average. Listed from each manager's latest
                  stored XI."""
 
 import collections
-import statistics
 from collections.abc import Mapping, Sequence
 
 import numpy as np
@@ -28,7 +27,6 @@ MIN_GAMES = 10  # verified games before the line test is shown
 BOOT_DRAWS = 2000
 SEED = 11
 STACK_POS = ("G", "D")
-UNDERDOG_GAP = 5  # points a week between the weaker and the stronger side in the spread illustration
 
 type LineGap = tuple[dict[str, float], float]  # (home minus away points by line, official home minus away margin)
 
@@ -97,26 +95,6 @@ def _stacks(stats: Mapping[Pid, Mapping], xi: Sequence[Pid]) -> list[Row]:
     return [{"club": c, "players": names} for c, names in sorted(by_club.items()) if len(names) >= 2]
 
 
-def _weekly_sd(state: SeasonState) -> float | None:
-    """The league's week-to-week spread: the sd of each manager's scores around his own mean, pooled."""
-    scores: dict[str, list[float]] = collections.defaultdict(list)
-    for games in (state.get("matchups") or {}).values():
-        for m in games:
-            scores[m["home"]].append(m["homeFPts"])
-            scores[m["away"]].append(m["awayFPts"])
-    dev = [x - statistics.fmean(v) for v in scores.values() if len(v) >= 2 for x in v]
-    return statistics.pstdev(dev) if len(dev) >= 2 else None
-
-
-def spread_gain(sd: float, gap: float = UNDERDOG_GAP) -> float:
-    """Win chance a side `gap` points a week weaker gains by doubling its own spread (scores normal, opponent at sd)."""
-
-    def p(own: float) -> float:
-        return statistics.NormalDist(-gap, (own**2 + sd**2) ** 0.5).cdf(0.0) if sd else 0.0
-
-    return 1.0 - p(2 * sd) - (1.0 - p(sd))
-
-
 def club_stacks(state: SeasonState) -> Row | None:
     """Same-club keeper and defender groups in each manager's latest stored XI, or None before any XI is stored."""
     xis = state.get("starting_xi") or {}
@@ -127,12 +105,4 @@ def club_stacks(state: SeasonState) -> Row | None:
     managers: list[Row] = []
     for mgr, xi in sorted(xis[gw].items()):
         managers.append({"manager": mgr, "stacks": _stacks(stats, xi)})
-    sd = _weekly_sd(state)
-    return {
-        "gw": gw,
-        "managers": managers,
-        "holders": sum(bool(m["stacks"]) for m in managers),
-        "weekly_sd": sd,
-        "gap": UNDERDOG_GAP,
-        "spread_gain": spread_gain(sd) if sd else None,
-    }
+    return {"gw": gw, "managers": managers}

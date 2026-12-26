@@ -65,4 +65,4 @@ def test_habit_odds_are_none_without_enough_verified_weeks(monkeypatch):
     class _Season:
         state, players = {}, {}
 
-    assert next_opponent.habit_odds(_Season(), _xi(8.0), range(11), _xi(7.0), Manager("X"), 1.0) is None
+    assert next_opponent.habit_odds(_Season(), _xi(8.0), range(11), _xi(7.0), Manager("X"), 1.0, 0.0) is None

@@ -133,14 +133,6 @@
     ],
     "yellow_r": -0.007110915036155701
   },
-  "kpis": {
-    "behind_leader": 146.0,
-    "elapsed_gw": 9,
-    "manager": "Emperors United",
-    "rank": 8,
-    "record": "3-0-6",
-    "season_weeks": 38
-  },
   "lines": {
     "games": 23,
     "lines": [
@@ -269,10 +261,8 @@
     ]
   },
   "signal": {
-    "pSkill": 0.6789633442080075,
     "remaining": 29,
     "sigmaWeekly": 20.06,
-    "skill_visible": false,
     "weeks": 9,
     "worth": [
       {
@@ -293,9 +283,7 @@
     ]
   },
   "stacks": {
-    "gap": 5,
     "gw": "GW10",
-    "holders": 4,
     "managers": [
       {
         "manager": "Building Contrect",
@@ -369,9 +357,7 @@
           }
         ]
       }
-    ],
-    "spread_gain": 0.02709087214106809,
-    "weekly_sd": 18.91088588454469
+    ]
   },
   "weeks_loaded": [
     "GW1",

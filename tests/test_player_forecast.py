@@ -40,9 +40,22 @@ def test_a_season_played_out_keeps_its_average_and_widens_with_the_weeks_left():
 
 
 def test_the_forecast_is_tested_on_later_weeks_and_beats_the_pace():
-    r = pf.tested(pf.Weeks(_frame(swing=6.5, levels=5)), [])  # weeks swing about as widely as real ones
+    r = pf.tested(
+        pf.past_forecasts(pf.Weeks(_frame(swing=6.5, levels=5)), [])
+    )  # weeks swing about as widely as real ones
     assert r is not None and r["weeks"] == 4 and r["ours"] < r["pace"] and 0.6 < r["inside"] <= 1
-    assert pf.tested(pf.Weeks(_frame(weeks=pf.FIRST + pf.AHEAD - 1)), []) is None
+    assert r["half"] < r["inside"]
+    assert pf.past_forecasts(pf.Weeks(_frame(weeks=pf.FIRST + pf.AHEAD - 1)), []) is None and pf.tested(None) is None
+
+
+def test_a_range_is_stretched_by_what_forecasts_like_it_needed_and_never_by_his_own(monkeypatch):
+    ends = np.tile(np.arange(101.0), (3, 1))  # middle 50, 40 either way for four in five and 25 for half
+    assert pf.needed(np.array([90.0, 75.0, 0.0]), ends).round(2).tolist() == [[1.0, 0.62, 1.25], [1.6, 1.0, 2.0]]
+    monkeypatch.setattr(pf, "NEAR", 2)
+    asked = np.array([[9.0, 2.0, 2.0, 0.5, 0.5], [9.0, 3.0, 3.0, 0.4, 0.4]])
+    past = pf.PastForecasts(np.arange(5), np.array([10.0, 9.0, 9.5, 1.0, 1.5]), asked, np.ones(5, bool), [])
+    told = pf.stretch(past, np.array([0, 9]), np.array([10.0, 1.2]))
+    assert told.tolist() == [[2.0, 0.5], [3.0, 0.4]]  # player 0's own 9 is left out; a weak player's range tightens
 
 
 def test_the_profile_finds_who_leads_and_what_repeats():
@@ -76,7 +89,13 @@ def test_the_board_and_its_cards(board_data, season):
     b = board_data["player_forecast"]
     rows = b["players"]
     assert b["through"] + b["left"] == season.league.season_gws and b["tested"]["weeks"] >= 1
-    assert all(r["points"] <= r["final"] and r["low"] <= r["high"] and 0 <= r["worse"] <= 1 for r in rows)
+    assert all(
+        r["points"] <= r["final"]
+        and r["points"] <= r["low"] <= r["likely_low"] <= r["likely_high"] <= r["high"]
+        and 0 <= r["worse"] <= 1
+        for r in rows
+    )
+    assert all(0 <= b["tested"][k] <= 1 for k in ("inside", "half", "top_inside", "top_half"))
     assert [r["final"] for r in rows] == sorted((r["final"] for r in rows), reverse=True)
     assert sum(r["top"] for r in rows) == pytest.approx(b["top"], abs=1.5)
     assert {s["manager"] for s in b["squads"]} <= {r["owner"] for r in rows}

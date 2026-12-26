@@ -165,6 +165,14 @@ REGRESSION_GUARD = [
         "Misses &mdash; bids that lost",
         "cut outright 2026-09-30 -- genuine duplicate of Bias Map's canonical build_bidloss_card(), which also covers the repeat-rival tell this card never had",
     ),
+    (
+        "Club and player &mdash; do they move together, and can you use it?",
+        "cut outright 2026-12-26 (user: fix the repeats) -- it found nothing usable in advance; its one test that matters is a line under 'What predicts next week'",
+    ),
+    (
+        "Both win chances keep",
+        "cut outright 2026-12-26 (user: fix the repeats) -- how much of a gap is skill is explained once, on League Tables",
+    ),
 ]
 
 UNIQUE_CARD_TITLES = [
@@ -182,7 +190,6 @@ UNIQUE_CARD_TITLES = [
     "Where outfield points come from &mdash; what repeats and what is luck",
     "What a slot is worth &mdash; dual-position players and positions",
     "What predicts next week &mdash; and who will play",
-    "Club and player &mdash; do they move together, and can you use it?",
     "Which line decides matches?",
     # League Tables
     "The tables after any gameweek",

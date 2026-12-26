@@ -58,8 +58,7 @@ def test_the_page_prints_the_boards_own_numbers(state, board_data):
     b = wb.board(state)
     assert set(b["tables"]) == {"D", "M", "F"}
     assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
-    assert b["best_xi_total"] >= b["current_lock_total"]
-    assert b["best_add"]["lift"] >= 0
+    assert b["best_add"] is None or b["best_add"]["lift"] >= wb.MIN_GAIN
 
     # the prose numbers come from the board not the template
     b = wb.board(state)

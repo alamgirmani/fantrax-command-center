@@ -50,17 +50,31 @@ BUILT = {
 }
 
 
-DRAWN = ("low", "high", "top", "worse")  # each player's numbers that come from the seasons played out at random
+DRAWN = (
+    "low",
+    "high",
+    "likely_low",
+    "likely_high",
+    "top",
+    "worse",
+)  # each player's numbers that come from the seasons played out at random
+
+HELD = (
+    "inside",
+    "half",
+    "top_inside",
+    "top_half",
+)  # how often its ranges held; the last two rest on too few players to pin
 
 
 def _without_draws(board):
     """The player forecast without what it draws at random, and the average of each drawn number. The same seed draws
     other seasons on another kind of computer, so those are held to the simulation's own error instead."""
     players = board["players"]
-    tested = {k: v for k, v in board["tested"].items() if k != "inside"}
+    tested = {k: v for k, v in board["tested"].items() if k not in HELD}
     drawn = {k: math.fsum(p[k] for p in players) / len(players) for k in DRAWN}
     fixed = [{k: v for k, v in p.items() if k not in DRAWN} for p in players]
-    return {**board, "players": fixed, "tested": tested}, {**drawn, "inside": board["tested"]["inside"]}
+    return {**board, "players": fixed, "tested": tested}, {**drawn, **{k: board["tested"][k] for k in HELD[:2]}}
 
 
 def test_the_seasons_drawn_at_random_match_their_golden(board_data, golden):

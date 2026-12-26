@@ -38,7 +38,7 @@ Jinja gotcha: an attribute that shares a name with a dict method (`clear`, `item
 - `kbp.ingest.csv_parsers`: canon_mgr, norm_name, parse_csv/claims/trades/standings/gameweek_matchups/team_roster/player_stats, load_week
 - `kbp.ingest.state_io`: build_empty_state, load_state, save_state, build_players_index, ingest_gameweek_matchups, ingest_team_rosters(_from_api)
 - `kbp.domain.rules`: classify_claim_pool, starting_xi_report (autosub), update_bench_watch, match_starters_to_pids, points_since_acquisition, group_trades, POS_ORDER
-- `kbp.domain.standings`: weekly_deltas, real_schedule_luck, real_standings_rank, live_standings_with_real_rank
+- `kbp.domain.standings`: weekly_deltas, real_schedule_luck
 - `kbp.domain.players`: apply_ownership_updates, refresh_positions_from_live_stats, make_season_fpts_fn, load_players_index_reconciled
 - `kbp.analytics.waivers`: waiver_value_finder, free_agent_sniper_summary, waiver_pace_table, waiver_budget_remaining, auction_spend_by_manager, replacement_fpg_by_position
 - `kbp.analytics.fair_value`: cost_points_list

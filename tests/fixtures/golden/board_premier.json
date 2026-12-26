@@ -433,8 +433,10 @@
           "Goals conceded",
           "Shots on target"
         ],
-        "high": 88.0,
+        "high": 87.0,
         "l": 2,
+        "likely_high": 83.0,
+        "likely_low": 71.0,
         "low": 64.0,
         "moved": {
           "champion": 0.07400000000000001,
@@ -482,9 +484,11 @@
         "gd": -2,
         "gf": 9,
         "good": [],
-        "high": 57.0,
+        "high": 56.0,
         "l": 4,
-        "low": 34.0,
+        "likely_high": 51.0,
+        "likely_low": 39.0,
+        "low": 33.0,
         "moved": {
           "champion": -0.0007,
           "down": -0.025499999999999995,
@@ -533,8 +537,10 @@
         "gd": -12,
         "gf": 9,
         "good": [],
-        "high": 49.0,
+        "high": 48.0,
         "l": 6,
+        "likely_high": 42.0,
+        "likely_low": 30.0,
         "low": 25.0,
         "moved": {
           "champion": -0.0004,
@@ -585,6 +591,8 @@
         ],
         "high": 72.0,
         "l": 1,
+        "likely_high": 66.0,
+        "likely_low": 53.0,
         "low": 47.0,
         "moved": {
           "champion": 0.0015000000000000048,
@@ -634,6 +642,8 @@
         "good": [],
         "high": 63.0,
         "l": 3,
+        "likely_high": 57.0,
+        "likely_low": 45.0,
         "low": 39.0,
         "moved": {
           "champion": -0.0027,
@@ -659,14 +669,16 @@
         "w": 3
       }
     },
-    "sum": 4500.589367776814,
-    "sum_of_sizes": 4783.088739481491
+    "sum": 6565.589367776814,
+    "sum_of_sizes": 6848.088739481491
   },
   "tested": {
     "base": 0.23755742428823381,
     "from": 5,
     "gain": 0.0058340785572238004,
     "games": 50,
+    "half": 0.45,
+    "inside": 0.8,
     "ours": 0.23172334573101,
     "points": {
       "level": 3.1220986531498327,
@@ -748,7 +760,7 @@
               "good": 1,
               "great": 1,
               "high": 82.0,
-              "low": 57.0,
+              "low": 58.0,
               "place": 3.8252,
               "places": {
                 "entries": 20,
@@ -771,7 +783,7 @@
               "good": 1,
               "great": 1,
               "high": 87.0,
-              "low": 59.0,
+              "low": 60.0,
               "place": 3.1678,
               "places": {
                 "entries": 20,
@@ -794,7 +806,7 @@
               "good": 1,
               "great": 1,
               "high": 95.0,
-              "low": 71.0,
+              "low": 72.0,
               "place": 1.6432,
               "places": {
                 "entries": 20,
@@ -816,8 +828,8 @@
               "down": 0.0,
               "good": 1,
               "great": 1,
-              "high": 95.0,
-              "low": 71.0,
+              "high": 96.0,
+              "low": 72.0,
               "place": 1.6784,
               "places": {
                 "entries": 20,
@@ -862,7 +874,7 @@
               "down": 0.0002,
               "good": 1,
               "great": 1,
-              "high": 86.0,
+              "high": 85.0,
               "low": 61.0,
               "place": 2.9451,
               "places": {
@@ -885,7 +897,7 @@
               "down": 0.0002,
               "good": 1,
               "great": 1,
-              "high": 86.0,
+              "high": 85.0,
               "low": 61.0,
               "place": 3.0124,
               "places": {
@@ -916,7 +928,7 @@
               "down": 0.007,
               "good": 2,
               "great": 1,
-              "high": 73.10000000000036,
+              "high": 73.0,
               "low": 49.0,
               "place": 6.4725,
               "places": {
@@ -962,7 +974,7 @@
               "down": 0.0035,
               "good": 2,
               "great": 1,
-              "high": 76.0,
+              "high": 75.0,
               "low": 51.0,
               "place": 5.7058,
               "places": {
@@ -986,7 +998,7 @@
               "good": 1,
               "great": 1,
               "high": 88.0,
-              "low": 62.0,
+              "low": 63.0,
               "place": 2.7465,
               "places": {
                 "entries": 20,
@@ -1009,7 +1021,7 @@
               "good": 1,
               "great": 1,
               "high": 95.0,
-              "low": 73.0,
+              "low": 74.0,
               "place": 1.5876,
               "places": {
                 "entries": 20,
@@ -1031,8 +1043,8 @@
               "down": 0.0,
               "good": 1,
               "great": 1,
-              "high": 89.0,
-              "low": 64.0,
+              "high": 90.0,
+              "low": 66.0,
               "place": 2.4094,
               "places": {
                 "entries": 20,
@@ -1078,7 +1090,7 @@
               "good": 1,
               "great": 1,
               "high": 88.0,
-              "low": 64.0,
+              "low": 65.0,
               "place": 2.4881,
               "places": {
                 "entries": 20,
@@ -1178,7 +1190,7 @@
               "good": 3,
               "great": 1,
               "high": 69.0,
-              "low": 43.0,
+              "low": 44.0,
               "place": 8.4915,
               "places": {
                 "entries": 20,
@@ -1200,8 +1212,8 @@
               "down": 0.0008,
               "good": 1,
               "great": 1,
-              "high": 83.0,
-              "low": 58.0,
+              "high": 84.0,
+              "low": 59.0,
               "place": 3.6903,
               "places": {
                 "entries": 20,
@@ -1223,8 +1235,8 @@
               "down": 0.0,
               "good": 1,
               "great": 1,
-              "high": 89.0,
-              "low": 68.0,
+              "high": 90.0,
+              "low": 69.0,
               "place": 2.0876,
               "places": {
                 "entries": 20,
@@ -1246,8 +1258,8 @@
               "down": 0.0008,
               "good": 1,
               "great": 1,
-              "high": 83.0,
-              "low": 58.0,
+              "high": 84.0,
+              "low": 59.0,
               "place": 3.7187,
               "places": {
                 "entries": 20,
@@ -1346,7 +1358,7 @@
               "down": 0.0675,
               "good": 4,
               "great": 1,
-              "high": 65.0,
+              "high": 64.0,
               "low": 40.0,
               "place": 10.1706,
               "places": {
@@ -1369,7 +1381,7 @@
               "down": 0.0042,
               "good": 2,
               "great": 1,
-              "high": 75.0,
+              "high": 74.0,
               "low": 51.0,
               "place": 5.5206,
               "places": {
@@ -1393,7 +1405,7 @@
               "good": 2,
               "great": 1,
               "high": 74.0,
-              "low": 50.0,
+              "low": 51.0,
               "place": 5.7853,
               "places": {
                 "entries": 20,
@@ -1416,7 +1428,7 @@
               "good": 1,
               "great": 1,
               "high": 79.0,
-              "low": 52.0,
+              "low": 53.0,
               "place": 4.7755,
               "places": {
                 "entries": 20,
@@ -1439,7 +1451,7 @@
               "good": 1,
               "great": 1,
               "high": 88.0,
-              "low": 64.0,
+              "low": 65.0,
               "place": 2.2654,
               "places": {
                 "entries": 20,
@@ -1461,7 +1473,7 @@
               "down": 0.0001,
               "good": 1,
               "great": 1,
-              "high": 88.0,
+              "high": 87.0,
               "low": 64.0,
               "place": 2.3718,
               "places": {
@@ -1508,7 +1520,7 @@
               "good": 1,
               "great": 1,
               "high": 88.0,
-              "low": 64.0,
+              "low": 65.0,
               "place": 2.2631,
               "places": {
                 "entries": 20,
@@ -1530,7 +1542,7 @@
               "down": 0.0001,
               "good": 1,
               "great": 1,
-              "high": 88.0,
+              "high": 87.0,
               "low": 64.0,
               "place": 2.3718,
               "places": {
@@ -1630,8 +1642,8 @@
               "down": 0.0008,
               "good": 1,
               "great": 1,
-              "high": 82.0,
-              "low": 57.0,
+              "high": 83.0,
+              "low": 59.0,
               "place": 3.7701,
               "places": {
                 "entries": 20,
@@ -1653,8 +1665,8 @@
               "down": 0.0,
               "good": 1,
               "great": 1,
-              "high": 88.0,
-              "low": 67.0,
+              "high": 89.0,
+              "low": 69.0,
               "place": 2.1413,
               "places": {
                 "entries": 20,
@@ -1676,8 +1688,8 @@
               "down": 0.00039999999999999996,
               "good": 1,
               "great": 1,
-              "high": 82.0,
-              "low": 57.0,
+              "high": 83.0,
+              "low": 59.0,
               "place": 3.7843,
               "places": {
                 "entries": 20,
@@ -1699,8 +1711,8 @@
               "down": 0.18589999999999998,
               "good": 7,
               "great": 3,
-              "high": 57.0,
-              "low": 34.0,
+              "high": 56.0,
+              "low": 33.0,
               "place": 13.2602,
               "places": {
                 "entries": 20,
@@ -1723,7 +1735,7 @@
               "good": 4,
               "great": 2,
               "high": 66.0,
-              "low": 43.0,
+              "low": 44.0,
               "place": 8.9828,
               "places": {
                 "entries": 20,
@@ -1745,8 +1757,8 @@
               "down": 0.1905,
               "good": 7,
               "great": 3,
-              "high": 57.0,
-              "low": 34.0,
+              "high": 56.0,
+              "low": 33.0,
               "place": 13.3323,
               "places": {
                 "entries": 20,
@@ -1770,8 +1782,8 @@
           "stopping": 0.3235294117647059
         }
       },
-      "sum": 35010.653246161106,
-      "sum_of_sizes": 35010.653246161106
+      "sum": 35079.753246161104,
+      "sum_of_sizes": 35079.753246161104
     },
     "even": {
       "entries": 20,
