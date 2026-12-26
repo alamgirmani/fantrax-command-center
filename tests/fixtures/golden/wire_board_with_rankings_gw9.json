@@ -1,35 +1,4 @@
 {
-  "best_add": {
-    "appearances_last3": 3,
-    "clears": null,
-    "expected": 6.609855850364197,
-    "expected_if_plays": 7.421783733055265,
-    "fpg": 6.0,
-    "gp": 8,
-    "last3_fpg": 6.75,
-    "later": 4.6147023708411945,
-    "lift": 0.9133903716838603,
-    "name": "Milan van Ewijk",
-    "p_plays": 0.8906020558002937,
-    "pool": "FA",
-    "pos": "D",
-    "repeatable_fpg": 7.625,
-    "team": "COV"
-  },
-  "drop_room": [
-    {
-      "expected_if_plays": 3.4560593017417833,
-      "name": "Myles Lewis-Skelly"
-    },
-    {
-      "expected_if_plays": 5.547083733055266,
-      "name": "Micky van de Ven"
-    },
-    {
-      "expected_if_plays": 5.698567794819791,
-      "name": "Jack Hinshelwood"
-    }
-  ],
   "holdout": {
     "first_gw": 4,
     "last_gw": 9,
@@ -43,6 +12,72 @@
     "F": 3,
     "M": 5
   },
+  "picked_by": "later",
+  "picks": [
+    {
+      "by": "2026-11-05T18:30:00+01:00",
+      "drop": {
+        "expected": 2.1273353072474324,
+        "later": 2.9554289318904767,
+        "name": "Myles Lewis-Skelly",
+        "pos": "D"
+      },
+      "expected": 4.97878865538127,
+      "gain": {
+        "later": 1.496526315789481,
+        "next": 0.0
+      },
+      "later": 6.89,
+      "name": "James Garner",
+      "pid": "04spw",
+      "pool": "WW",
+      "pos": "M",
+      "team": "EVE",
+      "verdict": "one to keep"
+    },
+    {
+      "by": "2026-11-05T18:30:00+01:00",
+      "drop": {
+        "expected": 2.1273353072474324,
+        "later": 2.9554289318904767,
+        "name": "Myles Lewis-Skelly",
+        "pos": "D"
+      },
+      "expected": 5.428110505008123,
+      "gain": {
+        "later": 0.8822813571943868,
+        "next": 0.0
+      },
+      "later": 6.275755041404916,
+      "name": "Jarrad Branthwaite",
+      "pid": "05l27",
+      "pool": "WW",
+      "pos": "D",
+      "team": "EVE",
+      "verdict": "one to keep"
+    },
+    {
+      "by": "2026-11-04T18:30:00+01:00",
+      "drop": {
+        "expected": 2.1273353072474324,
+        "later": 2.9554289318904767,
+        "name": "Myles Lewis-Skelly",
+        "pos": "D"
+      },
+      "expected": 6.098156636784286,
+      "gain": {
+        "later": 0.5505263157894689,
+        "next": 0.40169115810394374
+      },
+      "later": 5.943999999999999,
+      "name": "David Affengruber",
+      "pid": "0794f",
+      "pool": "FA",
+      "pos": "D",
+      "team": "FUL",
+      "verdict": "pick up"
+    }
+  ],
   "play_chance": [
     {
       "appearances": 0,
@@ -92,6 +127,7 @@
         "lift": 0.9133903716838603,
         "name": "Milan van Ewijk",
         "p_plays": 0.8906020558002937,
+        "pid": "076d0",
         "pool": "FA",
         "pos": "D",
         "repeatable_fpg": 7.625,
@@ -109,6 +145,7 @@
         "lift": 0.40169115810394374,
         "name": "David Affengruber",
         "p_plays": 0.8906020558002937,
+        "pid": "0794f",
         "pool": "FA",
         "pos": "D",
         "repeatable_fpg": 6.208333333333333,
@@ -126,6 +163,7 @@
         "lift": 0.16775565112914137,
         "name": "Chris Richards",
         "p_plays": 0.8906020558002937,
+        "pid": "0635j",
         "pool": "FA",
         "pos": "D",
         "repeatable_fpg": 7.583333333333333,
@@ -143,6 +181,7 @@
         "lift": 0.043849070040621996,
         "name": "Dara O'Shea",
         "p_plays": 0.8906020558002937,
+        "pid": "04gpx",
         "pool": "FA",
         "pos": "D",
         "repeatable_fpg": 8.277777777777779,
@@ -160,6 +199,7 @@
         "lift": 0.0,
         "name": "Jarrad Branthwaite",
         "p_plays": 0.6155378486055777,
+        "pid": "05l27",
         "pool": "WW",
         "pos": "D",
         "repeatable_fpg": 8.15625,
@@ -177,6 +217,7 @@
         "lift": 0.0,
         "name": "Levi Colwill",
         "p_plays": 0.8906020558002937,
+        "pid": "062p5",
         "pool": "FA",
         "pos": "D",
         "repeatable_fpg": 6.03125,
@@ -196,6 +237,7 @@
         "lift": 0.0,
         "name": "Brandon Thomas-Asante",
         "p_plays": 0.8906020558002937,
+        "pid": "076db",
         "pool": "FA",
         "pos": "F",
         "repeatable_fpg": 4.388888888888889,
@@ -213,6 +255,7 @@
         "lift": 0.0,
         "name": "Alysson",
         "p_plays": 0.8906020558002937,
+        "pid": "072j3",
         "pool": "FA",
         "pos": "F",
         "repeatable_fpg": 2.125,
@@ -230,6 +273,7 @@
         "lift": 0.0,
         "name": "Zian Flemming",
         "p_plays": 0.8906020558002937,
+        "pid": "06uzo",
         "pool": "FA",
         "pos": "F",
         "repeatable_fpg": 2.0714285714285716,
@@ -247,6 +291,7 @@
         "lift": 0.0,
         "name": "Sidiki Cherif",
         "p_plays": 0.8906020558002937,
+        "pid": "078wn",
         "pool": "FA",
         "pos": "F",
         "repeatable_fpg": 2.0,
@@ -264,6 +309,7 @@
         "lift": 0.0,
         "name": "Noah Okafor",
         "p_plays": 0.6155378486055777,
+        "pid": "070cj",
         "pool": "FA",
         "pos": "F",
         "repeatable_fpg": 4.375,
@@ -283,6 +329,7 @@
         "lift": 0.0,
         "name": "Xaver Schlager",
         "p_plays": 0.8906020558002937,
+        "pid": "0785g",
         "pool": "FA",
         "pos": "M",
         "repeatable_fpg": 5.0,
@@ -300,6 +347,7 @@
         "lift": 0.0,
         "name": "Mikkel Damsgaard",
         "p_plays": 0.8906020558002937,
+        "pid": "063q8",
         "pool": "FA",
         "pos": "M",
         "repeatable_fpg": 3.875,
@@ -317,6 +365,7 @@
         "lift": 0.0,
         "name": "Regan Slater",
         "p_plays": 0.8906020558002937,
+        "pid": "05o2p",
         "pool": "FA",
         "pos": "M",
         "repeatable_fpg": 4.444444444444445,
@@ -334,6 +383,7 @@
         "lift": 0.0,
         "name": "Noah Sadiki",
         "p_plays": 0.8906020558002937,
+        "pid": "06y59",
         "pool": "FA",
         "pos": "M",
         "repeatable_fpg": 4.888888888888889,
@@ -351,6 +401,7 @@
         "lift": 0.0,
         "name": "Alexis Mac Allister",
         "p_plays": 0.8906020558002937,
+        "pid": "0522h",
         "pool": "FA",
         "pos": "M",
         "repeatable_fpg": 4.333333333333333,
@@ -368,6 +419,7 @@
         "lift": 0.0,
         "name": "James Garner",
         "p_plays": 0.8906020558002937,
+        "pid": "04spw",
         "pool": "WW",
         "pos": "M",
         "repeatable_fpg": 3.8333333333333335,

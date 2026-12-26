@@ -1,4 +1,5 @@
-<style>
+{% from "colours.html.j2" import colours %}
+<style>{{ colours() }}
 #tab-fairvalue .muted { color: var(--text-muted); }
 #tab-fairvalue .heads th.num { white-space: normal; min-width: 74px; }
 #tab-fairvalue td.who { min-width: 150px; }
@@ -7,7 +8,7 @@
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Players{% if boards.player_forecast %} &middot; {{ boards.player_forecast.forecast }} forecast through GW{{ boards.player_forecast.through }}{% endif %}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Where every player is heading, and who to add this week</h1>
 {% with pf = boards.player_forecast %}{% include "player_forecast.html.j2" %}{% endwith %}
-{% with board = boards.wire_board %}{% include "wire_board.html.j2" %}{% endwith %}
+{% with board = boards.wire_board, pf = boards.player_forecast %}{% include "wire_board.html.j2" %}{% endwith %}
 {% with f = boards.player_form %}{% include "player_form.html.j2" %}{% endwith %}
 {% with board = boards.efficiency %}{% include "efficiency.html.j2" %}{% endwith %}
 </section>

@@ -145,7 +145,7 @@ def priced(given: Given) -> Base | None:
 
 def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
     grades = auction_grades.graded(rows, histories, {})
-    return [{**r, "grade": grades[r["pid"]]["grade"]} for r in rows]
+    return [{**r, **{k: grades[r["pid"]][k] for k in ("grade", "low")}} for r in rows]
 
 
 def _stand_in(lines: Sequence[Played], teams: int) -> float:

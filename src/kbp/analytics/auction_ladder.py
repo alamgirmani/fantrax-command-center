@@ -14,7 +14,8 @@ file the further he may land from what is expected of him: somebody who hardly p
 games on file has no ladder (auction_facts.unknown_buys).
 
 The worse answer is the colour. Epic is kept for the few: a player likely to give a star's season, or one who has beaten
-his price every time, for as long as he is an even bet, and anybody whose chance is GREAT. `tested` colours the buys of
+his price every time, for as long as he is an even bet, and anybody whose chance is GREAT. A player who was `low`
+(auction_grades) three seasons running is at your risk at any price. `tested` colours the buys of
 each past draft at the price paid, knowing the other drafts only."""
 
 from collections.abc import Mapping, Sequence
@@ -23,7 +24,7 @@ from typing import Final
 import numpy as np
 from scipy import optimize, stats
 
-from kbp.analytics import auction_curves, auction_going
+from kbp.analytics import auction_curves, auction_going, auction_grades
 from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
@@ -49,7 +50,8 @@ type Bands = list[tuple[str, int | None]]  # (level, the highest price it holds 
 
 def rules() -> Row:
     """Where the colours change, for the page to say."""
-    return {"chances": CHANCES, "great": GREAT, "star": auction_curves.STAR}
+    low = {"points": auction_grades.LOW, "seasons": auction_grades.LOW_SEASONS}
+    return {"chances": CHANCES, "great": GREAT, "star": auction_curves.STAR, "low": low}
 
 
 def _misses(games: np.ndarray, off: np.ndarray) -> list[float]:
@@ -122,9 +124,20 @@ def _worth(player: Row, model: Row, least: float) -> float:
     return 100 * (spare / max(buys["gain"] - model["price"], 1e-9)) ** (1 / buys["bend"]) if spare > 0 else 0.0
 
 
+def _steps(tops: Sequence[int]) -> Bands:
+    """The levels with a price of their own, the best first, and at your risk past the last."""
+    out: Bands = []
+    for key, top in zip(LEVELS, tops, strict=False):
+        if top >= 1 and top > (out[-1][1] or 0 if out else 0):
+            out.append((key, top))
+    return [*out, ("risk", None)]
+
+
 def bands(player: Row, model: Row, limits: Row) -> Bands:
     """His ladder: each level he can have and the highest whole price it holds to, the best first. `limits` are the
     dollars over a fair price that SHARES of past overpays stayed within, by price tier."""
+    if player["low"]:
+        return [("risk", None)]
     near, far, most = (
         player["fair"] + over for over in limits["over"][auction_going.tier(player["fair"], limits["tiers"])]
     )
@@ -134,11 +147,7 @@ def bands(player: Row, model: Row, limits: Row) -> Bands:
     few = player["grade"] == "epic" or star(player, model) >= STAR
     epic = right if few else min(_worth(player, model, GREAT), near)
     tops = np.floor(np.maximum.accumulate([epic, right, doubt, warning])).astype(int).tolist()
-    out: Bands = []
-    for key, top in zip(LEVELS, tops, strict=False):
-        if top >= 1 and top > (out[-1][1] or 0 if out else 0):
-            out.append((key, top))
-    return [*out, ("risk", None)]
+    return _steps(tops)
 
 
 def level(ladder: Bands, price: float) -> str:

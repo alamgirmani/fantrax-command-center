@@ -22,7 +22,7 @@ from typing import Any, Final
 import numpy as np
 import pandas as pd
 
-from kbp.analytics import projection, stat_signals
+from kbp.analytics import projection
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.form_model import STAB
 from kbp.analytics.player_form import FORM
@@ -248,17 +248,13 @@ def profile(df: pd.DataFrame, pos: Mapping[str, str]) -> tuple[list[Row], dict[s
 
 
 def living(df: pd.DataFrame, rules: Mapping[str, Any]) -> dict[str, Row]:
-    """{pid: {steady, events, luck}} for outfielders: points a game from what repeats (tackles, key passes, shots...),
-    from the rest (goals, assists, clean sheets), and goals above what his shots on target usually bring his
-    position."""
-    own = df[df.pos != "G"].groupby("pid")[["fp", "played", "G", "SOT", *(c for c in STAB if c != "SOT")]].sum()
+    """{pid: {steady, events}} for outfielders: points a game from what repeats (tackles, key passes, shots...), and
+    from the rest (goals, assists, clean sheets)."""
+    own = df[df.pos != "G"].groupby("pid")[["fp", "played", *STAB]].sum()
     own = own[own.played > 0]
     pos = df.sort_values("gw").groupby("pid").pos.last().reindex(own.index)
     steady = sum(own[c] * pos.map({p: stat_weight(rules, p, c) for p in "DMF"}) for c in STAB)
-    usual = pos.map(own.groupby(pos).G.sum() / own.groupby(pos).SOT.sum().clip(lower=1))
-    told = pd.DataFrame(
-        {"steady": steady / own.played, "events": (own.fp - steady) / own.played, "luck": own.G - own.SOT * usual}
-    )
+    told = pd.DataFrame({"steady": steady / own.played, "events": (own.fp - steady) / own.played})
     return {str(p): r for p, r in told.to_dict("index").items()}
 
 
@@ -336,18 +332,16 @@ def _described(
     told: Mapping[str, Row],
     df: pd.DataFrame,
     pos: Mapping[str, str],
-    latest: Mapping[Any, Any],
     rules: Mapping[str, Any],
 ) -> tuple[list[Row], dict[str, Row]]:
-    """The measures, and every forecast with what the player lives off, is good and bad at, and the flags on his
-    stats."""
+    """The measures, and every forecast with what the player lives off and is good and bad at."""
     listed, rated = profile(df, pos)
-    lives, flagged = living(df, rules), stat_signals.flags(stat_signals.snapshot(latest))
+    lives = living(df, rules)
     out = {}
     for p, r in told.items():
         mine = rated.get(p, {"scores": None, "places": None})
         good, bad = ((_stand_out(mine["scores"], sign) if mine["scores"] else []) for sign in (1, -1))
-        out[p] = {**r, **lives.get(p, {}), **mine, "good": good, "bad": bad, "flags": flagged.get(p, []), "pos": pos[p]}
+        out[p] = {**r, **lives.get(p, {}), **mine, "good": good, "bad": bad, "pos": pos[p]}
     return listed, out
 
 
@@ -381,7 +375,7 @@ def board(
         return None
     before = past_forecasts(w, past)
     told, ends = _forecasts(w, past, left, before)
-    listed, told = _described(told, df, dict(zip(w.pids, map(str, w.pos), strict=True)), latest, rules)
+    listed, told = _described(told, df, dict(zip(w.pids, map(str, w.pos), strict=True)), rules)
     rows = [
         _named(st, p, told[p], held or {})
         for p, st in latest.items()

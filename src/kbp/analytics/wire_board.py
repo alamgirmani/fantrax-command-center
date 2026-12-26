@@ -249,6 +249,7 @@ def lock_is_current(d: Row) -> bool:
 
 def _row(r: Row) -> Row:
     return {
+        "pid": r["pid"],
         "name": r["name"],
         "team": r["team"],
         "pool": r["owner"],  # "WW" waivers or "FA" free agent
@@ -267,12 +268,6 @@ def _row(r: Row) -> Row:
     }
 
 
-def _best_add(pool: Sequence[Row]) -> Row | None:
-    """The unowned player who lifts the best XI most, or None when nobody does by MIN_GAIN."""
-    top = max(pool, key=lambda r: r["lift"], default=None)
-    return _row(top) if top and top["lift"] >= MIN_GAIN else None
-
-
 def _listed(pool: Sequence[Row], n: int) -> list[Row]:
     """The `n` with the most expected points next gameweek and the LATER_N best over the weeks after, by the first."""
     soon = sorted(pool, key=lambda r: -r["exp"])[:n]
@@ -289,7 +284,7 @@ def board(
     d = compute(state, lg, expectations)
     if not d:
         return None
-    base, xi = best_xi(d["me"])
+    base = best_xi(d["me"])[0]
     pool = candidates(d["rows"])
     for r in pool:
         r["lift"] = best_xi(d["me"] + [r])[0] - base
@@ -303,7 +298,5 @@ def board(
         "holdout": form_model.holdout_gains(df),
         "wire_date": file_date(d["wire_file"]),
         "lineup_gw": _first_match(r"gw\d+", d["rosters_file"]).upper(),
-        "best_add": _best_add(pool),
-        "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in drop_room(d["me"], xi)],
         "tables": tables,
     }

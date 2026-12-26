@@ -64,8 +64,8 @@ def test_the_board_is_pinned_and_says_the_player_forecasts_number(board_data, go
     listed = [r for rows in b["tables"].values() for r in rows]
     shared = [r for r in listed if r["name"] in weeks]
     assert shared and all(r["later"] == pytest.approx(weeks[r["name"]]) for r in shared)
-    html = ENV.get_template("wire_board.html.j2").render(board=b)
-    assert "Keeping him for longer?" in html and "past gameweek (GW5)" in html
+    html = ENV.get_template("wire_board.html.j2").render(board=b, pf=None)
+    assert "How the pick is made" in html and "past gameweek (GW5)" in html
 
 
 def test_a_waiver_day_is_named_only_when_fantrax_names_it(board_data):
@@ -73,7 +73,7 @@ def test_a_waiver_day_is_named_only_when_fantrax_names_it(board_data):
     one, other = b["tables"]["M"][:2]
     one.update(pool="WW", clears=None)
     other.update(pool="WW", clears="Tue")
-    html = ENV.get_template("wire_board.html.j2").render(board=b)
+    html = ENV.get_template("wire_board.html.j2").render(board=b, pf=None)
     assert "<td>Waivers</td>" in html and "<td>Waivers (Tue)</td>" in html
 
 
@@ -81,3 +81,67 @@ def test_nothing_is_told_before_a_week_can_be_judged(state, lg, replay):
     assert replay(as_of(state, 8)) is None
     assert pickups.board({**state, "player_weeks": []}, lg, None, []) is None
     assert BOARDS["wire_board"].module == "kbp.analytics.pickups"
+
+
+def _p(pid, pos, exp, owner="me", app3=3):
+    who = {"pid": pid, "name": pid, "team": "X", "pos": pos, "slots": (pos,), "gp": 9}
+    return {**who, "exp": exp, "app3": app3, "owner": owner, "clears": None}
+
+
+def _league(*free):
+    """A squad of four defenders, four midfielders and two forwards who play, and three who sit."""
+    me = [_p(f"{pos}{i}", pos, 6.0) for pos, n in (("D", 4), ("M", 4), ("F", 2)) for i in range(n)]
+    me += [_p("bench", "M", 3.0), _p("worst", "M", 2.0), _p("injured", "M", 0.0, app3=0)]
+    rows = {r["pid"]: r for r in (*me, *free)}
+    return {"me": me, "rows": rows, "wire_file": "wire_status_2026-12-26.json"}
+
+
+def test_the_pick_says_whom_to_drop_what_it_gains_and_by_when():
+    d = _league(
+        _p("both", "D", 8.0, "WW"), _p("keeps", "M", 5.0, "FA"), _p("now", "F", 7.0, "FA"), _p("no", "D", 5.0, "FA")
+    )
+    later = {**{r["pid"]: r["exp"] for r in d["me"]}, "both": 7.0, "keeps": 9.0, "now": 1.0, "no": 5.0}
+    got = pickups.picks(d, later, "later")
+    assert [(p["name"], p["verdict"]) for p in got] == [
+        ("keeps", "one to keep"), ("both", "pick up"), ("now", "next week only"),
+    ]  # fmt: skip
+    assert got[0]["gain"] == {"next": 0, "later": 3} and got[1]["gain"] == {"next": 2, "later": 1}
+    assert {p["drop"]["name"] for p in got} == {"worst"}  # not the injured one, who may come back
+    # Saturday: free agents clear on Monday, waivers on Tuesday
+    assert (got[0]["by"], got[1]["by"]) == ("2026-12-28T18:30:00+01:00", "2026-12-29T18:30:00+01:00")
+    assert pickups.picks(d, later, "next")[0]["name"] == "both"
+
+
+def test_nobody_is_recommended_who_would_not_help(board_data):
+    d = _league(_p("no", "D", 5.0, "FA"))
+    assert pickups.picks(d, {r["pid"]: r["exp"] for r in d["rows"].values()}, "later") == []
+    b = {**board_data["wire_board"], "picks": []}
+    assert "Stand pat" in ENV.get_template("wire_board.html.j2").render(board=b, pf=None)
+
+
+def test_the_card_opens_with_the_pick_and_his_labels(board_data):
+    pf = board_data["player_forecast"]
+    tables = board_data["wire_board"]["tables"]
+    one, two = tables["D"][0], tables["M"][0]
+    drop = {"name": "Old Hand", "pos": "M", "expected": 2.0, "later": 2.5}
+    pick = {
+        "pid": one["pid"],
+        "name": one["name"],
+        "pos": "D",
+        "team": "X",
+        "pool": "WW",
+        "by": "2026-12-29T18:30:00+01:00",
+        "verdict": "pick up",
+        "gain": {"next": 0.6, "later": 1.0},
+        "expected": 6.0,
+        "later": 6.9,
+        "drop": drop,
+    }
+    other = {**pick, "pid": two["pid"], "name": two["name"], "verdict": "one to keep", "drop": None}
+    pf = {**pf, "lucky": [one["pid"]], "players": [r for r in pf["players"] if r["pid"] != one["pid"]]}
+    b = {**board_data["wire_board"], "picks": [pick, other], "picked_by": "later"}
+    html = ENV.get_template("wire_board.html.j2").render(board=b, pf=pf)
+    top = html.split("Or instead:")[0]
+    for said in ("Pick up", one["name"], ">Lucky<", "Drop", "Old Hand", "Tue 29 Dec, 18:30", "+0.6", "+1.0"):
+        assert said in top
+    assert "One to keep" in html.split("Or instead:")[1]
