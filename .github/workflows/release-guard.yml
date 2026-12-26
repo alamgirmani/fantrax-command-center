@@ -29,7 +29,7 @@ jobs:
             exit 1
           fi
           echo "::notice::Merge this release with 'Create a merge commit', not 'Squash and merge'."
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
       - name: What it brings has a version

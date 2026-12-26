@@ -11,7 +11,10 @@ python -m playwright install chromium                            # the browser c
 ```
 On Windows (PowerShell) the same, with `py -3.13 -m venv .venv` and `.venv\Scripts\Activate.ps1`. Every file the code
 reads or writes names `encoding="utf-8"` (a test enforces it), so nothing depends on the Windows code page.
-`pip install -e ".[dev]"` resolves fresh versions instead; use it only when you mean to update the lock.
+`pip install -e ".[dev]"` resolves fresh versions instead; use it only when you mean to update the lock:
+`uv pip compile pyproject.toml --extra dev --python-version 3.13 --universal --generate-hashes -o requirements.lock`.
+The lock holds the hash of every file, so pip refuses one that is not the file that was audited, and workflows name GitHub's
+actions by commit, which nobody can move. Dependabot updates both.
 
 ## The loop
 ```
