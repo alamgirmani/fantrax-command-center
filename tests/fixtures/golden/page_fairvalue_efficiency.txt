@@ -73,42 +73,45 @@ FWD
 ... 218 more rows
 | Brian Madjo F AVL | 43 | 35 | 13 | 29 | 23 | 50 | 47 | 30 | 47 | 1 | +1.2 | Good: losing the ball. Struggles: dribbles won, clearances, tackles and interceptions. Note: hot finisher.
 Wire board — best unowned players by expected points
-Nobody unowned would lift your best XI by a tenth of a point a week or more.
-Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points = expected FP/G if he plays × chance he plays. The first blends the pre-season model with the games so far: a player’s own record counts n/(n+K) (K 2–3), repeatable points (tackles, key passes, clearances, aerials, interceptions, shots on target) at full weight, goals/assists/clean sheets at 25–60%, and the pre-season prior fades as games accumulate (trusted least for defenders, whose pre-season numbers barely matched results). Chance he plays = how often players with that many appearances in the last three weeks played the next one (0: 5%, 1: 45%, 2: 65%, 3: 90%). Keepers are not ranked: nothing predicted a keeper’s next week better than the keeper average. Out-of-sample on GW4–16 this beats the position average by 0.34 RMSE and the old pre-season blend by -0.01. Lift assumes at most 5 D, 5 M, 3 F. Wire status as of 2026-12-24, lineup GW17 lock.
+Best single add for Emperors United: Nico Elvedi (D, waivers), worth +0.6 expected points a week on top of your best XI. Holds, not drops: injured or returning players are valued at what they score when fit, since the bench holds 7. Drop room is only healthy bench players (2+ of the last 3 games) with the lowest fit value: Ross Barkley (3.4 when fit), Jacob Ramsey (4.2 when fit), Jack Hinshelwood (5.0 when fit).
+Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points = expected FP/G if he plays × chance he plays. The first blends the pre-season model with the games so far: a player’s own record counts n/(n+K) (K 2–3), repeatable points (tackles, key passes, clearances, aerials, interceptions, shots on target) at full weight, goals/assists/clean sheets at 25–60%, and the pre-season prior fades as games accumulate (trusted least for defenders, whose pre-season numbers barely matched results). Chance he plays = how often players with that many appearances in the last three weeks played the next one (0: 5%, 1: 45%, 2: 65%, 3: 90%). Keepers are not ranked: nothing predicted a keeper’s next week better than the keeper average. Out-of-sample on GW4–16 this beats the position average by 0.34 RMSE and the old pre-season blend by -0.01. Lift assumes at most 5 D, 5 M, 3 F. Wire status as of 2026-12-26, lineup GW17 lock.
+Keeping him for longer? The best of these over the rest of the season: Nico Elvedi (D, 6.9 a week), Mikkel Damsgaard (M, 6.3 a week), Dario Osorio (M, 6.1 a week). That is his rate times how often he should play, as in the player forecast. Which number to trust? After each of 8 past gameweeks (GW5–GW12), the 3 best free players by each went on to give, a week over the next 4: 8.1 picked by the rest of the season, 7.0 picked by next week, 3.5 for the average free player. The rest of the season did better 5 times, next week 2. Those weeks overlap, so it is a lead, not proof; it is counted again on every build.
 The best twelve on the wire, expected points next gameweek
+Nico Elvedi6.2
+Mikkel Damsgaard6.2
 Dara O'Shea6.0
 Bobby Thomas5.9
+Dario Osorio5.9
 Vitaly Janelt5.8
 Tatsuhiro Sakamoto5.7
 Jules Ahoka5.7
 Harry Maguire5.6
-Moises Caicedo5.6
 Adam Wharton5.5
 Timothy Castagne5.5
 Reinildo5.3
-Micky van de Ven5.2
-Dominic Solanke5.1
 Defenders
-| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | Lifts your XI /wk
-| Dara O'Shea | IPS | Free agent | 16 | 5.3 | 9.3 | 3.8 | 3/3 | 6.6 | 90% | 6.0 | +0.0
-| Bobby Thomas | COV | Free agent | 14 | 5.9 | 8.2 | 1.5 | 3/3 | 6.6 | 90% | 5.9 | +0.0
-| Harry Maguire | MUN | Free agent | 15 | 5.3 | 8.1 | 9.4 | 3/3 | 6.3 | 90% | 5.6 | +0.0
-| Timothy Castagne | FUL | Free agent | 13 | 7.3 | 4.9 | 3.0 | 3/3 | 6.1 | 90% | 5.5 | +0.0
-... 1 more rows
-| Micky van de Ven | TOT | Free agent | 14 | 6.3 | 5.5 | 6.0 | 3/3 | 5.8 | 90% | 5.2 | +0.0
+| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | A week, rest of season | Lifts your XI /wk
+| Nico Elvedi | LEE | Waivers | 14 | 7.9 | 6.4 | 12.6 | 3/3 | 6.9 | 90% | 6.2 | 6.9 | +0.6
+| Dara O'Shea | IPS | Waivers | 16 | 5.3 | 9.3 | 3.8 | 3/3 | 6.6 | 90% | 6.0 | 4.4 | +0.4
+| Bobby Thomas | COV | Free agent | 14 | 5.9 | 8.2 | 1.5 | 3/3 | 6.6 | 90% | 5.9 | 4.5 | +0.3
+| Harry Maguire | MUN | Free agent | 15 | 5.3 | 8.1 | 9.4 | 3/3 | 6.3 | 90% | 5.6 | 4.9 | +0.0
+... 2 more rows
+| David Affengruber | FUL | Waivers | 13 | 5.7 | 6.0 | 5.0 | 3/3 | 5.7 | 90% | 5.1 | 5.3 | +0.0
 Midfielders
-| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | Lifts your XI /wk
-| Vitaly Janelt | BRF | Free agent | 15 | 6.8 | 5.1 | 2.5 | 3/3 | 6.4 | 90% | 5.8 | +0.0
-| Tatsuhiro Sakamoto | COV | Free agent | 12 | 7.2 | 4.8 | 9.8 | 3/3 | 6.4 | 90% | 5.7 | +0.0
-| Jules Ahoka | SUN | Free agent | 8 | 6.0 | 5.6 | 6.8 | 3/3 | 6.3 | 90% | 5.7 | +0.0
-| Moises Caicedo | CHE | Waivers (Thu) | 12 | 6.0 | 5.0 | 15.2 | 3/3 | 6.2 | 90% | 5.6 | +0.0
-| Adam Wharton | CRY | Free agent | 16 | 5.9 | 4.9 | 4.0 | 3/3 | 6.2 | 90% | 5.5 | +0.0
+| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | A week, rest of season | Lifts your XI /wk
+| Mikkel Damsgaard | BRF | Waivers | 14 | 6.2 | 5.4 | 6.3 | 3/3 | 6.9 | 90% | 6.2 | 6.3 | +0.6
+| Dario Osorio | CRY | Waivers | 9 | 9.3 | 3.8 | 18.7 | 3/3 | 6.5 | 90% | 5.9 | 6.1 | +0.3
+| Vitaly Janelt | BRF | Waivers | 15 | 6.8 | 5.1 | 2.5 | 3/3 | 6.4 | 90% | 5.8 | 5.7 | +0.2
+| Tatsuhiro Sakamoto | COV | Free agent | 12 | 7.2 | 4.8 | 9.8 | 3/3 | 6.4 | 90% | 5.7 | 5.4 | +0.2
+... 1 more rows
+| Adam Wharton | CRY | Free agent | 16 | 5.9 | 4.9 | 4.0 | 3/3 | 6.2 | 90% | 5.5 | 6.1 | +0.0
 Forwards
-| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | Lifts your XI /wk
-| Dominic Solanke | TOT | Free agent | 15 | 4.6 | 3.4 | 5.0 | 3/3 | 5.7 | 90% | 5.1 | +0.0
-| Brandon Thomas-Asante | COV | Free agent | 16 | 5.6 | 3.7 | 2.5 | 3/3 | 5.2 | 90% | 4.7 | +0.0
-| Emmanuel Emegha | CHE | Free agent | 6 | 8.2 | 2.8 | 4.5 | 2/3 | 6.2 | 65% | 4.1 | +0.0
-| Kevin | FUL | Free agent | 8 | 2.8 | 2.8 | 4.8 | 3/3 | 4.4 | 90% | 4.0 | +0.0
+| Player | Club | Wire | GP | FP/G | Repeatable FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | A week, rest of season | Lifts your XI /wk
+| Dominic Solanke | TOT | Waivers | 15 | 4.6 | 3.4 | 5.0 | 3/3 | 5.7 | 90% | 5.1 | 4.3 | +0.0
+| Brandon Thomas-Asante | COV | Free agent | 16 | 5.6 | 3.7 | 2.5 | 3/3 | 5.2 | 90% | 4.7 | 4.8 | +0.0
+| Emmanuel Emegha | CHE | Free agent | 6 | 8.2 | 2.8 | 4.5 | 2/3 | 6.2 | 65% | 4.1 | 3.5 | +0.0
+| Kevin | FUL | Waivers | 8 | 2.8 | 2.8 | 4.8 | 3/3 | 4.4 | 90% | 4.0 | 2.5 | +0.0
+| Rio Ngumoha | LIV | Free agent | 14 | 3.9 | 2.9 | 1.3 | 3/3 | 4.0 | 90% | 3.6 | 4.0 | +0.0
 Form against the season rate — is the run real?
 Of 164 hot runs this season (a player's last 4 weeks at least 3 points a game above his season rate, +4.5 on average), the next 4 weeks came in +0.4 against the season rate. Cold runs (150, -4.4) came in at -0.9. So bid on a player's season rate, not his last month.
 How it is measured

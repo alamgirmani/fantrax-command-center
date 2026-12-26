@@ -101,6 +101,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 44 | The safe waiver bid wins this share of past claims | 90% | picked |
 | 45 | Moves suggested before the lock | 3 at most | picked |
 | 46 | A move worth making gains | 0.1 points a week | picked |
+| 46a | Pickups ranked two ways: weeks judged over, and free players taken by each | 4 and 3 | picked; the top 10 came out about even |
+| 46b | Best over the rest of the season added to each position on the wire board | 3 | picked |
 | 47 | A big waiver bid | $50 | picked |
 | 48 | Nearly out of waiver money | $25 | picked |
 | 49 | "Early" waiver money | by gameweek 5 | picked |
