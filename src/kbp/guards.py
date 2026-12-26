@@ -248,7 +248,8 @@ def _titles_ok(seen: Mapping[str, int], waiting: Collection[str], log: Log) -> b
         ok = False
     if unexpected := [t for t in seen if t not in UNIQUE_CARD_TITLES]:
         log(
-            f"NOTE (unique-title guard): new <h2> titles not yet in UNIQUE_CARD_TITLES -- add them the same rebuild they were written, not after a future audit finds them missing: {unexpected}"
+            f"NOTE (unique-title guard): new <h2> titles not yet in UNIQUE_CARD_TITLES -- add them the same rebuild they were "
+            f"written, not after a future audit finds them missing: {unexpected}"
         )
     return ok
 

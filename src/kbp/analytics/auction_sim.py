@@ -14,6 +14,7 @@ from kbp.analytics import (
     auction_room,
     auction_sales,
 )
+from kbp.analytics.auction_base import Base
 from kbp.analytics.auction_worth import CAPS, OUTFIELD
 from kbp.records import Row
 
@@ -235,7 +236,7 @@ def _likely(odds: Mapping[str, Row], rows: Mapping[str, Row], table: auction_roo
 
 
 def board(
-    base: Row | None,
+    base: Base | None,
     before: Mapping[str, Sequence[Row]],
     drafts: Sequence[Row],
     claims: Sequence[Row],
@@ -245,13 +246,13 @@ def board(
 ) -> Row | None:
     """The simulated auction, or None without prices or a past draft to learn from. `base` is auction_base.priced,
     `before` each past draft's players as priced before it, `averages` each season's {manager: points a week}."""
-    if not base or not before:
+    if base is None or not before:
         return None
-    size, weekly, last = base["size"], base["weekly"], max(before)
+    size, weekly, last = base.size, base.weekly, max(before)
     picks = _picks(drafts, last)
     managers = sorted({d["manager"] for d in picks})
     beta = auction_room.learn([c for s in before for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market, players = _market(before, drafts, budget, base["opening"]), _ready(base["rows"])
+    market, players = _market(before, drafts, budget, base.opening), _ready(base.rows)
     rows, table_of = {r["pid"]: r for r in players}, (drafts, claims, upcoming, managers, size, budget)
     odds, seasons = _odds(_play(players, market, table_of, beta, SIMS)), after(elevens(drafts, weekly), averages)
     return {
@@ -260,7 +261,7 @@ def board(
         "sims": SIMS,
         "managers": len(managers),
         "likely": _likely(odds, rows, auction_room.seated(*table_of)),
-        "trust": _checked(before, drafts, claims, size, budget, base["opening"]),
+        "trust": _checked(before, drafts, claims, size, budget, base.opening),
         "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
         "seasons": seasons,
         "carry": carries(seasons),

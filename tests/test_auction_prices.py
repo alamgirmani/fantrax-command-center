@@ -18,6 +18,8 @@ from kbp.analytics import (
 )
 from kbp.analytics import auction_fair as af
 from kbp.analytics import projection as pj
+from kbp.analytics.auction_given import Given
+from kbp.analytics.auction_rungs import Known
 from kbp.ingest import loaders
 from kbp.league import load_league
 from kbp.render.jinja_env import ENV
@@ -83,7 +85,7 @@ PAST = [(s, _lines(s)) for s in ("2024-25", "2025-26")]
 
 @pytest.fixture(scope="module")
 def b():
-    return auction_prices.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    return auction_prices.board(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
 
 
 def test_worth_shares_the_money_among_starters_within_the_caps():
@@ -122,11 +124,11 @@ def test_the_fits_recover_the_rules_they_were_made_from():
 
 
 def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
-    assert auction_prices.board(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS, 1000, {}) is None
+    assert auction_prices.board(Given(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS), 1000, {}) is None
     one = {"2026-27": SEASONS["2026-27"]}
-    assert auction_prices.board(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {}) is None
+    assert auction_prices.board(Given(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {}) is None
     assert (
-        auction_prices.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, {}) is None
+        auction_prices.board(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS), 1000, {}) is None
     )  # nothing to learn from
 
 
@@ -172,10 +174,10 @@ def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     rows = [{"pid": p, "exp_price": 10.0, "pos": "M"} for p in ("known", "fresh", "third")]
     curve = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
     known, fresh, third = auction_rungs._climbed(
-        rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, 2, {}, EVEN
+        Known(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, {}, 2), EVEN
     )
     capped = auction_rungs._climbed(
-        rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {}, curve, 2, {"M": 35.0}, EVEN
+        Known(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {}, curve, {"M": 35.0}, 2), EVEN
     )
     assert max(max(r["rung"], r["fair"]) for r in capped) == 35.0  # nobody costs more than his position ever has
     assert third["exp_price"] == 1.0  # a draft of two sells nobody in the third place
@@ -332,7 +334,7 @@ def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the
         **PROJECTION,
         "players": pj.with_known(PROJECTION["players"], {"M0": {"plays": 0.9, "note": "late start"}}),
     }
-    board = auction_prices.board(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    board = auction_prices.board(Given(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
     assert "late start" in _card(board) and "Check before bidding" in _card(board)
 
 
@@ -357,7 +359,8 @@ def test_a_past_auction_is_judged_without_its_own_prices():
     tests, ex = auction_cases.past_cases(DRAFTS, lines, TEAMS), auction_market.examples(DRAFTS, SEASONS, TEAMS)
     rest = [d for d in DRAFTS if d["season"] != "2026-27"]
     honest, changed = (
-        auction_rungs._seen_before(d, SEASONS, tests, ex, "2026-27", TEAMS) for d in (DRAFTS, rest + turned)
+        auction_rungs._seen_before(Given(d, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), tests, ex, "2026-27")
+        for d in (DRAFTS, rest + turned)
     )
     assert honest is not None and changed == honest
 

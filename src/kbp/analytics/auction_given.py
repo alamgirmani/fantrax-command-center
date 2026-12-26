@@ -1,0 +1,58 @@
+"""What next season's auction prices are worked out from: the drafts, the seasons they were for and the projection."""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import NamedTuple
+
+from kbp.analytics import auction_worth, projection
+from kbp.analytics.auction_worth import Points
+from kbp.records import Row
+
+type Clubs = Mapping[str, Mapping[str, str]]  # {season: {pid: the club he is at when it starts}}
+
+
+class Played(NamedTuple):
+    """A season as it was played: {pid: his line} over so many `weeks`."""
+
+    season: str
+    players: Mapping[str, Row]
+    weeks: int
+
+
+@dataclass(frozen=True)
+class Given:
+    """`ahead` is the projection board, `current` this season's player lines so far, and `past` those of the finished
+    seasons, oldest first. `season` is the one being played; the prices are for the auction after it."""
+
+    drafts: Sequence[Row]
+    seasons: Mapping[str, Points]
+    ahead: Row | None
+    current: Mapping[str, Row]
+    past: Sequence[tuple[str, Mapping[str, Row]]]
+    season: str
+    teams: int
+    clubs: Clubs = field(default_factory=dict)
+
+    @property
+    def last(self) -> list[Row]:
+        """The buys of the last draft."""
+        return auction_worth.drafted(self.drafts, self.season)
+
+    @property
+    def weeks_played(self) -> int:
+        return self.ahead["through_gw"] if self.ahead else 0
+
+    @property
+    def weeks_left(self) -> int:
+        return self.ahead["season_gws"] - self.weeks_played if self.ahead else 0
+
+    @property
+    def projected(self) -> Mapping[str, Row]:
+        """{pid: his projection} of everybody on the league's list."""
+        return self.ahead["players"] if self.ahead else {}
+
+    @property
+    def lines(self) -> list[Played]:
+        """Every season on file, oldest first, the one being played last."""
+        finished = [Played(season, players, projection.PAST_WEEKS) for season, players in self.past]
+        return [*finished, Played(self.season, self.current, self.weeks_played)]

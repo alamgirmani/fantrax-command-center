@@ -122,8 +122,8 @@ def _head(shared_css: str, groups_html: str) -> str:
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; __USER_TEAM__</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here is older than the
-        data.</div>
+      <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here
+        is older than the data.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>

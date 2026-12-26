@@ -15,6 +15,7 @@ from typing import Final
 
 import numpy as np
 
+from kbp.analytics.auction_given import Played
 from kbp.records import Row
 
 STAGES: Final = ("rising", "holding", "falling", "up and down")
@@ -35,7 +36,7 @@ def stage(a_game: Sequence[float], swing: float) -> str | None:
     return "holding" if max(a_game) - min(a_game) <= swing else "up and down"
 
 
-def _played(lines: Sequence[tuple[str, Mapping[str, Row], int]]) -> dict[str, list[float]]:
+def _played(lines: Sequence[Played]) -> dict[str, list[float]]:
     """{pid: his points a game in each season he played in full, oldest first}."""
     out: dict[str, list[float]] = {}
     for _, now, weeks in lines:
@@ -64,7 +65,7 @@ def _counts(played: Mapping[str, Sequence[float]], swing: float) -> list[Row]:
     return [{"stage": s, "found": found[s], "chance": chance[s]} for s in STAGES]
 
 
-def board(lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row], said: Mapping[str, str]) -> Row:
+def board(lines: Sequence[Played], drafts: Sequence[Row], said: Mapping[str, str]) -> Row:
     """{players: {pid: {stage, a_game, said}}, counts, swing}. `lines` is (season, its player lines, weeks played),
     oldest first; `said` {pid: the stage the manager gives him}, which stands over the one read."""
     played = _played(lines)

@@ -9,6 +9,7 @@ from kbp.analytics import (
     auction_worth,
     projection,
 )
+from kbp.analytics.auction_given import Played
 from kbp.analytics.auction_worth import Points
 from kbp.records import Row
 
@@ -26,9 +27,7 @@ def ahead(said: Mapping[str, Row], points: Points, teams: int) -> tuple[dict[str
     return auction_worth.spells({p: (said[p]["pos"], said[p]["avail"], rate(said[p])) for p in points}, repl), repl
 
 
-def _before(
-    lines: Sequence[tuple[str, Mapping[str, Row], int]], i: int, teams: int, drafts: Sequence[Row]
-) -> dict[str, Row]:
+def _before(lines: Sequence[Played], i: int, teams: int, drafts: Sequence[Row]) -> dict[str, Row]:
     """{pid: {pos, avail, margin, games}} as the projection would have put it before season `i` of `lines`, from the
     seasons before it."""
     prev = {pid: {"name": pid, "team": "", **v} for pid, v in lines[i - 1][1].items()}
@@ -44,9 +43,7 @@ def _before(
     }
 
 
-def past_cases(
-    drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Row], int]], teams: int
-) -> dict[str, Row]:
+def past_cases(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> dict[str, Row]:
     """{season: {cases, money, picks}} for auction_fair: every player projected before a draft, against how he
     finished. `lines` is (season, its player lines, weeks played), oldest first; a season under MIN_WEEKS is left out,
     and one still going is scored at its pace so far."""
@@ -74,7 +71,7 @@ def past_cases(
     return out
 
 
-def first_buys(drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Row], int]], teams: int) -> list[Row]:
+def first_buys(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> list[Row]:
     """The buys {bid, finish} of the first draft on file. There is no season before it to have projected anybody from,
     so it is in none of the `past_cases`, but it tells what money bought."""
     season, now, weeks = lines[0]
@@ -84,9 +81,7 @@ def first_buys(drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Ro
     return [{"bid": d["bid"], "finish": finish[d["pid"]]} for d in picks if d["pid"] in finish]
 
 
-def learned(
-    drafts: Sequence[Row], lines: Sequence[tuple[str, Mapping[str, Row], int]], teams: int
-) -> tuple[dict, Row | None]:
+def learned(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> tuple[dict, Row | None]:
     """(the past cases, the line fitted on all of them)."""
     tests = past_cases(drafts, lines, teams)
     return tests, auction_fair.fit([c for t in tests.values() for c in t["cases"]])

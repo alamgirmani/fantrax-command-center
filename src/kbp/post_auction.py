@@ -15,6 +15,7 @@ from kbp.analytics import (
     auction_base,
     auction_report,
 )
+from kbp.analytics.auction_given import Given
 from kbp.analytics.season import Season
 from kbp.ingest import roster_pull
 from kbp.ingest.csv_parsers import canon_mgr
@@ -111,14 +112,14 @@ def picks(draft: Mapping[str, Any], info: Mapping[str, Any], league: League, pla
     return out
 
 
-def _on_file(given: Row, upcoming: str) -> dict[str, Row]:
+def _on_file(given: Given, upcoming: str) -> dict[str, Row]:
     """{pid: {name, pos}} of everybody in a past draft or on the league's list, which has the last word, but for the
     position a player had at the auction of `upcoming` when that one is on file."""
     drafted = {
-        s: {d["pid"]: {"name": d["name"], "pos": d["pos"]} for d in given["drafts"] if (d["season"] == upcoming) == s}
+        s: {d["pid"]: {"name": d["name"], "pos": d["pos"]} for d in given.drafts if (d["season"] == upcoming) == s}
         for s in (True, False)
     }
-    listed = {pid: {"name": p["name"], "pos": p["pos"]} for pid, p in given["ahead"]["players"].items()}
+    listed = {pid: {"name": p["name"], "pos": p["pos"]} for pid, p in given.projected.items()}
     known = {**drafted[False], **drafted[True], **listed}
     return {pid: {**p, "pos": drafted[True].get(pid, p)["pos"]} for pid, p in known.items()}
 
@@ -136,11 +137,11 @@ def report(
     upcoming = held_for or upcoming
     players = {**(signings or {}), **_on_file(given, upcoming)}
     names = {**boards.player_names(given), **{pid: p["name"] for pid, p in players.items()}}
-    base = auction_base.priced(**given)
+    base = auction_base.priced(given)
     if base is None:
         raise NotReadyError("nothing to price the auction on yet")
     sales = picks(draft, info, season.league, players)
-    told = auction_report.full(base, given["drafts"], sales, upcoming, season.league.auction_budget, names)
+    told = auction_report.full(base, given.drafts, sales, upcoming, season.league.auction_budget, names)
     if told is None:
         raise NotReadyError(f"the {upcoming} auction cannot be priced from what is on file")
     return {**told, "kept": boards.auction_kept_board(season), "user": season.league.user_team}
@@ -169,8 +170,8 @@ def print_pdf(page: Path) -> Path:
             landscape=True,
             print_background=True,
             scale=0.75,
-            margin=dict.fromkeys(("top", "bottom", "left", "right"), "10mm"),
-        )  # type: ignore[arg-type]
+            margin={"top": "10mm", "bottom": "10mm", "left": "10mm", "right": "10mm"},
+        )
         browser.close()
     return out
 

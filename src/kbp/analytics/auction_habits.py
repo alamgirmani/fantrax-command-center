@@ -88,7 +88,7 @@ def stability(squads: Mapping[str, Mapping[str, Sequence[Row]]], drafts: Sequenc
     out = []
     for name, of in _measures(drafts).items():
 
-        def table(s, who, of=of):
+        def table(s: str, who: Sequence[str], of: Callable[[Sequence[Row]], list[float]] = of) -> np.ndarray:
             return np.array([of(squads[s][m]) for m in who])
 
         out.append(

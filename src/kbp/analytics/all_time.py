@@ -24,7 +24,7 @@ SEASON_WEEKS: Final = luck_tables.SEASON_WEEKS
 def renamed(weeks: Weeks, renames: Mapping[str, Manager]) -> dict[GwLabel, list[Matchup]]:
     """The same weeks with every team under its manager's current name."""
 
-    def name(t: str) -> str:
+    def name(t: Manager) -> Manager:
         return renames.get(t, t)
 
     return {gw: [{**r, "away": name(r["away"]), "home": name(r["home"])} for r in rows] for gw, rows in weeks.items()}

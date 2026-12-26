@@ -8,6 +8,7 @@ from kbp import boards
 from kbp.analytics import auction_base, auction_prices, history_science
 from kbp.analytics import auction_room as room
 from kbp.analytics import auction_sim as sim
+from kbp.analytics.auction_given import Given
 from kbp.ingest import loaders
 from kbp.league import LEAGUE
 from kbp.render.jinja_env import ENV
@@ -102,7 +103,7 @@ def test_a_bid_leaves_money_for_every_other_place():
 
 @pytest.fixture(scope="module")
 def world():
-    before = _priced()["before"]
+    before = _priced().before
     players = [{**r, "club": "RED"} for r in before["2026-27"]]
 
     def table():
@@ -119,7 +120,7 @@ def world():
 
 
 def _priced():
-    return auction_base.priced(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
+    return auction_base.priced(Given(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS))
 
 
 def test_an_auction_keeps_the_real_rules(world):
@@ -134,7 +135,7 @@ def test_an_auction_keeps_the_real_rules(world):
 
     # no prices or no past draft means no board
     assert sim.board(None, world["before"], CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
-    assert sim.board({}, {}, CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
+    assert sim.board(_priced(), {}, CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
     assert sim._checked({"2026-27": []}, CLUBBED, CLAIMS, SIZE, 1000, ()) is None
 
 
@@ -192,7 +193,7 @@ def test_the_record_and_the_lessons_are_worked_out():
 
 
 def _card(board):
-    prices = auction_prices.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    prices = auction_prices.board(Given(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
     return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices, user="m0")
 
 

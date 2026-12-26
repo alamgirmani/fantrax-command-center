@@ -6,15 +6,13 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from kbp.analytics import auction_going, auction_paid, auction_worth
+from kbp.analytics.auction_given import Clubs, Played
 from kbp.records import Row
 
-type Clubs = Mapping[str, Mapping[str, str]]  # {season: {pid: the club he is at when it starts}}
 type Fresh = tuple[float, float]  # how many players without a record an auction sells, and what one goes for
 
 
-def known_to_room(
-    lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row], clubs: Clubs, season: str
-) -> dict[str, Row]:
+def known_to_room(lines: Sequence[Played], drafts: Sequence[Row], clubs: Clubs, season: str) -> dict[str, Row]:
     """What the room could go by before the auction of `season` (auction_paid.known)."""
     _, last, weeks = [line for line in lines if line[0] < season][-1]
     at = {
@@ -34,7 +32,7 @@ def as_paid(rows: Sequence[Row], model: Row | None) -> list[Row]:
     return [{**r, "rung": rung[r["pid"]], "place": place[r["pid"]]} for r in rows]
 
 
-def opening(lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row], clubs: Clubs) -> list[Row]:
+def opening(lines: Sequence[Played], drafts: Sequence[Row], clubs: Clubs) -> list[Row]:
     """The players of the first auction on file (auction_paid.opening); none without one."""
     season, played, weeks = lines[0]
     picks = auction_worth.drafted(drafts, season)

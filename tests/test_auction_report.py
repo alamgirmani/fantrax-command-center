@@ -6,6 +6,7 @@ import pytest
 from kbp import boards, cli, post_auction
 from kbp.analytics import auction_base, auction_ladder
 from kbp.analytics import auction_report as ar
+from kbp.analytics.auction_given import Given
 from kbp.ingest import roster_pull
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
@@ -24,15 +25,7 @@ DRAFT = {
 def told(season, monkeypatch):
     """The report on the last auction of a made-up league of two, one draft of which is enough to learn from."""
     monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
-    given = {
-        "drafts": DRAFTS,
-        "seasons": SEASONS,
-        "ahead": PROJECTION,
-        "current": CURRENT,
-        "past": PAST,
-        "season": "2026-27",
-        "teams": TEAMS,
-    }
+    given = Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
     monkeypatch.setattr(boards, "auction_inputs", lambda _: given)
     return post_auction.report(DRAFT, {}, season)
 
@@ -57,8 +50,8 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
 
 def test_the_next_auction_can_be_reported_on_and_one_further_off_cannot(monkeypatch):
     monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
-    base = auction_base.priced(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
-    assert len(auction_base.on_the_day(base, DRAFTS, "2027-28")["rows"]) == len(base["rows"])
+    base = auction_base.priced(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS))
+    assert len(auction_base.on_the_day(base, DRAFTS, "2027-28").rows) == len(base.rows)
     assert (
         auction_base.on_the_day(base, DRAFTS, "2028-29") is None and ar.board(None, LAST, "2028-29", 1000, {}) is None
     )

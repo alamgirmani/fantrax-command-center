@@ -29,6 +29,7 @@ from kbp.analytics import (
     auction_rungs,
     auction_worth,
 )
+from kbp.analytics.auction_base import Base, Day
 from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
@@ -42,16 +43,16 @@ RANGE: Final = (10, 90)  # the part of them a range covers, in %
 TOP: Final = 3  # places the chance is told for
 
 
-def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
+def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
     """Every sale in order: what he was `going` for then, the most he was `good` for, his colour and his points a
     `week`."""
-    known = {r["pid"]: r for r in day["rows"]}
+    known = {r["pid"]: r for r in day.rows}
     place, rung, pos = ({p: r[k] for p, r in known.items()} for k in ("place", "rung", "pos"))
 
     def price(m: Row) -> float:
-        return auction_going.price(day["going"], m["rung"], m["stage"], m["better"], m["room"], m["chased"])
+        return auction_going.price(day.going, m["rung"], m["stage"], m["better"], m["room"], m["chased"])
 
-    going = {m["pid"]: price(m) for m in auction_going.moments(picks, place, rung, pos, day["purse"], day["fresh"])}
+    going = {m["pid"]: price(m) for m in auction_going.moments(picks, place, rung, pos, day.purse, day.fresh)}
     out = []
     for d in sorted(picks, key=lambda d: d["pick"]):
         r = known.get(d["pid"])
@@ -61,19 +62,19 @@ def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
             "good": None,
             "level": None,
             "grade": None,
-            "week": day["newcomer"]["average"],
-            "miss": day["newcomer"]["spread"],
+            "week": day.newcomer["average"],
+            "miss": day.newcomer["spread"],
         }
         if r:
-            ladder = day["ladders"][d["pid"]]
+            ladder = day.ladders[d["pid"]]
             told = {
                 "new": False,
                 "going": going[d["pid"]],
                 "good": auction_ladder.good_to(ladder),
                 "level": auction_ladder.level(ladder, d["bid"]),
                 "grade": r["grade"],
-                "week": auction_ladder.expected(r, day["model"], d["bid"]),
-                "miss": auction_ladder.miss(r, day["model"]),
+                "week": auction_ladder.expected(r, day.model, d["bid"]),
+                "miss": auction_ladder.miss(r, day.model),
             }
         out.append({**d, **told})
     return out
@@ -200,7 +201,7 @@ def chances(squads: list[Row]) -> list[Row]:
     return sorted(out, key=lambda s: -s["chances"]["all"]["said"])
 
 
-def _unsold(day: Row, sold: set[str], names: Mapping[str, str]) -> list[Row]:
+def _unsold(day: Day, sold: set[str], names: Mapping[str, str]) -> list[Row]:
     """Everybody nobody bought, by what he should give for the least bid."""
     free = [
         {
@@ -208,10 +209,10 @@ def _unsold(day: Row, sold: set[str], names: Mapping[str, str]) -> list[Row]:
             "name": names.get(r["pid"], r["pid"]),
             "pos": r["pos"],
             "grade": r["grade"],
-            "good": auction_ladder.good_to(day["ladders"][r["pid"]]),
-            "week": auction_ladder.expected(r, day["model"], auction_rungs.LEAST),
+            "good": auction_ladder.good_to(day.ladders[r["pid"]]),
+            "week": auction_ladder.expected(r, day.model, auction_rungs.LEAST),
         }
-        for r in day["rows"]
+        for r in day.rows
         if r["pid"] not in sold
     ]
     return sorted(free, key=lambda r: -r["week"])
@@ -236,10 +237,10 @@ def _left(best: Sequence[Row], since: Mapping[str, Row] | None) -> Row:
     return {"left": left, "idle": idle}
 
 
-def _since(base: Row, came: Mapping[str, Mapping[str, float]], season: str) -> dict[str, Row] | None:
+def _since(base: Base, came: Mapping[str, Mapping[str, float]], season: str) -> dict[str, Row] | None:
     """{pid: {games, gave}}: the games of everybody in `season` and the points a week he gave, or None before it
     starts."""
-    now = {s: lines for s, lines, _ in base["lines"]}.get(season)
+    now = {s: lines for s, lines, _ in base.lines}.get(season)
     if now is None or season not in came:
         return None
     return {pid: {"games": round(r["gp"]), "gave": came[season][pid]} for pid, r in now.items() if pid in came[season]}
@@ -304,9 +305,9 @@ def usual(drafts: Sequence[Row], came: Mapping[str, Mapping[str, float]], stand_
     return auction_curves.rate([b for b, _ in buys], [g for _, g in buys])
 
 
-def _others(base: Row, drafts: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> dict[str, Row]:
+def _others(base: Base, drafts: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> dict[str, Row]:
     """The reports on the auctions on file but that of `season`, each as it would have been told on its day."""
-    sold = {s: [d for d in drafts if d["season"] == s] for s in base["before"] if s != season}
+    sold = {s: [d for d in drafts if d["season"] == s] for s in base.before if s != season}
     told = {
         s: board(auction_base.on_the_day(base, drafts, s, budget), sales, s, budget, names) for s, sales in sold.items()
     }
@@ -314,18 +315,18 @@ def _others(base: Row, drafts: Sequence[Row], season: str, budget: float, names:
 
 
 def full(
-    base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]
+    base: Base, drafts: Sequence[Row], picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]
 ) -> Row | None:
     """The whole report on one auction: what could be said on the day, how such reports `held` in the other seasons, and
     what came of it (`back`, over so many `weeks` while the season is going). None when neither half can be told."""
-    came, free = auction_base.came(base, drafts), auction_base.stand_in(base)
+    came, free = auction_base.came(base, drafts), base.stand_in
     day, since = auction_base.on_the_day(base, drafts, season, budget), _since(base, came, season)
     now = board(day, picks, season, budget, names, since)
     back = looking_back(picks, came[season], free, usual(drafts, came, free), budget) if season in came else None
     if not now and not back:
         return None
     facts = {"season": season, "sold": len(picks), "spent": sum(d["bid"] for d in picks), "top": TOP, "squads": []}
-    weeks = {s: n for s, _, n in base["lines"]}.get(season)
+    weeks = {s: n for s, _, n in base.lines}.get(season)
     return {
         **facts,
         **(now or {}),
@@ -337,7 +338,7 @@ def full(
 
 
 def board(
-    day: Row | None,
+    day: Day | None,
     picks: Sequence[Row],
     season: str,
     budget: float,

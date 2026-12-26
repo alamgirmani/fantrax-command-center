@@ -7,6 +7,7 @@ from typing import Final
 
 import numpy as np
 
+from kbp.analytics.auction_given import Played
 from kbp.records import Row
 
 WIDTHS: Final = (
@@ -46,7 +47,7 @@ class Plays:
         return self._told((np.array([share, a_game]) - self.middle) / self.scale, self.width)
 
 
-def plays_next(lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row]) -> Plays | None:
+def plays_next(lines: Sequence[Played], drafts: Sequence[Row]) -> Plays | None:
     """`Plays` from every pair of seasons on file, by the players somebody had bought: those nobody wants play little
     one season and the next. None without a pair."""
     bought = {(d["season"], d["pid"]) for d in drafts}
@@ -76,7 +77,7 @@ def rested(said: Mapping[str, Row], plays: Plays | None) -> dict[str, Row]:
     return out
 
 
-def games(lines: Sequence[tuple[str, Mapping[str, Row], int]]) -> Counter[str]:
+def games(lines: Sequence[Played]) -> Counter[str]:
     """{pid: the games he has on file} over some seasons."""
     out: Counter[str] = Counter()
     for _, played, _ in lines:

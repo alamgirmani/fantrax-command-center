@@ -43,6 +43,7 @@ from kbp.analytics import (
     table_board,
     wire_board,
 )
+from kbp.analytics.auction_given import Given
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
 from kbp.paths import CODE, SEASON
@@ -128,7 +129,7 @@ def _player_form(s: Season) -> dict | None:
     return form
 
 
-def auction_inputs(s: Season) -> dict[str, Any]:
+def auction_inputs(s: Season) -> Given:
     """What the auction boards price next season from: the drafts, each season's points and the live projection."""
     current = projection.current_lines(s.state, s.league.departed)
     past = loaders.past_seasons().items()
@@ -137,16 +138,16 @@ def auction_inputs(s: Season) -> dict[str, Any]:
     now = {pid: r["team"] for pid, r in current.items()}
     clubs = {k: {pid: p["club"] for pid, p in loaders.load_season_scorers(code).items()} for k, code in past}
     clubs |= {history_science.CURRENT: now, season_name.after(history_science.CURRENT): now}
-    return {
-        "drafts": loaders.load_drafts(s.league),
-        "clubs": clubs,
-        "seasons": seasons,
-        "ahead": _projection(s),
-        "current": current,
-        "past": [(season, lines) for season, code in past if (lines := loaders.load_season_everybody(code))],
-        "season": history_science.CURRENT,
-        "teams": len(s.league.managers),
-    }
+    return Given(
+        drafts=loaders.load_drafts(s.league),
+        seasons=seasons,
+        ahead=_projection(s),
+        current=current,
+        past=[(season, lines) for season, code in past if (lines := loaders.load_season_everybody(code))],
+        season=history_science.CURRENT,
+        teams=len(s.league.managers),
+        clubs=clubs,
+    )
 
 
 def _auction_habits(s: Season) -> dict | None:
@@ -183,23 +184,23 @@ def auction_kept_board(s: Season) -> dict | None:
     """Who still had their auction players at the end of each season (kbp.analytics.auction_kept), with the season still
     `going`, if one is."""
     given, now, played = auction_inputs(s), history_science.CURRENT, len(s.state["player_weeks"])
-    weeks = {k: played if k == now else projection.PAST_WEEKS for k in given["seasons"]}
-    weekly = {k: {pid: pts / weeks[k] for pid, (_, pts) in v.items()} for k, v in given["seasons"].items()}
+    weeks = {k: played if k == now else projection.PAST_WEEKS for k in given.seasons}
+    weekly = {k: {pid: pts / weeks[k] for pid, (_, pts) in v.items()} for k, v in given.seasons.items()}
     owners = {k: v for k, v in _kept_owners(s).items() if k in weekly}
-    told = auction_kept.board(given["drafts"], owners, weekly, _kept_claims(s), _team_averages(s))
+    told = auction_kept.board(given.drafts, owners, weekly, _kept_claims(s), _team_averages(s))
     return told and {**told, "going": now if played < projection.PAST_WEEKS else None}
 
 
-def player_names(given: Row) -> dict[str, str]:
+def player_names(given: Given) -> dict[str, str]:
     """{pid: name} of everybody on file: the league's list has the last word, then the last season a player was in."""
     past = {pid: n for code in loaders.past_seasons().values() for pid, n in loaders.load_season_names(code).items()}
-    return {**past, **{pid: p["name"] for pid, p in given["ahead"]["players"].items()}}
+    return {**past, **{pid: p["name"] for pid, p in given.projected.items()}}
 
 
 def auction_reports(s: Season) -> dict | None:
     """{season: the report on its auction} for every auction on file (kbp.analytics.auction_report)."""
     given = auction_inputs(s)
-    base, drafts = auction_base.priced(**given), given["drafts"]
+    base, drafts = auction_base.priced(given), given.drafts
     if base is None:
         return None
     names = player_names(given)
@@ -221,24 +222,24 @@ def _auction_split(s: Season) -> dict | None:
 
 
 def _auction_prices(s: Season) -> dict | None:
-    return auction_prices.board(**auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
+    return auction_prices.board(auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
 
 
 def _auction_sim(s: Season) -> dict | None:
     """Next season's auction simulated from every manager's habits (kbp.analytics.auction_sim)."""
     given = auction_inputs(s)
-    base = auction_base.priced(**given)
+    base = auction_base.priced(given)
     if base is None:
         return None
     weeks = {k: all_time.renamed(w, s.league.renames) for k, w in loaders.load_past_matchups().items()}
     weeks[history_science.CURRENT] = s.state["matchups"]
     return auction_sim.board(
         base,
-        base["before"],
-        given["drafts"],
+        base.before,
+        given.drafts,
         history_science.club_claims(s.state, s.league),
         {k: dict(luck_tables.averages(w)) for k, w in weeks.items()},
-        season_name.after(given["season"]),
+        season_name.after(given.season),
         s.league.auction_budget,
     )
 

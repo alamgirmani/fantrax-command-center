@@ -61,7 +61,7 @@ def _panel(
     def line(who: str) -> str:
         return _path([(_across(n, picks, FALL), _up(p, money, FALL)) for n, p in curve["split"][who]["line"]])
 
-    def middle(r: Row) -> float:
+    def middle(r: Mapping[str, Any]) -> float:
         return min((r["from"] + r["to"]) / 2, last)
 
     gave = [(_across(middle(r), picks, FALL), _up(r["points"], points, FALL)) for r in curve["runs"]]

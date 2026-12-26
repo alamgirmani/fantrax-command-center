@@ -28,8 +28,7 @@ from kbp.analytics import (
     auction_worth,
     projection,
 )
-from kbp.analytics.auction_sales import Clubs
-from kbp.analytics.auction_worth import Points
+from kbp.analytics.auction_given import Given
 from kbp.records import Row
 
 KEEPERS_SHOWN: Final = 10
@@ -175,50 +174,38 @@ def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], c
     return sorted(told, key=lambda r: -r["room"])
 
 
-def _careers(ahead: Row, lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row]) -> Row:
+def _careers(given: Given) -> Row:
     """The stage of every career (auction_careers), with what the manager has said of a player."""
-    said = {pid: p["career"] for pid, p in ahead["players"].items() if p.get("career")}
-    return auction_careers.board(lines, drafts, said)
+    said = {pid: p["career"] for pid, p in given.projected.items() if p.get("career")}
+    return auction_careers.board(given.lines, given.drafts, said)
 
 
-def board(
-    drafts: Sequence[Row],
-    seasons: Mapping[str, Points],
-    ahead: Row | None,
-    current: Mapping[str, Row],
-    past: Sequence[tuple[str, Mapping[str, Row]]],
-    season: str,
-    teams: int,
-    budget: float,
-    idle: Mapping[str, int],
-    clubs: Clubs | None = None,
-) -> Row | None:
-    """The auction price board for next season, or None when there is nothing to price it on (`priced`). `ahead` is the
-    projection board; `past` the finished seasons' player lines, oldest first; `idle` the gameweeks since each player
-    last had a game."""
-    base = auction_base.priced(drafts, seasons, ahead, current, past, season, teams, clubs)
-    if not base or not ahead:
+def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
+    """The auction price board for next season, or None when there is nothing to price it on (`priced`). `idle` is the
+    gameweeks since each player last had a game."""
+    base = auction_base.priced(given)
+    if base is None:
         return None
-    rows, model, fit, size, weekly = (base[k] for k in ("rows", "model", "fit", "size", "weekly"))
-    names = {pid: p["name"] for pid, p in ahead["players"].items()}
-    learned = going(drafts, base["before"], budget, base["opening"])
-    grades = auction_grades.graded(rows, base["histories"], idle)
+    drafts, teams, rows, size = given.drafts, given.teams, base.rows, base.size
+    names = {pid: p["name"] for pid, p in given.projected.items()}
+    learned = going(drafts, base.before, budget, base.opening)
+    grades = auction_grades.graded(rows, base.histories, idle)
     ladders, coloured, model_at = auction_base.bands(base)
     usual = auction_base.usual_spent(drafts)
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
-    careers = _careers(ahead, base["lines"], drafts)
+    careers = _careers(given)
     facts = {
         "bought": auction_facts.bought(drafts),
-        "zones": auction_facts.zones(base["histories"]),
+        "zones": auction_facts.zones(base.histories),
         "last_big": auction_facts.last_big(drafts),
-        "keepers": auction_facts.keepers_bought(drafts, base["histories"]),
-        "unknown": auction_facts.unknown_buys(drafts, base["histories"]),
+        "keepers": auction_facts.keepers_bought(drafts, base.histories),
+        "unknown": auction_facts.unknown_buys(drafts, base.histories),
         "newcomer": auction_base.newcomers(base, drafts),
         "expects": model_at,
     }
     return {
-        "curves": auction_curves.board(drafts, weekly, names),
+        "curves": auction_curves.board(drafts, base.weekly, names),
         "coach": coach(rows, teams, size, budget, learned, facts),
         "grades": {"players": _told(careers["players"], grades, ladders)} if ladders else None,
         "coloured": coloured,
@@ -227,16 +214,16 @@ def board(
         "ladders": auction_facts.ladders(drafts),
         "dearest": auction_facts.DEAREST,
         "first": auction_facts.FIRST,
-        "weights": base["weights"],
-        "season": season_name.after(season),
-        "through_gw": ahead["through_gw"],
+        "weights": base.weights,
+        "season": season_name.after(given.season),
+        "through_gw": given.weeks_played,
         "teams": teams,
         "budget": budget,
         "size": size,
-        "money": round(base["money"]),
-        "replacement": {p: round(v) for p, v in base["repl"].items()},
-        "market": {k: fit[k] for k in ("examples", "typical_miss", "rank_corr")},
+        "money": round(base.money),
+        "replacement": {p: round(v) for p, v in base.repl.items()},
+        "market": {k: base.fit[k] for k in ("examples", "typical_miss", "rank_corr")},
         "players": _by_room(_shown(rows), ladders, costs),
         "keepers": _by_room(_keepers(rows), ladders, costs),
-        "model": model,
+        "model": base.model,
     }

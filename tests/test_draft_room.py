@@ -7,6 +7,7 @@ import pytest
 
 from kbp.analytics import auction_ladder as al
 from kbp.analytics import auction_prices
+from kbp.analytics.auction_given import Given
 from kbp.render.jinja_env import ENV
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
@@ -15,7 +16,7 @@ tab = importlib.import_module("kbp.render.tabs.draft_room")
 
 @pytest.fixture(scope="module")
 def board():
-    return auction_prices.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    return auction_prices.board(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
 
 
 def _page(board):
