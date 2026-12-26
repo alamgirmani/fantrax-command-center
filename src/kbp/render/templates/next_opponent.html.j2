@@ -7,8 +7,7 @@
 </tbody></table></div>
 {%- endmacro %}
 <style>
-#tab-opponent .kpi-row { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 980px) { #tab-opponent .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+#tab-opponent .kpi-row { grid-template-columns: repeat(3, 1fr); }
 #tab-opponent .no-pill { background: var(--accent); color: #fff; border-radius: 8px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; }
 #tab-opponent .no-risk { color: var(--status-critical); font-weight: 700; font-size: 11px; }
 #tab-opponent .no-hot { color: var(--status-warning, var(--text-secondary)); font-weight: 700; font-size: 11px; }
@@ -30,29 +29,19 @@
 {% if lock %}{% include "before_lock.html.j2" %}{% endif %}
 
   <div class="kpi-row">
-    <div class="stat-tile"><div class="tile-label">Win chance, from the players</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated{% if r.odds.habits %}; {{ r.odds.habits.p | pct0 }} counting his real lineup habits{% endif %}; {{ r.odds.player_model_raw | pct0 }} on the whole gap</div></div>
-    <div class="stat-tile"><div class="tile-label">Win chance, from the score history</div><div class="tile-value">{{ hi | pct0 }}</div><div class="tile-sub">each side scoring as its season has gone; {{ r.odds.history_raw | pct0 }} on the whole gap</div></div>
-    <div class="stat-tile"><div class="tile-label">Projected XI score</div><div class="tile-value">{{ me.xi.total | f1 }} v {{ op.xi.total | f1 }}</div><div class="tile-sub">you v them, expected points of each best XI</div></div>
-    <div class="stat-tile"><div class="tile-label">Last meeting</div><div class="tile-value">{% if r.meetings %}{% set m = r.meetings[-1] %}{{ m.mine | f1 }}&ndash;{{ m.theirs | f1 }}{% else %}&mdash;{% endif %}</div><div class="tile-sub">{% if r.meetings %}{{ r.meetings[-1].gw }}, {{ 'won' if r.meetings[-1].result == 'W' else ('lost' if r.meetings[-1].result == 'L' else 'drawn') }}{% else %}first meeting{% endif %}</div></div>
+    <div class="stat-tile"><div class="tile-label">Win chance</div><div class="tile-value">{{ pm | pct0 }}</div><div class="tile-sub">{{ 'favourite' if pm >= 0.6 else ('underdog' if pm <= 0.4 else 'close to a coin flip') }}: both best XIs, simulated{% if (hi - pm) | abs >= 0.05 %}; {{ hi | pct0 }} from the score history{% endif %}{% if sk and sk.weight < 1 %}; counts {{ (100 * sk.weight) | round | int }}% of the gap between you (why: League Tables, skill){% endif %}</div></div>
+    <div class="stat-tile"><div class="tile-label">Projected score</div><div class="tile-value">{{ (me.xi.total + r.odds.extra) | f1 }} v {{ (op.xi.total + r.odds.extra) | f1 }}</div><div class="tile-sub">you v them, each with his best XI</div></div>
+    <div class="stat-tile"><div class="tile-label">Last meeting</div><div class="tile-value">{% if r.meetings %}{% set m = r.meetings[-1] %}{{ m.mine | f1 }}&ndash;{{ m.theirs | f1 }}{% else %}&mdash;{% endif %}</div><div class="tile-sub">{% if r.meetings %}{{ r.meetings[-1].gw }}, {{ 'won' if r.meetings[-1].result == 'W' else ('lost' if r.meetings[-1].result == 'L' else 'drawn') }}{% if m.theirs == op.scoreboard.best.pts %}: his best week of the season{% endif %}{% else %}first meeting{% endif %}</div></div>
   </div>
-{% if sk %}
-  <div class="card"><p class="card-sub" style="margin:0;"><b>Both win chances keep {{ (100 * sk.weight) | round | int }}% of the gap between the two sides</b>: the share of the gaps between managers that this season's scores can vouch for as skill. The managers' season averages are {{ sk.between_sd | f1 }} points a week apart, against {{ (sk.noise_sd / (sk.weeks ** 0.5)) | f1 }} that {{ sk.weeks }} weeks of luck alone would put between them: a skill spread of {{ sk.skill_sd | f1 }} points a week at the central estimate and {{ sk.skill_low | f1 }} at the least, with 90% confidence, and only that least is trusted{% if sk.weight == 0 %}, so no gap is trusted yet and only the shape of each side's weeks moves the odds{% endif %}. "On the whole gap" is the chance before that adjustment; the card at the foot of the page tests both on the weeks already played, and League Tables shows how much of the gap between managers is skill, this season and the last two.</p></div>
-{% endif %}
 
   <div class="card">
     <h2>The read on your next opponent</h2>
     <p class="card-sub">Built from the squads and the score history; the opponent's real lineup is unknown, so the projection starts from his best XI by expected points (the strongest assumption for him, so a cautious one for you) and the lineup-habits line below says how far his real lineups have fallen short of that.</p>
 {% for x in r.reads %}
-{% if x.kind == 'lines' %}
-    <p class="no-read"><b>By line,</b> your XI minus theirs in expected points: {% for pos, gap in x.gaps.items() %}{{ {'G': 'keeper', 'D': 'defence', 'M': 'midfield', 'F': 'attack'}[pos] }} <span class="{{ 'no-good' if gap > 0 else ('no-bad' if gap < 0 else '') }}">{{ gap | signed1 }}</span>{{ ', ' if not loop.last }}{% endfor %}.</p>
-{% elif x.kind == 'form' %}
-    <p class="no-read"><b>Their form:</b> {{ x.recent | f1 }} a week over the last six against {{ x.average | f1 }} for the season{% if x.recent - x.average >= 5 %}, running hot, so expect some cooling{% elif x.recent - x.average <= -5 %}, running cold, so a bounce is more likely than not{% else %}: steady, nothing to read into it{% endif %}.</p>
-{% elif x.kind == 'passive' %}
+{% if x.kind == 'passive' %}
     <p class="no-read"><b>They do not manage the wire:</b> {{ x.moves }} waiver move{{ 's' if x.moves != 1 }} all season against a league median of {{ x.median | fmt0 }}{% if x.last %}, the last on {{ x.last[:10] }}{% endif %}. A manager who does not react to injuries, rotation or fixtures leaves a stale lineup, and that is where a passive team loses points; it also means he will not contest a waiver claim you want.{% if scout.opponent.ledger and scout.opponent.ledger.waiver_remaining %} He has {{ scout.opponent.ledger.waiver_remaining | fmt0 }} of waiver budget left.{% endif %}</p>
 {% elif x.kind == 'bench_blind' %}
     <p class="no-read"><b>Lineup blind spot:</b> {{ x.names | join(', ') }} have each outscored one of his starters from his bench in at least two weeks and are still there. His lineup follows reputation, not recent points, so do not assume his best XI is the one he plays.</p>
-{% elif x.kind == 'meeting' %}
-    <p class="no-read"><b>Last meeting ({{ x.gw }}):</b> {{ x.mine | f1 }} to {{ x.theirs | f1 }}{% if x.their_best %}, which was his best week of the season: a ceiling he has hit once, not a level he plays at{% endif %}.</p>
 {% elif x.kind == 'concentration' %}
     <p class="no-read"><b>Where his points sit:</b> {{ (x.share * 100) | round | int }}% of his XI's expected points come from {{ x.names | join(' and ') }}. His week is largely theirs to make or break.</p>
 {% endif %}
@@ -62,13 +51,13 @@
 {% endif %}
 {% set h = r.odds.habits %}
 {% if h %}
-    <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ (0 - h.gap) | signed1 }} to {{ h.projected | f1 }}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}.</p>
+    <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ (0 - h.gap) | signed1 }} to {{ h.projected | f1 }}{% if h.change | abs >= 0.005 %}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}{% endif %}.</p>
 {% endif %}
   </div>
 
   <div class="card">
     <h2>Where the game is decided, line by line</h2>
-    <p class="card-sub">Expected points of each side's best XI by position, plus the spread of each side's real weekly scores. Level adjustment applied: {{ r.odds.level_offset | signed1 }} points a player, the same for everyone, so the league's projected XIs average what the league has scored a week this season.</p>
+    <p class="card-sub">Expected points of each side's best XI by position. Teams score more in a week than their best eleven's expected points add up to: {{ r.odds.extra | f1 }} more on average this season, added to both sides alike.</p>
 {% set parts = [] %}{% for pos, label in [('G', 'Keeper'), ('D', 'Defence'), ('M', 'Midfield'), ('F', 'Attack')] %}{% set _ = parts.append({"line": label, "them": op.xi.lines[pos], "you": me.xi.lines[pos]}) %}{% endfor %}
     {{ pairs(parts, "line", "you", "them", (me.manager, op.manager), "Expected points by line, and your lead", lead=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">{{ me.manager }}</th><th class="num">{{ op.manager }}</th><th class="num">You minus them</th></tr></thead><tbody>
@@ -77,6 +66,8 @@
 <tr><td>{{ label }}</td><td class="num">{{ me.xi.lines[pos] | f1 }}</td><td class="num">{{ op.xi.lines[pos] | f1 }}</td><td class="num {{ 'no-good' if gap > 0.05 else ('no-bad' if gap < -0.05 else '') }}">{{ gap | signed1 }}</td></tr>
 {% endfor %}
 <tr style="font-weight:700;"><td>XI total</td><td class="num">{{ me.xi.total | f1 }}</td><td class="num">{{ op.xi.total | f1 }}</td><td class="num">{{ (me.xi.total - op.xi.total) | signed1 }}</td></tr>
+<tr><td>What teams score beyond that</td><td class="num">{{ r.odds.extra | f1 }}</td><td class="num">{{ r.odds.extra | f1 }}</td><td class="num">+0.0</td></tr>
+<tr style="font-weight:700;"><td>Projected score</td><td class="num">{{ (me.xi.total + r.odds.extra) | f1 }}</td><td class="num">{{ (op.xi.total + r.odds.extra) | f1 }}</td><td class="num">{{ (me.xi.total - op.xi.total) | signed1 }}</td></tr>
 </tbody></table></div>
   </div>
 
@@ -87,7 +78,7 @@
 {% if lu.meaningful %}
     <p class="no-read">The win-probability XI is better by <b>{{ (lu.gain * 100) | round(1) }} points of win chance</b> ({{ lu.p_expected | pct0 }} to {{ lu.p_win_xi | pct0 }}). Swap in {{ lu['in'] | join(', ') }} for {{ lu.out | join(', ') }}.</p>
 {% else %}
-    <p class="no-read"><b>Play the expected-points XI.</b> No legal lineup beats it by more than the simulation can resolve (win chance {{ lu.p_expected | pct0 }}); against this opponent, trading expected points for variance does not help.</p>
+    <p class="no-read"><b>Play the expected-points XI.</b> No legal lineup beats it by more than the simulation can resolve; against this opponent, trading expected points for variance does not help.</p>
 {% endif %}
     {{ bars(me.players | selectattr("in_xi") | sort(attribute="exp", reverse=true), "name", "exp", "Expected points, your eleven") }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Fixture</th><th class="num">Expected</th><th class="num">Chance plays</th><th>Flags</th></tr></thead><tbody>
@@ -102,7 +93,7 @@
 
   <div class="card">
     <h2>Their squad</h2>
-    <p class="card-sub">{{ op.manager }}'s {{ op.owned }} players, the projected XI first (bold). Chance of playing and expected points are the form model's, level-adjusted; fixture is this gameweek's, with the day. {% if op.unprojected %}{{ op.unprojected }} player{{ 's' if op.unprojected != 1 }} without a projection yet (no games).{% endif %}</p>
+    <p class="card-sub">{{ op.manager }}'s {{ op.owned }} players, the projected XI first (bold). Chance of playing and expected points are the form model's; fixture is this gameweek's, with the day. {% if op.unprojected %}{{ op.unprojected }} player{{ 's' if op.unprojected != 1 }} without a projection yet (no games).{% endif %}</p>
 {{ squad_table(op) }}
   </div>
 
@@ -148,9 +139,6 @@
 <tr><td>Waiver budget left</td><td class="num">{{ scout.opponent.ledger.waiver_remaining | fmt0 }}</td><td class="num">{{ scout.me.ledger.waiver_remaining | fmt0 }}</td><td class="num">&mdash;</td></tr>
 {% endif %}
 </tbody></table></div>
-{% if bh.opponent.repeat_benched %}
-    <p class="card-sub" style="margin-top:8px;">Repeatedly benched while outscoring a starter, and still on his roster: {{ bh.opponent.repeat_benched | join(', ') }}.</p>
-{% endif %}
 {% if scout.opponent.misses and scout.opponent.misses.misses %}
     <p class="card-sub">Lost {{ scout.opponent.misses.misses }} bid{{ 's' if scout.opponent.misses.misses != 1 }} this season (his bids total {{ scout.opponent.misses.total_bid | fmt0 }}).</p>
 {% endif %}

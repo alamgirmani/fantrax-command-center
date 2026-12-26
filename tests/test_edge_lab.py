@@ -33,17 +33,12 @@ def test_small_helpers():
     assert out == {"a": 1.5, "b": 3, "c": [0, 1]}
 
 
-def test_the_edge_boards_match_their_goldens(state, lg, golden, board_data):
+def test_the_edge_boards_match_their_goldens(state, golden, board_data):
     # edge board matches golden
-    golden("edge_lab_gw9", edge_lab.board(state, lg))
+    golden("edge_lab_gw9", edge_lab.board(state))
 
     # edge form board matches golden
     golden("edge_form_gw9", board_data["edge_form"])
-
-    # club board keeps the repeat tests in order
-    club = board_data["edge_form"]["club"]
-    assert [r["measure"] for r in club["persist"]][:2] == ["Points", "Goals for"]
-    assert "table" not in club
 
 
 def test_tuned_form_parameters_match_golden(state, golden):

@@ -73,22 +73,33 @@ def bars(rows: Rows, name: str, value: str, title: str, fmt: str = "1", user: st
     return _box("ch-bars" + (" pick" if user is not None else ""), title, "".join(out))
 
 
-def ranges(rows: Rows, name: str, low: str, middle: str, high: str, title: str, fmt: str = "0", user: str | None = None, now: str | None = None) -> Markup:  # fmt: skip
-    """A band from `low` to `high` with a dot at `middle`; `now` adds a mark for where the row stands today."""
+def _scale(values: Sequence[float]) -> Callable[[Any], float]:
+    """Where a value lies, in percent, on a line that holds every one of `values` and zero."""
+    first = min(0.0, *values)
+    span = (max(values) - first) or 1.0
+    return lambda v: (float(v) - first) / span * 100
+
+
+def ranges(rows: Rows, name: str, low: str, middle: str, high: str, title: str, fmt: str = "0", user: str | None = None, now: str | None = None, likely: tuple[str, str] | None = None) -> Markup:  # fmt: skip
+    """A band from `low` to `high` with a dot at `middle`; `now` adds a mark for where the row stands today, and `likely` a
+    darker band between two more fields, the range that holds half the time."""
     kept, show = _having(rows, low, middle, high), FORMATS[fmt]
     if not kept:
         return Markup("")
-    ends = [float(field(r, p)) for r in kept for p in (low, high, *([now] if now else []))]
-    first, span, out = min(0.0, *ends), (max(ends) - min(0.0, *ends)) or 1.0, []
-    at = lambda v: (float(v) - first) / span * 100  # noqa: E731
+    at, out = _scale([float(field(r, p)) for r in kept for p in (low, high, *([now] if now else []))]), []
     for r in kept:
-        a, m, b = (field(r, p) for p in (low, middle, high))
-        track = f'<i class="ch-band" style="left:{at(a):.1f}%;width:{at(b) - at(a):.1f}%"></i><i class="ch-dot" style="left:{at(m):.1f}%"></i>'
-        tip = f"{field(r, name)}: {show(m)}, most likely {show(a)} to {show(b)}"
+        (a, m, b), who = (field(r, p) for p in (low, middle, high)), field(r, name)
+        band = lambda kind, c, d: f'<i class="{kind}" style="left:{at(c):.1f}%;width:{at(d) - at(c):.1f}%"></i>'  # noqa: E731
+        track, tip = band("ch-band", a, b), f"{who}: {show(m)}, most likely {show(a)} to {show(b)}"
+        if likely:
+            c, d = (field(r, p) for p in likely)
+            track += band("ch-likely", c, d)
+            tip = f"{who}: {show(m)}; {show(c)} to {show(d)} half the time, {show(a)} to {show(b)} four times in five"
+        track += f'<i class="ch-dot" style="left:{at(m):.1f}%"></i>'
         if now:
             track += f'<i class="ch-now" style="left:{at(field(r, now)):.1f}%"></i>'
             tip += f"; {show(field(r, now))} now"
-        out.append(_row(field(r, name), user, track, show(m), tip))
+        out.append(_row(who, user, track, show(m), tip))
     return _box("ch-ranges", title, "".join(out))
 
 

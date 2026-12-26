@@ -80,9 +80,15 @@ def test_better_finishing_helps_that_club_and_nothing_changed_is_the_forecast():
     assert wi._targets({"a": 0.5, "b": 0.25, "c": 0.0}, 0.3)["b"] == {"own": 1.0, "average": 1.2, "best": 2.0}
 
 
+def test_the_range_is_the_narrowest_that_holds_its_share():
+    points = np.array([0.0] + [5.0] * 4 + [6.0] * 4 + [20.0])
+    assert pl.narrowest(points, 0.8) == (5.0, 6.0) and pl.narrowest(points, 1.0) == (0.0, 20.0)
+
+
 def test_the_forecast_is_tested_on_later_weeks_only():
     r = pl.tested(_season(10), CLUBS)
     assert r is not None and r["games"] == 18 and 0 < r["ours"] < 0.5 and set(r["points"]) == {"ours", "pace", "level"}
+    assert 0 <= r["half"] <= r["inside"] <= 1
     assert pl.tested(_season(pl.FIRST), CLUBS) is None
     assert pl._off((1.0, 0.0, 0.0), 0) == 0 and pl._off((1.0, 0.0, 0.0), 2) == 1
 
@@ -94,7 +100,7 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
     table = b["table"]
     assert len(table) == 20 and not b["missing"] and b["games"] == 10 * b["through"]
     assert sum(r["champion"] for r in table) == pytest.approx(1) and sum(r["down"] for r in table) == pytest.approx(3)
-    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["expected"] <= r["high"] for r in table)  # fmt: skip
+    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["likely_low"] <= r["expected"] + 1 and r["expected"] - 1 <= r["likely_high"] <= r["high"] for r in table)  # fmt: skip
     assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
     w = b["what_if"]
     own = {r["club"]: r["cases"]["own-own"] for r in w["clubs"]}

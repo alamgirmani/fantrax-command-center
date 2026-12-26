@@ -14,6 +14,7 @@ The rest of the season is then played many times over, each time with strengths 
 method is tested on the weeks already played (`tested`), always from the weeks before them only. Shots on target and
 last season's goals were tried in the ratings and did not forecast better."""
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
@@ -29,6 +30,7 @@ from kbp.records import Row, SeasonState
 PULL: Final = 0.25  # how far a club's attack or defence is thought to lie from the average, before any game
 HOME: Final = (0.25, 0.1)  # the home edge before any game, and how sure of it
 SIMS: Final = 10000
+SHARES: Final = (0.8, 0.5)  # how often a club's range, and the likely range inside it, should hold
 FIRST: Final = 5  # weeks of results before a forecast is worth testing
 LEFT: Final = 4  # weeks after a test's start that its points are counted over, at least
 MOST_GOALS: Final = 10
@@ -190,10 +192,10 @@ def placed(merits: np.ndarray) -> np.ndarray:
     return places
 
 
-def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0) -> Seasons:
-    """The games still to come, played `sims` times from the ratings, each time with ratings the results allow."""
+def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0, left: Sequence[Row] | None = None) -> Seasons:  # fmt: skip
+    """The games still to come (or `left`), played `sims` times from the ratings, each time with ratings the results allow."""
     rng, (middle, spread) = np.random.default_rng(seed), fit(games, clubs)
-    left, now = to_come(games, clubs), _tally(games, clubs)
+    left, now = to_come(games, clubs) if left is None else left, _tally(games, clubs)
     # Cholesky, not the default SVD: its factor is unique, so the same seed draws the same seasons on every machine
     drawn = rng.multivariate_normal(middle, spread, sims, method="cholesky")
     rates = np.exp(drawn @ _design(left, clubs)[0].T)
@@ -212,6 +214,17 @@ def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0
         home_rate=rates[:, : len(left)], away_rate=rates[:, len(left) :], now=np.array([float(now[c]["pts"]) for c in clubs]),
         points=points, merits=merit(points, diff, scored) + rng.random(points.shape) / 2,
     )  # fmt: skip
+
+
+def narrowest(points: np.ndarray, share: float) -> tuple[float, float]:
+    """The narrowest range that holds at least `share` of the seasons. Points are whole, so the usual percentiles take in
+    more seasons than they say; of several as narrow, the middle one."""
+    told = np.sort(points)
+    held = math.ceil(share * len(told))
+    wide = told[held - 1 :] - told[: len(told) - held + 1]
+    at = np.flatnonzero(wide == wide.min())
+    k = int(at[len(at) // 2])
+    return float(told[k]), float(told[k + held - 1])
 
 
 def _faced(games: Sequence[Row], shots: Mapping[tuple[str, int], float]) -> dict[str, float]:
@@ -289,6 +302,14 @@ def _points_test(games: Sequence[Row], clubs: Sequence[str], start: int, last: i
     return [[(v - won[c]["pts"]) ** 2 for v in (said[c], pace[c], level)] for c in clubs]
 
 
+def _ranges_test(games: Sequence[Row], clubs: Sequence[str], start: int) -> list[list[bool]]:
+    """Club by club, whether the points won since `start` fell in each range of SHARES told then."""
+    before, after = [g for g in games if g["gw"] <= start], [g for g in games if g["gw"] > start]
+    played, now = seasons(before, clubs, SIMS // 5, left=after), _tally(games, clubs)
+    told = [[narrowest(played.points[:, i], share) for share in SHARES] for i in range(len(clubs))]
+    return [[low <= now[c]["pts"] <= high for low, high in told[i]] for i, c in enumerate(clubs)]
+
+
 def _week_test(games: Sequence[Row], clubs: Sequence[str], gw: int) -> list[Row]:
     """One week's games forecast from the weeks before it: how far off we were, and how far the base rates."""
     before, week = [g for g in games if g["gw"] < gw], [g for g in games if g["gw"] == gw]
@@ -306,11 +327,12 @@ def tested(games: Sequence[Row], clubs: Sequence[str]) -> Row | None:
     if last < FIRST + LEFT:
         return None
     misses = np.concatenate([_points_test(games, clubs, gw, last) for gw in range(FIRST, last - LEFT + 1)])
+    held = np.concatenate([_ranges_test(games, clubs, gw) for gw in range(FIRST, last - LEFT + 1)]).mean(axis=0)
     average = {k: float(np.mean([r[k] for r in rows])) for k in ("ours", "base", "said", "right")}
     gain = np.array([r["base"] - r["ours"] for r in rows])
     points = dict(zip(("ours", "pace", "level"), np.sqrt(np.mean(misses, axis=0)).tolist(), strict=True))
     return {"games": len(rows), "from": FIRST, **average, "gain": float(gain.mean()),
-            "unsure": float(gain.std() / len(gain) ** 0.5), "points": points}  # fmt: skip
+            "unsure": float(gain.std() / len(gain) ** 0.5), "points": points, "inside": float(held[0]), "half": float(held[1])}  # fmt: skip
 
 
 def _called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
@@ -364,13 +386,13 @@ def _table(games: Sequence[Row], clubs: Sequence[str], scores: Mapping[str, Mapp
     attack, defence = strengths[2 : 2 + len(clubs)], strengths[2 + len(clubs) :]
     rows = []
     for i, c in enumerate(clubs):
-        low, high = np.percentile(points[:, i], [10, 90])
+        (low, high), (likely_low, likely_high) = (narrowest(points[:, i], share) for share in SHARES)
         rows.append({
             "club": c, "name": NAMES.get(c, c), **{k: v for k, v in now[c].items() if k != "run"},
             "gd": now[c]["gf"] - now[c]["ga"], "place": order.index(c) + 1, "form": now[c]["run"][-FORM:],
             "attack": float(np.exp(strengths[0] + attack[i] - defence.mean())),
             "defence": float(np.exp(strengths[0] + attack.mean() - defence[i])),
-            **ends[c], "low": float(low), "high": float(high), "moved": {k: v - earlier[c][k] for k, v in ends[c].items()},
+            **ends[c], "low": low, "high": high, "likely_low": likely_low, "likely_high": likely_high, "moved": {k: v - earlier[c][k] for k, v in ends[c].items()},
             "good": _stand_outs(scores, c, 1), "bad": _stand_outs(scores, c, -1),
             "scores": {key: scores[key][c] for key, _, _ in MEASURES},
         })  # fmt: skip

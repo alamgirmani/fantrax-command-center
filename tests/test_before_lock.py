@@ -154,4 +154,4 @@ def test_the_card_leads_the_page_and_the_public_one_has_no_bids(season, board_da
     html = next_opponent.build_page(season, board_data)
     assert board_data["before_lock"]["bids"] is None
     assert "Suggested bid" not in html and "About the bid" not in html
-    assert html.index("Do this before lock") < html.index("Win chance, from the players")
+    assert html.index("Do this before lock") < html.index(">Win chance<")

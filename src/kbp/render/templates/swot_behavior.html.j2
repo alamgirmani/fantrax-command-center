@@ -1,22 +1,12 @@
 {% from "waiting.html.j2" import waiting %}
 <style>
-#tab-swot .kpi-row { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 980px) { #tab-swot .kpi-row { grid-template-columns: repeat(2, 1fr); } }
 #tab-swot .pace-hot { color: var(--status-critical); font-weight: 700; }
 #tab-swot .pace-cold { color: var(--status-good); font-weight: 700; }
 #tab-swot .pace-normal { color: var(--text-secondary); }
 </style>
-{% set k = edge.kpis %}
 <section id="tab-swot" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-swot" tabindex="0" hidden>
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">{{ user }} &mdash; what the data can and cannot tell us</h1>
-
-  <div class="kpi-row">
-    <div class="stat-tile"><div class="tile-label">Live rank</div><div class="tile-value">{{ (k.rank ~ " of 10") if k.rank else "no data yet" }}</div><div class="tile-sub">real W-D-L, through GW{{ k.elapsed_gw }}</div></div>
-    <div class="stat-tile"><div class="tile-label">Record</div><div class="tile-value">{{ k.record or "-" }}</div><div class="tile-sub">{{ k.manager }}</div></div>
-    <div class="stat-tile"><div class="tile-label">Behind leader</div><div class="tile-value">{{ ("%.1f pts" | format(k.behind_leader)) if k.behind_leader is not none else "-" }}</div><div class="tile-sub">season FPts gap to #1</div></div>
-    <div class="stat-tile"><div class="tile-label">Season stage</div><div class="tile-value">GW{{ k.elapsed_gw }} of {{ k.season_weeks }}</div><div class="tile-sub">{{ k.season_weeks - k.elapsed_gw }} weeks left</div></div>
-  </div>
 
 {% set s = edge.signal %}
 {% if not s %}
@@ -24,7 +14,7 @@
 {% else %}
   <div class="card">
   <h2>What a point is worth</h2>
-  <p class="card-sub">What a real edge over an opponent does to one head-to-head and to the {{ s.remaining }} weeks left. One team swings &plusmn;{{ s.sigmaWeekly | f1 }} points from week to week, so a small edge pays slowly. {% if s.skill_visible %}The gaps between teams are now wider than luck alone makes (p = {{ "%.3f" | format(s.pSkill) }}).{% else %}The gaps between teams so far are no wider than luck alone makes (p = {{ "%.2f" | format(s.pSkill) }}); League Tables says how much of them is skill.{% endif %}</p>
+  <p class="card-sub">What a real edge over an opponent does to one head-to-head and to the {{ s.remaining }} weeks left. One team swings &plusmn;{{ s.sigmaWeekly | f1 }} points from week to week, so a small edge pays slowly.</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Edge over opponent</th><th class="num">Win chance</th><th class="num">Extra wins to season end</th></tr></thead><tbody>
 {% for w in s.worth %}
 <tr><td class="num">+{{ w.edge }} pts / week</td><td class="num">{{ w.winP | pct0 }}</td><td class="num">{{ w.extraWins | signed1 }}</td></tr>
@@ -73,6 +63,8 @@
 <tr><td>{{ r.label }}</td><td class="num"><b>{{ "%.2f" | format(r.all) }}</b></td>{% for p in "DMFG" %}<td class="num">{{ "%.2f" | format(r.pos[p]) }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
+{% set cf = form.club_form %}
+  <p class="card-sub">Adding his club's form, the opponent's and the venue changes the miss to {% for p, n in [("D", "defenders"), ("M", "midfielders"), ("F", "forwards")] %}{{ "%.2f" | format(cf[p][1]) }} from {{ "%.2f" | format(cf[p][0]) }} for {{ n }}{{ ', ' if not loop.last }}{% endfor %} (a simpler model, tested the same way): {{ 'no clear help, so it is left out' if cf.D[0] - cf.D[1] < 0.05 and cf.M[0] - cf.M[1] < 0.05 and cf.F[0] - cf.F[1] < 0.05 else 'it may be worth adding' }}.</p>
 {% set ro = sci.rotation %}
   <p class="card-sub">{% if ro.after_missed is not none %}For players with {{ sci.rules.rotation_apps }}+ appearances, one who played last week plays the next <b>{{ ro.after_played | pct0 }}</b> of the time; one who missed last week plays the next only <b>{{ ro.after_missed | pct0 }}</b> of the time ({{ ro.pairs | fmt0 }} week pairs). Fantrax shows no minutes, so a missed week is the earliest warning there is: start the alternative unless you know why he missed.{% else %}Needs two weeks of appearances.{% endif %}</p>
 {% if ro.absent %}
@@ -83,28 +75,6 @@
 </div>
 {% else %}
 {{ waiting("Needs five gameweeks: each is predicted from the ones before it.", ["What predicts next week — and who will play"]) }}
-{% endif %}
-
-{% set ct = form.club %}
-{% if ct %}
-{% set co_dg = ct["co_D+G"] %}
-{% set co_mf = ct["co_M+F"] %}
-<div class="card">
-  <h2>Club and player &mdash; do they move together, and can you use it?</h2>
-  <p class="card-sub">Club results are reconstructed from keeper and goal data (every club-match ties out to the summed player goals). Defenders and the keeper of one club move together in a match: after removing each player's own average, teammates' same-week scores correlate at {{ "%.2f" | format(co_dg[0]) }} (shuffled-club null {{ "%.2f" | format(co_dg[1]) }}). Midfielders and forwards barely do: {{ "%.2f" | format(co_mf[0]) }}. But a club's past results do not carry forward: goals against repeat across odd and even weeks at only {{ "%.2f" | format((ct.persist | selectattr("measure", "equalto", "Goals against") | first).split_half_r) }}, and adding own-club form, opponent form and venue to a player's prediction made it no better out of sample (last table). So the link is real inside a match and not usable in advance. What does repeat is club style (clearances, aerials, key passes, tackles), which a player's own repeatable numbers already carry.{% if ct.pre_rank_r is not none %} Pre-season club rank correlates {{ "%.2f" | format(-ct.pre_rank_r) }} with live club points.{% endif %}</p>
-  <h3 style="font-size:13px;margin:12px 0 4px;">Points a player scores above his own average when his club wins vs loses</h3>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Position</th><th class="num">Club wins</th><th class="num">Club loses</th></tr></thead><tbody>{% for p, n in [("G", "Goalkeeper"), ("D", "Defender"), ("M", "Midfielder"), ("F", "Forward")] %}<tr><td>{{ n }}</td><td class="num">{{ ct.swing[p][0] | signed1 }}</td><td class="num">{{ ct.swing[p][1] | signed1 }}</td></tr>{% endfor %}</tbody></table></div>
-  {{ bars(ct.persist | sort(attribute="full_season_r", reverse=true), "measure", "full_season_r", "Does it repeat? How well a club's weeks so far tell a whole season (r)", fmt="2") }}
-  <h3 style="font-size:13px;margin:12px 0 4px;">Does club and fixture form improve a player prediction? (typical miss in points, out of sample)</h3>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Position</th><th class="num">Without club form</th><th class="num">With own club, opponent and venue</th></tr></thead><tbody>{% for p, n in [("D", "Defender"), ("M", "Midfielder"), ("F", "Forward")] if p in ct.club_feat %}<tr><td>{{ n }}</td><td class="num">{{ "%.2f" | format(ct.club_feat[p][0]) }}</td><td class="num">{{ "%.2f" | format(ct.club_feat[p][1]) }}</td></tr>{% endfor %}</tbody></table></div>
-{% set st = edge.stacks %}
-{% if st %}
-  <h3 style="font-size:13px;margin:12px 0 4px;">Same-club keeper and defenders: one bet placed twice</h3>
-  <p class="card-sub">Clean sheets pay a keeper 8 and a defender 7 but a midfielder 1 and a forward 0, so a club's keeper and defenders are the one group whose weekly scores rise and fall together{% if ct %} (same-week correlation {{ "%.2f" | format(ct["co_D+G"][0]) }}, against {{ "%.2f" | format(ct["co_M+F"][0]) }} for midfielders and forwards; above){% endif %}. Fielding two or more of them is a single bet on that club's clean sheet: it widens the weekly swing without raising the average. {% if st.spread_gain is not none %} Widening the swing barely helps even the weaker side: at this league's weekly spread ({{ st.weekly_sd | f1 }} points), a team {{ st.gap }} points a week worse than its opponent gains only {{ (100 * st.spread_gain) | f1 }} points of win chance by doubling its own spread.{% endif %} So a pair is worth fielding only for its own points, not as a gamble. In the XIs stored for {{ st.gw }}, {{ st.holders }} of {{ st.managers | length }} managers field one (Managers, Lineups).</p>
-{% endif %}
-</div>
-{% else %}
-{{ waiting("Needs five gameweeks of results.", ["Club and player — do they move together, and can you use it?"]) }}
 {% endif %}
 
 {% set ln = edge.lines %}

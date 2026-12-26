@@ -37,6 +37,7 @@ type Cum = dict[str, dict[str, Any]]  # pid -> {name, team, pos, c: {gw: (FPts, 
 
 MAXPOS = {"D": 5, "M": 5, "F": 3}
 OUTFIELD = 10
+MIN_GAIN = 0.1  # expected points a week; a smaller gain prints as +0.0 and is not worth a move
 FLEX = frozenset("MF")  # a player eligible for both may fill either slot
 
 
@@ -244,24 +245,6 @@ def lock_is_current(d: Row) -> bool:
     return lock is not None and wire is not None and lock.group(0) >= wire.group(0)
 
 
-def _current_lock_total(d: Row) -> float:
-    """Expected points of the lineup as currently locked (ACTIVE slots), on the same basis as the best XI."""
-    rows = d["rows"]
-    return sum(
-        rows[p]["exp"]
-        for p, v in d["owned"].items()
-        if v[0] == d["user"]
-        and v[1] == "ACTIVE"
-        and p in rows
-        and rows[p]["exp"] is not None
-        and rows[p]["pos"] in MAXPOS
-    )
-
-
-def _lock_total_if_current(d: Row) -> float | None:
-    return _current_lock_total(d) if lock_is_current(d) else None
-
-
 def _row(r: Row) -> Row:
     return {
         "name": r["name"],
@@ -281,6 +264,12 @@ def _row(r: Row) -> Row:
     }
 
 
+def _best_add(pool: Sequence[Row]) -> Row | None:
+    """The unowned player who lifts the best XI most, or None when nobody does by MIN_GAIN."""
+    top = max(pool, key=lambda r: r["lift"], default=None)
+    return _row(top) if top and top["lift"] >= MIN_GAIN else None
+
+
 def board(state: SeasonState, lg: League, expectations: Any = None) -> Row | None:
     """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
     the user team's best XI. None until a roster lock and a wire-status pull exist."""
@@ -291,7 +280,6 @@ def board(state: SeasonState, lg: League, expectations: Any = None) -> Row | Non
     pool = candidates(d["rows"])
     for r in pool:
         r["lift"] = best_xi(d["me"] + [r])[0] - base
-    top = max(pool, key=lambda r: r["lift"], default=None)
     tables = {
         pos: [_row(r) for r in sorted((r for r in pool if r["pos"] == pos), key=lambda r: -r["exp"])[:n]]
         for pos, n in TOP_N.items()
@@ -304,9 +292,7 @@ def board(state: SeasonState, lg: League, expectations: Any = None) -> Row | Non
         "holdout": form_model.holdout_gains(df),
         "wire_date": file_date(d["wire_file"]),
         "lineup_gw": _first_match(r"gw\d+", d["rosters_file"]).upper(),
-        "best_xi_total": base,
-        "current_lock_total": _lock_total_if_current(d),
-        "best_add": _row(top) if top else None,
+        "best_add": _best_add(pool),
         "drop_room": [{"name": r["name"], "expected_if_plays": r["exp_play"]} for r in drop_room(d["me"], xi)],
         "tables": tables,
     }

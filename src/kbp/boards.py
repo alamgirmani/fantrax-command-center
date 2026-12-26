@@ -305,7 +305,7 @@ BOARDS = {
         Board(
             "edge_lab",
             "kbp.analytics.edge_lab",
-            lambda s: edge_lab.board(s.state, s.league),
+            lambda s: edge_lab.board(s.state),
             (LINEUP_LOGS,),
         ),
         Board("luck_tables", "kbp.analytics.table_board", lambda s: table_board.board(s.state["matchups"])),
