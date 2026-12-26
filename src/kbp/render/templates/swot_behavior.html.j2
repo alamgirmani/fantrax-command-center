@@ -1,11 +1,10 @@
 {% from "waiting.html.j2" import waiting %}
 <style>
-#tab-swot .pace-hot { color: var(--status-critical); font-weight: 700; }
-#tab-swot .pace-cold { color: var(--status-good); font-weight: 700; }
-#tab-swot .pace-normal { color: var(--text-secondary); }
+{% include "swot_behavior.css" %}
 </style>
 <section id="tab-swot" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-swot" tabindex="0" hidden>
-  <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
+  <div class="tab-eyebrow">Edge Lab &middot; tests re-run on every rebuild &middot; live through
+    {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">{{ user }} &mdash; what the data can and cannot tell us</h1>
 
 {% set s = edge.signal %}
@@ -14,10 +13,14 @@
 {% else %}
   <div class="card">
   <h2>What a point is worth</h2>
-  <p class="card-sub">What a real edge over an opponent does to one head-to-head and to the {{ s.remaining }} weeks left. One team swings &plusmn;{{ s.sigmaWeekly | f1 }} points from week to week, so a small edge pays slowly.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Edge over opponent</th><th class="num">Win chance</th><th class="num">Extra wins to season end</th></tr></thead><tbody>
+  <p class="card-sub">What a real edge over an opponent does to one head-to-head and to the {{ s.remaining }}
+    weeks left. One team swings &plusmn;{{ s.sigmaWeekly | f1 }} points from week to week, so a small edge pays
+    slowly.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Edge over opponent</th><th class="num">Win
+    chance</th><th class="num">Extra wins to season end</th></tr></thead><tbody>
 {% for w in s.worth %}
-<tr><td class="num">+{{ w.edge }} pts / week</td><td class="num">{{ w.winP | pct0 }}</td><td class="num">{{ w.extraWins | signed1 }}</td></tr>
+<tr><td class="num">+{{ w.edge }} pts / week</td><td class="num">{{ w.winP | pct0 }}</td>
+  <td class="num">{{ w.extraWins | signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </div>
@@ -27,28 +30,51 @@
 {% if dna %}
 <div class="card">
   <h2>Where outfield points come from &mdash; what repeats and what is luck</h2>
-  <p class="card-sub">Each category's per-game rate, odd gameweeks vs even gameweeks, for every outfielder with 3+ games in each half, measured inside each position so that role differences (defenders vs forwards) do not pose as skill (r = how well one half predicts the other). Share = portion of all category points (in absolute terms) this category carries. Categories that repeat are role and volume: buy them. Categories that do not are events: do not pay for last week's.{% if dna.goals_r is not none and dna.yellow_r is not none %} Goals repeat at r {{ "%.2f" | format(dna.goals_r) }} and yellow cards at r {{ "%.2f" | format(dna.yellow_r) }}.{% endif %} About {{ dna.repeat_share | pct0 }} of points sit in categories that repeat and {{ dna.luck_share | pct0 }} in ones that do not.</p>
-  {{ bars(dna.rows | sort(attribute="r", reverse=true), "name", "r", "How well a player's odd weeks tell his even weeks (r)", fmt="2") }}
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Category</th><th class="num">Share of points</th><th class="num">Repeat r</th><th>Read</th></tr></thead><tbody>
+  <p class="card-sub">Each category's per-game rate, odd gameweeks vs even gameweeks, for every outfielder with 3+ games
+    in each half, measured inside each position so that role differences (defenders vs forwards) do not pose as skill (r
+    = how well one half predicts the other). Share = portion of all category points (in absolute terms) this category
+    carries. Categories that repeat are role and volume: buy them. Categories that do not are events: do not pay for
+    last week's.{% if dna.goals_r is not none and dna.yellow_r is not none %} Goals repeat at r
+    {{ "%.2f" | format(dna.goals_r) }} and yellow cards at r {{ "%.2f" | format(dna.yellow_r) }}.{% endif %} About
+    {{ dna.repeat_share | pct0 }} of points sit in categories that repeat and {{ dna.luck_share | pct0 }} in ones that
+    do not.</p>
+  {{ bars(dna.rows | sort(attribute="r", reverse=true), "name", "r",
+    "How well a player's odd weeks tell his even weeks (r)", fmt="2") }}
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Category</th><th class="num">Share of
+    points</th><th class="num">Repeat r</th><th>Read</th></tr></thead><tbody>
 {% for d in dna.rows %}
-<tr><td>{{ d.name }}</td><td class="num">{{ d.share | pct0 }}</td><td class="num">{{ d.r | f2 }}</td><td class="{{ {'repeats': 'pace-cold', 'partly': 'pace-normal', 'noise': 'pace-hot'}[d.verdict] }}">{{ d.read }}</td></tr>
+<tr><td>{{ d.name }}</td><td class="num">{{ d.share | pct0 }}</td><td class="num">{{ d.r | f2 }}</td>
+  <td class="{{ {'repeats': 'pace-cold', 'partly': 'pace-normal', 'noise': 'pace-hot'}[d.verdict] }}">{{ d.read }}</td>
+  </tr>
 {% endfor %}
 </tbody></table></div>
 </div>
 {% else %}
-{{ waiting("Needs outfielders with three games in the odd gameweeks and three in the even ones.", ["Where outfield points come from — what repeats and what is luck"]) }}
+{{ waiting("Needs outfielders with three games in the odd gameweeks and three in the even ones.",
+  ["Where outfield points come from — what repeats and what is luck"]) }}
 {% endif %}
 
 {% set se = sci.slot_edge %}
 <div class="card">
   <h2>What a slot is worth &mdash; dual-position players and positions</h2>
-  <p class="card-sub">Fantrax scores a player by the slot he fills, not his own position. A D/M player earns a defender's clean-sheet, goal, clearance and aerial points only in a D slot: across {{ se.dm.n }} D/M players with {{ sci.rules.dual_apps }}+ appearances he scored <b>{{ se.dm.gap | signed1 }}</b> points an appearance more at D than at M, better at D for {{ se.dm.better | pct0 }} of them. An M/F player gains {{ se.mf.gap | signed1 }} at M over F ({{ se.mf.better | pct0 }} of {{ se.mf.n }}). The Managers tab shows who has lost points this way.</p>
+  <p class="card-sub">Fantrax scores a player by the slot he fills, not his own position. A D/M player earns a
+    defender's clean-sheet, goal, clearance and aerial points only in a D slot: across {{ se.dm.n }} D/M players with
+    {{ sci.rules.dual_apps }}+ appearances he scored <b>{{ se.dm.gap | signed1 }}</b> points an appearance more at D
+    than at M, better at D for {{ se.dm.better | pct0 }} of them. An M/F player gains {{ se.mf.gap | signed1 }}
+    at M over F ({{ se.mf.better | pct0 }} of {{ se.mf.n }}). The Managers tab shows who has lost points this way.</p>
 {% if se.yours %}
-  <p class="card-sub" style="margin-top:8px;"><b>Your dual-position players</b> (points an appearance at the first slot minus the second): {% for r in se.yours %}{{ r.name }} {{ r.slots }} {{ r.gap | signed1 }} ({{ r.apps | fmt0 }} apps){{ '; ' if not loop.last }}{% endfor %}.</p>
+  <p class="card-sub" style="margin-top:8px;"><b>Your dual-position players</b> (points an appearance at the first slot
+    minus the second): {% for r in se.yours %}{{ r.name }} {{ r.slots }} {{ r.gap | signed1 }} ({{ r.apps | fmt0 }}
+    apps){{ '; ' if not loop.last }}{% endfor %}.</p>
 {% endif %}
-  <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Position (regulars, {{ sci.rules.regular }}+ apps)</th><th class="num">Points an appearance</th><th class="num">Spread (sd)</th><th class="num">Blank (1 pt or fewer)</th><th class="num">Haul (15+)</th><th class="num">Appearances</th></tr></thead><tbody>
+  <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Position (regulars,
+    {{ sci.rules.regular }}+ apps)</th><th class="num">Points an appearance</th><th class="num">Spread (sd)</th>
+    <th class="num">Blank (1 pt or fewer)</th><th class="num">Haul (15+)</th><th class="num">Appearances</th></tr>
+    </thead><tbody>
 {% for p in sci.positions %}
-<tr><td>{{ p.pos }}</td><td class="num">{{ p.mean | f1 }}</td><td class="num">{{ p.sd | f1 }}</td><td class="num">{{ p.blank | pct0 }}</td><td class="num">{{ p.haul | pct0 }}</td><td class="num">{{ p.n | fmt0 }}</td></tr>
+<tr><td>{{ p.pos }}</td><td class="num">{{ p.mean | f1 }}</td><td class="num">{{ p.sd | f1 }}</td>
+  <td class="num">{{ p.blank | pct0 }}</td><td class="num">{{ p.haul | pct0 }}</td><td class="num">{{ p.n | fmt0 }}</td>
+  </tr>
 {% endfor %}
 </tbody></table></div>
 </div>
@@ -57,24 +83,44 @@
 {% if fw %}
 <div class="card">
   <h2>What predicts next week &mdash; and who will play</h2>
-  <p class="card-sub">Error is the typical miss in points on a player-week ({{ fw.n }} player-weeks, each scored only with data from before it). The raw season average is worse than ignoring the player: with a handful of games it is mostly noise. The fix is not a shorter window but shrinkage toward the position average, plus the pre-season model while games are few. The current model beats the position average by {{ "%.2f" | format(fw.vsBase[0]) }} points (95% interval {{ "%.2f" | format(fw.vsBase[1]) }} to {{ "%.2f" | format(fw.vsBase[2]) }}) and the old pre-season blend by {{ "%.2f" | format(fw.vsOld[0]) }} ({{ "%.2f" | format(fw.vsOld[1]) }} to {{ "%.2f" | format(fw.vsOld[2]) }}); it explains about {{ fw.r2 | pct0 }} of the variance in single scores. Keepers: nothing beats the keeper average.</p>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th><th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th><th class="num">G</th></tr></thead><tbody>
+  <p class="card-sub">Error is the typical miss in points on a player-week ({{ fw.n }} player-weeks, each scored only
+    with data from before it). The raw season average is worse than ignoring the player: with a handful of games it is
+    mostly noise. The fix is not a shorter window but shrinkage toward the position average, plus the pre-season model
+    while games are few. The current model beats the position average by {{ "%.2f" | format(fw.vsBase[0]) }} points (95%
+    interval {{ "%.2f" | format(fw.vsBase[1]) }} to {{ "%.2f" | format(fw.vsBase[2]) }}) and the old pre-season blend by
+    {{ "%.2f" | format(fw.vsOld[0]) }} ({{ "%.2f" | format(fw.vsOld[1]) }} to {{ "%.2f" | format(fw.vsOld[2]) }});
+    it explains about {{ fw.r2 | pct0 }} of the variance in single scores. Keepers: nothing beats the keeper
+    average.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th>
+    <th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th>
+    <th class="num">G</th></tr></thead><tbody>
 {% for r in fw.rows %}
-<tr><td>{{ r.label }}</td><td class="num"><b>{{ "%.2f" | format(r.all) }}</b></td>{% for p in "DMFG" %}<td class="num">{{ "%.2f" | format(r.pos[p]) }}</td>{% endfor %}</tr>
+<tr><td>{{ r.label }}</td><td class="num"><b>{{ "%.2f" | format(r.all) }}</b></td>
+  {% for p in "DMFG" %}<td class="num">{{ "%.2f" | format(r.pos[p]) }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
 {% set cf = form.club_form %}
-  <p class="card-sub">Adding his club's form, the opponent's and the venue changes the miss to {% for p, n in [("D", "defenders"), ("M", "midfielders"), ("F", "forwards")] %}{{ "%.2f" | format(cf[p][1]) }} from {{ "%.2f" | format(cf[p][0]) }} for {{ n }}{{ ', ' if not loop.last }}{% endfor %} (a simpler model, tested the same way): {{ 'no clear help, so it is left out' if cf.D[0] - cf.D[1] < 0.05 and cf.M[0] - cf.M[1] < 0.05 and cf.F[0] - cf.F[1] < 0.05 else 'it may be worth adding' }}.</p>
+  <p class="card-sub">Adding his club's form, the opponent's and the venue changes the miss to
+    {% for p, n in [("D", "defenders"), ("M", "midfielders"), ("F", "forwards")] %}{{ "%.2f" | format(cf[p][1]) }}
+    from {{ "%.2f" | format(cf[p][0]) }} for {{ n }}{{ ', ' if not loop.last }}{% endfor %} (a simpler model, tested the
+    same way): {{ 'no clear help, so it is left out' if cf.D[0] - cf.D[1] < 0.05 and cf.M[0] - cf.M[1] < 0.05 and
+    cf.F[0] - cf.F[1] < 0.05 else 'it may be worth adding' }}.</p>
 {% set ro = sci.rotation %}
-  <p class="card-sub">{% if ro.after_missed is not none %}For players with {{ sci.rules.rotation_apps }}+ appearances, one who played last week plays the next <b>{{ ro.after_played | pct0 }}</b> of the time; one who missed last week plays the next only <b>{{ ro.after_missed | pct0 }}</b> of the time ({{ ro.pairs | fmt0 }} week pairs). Fantrax shows no minutes, so a missed week is the earliest warning there is: start the alternative unless you know why he missed.{% else %}Needs two weeks of appearances.{% endif %}</p>
+  <p class="card-sub">{% if ro.after_missed is not none %}For players with {{ sci.rules.rotation_apps }}+ appearances,
+    one who played last week plays the next <b>{{ ro.after_played | pct0 }}</b> of the time; one who missed last week
+    plays the next only <b>{{ ro.after_missed | pct0 }}</b> of the time ({{ ro.pairs | fmt0 }} week pairs). Fantrax
+    shows no minutes, so a missed week is the earliest warning there is: start the alternative unless you know why he
+    missed.{% else %}Needs two weeks of appearances.{% endif %}</p>
 {% if ro.absent %}
-  <p class="card-sub"><b>On your roster and missed GW{{ ro.last_week }}:</b> {% for r in ro.absent %}{{ r.name }} ({{ r.pos }}, {{ r.apps | fmt0 }} apps){{ ', ' if not loop.last }}{% endfor %}.</p>
+  <p class="card-sub"><b>On your roster and missed GW{{ ro.last_week }}:</b> {% for r in ro.absent %}{{ r.name }}
+    ({{ r.pos }}, {{ r.apps | fmt0 }} apps){{ ', ' if not loop.last }}{% endfor %}.</p>
 {% elif ro.last_week %}
   <p class="card-sub">Everyone on your roster with an appearance this season played in GW{{ ro.last_week }}.</p>
 {% endif %}
 </div>
 {% else %}
-{{ waiting("Needs five gameweeks: each is predicted from the ones before it.", ["What predicts next week — and who will play"]) }}
+{{ waiting("Needs five gameweeks: each is predicted from the ones before it.",
+  ["What predicts next week — and who will play"]) }}
 {% endif %}
 
 {% set ln = edge.lines %}
@@ -82,10 +128,21 @@
 {% set top = ln.lines | row_with("line", ln.top) %}
 <div class="card">
   <h2>Which line decides matches?</h2>
-  <p class="card-sub">Each game's official margin split into the points gap at keeper, defence, midfield and attack ({{ ln.games }} games where both stored lineups, after autosubs, reproduce the official scores). <strong>Share</strong> is how much of the difference between winning and losing that line carries; the four add up to about 100%. <strong>{{ top.name }}</strong> carries the most, {{ top.share | pct0 }} (90% interval {{ top.lo | pct0 }} to {{ top.hi | pct0 }}){% if top.won is not none %}, and the side that won that line won the game {{ top.won | pct0 }} of the time{% endif %}. A line with a small share is one where the two sides usually score about the same, so money spent there buys little difference; spend where the gaps are.</p>
+  <p class="card-sub">Each game's official margin split into the points gap at keeper, defence, midfield and attack
+    ({{ ln.games }} games where both stored lineups, after autosubs, reproduce the official scores).
+    <strong>Share</strong> is how much of the difference between winning and losing that line carries; the four add up
+    to about 100%. <strong>{{ top.name }}</strong> carries the most, {{ top.share | pct0 }} (90% interval
+    {{ top.lo | pct0 }} to {{ top.hi | pct0 }}){% if top.won is not none %}, and the side that won that line won the
+    game {{ top.won | pct0 }} of the time{% endif %}. A line with a small share is one where the two sides usually score
+    about the same, so money spent there buys little difference; spend where the gaps are.</p>
   {{ ranges(ln.lines, "name", "lo", "share", "hi", "Share of the winning margin, with its 90% range", fmt="%") }}
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">Share of the margin</th><th class="num">90% interval</th><th class="num">Won the line, won the game</th><th class="num">Typical gap (sd, pts)</th></tr></thead><tbody>
-  {% for r in ln.lines %}<tr><td>{{ r.name }}</td><td class="num"><b>{{ r.share | pct0 }}</b></td><td class="num">{{ r.lo | pct0 }} to {{ r.hi | pct0 }}</td><td class="num">{% if r.won is not none %}{{ r.won | pct0 }}{% else %}&ndash;{% endif %}</td><td class="num">{{ "%.1f" | format(r.sd) }}</td></tr>{% endfor %}
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">Share of the
+    margin</th><th class="num">90% interval</th><th class="num">Won the line, won the game</th><th class="num">Typical
+    gap (sd, pts)</th></tr></thead><tbody>
+  {% for r in ln.lines %}<tr><td>{{ r.name }}</td><td class="num"><b>{{ r.share | pct0 }}</b></td>
+    <td class="num">{{ r.lo | pct0 }} to {{ r.hi | pct0 }}</td><td class="num">
+    {% if r.won is not none %}{{ r.won | pct0 }}{% else %}&ndash;{% endif %}</td>
+    <td class="num">{{ "%.1f" | format(r.sd) }}</td></tr>{% endfor %}
   </tbody></table></div>
 </div>
 {% else %}

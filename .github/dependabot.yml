@@ -5,6 +5,11 @@ updates:
     target-branch: dev
     schedule:
       interval: monthly
+  - package-ecosystem: npm # the checks of the page's scripts
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev

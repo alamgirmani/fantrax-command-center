@@ -13,7 +13,6 @@ each build (kbp.build), so no card can show a number from older data:
 
 import os
 import re
-from collections.abc import Sequence
 from pathlib import Path
 
 from markupsafe import escape
@@ -128,87 +127,25 @@ def _head(shared_css: str, groups_html: str) -> str:
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>
 
-  <nav class="main-tab-nav" id="mainTabNav">
+  <nav class="main-tab-nav" id="mainTabNav" data-first="{DEFAULT_TAB}">
 {groups_html}  </nav>
 
 """
 
 
-_SHELL_JS = r"""<script>
-(function(){
-  var TABS = [__TAB_KEYS__];
-
-  function activate(key, focus) {
-    TABS.forEach(function(k){
-      var panel = document.getElementById('tab-' + k);
-      if (panel) panel.hidden = (k !== key);
-      var btn = document.getElementById('tabbtn-' + k);
-      if (!btn) return;
-      btn.classList.toggle('active', k === key);
-      btn.setAttribute('aria-selected', k === key ? 'true' : 'false');
-      btn.tabIndex = (k === key) ? 0 : -1;
-      if (k === key && focus) btn.focus();
-    });
-  }
-
-  var nav = document.getElementById('mainTabNav');
-  nav.addEventListener('click', function(e){
-    var btn = e.target.closest('.main-tab-btn');
-    if (btn) activate(btn.dataset.tab, false);
-  });
-  // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
-  nav.addEventListener('keydown', function(e){
-    var btn = e.target.closest('.main-tab-btn');
-    if (!btn) return;
-    var i = TABS.indexOf(btn.dataset.tab), n = TABS.length, to = null;
-    if (e.key === 'ArrowRight') to = (i + 1) % n;
-    else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n;
-    else if (e.key === 'Home') to = 0;
-    else if (e.key === 'End') to = n - 1;
-    if (to === null) return;
-    e.preventDefault();
-    activate(TABS[to], true);
-  });
-
-  // The button names the mode a click switches TO, so it must reflect the theme actually showing:
-  // an explicit choice wins, otherwise the system preference decides.
-  var root = document.documentElement;
-  var toggle = document.getElementById('ccThemeToggle');
-  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function isDark() {
-    var t = root.getAttribute('data-theme');
-    return t ? t === 'dark' : !!(media && media.matches);
-  }
-  function syncToggle() {
-    toggle.textContent = isDark() ? 'Light mode' : 'Dark mode';
-    toggle.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
-  }
-  toggle.addEventListener('click', function(){
-    root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
-    syncToggle();
-  });
-  if (media && media.addEventListener) media.addEventListener('change', syncToggle);
-  syncToggle();
-
-  // default landing tab
-  activate('__DEFAULT_TAB__', false);
-})();
-</script>"""
+def _script(name: str) -> str:
+    return f"<script>\n{(TEMPLATES / name).read_text(encoding='utf-8')}</script>"
 
 
-def _tail(tab_keys: Sequence[str]) -> str:
+def _tail() -> str:
     """Document end: footer and the tab, keyboard and theme behaviour."""
-    script = _SHELL_JS.replace("__TAB_KEYS__", ",".join(f'"{k}"' for k in tab_keys)).replace(
-        "__DEFAULT_TAB__", DEFAULT_TAB
-    )
     return f"""
   <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the
     Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
 </div>
 
-{script}
-<script>
-{(TEMPLATES / "page.js").read_text(encoding="utf-8")}</script>
+{_script("shell.js")}
+{_script("page.js")}
 </body>
 </html>
 """
@@ -227,11 +164,7 @@ def build(lg: League, out_path: str | Path | None = None) -> str:
         with open(TABS_DIR / LIVE_TAB_FILES[key], encoding="utf-8") as f:
             body_fragments += f.read() + "\n"
 
-    out = (
-        _head(extract_shared_css(), _nav_html())
-        + f"<main>\n{body_fragments}</main>\n"
-        + _tail([k for k, _, _ in NAV_TABS])
-    )
+    out = _head(extract_shared_css(), _nav_html()) + f"<main>\n{body_fragments}</main>\n" + _tail()
     out_path = str(out_path or SHELL_PATH)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

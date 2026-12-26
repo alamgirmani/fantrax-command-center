@@ -5,35 +5,63 @@
     <p class="card-sub">Nothing to simulate yet: this needs the price list above and a past draft to learn from.</p>
 {% else %}
 {% set names = {'D': 'defenders', 'M': 'midfielders', 'F': 'forwards'} %}
-    <p class="card-sub">The {{ sim.season }} auction played {{ sim.sims }} times from what each manager has done before: the clubs and positions they lean towards, the players they buy back, and the money and places they have left. New signings are not known yet.</p>
+    <p class="card-sub">The {{ sim.season }} auction played {{ sim.sims }} times from what each manager has done before:
+      the clubs and positions they lean towards, the players they buy back, and the money and places they have left.
+      New signings are not known yet.</p>
 {% set t = sim.trust %}
 {% if t %}
-    <p class="card-sub"><b>How far to trust it.</b> The {{ t.season }} draft, played the same way from what was known before it: of each manager's likeliest squad, <b>{{ t.right }} of {{ t.named }}</b> players did go to them, against {{ t.blind | f1 }} if the same players had been handed out blindly. Of the odds themselves:{% for b in t.bands %} players given {{ (100 * b.said) | f1 }}% went that way {{ (100 * b.was) | f1 }}% of the time{{ ';' if not loop.last else '.' }}{% endfor %}</p>
+    <p class="card-sub"><b>How far to trust it.</b> The {{ t.season }} draft, played the same way from what was known
+      before it: of each manager's likeliest squad, <b>{{ t.right }} of {{ t.named }}</b> players did go to them,
+      against {{ t.blind | f1 }} if the same players had been handed out blindly. Of the odds
+      themselves:{% for b in t.bands %} players given {{ (100 * b.said) | f1 }}% went that way {{ (100 * b.was) | f1 }}%
+      of the time{{ ';' if not loop.last else '.' }}{% endfor %}</p>
 {% endif %}
 {% if ap and ap.going %}
 {% set g = ap.going %}
     <h3 style="font-size:14px;margin:14px 0 4px;">The going price, built down from the top</h3>
-    <p class="card-sub">Every player starts at what the managers have paid for players like him: his place in the last draft's prices, what they spend on his club, the most anybody ever paid for him, his points and his position. His price then moves with the auction. The tables show what it did in past drafts.</p>
+    <p class="card-sub">Every player starts at what the managers have paid for players like him: his place in the last
+      draft's prices, what they spend on his club, the most anybody ever paid for him, his points and his position.
+      His price then moves with the auction. The tables show what it did in past drafts.</p>
     <div class="grid2">
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Named</th><th class="num">Players</th><th class="num">Rung</th><th class="num">Paid</th><th class="num">Model</th></tr></thead><tbody>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Named</th><th class="num">Players</th>
+        <th class="num">Rung</th><th class="num">Paid</th><th class="num">Model</th></tr></thead><tbody>
 {% for r in g.timing.stages %}
-<tr><td>Picks {{ (r.from * sim.managers * 18) | round | int + 1 }}&ndash;{{ [(r.to * sim.managers * 18) | round | int, sim.managers * 18] | min }}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num"><b>${{ r.paid | fmt0 }}</b></td><td class="num">${{ r.said | fmt0 }}</td></tr>
+<tr><td>Picks {{ (r.from * sim.managers * 18) | round | int + 1 }}&ndash;{{ [(r.to * sim.managers * 18) | round | int,
+  sim.managers * 18] | min }}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.rung | fmt0 }}</td>
+  <td class="num"><b>${{ r.paid | fmt0 }}</b></td><td class="num">${{ r.said | fmt0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Stars of his position already sold</th><th class="num">Players</th><th class="num">Rung</th><th class="num">Paid</th><th class="num">Model</th></tr></thead><tbody>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Stars of his position already sold</th>
+        <th class="num">Players</th><th class="num">Rung</th><th class="num">Paid</th><th class="num">Model</th></tr>
+        </thead><tbody>
 {% for r in g.timing.gone %}
-<tr><td>{{ r.from }}{% if r.to > 100 %} or more{% else %}&ndash;{{ r.to - 1 }}{% endif %}</td><td class="num">{{ r.n }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num"><b>${{ r.paid | fmt0 }}</b></td><td class="num">${{ r.said | fmt0 }}</td></tr>
+<tr><td>{{ r.from }}{% if r.to > 100 %} or more{% else %}&ndash;{{ r.to - 1 }}{% endif %}</td>
+  <td class="num">{{ r.n }}</td><td class="num">${{ r.rung | fmt0 }}</td><td class="num">
+  <b>${{ r.paid | fmt0 }}</b></td><td class="num">${{ r.said | fmt0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
     </div>
-    <p class="card-sub" style="margin-top:6px;">From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. <b>Does it work?</b> Priced sale by sale, learning from the other drafts only:{% for t in g.tested %} in {{ t.season }} it missed by ${{ t.miss | fmt0 }} on average against ${{ t.old_miss | fmt0 }} for the expected price set before the auction{% if t.stars[0] is not none %}, and put the $150+ players at ${{ t.stars[1] | fmt0 }} when they cost ${{ t.stars[0] | fmt0 }} (expected price: ${{ t.stars[2] | fmt0 }}){% endif %}{{ ';' if not loop.last else '.' }}{% endfor %} The price also falls with every manager who can no longer pay it, and for the best few left it leans on what the room still has. How far prices had already run ahead was tried too and told nothing more. What each player should go for is in the price list above.</p>
+    <p class="card-sub" style="margin-top:6px;">From past drafts, players on a rung of $40 or more; on the right,
+      midfielders and forwards only. <b>Does it work?</b> Priced sale by sale, learning from the other drafts
+      only:{% for t in g.tested %} in {{ t.season }} it missed by ${{ t.miss | fmt0 }} on average against
+      ${{ t.old_miss | fmt0 }} for the expected price set before the auction{% if t.stars[0] is not none %}, and put the
+      $150+ players at ${{ t.stars[1] | fmt0 }} when they cost ${{ t.stars[0] | fmt0 }} (expected price:
+      ${{ t.stars[2] | fmt0 }}){% endif %}{{ ';' if not loop.last else '.' }}{% endfor %} The price also falls with
+      every manager who can no longer pay it, and for the best few left it leans on what the room still has. How far
+      prices had already run ahead was tried too and told nothing more. What each player should go for is in the price
+      list above.</p>
 {% endif %}
 
     <h3 style="font-size:14px;margin:14px 0 4px;">Where habits lead each manager</h3>
-    <p class="card-sub">The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him.</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th style="min-width:110px;">Leans towards</th><th style="min-width:420px;">Likely core</th></tr></thead><tbody>
+    <p class="card-sub">The dearest players of each likely squad, no player on two of them. The percentage is the chance
+      that this manager gets him.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th>
+      <th style="min-width:110px;">Leans towards</th><th style="min-width:420px;">Likely core</th></tr></thead><tbody>
 {% for m in sim.likely %}
-<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}</td><td>{% for x in m.pulls.clubs + m.pulls.pos %}{{ names.get(x, x) }}{{ ', ' if not loop.last }}{% else %}&mdash;{% endfor %}</td><td style="font-weight:400;">{% for c in m.core %}<b>{{ c.name }}</b> <span class="muted">{{ c.odds | pct0 }}</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>
+<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}</td><td>
+  {% for x in m.pulls.clubs + m.pulls.pos %}{{ names.get(x, x) }}{{ ', ' if not
+  loop.last }}{% else %}&mdash;{% endfor %}</td><td style="font-weight:400;">{% for c in m.core %}<b>{{ c.name }}</b>
+  <span class="muted">{{ c.odds | pct0 }}</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}

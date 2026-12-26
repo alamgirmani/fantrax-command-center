@@ -1,0 +1,33 @@
+{
+  "name": "kbp-page-scripts",
+  "description": "Checks the page's JavaScript and CSS (src/kbp/render). Nothing here is shipped: the page has no dependencies.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "prettier --check src/kbp/render/templates/*.{js,css} src/kbp/render/*.css eslint.config.js && eslint --max-warnings 0 src/kbp/render/templates",
+    "format": "prettier --write src/kbp/render/templates/*.{js,css} src/kbp/render/*.css eslint.config.js"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true,
+    "arrowParens": "avoid",
+    "objectWrap": "collapse",
+    "overrides": [
+      {
+        "files": "*.css",
+        "options": {
+          "singleQuote": false
+        }
+      }
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "prettier": "3.10.3"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}

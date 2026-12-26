@@ -1,0 +1,71 @@
+#tab-auction .curves {
+  position: relative;
+}
+#tab-auction .curves svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#tab-auction .curves .tick {
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+#tab-auction .curves .zone {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text-primary);
+  paint-order: stroke;
+  stroke: var(--surface-1);
+  stroke-width: 4px;
+}
+#tab-auction .curves .buy {
+  fill: var(--text-muted);
+  fill-opacity: 0.5;
+  stroke: var(--surface-1);
+  stroke-width: 1;
+}
+#tab-auction .curves .buy.fair {
+  fill: var(--s1);
+  fill-opacity: 0.45;
+}
+#tab-auction .curves .buy.star {
+  fill: var(--s1);
+  fill-opacity: 1;
+}
+#tab-auction .curves .fall {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+#tab-auction .curves .fall.star {
+  stroke: var(--s2);
+}
+#tab-auction .curves .trio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+#tab-auction .curves .key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin: 0 4px 0 10px;
+  vertical-align: -1px;
+}
+#tab-auction .curves h3 {
+  font-size: 14px;
+  margin: 16px 0 4px;
+}
+#tab-auction .curves .tip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  max-width: 240px;
+  background: var(--text-primary);
+  color: var(--page-plane);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}

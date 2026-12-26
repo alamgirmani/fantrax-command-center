@@ -1,0 +1,28 @@
+#tab-leaguetables .pace-hot {
+  color: var(--status-critical);
+  font-weight: 700;
+}
+#tab-leaguetables .pace-cold {
+  color: var(--status-good);
+  font-weight: 700;
+}
+#tab-leaguetables .pace-normal {
+  color: var(--text-secondary);
+}
+#tab-leaguetables .lt-w {
+  color: var(--status-good);
+  font-weight: 700;
+}
+#tab-leaguetables .lt-l {
+  color: var(--status-critical);
+  font-weight: 700;
+}
+#tab-leaguetables .lt-d {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+#tab-leaguetables .lt-week[hidden],
+#tab-leaguetables .lt-proj[hidden],
+#tab-leaguetables .lt-all[hidden] {
+  display: none;
+}

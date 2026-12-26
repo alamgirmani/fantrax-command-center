@@ -33,6 +33,9 @@ jobs:
       - run: ruff check
       - run: ruff format --check
       - run: mypy
+      - run: npm ci --ignore-scripts # the runner's own Node, only to check the page's scripts and styles (package.json)
+      - run: npm run check
+      - run: npm audit
       - run: pip-audit -r requirements.lock --no-deps --disable-pip
 
   # unit, golden, property, invariant, quality-gate (complexity, layering, dead code) and smoke tests, dealt into four

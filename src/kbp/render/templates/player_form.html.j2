@@ -1,30 +1,65 @@
 <div class="card">
   <h2>Form against the season rate &mdash; is the run real?</h2>
 {% if not f %}
-  <p class="card-sub">Nothing to test yet: a run needs {{ 6 + 4 - 1 }} weeks of stats, a {{ 4 }}-week stretch with the four weeks after it played.</p>
+  <p class="card-sub">Nothing to test yet: a run needs {{ 6 + 4 - 1 }} weeks of stats, a {{ 4 }}-week stretch with the
+    four weeks after it played.</p>
 {% else %}
 {% set b = f.coef.prior or f.coef.base %}
-  <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% if f.hot %}Of {{ f.hot.n }} hot runs this season (a player's last {{ f.form_weeks }} weeks at least {{ f.hot_gap | fmt0 }} points a game above his season rate, <b>{{ f.hot.gap | signed1 }}</b> on average), the next {{ f.ahead }} weeks came in <b>{{ f.hot.after | signed1 }}</b> against the season rate.{% endif %}{% if f.cold %} Cold runs ({{ f.cold.n }}, {{ f.cold.gap | signed1 }}) came in at <b>{{ f.cold.after | signed1 }}</b>.{% endif %} So bid on a player's season rate, not his last month.</p>
+  <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% if f.hot %}Of {{ f.hot.n }} hot runs this season (a
+    player's last {{ f.form_weeks }} weeks at least {{ f.hot_gap | fmt0 }} points a game above his season rate,
+    <b>{{ f.hot.gap | signed1 }}</b> on average), the next {{ f.ahead }} weeks came in
+    <b>{{ f.hot.after | signed1 }}</b> against the season rate.{% endif %}{% if f.cold %} Cold runs ({{ f.cold.n }},
+    {{ f.cold.gap | signed1 }}) came in at <b>{{ f.cold.after | signed1 }}</b>.{% endif %} So bid on a player's season
+    rate, not his last month.</p>
   <details style="font-size:13px;margin-bottom:8px;"><summary>How it is measured</summary>
-  <p class="card-sub"><b>How it is measured.</b> Each week from GW{{ f.weeks[0] }} to GW{{ f.weeks[1] }}, every player with {{ 5 }}+ games to date and 3+ games in both his last {{ f.form_weeks }} weeks and the {{ f.ahead }} after: {{ f.cases }} cases, rebuilt on every pull. The rate he went on to score is fitted on his season rate, his run above or below it, and last season's rate: <b>expected</b> = {{ b[0] | f2 }} + {{ b[1] | f2 }} &times; season + {{ b[2] | f2 }} &times; run{% if f.coef.prior %} + {{ b[3] | f2 }} &times; last season{% endif %} (points a game). Only {{ (100 * b[2]) | round | int }}% of a run carries on, and every rate is pulled toward the league's, the high ones most: a season rate is part luck too.{% if f.holdout %} Fitted on the weeks to GW{{ f.holdout.fit_through }} and tested on {{ f.holdout.tested }}, the season rate alone missed by {{ f.holdout.season | f2 }} points a game, the last {{ f.form_weeks }} weeks alone by {{ f.holdout.form | f2 }}, both together by {{ f.holdout.both | f2 }}.{% endif %} Through {{ f.through }}.</p>
+  <p class="card-sub"><b>How it is measured.</b> Each week from GW{{ f.weeks[0] }} to GW{{ f.weeks[1] }}, every player
+    with {{ 5 }}+ games to date and 3+ games in both his last {{ f.form_weeks }} weeks and the {{ f.ahead }} after:
+    {{ f.cases }} cases, rebuilt on every pull. The rate he went on to score is fitted on his season rate, his run above
+    or below it, and last season's rate: <b>expected</b> = {{ b[0] | f2 }} + {{ b[1] | f2 }} &times; season +
+    {{ b[2] | f2 }} &times; run{% if f.coef.prior %} + {{ b[3] | f2 }} &times; last season{% endif %} (points a game).
+    Only {{ (100 * b[2]) | round | int }}% of a run carries on, and every rate is pulled toward the league's, the high
+    ones most: a season rate is part luck too.{% if f.holdout %} Fitted on the weeks to GW{{ f.holdout.fit_through }}
+    and tested on {{ f.holdout.tested }}, the season rate alone missed by {{ f.holdout.season | f2 }} points a game,
+    the last {{ f.form_weeks }} weeks alone by {{ f.holdout.form | f2 }}, both together by
+    {{ f.holdout.both | f2 }}.{% endif %} Through {{ f.through }}.</p>
   </details>
   <div class="ch-two">
-  {{ pairs(f.hot_now, "name", "season", "form", ("season", "last " ~ f.form_weeks ~ " weeks"), "Running hot: points a game") }}
-  {{ pairs(f.cold_now, "name", "season", "form", ("season", "last " ~ f.form_weeks ~ " weeks"), "Running cold: points a game") }}
+  {{ pairs(f.hot_now, "name", "season", "form", ("season", "last " ~ f.form_weeks ~ " weeks"),
+    "Running hot: points a game") }}
+  {{ pairs(f.cold_now, "name", "season", "form", ("season", "last " ~ f.form_weeks ~ " weeks"),
+    "Running cold: points a game") }}
   </div>
 {% set ss = f.stats %}
   <h3 style="font-size:14px;margin:16px 0 4px;">What his stats say &mdash; volume repeats, conversion does not</h3>
 {% if not ss %}
-  <p class="card-sub">No stat read yet: it needs two finished seasons of category stats (data/reference/stats_&lt;season&gt;).</p>
+  <p class="card-sub">No stat read yet: it needs two finished seasons of category stats
+    (data/reference/stats_&lt;season&gt;).</p>
 {% else %}
-  <p class="card-sub">A player's shots on target, key passes, crosses, tackles, interceptions, clearances and aerials a game hold from one season or half-season to the next far better than his points do; his goals and assists a game do not (docs/research/scripts/stat_signals.py). <b>Points say</b> is his next weeks' points a game from his points a game and position alone; <b>stats say</b> adds every category. Both are fitted on {{ ss.fit_n }} outfielders{% if ss.fitted_on %} from {{ ss.fitted_on | join(" to ") }}{% endif %} and applied to this season's rates. <b>Hot finisher</b>: top third for shots on target a game and for goals per shot on target; <b>cold finisher</b>: the same shots, bottom third for goals per shot; <b>creating without assists</b>: top third for key passes a game, bottom third for assists per key pass.</p>
+  <p class="card-sub">A player's shots on target, key passes, crosses, tackles, interceptions, clearances and aerials a
+    game hold from one season or half-season to the next far better than his points do; his goals and assists a game do
+    not (docs/research/scripts/stat_signals.py). <b>Points say</b> is his next weeks' points a game from his points a
+    game and position alone; <b>stats say</b> adds every category. Both are fitted on {{ ss.fit_n }}
+    outfielders{% if ss.fitted_on %} from {{ ss.fitted_on | join(" to ") }}{% endif %} and applied to this season's
+    rates. <b>Hot finisher</b>: top third for shots on target a game and for goals per shot on target; <b>cold
+    finisher</b>: the same shots, bottom third for goals per shot; <b>creating without assists</b>: top third for key
+    passes a game, bottom third for assists per key pass.</p>
 {% if ss.test %}
 {% set t = ss.test %}
-  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">Tested on this season: flagged from the stats to {{ ss.middle }}, the fifth the stats rated most above their points went on to change by <b>{{ t.up | signed1 }}</b> points a game, the fifth rated most below by <b>{{ t.down | signed1 }}</b>{% if t.p is not none %} ({% if t.p < 0.01 %}p &lt; 0.01{% else %}p = {{ t.p | f2 }}{% endif %}){% endif %}; everyone {{ t.all | signed1 }}. Hot finishers {{ t.flags['hot finisher'].change | signed1 }} ({{ t.flags['hot finisher'].n }}), cold finishers {{ t.flags['cold finisher'].change | signed1 }} ({{ t.flags['cold finisher'].n }}), creating without assists {{ t.flags['creating without assists'].change | signed1 }} ({{ t.flags['creating without assists'].n }}). Across a summer the stats add nothing: transfers and new roles reset them, so this is a read for the waiver wire, not the auction.</p>
+  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">Tested on this season: flagged from the stats to
+    {{ ss.middle }}, the fifth the stats rated most above their points went on to change by <b>{{ t.up | signed1 }}</b>
+    points a game, the fifth rated most below by <b>{{ t.down | signed1 }}</b>{% if t.p is not none %} ({% if t.p <
+    0.01 %}p &lt; 0.01{% else %}p = {{ t.p | f2 }}{% endif %}){% endif %}; everyone {{ t.all | signed1 }}. Hot finishers
+    {{ t.flags['hot finisher'].change | signed1 }} ({{ t.flags['hot finisher'].n }}), cold finishers
+    {{ t.flags['cold finisher'].change | signed1 }} ({{ t.flags['cold finisher'].n }}), creating without assists
+    {{ t.flags['creating without assists'].change | signed1 }} ({{ t.flags['creating without assists'].n }}). Across a
+    summer the stats add nothing: transfers and new roles reset them, so this is a read for the waiver wire, not the
+    auction.</p>
 {% endif %}
   <div class="ch-two">
-  {{ pairs(ss.up, "name", "points_say", "stats_say", ("points say", "stats say"), "Stats say more than his points: points a game to come") }}
-  {{ pairs(ss.down, "name", "points_say", "stats_say", ("points say", "stats say"), "Stats say less: points a game to come") }}
+  {{ pairs(ss.up, "name", "points_say", "stats_say", ("points say", "stats say"),
+    "Stats say more than his points: points a game to come") }}
+  {{ pairs(ss.down, "name", "points_say", "stats_say", ("points say", "stats say"),
+    "Stats say less: points a game to come") }}
   </div>
 {% endif %}
 {% endif %}

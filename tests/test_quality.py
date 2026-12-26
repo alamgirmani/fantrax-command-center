@@ -5,6 +5,7 @@ equals reality and debt can only shrink."""
 
 import ast
 import json
+import re
 import subprocess
 import sys
 
@@ -84,6 +85,23 @@ def test_no_check_is_switched_off_in_the_package():
     off = ("# noqa", "# type: ignore", "# fmt: ")
     found = [f"{name}: {mark}" for name, f in q.modules() for mark in off if mark in f.read_text(encoding="utf-8")]
     assert found == []
+
+
+def test_templates_keep_to_the_line_limit_and_leave_scripts_and_styles_to_their_files():
+    """Ruff reads no template, and Prettier and ESLint (package.json) read only files of scripts and styles."""
+    templates = {f.name: f.read_text(encoding="utf-8") for f in (q.PKG / "render" / "templates").glob("*.html.j2")}
+    long = [
+        f"{name}:{n}" for name, t in templates.items() for n, line in enumerate(t.splitlines(), 1) if len(line) > 120
+    ]
+    assert long == []
+    scripts = [
+        (name, x)
+        for name, t in templates.items()
+        for s in re.findall(r"<script>(.*?)</script>", t, re.DOTALL)
+        for x in s.splitlines()
+    ]
+    data = re.compile(r"\s*(const \w+ = .*\{\{.*\}\}.*;|\{% include .* %\})?\s*")  # what the build hands a script
+    assert [name for name, line in scripts if not data.fullmatch(line)] == []
 
 
 def test_no_function_is_too_long_or_tangled(baseline):
