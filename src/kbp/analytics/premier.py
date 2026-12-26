@@ -233,8 +233,8 @@ def seasons(
     goals = rng.poisson(rates)
     hg, ag = goals[:, : len(left)], goals[:, len(left) :]
     points, diff, scored = (
-        np.tile([float(f(now[c])) for c in clubs], (sims, 1))
-        for f in (lambda r: r["pts"], lambda r: r["gf"] - r["ga"], lambda r: r["gf"])
+        np.tile([float(v) for v in column], (sims, 1))
+        for column in zip(*((r["pts"], r["gf"] - r["ga"], r["gf"]) for r in (now[c] for c in clubs)), strict=True)
     )
     ph, pa = gained(hg, ag)
     for i, club in enumerate(clubs):

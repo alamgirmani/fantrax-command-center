@@ -184,4 +184,5 @@ def test_a_safe_squad_has_a_narrow_range_and_the_better_one_the_better_chance():
     def width(s):
         return s["chances"]["all"]["high"] - s["chances"]["all"]["low"]
 
-    assert sorted([width(safe), width(wild)])[0] < 2 < 10 < sorted([width(safe), width(wild)])[1]
+    narrow, broad = sorted([width(safe), width(wild)])
+    assert narrow < 2 < 10 < broad

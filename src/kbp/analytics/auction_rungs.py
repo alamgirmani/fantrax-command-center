@@ -65,7 +65,7 @@ def _weights(known: Sequence[Known]) -> dict[str, float]:
     it would pay against his value, by the prices that were paid; and in his `fair` place, what the league had paid for
     him against his value, by the points he went on to give."""
 
-    def case(d: Known, market: str, came: str) -> tuple[dict, dict, dict]:
+    def case(d: Known, market: str, came: str) -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
         side = d.paid if market == "paid" else {r["pid"]: r["exp_price"] for r in d.rows}
         return (
             dict(d.value),
@@ -149,7 +149,7 @@ def players(given: Given, projected: Mapping[str, Row], learned: Learned) -> tup
     return sorted(_climbed(known, learned.weights), key=lambda r: -r["edge"]), repl
 
 
-def _as_known(cases: Sequence[Row], known: tuple[dict, dict], market: Row) -> list[Row]:
+def _as_known(cases: Sequence[Row], known: tuple[dict[str, float], dict[str, float]], market: Row) -> list[Row]:
     """Past cases with the price to expect from what the bidders could see (`known`: worth, last price)."""
     was, paid = ([k.get(c["pid"], 0.0) for c in cases] for k in known)
     price = auction_market.expected(market, np.array(was), np.array(paid), [c["pos"] for c in cases]).tolist()

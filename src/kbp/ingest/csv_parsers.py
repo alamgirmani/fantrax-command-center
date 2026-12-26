@@ -30,7 +30,7 @@ STANDINGS_REQUIRED_SECTIONS = [
 def canon_mgr(name: str | None, lg: League) -> Manager:
     """The manager a name in an export means: curly apostrophes straightened, then the league's renames (a team
     renamed mid-history, or spelt differently by an old export) applied."""
-    n = (name or "").replace("’", "'").strip()
+    n = (name or "").replace("\u2019", "'").strip()
     return lg.renames.get(n) or Manager(n)
 
 
@@ -44,7 +44,7 @@ _FOLD = str.maketrans(
         "Đ": "D",
         "ł": "l",
         "Ł": "L",
-        "ı": "i",
+        "\u0131": "i",  # a dotless i
         "ß": "ss",
         "æ": "ae",
         "Æ": "AE",
@@ -384,7 +384,7 @@ def parse_standings_file(text: str, lg: League) -> dict[str, Any]:
 # teams each, both weeks).
 # ---------------------------------------------------------------------------
 
-_GAMEWEEK_TITLE_RE = re.compile(r"^Gameweek\s+0*(\d+)\s*$", re.I)
+_GAMEWEEK_TITLE_RE = re.compile(r"^Gameweek\s+0*(\d+)\s*$", re.IGNORECASE)
 
 
 def _matchup_block_rows(raw_rows: Iterable[Sequence[str]]) -> Iterator[tuple[GwLabel, Sequence[str]]]:

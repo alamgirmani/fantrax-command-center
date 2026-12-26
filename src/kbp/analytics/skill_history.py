@@ -11,6 +11,7 @@ scores 0.25). And it shows how far a team's season average carries over to its n
 import math
 import statistics
 from collections.abc import Mapping, Sequence
+from itertools import pairwise
 from typing import Final
 
 import numpy as np
@@ -92,7 +93,7 @@ def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
     manager in both (a renamed team is the same manager: `averages` are keyed by the current name)."""
     names = list(averages)
     out = []
-    for a, b in zip(names, names[1:], strict=False):
+    for a, b in pairwise(names):
         common = sorted(set(averages[a]) & set(averages[b]))
         if len(common) >= MIN_COMMON:
             r = np.corrcoef([averages[a][m] for m in common], [averages[b][m] for m in common])[0, 1]

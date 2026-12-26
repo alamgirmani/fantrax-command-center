@@ -8,12 +8,13 @@ Goal Digger's XI)."""
 
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
+from itertools import pairwise
 
 import numpy as np
 
 from kbp import gameweek
 from kbp.ingest import loaders
-from kbp.ingest.csv_parsers import canon_mgr
+from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.league import League
 from kbp.paths import SEASON
 from kbp.records import Manager, Row, SeasonState
@@ -54,7 +55,7 @@ def past_claims(code: str, lg: League) -> list[Row]:
     for r in loaders.load_historical_claims(f"claims_{code}.csv"):
         gw = gameweek.number(r.get("Gameweek"))
         if r.get("Type") == "Claim" and gw:
-            out.append({"manager": canon_mgr(r.get("Team"), lg), "gw": gw, "bid": loaders.to_float(r.get("Bid"), 0.0)})
+            out.append({"manager": canon_mgr(r.get("Team"), lg), "gw": gw, "bid": to_float(r.get("Bid"), 0.0)})
     return out
 
 
@@ -112,7 +113,7 @@ def early_money(claims: Iterable[Row]) -> dict[Manager, float]:
 def _stability(seasons: Mapping[str, Mapping[Manager, Row]], key: str) -> list[Row]:
     names = list(seasons)
     out = []
-    for a, b in zip(names, names[1:], strict=False):
+    for a, b in pairwise(names):
         both = sorted(set(seasons[a]) & set(seasons[b]))
         rho = rank_corr([seasons[a][m][key] for m in both], [seasons[b][m][key] for m in both])
         out.append({"from": a, "to": b, "rho": rho, "n": len(both)})

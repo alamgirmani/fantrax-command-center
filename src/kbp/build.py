@@ -512,7 +512,7 @@ def run_tests(log: Log = print, force: bool = False) -> bool:
         return True
     log("  pytest")
     cmd = [sys.executable, "-m", "pytest", "-q", "-x", "--cov=kbp", str(tests)]
-    ok = subprocess.run(cmd, cwd=ROOT).returncode == 0
+    ok = subprocess.run(cmd, cwd=ROOT, check=False).returncode == 0
     if ok:
         write_atomic(stamp, h)
     return ok

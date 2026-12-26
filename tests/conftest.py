@@ -98,9 +98,7 @@ def players(state, lg):
     from kbp.domain import players as dplayers
     from kbp.ingest import state_io
 
-    pl = state_io.build_players_index(lg)
-    pl = dplayers.current_index(pl, state)
-    return pl
+    return dplayers.current_index(state_io.build_players_index(lg), state)
 
 
 GOLDEN_DIGITS = 9  # significant digits compared: far below anything shown, far above the last-bit noise of BLAS

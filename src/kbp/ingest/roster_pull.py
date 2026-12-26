@@ -67,7 +67,7 @@ def fetch(url: str) -> Mapping[str, Any]:
         raise MissingApiKeyError(f"{API_KEY_ENV} is not set; Fantrax's API needs a key on every call")
     endpoint = urlsplit(url).path.rsplit("/", 1)[-1]
     try:
-        with urlopen(_request(url, key), timeout=TIMEOUT_S) as r:  # noqa: S310
+        with urlopen(_request(url, key), timeout=TIMEOUT_S) as r:
             return json.loads(r.read().decode("utf-8"))
     except (OSError, ValueError) as e:
         raise FantraxRequestError(f"{endpoint} failed: {type(e).__name__} {getattr(e, 'code', '')}".rstrip()) from None

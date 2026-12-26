@@ -242,7 +242,7 @@ def build(lg: League, out_path: str | Path | None = None) -> str:
 def publishable(html: str) -> str:
     """The shell as a fragment for the artifact host: no document wrapper (the host adds its own), and the
     title is the page name alone."""
-    html = re.sub(r"^<!DOCTYPE html>\s*<html[^>]*>\s*<head>\s*", "", html, flags=re.I)
+    html = re.sub(r"^<!DOCTYPE html>\s*<html[^>]*>\s*<head>\s*", "", html, flags=re.IGNORECASE)
     html = re.sub(r"<meta (?:charset|name=\"viewport\")[^>]*>\s*", "", html)
     html = html.replace("<title>Kappa Beta Phi — Season Command Center</title>", "<title>Season Command Center</title>")
     html = re.sub(r"</head>\s*<body[^>]*>\s*", "", html, count=1)

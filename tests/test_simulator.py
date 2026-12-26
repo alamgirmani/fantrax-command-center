@@ -60,7 +60,8 @@ def played(page_boards, lg):
             [{"pid": d["pid"], "pos": d["pos"]} for d in picks],
         )
         capped = page.evaluate("""() => { const top = PLAN.going.top; PLAN.going.top = 50; board.at = -1;
-          const dear = Math.max(...free().filter(p => priced(p.id)).map(p => goingPrice(p))); PLAN.going.top = top; return dear; }""")
+          const dear = Math.max(...free().filter(p => priced(p.id)).map(p => goingPrice(p)));
+          PLAN.going.top = top; return dear; }""")
         told, seen = [], []
         for d in picks:
             if d["pick"] in SHOWN:  # the page as the manager sees it, with this player on the block

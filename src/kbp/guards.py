@@ -248,8 +248,8 @@ def _titles_ok(seen: Mapping[str, int], waiting: Collection[str], log: Log) -> b
         ok = False
     if unexpected := [t for t in seen if t not in UNIQUE_CARD_TITLES]:
         log(
-            f"NOTE (unique-title guard): new <h2> titles not yet in UNIQUE_CARD_TITLES -- add them the same rebuild they were "
-            f"written, not after a future audit finds them missing: {unexpected}"
+            f"NOTE (unique-title guard): new <h2> titles not yet in UNIQUE_CARD_TITLES -- add them the same rebuild "
+            f"they were written, not after a future audit finds them missing: {unexpected}"
         )
     return ok
 
@@ -261,7 +261,7 @@ def check_guards(html: str, log: Log = print, waits: bool = False) -> bool:
     fix is protected here so it can't come back unnoticed. With `waits` (see `may_wait`) a card may be named as still to
     come instead."""
     waiting = _waiting(html) if waits else set()
-    seen = Counter(re.findall(r"<h2>(.*?)</h2>", html, re.S))
+    seen = Counter(re.findall(r"<h2>(.*?)</h2>", html, re.DOTALL))
     regression_ok = _regression_ok(html, log)
     titles_ok = _titles_ok(seen, waiting, log)
     ok = regression_ok and titles_ok

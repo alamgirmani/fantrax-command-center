@@ -140,13 +140,13 @@ def missing_required(n: int, raw_dir: str | Path = RAW_SEASON) -> list[str]:
 @dataclass
 class Replay:
     state: SeasonState
-    replayed: list = field(default_factory=list)  # labels in the state, resumed or folded
+    replayed: list[GwLabel] = field(default_factory=list)  # labels in the state, resumed or folded
     stopped_at: str | None = None  # first label that could not be replayed, with the reason
     reason: str = ""
-    rebuilt_lineups: dict = field(default_factory=dict)  # label -> managers whose XI came from the lineup log
-    lineup_gaps: list = field(default_factory=list)  # labels still missing a manager's XI
+    rebuilt_lineups: dict[GwLabel, list[Manager]] = field(default_factory=dict)  # whose XI came from the lineup log
+    lineup_gaps: list[GwLabel] = field(default_factory=list)  # labels still missing a manager's XI
     resumed_from: str | None = None  # the checkpoint the fold started from, None when it started from GW1
-    folded: list = field(default_factory=list)  # labels actually folded on this run
+    folded: list[GwLabel] = field(default_factory=list)  # labels actually folded on this run
 
 
 # ---- checkpoints: fold only the weeks whose inputs changed ------------------------------------------------------

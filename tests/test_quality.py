@@ -79,6 +79,13 @@ def test_the_cycle_detector_finds_a_cycle(tmp_path, monkeypatch):
     assert q.import_cycles() == [["kbp.a", "kbp.b"]]
 
 
+def test_no_check_is_switched_off_in_the_package():
+    """A line that needs an exception from the formatter, the linter or mypy is written another way."""
+    off = ("# noqa", "# type: ignore", "# fmt: ")
+    found = [f"{name}: {mark}" for name, f in q.modules() for mark in off if mark in f.read_text(encoding="utf-8")]
+    assert found == []
+
+
 def test_no_function_is_too_long_or_tangled(baseline):
     # functions over 60 lines match baseline
     now = q.long_functions()
@@ -117,7 +124,9 @@ def test_the_encoding_gate_flags_a_platform_default(tmp_path):
 
 
 def test_the_package_type_checks_with_every_function_annotated():
-    result = subprocess.run([sys.executable, "-m", "mypy"], cwd=q.SRC.parent, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-m", "mypy"], cwd=q.SRC.parent, capture_output=True, text=True, check=False
+    )
     assert result.returncode == 0, result.stdout[-2000:]
 
 

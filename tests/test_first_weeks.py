@@ -63,7 +63,7 @@ def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
     assert [t for t in ours if t not in drawn | waiting] == []
     assert not drawn & waiting and waiting <= set(titles)  # one or the other, under the name the guard knows
     assert "Do this before lock" in waiting and ("The forecast table" in waiting) == (weeks < 5)
-    text = re.sub(r"<script>.*?</script>", "", page, flags=re.S)
+    text = re.sub(r"<script>.*?</script>", "", page, flags=re.DOTALL)
     assert not re.search(r"\b(nan|None|Undefined)\b", text)
 
 

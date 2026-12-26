@@ -61,7 +61,7 @@ def record_forecast() -> bool:
     return True
 
 
-def cmd_forecast(args: argparse.Namespace) -> int:
+def cmd_forecast(_args: argparse.Namespace) -> int:
     """Log the coming gameweek's forecast for every game, to be scored once it is played."""
     record_forecast()
     return 0
@@ -115,7 +115,7 @@ def cmd_lineups(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_migrate(args: argparse.Namespace) -> int:
+def cmd_migrate(_args: argparse.Namespace) -> int:
     """Upgrade the stored state file to the current schema version (the previous copy is kept as .prev)."""
     import json
 
@@ -137,7 +137,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     return 0 if build.run(force=args.force, verify_browser=not args.no_verify, tests=not args.no_tests) else 1
 
 
-def cmd_release(args: argparse.Namespace) -> int:
+def cmd_release(_args: argparse.Namespace) -> int:
     from kbp import build
 
     return 0 if build.release() else 1
@@ -215,7 +215,7 @@ def cmd_auction_report(args: argparse.Namespace) -> int:
     return _wrote([*written, post_auction.print_pdf(written[0])])
 
 
-def cmd_check(args: argparse.Namespace) -> int:
+def cmd_check(_args: argparse.Namespace) -> int:
     from kbp.ingest.state_io import load_state_or_empty
 
     state = load_state_or_empty(STATE_PATH)

@@ -3,7 +3,8 @@
 it, how far a drafted eleven has decided a season."""
 
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from functools import partial
 from itertools import pairwise
 from typing import Final
 
@@ -32,9 +33,11 @@ def _picks(drafts: Sequence[Row], season: str) -> list[Row]:
     return sorted((d for d in drafts if d["season"] == season), key=lambda d: d["pick"])
 
 
-def _play(players: Sequence[Row], market: Row, table_of: tuple, beta: np.ndarray, times: int) -> list[list[Row]]:
+def _play(
+    players: Sequence[Row], market: Row, seat: Callable[[], auction_room.Table], beta: np.ndarray, times: int
+) -> list[list[Row]]:
     rng = np.random.default_rng(SEED)
-    return [auction_room.auction(rng, players, market, auction_room.seated(*table_of), beta) for _ in range(times)]
+    return [auction_room.auction(rng, players, market, seat(), beta) for _ in range(times)]
 
 
 def _odds(sims: Sequence[Sequence[Row]]) -> dict[str, Row]:
@@ -86,7 +89,8 @@ def trust(odds: Mapping[str, Row], picks: Sequence[Row], size: int) -> Row:
 def squads(odds: Mapping[str, Row], managers: Sequence[str], size: int, budget: float) -> dict[str, list[str]]:
     """One league that fits together: from the dearest down, each player goes to the manager likeliest to win him who
     still has the money and a place."""
-    money, out = dict.fromkeys(managers, budget), {m: [] for m in managers}  # type: ignore[var-annotated]
+    money = dict.fromkeys(managers, budget)
+    out: dict[str, list[str]] = {m: [] for m in managers}
     for pid in sorted(odds, key=lambda p: -odds[p]["price"] * odds[p]["sold"]):
         price = max(1, round(odds[pid]["price"]))
         able = [m for m in managers if len(out[m]) < size and money[m] - price >= size - len(out[m]) - 1]
@@ -218,8 +222,8 @@ def _checked(
     market = _market({s: before[s] for s in earlier}, drafts, budget, opening)
     clubs = {d["pid"]: d["club"] for d in drafts}
     players = [{**r, "club": clubs.get(r["pid"], "")} for r in before[last]]
-    table_of = (drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
-    return {"season": last, **trust(_odds(_play(players, market, table_of, beta, CHECKS)), picks, size)}
+    seat = partial(auction_room.seated, drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
+    return {"season": last, **trust(_odds(_play(players, market, seat, beta, CHECKS)), picks, size)}
 
 
 def _likely(odds: Mapping[str, Row], rows: Mapping[str, Row], table: auction_room.Table) -> list[Row]:
@@ -253,16 +257,17 @@ def board(
     managers = sorted({d["manager"] for d in picks})
     beta = auction_room.learn([c for s in before for c in auction_room.choices(drafts, claims, s, size, budget)])
     market, players = _market(before, drafts, budget, base.opening), _ready(base.rows)
-    rows, table_of = {r["pid"]: r for r in players}, (drafts, claims, upcoming, managers, size, budget)
-    odds, seasons = _odds(_play(players, market, table_of, beta, SIMS)), after(elevens(drafts, weekly), averages)
+    rows = {r["pid"]: r for r in players}
+    seat = partial(auction_room.seated, drafts, claims, upcoming, managers, size, budget)
+    odds, seasons = _odds(_play(players, market, seat, beta, SIMS)), after(elevens(drafts, weekly), averages)
     return {
         "season": upcoming,
         "last": last,
         "sims": SIMS,
         "managers": len(managers),
-        "likely": _likely(odds, rows, auction_room.seated(*table_of)),
+        "likely": _likely(odds, rows, seat()),
         "trust": _checked(before, drafts, claims, size, budget, base.opening),
-        "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
+        "rivals": _rivals(seat(), beta, rows),
         "seasons": seasons,
         "carry": carries(seasons),
     }

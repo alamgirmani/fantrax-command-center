@@ -75,7 +75,7 @@ def test_runs_luck_and_missing_wins_are_counted_right():
     rows = all_time.season_rows("x", PAST["2025-26"])
     assert sum(r["luck"] for r in rows) == pytest.approx(0, abs=1e-9)  # one manager's gift is another's loss
     week = {"a": 10.0, "b": 5.0, "c": 5.0}
-    assert all_time._expected(week, "a") == 3 and all_time._expected(week, "b") == 0.5  # noqa: SLF001
+    assert all_time._expected(week, "a") == 3 and all_time._expected(week, "b") == 0.5
 
     # a record without a win has no biggest win
     lost = [
@@ -90,7 +90,7 @@ def test_runs_luck_and_missing_wins_are_counted_right():
         f"GW{n}": [{"away": "x", "home": "y", "awayFPts": s, "homeFPts": 50.0}]
         for n, s in enumerate([60, 70, 40, 80, 90, 95, 10], 1)
     }
-    runs = {r["kind"]: r for r in all_time._streaks("s", weeks) if r["manager"] == "x"}  # noqa: SLF001
+    runs = {r["kind"]: r for r in all_time._streaks("s", weeks) if r["manager"] == "x"}
     assert (runs["w"]["length"], runs["w"]["from"], runs["w"]["to"]) == (3, "GW4", "GW6")
     assert runs["l"]["length"] == 1
 

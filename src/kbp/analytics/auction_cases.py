@@ -81,7 +81,7 @@ def first_buys(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> li
     return [{"bid": d["bid"], "finish": finish[d["pid"]]} for d in picks if d["pid"] in finish]
 
 
-def learned(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> tuple[dict, Row | None]:
+def learned(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> tuple[dict[str, Row], Row | None]:
     """(the past cases, the line fitted on all of them)."""
     tests = past_cases(drafts, lines, teams)
     return tests, auction_fair.fit([c for t in tests.values() for c in t["cases"]])

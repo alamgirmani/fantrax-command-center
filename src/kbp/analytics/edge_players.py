@@ -27,7 +27,7 @@ class _PointsTable:
 
     def pre_rate(self, pid: Pid, g: int) -> tuple[float, float]:
         """(games, points per game) before the claim's gameweek."""
-        pre = [self.week(pid, i) for i in range(0, g - 1)]
+        pre = [self.week(pid, i) for i in range(g - 1)]
         gp = sum(a for a, _ in pre)
         return gp, (sum(b for _, b in pre) / gp if gp else 0.0)
 

@@ -9,7 +9,7 @@ Nothing here says why: what the drafts cannot show is the managers' to tell."""
 
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from itertools import combinations
+from itertools import combinations, pairwise
 from typing import Final
 
 import numpy as np
@@ -118,7 +118,7 @@ def _bought_back(
 ) -> Row:
     """How many of his players of the draft before a manager bought again, of those who were sold again."""
     seasons, again, sold = sorted(squads), 0, 0
-    for before, now in zip(seasons, seasons[1:], strict=False):
+    for before, now in pairwise(seasons):
         had = {p["pid"] for p in by_season.get(before, [])}
         up = {p["pid"] for picks in squads[now].values() for p in picks}
         again += len(had & {p["pid"] for p in by_season.get(now, [])})

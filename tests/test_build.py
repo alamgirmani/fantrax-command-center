@@ -249,7 +249,7 @@ def test_release_is_refused_while_anything_is_uncommitted(monkeypatch):
 
 
 def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
-    monkeypatch.setattr(build, "working_tree_changes", lambda: [])
+    monkeypatch.setattr(build, "working_tree_changes", list)
     monkeypatch.setattr(build, "run", _fast_run)
     assert build.release(log=lambda *_: None) is True
     html = build.RELEASE_PATH.read_text(encoding="utf-8")
@@ -258,7 +258,7 @@ def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
 
 
 def test_release_refuses_when_the_manifest_reports_a_dirty_tree(monkeypatch):
-    monkeypatch.setattr(build, "working_tree_changes", lambda: [])
+    monkeypatch.setattr(build, "working_tree_changes", list)
 
     def dirty_run(log=print):
         build.build_targets(log=log)

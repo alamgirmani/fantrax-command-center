@@ -56,7 +56,7 @@ def expected(fit: Row, prev_worth: np.ndarray, last_price: np.ndarray, pos: Sequ
 
 def known_before(
     drafts: Sequence[Row], seasons: Mapping[str, Points], season: str, teams: int
-) -> tuple[dict, dict] | None:
+) -> tuple[dict[str, float], dict[str, float]] | None:
     """What the bidders of `season` could see: ({pid: worth the season before}, {pid: price in the draft before}), or
     None without a season before it or a draft to share its money."""
     earlier = [s for s in seasons if s < season]
@@ -88,7 +88,7 @@ def examples(drafts: Sequence[Row], seasons: Mapping[str, Points], teams: int) -
     return out
 
 
-def seen(live: Mapping[str, Row], current: Mapping[str, Row], teams: int, money: float, weeks: int) -> dict:
+def seen(live: Mapping[str, Row], current: Mapping[str, Row], teams: int, money: float, weeks: int) -> dict[str, float]:
     """Each player's worth on what the bidders will see: this season's points so far plus the projection's rate over
     the `weeks` left."""
     final = {

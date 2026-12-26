@@ -8,7 +8,7 @@ from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 
 
-def build_page(season: Season, boards: Mapping[str, Any]) -> str:
+def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     league = boards["premier"]
     names = {r["club"]: r["name"] for r in league["table"]} if league else {}
     return ENV.get_template("premier.html.j2").render(pl=league, names=names)

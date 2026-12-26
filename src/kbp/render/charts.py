@@ -230,11 +230,11 @@ def lines(series: Rows, xname: str, yname: str, title: str, fmt: str = "0", user
     if not drawn:
         return Markup("")
     axes = _Axes(*zip(*chain.from_iterable(s["points"] for s in drawn), strict=True))
-    grid, draw = axes.grid("0", fmt, xname, yname), lambda s, look: _line(axes, s, look, fmt, xname)
+    grid = axes.grid("0", fmt, xname, yname)
     if user is None:
-        inside = "".join(draw(s, f"ch-l{k}") for k, s in enumerate(drawn, 1))
+        inside = "".join(_line(axes, s, f"ch-l{k}", fmt, xname) for k, s in enumerate(drawn, 1))
         return _drawing("ch-lines", title, grid + inside, _key([s["name"] for s in drawn]))
-    inside = "".join(draw(s, ("ch-rest", "ch-mine")[s["name"] == user]) for s in drawn)
+    inside = "".join(_line(axes, s, ("ch-rest", "ch-mine")[s["name"] == user], fmt, xname) for s in drawn)
     return _drawing("ch-lines pick", title, grid + inside, _key([user, "everybody else"]))
 
 
@@ -244,8 +244,8 @@ def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
     ever."""
     placed: list[tuple[float, float, float]] = []
     out = {}
-    for x, y, name in sorted(spots, key=lambda s: (s[1], s[0])):
-        wide = 7 * len(name) + 12
+    for x, dot, name in sorted(spots, key=lambda s: (s[1], s[0])):
+        y, wide = dot, 7 * len(name) + 12
         while hit := next((p for p in placed if abs(p[1] - y) < CLOSE - 1e-6 and x < p[2] and p[0] < x + wide), None):
             y = hit[1] + CLOSE
         placed.append((x, y, x + wide))

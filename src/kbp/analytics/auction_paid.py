@@ -28,7 +28,7 @@ HOLD: Final = 0.02  # how hard each thing the room goes by is held towards count
 MOST: Final = 9.0  # the log of a price nobody pays, to keep the search from running off
 OPENING: Final = 0.25  # what a sale of the first auction on file counts for: see `opening`
 MIN_SOLD: Final = 30  # sales it takes to learn from
-SEEN: Final = {  # what the room goes by, as a number
+SEEN: Final[dict[str, Callable[[Row], float]]] = {  # what the room goes by, as a number
     "step": lambda r: np.log(r["step"]),
     "club": lambda r: np.log1p(r["club"]),
     "top": lambda r: np.log1p(r["top"]),

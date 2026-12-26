@@ -74,8 +74,7 @@ def features(df: pd.DataFrame, t: int) -> pd.DataFrame:
     f["evt_s"] = f.fp_s - f.rep_s
     f["prior"] = df.drop_duplicates("pid").set_index("pid").prior.reindex(f.index)
     allp = df[df.gw <= t].groupby("pid").agg(g_all=("played", "size"), app3=("played", lambda x: x.tail(3).sum()))
-    f = f.join(allp)
-    return f
+    return f.join(allp)
 
 
 def base_levels(f: pd.DataFrame) -> dict[str, dict[str, float]]:

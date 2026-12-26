@@ -157,9 +157,8 @@ def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden
     # both best xis are legal and the odds are probabilities
     for side in ("me", "opponent"):
         xi = {p["pid"]: p for p in report[side]["players"] if p["in_xi"]}
-        assert (
-            len(xi) == 11 and list(xi) == report[side]["xi"]["players"] or set(xi) == set(report[side]["xi"]["players"])
-        )
+        named = report[side]["xi"]["players"]
+        assert (len(xi) == 11 and list(xi) == named) or set(xi) == set(named)
         moved = wire_board.out_of_line(list(xi.values()))
         counts = {pos: sum(moved.get(p["pid"], p["pos"]) == pos for p in xi.values()) for pos in "GDMF"}
         assert counts["G"] == 1 and counts["D"] <= 5 and counts["M"] <= 5 and counts["F"] <= 3

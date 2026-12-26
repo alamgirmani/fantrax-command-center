@@ -220,7 +220,7 @@ def load_past_matchups(raw: Path = RAW, current: str = RAW_SEASON.name) -> dict[
             continue
         raw_week = json.loads(path.read_text(encoding="utf-8"))
         sides = [side for g in raw_week.get("matchups", []) for side in (g["away"], g["home"])]
-        names = {side["teamId"]: side["teamName"].replace("’", "'") for side in sides if side.get("teamName")}
+        names = {side["teamId"]: side["teamName"].replace("\u2019", "'") for side in sides if side.get("teamName")}
         label = gameweek.label(int(m.group(1)))
         if rows := fantrax_api.parse_api_matchups(raw_week, label, names):  # a pull taken mid-week may name nobody
             out.setdefault(season, {})[label] = rows

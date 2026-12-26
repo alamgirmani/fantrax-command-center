@@ -74,7 +74,7 @@ def position_means(seasons: Sequence[Mapping[str, Row]]) -> dict[str, float]:
     return {pos: pts / gp for pos, (pts, gp) in tot.items() if gp}
 
 
-def _ppg(pid: str, pos: str, sources: Sequence[tuple[Mapping[str, Row], float]], mean: float) -> float:
+def _ppg(pid: str, sources: Sequence[tuple[Mapping[str, Row], float]], mean: float) -> float:
     num, den = SHRINK_GAMES * mean, SHRINK_GAMES
     for season, w in sources:
         if (v := season.get(pid)) is not None:
@@ -104,7 +104,7 @@ def project(
     means = position_means(ladder)
     out: dict[str, Row] = {}
     for pid, now in current.items():
-        ppg = _ppg(pid, now["pos"], rate_src, means.get(now["pos"], 0.0))
+        ppg = _ppg(pid, rate_src, means.get(now["pos"], 0.0))
         avail = _availability(pid, avail_src)
         out[pid] = {
             "name": now["name"],
@@ -112,7 +112,7 @@ def project(
             "pos": now["pos"],
             "ppg": round(ppg, 2),
             "avail": round(avail, 3),
-            "rate": round(_ppg(pid, now["pos"], long_src, means.get(now["pos"], 0.0)), 2),
+            "rate": round(_ppg(pid, long_src, means.get(now["pos"], 0.0)), 2),
             "points": round(ppg * avail * season_gws, 1),
         }
     return out
