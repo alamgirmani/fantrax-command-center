@@ -3,7 +3,10 @@
 import numpy as np
 import pytest
 
-from kbp.analytics import auction_curves, auction_prices
+from kbp.analytics import (
+    auction_curves,
+    auction_facts,
+)
 from kbp.analytics import auction_going as go
 from tests.test_auction_prices import DRAFTS, SEASONS, SIZE, TEAMS
 
@@ -27,7 +30,7 @@ def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
     assert place["star"] < place["ours"]
 
     # the board says when the dearest came up
-    ladders = auction_prices._ladders(DRAFTS)
+    ladders = auction_facts.ladders(DRAFTS)
     assert [r["season"] for r in ladders] == list(SEASONS) and all(len(r["bids"]) == TEAMS * SIZE for r in ladders)
     assert all(1 <= r["named"] <= TEAMS * SIZE and 0 <= r["cheap"] <= TEAMS * SIZE for r in ladders)
 

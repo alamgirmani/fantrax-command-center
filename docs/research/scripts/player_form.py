@@ -3,7 +3,7 @@
 1. Form (kbp.analytics.player_form). Every week from GW6 that has four weeks after it: each player's season rate,
    last-four-week rate and last season's rate against the rate he scored over the next four weeks.
 2. Breakouts. The top 40 outfielders by points a game who were outside last season's top 120 or new to the league,
-   and how each reached a team (kbp.analytics.auction_prices.newcomers prices the new ones).
+   and how each reached a team (kbp.analytics.auction_base.newcomers prices the new ones).
 
 Result (2026-12-07, through GW14): 103 hot runs (+4.3 a game above the season rate) came in +0.1 over the next four
 weeks; 96 cold runs (-4.5) came in -0.8. Fitted on GW6-7 and tested on GW8-10, the season rate alone missed by 4.00

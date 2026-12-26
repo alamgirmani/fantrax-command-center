@@ -5,10 +5,9 @@ import numpy as np
 import pytest
 
 from kbp import boards
-from kbp.analytics import auction_prices as ap
+from kbp.analytics import auction_base, auction_prices, history_science
 from kbp.analytics import auction_room as room
 from kbp.analytics import auction_sim as sim
-from kbp.analytics import history_science
 from kbp.ingest import loaders
 from kbp.league import LEAGUE
 from kbp.render.jinja_env import ENV
@@ -111,7 +110,7 @@ def world():
 
 
 def _priced():
-    return ap.priced(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
+    return auction_base.priced(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
 
 
 def test_an_auction_keeps_the_real_rules(world):
@@ -173,7 +172,7 @@ def test_the_record_and_the_lessons_are_worked_out():
 
 
 def _card(board):
-    prices = ap.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    prices = auction_prices.board(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
     return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices, user="m0")
 
 
