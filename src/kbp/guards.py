@@ -1,4 +1,4 @@
-"""Regression and unique-card guards (house-rules.md rule 7). A cut card or reverted fix is
+"""Regression and unique-card guards. A cut card or reverted fix is
 protected here so it cannot come back unnoticed."""
 
 import re
@@ -257,7 +257,7 @@ def _titles_ok(seen: Mapping[str, int], waiting: Collection[str], log: Log) -> b
 def check_guards(html: str, log: Log = print, waits: bool = False) -> bool:
     """Regression-string guard + unique-card-title guard. Reads the just-
     rebuilt shell and fails loudly (returns False, reasons sent to `log`) rather
-    than silently, per house-rules.md rule #7 -- a cut card or reverted bug
+    than silently, a cut card or reverted bug
     fix is protected here so it can't come back unnoticed. With `waits` (see `may_wait`) a card may be named as still to
     come instead."""
     waiting = _waiting(html) if waits else set()

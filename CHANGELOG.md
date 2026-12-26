@@ -12,6 +12,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- The docs describe today's code. `docs/repo-architecture.md` is rewritten, four diaries of the first version moved to
+  `docs/archive/`, the branch rules are the ones GitHub enforces, and a test fails when a page names what is gone.
 - No check is switched off in the package any more (ADR 0015): the formatter lays out every line, lines are at most 120
   characters, `mypy` is strict, a function takes at most 8 inputs, and the auction's data has named types. Python 3.13 is
   required, as the lock file already did. No number on the page changed.

@@ -57,7 +57,7 @@ A new season: `docs/new-season.md`. How the pieces fit, and why: `docs/repo-arch
 ```
 # drop the week's exports into data/raw/2026-27/gwNN/ (outfield.csv, goalkeepers.csv, claims_cumulative.csv,
 # standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup_log_cumulative.csv) and API pulls into
-# data/raw/2026-27/api/ (the `pulls` GitHub workflow saves those daily; merge its PR into dev first)
+# data/raw/2026-27/api/ (the `pulls` GitHub workflow saves those on Tuesday, Thursday and Friday and merges them into dev)
 kbp pull-rosters     # the same pulls by hand (needs FANTRAX_API_KEY): today's lineups, the finished week's final lineups and scores, the waiver wire
 kbp ingest GW10      # fold the week into data/state (validated, atomic, previous copy kept as .prev)
 kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
