@@ -7,10 +7,16 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Tests
+- What every page says is compared with an approved text: which sentence is told, who is named, what is called good.
 - Every board is pinned by a golden file (16 of 25 were not), and the matchup, season, player and Premier League
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- `auction_prices.py`, 882 lines, is nine modules by what each answers: worth, what the room pays, weeks to expect, past cases,
+  the price ladder, past sales, what every auction board rests on, facts of past auctions, and the board. No number changed.
+- Removed `auction-legacy/` (60 files, 2.7 MB): the pre-season builders and pages, which nothing ran. Git history has them. Its five
+  league records with no other copy are in `data/reference/`: both past seasons' trades and final standings, and Fantrax's
+  pre-season projections for 2026-27.
 - **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
   code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
   a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
@@ -28,6 +34,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
 ### Fixed
+- **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
+  on past auctions: over the 2026-27 auction 20 of 177 going prices were more than $5 apart, one $21, and in all 6% too high.
+  The auction is now played again in a test and both are asked at every sale.
 - **The page builds from the first gameweek.** It crashed through GW5 and was refused through GW8, in any season. A card without
   enough weeks now says what it waits for ("Still to come"), early in a season and after its last gameweek; at any other
   time a missing card still fails the build. The last build of a season no longer asks for a lineup of GW39.
@@ -53,6 +62,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **The build could hang for ever** on a chart: a label moved just clear of another could be a rounding error too close, and was
   moved to the same place again. It took no more than an unlucky set of points. Workflows also have a time limit now.
 - **Small print is dark enough to read** in light mode (contrast 3.2-3.5 to at least 4.5), as are the words on blue buttons.
+- **The pull runs soon after the 18:30 clear, on Tuesday, Thursday and Friday.** GitHub started it two to six hours late and
+  dropped some days. It is now asked every hour of those days and pulls once after the clear, and once more if that failed.
+- **A clean pull merges itself into `dev`** once its tests pass, with no approval to click (needs the `PULLS_DEPLOY_KEY`
+  secret). A pull, build or test that fails leaves its pull request open.
 
 ### Added
 - **A bolder range** (Players, Premier League): beside the range that should hold four times in five, a narrow one that should hold

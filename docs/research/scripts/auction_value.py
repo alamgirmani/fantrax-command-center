@@ -1,6 +1,6 @@
 """Where does the auction over- and under-pay, and does a pre-season worth say which buys will disappoint?
 
-For each draft, every bought player's worth on the points he went on to score (kbp.analytics.auction_prices.worth:
+For each draft, every bought player's worth on the points he went on to score (kbp.analytics.auction_worth.worth:
 points above replacement under the lineup caps, the draft's money beyond $1 a pick shared among the starters) plus
 the $1 any pick is worth, against what he cost: the draft's average return, and each price band's and position's
 return relative to it. Then the market price fit's out-of-sample miss, and a backtest of this season's draft: each

@@ -4,8 +4,7 @@ import numpy as np
 import pytest
 
 from kbp import boards, cli, post_auction
-from kbp.analytics import auction_ladder
-from kbp.analytics import auction_prices as ap
+from kbp.analytics import auction_base, auction_ladder
 from kbp.analytics import auction_report as ar
 from kbp.ingest import roster_pull
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
@@ -46,9 +45,11 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
 
 def test_the_next_auction_can_be_reported_on_and_one_further_off_cannot(monkeypatch):
     monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
-    base = ap.priced(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
-    assert len(ap.on_the_day(base, DRAFTS, "2027-28")["rows"]) == len(base["rows"])
-    assert ap.on_the_day(base, DRAFTS, "2028-29") is None and ar.board(None, LAST, "2028-29", 1000, {}) is None
+    base = auction_base.priced(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
+    assert len(auction_base.on_the_day(base, DRAFTS, "2027-28")["rows"]) == len(base["rows"])
+    assert (
+        auction_base.on_the_day(base, DRAFTS, "2028-29") is None and ar.board(None, LAST, "2028-29", 1000, {}) is None
+    )
 
 
 def test_the_best_eleven_is_a_side_that_may_be_fielded():

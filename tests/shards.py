@@ -14,6 +14,7 @@ SECONDS = {
     "test_matchup_backtest.py": 51,
     "test_cli.py": 48,
     "test_first_weeks.py": 40,
+    "test_simulator.py": 18,
     "test_state.py": 35,
     "test_forecasts.py": 19,
     "test_migrations.py": 19,

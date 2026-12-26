@@ -9,8 +9,12 @@ from typing import Final
 
 import numpy as np
 
-from kbp.analytics import auction_going, auction_prices, auction_room
-from kbp.analytics.auction_prices import CAPS, OUTFIELD
+from kbp.analytics import (
+    auction_going,
+    auction_room,
+    auction_sales,
+)
+from kbp.analytics.auction_worth import CAPS, OUTFIELD
 from kbp.records import Row
 
 SIMS: Final = 400  # auctions played on habit
@@ -178,7 +182,7 @@ def _market(
     before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], budget: float, opening: Sequence[Row] = ()
 ) -> Row:
     """What past drafts say of who is sold, when and for how much."""
-    sales = [m for s, rows in before.items() for m in auction_prices.moments(drafts, s, rows, budget)]
+    sales = [m for s, rows in before.items() for m in auction_sales.moments(drafts, s, rows, budget)]
     return auction_room.surprises(before, drafts, auction_going.learn([*sales, *opening]))
 
 
@@ -210,7 +214,7 @@ def _likely(odds: Mapping[str, Row], rows: Mapping[str, Row], table: auction_roo
 
 def board(base: Row | None, before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims: Sequence[Row],
           averages: Weekly, upcoming: str, budget: float) -> Row | None:  # fmt: skip
-    """The simulated auction, or None without prices or a past draft to learn from. `base` is auction_prices.priced,
+    """The simulated auction, or None without prices or a past draft to learn from. `base` is auction_base.priced,
     `before` each past draft's players as priced before it, `averages` each season's {manager: points a week}."""
     if not base or not before:
         return None
