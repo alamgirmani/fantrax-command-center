@@ -12,7 +12,7 @@
   --accent-ink: #184f95;
   --accent-fill: #2470cb; /* behind white words, in both themes */
   --gray-mark: #c3c2b7;
-  --status-good: #0ca30c;
+  --status-good: #0a7f0a; /* used for words, so 4.5:1 or more like them */
   --status-warn: #b8860b;
   --status-critical: #d03b3b;
   --pos-band: #e6f2fc;
@@ -701,8 +701,10 @@ footer.src {
   min-width: 0;
   color: #fff;
 }
+/* white words stand on these, so the key beside them has the same darker blue */
+.ch-shares .ch-key .ch-s1,
 .ch-part.ch-s1 {
-  background: var(--s1);
+  background: var(--accent-fill);
 }
 .ch-part.ch-s2 {
   background: var(--gray-mark);

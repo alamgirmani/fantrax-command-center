@@ -202,7 +202,8 @@
     <h2>How they run their team</h2>
     <p class="card-sub">What the claims, bids, trades and lineup history say about the opponent (and, for contrast,
       about you and the league median).</p>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th></th><th class="num">{{ op.manager }}</th>
+    <div style="overflow-x:auto;"><table class="data-table"><thead>
+      <tr><th>Habit</th><th class="num">{{ op.manager }}</th>
       <th class="num">{{ me.manager }}</th><th class="num">League median</th></tr></thead><tbody>
 <tr><td>Waiver and free-agent moves</td><td class="num">{{ bh.opponent.moves }}</td>
   <td class="num">{{ bh.me.moves }}</td><td class="num">{{ bh.league.median_moves | fmt0 }}</td></tr>

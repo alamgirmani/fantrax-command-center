@@ -20,6 +20,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - The page's JavaScript, CSS and templates are held to the standards of the package (ADR 0017). The simulator is ten parts
   with one job each instead of a script with lines of up to 757 characters. The page does the same as before.
 
+### Fixed
+- Green figures, the numbers on Next Opponent's badges, the bars of the Premier League's next round and the moves in its table
+  are dark enough to read, in light and dark mode (contrast 3.3-4.4 to at least 4.5), and two tables name their first column.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
