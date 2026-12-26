@@ -12,6 +12,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- **A release is one command**, `python .github/scripts/release.py cut X.Y.Z`. A pull request into `main` fails while entries
+  have no version, and `main` is tagged with its notes by itself.
 - The docs describe today's code. `docs/repo-architecture.md` is rewritten, four diaries of the first version moved to
   `docs/archive/`, the branch rules are the ones GitHub enforces, and a test fails when a page names what is gone.
 - No check is switched off in the package any more (ADR 0015): the formatter lays out every line, lines are at most 120

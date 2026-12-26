@@ -55,9 +55,12 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
   `.github/workflows/release-guard.yml` adds what the rules cannot say: a pull request into `main` comes from `dev`.
 
 ## Commits and releases
-Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unreleased* in the same commit. A
-release: move *Unreleased* under a new version heading, bump `version` in `pyproject.toml`, commit, and tag
-`vX.Y.Z`. `kbp release` builds the publishable page and refuses unless the tree is committed.
+Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unreleased* in the same commit.
+
+A release starts with `python .github/scripts/release.py cut X.Y.Z` on a branch from `dev`: it moves *Unreleased* under the
+new version and sets it in `pyproject.toml`. A minor version for a new card, command or state shape, a patch for fixes only.
+A pull request into `main` fails while entries wait under *Unreleased*, so one that only brings Fantrax data needs no
+version. When it lands, `.github/workflows/release.yml` tags `vX.Y.Z` and publishes its notes. `kbp release` builds the publishable page and refuses unless the tree is committed.
 
 ## Slow checks (weekly in CI, or by hand)
 ```

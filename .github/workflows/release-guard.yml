@@ -30,9 +30,11 @@ jobs:
           fi
           echo "::notice::Merge this release with 'Create a merge commit', not 'Squash and merge'."
       - uses: actions/checkout@v7
-        if: github.event_name == 'push'
         with:
           fetch-depth: 2
+      - name: What it brings has a version
+        if: github.event_name == 'pull_request'
+        run: python3 .github/scripts/release.py check
       - name: What landed on main is a merge commit
         if: github.event_name == 'push'
         run: |
