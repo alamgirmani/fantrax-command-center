@@ -4,7 +4,7 @@ The endpoint needs no sign-in, but every call carries the league's API key (FANT
 returns every team's roster with each player's slot (ACTIVE or RESERVE) for the current lineup period, which is the
 anchor the lineup rebuild walks back from (`kbp.ingest.lineup_log`) and the lineup the Next Opponent and Wire boards
 read. A pull is only as good as its timing: taken before a gameweek locks it
-is that gameweek's lineup as set, so `kbp pull-rosters` is meant to run every day, each pull overwriting the same
+is that gameweek's lineup as set, so `kbp pull-rosters` is meant to run often, each pull overwriting the same
 day's file, and the newest before the lock is the one that counts.
 
 A pull is checked before it is saved: every team the league knows is there, each fields eleven ACTIVE players, and
@@ -13,7 +13,7 @@ no player is on two rosters. A pull that fails the check is not saved.
 `daily` also keeps Fantrax's record of the gameweek just finished: its lineups after the end-of-week autosub batch
 (`final_rosters_gw<n>`, which the ingest turns back into the lineups the managers set) and its official scores
 (`final_matchups_gw<n>`). The batch runs about two hours after the week's last match and stat corrections count for
-six hours, so the finished week is pulled again every day while it is the latest one, and saved only when Fantrax's
+six hours, so the finished week is pulled again every time while it is the latest one, and saved only when Fantrax's
 record of it changed.
 
 It also keeps the waiver wire: getLeagueInfo lists every player's status (WW on waivers, FA free, T on a team), saved
