@@ -47,14 +47,12 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - `main` is clean: it only moves when `dev` is merged into it (a release), never by a direct commit.
 - `dev` is the integration branch. Every change starts on a branch cut from `dev` (`feat/...`, `fix/...`,
   `data/gwNN` for a gameweek's exports) and returns to `dev` by pull request once CI is green.
-- CI runs on pull requests into `dev` and `main` (once per change: Actions minutes are capped at 2,000 a month on
-  the free plan), and by hand from the Actions tab. Run the gates locally before pushing.
+- CI runs on pull requests into `dev` and `main`, and by hand from the Actions tab. Run the gates locally before pushing.
 - **How each lands.** A pull request into `dev` is squash-merged: one commit per change, and its branch is deleted.
   A release (`dev` into `main`) is merged with a **merge commit**, never squashed: `dev` lives on, and a squash cuts
-  `main` off from its history so the next release conflicts. Rebase merging is turned off for the repo. The plan has
-  no branch protection, so `.github/workflows/release-guard.yml` checks instead: it fails a pull request into `main`
-  from any branch but `dev`, and fails any commit that lands on `main` without being a merge commit (its error says
-  how to repair the history).
+  `main` off from its history so the next release conflicts. The branch rules on GitHub enforce it: both
+  branches need a pull request with green CI, cannot be deleted or force-pushed, and `main` takes merge commits only.
+  `.github/workflows/release-guard.yml` adds what the rules cannot say: a pull request into `main` comes from `dev`.
 
 ## Commits and releases
 Short imperative subject, a body that says why. Update `CHANGELOG.md` under *Unreleased* in the same commit. A
