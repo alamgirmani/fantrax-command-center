@@ -98,8 +98,16 @@ def main():
     seasons = {**loaders.load_past_matchups(), "2026-27": Season().state["matchups"]}
     names = sorted(seasons)
     d = {s: {renames.get(m, m): v for m, v in distances(seasons[s]).items()} for s in names}
-    seasons = {s: {g: [{**r, "away": renames.get(r["away"], r["away"]), "home": renames.get(r["home"], r["home"])}
-                       for r in rows] for g, rows in w.items()} for s, w in seasons.items()}  # fmt: skip
+    seasons = {
+        s: {
+            g: [
+                {**r, "away": renames.get(r["away"], r["away"]), "home": renames.get(r["home"], r["home"])}
+                for r in rows
+            ]
+            for g, rows in w.items()
+        }
+        for s, w in seasons.items()
+    }
     for a, b in zip(names, names[1:], strict=False):
         c, n = slope(d[a], d[b])
         print(f"slope {a} -> {b}: {c:.2f} over {n} managers")

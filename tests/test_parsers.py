@@ -119,7 +119,11 @@ def test_the_small_readers_take_what_fantrax_writes_and_refuse_junk():
 
 # ---- player stats ----
 
-STATS = '"ID","Player","Team","Position","FPts","FP/G","GP"\n"*0abc*","Zed Zee","AVL","M,F","12.5","6.25","2"\n"","Nameless","AVL","M","1","1","1"\n'
+STATS = (
+    '"ID","Player","Team","Position","FPts","FP/G","GP"\n'
+    '"*0abc*","Zed Zee","AVL","M,F","12.5","6.25","2"\n'
+    '"","Nameless","AVL","M","1","1","1"\n'
+)
 
 
 def test_player_stats_are_keyed_by_id_and_an_empty_file_is_empty():

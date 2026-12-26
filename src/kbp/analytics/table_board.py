@@ -21,9 +21,9 @@ def board(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
 
 
 def past(seasons: Mapping[str, Mapping[GwLabel, Sequence[Matchup]]]) -> Row | None:
-    """{"seasons": [...]}: the ghost-opponent tables after every gameweek of each past season, newest first, teams named as they were
-    that season, with who finished top of each table. A finished season has nothing left to project, so only the
-    tables are kept. None when no past season is saved."""
+    """{"seasons": [...]}: the ghost-opponent tables after every gameweek of each past season, newest first, teams named
+    as they were that season, with who finished top of each table. A finished season has nothing left to project, so
+    only the tables are kept. None when no past season is saved."""
     out = []
     for season in sorted(seasons, reverse=True):
         tables = luck_tables.board(seasons[season])

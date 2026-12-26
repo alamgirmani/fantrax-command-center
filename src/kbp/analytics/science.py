@@ -17,6 +17,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from statistics import mean, median
+from typing import Any
 
 from kbp import gameweek
 from kbp.domain import rules
@@ -66,7 +67,7 @@ class PlayerWeeks:
         return sum(self.pts.get(pid, {}).get(w, 0.0) for w in ws) / len(ws)
 
 
-def _eligible(stat: Mapping) -> list[str]:
+def _eligible(stat: Mapping[str, Any]) -> list[str]:
     return ["G"] if stat.get("pos") == "G" else [s for s in (stat.get("posEligible") or [stat.get("pos", "")]) if s]
 
 
@@ -74,7 +75,7 @@ def player_weeks(state: SeasonState) -> PlayerWeeks:
     """The weekly table every function here reads, from the cumulative snapshots."""
     scoring = loaders.load_scoring_rules()
     out = PlayerWeeks()
-    prev: dict[Pid, Mapping] = {}
+    prev: dict[Pid, Mapping[str, Any]] = {}
     for week in rules.consecutive_weeks(state["player_weeks"]):
         n = gameweek.number(week["label"]) or 0
         out.weeks.append(n)

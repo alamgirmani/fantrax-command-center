@@ -1,16 +1,41 @@
-"""What a page says, as lines of text to compare and to read in a diff: headings, sentences, table rows and chart titles,
-with [good] or [bad] before words the page colours so. Drawings and scripts are left out, and of the panels that are
-the same card for another week or season only the one shown is read. Long tables keep their first rows and the last."""
+"""What a page says, as lines of text to compare and to read in a diff: headings, sentences, table rows and chart
+titles, with [good] or [bad] before words the page colours so. Drawings and scripts are left out, and of the panels that
+are the same card for another week or season only the one shown is read. Long tables keep their first rows and the
+last."""
 
 import os
 from html.parser import HTMLParser
 
 from tests.conftest import GOLDEN
 
-BREAKS = {"p", "div", "li", "h1", "h2", "h3", "tr", "table", "summary", "section", "details", "ul", "ol", "button", "option", "label"}  # fmt: skip
+BREAKS = {
+    "p",
+    "div",
+    "li",
+    "h1",
+    "h2",
+    "h3",
+    "tr",
+    "table",
+    "summary",
+    "section",
+    "details",
+    "ul",
+    "ol",
+    "button",
+    "option",
+    "label",
+}
 SKIPPED = {"script", "style", "svg", "iframe"}
 VOID = {"br", "img", "input", "meta", "link", "hr", "col"}
-MARKS = {"good": "[good] ", "bad": "[bad] ", "no-good": "[good] ", "no-bad": "[bad] ", "pace-cold": "[good] ", "pace-hot": "[bad] "}  # fmt: skip
+MARKS = {
+    "good": "[good] ",
+    "bad": "[bad] ",
+    "no-good": "[good] ",
+    "no-bad": "[bad] ",
+    "pace-cold": "[good] ",
+    "pace-hot": "[bad] ",
+}
 AGAIN = {"lt-week", "lt-season", "lt-proj"}  # a panel for each week, season or table, one of them shown
 FIRST_ROWS = 4
 
@@ -79,7 +104,8 @@ def read(html: str) -> str:
 
 
 def approved(name, text):
-    """Compare a page's text with tests/fixtures/golden/page_<name>.txt; KBP_UPDATE_GOLDEN=1 rewrites it to approve a change."""
+    """Compare a page's text with tests/fixtures/golden/page_<name>.txt; KBP_UPDATE_GOLDEN=1 rewrites it to approve a
+    change."""
     path = GOLDEN / f"page_{name}.txt"
     if os.environ.get("KBP_UPDATE_GOLDEN"):
         path.write_text(text, encoding="utf-8", newline="\n")

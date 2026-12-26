@@ -4,8 +4,8 @@ The projection (kbp.analytics.season_projection) plays out the rest of the seaso
 level. The end of the season cannot be checked yet, but every week already played can. For each gameweek t from
 FIRST_ORIGIN on, the season is rewound to t, the weeks after it up to the latest one loaded are simulated on the
 real fixture cycle (fixed before the season, so knowing it leaks no result, and the test can start before the
-projection itself has seen a full round), and each manager's expected league points gained over those weeks is set against what he
-actually gained, in every table (the real head-to-head and the mean and median ghosts).
+projection itself has seen a full round), and each manager's expected league points gained over those weeks is set
+against what he actually gained, in every table (the real head-to-head and the mean and median ghosts).
 
 Four ways of setting a manager's level are compared, each from the season as it stood at t:
 
@@ -54,7 +54,7 @@ def gained(
 
 def origin_errors(
     matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], origin: int, last: int, cycle: schedule.Cycle
-) -> tuple[dict[str, list], dict[str, float]]:
+) -> tuple[dict[str, list[float]], dict[str, float]]:
     """({variant: [expected - actual points gained, for every manager and table]}, {variant: share kept}) projecting
     from `origin` to `last`; both empty when the season as it stood then cannot be projected."""
     known = {g: rows for g, rows in matchups_by_gw.items() if (gameweek.number(g) or 0) <= origin}
@@ -76,12 +76,14 @@ def origin_errors(
     return out, kept
 
 
-def _misses(rest: Mapping[str, np.ndarray], actual: Mapping[str, Mapping[Manager, int]], managers: list) -> list:
+def _misses(
+    rest: Mapping[str, np.ndarray], actual: Mapping[str, Mapping[Manager, int]], managers: list[Manager]
+) -> list[float]:
     """Expected minus actual points gained, for every table and manager."""
     return [float(rest[t][:, i].mean()) - actual[t][m] for t in luck_tables.TABLES for i, m in enumerate(managers)]
 
 
-def _pooled(errors: Mapping[str, list]) -> list[Row]:
+def _pooled(errors: Mapping[str, list[float]]) -> list[Row]:
     """Each variant's root mean square error and mean error over everything pooled."""
     return [
         {"variant": v, "rmse": round(float(np.sqrt(np.mean(np.square(e)))), 2), "bias": round(float(np.mean(e)), 2)}
@@ -96,7 +98,7 @@ def board(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
     cycle = schedule.fixture_cycle(matchups_by_gw)
     if cycle is None:
         return None
-    errors: dict[str, list] = {v: [] for v in VARIANTS}
+    errors: dict[str, list[float]] = {v: [] for v in VARIANTS}
     weights = []
     for origin in range(FIRST_ORIGIN, last):
         found, keeps = origin_errors(matchups_by_gw, origin, last, cycle)

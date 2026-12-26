@@ -11,7 +11,8 @@ from kbp.records import Row, SeasonState
 
 
 def form_windows(state: SeasonState) -> Row | None:
-    """Out-of-sample (origins GW3-GW8, each scored on the next gameweek): which summary of a player's games predicts his next score?"""
+    """Out-of-sample (origins GW3-GW8, each scored on the next gameweek): which summary of a player's games predicts his
+    next score?"""
     df = fm.prepared(weekly_rows(state))
     cv = fm.nested_cv(df)
     if cv.empty:

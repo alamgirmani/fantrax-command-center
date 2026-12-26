@@ -12,6 +12,9 @@ state (a change to the state's shape is a minor version and ships with a migrati
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- No check is switched off in the package any more (ADR 0015): the formatter lays out every line, lines are at most 120
+  characters, `mypy` is strict, a function takes at most 8 inputs, and the auction's data has named types. Python 3.13 is
+  required, as the lock file already did. No number on the page changed.
 - `auction_prices.py`, 882 lines, is nine modules by what each answers: worth, what the room pays, weeks to expect, past cases,
   the price ladder, past sales, what every auction board rests on, facts of past auctions, and the board. No number changed.
 - Removed `auction-legacy/` (60 files, 2.7 MB): the pre-season builders and pages, which nothing ran. Git history has them. Its five

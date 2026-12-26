@@ -72,7 +72,7 @@ def test_trades_are_matched_player_by_player():
         trade_row("Cy Gamma", "LIV", "F", "(Drop)", "Me", date="Tue Sep 15, 2026, 2:00AM", gw="4"),
         trade_row("Ann Alpha", "ARS", "D", "Me", "You", date="Wed Sep 16, 2026, 2:00AM", gw=""),
     ]
-    out = rules.group_trades(rows, INDEX, lambda pid: {"p1": 30.0}.get(pid))
+    out = rules.group_trades(rows, INDEX, {"p1": 30.0}.get)
     first, second = out["events"]
     assert (first["dt"], first["gw"], first["teams"]) == ("Mon Sep 14, 2026, 2:00AM", "3", ["Me", "You"])
     assert first["assets"] == [
@@ -107,7 +107,7 @@ def test_trades_are_matched_player_by_player():
         "p1": {"name": "Sam Same", "team": "ARS", "fairValue": 1.0},
         "p2": {"name": "Sam Same", "team": "CHE", "fairValue": 2.0},
     }
-    out = rules.group_trades([trade_row("Sam Same", "CHE", "D", "Me", "You")], index, lambda pid: {"p2": 9.0}.get(pid))
+    out = rules.group_trades([trade_row("Sam Same", "CHE", "D", "Me", "You")], index, {"p2": 9.0}.get)
     asset = out["events"][0]["assets"][0]
     assert asset["fairValue"] == 2.0 and asset["fpts"] == 9.0
 

@@ -37,7 +37,9 @@ def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
 
 def test_the_moment_is_learned_from_the_other_drafts():
     # the moment counts the better ones of his kind still to come
-    pid = lambda n, pos, bid, pick: {"pid": n, "pos": pos, "bid": bid, "pick": pick}  # noqa: E731
+    def pid(n, pos, bid, pick):
+        return {"pid": n, "pos": pos, "bid": bid, "pick": pick}
+
     picks = [pid("a", "F", 200, 1), pid("b", "M", 90, 2), pid("d", "D", 30, 3), pid("unknown", "M", 9, 4)]
     rung = {"a": 100.0, "b": 80.0, "star": 300.0, "d": 40.0, "back": 60.0}
     pos = {"a": "F", "b": "M", "star": "F", "d": "D", "back": "D"}
@@ -52,7 +54,10 @@ def test_the_moment_is_learned_from_the_other_drafts():
         [50, 249],
         [50, 160],
     ]
-    stands = lambda purses, price=1.0, rank=10**9: {"purses": purses, "anew": {"price": price, "rank": rank}}  # noqa: E731
+
+    def stands(purses, price=1.0, rank=10**9):
+        return {"purses": purses, "anew": {"price": price, "rank": rank}}
+
     full = {**go.learn(_sales([-0.3, -2.0, 0.3, 0.0])), "crowd": 0.5}
     everybody, one = (
         go.price(full, 100, 0.2, 2, stands([500.0] * 3)),
@@ -120,7 +125,10 @@ def test_the_moment_is_learned_from_the_other_drafts():
     }
 
     # whoever missed out on a star pays more for the next of his position
-    dear = [{**p, "bid": b} for p, b in zip([pid("a", "F", 0, 1), pid("b", "F", 0, 2), pid("d", "D", 0, 3)], (200, 90, 30), strict=True)]  # fmt: skip
+    dear = [
+        {**p, "bid": b}
+        for p, b in zip([pid("a", "F", 0, 1), pid("b", "F", 0, 2), pid("d", "D", 0, 3)], (200, 90, 30), strict=True)
+    ]
     assert [s["chased"] for s in go.moments(dear, dict.fromkeys(rung, 1), rung, {**pos, "b": "F"})] == [
         False,
         True,

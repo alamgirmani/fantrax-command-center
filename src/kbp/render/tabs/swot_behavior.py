@@ -2,7 +2,8 @@
 
 Every card is a measured test that recomputes from state on each build. The numbers come from three boards,
 `edge_lab` (the quick tests, schedule luck, headline tiles), `edge_form` (the slow out-of-sample form tests) and
-`player_science` (slot edge, rotation and positions, kbp.analytics.science); the markup is templates/swot_behavior.html.j2. Nothing here computes."""
+`player_science` (slot edge, rotation and positions, kbp.analytics.science); the markup is
+templates/swot_behavior.html.j2. Nothing here computes."""
 
 from collections.abc import Mapping
 from typing import Any

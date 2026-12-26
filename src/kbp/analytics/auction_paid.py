@@ -1,9 +1,9 @@
 """What the managers would pay for a player, learned from what they have paid.
 
-A theory of what a player should cost kept missing what he did cost: it knew last season's points and the last price, took
-everybody below a stand-in for worth nothing, and its prices added up to a seventh less than the room spent. So this one
-only asks what the room has gone by. For everybody who could have been bought in the past drafts, bought or not, it sets
-the money he fetched (nothing, when nobody wanted him) against:
+A theory of what a player should cost kept missing what he did cost: it knew last season's points and the last price,
+took everybody below a stand-in for worth nothing, and its prices added up to a seventh less than the room spent. So
+this one only asks what the room has gone by. For everybody who could have been bought in the past drafts, bought or
+not, it sets the money he fetched (nothing, when nobody wanted him) against:
 
   step   his rung on the ladder of the draft before, by his projection and last price (auction_going)
   club   what the room had spent on his club in the drafts before: five clubs take most of the money
@@ -12,8 +12,9 @@ the money he fetched (nothing, when nobody wanted him) against:
   ppg    his points a game in it
   pos    his position
 
-The line is fitted to the dollars themselves and not to their logarithm (a Poisson likelihood). A fit to the logarithm gives
-the typical price, and since prices run far up and never below $1, typical prices add up to less than the money there is."""
+The line is fitted to the dollars themselves and not to their logarithm (a Poisson likelihood). A fit to the logarithm
+gives the typical price, and since prices run far up and never below $1, typical prices add up to less than the money
+there is."""
 
 from collections.abc import Callable, Mapping, Sequence
 from typing import Final
@@ -27,11 +28,17 @@ HOLD: Final = 0.02  # how hard each thing the room goes by is held towards count
 MOST: Final = 9.0  # the log of a price nobody pays, to keep the search from running off
 OPENING: Final = 0.25  # what a sale of the first auction on file counts for: see `opening`
 MIN_SOLD: Final = 30  # sales it takes to learn from
-SEEN: Final = {  # what the room goes by, as a number
-    "step": lambda r: np.log(r["step"]), "club": lambda r: np.log1p(r["club"]), "top": lambda r: np.log1p(r["top"]),
-    "pts": lambda r: r["pts"], "ppg": lambda r: r["ppg"], "G": lambda r: r["pos"] == "G", "D": lambda r: r["pos"] == "D", "F": lambda r: r["pos"] == "F",
+SEEN: Final[dict[str, Callable[[Row], float]]] = {  # what the room goes by, as a number
+    "step": lambda r: np.log(r["step"]),
+    "club": lambda r: np.log1p(r["club"]),
+    "top": lambda r: np.log1p(r["top"]),
+    "pts": lambda r: r["pts"],
+    "ppg": lambda r: r["ppg"],
+    "G": lambda r: r["pos"] == "G",
+    "D": lambda r: r["pos"] == "D",
+    "F": lambda r: r["pos"] == "F",
     "opening": lambda r: r.get("opening", False),
-}  # fmt: skip
+}
 
 
 def fit(
@@ -47,7 +54,9 @@ def fit(
     def off(beta: np.ndarray) -> tuple[float, np.ndarray]:
         line = np.clip(z @ beta + start, -20, MOST)
         said, held = np.exp(line), np.append(0.0, beta[1:])
-        return float(((said - paid * line) * say).sum() / money + hold * (held**2).sum() / 2), z.T @ ((said - paid) * say) / money + hold * held  # fmt: skip
+        return float(((said - paid * line) * say).sum() / money + hold * (held**2).sum() / 2), z.T @ (
+            (said - paid) * say
+        ) / money + hold * held
 
     first = np.append(np.log(money / (np.exp(start) * say).sum()), np.zeros(x.shape[1]))
     return middle, scale, optimize.minimize(off, first, jac=True, method="BFGS").x
@@ -63,7 +72,8 @@ def _table(rows: Sequence[Row]) -> np.ndarray:
 
 
 def learn(rows: Sequence[Row]) -> Row | None:
-    """The line through everybody who could have been bought {step, club, top, pts, ppg, pos, bid}; None with too few sales."""
+    """The line through everybody who could have been bought {step, club, top, pts, ppg, pos, bid}; None with too few
+    sales."""
     if sum(r["bid"] > 0 for r in rows) < MIN_SOLD:
         return None
     middle, scale, beta = fit(
@@ -73,27 +83,43 @@ def learn(rows: Sequence[Row]) -> Row | None:
 
 
 def prices(rows: Sequence[Row], model: Row) -> list[float]:
-    """What the room should pay for each player: never less than $1, nor more than the `most` his position has fetched."""
+    """What the room should pay for each player: never less than $1, nor more than the `most` his position has
+    fetched."""
     z = (_table(rows) - np.array(model["middle"])) / np.array(model["scale"])
     beta = np.array(model["beta"])
     said = np.exp(np.clip(beta[0] + z @ beta[1:], -20, MOST))
     return np.clip(said, 1.0, [max(r["most"], 1.0) for r in rows]).tolist()
 
 
-def opening(played: Mapping[str, Row], weeks: int, picks: Sequence[Row], step: Callable[[Mapping[str, float]], Mapping[str, float]], clubs: Mapping[str, str]) -> list[Row]:  # fmt: skip
-    """The players of the first auction on file, to learn from beside the others. No season before it says how the room saw
-    them, so the points they went on to give stand in for it (`played`, `weeks` long), and what was spent on the rest of
-    their club that day for what the room spends on it. That is hindsight, so it counts for OPENING only, and `opening`
-    marks them, for a level of their own. `step` turns their points into rungs."""
+def opening(
+    played: Mapping[str, Row],
+    weeks: int,
+    picks: Sequence[Row],
+    step: Callable[[Mapping[str, float]], Mapping[str, float]],
+    clubs: Mapping[str, str],
+) -> list[Row]:
+    """The players of the first auction on file, to learn from beside the others. No season before it says how the room
+    saw them, so the points they went on to give stand in for it (`played`, `weeks` long), and what was spent on the
+    rest of their club that day for what the room spends on it. That is hindsight, so it counts for OPENING only, and
+    `opening` marks them, for a level of their own. `step` turns their points into rungs."""
     bid, at = {d["pid"]: d["bid"] for d in picks}, {**clubs, **{d["pid"]: d["club"].split("/")[-1] for d in picks}}
     week = {pid: v["pts"] / weeks for pid, v in played.items() if v["gp"] or pid in bid}
     rung, money = step(week), club_money(picks) if picks else {}
     return [
-        {"pid": pid, "pos": played[pid]["pos"], "step": rung[pid], "club": max(money.get(at.get(pid, ""), 0.0) - bid.get(pid, 0.0), 0.0),
-         "top": 0.0, "most": float("inf"), "pts": points, "ppg": played[pid]["pts"] / played[pid]["gp"] if played[pid]["gp"] else 0.0,
-         "bid": bid.get(pid, 0.0), "opening": True}
+        {
+            "pid": pid,
+            "pos": played[pid]["pos"],
+            "step": rung[pid],
+            "club": max(money.get(at.get(pid, ""), 0.0) - bid.get(pid, 0.0), 0.0),
+            "top": 0.0,
+            "most": float("inf"),
+            "pts": points,
+            "ppg": played[pid]["pts"] / played[pid]["gp"] if played[pid]["gp"] else 0.0,
+            "bid": bid.get(pid, 0.0),
+            "opening": True,
+        }
         for pid, points in week.items()
-    ]  # fmt: skip
+    ]
 
 
 def club_money(drafts: Sequence[Row]) -> dict[str, float]:
@@ -114,11 +140,17 @@ def _most(drafts: Sequence[Row], key: str) -> dict[str, float]:
 
 
 def known(last: Mapping[str, Row], weeks: int, drafts: Sequence[Row], clubs: Mapping[str, str]) -> dict[str, Row]:
-    """{pid: {club, top, most, pts, ppg}} before an auction: from the season before it (`last`, `weeks` long), the `drafts`
-    before it and the club each player is at by then. `most` is the most anybody in his position has fetched."""
+    """{pid: {club, top, most, pts, ppg}} before an auction: from the season before it (`last`, `weeks` long), the
+    `drafts` before it and the club each player is at by then. `most` is the most anybody in his position has
+    fetched."""
     money, top, most = club_money(drafts), _most(drafts, "pid"), _most(drafts, "pos")
     return {
-        pid: {"club": money.get(clubs.get(pid, ""), 0.0), "top": top.get(pid, 0.0), "most": most.get(v["pos"], float("inf")),
-              "pts": v["pts"] / weeks, "ppg": v["pts"] / v["gp"] if v["gp"] else 0.0}
+        pid: {
+            "club": money.get(clubs.get(pid, ""), 0.0),
+            "top": top.get(pid, 0.0),
+            "most": most.get(v["pos"], float("inf")),
+            "pts": v["pts"] / weeks,
+            "ppg": v["pts"] / v["gp"] if v["gp"] else 0.0,
+        }
         for pid, v in last.items()
-    }  # fmt: skip
+    }

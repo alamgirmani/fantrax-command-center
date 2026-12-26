@@ -7,6 +7,7 @@ from typing import Final
 
 import numpy as np
 
+from kbp.analytics.auction_given import Played
 from kbp.records import Row
 
 WIDTHS: Final = (
@@ -46,15 +47,16 @@ class Plays:
         return self._told((np.array([share, a_game]) - self.middle) / self.scale, self.width)
 
 
-def plays_next(lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row]) -> Plays | None:
-    """`Plays` from every pair of seasons on file, by the players somebody had bought: those nobody wants play little one
-    season and the next. None without a pair."""
+def plays_next(lines: Sequence[Played], drafts: Sequence[Row]) -> Plays | None:
+    """`Plays` from every pair of seasons on file, by the players somebody had bought: those nobody wants play little
+    one season and the next. None without a pair."""
     bought = {(d["season"], d["pid"]) for d in drafts}
     pairs = [
         ((mine["gp"] / weeks, mine["pts"] / mine["gp"]), then[pid]["gp"] / after)
         for (season, now, weeks), (_, then, after) in pairwise(lines)
-        for pid, mine in now.items() if pid in then and mine["gp"] and (season, pid) in bought
-    ]  # fmt: skip
+        for pid, mine in now.items()
+        if pid in then and mine["gp"] and (season, pid) in bought
+    ]
     return Plays([like for like, _ in pairs], [then for _, then in pairs]) if pairs else None
 
 
@@ -75,7 +77,7 @@ def rested(said: Mapping[str, Row], plays: Plays | None) -> dict[str, Row]:
     return out
 
 
-def games(lines: Sequence[tuple[str, Mapping[str, Row], int]]) -> Counter[str]:
+def games(lines: Sequence[Played]) -> Counter[str]:
     """{pid: the games he has on file} over some seasons."""
     out: Counter[str] = Counter()
     for _, played, _ in lines:
@@ -84,8 +86,11 @@ def games(lines: Sequence[tuple[str, Mapping[str, Row], int]]) -> Counter[str]:
 
 
 def finished(current: Mapping[str, Row], live: Mapping[str, Row], left: int) -> dict[str, Row]:
-    """The season still going as the bidders will see it, over: what each player has done so far, and the `left` weeks at the
-    rate and the share of the weeks the projection gives him. Half a season is not a whole one: whoever has missed most of
-    it so far would look finished himself."""
+    """The season still going as the bidders will see it, over: what each player has done so far, and the `left` weeks
+    at the rate and the share of the weeks the projection gives him. Half a season is not a whole one: whoever has
+    missed most of it so far would look finished himself."""
     rest = {pid: live[pid]["avail"] * left if pid in live else 0.0 for pid in current}
-    return {pid: {**v, "pts": v["pts"] + rest[pid] * live.get(pid, {}).get("ppg", 0.0), "gp": v["gp"] + rest[pid]} for pid, v in current.items()}  # fmt: skip
+    return {
+        pid: {**v, "pts": v["pts"] + rest[pid] * live.get(pid, {}).get("ppg", 0.0), "gp": v["gp"] + rest[pid]}
+        for pid, v in current.items()
+    }

@@ -112,7 +112,8 @@ def week_inputs(
 
 
 def _final_lineup_inputs(n: int, lg: League, raw_dir: str | Path, api_dir: str | Path) -> dict[str, Any]:
-    """The week's final lineup pull and the lineup log's autosub rows for it, as WeekInputs fields; none without both."""
+    """The week's final lineup pull and the lineup log's autosub rows for it, as WeekInputs fields; none without
+    both."""
     final = loaders.latest_api_for_week(api_dir, "final_rosters", n)
     log = lineup_log.find_log(raw_dir) if final else None
     if final is None or log is None:
@@ -139,13 +140,13 @@ def missing_required(n: int, raw_dir: str | Path = RAW_SEASON) -> list[str]:
 @dataclass
 class Replay:
     state: SeasonState
-    replayed: list = field(default_factory=list)  # labels in the state, resumed or folded
+    replayed: list[GwLabel] = field(default_factory=list)  # labels in the state, resumed or folded
     stopped_at: str | None = None  # first label that could not be replayed, with the reason
     reason: str = ""
-    rebuilt_lineups: dict = field(default_factory=dict)  # label -> managers whose XI came from the lineup log
-    lineup_gaps: list = field(default_factory=list)  # labels still missing a manager's XI
+    rebuilt_lineups: dict[GwLabel, list[Manager]] = field(default_factory=dict)  # whose XI came from the lineup log
+    lineup_gaps: list[GwLabel] = field(default_factory=list)  # labels still missing a manager's XI
     resumed_from: str | None = None  # the checkpoint the fold started from, None when it started from GW1
-    folded: list = field(default_factory=list)  # labels actually folded on this run
+    folded: list[GwLabel] = field(default_factory=list)  # labels actually folded on this run
 
 
 # ---- checkpoints: fold only the weeks whose inputs changed ------------------------------------------------------

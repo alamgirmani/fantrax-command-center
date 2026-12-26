@@ -14,7 +14,16 @@ def _cases(n=300, heard=0.6, seed=0):
     for _ in range(n):
         margin, news = rng.normal(60, 90), rng.normal(0, 90)
         bid = float(np.clip(60 + 0.8 * margin + 0.8 * news + rng.normal(0, 25), 1, 500))
-        out.append({"margin": margin, "finish": 0.6 * margin + heard * news + rng.normal(0, 40), "bid": bid, "games": 38, "grade": "fair", "fair": max(bid * 0.9, 1.0)})  # fmt: skip
+        out.append(
+            {
+                "margin": margin,
+                "finish": 0.6 * margin + heard * news + rng.normal(0, 40),
+                "bid": bid,
+                "games": 38,
+                "grade": "fair",
+                "fair": max(bid * 0.9, 1.0),
+            }
+        )
     return out
 
 
@@ -54,12 +63,17 @@ def test_what_the_room_pays_is_news_about_the_player(model):
 
 def test_the_margin_of_error_grows_with_the_games_on_file_and_everybody_counts():
     rng = np.random.default_rng(3)
-    never = [{"margin": m, "finish": 0.6 * m + rng.normal(0, 4), "bid": 0, "games": 2, "grade": "unproven", "fair": 1.0}
-             for m in rng.normal(-60, 20, 200)]  # fmt: skip
+    never = [
+        {"margin": m, "finish": 0.6 * m + rng.normal(0, 4), "bid": 0, "games": 2, "grade": "unproven", "fair": 1.0}
+        for m in rng.normal(-60, 20, 200)
+    ]
     model = al.learn([*_cases(), *never], 5.0)
     assert al.miss(_player(0, 1.0, games=2), model) < 0.6 < 1.1 < al.miss(_player(0, 1.0), model)
     fringe = _player(-60, 1.0, games=2)
-    sure = lambda p: abs(al.chance(p, model, 1) - 0.5)  # noqa: E731
+
+    def sure(p):
+        return abs(al.chance(p, model, 1) - 0.5)
+
     assert sure(fringe) > sure({**fringe, "games": 38})
 
 

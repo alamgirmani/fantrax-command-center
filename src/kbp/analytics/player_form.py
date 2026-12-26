@@ -159,7 +159,8 @@ def owners(snapshot: Mapping[str, Any] | None, lg: League) -> dict[str, str] | N
 
 
 def reown(rows: Sequence[Row], held: Mapping[str, str] | None) -> None:
-    """Set each row's owner from the newest roster pull (anyone on no roster is "wire"); keep the export's without one."""
+    """Set each row's owner from the newest roster pull (anyone on no roster is "wire"); keep the export's without
+    one."""
     if held is not None:
         for r in rows:
             r["owner"] = held.get(r["pid"], "wire")
@@ -173,11 +174,18 @@ def _now(weeks: Weeks, pid: str, st: Mapping[str, Any], coef: Row, last: Mapping
         return None
     prev = last.get(pid)
     return {
-        "pid": pid, "name": st.get("name") or pid, "team": st.get("team") or "", "pos": st.get("pos") or "",
-        "owner": owner(st), "gp": float(st["GP"]), "season": round(season, 2), "form": round(form, 2),
-        "gap": round(form - season, 2), "last": round(prev, 2) if prev is not None else None,
+        "pid": pid,
+        "name": st.get("name") or pid,
+        "team": st.get("team") or "",
+        "pos": st.get("pos") or "",
+        "owner": owner(st),
+        "gp": float(st["GP"]),
+        "season": round(season, 2),
+        "form": round(form, 2),
+        "gap": round(form - season, 2),
+        "last": round(prev, 2) if prev is not None else None,
         "expected": round(expect(coef, season, form, prev), 2),
-    }  # fmt: skip
+    }
 
 
 def current(weeks: Weeks, coef: Row, last: Mapping[str, float]) -> list[Row]:

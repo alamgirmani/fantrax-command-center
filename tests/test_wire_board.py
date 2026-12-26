@@ -41,7 +41,9 @@ def test_the_best_xi_and_the_drops_follow_the_rules():
     assert not names & {p["name"] for p in xi}
 
     # candidates need games recent appearances and an expectation
-    row = lambda **k: {"owner": "FA", "gp": 5, "app3": 3, "exp": 4.0, "pos": "M", **k}  # noqa: E731
+    def row(**k):
+        return {"owner": "FA", "gp": 5, "app3": 3, "exp": 4.0, "pos": "M", **k}
+
     rows = {
         "ok": row(),
         "owned": row(owner="Rival"),
@@ -112,7 +114,9 @@ def test_expectations_follow_the_data_not_a_cached_count(state):
 
 
 def test_a_lineup_lock_older_than_the_wire_status_is_not_scored():
-    d = lambda rosters, wire: {"rosters_file": rosters, "wire_file": wire}  # noqa: E731
+    def d(rosters, wire):
+        return {"rosters_file": rosters, "wire_file": wire}
+
     assert wb.lock_is_current(d("rosters_gw10_2026-11-03.json", "wire_status_2026-11-03.json"))
     assert not wb.lock_is_current(d("rosters_gw10_2026-11-03.json", "players_2026-12-01.csv"))
     assert not wb.lock_is_current(d("rosters_gw7.json", "wire_status_2026-11-03.json"))  # an undated lock

@@ -46,11 +46,17 @@ FREE: Final = 3  # free players a position's stand-in is the average of
 WIRE_SHOWN: Final = 60
 STANDS_OUT: Final = 1.0  # spreads from his position's average that make a strength or a weakness
 MEASURES: Final = (  # key, name, category or categories, whether more is better
-    ("created", "Chances created", ("KP",), True), ("shots", "Shots on target", ("SOT",), True),
-    ("goals", "Goals", ("G",), True), ("assists", "Assists", ("AT",), True), ("crosses", "Accurate crosses", ("ACNC",), True),
-    ("dribbles", "Dribbles won", ("CoS",), True), ("won", "Tackles and interceptions", ("TkW", "Int"), True),
-    ("aerials", "Aerials won", ("AER",), True), ("clearances", "Clearances", ("CLR",), True), ("lost", "Losing the ball", ("DIS",), False),
-)  # fmt: skip
+    ("created", "Chances created", ("KP",), True),
+    ("shots", "Shots on target", ("SOT",), True),
+    ("goals", "Goals", ("G",), True),
+    ("assists", "Assists", ("AT",), True),
+    ("crosses", "Accurate crosses", ("ACNC",), True),
+    ("dribbles", "Dribbles won", ("CoS",), True),
+    ("won", "Tackles and interceptions", ("TkW", "Int"), True),
+    ("aerials", "Aerials won", ("AER",), True),
+    ("clearances", "Clearances", ("CLR",), True),
+    ("lost", "Losing the ball", ("DIS",), False),
+)
 
 
 class Weeks:
@@ -69,8 +75,10 @@ class Weeks:
     def lines(self, through: int) -> dict[str, Row]:
         """The season as it stood, in the shape the projection reads."""
         pts, gp = self.points[:, :through].sum(axis=1), self.played[:, :through].sum(axis=1)
-        return {p: {"pts": float(a), "gp": float(b), "pos": str(q), "name": p, "team": ""}
-                for p, a, b, q in zip(self.pids, pts, gp, self.pos, strict=True)}  # fmt: skip
+        return {
+            p: {"pts": float(a), "gp": float(b), "pos": str(q), "name": p, "team": ""}
+            for p, a, b, q in zip(self.pids, pts, gp, self.pos, strict=True)
+        }
 
 
 def plays(played: np.ndarray, usual: np.ndarray) -> np.ndarray:
@@ -95,7 +103,8 @@ def swing(points: np.ndarray, played: np.ndarray, pos: np.ndarray) -> np.ndarray
 
 
 def ahead(w: Weeks, through: int, past: Sequence[Mapping[str, Row]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """(points a game, share of weeks he plays, week-to-week swing) of every player, from the weeks to `through` only."""
+    """(points a game, share of weeks he plays, week-to-week swing) of every player, from the weeks to `through`
+    only."""
     told = projection.project(w.lines(through), past, through, projection.PAST_WEEKS)
     usual = np.array([past[0][p]["gp"] / projection.PAST_WEEKS if past and p in past[0] else np.nan for p in w.pids])
     rate, played = np.array([told[p]["ppg"] for p in w.pids]), w.played[:, :through]
@@ -113,7 +122,8 @@ def play_out(rate: np.ndarray, share: np.ndarray, sd: np.ndarray, left: int, sim
 
 
 def spans(ends: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """(the middle of each player's simulated finishes, how far below it each range of SHARES reaches, how far above)."""
+    """(the middle of each player's simulated finishes, how far below it each range of SHARES reaches, how far
+    above)."""
     low, lower, middle, upper, high = np.percentile(ends, [10, 25, 50, 75, 90], axis=1)
     return middle, np.array([middle - low, middle - lower]), np.array([high - middle, upper - middle])
 
@@ -137,7 +147,8 @@ class PastForecasts:
 
 def stretch(past: PastForecasts, who: np.ndarray, week: np.ndarray) -> np.ndarray:
     """What to multiply each range of SHARES by for the players `who`, given `week` points a gameweek, so that it would
-    have held its share of the NEAR past forecasts of others closest to that. 1 before there is a forecast to learn from."""
+    have held its share of the NEAR past forecasts of others closest to that. 1 before there is a forecast to learn
+    from."""
     out = np.ones((len(SHARES), len(who)))
     for k, (player, points) in enumerate(zip(who, week, strict=True)):
         others = np.flatnonzero(past.who != player)
@@ -147,24 +158,33 @@ def stretch(past: PastForecasts, who: np.ndarray, week: np.ndarray) -> np.ndarra
     return out
 
 
-def _test_week(w: Weeks, through: int, past: Sequence[Mapping[str, Row]]) -> tuple[Row, np.ndarray, np.ndarray, np.ndarray]:  # fmt: skip
-    """One week's forecast against the points scored after it: ours and today's pace; then the players known by then, the
-    points a week each was given, and what his ranges needed."""
+def _test_week(
+    w: Weeks, through: int, past: Sequence[Mapping[str, Row]]
+) -> tuple[Row, np.ndarray, np.ndarray, np.ndarray]:
+    """One week's forecast against the points scored after it: ours and today's pace; then the players known by then,
+    the points a week each was given, and what his ranges needed."""
     left, known = w.last - through, w.played[:, :through].sum(axis=1) >= MIN_GP
     rate, share, sd = ahead(w, through, past)
     came, now = w.points[:, through:].sum(axis=1), w.points[:, :through].sum(axis=1)
     said, pace = rate * share * left, now / through * left
-    top = lambda v: set(np.argsort(-v)[:TOP].tolist())  # noqa: E731
+
+    def top(v: np.ndarray) -> set[int]:
+        return set(np.argsort(-v)[:TOP].tolist())
+
     row = {
-        "ours": ((said - came)[known] ** 2).mean(), "pace": ((pace - came)[known] ** 2).mean(), "players": int(known.sum()),
-        "top": len(top(now + said) & top(now + came)), "top_pace": len(top(now + pace) & top(now + came)),
-    }  # fmt: skip
+        "ours": ((said - came)[known] ** 2).mean(),
+        "pace": ((pace - came)[known] ** 2).mean(),
+        "players": int(known.sum()),
+        "top": len(top(now + said) & top(now + came)),
+        "top_pace": len(top(now + pace) & top(now + came)),
+    }
     asked = needed(came, play_out(rate, share, sd, left, SIMS // 4))
     return row, np.flatnonzero(known), (rate * share)[known], asked[:, known]
 
 
 def past_forecasts(w: Weeks, past: Sequence[Mapping[str, Row]]) -> PastForecasts | None:
-    """Every week from FIRST with AHEAD weeks after it, forecast from the weeks before it only. None before there is one."""
+    """Every week from FIRST with AHEAD weeks after it, forecast from the weeks before it only. None before there is
+    one."""
     told = [_test_week(w, t, past) for t in range(FIRST, w.last - AHEAD + 1)]
     if not told:
         return None
@@ -182,8 +202,18 @@ def tested(p: PastForecasts | None) -> Row | None:
     held = p.needed <= stretch(p, p.who, p.week)
     inside, half = held.mean(axis=1).tolist()
     top_inside, top_half = held[:, p.top].mean(axis=1).tolist()
-    return {**mean, "ours": mean["ours"] ** 0.5, "pace": mean["pace"] ** 0.5, "weeks": len(p.weeks), "from": FIRST,
-            "players": p.weeks[-1]["players"], "inside": inside, "half": half, "top_inside": top_inside, "top_half": top_half}  # fmt: skip
+    return {
+        **mean,
+        "ours": mean["ours"] ** 0.5,
+        "pace": mean["pace"] ** 0.5,
+        "weeks": len(p.weeks),
+        "from": FIRST,
+        "players": p.weeks[-1]["players"],
+        "inside": inside,
+        "half": half,
+        "top_inside": top_inside,
+        "top_half": top_half,
+    }
 
 
 def _rates(df: pd.DataFrame, kept: Collection[str]) -> dict[str, pd.Series]:
@@ -194,13 +224,17 @@ def _rates(df: pd.DataFrame, kept: Collection[str]) -> dict[str, pd.Series]:
 
 def profile(df: pd.DataFrame, pos: Mapping[str, str]) -> tuple[list[Row], dict[str, Row]]:
     """Each measure with how well a player's odd weeks tell his even ones, and for outfielders with MIN_RATED games
-    {pid: {scores, places}}: spreads above his own position's average (above zero is the good side), and his place there."""
+    {pid: {scores, places}}: spreads above his own position's average (above zero is the good side), and his place
+    there."""
     games = df.groupby("pid").played.sum()
     rated = [p for p, n in games.items() if n >= MIN_RATED and pos[str(p)] != "G"]
     if not rated:
         return [], {}
     line = pd.Series({p: pos[p] for p in rated})
-    level = lambda v: (v - v.groupby(line).transform("mean")) / v.groupby(line).transform("std").replace(0, 1)  # noqa: E731
+
+    def level(v: pd.Series) -> pd.Series:
+        return (v - v.groupby(line).transform("mean")) / v.groupby(line).transform("std").replace(0, 1)
+
     halves = [_rates(df[df.gw % 2 == k], rated) for k in (1, 0)]
     listed, scores = [], pd.DataFrame(index=rated)
     for (key, name, _, better), whole in zip(MEASURES, _rates(df, rated).values(), strict=True):
@@ -215,13 +249,16 @@ def profile(df: pd.DataFrame, pos: Mapping[str, str]) -> tuple[list[Row], dict[s
 
 def living(df: pd.DataFrame, rules: Mapping[str, Any]) -> dict[str, Row]:
     """{pid: {steady, events, luck}} for outfielders: points a game from what repeats (tackles, key passes, shots...),
-    from the rest (goals, assists, clean sheets), and goals above what his shots on target usually bring his position."""
+    from the rest (goals, assists, clean sheets), and goals above what his shots on target usually bring his
+    position."""
     own = df[df.pos != "G"].groupby("pid")[["fp", "played", "G", "SOT", *(c for c in STAB if c != "SOT")]].sum()
     own = own[own.played > 0]
     pos = df.sort_values("gw").groupby("pid").pos.last().reindex(own.index)
     steady = sum(own[c] * pos.map({p: stat_weight(rules, p, c) for p in "DMF"}) for c in STAB)
     usual = pos.map(own.groupby(pos).G.sum() / own.groupby(pos).SOT.sum().clip(lower=1))
-    told = pd.DataFrame({"steady": steady / own.played, "events": (own.fp - steady) / own.played, "luck": own.G - own.SOT * usual})  # fmt: skip
+    told = pd.DataFrame(
+        {"steady": steady / own.played, "events": (own.fp - steady) / own.played, "luck": own.G - own.SOT * usual}
+    )
     return {str(p): r for p, r in told.to_dict("index").items()}
 
 
@@ -278,16 +315,32 @@ def _forecasts(
     out = {}
     for i, p in enumerate(w.pids):
         out[p] = {
-            "gp": int(games[i]), "points": float(now[i]), "ppg": float(now[i] / max(games[i], 1)),
-            "form": float(recent[i] / lately[i]) if lately[i] else None, "rate": float(rate[i]), "plays": float(share[i]),
-            "week": float(rate[i] * share[i]), "final": float(now[i] + rate[i] * share[i] * left), "low": float(low[i]),
-            "high": float(high[i]), "likely_low": float(likely_low[i]), "likely_high": float(likely_high[i]), "top": float((ends[i] >= cut).mean()),
-        }  # fmt: skip
+            "gp": int(games[i]),
+            "points": float(now[i]),
+            "ppg": float(now[i] / max(games[i], 1)),
+            "form": float(recent[i] / lately[i]) if lately[i] else None,
+            "rate": float(rate[i]),
+            "plays": float(share[i]),
+            "week": float(rate[i] * share[i]),
+            "final": float(now[i] + rate[i] * share[i] * left),
+            "low": float(low[i]),
+            "high": float(high[i]),
+            "likely_low": float(likely_low[i]),
+            "likely_high": float(likely_high[i]),
+            "top": float((ends[i] >= cut).mean()),
+        }
     return out, ends
 
 
-def _described(told: Mapping[str, Row], df: pd.DataFrame, pos: Mapping[str, str], latest: Mapping[Any, Any], rules: Mapping[str, Any]) -> tuple[list[Row], dict[str, Row]]:  # fmt: skip
-    """The measures, and every forecast with what the player lives off, is good and bad at, and the flags on his stats."""
+def _described(
+    told: Mapping[str, Row],
+    df: pd.DataFrame,
+    pos: Mapping[str, str],
+    latest: Mapping[Any, Any],
+    rules: Mapping[str, Any],
+) -> tuple[list[Row], dict[str, Row]]:
+    """The measures, and every forecast with what the player lives off, is good and bad at, and the flags on his
+    stats."""
     listed, rated = profile(df, pos)
     lives, flagged = living(df, rules), stat_signals.flags(stat_signals.snapshot(latest))
     out = {}
@@ -299,8 +352,14 @@ def _described(told: Mapping[str, Row], df: pd.DataFrame, pos: Mapping[str, str]
 
 
 def _named(st: Mapping[str, Any], p: str, r: Row, held: Mapping[str, str]) -> Row:
-    return {"pid": p, "name": st["name"], "team": st["team"], "eligible": st.get("posEligible") or [r["pos"]],
-            "owner": held.get(p, "wire"), **r}  # fmt: skip
+    return {
+        "pid": p,
+        "name": st["name"],
+        "team": st["team"],
+        "eligible": st.get("posEligible") or [r["pos"]],
+        "owner": held.get(p, "wire"),
+        **r,
+    }
 
 
 def board(
@@ -333,7 +392,17 @@ def board(
         bar = free.get(r["pos"], {"week": 0.0})["week"] * left
         r["worse"] = float((ends[at[r["pid"]]] - r["points"] < bar).mean())
     return {
-        "through": w.last, "left": left, "sims": SIMS, "top": TOP, "form_weeks": FORM, "forecast": len(rows),
-        "players": _shown(rows), "measures": listed, "free": free, "squads": squads(rows), "tested": tested(before),
-        "min_rated": MIN_RATED, "half_life": HALF_LIFE,
-    }  # fmt: skip
+        "through": w.last,
+        "left": left,
+        "sims": SIMS,
+        "top": TOP,
+        "form_weeks": FORM,
+        "forecast": len(rows),
+        "players": _shown(rows),
+        "measures": listed,
+        "free": free,
+        "squads": squads(rows),
+        "tested": tested(before),
+        "min_rated": MIN_RATED,
+        "half_life": HALF_LIFE,
+    }

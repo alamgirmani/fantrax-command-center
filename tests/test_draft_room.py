@@ -7,6 +7,7 @@ import pytest
 
 from kbp.analytics import auction_ladder as al
 from kbp.analytics import auction_prices
+from kbp.analytics.auction_given import Given
 from kbp.render.jinja_env import ENV
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
@@ -15,7 +16,7 @@ tab = importlib.import_module("kbp.render.tabs.draft_room")
 
 @pytest.fixture(scope="module")
 def board():
-    return auction_prices.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    return auction_prices.board(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
 
 
 def _page(board):
@@ -26,7 +27,9 @@ def _page(board):
 
 def test_the_simulator_holds_the_guide_and_the_card_says_how_it_works(board):
     told = [{"key": "epic", "n": 3, "paid": 90.0, "beat": 0.6, "over": 0.4}]
-    html = ENV.get_template("draft_room.html.j2").render(p=None, ap={**board, "coloured": told}, levels=al.LEVELS, rules=al.rules(), simulator=None)  # fmt: skip
+    html = ENV.get_template("draft_room.html.j2").render(
+        p=None, ap={**board, "coloured": told}, levels=al.LEVELS, rules=al.rules(), simulator=None
+    )
     assert html.count('class="card"') == 1 and "Do the colours hold?" in html and "is a choice, not a finding" in html
     assert "Do the colours hold?" not in _page(None)
     players = tab.coach_for(board, None)["players"]
@@ -97,7 +100,8 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 1000, []]] and inner.evaluate("STATE.current") == first
         # the report opens by itself once every squad is full
         fill = """() => { while (MANAGERS.some(m => places(m) > 0)) {
-            putUp((free().find(p => p.pos === 'G' && MANAGERS.some(m => places(m) > 0 && missing(m).includes('G'))) || free()[0]).id);
+            const wanted = MANAGERS.some(m => places(m) > 0 && missing(m).includes('G'));
+            putUp((free().find(p => p.pos === 'G' && wanted) || free()[0]).id);
             el('winner').value = MANAGERS.find(m => places(m) > 0); el('price').value = 1; sell(); } }"""
         inner.evaluate(fill)
         report = sim.locator("#report")
@@ -108,7 +112,10 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp
         assert report.locator(".squad").count() == TEAMS and report.locator(".squad .lv").count() == TEAMS * SIZE
         sim.locator("#report-close").click()
         sim.locator("#reset").click()
-        assert sim.locator("#report-open").is_disabled() and inner.evaluate("JSON.parse(localStorage.getItem(KEY)).log") == []  # fmt: skip
+        assert (
+            sim.locator("#report-open").is_disabled()
+            and inner.evaluate("JSON.parse(localStorage.getItem(KEY)).log") == []
+        )
         sim.locator("#which").select_option("2024-25")
         sim.locator("#report-open").click()
         assert "What came of it" in report.inner_text() and "Old Buy" in report.inner_text()

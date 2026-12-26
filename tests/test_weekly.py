@@ -77,7 +77,10 @@ def ingested(tmp_path):
 def test_the_gw9_exports_rebuild_the_stored_week_claims_and_standings(ingested, state):
     fresh, _, _ = ingested
     assert fresh["player_weeks"][-1]["stats"] == state["player_weeks"][-1]["stats"]
-    key = lambda p: (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"])  # noqa: E731
+
+    def key(p):
+        return (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"])
+
     assert sorted(map(key, fresh["claim_pairs"])) == sorted(map(key, state["claim_pairs"]))
     assert fresh["standings_weeks"][-1]["standings"] == state["standings_weeks"][-1]["standings"]
     assert sorted((f["player"], f["manager"], f["dt"]) for f in fresh["failed_bids"]) == sorted(
@@ -101,7 +104,7 @@ def test_matchup_csv_adds_the_gameweeks_it_carries(ingested, state):
 
 
 def test_reingesting_the_same_gameweek_replaces_rather_than_duplicates(ingested):
-    fresh, _, path = ingested
+    _, _, path = ingested
     again, _ = weekly.run_weekly_update(
         "GW9", weekly.WeekInputs(of_csv=GW9 / "outfield.csv", gk_csv=GW9 / "goalkeepers.csv"), state_path=path
     )
@@ -156,7 +159,7 @@ def test_a_claims_file_with_nothing_new_is_told_of(ingested, caplog):
 def test_a_restated_earlier_week_never_overwrites_the_one_already_stored(ingested, lg):
     """Fantrax's season-to-date export restates the previous gameweek, sometimes a point off what the standings
     were built on. Only the run's own gameweek is replaced; earlier ones are filled in only when missing."""
-    fresh, _, path = ingested
+    fresh, _, _ = ingested
     gws = sorted(fresh["matchups"], key=lambda g: int(g[2:]))
     own, earlier = gws[-1], gws[0]
     fresh["matchups"][earlier][0]["awayFPts"] = 1234.5

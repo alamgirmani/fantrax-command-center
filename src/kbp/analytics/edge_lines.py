@@ -13,6 +13,7 @@ club_stacks   -- the one pairing whose weekly scores move together is a club's k
 
 import collections
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -86,7 +87,7 @@ def line_decider(state: SeasonState) -> Row | None:
     return {"games": len(rows), "lines": lines, "top": max(lines, key=lambda r: r["share"])["line"]}
 
 
-def _stacks(stats: Mapping[Pid, Mapping], xi: Sequence[Pid]) -> list[Row]:
+def _stacks(stats: Mapping[Pid, Mapping[str, Any]], xi: Sequence[Pid]) -> list[Row]:
     by_club: dict[str, list[str]] = collections.defaultdict(list)
     for pid in xi:
         row = stats.get(pid) or {}

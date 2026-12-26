@@ -1,9 +1,10 @@
 """Next season's auction, played many times: the squad each manager's habits lead to and how far that can be trusted
-(kbp.analytics.auction_room). The odds are checked on the last draft, simulated from what was known before it. Beside it,
-how far a drafted eleven has decided a season."""
+(kbp.analytics.auction_room). The odds are checked on the last draft, simulated from what was known before it. Beside
+it, how far a drafted eleven has decided a season."""
 
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from functools import partial
 from itertools import pairwise
 from typing import Final
 
@@ -14,6 +15,7 @@ from kbp.analytics import (
     auction_room,
     auction_sales,
 )
+from kbp.analytics.auction_base import Base
 from kbp.analytics.auction_worth import CAPS, OUTFIELD
 from kbp.records import Row
 
@@ -31,9 +33,11 @@ def _picks(drafts: Sequence[Row], season: str) -> list[Row]:
     return sorted((d for d in drafts if d["season"] == season), key=lambda d: d["pick"])
 
 
-def _play(players: Sequence[Row], market: Row, table_of: tuple, beta: np.ndarray, times: int) -> list[list[Row]]:
+def _play(
+    players: Sequence[Row], market: Row, seat: Callable[[], auction_room.Table], beta: np.ndarray, times: int
+) -> list[list[Row]]:
     rng = np.random.default_rng(SEED)
-    return [auction_room.auction(rng, players, market, auction_room.seated(*table_of), beta) for _ in range(times)]
+    return [auction_room.auction(rng, players, market, seat(), beta) for _ in range(times)]
 
 
 def _odds(sims: Sequence[Sequence[Row]]) -> dict[str, Row]:
@@ -69,19 +73,24 @@ def trust(odds: Mapping[str, Row], picks: Sequence[Row], size: int) -> Row:
     every manager's likeliest squad they bought, against sharing the same players out blindly."""
     owner = {d["pid"]: d["manager"] for d in picks}
     managers = sorted(set(owner.values()))
-    likeliest = lambda m: sorted(odds, key=lambda p: -odds[p]["by"].get(m, 0.0))[:size]  # noqa: E731
+
+    def likeliest(m: str) -> list[str]:
+        return sorted(odds, key=lambda p: -odds[p]["by"].get(m, 0.0))[:size]
+
     named = [(p, m) for m in managers for p in likeliest(m)]
     return {
         "bands": _bands([(chance, owner.get(p) == m) for p, o in odds.items() for m, chance in o["by"].items()]),
-        "named": len(named), "right": sum(owner.get(p) == m for p, m in named),
+        "named": len(named),
+        "right": sum(owner.get(p) == m for p, m in named),
         "blind": sum(p in owner for p, _ in named) / len(managers),
-    }  # fmt: skip
+    }
 
 
 def squads(odds: Mapping[str, Row], managers: Sequence[str], size: int, budget: float) -> dict[str, list[str]]:
     """One league that fits together: from the dearest down, each player goes to the manager likeliest to win him who
     still has the money and a place."""
-    money, out = dict.fromkeys(managers, budget), {m: [] for m in managers}  # type: ignore[var-annotated]
+    money = dict.fromkeys(managers, budget)
+    out: dict[str, list[str]] = {m: [] for m in managers}
     for pid in sorted(odds, key=lambda p: -odds[p]["price"] * odds[p]["sold"]):
         price = max(1, round(odds[pid]["price"]))
         able = [m for m in managers if len(out[m]) < size and money[m] - price >= size - len(out[m]) - 1]
@@ -94,7 +103,10 @@ def squads(odds: Mapping[str, Row], managers: Sequence[str], size: int, budget: 
 
 def _pulls(lifts: auction_room.Lifts, clubs: set[str]) -> Row:
     """The clubs still in the league and the positions a manager leans towards, strongest first."""
-    lean = lambda table: [k for k, v in sorted(table.items(), key=lambda kv: -kv[1]) if v >= PULL]  # noqa: E731
+
+    def lean(table: Mapping[str, float]) -> list[str]:
+        return [k for k, v in sorted(table.items(), key=lambda kv: -kv[1]) if v >= PULL]
+
     return {
         "clubs": [c for c in lean(lifts["club"]) if c in clubs][:2],
         "pos": [p for p in lean(lifts["pos"]) if p != "G"][:1],
@@ -105,8 +117,14 @@ def _rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]
     """What the simulator needs to say who will bid for a player: how much each pull counts, each manager's lean towards
     clubs and positions, and who owned whom."""
     clubs = {r["club"] for r in rows.values()}
-    lean = lambda lifts: {k: round(v, 3) for k, v in lifts.items()}  # noqa: E731
-    pulls = {m: {"club": lean({k: v for k, v in p["club"].items() if k in clubs}), "pos": lean(p["pos"])} for m, p in table.pulls.items()}  # fmt: skip
+
+    def lean(lifts: Mapping[str, float]) -> dict[str, float]:
+        return {k: round(v, 3) for k, v in lifts.items()}
+
+    pulls = {
+        m: {"club": lean({k: v for k, v in p["club"].items() if k in clubs}), "pos": lean(p["pos"])}
+        for m, p in table.pulls.items()
+    }
     return {
         "beta": beta.tolist(),
         "middling": table.middling,
@@ -186,8 +204,16 @@ def _market(
     return auction_room.surprises(before, drafts, auction_going.learn([*sales, *opening]))
 
 
-def _checked(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims: Sequence[Row], size: int, budget: float, opening: Sequence[Row]) -> Row | None:  # fmt: skip
-    """The last draft simulated from the ones before it, and how the odds came out. None with one draft to learn from."""
+def _checked(
+    before: Mapping[str, Sequence[Row]],
+    drafts: Sequence[Row],
+    claims: Sequence[Row],
+    size: int,
+    budget: float,
+    opening: Sequence[Row],
+) -> Row | None:
+    """The last draft simulated from the ones before it, and how the odds came out. None with one draft to learn
+    from."""
     *earlier, last = sorted(before)
     if not earlier:
         return None
@@ -196,8 +222,8 @@ def _checked(before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims:
     market = _market({s: before[s] for s in earlier}, drafts, budget, opening)
     clubs = {d["pid"]: d["club"] for d in drafts}
     players = [{**r, "club": clubs.get(r["pid"], "")} for r in before[last]]
-    table_of = (drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
-    return {"season": last, **trust(_odds(_play(players, market, table_of, beta, CHECKS)), picks, size)}
+    seat = partial(auction_room.seated, drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
+    return {"season": last, **trust(_odds(_play(players, market, seat, beta, CHECKS)), picks, size)}
 
 
 def _likely(odds: Mapping[str, Row], rows: Mapping[str, Row], table: auction_room.Table) -> list[Row]:
@@ -206,28 +232,42 @@ def _likely(odds: Mapping[str, Row], rows: Mapping[str, Row], table: auction_roo
     clubs = {r["club"] for r in rows.values()}
     out = []
     for m, pids in squads(odds, table.managers, table.size, table.budget).items():
-        core = [{"name": rows[p]["name"], "pos": rows[p]["pos"], "odds": odds[p]["by"].get(m, 0.0)}
-                for p in pids[:CORE]]  # fmt: skip
+        core = [
+            {"name": rows[p]["name"], "pos": rows[p]["pos"], "odds": odds[p]["by"].get(m, 0.0)} for p in pids[:CORE]
+        ]
         out.append({"manager": m, "core": core, "pulls": _pulls(table.pulls[m], clubs)})
     return out
 
 
-def board(base: Row | None, before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], claims: Sequence[Row],
-          averages: Weekly, upcoming: str, budget: float) -> Row | None:  # fmt: skip
+def board(
+    base: Base | None,
+    before: Mapping[str, Sequence[Row]],
+    drafts: Sequence[Row],
+    claims: Sequence[Row],
+    averages: Weekly,
+    upcoming: str,
+    budget: float,
+) -> Row | None:
     """The simulated auction, or None without prices or a past draft to learn from. `base` is auction_base.priced,
     `before` each past draft's players as priced before it, `averages` each season's {manager: points a week}."""
-    if not base or not before:
+    if base is None or not before:
         return None
-    size, weekly, last = base["size"], base["weekly"], max(before)
+    size, weekly, last = base.size, base.weekly, max(before)
     picks = _picks(drafts, last)
     managers = sorted({d["manager"] for d in picks})
     beta = auction_room.learn([c for s in before for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market, players = _market(before, drafts, budget, base["opening"]), _ready(base["rows"])
-    rows, table_of = {r["pid"]: r for r in players}, (drafts, claims, upcoming, managers, size, budget)
-    odds, seasons = _odds(_play(players, market, table_of, beta, SIMS)), after(elevens(drafts, weekly), averages)
+    market, players = _market(before, drafts, budget, base.opening), _ready(base.rows)
+    rows = {r["pid"]: r for r in players}
+    seat = partial(auction_room.seated, drafts, claims, upcoming, managers, size, budget)
+    odds, seasons = _odds(_play(players, market, seat, beta, SIMS)), after(elevens(drafts, weekly), averages)
     return {
-        "season": upcoming, "last": last, "sims": SIMS, "managers": len(managers),
-        "likely": _likely(odds, rows, auction_room.seated(*table_of)), "trust": _checked(before, drafts, claims, size, budget, base["opening"]),
-        "rivals": _rivals(auction_room.seated(*table_of), beta, rows),
-        "seasons": seasons, "carry": carries(seasons),
-    }  # fmt: skip
+        "season": upcoming,
+        "last": last,
+        "sims": SIMS,
+        "managers": len(managers),
+        "likely": _likely(odds, rows, seat()),
+        "trust": _checked(before, drafts, claims, size, budget, base.opening),
+        "rivals": _rivals(seat(), beta, rows),
+        "seasons": seasons,
+        "carry": carries(seasons),
+    }

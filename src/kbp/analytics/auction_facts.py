@@ -1,5 +1,5 @@
-"""Facts of past auctions the pages tell: the prices of each draft, what buys at each price gave, players new to the league,
-keepers, and what each player has gone for."""
+"""Facts of past auctions the pages tell: the prices of each draft, what buys at each price gave, players new to the
+league, keepers, and what each player has gone for."""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -28,25 +28,35 @@ def ladders(drafts: Sequence[Row]) -> list[Row]:
         picks = auction_worth.drafted(drafts, season)
         bids = sorted((d["bid"] for d in picks), reverse=True)
         dear = sorted(picks, key=lambda d: -d["bid"])[:DEAREST]
-        out.append({
-            "season": season, "bids": bids, "curve": auction_going.ladder(bids),
-            "named": float(np.mean([d["pick"] for d in dear])),  # when the dearest came up, on average
-            "cheap": sum(d["bid"] <= auction_curves.DEAR for d in picks if d["pick"] <= FIRST),
-        })  # fmt: skip
+        out.append(
+            {
+                "season": season,
+                "bids": bids,
+                "curve": auction_going.ladder(bids),
+                "named": float(np.mean([d["pick"] for d in dear])),  # when the dearest came up, on average
+                "cheap": sum(d["bid"] <= auction_curves.DEAR for d in picks if d["pick"] <= FIRST),
+            }
+        )
     return [r for r in out if r["curve"]]
 
 
 def _gave(came: Sequence[float], low: int, high: float) -> Row:
-    return {"from": low, "to": None if high == float("inf") else high, "n": len(came),
-            "star": float(np.mean([p >= auction_curves.STAR for p in came])),
-            "poor": float(np.mean([p < auction_grades.STEADY for p in came]))}  # fmt: skip
+    return {
+        "from": low,
+        "to": None if high == float("inf") else high,
+        "n": len(came),
+        "star": float(np.mean([p >= auction_curves.STAR for p in came])),
+        "poor": float(np.mean([p < auction_grades.STEADY for p in came])),
+    }
 
 
 def zones(histories: Mapping[str, Sequence[Row]]) -> list[Row]:
     """What past buys in each of ZONES gave: how many there were, and the shares that gave a star's season and less than
     a steady starter's, missed weeks filled."""
     buys = [(s["bid"], s["filled"]) for mine in histories.values() for s in mine if s["bid"] is not None]
-    held = [([p for bid, p in buys if a <= bid < b], a, b) for a, b in zip(ZONES, (*ZONES[1:], float("inf")), strict=True)]  # fmt: skip
+    held = [
+        ([p for bid, p in buys if a <= bid < b], a, b) for a, b in zip(ZONES, (*ZONES[1:], float("inf")), strict=True)
+    ]
     return [_gave(*zone) for zone in held if zone[0]]
 
 
@@ -56,8 +66,12 @@ def unknown(d: Row, histories: Mapping[str, Sequence[Row]]) -> bool:
 
 
 def _came_good(buys: Sequence[Row]) -> Row:
-    return {"n": len(buys), "beat": sum(b["over"] >= 0 for b in buys), "star": sum(b["filled"] >= auction_curves.STAR for b in buys),
-            "steady": sum(b["filled"] >= auction_grades.STEADY for b in buys)}  # fmt: skip
+    return {
+        "n": len(buys),
+        "beat": sum(b["over"] >= 0 for b in buys),
+        "star": sum(b["filled"] >= auction_curves.STAR for b in buys),
+        "steady": sum(b["filled"] >= auction_grades.STEADY for b in buys),
+    }
 
 
 def _new_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
@@ -65,8 +79,11 @@ def _new_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> 
     usually buys. The first draft is left out: nobody has a season before it."""
     first, model = min(d["season"] for d in drafts), auction_grades.usual_buys(histories)
     came = {(p, s["season"]): s["filled"] for p, mine in histories.items() for s in mine}
-    new = [(d["bid"], came[key]) for d in drafts if d["season"] > first and unknown(d, histories)
-           and (key := (d["pid"], d["season"])) in came]  # fmt: skip
+    new = [
+        (d["bid"], came[key])
+        for d in drafts
+        if d["season"] > first and unknown(d, histories) and (key := (d["pid"], d["season"])) in came
+    ]
     return [{"bid": bid, "filled": gave, "over": gave - auction_curves.usually(model, bid)} for bid, gave in new]
 
 
@@ -78,9 +95,15 @@ def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
     if not buys:
         return None
     low, middle, high = np.percentile([b["bid"] for b in buys], [25, 50, 75]).tolist()
-    return {"low": low, "middle": middle, "high": high, "most": max(b["bid"] for b in buys), **_came_good(buys),
-            "cheap": _came_good([b for b in buys if b["bid"] <= auction_curves.CHEAP]),
-            "dear": _came_good([b for b in buys if b["bid"] > auction_curves.CHEAP])}  # fmt: skip
+    return {
+        "low": low,
+        "middle": middle,
+        "high": high,
+        "most": max(b["bid"] for b in buys),
+        **_came_good(buys),
+        "cheap": _came_good([b for b in buys if b["bid"] <= auction_curves.CHEAP]),
+        "dear": _came_good([b for b in buys if b["bid"] > auction_curves.CHEAP]),
+    }
 
 
 def last_big(drafts: Sequence[Row]) -> dict[str, int]:
@@ -99,15 +122,19 @@ def _told_by_price(buys: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
 
 
 def keepers_bought(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> Row:
-    """What managers did about keepers: how many squads bought none, one, two..., what the ones after a squad's first cost,
-    and how far a keeper's price `tells` his points."""
+    """What managers did about keepers: how many squads bought none, one, two..., what the ones after a squad's first
+    cost, and how far a keeper's price `tells` his points."""
     squads: dict[tuple[str, str], list[Row]] = {(d["season"], d["manager"]): [] for d in drafts}
     keepers = sorted((d for d in drafts if d["pos"] == "G"), key=lambda d: d["pick"])
     for d in keepers:
         squads[d["season"], d["manager"]].append(d)
     counts = Counter(len(held) for held in squads.values())
-    return {"squads": len(squads), "counts": [{"keepers": n, "squads": counts[n]} for n in sorted(counts)],
-            "later": [d["bid"] for held in squads.values() for d in held[1:]], "tells": _told_by_price(keepers, histories)}  # fmt: skip
+    return {
+        "squads": len(squads),
+        "counts": [{"keepers": n, "squads": counts[n]} for n in sorted(counts)],
+        "later": [d["bid"] for held in squads.values() for d in held[1:]],
+        "tells": _told_by_price(keepers, histories),
+    }
 
 
 def bought(drafts: Sequence[Row]) -> dict[str, list[Row]]:

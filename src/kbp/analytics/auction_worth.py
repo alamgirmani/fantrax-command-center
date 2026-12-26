@@ -66,6 +66,7 @@ def finishes(now: Mapping[str, Row], weeks: int, repl: Mapping[str, float]) -> d
 
 
 def left_free(now: Mapping[str, Row], weeks: int, teams: int) -> dict[str, float]:
-    """{position: the points of the best player left free} in a season as it was played, at its pace over a whole one."""
+    """{position: the points of the best player left free} in a season as it was played, at its pace over a whole
+    one."""
     final = {pid: (v["pos"], v["pts"] / weeks * projection.PAST_WEEKS) for pid, v in now.items()}
     return worth(final, teams, 0.0)[1]

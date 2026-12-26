@@ -7,10 +7,10 @@ expected level is his season average pulled back toward the league's: after a do
 part of a manager's true level, so the pull is the share of the spread in managers' averages that is skill rather
 than noise, `n·t² / (n·t² + s²)` with n the weeks played, t the spread of true skill and s the weekly noise, both
 measured from the season's scores (kbp.analytics.skill). When the averages are no more spread than luck alone would
-make them, t is zero and every manager is simulated at the league's level. Every table is then totalled from the current points plus the simulated
-rest, all on the same simulated scores: the real head-to-head (the real pairings), the mean ghost, the median
-ghost and the all-play reference. The answer is a distribution (expected points, an 80% range, the chance of each
-place), not a forecast of one table."""
+make them, t is zero and every manager is simulated at the league's level. Every table is then totalled from the current
+points plus the simulated rest, all on the same simulated scores: the real head-to-head (the real pairings), the mean
+ghost, the median ghost and the all-play reference. The answer is a distribution (expected points, an 80% range, the
+chance of each place), not a forecast of one table."""
 
 from collections.abc import Mapping, Sequence
 

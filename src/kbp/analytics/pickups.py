@@ -1,12 +1,12 @@
 """Free players for the weeks after the next one, and which way of ranking them has worked better.
 
-The wire board ranks free players by the points expected of them next gameweek (kbp.analytics.form_model). A player picked up
-is often kept for longer, so beside it stands what he should give a gameweek over the rest of the season: his rate times
-the share of the weeks he should play, the number of the player forecast (kbp.analytics.player_forecast).
+The wire board ranks free players by the points expected of them next gameweek (kbp.analytics.form_model). A player
+picked up is often kept for longer, so beside it stands what he should give a gameweek over the rest of the season: his
+rate times the share of the weeks he should play, the number of the player forecast (kbp.analytics.player_forecast).
 
 `tested` replays the season: after each past gameweek, the TOP best free players by either number, worked out from the
-weeks up to it only and among the players nobody owned then, and what they went on to give over the AHEAD gameweeks after.
-Those stretches overlap, so neighbouring weeks are not separate proof."""
+weeks up to it only and among the players nobody owned then, and what they went on to give over the AHEAD gameweeks
+after. Those stretches overlap, so neighbouring weeks are not separate proof."""
 
 from collections.abc import Collection, Mapping, Sequence
 from typing import Any, Final
@@ -65,7 +65,9 @@ def _held(state: SeasonState) -> dict[int | None, set[str]]:
     return {gameweek.number(k): {p for s in teams.values() for p in s} for k, teams in state["team_rosters"].items()}
 
 
-def tested(state: SeasonState, w: player_forecast.Weeks, df: pd.DataFrame, past: Sequence[Mapping[str, Row]]) -> Row | None:  # fmt: skip
+def tested(
+    state: SeasonState, w: player_forecast.Weeks, df: pd.DataFrame, past: Sequence[Mapping[str, Row]]
+) -> Row | None:
     """What each ranking's picks went on to give, week by week and on average. None before a week can be judged."""
     held = _held(state)
     weeks = [t for t in range(FIRST, w.last - AHEAD + 1) if held.get(t)]
@@ -74,10 +76,13 @@ def tested(state: SeasonState, w: player_forecast.Weeks, df: pd.DataFrame, past:
     gave = [(t, _gave(w, t, _free(f, held[t]), past)) for t, f in next_week(df, weeks).items()]
     gaps = np.array([g["later"] - g["next"] for _t, g in gave])
     return {
-        "weeks": [{"gw": gameweek.label(t), **g} for t, g in gave], "top": TOP, "ahead": AHEAD,
+        "weeks": [{"gw": gameweek.label(t), **g} for t, g in gave],
+        "top": TOP,
+        "ahead": AHEAD,
         **{k: float(np.mean([g[k] for _t, g in gave])) for k in ("next", "later", "free")},
-        "later_won": int((gaps >= CLOSE).sum()), "next_won": int((gaps <= -CLOSE).sum()),
-    }  # fmt: skip
+        "later_won": int((gaps >= CLOSE).sum()),
+        "next_won": int((gaps <= -CLOSE).sum()),
+    }
 
 
 def board(state: SeasonState, lg: League, expectations: Any, past: Sequence[Mapping[str, Row]]) -> Row | None:

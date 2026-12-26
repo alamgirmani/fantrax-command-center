@@ -12,8 +12,18 @@ WEDNESDAY = date(2026, 12, 23)
 
 
 def _p(pid, pos, exp, slots=None, app3=3, owner="FA"):
-    return {"pid": pid, "name": pid, "team": "ABC", "pos": pos, "exp": exp, "exp_play": exp, "app3": app3,
-            "slots": slots or (pos,), "owner": owner, "clears": None}  # fmt: skip
+    return {
+        "pid": pid,
+        "name": pid,
+        "team": "ABC",
+        "pos": pos,
+        "exp": exp,
+        "exp_play": exp,
+        "app3": app3,
+        "slots": slots or (pos,),
+        "owner": owner,
+        "clears": None,
+    }
 
 
 def _squad():
@@ -136,8 +146,15 @@ def _html(**lock):
 
 
 def test_the_page_prints_a_move_its_deadline_and_a_bid_only_when_there_is_one(season):
-    move = {"add": _p("Ann", "D", 6.0), "drop": _p("Bob", "M", 2.0), "over": ["Cat"], "attack": ["Dan"], "gain": 1.0, "how": "bid",
-            "deadline": "2026-12-24T18:30:00+01:00"}  # fmt: skip
+    move = {
+        "add": _p("Ann", "D", 6.0),
+        "drop": _p("Bob", "M", 2.0),
+        "over": ["Cat"],
+        "attack": ["Dan"],
+        "gain": 1.0,
+        "how": "bid",
+        "deadline": "2026-12-24T18:30:00+01:00",
+    }
     public = _html(moves=[move])
     assert (
         "Thu 24 Dec, 18:30" in public and "starting over Cat. Play Dan in attack." in public and "bid <b>" not in public

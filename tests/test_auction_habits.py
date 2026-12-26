@@ -6,7 +6,16 @@ from kbp.analytics import auction_habits as ah
 
 
 def _pick(season, manager, n, club, bid, pid=None):
-    return {"season": season, "manager": manager, "pick": n, "club": club, "bid": float(bid), "pos": "M", "name": "In Full", "pid": pid or f"{season}{manager}{n}"}  # fmt: skip
+    return {
+        "season": season,
+        "manager": manager,
+        "pick": n,
+        "club": club,
+        "bid": float(bid),
+        "pos": "M",
+        "name": "In Full",
+        "pid": pid or f"{season}{manager}{n}",
+    }
 
 
 def _drafts():
@@ -15,8 +24,10 @@ def _drafts():
     for y, season in enumerate(("s1", "s2", "s3")):
         for k in range(6):
             big = (k + y) % 2 == 0
-            out += [_pick(season, f"m{k}", 10 * i + k, f"C{k}/OLD" if i < 3 else "ALL", b, f"p{k}" if not i else None)
-                    for i, b in enumerate((90, 5, 3, 2) if big else (30, 28, 22, 20))]  # fmt: skip
+            out += [
+                _pick(season, f"m{k}", 10 * i + k, f"C{k}/OLD" if i < 3 else "ALL", b, f"p{k}" if not i else None)
+                for i, b in enumerate((90, 5, 3, 2) if big else (30, 28, 22, 20))
+            ]
     return out
 
 
@@ -38,5 +49,12 @@ def test_nobody_differing_is_no_habit():
 
 
 def test_every_manager_has_a_path_of_their_own():
-    shapes = {"steady": [0.7, 0.65, 0.76], "more": [0.5, 0.6, 0.8], "less": [0.8, 0.7, 0.6], "swings": [0.46, 0.76, 0.46], "mixed": [0.6, 0.8, 0.75], "short": [0.5, 0.9]}  # fmt: skip
+    shapes = {
+        "steady": [0.7, 0.65, 0.76],
+        "more": [0.5, 0.6, 0.8],
+        "less": [0.8, 0.7, 0.6],
+        "swings": [0.46, 0.76, 0.46],
+        "mixed": [0.6, 0.8, 0.75],
+        "short": [0.5, 0.9],
+    }
     assert {k: ah.path(v) for k, v in shapes.items()} == {k: k for k in shapes}
