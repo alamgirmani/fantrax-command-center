@@ -1,6 +1,10 @@
 import re
 
+import pytest
+from jinja2 import UndefinedError
+
 from kbp.paths import DESIGN_CSS
+from kbp.render import charts, jinja_env
 from kbp.render.jinja_env import ENV, dpp, fmt0, money
 
 
@@ -75,3 +79,17 @@ def test_small_print_can_be_read_in_both_themes():
             for surface in ("surface-1", "page-plane"):
                 assert _contrast(colour[ink], colour[surface]) >= 4.5, (ink, surface)
     assert _contrast("#ffffff", re.findall(r"--accent-fill:\s*(#[0-9a-f]{6})", css)[0]) >= 4.5
+
+
+def test_a_field_no_board_has_stops_the_page_instead_of_printing_nothing():
+    for template in ("{{ b.pionts }}", "{% if b.pionts %}x{% endif %}", "{% for r in b.pionts %}x{% endfor %}"):
+        with pytest.raises(UndefinedError, match="pionts"):
+            ENV.from_string(template).render(b={"points": 3})
+    with pytest.raises(KeyError, match="pionts"):
+        charts.bars([{"name": "A", "points": 3}], "name", "pionts", "Points")
+    assert charts.field({"range": None}, "range.low") is None  # a gap in the data is not a mistake
+
+
+def test_a_row_is_found_by_what_it_says_or_is_none():
+    rows = [{"m": "a", "n": 1}, {"m": "b", "n": 2}, {"m": "b", "n": 3}]
+    assert jinja_env.row_with(rows, "m", "b") == rows[1] and jinja_env.row_with(rows, "m", "c") is None

@@ -23,3 +23,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0013](0013-fantraxs-final-record-decides-a-finished-week.md) | Fantrax's final record, when it exists, decides a finished week's score | Accepted |
 | [0014](0014-the-simulator-is-compared-with-python-and-pages-with-an-approved-text.md) | The simulator is compared with the Python it copies, and every page with an approved text | Accepted |
 | [0015](0015-no-check-is-switched-off-in-the-package.md) | No check is switched off in the package: formatter, lint and strict types | Accepted |
+| [0016](0016-a-field-no-board-has-stops-the-build.md) | A field no board has stops the build, in place of a type for every board | Accepted |

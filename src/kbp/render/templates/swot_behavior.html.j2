@@ -79,7 +79,7 @@
 
 {% set ln = edge.lines %}
 {% if ln %}
-{% set top = ln.lines | selectattr("line", "equalto", ln.top) | first %}
+{% set top = ln.lines | row_with("line", ln.top) %}
 <div class="card">
   <h2>Which line decides matches?</h2>
   <p class="card-sub">Each game's official margin split into the points gap at keeper, defence, midfield and attack ({{ ln.games }} games where both stored lineups, after autosubs, reproduce the official scores). <strong>Share</strong> is how much of the difference between winning and losing that line carries; the four add up to about 100%. <strong>{{ top.name }}</strong> carries the most, {{ top.share | pct0 }} (90% interval {{ top.lo | pct0 }} to {{ top.hi | pct0 }}){% if top.won is not none %}, and the side that won that line won the game {{ top.won | pct0 }} of the time{% endif %}. A line with a small share is one where the two sides usually score about the same, so money spent there buys little difference; spend where the gaps are.</p>

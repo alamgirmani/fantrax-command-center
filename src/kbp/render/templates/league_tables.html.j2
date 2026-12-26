@@ -8,28 +8,6 @@
 {% macro line(t) -%}
 <td class="num">{{ t.w }}-{{ t.d }}-{{ t.l }}</td><td class="num">{{ t.pts }}</td><td class="num">#{{ t.rank }} {{ places(t.vsRealRank) }}</td>
 {%- endmacro %}
-{% macro weeks(t, key, shown) -%}
-    <div class="lt-season" data-season="{{ key or this_season }}"{{ '' if shown else ' hidden' }}>
-{% if key %}
-      <p class="card-sub"><strong>{{ key }}, final after {{ t.by_week[-1].gw }}.</strong> {% if t.winners.values() | unique | list | length == 1 %}<b>{{ t.winners.h2h }}</b> won all four tables.{% else %}Won the real table: <b>{{ t.winners.h2h }}</b>; + mean: <b>{{ t.winners.mean }}</b>; + median: <b>{{ t.winners.median }}</b>; all-play: <b>{{ t.winners.allplay }}</b>.{% endif %} Teams are named as they were that season.</p>
-{% endif %}
-    <div class="chip-row lt-picker" role="group" aria-label="Gameweek"{% if not key %} id="ltPicker"{% endif %} style="margin-bottom:10px;">
-{% for w in t.by_week %}
-      <button type="button" class="chip-btn{{ ' on' if loop.last }}" data-gw="{{ w.gw }}" aria-pressed="{{ 'true' if loop.last else 'false' }}">{{ w.gw }}</button>
-{% endfor %}
-    </div>
-{% for w in t.by_week %}
-    <div class="lt-week" id="lt-{{ (key ~ '-') if key }}{{ w.gw }}"{{ '' if loop.last else ' hidden' }}>
-      <p class="card-sub"><strong>After {{ w.gw }}</strong> ({{ loop.index }} gameweek{{ 's' if loop.index > 1 }}, {{ 2 * loop.index }} matches each). This week the mean ghost scored {{ w.ghost.mean | f1 }} and the median ghost {{ w.ghost.median | f1 }}.</p>
-      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th><th class="num" data-sort="desc">{{ w.gw }}<br>score</th><th class="num">vs<br>opponent</th><th class="num">vs<br>mean</th><th class="num">vs<br>median</th><th class="num" data-sort="desc">Real<br>pts</th><th class="num">+ Mean<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th><th class="num">+ Median<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th><th class="num" data-sort="asc">All-play<br>place</th></tr></thead><tbody>
-{% for r in w.rows %}
-<tr{{ (r.manager | user_row(user)) if not key }}><td>{{ r.manager }}</td><td class="num">{{ r.week.score | f1 }}</td><td class="num">{{ result(r.week.real) }}</td><td class="num">{{ result(r.week.mean) }}</td><td class="num">{{ result(r.week.median) }}</td><td class="num">{{ r.h2h.pts }} <span style="color:var(--text-muted);font-size:11px;">(#{{ r.h2h.rank }})</span></td>{{ line(r.mean) }}{{ line(r.median) }}<td class="num">#{{ r.allplay.rank }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-    </div>
-{% endfor %}
-    </div>
-{%- endmacro %}
 <style>
 #tab-leaguetables .pace-hot { color: var(--status-critical); font-weight: 700; }
 #tab-leaguetables .pace-cold { color: var(--status-good); font-weight: 700; }
@@ -37,7 +15,7 @@
 #tab-leaguetables .lt-w { color: var(--status-good); font-weight: 700; }
 #tab-leaguetables .lt-l { color: var(--status-critical); font-weight: 700; }
 #tab-leaguetables .lt-d { color: var(--text-secondary); font-weight: 700; }
-#tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden], #tab-leaguetables .lt-all[hidden], #tab-leaguetables .lt-season[hidden] { display: none; }
+#tab-leaguetables .lt-week[hidden], #tab-leaguetables .lt-proj[hidden], #tab-leaguetables .lt-all[hidden] { display: none; }
 </style>
 <section id="tab-leaguetables" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-leaguetables" tabindex="0" hidden>
 {% if not lt %}
@@ -49,20 +27,23 @@
 
   <div class="card">
     <h2>The tables after any gameweek</h2>
-    <p class="card-sub">Each gameweek every manager plays the real opponent <em>and</em> a ghost that scores the week's mean (or median) of all ten scores, so {{ lt.season_weeks }} gameweeks make {{ 2 * lt.season_weeks }} matches. Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places gained (+) or lost (&minus;) against the real table. Click any heading to sort by it. Pick a gameweek to see the tables as they stood after it, and what each manager did that week{% if past %}; pick a season to see {% for p in past %}{{ p.season }}{{ ' and ' if loop.revindex == 2 else (', ' if not loop.last) }}{% endfor %} from Fantrax's saved scores, every week through the final table{% endif %}.</p>
-{% set race = [] %}{% for m in lt.by_week[-1].rows %}{% set pts = [] %}{% for w in lt.by_week %}{% set r = w.rows | selectattr("manager", "equalto", m.manager) | first %}{% set _ = pts.append((w.gw | replace("GW", "") | int, r.h2h.pts)) %}{% endfor %}{% set _ = race.append({"name": m.manager, "points": pts}) %}{% endfor %}
+    <p class="card-sub">Each gameweek every manager plays the real opponent <em>and</em> a ghost that scores the week's mean (or median) of all ten scores, so {{ lt.season_weeks }} gameweeks make {{ 2 * lt.season_weeks }} matches. Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places gained (+) or lost (&minus;) against the real table. Click any heading to sort by it. Pick a gameweek to see the tables as they stood after it, and what each manager did that week.</p>
+{% set race = [] %}{% for m in lt.by_week[-1].rows %}{% set pts = [] %}{% for w in lt.by_week %}{% set r = w.rows | row_with("manager", m.manager) %}{% set _ = pts.append((w.gw | replace("GW", "") | int, r.h2h.pts)) %}{% endfor %}{% set _ = race.append({"name": m.manager, "points": pts}) %}{% endfor %}
     {{ lines(race, "gameweek", "points", "The race so far, real table", user=user) }}
-{% if past %}
-    <div class="chip-row" role="group" aria-label="Season" id="ltSeason" style="margin-bottom:8px;">
-      <button type="button" class="chip-btn on" data-season="{{ this_season }}" aria-pressed="true">{{ this_season }} (live)</button>
-{% for p in past %}
-      <button type="button" class="chip-btn" data-season="{{ p.season }}" aria-pressed="false">{{ p.season }}</button>
+    <div class="chip-row" role="group" aria-label="Gameweek" id="ltPicker" style="margin-bottom:10px;">
+{% for w in lt.by_week %}
+      <button type="button" class="chip-btn{{ ' on' if loop.last }}" data-gw="{{ w.gw }}" aria-pressed="{{ 'true' if loop.last else 'false' }}">{{ w.gw }}</button>
 {% endfor %}
     </div>
-{% endif %}
-{{ weeks(lt, '', true) }}
-{% for p in past %}
-{{ weeks(p, p.season, false) }}
+{% for w in lt.by_week %}
+    <div class="lt-week" id="lt-{{ w.gw }}"{{ '' if loop.last else ' hidden' }}>
+      <p class="card-sub"><strong>After {{ w.gw }}</strong> ({{ loop.index }} gameweek{{ 's' if loop.index > 1 }}, {{ 2 * loop.index }} matches each). This week the mean ghost scored {{ w.ghost.mean | f1 }} and the median ghost {{ w.ghost.median | f1 }}.</p>
+      <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th><th class="num" data-sort="desc">{{ w.gw }}<br>score</th><th class="num">vs<br>opponent</th><th class="num">vs<br>mean</th><th class="num">vs<br>median</th><th class="num" data-sort="desc">Real<br>pts</th><th class="num">+ Mean<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th><th class="num">+ Median<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th><th class="num" data-sort="asc">All-play<br>place</th></tr></thead><tbody>
+{% for r in w.rows %}
+<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.week.score | f1 }}</td><td class="num">{{ result(r.week.real) }}</td><td class="num">{{ result(r.week.mean) }}</td><td class="num">{{ result(r.week.median) }}</td><td class="num">{{ r.h2h.pts }} <span style="color:var(--text-muted);font-size:11px;">(#{{ r.h2h.rank }})</span></td>{{ line(r.mean) }}{{ line(r.median) }}<td class="num">#{{ r.allplay.rank }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
 {% endfor %}
   </div>
 
@@ -128,7 +109,7 @@
   </div>
 {% else %}
 {% set was = {} %}{% for x in at.renamed %}{% set _ = was.update({x.now: x.was}) %}{% endfor %}
-{% macro who(m) -%}{{ m }}{% if was[m] %} <span style="color:var(--text-muted);font-size:11px;">(was {{ was[m] }})</span>{% endif %}{% if m not in at.active %} <span style="color:var(--text-muted);font-size:11px;">(left)</span>{% endif %}{%- endmacro %}
+{% macro who(m) -%}{{ m }}{% if m in was %} <span style="color:var(--text-muted);font-size:11px;">(was {{ was[m] }})</span>{% endif %}{% if m not in at.active %} <span style="color:var(--text-muted);font-size:11px;">(left)</span>{% endif %}{%- endmacro %}
 {% macro when(x) -%}{{ x.season }} {{ x.gw }}{%- endmacro %}
   <div class="card">
     <h2>The league across every season</h2>
@@ -234,14 +215,12 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
-  root.querySelectorAll('.lt-season').forEach(function(panel){
-    var picker = panel.querySelector('.lt-picker');
-    picker.addEventListener('click', function(e){
-      var btn = e.target.closest('.chip-btn');
-      if (!btn) return;
-      pick(picker, btn);
-      panel.querySelectorAll('.lt-week').forEach(function(p){ p.hidden = !p.id.endsWith('-' + btn.dataset.gw); });
-    });
+  var weeks = root.querySelector('#ltPicker');
+  weeks.addEventListener('click', function(e){
+    var btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    pick(weeks, btn);
+    root.querySelectorAll('.lt-week').forEach(function(p){ p.hidden = (p.id !== 'lt-' + btn.dataset.gw); });
   });
   var views = root.querySelector('#ltAllPicker');
   if (views) views.addEventListener('click', function(e){
@@ -249,13 +228,6 @@
     if (!btn) return;
     pick(views, btn);
     root.querySelectorAll('.lt-all').forEach(function(p){ p.hidden = (p.id !== 'lta-' + btn.dataset.view); });
-  });
-  var seasons = root.querySelector('#ltSeason');
-  if (seasons) seasons.addEventListener('click', function(e){
-    var btn = e.target.closest('.chip-btn');
-    if (!btn) return;
-    pick(seasons, btn);
-    root.querySelectorAll('.lt-season').forEach(function(p){ p.hidden = (p.dataset.season !== btn.dataset.season); });
   });
   var proj = root.querySelector('#ltProjPicker');
   if (proj) proj.addEventListener('click', function(e){
