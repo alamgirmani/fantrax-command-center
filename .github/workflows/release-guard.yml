@@ -1,8 +1,8 @@
 name: release guard
 
-# The private repo's plan has no branch protection, so the release rules are checked here instead (CONTRIBUTING.md,
-# Branches): a pull request into main comes from dev, and lands as a merge commit, never a squash. A squashed release
-# cuts main off from dev's history and the next release conflicts. This cannot stop the click; it fails loudly after.
+# A release is dev merged into main with a merge commit (CONTRIBUTING.md, Branches). GitHub's rules for main ask for a
+# merge commit, green CI and this check; that the pull request comes from dev is what only this check knows. A squashed
+# release would cut main off from dev's history, and the next one would conflict.
 
 on:
   pull_request:
