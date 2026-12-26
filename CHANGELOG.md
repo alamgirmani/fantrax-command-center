@@ -7,7 +7,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Tests
-- Every board is pinned by a golden file (16 of 25 were not), and both backtests are tested for look-ahead.
+- Every board is pinned by a golden file (16 of 25 were not), and the matchup, season, player and Premier League
+  backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
 - **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.

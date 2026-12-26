@@ -102,3 +102,11 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
     html = tab.build_page(season, board_data)
     assert all(r["name"] in html for r in table) and "Clean sheet" in html
     assert "Needs five weeks" in tab.build_page(season, {"premier": None})
+
+
+def test_a_week_is_forecast_without_a_look_at_it_or_anything_after():
+    games = _season(10)
+    rewritten = [{**g, "hg": g["ag"] + 3, "ag": g["hg"]} if g["gw"] >= 6 else g for g in games]
+    honest, changed = (pl._week_test(played, CLUBS, 6) for played in (games, rewritten))
+    assert [r["said"] for r in changed] == [r["said"] for r in honest]
+    assert [r["ours"] for r in changed] != [r["ours"] for r in honest]  # the rewrite did reach the results
