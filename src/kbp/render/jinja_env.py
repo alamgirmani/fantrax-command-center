@@ -66,6 +66,11 @@ def row_with(rows: Iterable[Mapping[str, Any]], key: str, value: Any) -> Mapping
     return next((r for r in rows if r[key] == value), None)
 
 
+def having(rows: Iterable[Mapping[str, Any]], key: str, value: Any) -> list[Mapping[str, Any]]:
+    """The rows whose list under `key` holds `value`."""
+    return [r for r in rows if value in r[key]]
+
+
 def when(iso: str) -> str:
     """A deadline as the page says it: "Wed 23 Dec, 18:30" (English whatever the computer's language)."""
     t = datetime.fromisoformat(iso)
@@ -102,6 +107,7 @@ def make_env() -> Environment:
         pos_badge=pos_badge,
         when=when,
         row_with=row_with,
+        having=having,
     )
     env.globals.update(
         {

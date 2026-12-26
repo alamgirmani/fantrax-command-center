@@ -21,6 +21,7 @@ def _cases(n=300, heard=0.6, seed=0):
                 "bid": bid,
                 "games": 38,
                 "grade": "fair",
+                "low": False,
                 "fair": max(bid * 0.9, 1.0),
             }
         )
@@ -33,7 +34,7 @@ def model():
 
 
 def _player(margin, fair, grade="fair", games=38):
-    return {"margin": margin, "fair": fair, "grade": grade, "games": games}
+    return {"margin": margin, "fair": fair, "grade": grade, "low": False, "games": games}
 
 
 def test_a_ladder_goes_from_the_best_colour_to_the_worst_as_the_price_rises(model):
@@ -64,7 +65,15 @@ def test_what_the_room_pays_is_news_about_the_player(model):
 def test_the_margin_of_error_grows_with_the_games_on_file_and_everybody_counts():
     rng = np.random.default_rng(3)
     never = [
-        {"margin": m, "finish": 0.6 * m + rng.normal(0, 4), "bid": 0, "games": 2, "grade": "unproven", "fair": 1.0}
+        {
+            "margin": m,
+            "finish": 0.6 * m + rng.normal(0, 4),
+            "bid": 0,
+            "games": 2,
+            "grade": "unproven",
+            "low": False,
+            "fair": 1.0,
+        }
         for m in rng.normal(-60, 20, 200)
     ]
     model = al.learn([*_cases(), *never], 5.0)
@@ -81,3 +90,9 @@ def test_past_buys_are_coloured_by_the_other_drafts_only():
     told = al.tested({"a": _cases(seed=1), "b": _cases(seed=2)}, 5.0)
     assert sum(r["n"] for r in told) == 600 and told[0]["beat"] > told[-1]["beat"]
     assert al.tested({"a": _cases()}, 5.0) == []
+
+
+def test_a_player_who_was_low_three_seasons_running_is_red_at_any_price(model):
+    ladder = al.bands({**_player(300, 400.0, "epic"), "low": True}, model, LIMITS)
+    assert ladder == [("risk", None)] and al.level(ladder, 1) == "risk" and al.good_to(ladder) == 0
+    assert al.rules()["low"] == {"points": 6.0, "seasons": 3}

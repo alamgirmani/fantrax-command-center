@@ -33,9 +33,9 @@ F
 All 179
 Epic find 16
 Right price 81
-Small doubt 66
+Small doubt 62
 Warning 16
-At your risk 0
+At your risk 4
 Unknown 182
 | | Player | Likeliest | Now | Went for | Pick 10 | Pick 60 | Pick 120 | Worth up to | Points | Grade | Career | Seasons | To know
 | + | Erling Haaland F MCI | $413 | $430 | $465, $315, $400 | $382 | — | — | $452$489$574$575+ | 9.7 | epic | holding 13.0 → 13.6 → 13.9 | 2024-25 11.6, 2025-26 13.0, 2026-27 13.9 |
@@ -121,9 +121,9 @@ F
 All 136
 Epic find 11
 Right price 85
-Small doubt 37
+Small doubt 33
 Warning 3
-At your risk 0
+At your risk 4
 Unknown 182
 | | Player | Likeliest | Now | Went for | Pick 60 | Pick 120 | Worth up to | Points | Grade | Career | Seasons | To know
 | + | Pascal Gross M BHA | $93 | $111 | $39 | $91 | $38 | $385$422$507$508+ | 9.4 | steady | too few seasons 10.9 → 14.7 | 2025-26 8.2, 2026-27 14.7 | his price is up about $146 on what he last cost

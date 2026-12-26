@@ -35,6 +35,7 @@ from kbp.analytics import (
     pickups,
     player_forecast,
     player_form,
+    player_labels,
     premier,
     premier_what_if,
     projection,
@@ -88,14 +89,17 @@ def _projection(s: Season) -> Row | None:
 
 def _player_forecast(s: Season) -> Row | None:
     """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster
-    pull."""
-    return player_forecast.board(
-        s.state,
-        _past_lines(),
-        player_form.owners(loaders.load_wire_snapshot(), s.league),
-        loaders.load_scoring_rules(),
-        s.league.season_gws,
-        s.league.departed,
+    pull and who has been lucky, is underrated or is steady (kbp.analytics.player_labels)."""
+    rules = loaders.load_scoring_rules()
+    held = player_form.owners(loaders.load_wire_snapshot(), s.league)
+    forecast = player_forecast.board(s.state, _past_lines(), held, rules, s.league.season_gws, s.league.departed)
+    return player_labels.board(
+        forecast,
+        [stat_signals.snapshot(w["stats"]) for w in s.state["player_weeks"]],
+        [(season, loaders.load_season_categories(code)) for season, code in loaders.past_seasons().items()],
+        SEASON,
+        {d["pid"]: d["bid"] for d in loaders.load_drafts(s.league) if d["season"] == SEASON},
+        rules,
     )
 
 
@@ -376,9 +380,9 @@ BOARDS = {
         ),
         Board(
             "player_forecast",
-            "kbp.analytics.player_forecast",
+            "kbp.analytics.player_labels",
             _player_forecast,
-            (PAST_STATS, *PULLS),
+            (PAST_STATS, "data/reference/drafts_*.csv", *PULLS),
         ),
         Board(
             "player_form",

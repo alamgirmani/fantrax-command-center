@@ -4,12 +4,16 @@
     <div class="flex-row players-pick" data-first="{{ first }}" style="margin-bottom:10px;">
       <div class="chip-row" role="group" aria-label="Whose players">{% for key, label in [("all", "Everybody"), ("mine", "Yours"), ("wire", "Free")] %}<button type="button" class="chip-btn" data-who="{{ key }}">{{ label }}</button>{% endfor %}</div>
       <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"), ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn" data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
+      <div class="chip-row" role="group" aria-label="Label">{% for key in [""] + pf.labels | list %}<button type="button" class="chip-btn" data-label="{{ key }}">{{ key | capitalize or "Any label" }}</button>{% endfor %}</div>
       <input class="text-input" type="search" placeholder="Find a player, club or manager" aria-label="Find a player, club or manager" style="width:220px;">
       <span class="card-sub" aria-live="polite" style="margin:0;"></span>
     </div>
 {% endmacro %}
-{% macro row(r) %}<tr data-who="{{ "mine" if r.owner == user else ("wire" if r.owner == "wire" else "") }}" data-pos="{{ r.pos }}" data-owner="{{ r.owner }}"{{ r.owner | user_row(user) }}><td class="who">{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }} {{ r.team }}</span></td>{% endmacro %}
+{% macro row(r) %}<tr data-who="{{ "mine" if r.owner == user else ("wire" if r.owner == "wire" else "") }}" data-pos="{{ r.pos }}" data-owner="{{ r.owner }}" data-labels="{{ r.labels | join(" ") }}"{{ r.owner | user_row(user) }}><td class="who">{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }} {{ r.team }}</span>{% for k in r.labels %} <span class="player-label label-{{ k }}" title="{{ pf.labels[k] }}">{{ k | capitalize }}</span>{% endfor %}</td>{% endmacro %}
+{% macro people(rows, luck=true) %}{% for r in rows %}<b>{{ r.name }}</b>{% if luck %} ({{ r.ppg | f1 }}, {{ r.fair | f1 }} without it){% endif %}{{ " and " if loop.revindex == 2 else (", " if not loop.last) }}{% endfor %}{% endmacro %}
 {% if pf %}
+<style>.player-label { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 7px; border: 1px solid var(--text-muted); border-radius: 9px; color: var(--text-secondary); white-space: nowrap; }
+.label-underrated { border-color: #0a7a35; background: rgba(10,122,53,.14); } .label-lucky { border-color: #c79000; background: rgba(255,194,31,.20); } .label-steady { border-color: #2a78d6; background: rgba(42,120,214,.14); }</style>
 {% set mine = pf.players | selectattr("owner", "equalto", user) | list %}
 {% set weak = mine | selectattr("worse", "ge", 0.5) | sort(attribute="worse", reverse=true) %}
 {% set place = pf.squads | map(attribute="manager") | list %}
@@ -17,14 +21,31 @@
   <h2>The player forecast</h2>
   <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;"><b>{{ pf.players[0].name }}</b> is heading for {{ pf.players[0].final | fmt0 }} points, <b>{{ pf.players[1].name }}</b> for {{ pf.players[1].final | fmt0 }}.{% if user in place %} From here your best eleven is worth <b>{{ (pf.squads | row_with("manager", user)).week | f1 }} points a gameweek</b>, number {{ place.index(user) + 1 }} of {{ place | length }}.{% endif %}{% if weak %} A free player would more likely than not outscore {% for r in weak %}{{ r.name }} ({{ r.worse | pct0 }}){{ " and " if loop.revindex == 2 else (", " if not loop.last) }}{% endfor %} over the rest of the season.{% endif %}</p>
   <p class="card-sub">Points still to come are a player&rsquo;s <b>rate</b> (this season, a little of the last two, and his position&rsquo;s average while games are few) times the share of the {{ pf.left }} gameweeks left he should <b>play</b> (mostly his recent weeks). Each season is played out {{ "{:,}".format(pf.sims) }} times for the ranges, which are then stretched or tightened to what past forecasts of players like him needed. It cannot see injury news, transfers or a new manager: check those before you act on it.</p>
+{% set free = pf.players | selectattr("owner", "equalto", "wire") | list %}
+{% set lucky, bargains, calm = mine | having("labels", "lucky") | sort(attribute="luck", reverse=true), free | having("labels", "underrated") | sort(attribute="fair", reverse=true), mine | having("labels", "steady") %}
+{% set t = pf.labels_tested %}
+  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;"><b>Luck</b> is points a game from goals and assists beyond what a player&rsquo;s shots on target and key passes usually bring.{% if lucky %} On your team {{ people(lucky) }} {{ "has" if lucky | length == 1 else "have" }} had it, so expect less from here: a good time to trade.{% endif %}{% if bargains %} Free and <b>underrated</b>: {{ people(bargains) }}.{% endif %}{% if calm %} Your <b>steady</b> ones: {{ people(calm, false) }}.{% endif %}</p>
+  <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">What the labels mean, and how they have held</summary>
+  <p class="card-sub">{% for k, says in pf.labels.items() %}<span class="player-label label-{{ k }}">{{ k | capitalize }}</span> {{ says }}{{ "." if loop.last else "; " }}{% endfor %} Each goes to a fifth of the outfield players at most; Steady and Underrated only to somebody who gives more than a free player. Cheap is ${{ pf.cheap }} or less at the auction.</p>
+{% if t.luck %}
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>From one stretch to the next</th><th class="num">Players</th><th class="num">Luckiest fifth,<br>points a game</th><th class="num">Unluckiest fifth,<br>points a game</th></tr></thead><tbody>
+{% for r in t.luck %}
+<tr><td>{{ r.name }}</td><td class="num">{{ r.players }}</td><td class="num"><b>{{ r.lucky | signed1 }}</b></td><td class="num"><b>{{ r.unlucky | signed1 }}</b></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if t.steady is not none %}
+  <p class="card-sub" style="margin-top:8px;"><b>Steady</b> is a weaker sign: of the steadiest fifth in the first half of this season so far, {{ t.steady | pct0 }} were steadier than the middle player in the second. It would be 50% if it meant nothing.</p>
+{% endif %}
+  </details>
   <div class="ch-two">
   {{ ranges(pf.players[:20], "name", "low", "final", "high", "The twenty heading highest: final points; the dark band holds half the time, the pale one four times in five (the mark is today)", now="points", likely=("likely_low", "likely_high")) }}
   {{ bars(pf.squads, "manager", "week", "Each squad's best eleven from here, points a gameweek", user=user) }}
   </div>
 {{ filters("all") }}
-  <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th class="num">Points<br>now</th><th class="num">A game</th><th class="num">Last {{ pf.form_weeks }}<br>weeks</th><th class="num">Rate<br>from here</th><th class="num">Plays</th><th class="num">Final<br>points</th><th class="num">Half the<br>time</th><th class="num">Four times<br>in five</th><th class="num">Top {{ pf.top }}<br>scorer</th><th class="num">Worse than a<br>free player</th></tr></thead><tbody>
+  <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th class="num">Points<br>now</th><th class="num">A game</th><th class="num">Without<br>luck</th><th class="num">Last {{ pf.form_weeks }}<br>weeks</th><th class="num">Rate<br>from here</th><th class="num">Plays</th><th class="num">Final<br>points</th><th class="num">Half the<br>time</th><th class="num">Four times<br>in five</th><th class="num">Top {{ pf.top }}<br>scorer</th><th class="num">Worse than a<br>free player</th></tr></thead><tbody>
 {% for r in pf.players %}
-{{ row(r) }}<td>{{ r.owner }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.ppg | f1 }}</td><td class="num">{{ r.form | f1 }}</td><td class="num">{{ r.rate | f1 }}</td><td class="num">{{ r.plays | pct0 }}</td><td class="num"><b>{{ r.final | fmt0 }}</b></td><td class="num"><b>{{ r.likely_low | fmt0 }}&ndash;{{ r.likely_high | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}</td><td class="num"{{ wash(-r.worse) }}>{{ r.worse | pct0 }}</td></tr>
+{{ row(r) }}<td>{{ r.owner }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.ppg | f1 }}</td><td class="num">{% if r.luck is none %}&mdash;{% else %}{{ r.fair | f1 }}{% endif %}</td><td class="num">{{ r.form | f1 }}</td><td class="num">{{ r.rate | f1 }}</td><td class="num">{{ r.plays | pct0 }}</td><td class="num"><b>{{ r.final | fmt0 }}</b></td><td class="num"><b>{{ r.likely_low | fmt0 }}&ndash;{{ r.likely_high | fmt0 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td><td class="num"{{ wash(r.top) }}>{{ r.top | pct0 }}</td><td class="num"{{ wash(-r.worse) }}>{{ r.worse | pct0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
   <p class="card-sub" style="margin-top:8px;">Everybody on a team, and the best {{ pf.players | selectattr("owner", "equalto", "wire") | list | length }} free players. <b>A free player</b> is the average of the best three nobody owns at his position:{% for p, name in [("G", "keepers"), ("D", "defenders"), ("M", "midfielders"), ("F", "forwards")] if pf.free[p] %} {{ name }} {{ pf.free[p].week | f1 }} a gameweek ({{ pf.free[p].names | join(", ") }}){{ ";" if not loop.last else "." }}{% endfor %}</p>
@@ -39,11 +60,11 @@
   <h2>What each player lives off, and where he struggles</h2>
   <p class="card-sub">Points from tackles, key passes, shots and the like come back week after week; goals, assists and clean sheets come and go. A player far to the right earns his points steadily. One who sits high but to the left lives on moments, and may cool.</p>
   {{ scatter(mine | selectattr("scores"), "name", "steady", "events", "steady points a game", "points a game from goals, assists and clean sheets", "Your outfield players", middle=((pf.players | selectattr("scores") | map(attribute="steady") | sum) / (pf.players | selectattr("scores") | list | length), (pf.players | selectattr("scores") | map(attribute="events") | sum) / (pf.players | selectattr("scores") | list | length)), corners=["Lives on moments", "Does both", "Gives little", "Steady worker"]) }}
-  <p class="card-sub">The dashed lines are the average of the players listed. In the table each number is a player&rsquo;s place at his own position, 1 the best, blue where he is well above it and red where he is well below. Under each heading is how well his odd weeks tell his even weeks (1 = perfectly, 0 = not at all). <b>Goals over shots</b> is how many more goals he has than his shots on target usually bring: a big number is often luck. Outfield players with {{ pf.min_rated }}+ games.</p>
+  <p class="card-sub">The dashed lines are the average of the players listed. In the table each number is a player&rsquo;s place at his own position, 1 the best, blue where he is well above it and red where he is well below. Under each heading is how well his odd weeks tell his even weeks (1 = perfectly, 0 = not at all). Outfield players with {{ pf.min_rated }}+ games.</p>
 {{ filters("mine") }}
-  <div style="overflow:auto;max-height:620px;"><table class="data-table heads"><thead><tr><th>Player</th>{% for m in pf.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th class="num">Goals over shots</th><th style="min-width:210px;">In short</th></tr></thead><tbody>
+  <div style="overflow:auto;max-height:620px;"><table class="data-table heads"><thead><tr><th>Player</th>{% for m in pf.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th style="min-width:210px;">In short</th></tr></thead><tbody>
 {% for r in pf.players if r.scores %}
-{{ row(r) }}{% for m in pf.measures %}<td class="num"{{ wash(r.scores[m.key], 2.5) }}>{{ r.places[m.key] }}</td>{% endfor %}<td class="num">{{ r.luck | signed1 }}</td><td style="font-size:12px;font-weight:400;">{% if r.good %}<b>Good:</b> {{ r.good[:3] | join(", ") | lower }}. {% endif %}{% if r.bad %}<b>Struggles:</b> {{ r.bad[:3] | join(", ") | lower }}. {% endif %}{% if r.flags %}<b>Note:</b> {{ r.flags | join(", ") }}.{% endif %}{% if not (r.good or r.bad or r.flags) %}Average across the board.{% endif %}</td></tr>
+{{ row(r) }}{% for m in pf.measures %}<td class="num"{{ wash(r.scores[m.key], 2.5) }}>{{ r.places[m.key] }}</td>{% endfor %}<td style="font-size:12px;font-weight:400;">{% if r.good %}<b>Good:</b> {{ r.good[:3] | join(", ") | lower }}. {% endif %}{% if r.bad %}<b>Struggles:</b> {{ r.bad[:3] | join(", ") | lower }}. {% endif %}{% if not (r.good or r.bad) %}Average across the board.{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
 </div>
@@ -53,18 +74,21 @@
 <script>
 // Each table shows the players its own buttons and search box ask for.
 document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function(bar){
-  var picked = {who: bar.dataset.first, pos: ''}, find = bar.querySelector('input'), said = bar.querySelector('span');
+  var picked = {who: bar.dataset.first, pos: '', label: ''}, find = bar.querySelector('input'), said = bar.querySelector('span');
   var rows = Array.prototype.slice.call(bar.closest('.card').querySelectorAll('tbody tr[data-pos]'));
+  var kinds = ['who', 'pos', 'label'];
+  function kind(b){ return kinds.find(function(k){ return b.dataset[k] !== undefined; }); }
   function draw(){
     var words = find.value.trim().toLowerCase(), n = 0;
     rows.forEach(function(r){
       var show = (picked.who === 'all' || r.dataset.who === picked.who) && (!picked.pos || r.dataset.pos === picked.pos) &&
+        (!picked.label || r.dataset.labels.split(' ').includes(picked.label)) &&
         (!words || (r.cells[0].textContent + ' ' + r.dataset.owner).toLowerCase().includes(words));
       r.hidden = !show;
       n += show;
     });
     bar.querySelectorAll('.chip-btn').forEach(function(b){
-      var on = b.dataset.who !== undefined ? b.dataset.who === picked.who : b.dataset.pos === picked.pos;
+      var on = b.dataset[kind(b)] === picked[kind(b)];
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -73,7 +97,7 @@ document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function(bar){
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.chip-btn');
     if (!b) return;
-    if (b.dataset.who !== undefined) picked.who = b.dataset.who; else picked.pos = b.dataset.pos;
+    picked[kind(b)] = b.dataset[kind(b)];
     draw();
   });
   find.addEventListener('input', draw);

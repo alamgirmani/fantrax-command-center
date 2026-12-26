@@ -1,4 +1,5 @@
 {
+  "cheap": 25,
   "forecast": 390,
   "form_weeks": 4,
   "free": {
@@ -36,7 +37,41 @@
     }
   },
   "half_life": 3.0,
+  "labels": {
+    "lucky": "goals and assists beyond what his chances usually bring; expect fewer points",
+    "steady": "his weeks lie close together for the points he gives",
+    "underrated": "fewer goals and assists than his chances usually bring, and free or bought cheaply; expect more"
+  },
+  "labels_tested": {
+    "luck": [
+      {
+        "lucky": -0.8834367650061364,
+        "name": "2025-26 to 2026-27",
+        "players": 180,
+        "unlucky": 1.0281840234290798
+      },
+      {
+        "lucky": -3.6478448275862068,
+        "name": "GW1-4 to GW5-9",
+        "players": 143,
+        "unlucky": 1.775
+      }
+    ],
+    "steady": 0.4827586206896552
+  },
   "left": 29,
+  "lucky": {
+    "entries": 51,
+    "kept": {
+      "0": "0326x",
+      "12": "052ca",
+      "25": "066r9",
+      "37": "06p6j",
+      "50": "0794d"
+    },
+    "sum": 0.0,
+    "sum_of_sizes": 0.0
+  },
   "measures": [
     {
       "key": "created",
@@ -99,10 +134,8 @@
           "F"
         ],
         "events": 8.333333333333334,
+        "fair": 11.873725566595233,
         "final": 479.4027894736842,
-        "flags": [
-          "hot finisher"
-        ],
         "form": 14.375,
         "good": [
           "Goals",
@@ -110,7 +143,11 @@
           "Clearances"
         ],
         "gp": 9,
-        "luck": 3.230769230769231,
+        "labels": [
+          "lucky",
+          "steady"
+        ],
+        "luck": 2.2929411000714337,
         "name": "Erling Haaland",
         "owner": "Sutta_Vada_London",
         "pid": "061vq",
@@ -152,11 +189,13 @@
         "eligible": [
           "G"
         ],
+        "fair": 6.277777777777778,
         "final": 214.753,
-        "flags": [],
         "form": 6.75,
         "good": [],
         "gp": 9,
+        "labels": [],
+        "luck": null,
         "name": "Lukas Hornicek",
         "owner": "wire",
         "pid": "0788g",
@@ -176,12 +215,13 @@
           "D"
         ],
         "events": 3.25,
+        "fair": 8.75,
         "final": 158.73845854488445,
-        "flags": [],
         "form": 6.75,
         "good": [],
         "gp": 4,
-        "luck": 0.2549019607843137,
+        "labels": [],
+        "luck": null,
         "name": "Stephen Mfuni",
         "owner": "TrustTheProcessFC",
         "pid": "06nbu",
@@ -202,12 +242,13 @@
           "M"
         ],
         "events": 0.0,
+        "fair": 0.8333333333333334,
         "final": 57.88999999999999,
-        "flags": [],
         "form": 0.8333333333333334,
         "good": [],
         "gp": 3,
-        "luck": 0.0,
+        "labels": [],
+        "luck": null,
         "name": "Leon Goretzka",
         "owner": "Masters xi",
         "pid": "0792z",
@@ -229,17 +270,18 @@
           "F"
         ],
         "events": 3.2857142857142856,
+        "fair": 12.853110400786822,
         "final": 286.62635081123074,
-        "flags": [
-          "creating without assists"
-        ],
         "form": 5.25,
         "good": [
           "Shots on target",
           "Goals"
         ],
         "gp": 7,
-        "luck": 0.012658227848101333,
+        "labels": [
+          "steady"
+        ],
+        "luck": -0.9959675436439636,
         "name": "Bukayo Saka",
         "owner": "Pontifex \u269c\ufe0f",
         "pid": "04y92",
@@ -277,8 +319,8 @@
         "week": 7.0215983038355425
       }
     },
-    "sum": 159037.87769647062,
-    "sum_of_sizes": 160557.01445235877
+    "sum": 160725.6436444865,
+    "sum_of_sizes": 162302.25459718378
   },
   "sims": 4000,
   "squads": [

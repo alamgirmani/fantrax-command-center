@@ -6,6 +6,18 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Added
+- **Lucky, Underrated and Steady** (Players): labels on the player forecast, with buttons to list each, and what every player
+  gives without his luck with goals and assists. Every build tests them on the seasons on file and the halves of this one.
+
+### Changed
+- **The wire board starts with its answer** (Players): whom to pick up, whom to drop for him, what your best eleven gains next
+  week and over the rest of the season, and by when, with his labels; two others to take instead. How it is made is folded
+  away below. The bar chart of the table is gone.
+- **Red at any price** (Draft Room, Auction): a player under 6 points a game in each of his last three seasons is At your risk
+  even at $1, and the guide says why. 57 of these 73 players had shown Small doubt.
+- "What each player lives off" no longer lists goals over shots and finishing notes: the luck above says it in points.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

@@ -6,16 +6,20 @@ rate times the share of the weeks he should play, the number of the player forec
 
 `tested` replays the season: after each past gameweek, the TOP best free players by either number, worked out from the
 weeks up to it only and among the players nobody owned then, and what they went on to give over the AHEAD gameweeks
-after. Those stretches overlap, so neighbouring weeks are not separate proof."""
+after. Those stretches overlap, so neighbouring weeks are not separate proof.
+
+`picks` is the answer in short: the free players who would lift the user's best eleven most, by whichever number has
+picked better so far, each with whom to drop for him and by when to ask."""
 
 from collections.abc import Collection, Mapping, Sequence
+from datetime import date
 from typing import Any, Final
 
 import numpy as np
 import pandas as pd
 
 from kbp import gameweek
-from kbp.analytics import form_model, player_forecast, wire_board
+from kbp.analytics import before_lock, form_model, player_forecast, wire_board
 from kbp.analytics.form_data import weekly_rows
 from kbp.league import League
 from kbp.records import Row, SeasonState
@@ -24,6 +28,12 @@ FIRST: Final = 5  # the first gameweek replayed: the form model tunes on past we
 AHEAD: Final = 4  # gameweeks a pickup is judged over
 TOP: Final = 3  # free players taken by each ranking
 CLOSE: Final = 0.05  # points a gameweek; nearer than this the two rankings tie
+SHOWN: Final = 3  # players recommended
+VERDICTS: Final = {  # what a pickup is good for: (next gameweek, the weeks after)
+    (True, True): "pick up",
+    (False, True): "one to keep",
+    (True, False): "next week only",
+}
 
 
 def weeks_after(w: player_forecast.Weeks, through: int, past: Sequence[Mapping[str, Row]]) -> pd.Series:
@@ -85,11 +95,67 @@ def tested(
     }
 
 
+def _over_the_season(rows: Sequence[Row], later: Mapping[str, float]) -> list[Row]:
+    """The same players, worth what they should give a gameweek over the rest of the season."""
+    return [{**r, "exp": later.get(r["pid"])} for r in rows]
+
+
+def _to_drop(me: Sequence[Row], needed: set[str], later: Mapping[str, float]) -> Row | None:
+    """The outfielder of the user's who should give least from here, among those no best eleven needs. Whoever has
+    hardly played of late is left alone: he may be injured, and the bench can hold him."""
+    spare = [
+        r for r in me if r["pos"] in wire_board.MAXPOS and r["pid"] not in needed and r["app3"] >= wire_board.MIN_LATELY
+    ]
+    worst = min(spare, key=lambda r: later.get(r["pid"], 0.0), default=None)
+    return worst and {
+        "name": worst["name"],
+        "pos": worst["pos"],
+        "expected": worst["exp"],
+        "later": later.get(worst["pid"]),
+    }
+
+
+def picks(d: Row, later: Mapping[str, float], by: str) -> list[Row]:
+    """The SHOWN free players who lift the user's best eleven most, each on his own, the best first `by` one of the two
+    numbers ("next" or "later"). Nobody who adds less than MIN_GAIN by both."""
+    me, pool = d["me"], wire_board.candidates(d["rows"])
+    ahead = _over_the_season(me, later)
+    now, then = wire_board.best_xi(me)[0], wire_board.best_xi(ahead)[0]
+    today = date.fromisoformat(wire_board.file_date(d["wire_file"]))
+    out = []
+    for r in pool:
+        total, xi = wire_board.best_xi([*me, r])
+        season, eleven = wire_board.best_xi([*ahead, *_over_the_season([r], later)])
+        gain = {"next": total - now, "later": season - then}
+        verdict = VERDICTS.get((gain["next"] >= wire_board.MIN_GAIN, gain["later"] >= wire_board.MIN_GAIN))
+        if verdict is None:
+            continue
+        out.append(
+            {
+                **{k: r[k] for k in ("pid", "name", "pos", "team")},
+                "pool": r["owner"],
+                "by": before_lock.next_clear(r["owner"], r["clears"], today).isoformat(),
+                "verdict": verdict,
+                "gain": gain,
+                "expected": r["exp"],
+                "later": later[r["pid"]],
+                "drop": _to_drop(me, {x["pid"] for x in (*xi, *eleven)}, later),
+            }
+        )
+    other = "next" if by == "later" else "later"
+    return sorted(out, key=lambda p: (-p["gain"][by], -p["gain"][other]))[:SHOWN]
+
+
 def board(state: SeasonState, lg: League, expectations: Any, past: Sequence[Mapping[str, Row]]) -> Row | None:
     """The wire board with the weeks after beside next week, and the two rankings put to the test."""
     if not state.get("player_weeks"):
         return None
     df = weekly_rows(state)
     w = player_forecast.Weeks(df)
-    told = wire_board.board(state, lg, expectations, weeks_after(w, w.last, past).to_dict())
-    return {**told, "rankings": tested(state, w, form_model.prepared(df), past)} if told else None
+    later = weeks_after(w, w.last, past).to_dict()
+    told, d = wire_board.board(state, lg, expectations, later), wire_board.compute(state, lg, expectations)
+    if told is None or d is None:
+        return None
+    rankings = tested(state, w, form_model.prepared(df), past)
+    by = "next" if rankings and rankings["next"] > rankings["later"] else "later"
+    return {**told, "rankings": rankings, "picks": picks(d, later, by), "picked_by": by}

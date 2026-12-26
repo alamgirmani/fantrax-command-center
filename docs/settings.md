@@ -47,6 +47,7 @@ held; each manager's leans; the form model's four weights.
 | 14 | A price jump worth a note | $50 | picked |
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
+| 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; such buys beat their price 20% of the time over the three auctions |
 | 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
 | 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
@@ -84,6 +85,9 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
 | 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
+| 34b | Lucky, unlucky and steady: the share of outfielders at either end | a fifth | picked; luck did not come again in 3 of 3 tests |
+| 34c | Games before a label; in a finished season, and in each half of this one, for the test | 6; 12 and 4 | picked |
+| 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
@@ -103,6 +107,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 46 | A move worth making gains | 0.1 points a week | picked |
 | 46a | Pickups ranked two ways: weeks judged over, and free players taken by each | 4 and 3 | picked; the top 10 came out about even |
 | 46b | Best over the rest of the season added to each position on the wire board | 3 | picked |
+| 46c | Free players recommended on the wire board | 3 | picked; ranked by whichever of next week and the rest of the season has picked better so far |
 | 47 | A big waiver bid | $50 | picked |
 | 48 | Nearly out of waiver money | $25 | picked |
 | 49 | "Early" waiver money | by gameweek 5 | picked |
