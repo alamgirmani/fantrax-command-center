@@ -1,6 +1,7 @@
 """Pulling rosters from Fantrax's public endpoint: checked before saving, saved like the hand-saved pulls."""
 
 import json
+import re
 from datetime import date
 
 import pytest
@@ -114,6 +115,29 @@ def test_a_bad_finished_week_is_reported_and_does_not_stop_the_current_pull(tmp_
         "league_info_2026-12-05.json",
     ]
     assert found == ["GW13 final: asked for GW13's lineups, got period 12", "GW13 final: no matchup scores for GW13"]
+
+
+@pytest.mark.parametrize(
+    ("down", "saved_kinds", "problem"),
+    [
+        ("getMatchupScores", ["rosters", "wire_status", "league_info"], "GW13 final: getMatchupScores failed"),
+        ("&period=13", ["rosters", "wire_status", "league_info"], "GW13 final: getTeamRosters failed"),
+        ("getLeagueInfo", ["rosters", "final_rosters", "final_matchups"], "getLeagueInfo failed"),
+        ("getTeamRosters", ["wire_status", "league_info"], "getTeamRosters failed"),
+    ],
+)
+def test_a_failed_call_is_reported_and_the_other_parts_still_run(tmp_path, down, saved_kinds, problem):
+    answer, _ = fake_fantrax()
+
+    def get(url):
+        if down in url:
+            raise roster_pull.FantraxRequestError(problem.removeprefix("GW13 final: "))
+        return answer(url)
+
+    saved, found = roster_pull.daily("abc", TEAMS, tmp_path, date(2026, 12, 5), get)
+    assert found == [problem]
+    assert [re.sub(r"(_gw\d+)?_2026-12-05\.json$", "", p.name) for p in saved] == saved_kinds
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(p.name for p in saved)
 
 
 def test_a_bad_current_pull_still_pulls_the_finished_week_and_the_first_week_has_none(tmp_path):

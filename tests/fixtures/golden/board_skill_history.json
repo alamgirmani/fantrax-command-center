@@ -1,0 +1,57 @@
+{
+  "carry": [],
+  "now": {
+    "between_sd": 5.88,
+    "central_weight": 0.0,
+    "luck_sd": 6.69,
+    "noise_sd": 20.06,
+    "path": [
+      {
+        "central": 0.6548,
+        "gw": 2,
+        "weight": 0.4375
+      },
+      {
+        "central": 0.3451,
+        "gw": 3,
+        "weight": 0.0
+      },
+      {
+        "central": 0.3729,
+        "gw": 4,
+        "weight": 0.0
+      },
+      {
+        "central": 0.4777,
+        "gw": 5,
+        "weight": 0.149
+      },
+      {
+        "central": 0.5841,
+        "gw": 6,
+        "weight": 0.3224
+      },
+      {
+        "central": 0.1765,
+        "gw": 7,
+        "weight": 0.0
+      },
+      {
+        "central": 0.0,
+        "gw": 8,
+        "weight": 0.0
+      },
+      {
+        "central": 0.0,
+        "gw": 9,
+        "weight": 0.0
+      }
+    ],
+    "skill_low": 0.0,
+    "skill_sd": 0.0,
+    "weeks": 9,
+    "weight": 0.0
+  },
+  "season": "2026-27",
+  "seasons": []
+}

@@ -194,7 +194,9 @@ def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0
     """The games still to come, played `sims` times from the ratings, each time with ratings the results allow."""
     rng, (middle, spread) = np.random.default_rng(seed), fit(games, clubs)
     left, now = to_come(games, clubs), _tally(games, clubs)
-    rates = np.exp(rng.multivariate_normal(middle, spread, sims) @ _design(left, clubs)[0].T)
+    # Cholesky, not the default SVD: its factor is unique, so the same seed draws the same seasons on every machine
+    drawn = rng.multivariate_normal(middle, spread, sims, method="cholesky")
+    rates = np.exp(drawn @ _design(left, clubs)[0].T)
     goals = rng.poisson(rates)
     hg, ag = goals[:, : len(left)], goals[:, len(left) :]
     points, diff, scored = (np.tile([float(f(now[c])) for c in clubs], (sims, 1))

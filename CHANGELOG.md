@@ -6,6 +6,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Tests
+- Every board is pinned by a golden file (16 of 25 were not), and the matchup, season, player and Premier League
+  backtests, and the auction prices judged on past drafts, are tested for look-ahead.
+
 ### Changed
 - **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.
   It now tells only who is likely to end up with whom; the price list says what they go for.
@@ -13,6 +17,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
 ### Fixed
+- **Daily pull**: a call to Fantrax that failed stopped everything after it, so a failure on the finished week's scores also
+  lost that day's waiver wire. Each part is now tried, and the failure is reported with the rest.
+- **Premier League odds** are the same on every computer. The simulated seasons were drawn differently from one processor to
+  another with the same seed; the odds move once, within the simulation's own error.
+- **Quality gates that could not fail**: the dead-code check ran `vulture`, which was never installed, and read its silence as
+  clean; a missing golden file was written on the spot instead of failing. `vulture` is now locked, and both fail.
 - **Next opponent**: the move in the opponent's projection for their lineup habits was printed with the wrong sign. The projection
   and the win chance were right.
 - **Draft Room**: the text still said that closing the page clears the sales; they have been saved since the last release.

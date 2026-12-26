@@ -1,0 +1,337 @@
+{
+  "forecast": 390,
+  "form_weeks": 4,
+  "free": {
+    "D": {
+      "names": [
+        "Jarrad Branthwaite",
+        "David Affengruber",
+        "Chris Richards"
+      ],
+      "week": 5.988032382222691
+    },
+    "F": {
+      "names": [
+        "Noah Okafor",
+        "Brandon Thomas-Asante",
+        "Zian Flemming"
+      ],
+      "week": 4.5870039979198785
+    },
+    "G": {
+      "names": [
+        "Jordan Pickford",
+        "Alisson Becker",
+        "Robin Roefs"
+      ],
+      "week": 6.380627192982456
+    },
+    "M": {
+      "names": [
+        "James Garner",
+        "Mikkel Damsgaard",
+        "Alexis Mac Allister"
+      ],
+      "week": 5.840217213756468
+    }
+  },
+  "half_life": 3.0,
+  "left": 29,
+  "measures": [
+    {
+      "key": "created",
+      "name": "Chances created",
+      "repeats": 0.47061784714975236
+    },
+    {
+      "key": "shots",
+      "name": "Shots on target",
+      "repeats": 0.39465484681819235
+    },
+    {
+      "key": "goals",
+      "name": "Goals",
+      "repeats": 0.11408602813319056
+    },
+    {
+      "key": "assists",
+      "name": "Assists",
+      "repeats": 0.2749401720453524
+    },
+    {
+      "key": "crosses",
+      "name": "Accurate crosses",
+      "repeats": 0.3463454331288135
+    },
+    {
+      "key": "dribbles",
+      "name": "Dribbles won",
+      "repeats": 0.41090807501615434
+    },
+    {
+      "key": "won",
+      "name": "Tackles and interceptions",
+      "repeats": 0.3989604772805361
+    },
+    {
+      "key": "aerials",
+      "name": "Aerials won",
+      "repeats": 0.6331451563696984
+    },
+    {
+      "key": "clearances",
+      "name": "Clearances",
+      "repeats": 0.5091324341620025
+    },
+    {
+      "key": "lost",
+      "name": "Losing the ball",
+      "repeats": 0.4406099801249134
+    }
+  ],
+  "min_rated": 6,
+  "players": {
+    "entries": 235,
+    "kept": {
+      "0": {
+        "bad": [],
+        "eligible": [
+          "F"
+        ],
+        "events": 8.333333333333334,
+        "final": 479.4027894736842,
+        "flags": [
+          "hot finisher"
+        ],
+        "form": 14.375,
+        "good": [
+          "Goals",
+          "Shots on target",
+          "Clearances"
+        ],
+        "gp": 9,
+        "luck": 3.230769230769231,
+        "name": "Erling Haaland",
+        "owner": "Sutta_Vada_London",
+        "pid": "061vq",
+        "places": {
+          "aerials": 12,
+          "assists": 17,
+          "clearances": 2,
+          "created": 18,
+          "crosses": 17,
+          "dribbles": 18,
+          "goals": 1,
+          "lost": 27,
+          "shots": 1,
+          "won": 32
+        },
+        "plays": 0.9881578947368421,
+        "points": 127.5,
+        "pos": "F",
+        "ppg": 14.166666666666666,
+        "rate": 12.28,
+        "scores": {
+          "aerials": 0.3942984246908409,
+          "assists": -0.6384477426380559,
+          "clearances": 1.7121464935697257,
+          "created": -0.046823280309409875,
+          "crosses": -0.6668472622309988,
+          "dribbles": -0.1338552569483652,
+          "goals": 3.2571234193040652,
+          "lost": -0.43657642969265953,
+          "shots": 2.9090247100596036,
+          "won": -0.7337874988330361
+        },
+        "steady": 5.833333333333333,
+        "team": "MCI",
+        "week": 12.134578947368421
+      },
+      "117": {
+        "bad": [],
+        "eligible": [
+          "G"
+        ],
+        "final": 214.753,
+        "flags": [],
+        "form": 6.75,
+        "good": [],
+        "gp": 9,
+        "name": "Lukas Hornicek",
+        "owner": "wire",
+        "pid": "0788g",
+        "places": null,
+        "plays": 0.85,
+        "points": 56.5,
+        "pos": "G",
+        "ppg": 6.277777777777778,
+        "rate": 6.42,
+        "scores": null,
+        "team": "NEW",
+        "week": 5.457
+      },
+      "175": {
+        "bad": [],
+        "eligible": [
+          "D"
+        ],
+        "events": 3.25,
+        "final": 158.73845854488445,
+        "flags": [],
+        "form": 6.75,
+        "good": [],
+        "gp": 4,
+        "luck": 0.2549019607843137,
+        "name": "Stephen Mfuni",
+        "owner": "TrustTheProcessFC",
+        "pid": "06nbu",
+        "places": null,
+        "plays": 0.5773807033964092,
+        "points": 35.0,
+        "pos": "D",
+        "ppg": 8.75,
+        "rate": 7.39,
+        "scores": null,
+        "steady": 5.5,
+        "team": "COV",
+        "week": 4.266843398099464
+      },
+      "234": {
+        "bad": [],
+        "eligible": [
+          "M"
+        ],
+        "events": 0.0,
+        "final": 57.88999999999999,
+        "flags": [],
+        "form": 0.8333333333333334,
+        "good": [],
+        "gp": 3,
+        "luck": 0.0,
+        "name": "Leon Goretzka",
+        "owner": "Masters xi",
+        "pid": "0792z",
+        "places": null,
+        "plays": 0.49999999999999994,
+        "points": 2.5,
+        "pos": "M",
+        "ppg": 0.8333333333333334,
+        "rate": 3.82,
+        "scores": null,
+        "steady": 0.8333333333333334,
+        "team": "AVL",
+        "week": 1.9099999999999997
+      },
+      "58": {
+        "bad": [],
+        "eligible": [
+          "M",
+          "F"
+        ],
+        "events": 3.2857142857142856,
+        "final": 286.62635081123074,
+        "flags": [
+          "creating without assists"
+        ],
+        "form": 5.25,
+        "good": [
+          "Shots on target",
+          "Goals"
+        ],
+        "gp": 7,
+        "luck": 0.012658227848101333,
+        "name": "Bukayo Saka",
+        "owner": "Pontifex \u269c\ufe0f",
+        "pid": "04y92",
+        "places": {
+          "aerials": 67,
+          "assists": 69,
+          "clearances": 39,
+          "created": 29,
+          "crosses": 49,
+          "dribbles": 21,
+          "goals": 5,
+          "lost": 78,
+          "shots": 2,
+          "won": 31
+        },
+        "plays": 0.6430035076772475,
+        "points": 83.0,
+        "pos": "M",
+        "ppg": 11.857142857142858,
+        "rate": 10.92,
+        "scores": {
+          "aerials": -0.3205835367694886,
+          "assists": -0.8440972142980433,
+          "clearances": 0.3739807501501035,
+          "created": 0.6440999072766805,
+          "crosses": 0.05932534720553652,
+          "dribbles": 0.8950333626804758,
+          "goals": 2.354238089487413,
+          "lost": -0.3210452609824301,
+          "shots": 3.2015893851690245,
+          "won": 0.5112866819311115
+        },
+        "steady": 8.571428571428571,
+        "team": "ARS",
+        "week": 7.0215983038355425
+      }
+    },
+    "sum": 159037.87769647062,
+    "sum_of_sizes": 160557.01445235877
+  },
+  "sims": 4000,
+  "squads": [
+    {
+      "manager": "Goal Digger\u2019s XI",
+      "week": 94.05497895923176
+    },
+    {
+      "manager": "Masters xi",
+      "week": 88.26410744513656
+    },
+    {
+      "manager": "Feviquick 11",
+      "week": 87.8565491394086
+    },
+    {
+      "manager": "Sutta_Vada_London",
+      "week": 87.15760357991795
+    },
+    {
+      "manager": "Pontifex \u269c\ufe0f",
+      "week": 85.52630530641352
+    },
+    {
+      "manager": "TrustTheProcessFC",
+      "week": 83.60700037485081
+    },
+    {
+      "manager": "Grey Wardens",
+      "week": 77.50932112897355
+    },
+    {
+      "manager": "Emperors United",
+      "week": 77.39332206214004
+    },
+    {
+      "manager": "Red Pichu1117",
+      "week": 71.78399216929148
+    },
+    {
+      "manager": "Building Contrect",
+      "week": 71.30753190581368
+    }
+  ],
+  "tested": {
+    "from": 5,
+    "ours": 14.452105667196642,
+    "pace": 17.414690346756604,
+    "players": 316,
+    "top": 12.0,
+    "top_pace": 12.0,
+    "weeks": 1
+  },
+  "through": 9,
+  "top": 20
+}
