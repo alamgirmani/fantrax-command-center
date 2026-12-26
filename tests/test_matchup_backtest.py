@@ -152,3 +152,21 @@ def test_a_past_week_is_forecast_from_the_week_before_with_its_locked_squads(sta
     assert [c["method"] for c in b["calibration"]] == ["players", "history"]
     assert [w["gw"] for w in b["skill"]] == ["GW9"] and b["skill"][0]["weight"] == measured["weight"]
     assert mb.board(state, lg, {}) is None  # no locked rosters, nothing to test
+
+
+def test_a_past_week_is_forecast_without_a_look_at_it_or_anything_after(mutable_state, state, lg):
+    """Rewrite what happened in GW8 and GW9: GW8's forecast must not move, only how it turned out."""
+    locked = loaders.load_wire_snapshot()
+    honest, measured = mb.week_games(state, 8, locked, lg)
+    for week in mutable_state["player_weeks"][-2:]:
+        for i, line in enumerate(week["stats"].values()):
+            line["FPts"] += 40.0 * (i % 5)
+    for gw in ("GW8", "GW9"):
+        for m in mutable_state["matchups"][gw]:
+            m["awayFPts"], m["homeFPts"] = m["homeFPts"] * 3, m["awayFPts"]
+    changed, measured_again = mb.week_games(mutable_state, 8, locked, lg)
+    assert measured_again == measured
+    assert [{k: g[k] for k in ("a", "b", *mb.METHODS)} for g in changed] == [
+        {k: g[k] for k in ("a", "b", *mb.METHODS)} for g in honest
+    ]
+    assert [g["outcome"] for g in changed] != [g["outcome"] for g in honest]  # the rewrite did reach the results

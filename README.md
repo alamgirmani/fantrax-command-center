@@ -41,7 +41,10 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 - No function above radon grade B (cyclomatic complexity 10) and none over 60 lines of code. A hard limit, not a
   ratchet: split the function.
 - Layering, an acyclic import graph, no dead code, and analytics modules never open a file themselves.
-- Golden files pin every board's numbers: `KBP_UPDATE_GOLDEN=1 pytest` approves an intended change.
+- Golden files pin every board's numbers: `KBP_UPDATE_GOLDEN=1 pytest` approves an intended change. A board without one
+  fails (`tests/test_board_goldens.py`), and so does a missing file. Long tables are pinned by a few rows and their sums.
+- The backtests are tested for look-ahead: rewriting the weeks after a forecast must not move it.
+- A checker that is missing or crashes fails its gate; silence is never read as nothing found.
 - Property tests (Hypothesis) state what must hold for any input; `HYPOTHESIS_PROFILE=deep` runs 3000 examples each.
 - Mutation testing (`mutmut run`, then `python tests/mutation_gate.py`) of the league rules and the lineup rebuild
   runs weekly in CI, not in the normal suite.

@@ -205,14 +205,30 @@ def _settings(info: Mapping[str, Any] | None) -> dict[str, Any] | None:
     return None if info is None else {k: v for k, v in info.items() if k != "playerInfo"}
 
 
+def reported(pull_part: Callable[[], tuple[list[Path], list[str]]]) -> tuple[list[Path], list[str]]:
+    """One part of a pull, with a failed call turned into a problem like any other, so the parts after it still run."""
+    try:
+        return pull_part()
+    except FantraxRequestError as e:
+        return [], [str(e)]
+
+
 def daily(league: str, team_ids: TeamIds, api_dir: Path, day: date, get: Fetch = fetch) -> tuple[list[Path], list[str]]:
     """The day's run: the current lineups, the finished gameweek before them, and the waiver wire. (files saved,
-    problems found); a problem with one does not stop the others."""
-    path, found, period = _pull_current(league, team_ids, api_dir, day, get)
-    saved = [path] if path else []
+    problems found); a problem with one, a failed call included, does not stop the others. Only the finished gameweek
+    depends on another part: without the current lineups nothing says which gameweek has finished."""
+    period: int | None = None
+
+    def current() -> tuple[list[Path], list[str]]:
+        nonlocal period
+        path, found, period = _pull_current(league, team_ids, api_dir, day, get)
+        return [path] if path else [], found
+
+    saved, found = reported(current)
     if period and period > 1:
-        more, wrong = pull_final(league, team_ids, api_dir, day, period - 1, get)
+        finished = period - 1
+        more, wrong = reported(lambda: pull_final(league, team_ids, api_dir, day, finished, get))
         saved += more
-        found += [f"GW{period - 1} final: {w}" for w in wrong]
-    wire, wrong = pull_wire(league, api_dir, day, get)
+        found += [f"GW{finished} final: {w}" for w in wrong]
+    wire, wrong = reported(lambda: pull_wire(league, api_dir, day, get))
     return saved + wire, found + wrong

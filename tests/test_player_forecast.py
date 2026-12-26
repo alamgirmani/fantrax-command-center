@@ -105,3 +105,14 @@ def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
         first.locator("input").fill(rows[0]["name"])
         assert page.evaluate(shown) >= 1 and rows[0]["name"] in page.inner_text(".card tbody tr:not([hidden])")
         browser.close()
+
+
+def test_a_forecast_from_a_past_week_never_sees_the_weeks_after_it():
+    df = _frame()
+    rewritten = df.copy()
+    after = rewritten.gw > 6
+    rewritten.loc[after, "fp"] = 50.0 - rewritten.loc[after, "fp"]
+    rewritten.loc[after & (rewritten.pid < "p20"), ["played", "fp"]] = 0
+    for honest, changed in zip(pf.ahead(pf.Weeks(df), 6, []), pf.ahead(pf.Weeks(rewritten), 6, []), strict=True):
+        assert (honest == changed).all()
+    assert (pf.ahead(pf.Weeks(df), 9, [])[0] != pf.ahead(pf.Weeks(rewritten), 9, [])[0]).any()  # later, it does show

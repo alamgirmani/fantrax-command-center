@@ -159,7 +159,9 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
         print(f"{roster_pull.API_KEY_ENV} is not set: Fantrax's API needs the league's key on every call")
         return 1
     if args.final:
-        saved, found = roster_pull.pull_final(lg.fantrax_id, lg.team_ids, API_DIR, date.today(), args.final)
+        saved, found = roster_pull.reported(
+            lambda: roster_pull.pull_final(lg.fantrax_id, lg.team_ids, API_DIR, date.today(), args.final)
+        )
     else:
         saved, found = roster_pull.daily(lg.fantrax_id, lg.team_ids, API_DIR, date.today())
     for p in found:
