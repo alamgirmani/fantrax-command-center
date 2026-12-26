@@ -11,7 +11,7 @@ Supersedes the code-location and command details in `house-rules.md` (rules 2, 6
 - `data/raw/2026-27/` exports exactly as received, never edited: `gwNN/` (outfield.csv, goalkeepers.csv, claims_cumulative.csv, standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup logs), `api/` (fxea pulls: rosters_gwN*.json, matchups_gwN*.json, wire_status_*.json), plus season-level files (current_rosters_v2.csv, free_agent_pool_2627.csv, players_2627_live.csv).
 - `data/reference/` projections, past seasons, fitted models, stats_2627. `data/state/live-season-state.json` the running state.
 - `build/` generated tabs, shell, `build/data/*.json`, `manifest.json`. Gitignored; never hand-edited.
-- `tests/` pytest on a frozen GW9 fixture (`tests/make_fixture.py` refreezes). `auction-legacy/` the pre-season auction builders, reports and data (kept for provenance and for lifting into the auction project; not run, not linted). The one-off live-season studies that used to sit in `research/` were removed (they imported a module that no longer exists); git history has them.
+- `tests/` pytest on a frozen GW9 fixture (`tests/make_fixture.py` refreezes). The pre-season auction builders, reports and data (`auction-legacy/`) were removed on 2026-12-26; git history has them up to `7ba3021`, and its league records with no other copy (past trades and standings, Fantrax's 2026-27 projections) are in `data/reference/`. The one-off live-season studies that used to sit in `research/` were removed (they imported a module that no longer exists); git history has them.
 - The repo lives in the git bundle on the PC (`Fantrax-Git\fantrax-repo.bundle`), not in this Project.
 
 ## Commands
@@ -28,7 +28,7 @@ Jinja gotcha: an attribute that shares a name with a dict method (`clear`, `item
 ## Quality gates
 - `pytest` on the frozen GW9 fixture: unit, golden-file (approve with `KBP_UPDATE_GOLDEN=1`), invariant, tab-leak, incremental-build and ingest tests. Branch-coverage floor `fail_under = 97` (measured 97.5%); never lowered. `mypy` runs as a test with every function annotated.
 - `tests/quality.py` ratchets: ruff counts (now zero), functions over 60 code lines (zero left), layering violations (zero), dead functions. `python -m tests.quality` rewrites `tests/quality_baseline.json` after a real improvement; a regression fails the test.
-- No function exceeds the C901 limit of 10. Research `__main__` scripts were removed from the package; the studies were removed (see `auction-legacy/README.md`).
+- No function exceeds the C901 limit of 10. Research `__main__` scripts were removed from the package; the studies were removed.
 
 ## State safety
 `save_state` validates, writes beside the file, re-reads and validates, then `os.replace`s; the previous copy is `live-season-state.json.prev`. The pydantic schema (`kbp/ingest/schema.py`) is checked on every load and save, including `elapsed_gw == len(standings_weeks)`.
@@ -62,5 +62,5 @@ Library code logs through `logging` (ingest warnings go to `log.warning`; `kbp.c
    Matchup rule (learned from this replay): the standings are authoritative. Fantrax's matchup page and standings disagree after the fact (GW3/GW4 by up to ~3 points per team; the next week's export also restates the previous week). So an export's block replaces a stored week only when it is the run's own gameweek, API pulls go in before the CSV (GW8's pull was provisional), and `reconcile_matchups_with_standings` then sets each week's score to the standings' week-on-week change and logs every adjustment. Superseded for finished weeks by ADR 0013: Fantrax's final record (`final_matchups_gw<n>`, taken once stat corrections stopped counting) is stored as `api_final` and nothing overrides it; the GW3/GW4 gap turned out to be a standings snapshot taken before GW3's corrections landed.
 2. (Closed) The league is now an argument: `Season.league` / `run_weekly_update(lg=...)` feed boards and analytics; a test allows only `weekly`, `season` and the ingest name normaliser to read the active league. Manager-name renames in the ingest parsers still read the active league.
 3. (Closed) The form-model cache lives on `Season.expectations`.
-4. The pre-season builders in `auction-legacy/tools/` were not ported to the new paths; port them before reuse.
+4. (Closed) The pre-season builders in `auction-legacy/tools/` were never ported to the new paths, and were removed on 2026-12-26.
 5. Decisions and their reasons are recorded in `docs/adr/`; schema versions and migrations are in `kbp/ingest/migrations.py` (ADR 0001) and per-value provenance in `kbp/ingest/provenance.py` (ADR 0006).

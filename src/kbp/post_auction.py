@@ -11,7 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from kbp import boards, season_name
-from kbp.analytics import auction_prices, auction_report
+from kbp.analytics import (
+    auction_base,
+    auction_report,
+)
 from kbp.analytics.season import Season
 from kbp.ingest import roster_pull
 from kbp.ingest.csv_parsers import canon_mgr
@@ -118,7 +121,7 @@ def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season, si
     upcoming = held_for or upcoming
     players = {**(signings or {}), **_on_file(given, upcoming)}
     names = {**boards.player_names(given), **{pid: p["name"] for pid, p in players.items()}}
-    base = auction_prices.priced(**given)
+    base = auction_base.priced(**given)
     if base is None:
         raise NotReadyError("nothing to price the auction on yet")
     sales = picks(draft, info, season.league, players)

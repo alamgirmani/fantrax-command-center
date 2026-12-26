@@ -14,6 +14,7 @@ import numpy as np
 from kbp import season_name
 from kbp.analytics import (
     all_time,
+    auction_base,
     auction_habits,
     auction_kept,
     auction_prices,
@@ -196,7 +197,7 @@ def player_names(given: Row) -> dict[str, str]:
 def auction_reports(s: Season) -> dict | None:
     """{season: the report on its auction} for every auction on file (kbp.analytics.auction_report)."""
     given = auction_inputs(s)
-    base, drafts = auction_prices.priced(**given), given["drafts"]
+    base, drafts = auction_base.priced(**given), given["drafts"]
     if base is None:
         return None
     names = player_names(given)
@@ -224,7 +225,7 @@ def _auction_prices(s: Season) -> dict | None:
 def _auction_sim(s: Season) -> dict | None:
     """Next season's auction simulated from every manager's habits (kbp.analytics.auction_sim)."""
     given = auction_inputs(s)
-    base = auction_prices.priced(**given)
+    base = auction_base.priced(**given)
     if base is None:
         return None
     weeks = {k: all_time.renamed(w, s.league.renames) for k, w in loaders.load_past_matchups().items()}

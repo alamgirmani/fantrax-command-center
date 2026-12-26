@@ -11,7 +11,7 @@ No player is good or bad value by himself, only at a price. Two questions set th
 
 Both are learned from everybody who could have been bought, not only those who were, and the more games a player has on
 file the further he may land from what is expected of him: somebody who hardly plays seldom surprises. A player with no
-games on file has no ladder (auction_prices.unknown_buys).
+games on file has no ladder (auction_facts.unknown_buys).
 
 The worse answer is the colour. Epic is kept for the few: a player likely to give a star's season, or one who has beaten
 his price every time, for as long as he is an even bet, and anybody whose chance is GREAT. `tested` colours the buys of
