@@ -117,7 +117,7 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
         if player is None:
             assert (t["week"], t["miss"]) == (coach["newcomer"]["average"], coach["newcomer"]["spread"])
             continue
-        bands, season = [tuple(b) for b in player["bands"]], {**player, "margin": player["margin"] * 38}
+        bands, season = [tuple(b) for b in player["bands"]], player
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
         assert t["week"] == pytest.approx(auction_ladder.expected(season, coach["expects"], d["bid"]))
         assert t["miss"] == pytest.approx(auction_ladder.miss(player, coach["expects"]))

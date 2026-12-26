@@ -45,7 +45,7 @@ def _season(rng, weeks=12, players=60):
 def test_the_test_finds_luck_that_does_not_last_and_steadiness_that_does():
     told = pl.tested([], "2030-31", _season(np.random.default_rng(3)), RULES)
     [turn] = told["luck"]
-    assert turn["name"] == "GW1-6 to GW7-12" and turn["players"] == 60
+    assert turn["name"] == "GW1-6 to GW7-12" and turn["players"] == 60 and turn["lucky"] < turn["everybody"]
     assert turn["lucky"] == pytest.approx(-9, abs=1.5) and abs(turn["unlucky"]) < 1.5
     assert told["steady"] > 0.6
 

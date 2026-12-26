@@ -44,7 +44,7 @@ cycles (ADR 0002).
 | Next opponent and the coming week | `next_opponent`, `matchup_sim`, `matchup_backtest`, `before_lock`, `forecasts` |
 | Players: form, forecast, the wire | `form_model`, `player_forecast`, `player_form`, `stat_signals`, `player_labels`, `wire_board`, `pickups` |
 | Managers | `behaviour_board`, `manager_report`, `claims`, `flips`, `efficiency` |
-| The Premier League | `premier`, `premier_what_if` |
+| The Premier League | `premier`, `premier_past`, `premier_what_if` |
 | The auction | below |
 
 ### The auction
@@ -61,6 +61,7 @@ works out what all auction boards rest on (`Base`), from these parts:
 | `auction_paid`, `auction_sales` | what these managers would pay for him |
 | `auction_going` | how prices move as the auction goes on |
 | `auction_ladder`, `auction_grades` | how good he is at a price: the colours |
+| `auction_patterns`, `auction_why` | what past prices went by, and what never came back in points |
 
 `auction_prices` is the price board, `auction_sim` the simulated auction, `auction_report` the report on a finished one. The
 draft-day simulator repeats part of `auction_going` and `auction_ladder` in the browser

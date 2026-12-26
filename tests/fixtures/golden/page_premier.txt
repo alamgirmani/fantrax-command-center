@@ -1,38 +1,55 @@
 Premier League · 160 real results rebuilt from the players’ stats, through GW16
 The real table, and where it is heading
 The forecast table
-Arsenal win the league in 54% of seasons played out from here, Brighton in 27%. Most often relegated: Ipswich (60%), Crystal Palace (58%), Man United (52%).
-Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines (the export for GW12 did not name its fixtures; only one set of pairings fits its scores). Each club gets an attack and a defence from all its results, counting who it played. The rest of the season is then played 10,000 times. It knows nothing of injuries, transfers or a change of manager. The small numbers in the table are how far GW16 moved each forecast.
+Arsenal win the league in 71% of seasons played out from here, Man City in 12%. Most often relegated: Ipswich (78%), Coventry (65%), Crystal Palace (56%).
+Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines (the export for GW12 did not name its fixtures; only one set of pairings fits its scores). Each club gets an attack and a defence from all its results, counting who it played, on top of what it was last season. The rest of the season is then played 10,000 times. It knows nothing of injuries, transfers or a change of manager. The small numbers in the table are how far GW16 moved each forecast.
 Final points: the likeliest total; the dark band holds half the time, the pale one four times in five
-Arsenal77
-Brighton72
-Man City66
+Arsenal80
+Man City70
+Brighton70
+Liverpool63
 Brentford62
-Liverpool62
-Leeds62
-Aston Villa57
-Newcastle57
-Hull57
-Chelsea54
-Bournemouth53
+Leeds60
+Aston Villa58
+Newcastle56
+Chelsea55
+Bournemouth54
+Hull51
 Tottenham48
 Nottm Forest47
 Everton46
 Sunderland40
+Man United40
 Fulham39
-Coventry37
-Man United35
 Crystal Palace35
-Ipswich34
+Coventry34
+Ipswich31
 expected final points| points now
 | Club | Now | Points | W-D-L | Goals | +/− | Last five | Final
 points | Half the
 time | Four times
 in five | Champion | Top 4 | Relegated
-| Arsenal | #1 | 37 | 11-4-1 | 28–14 | +14 | DDDWW | 77 +1 | 72–82 | 67–86 | 54% +2 | 93% +2 | 0%
+| Arsenal | #1 | 37 | 11-4-1 | 28–14 | +14 | DDDWW | 80 +1 | 76–85 | 72–89 | 71% +1 | 98% | 0%
 ... 18 more rows
-| Ipswich | #19 | 12 | 3-3-10 | 18–35 | -17 | DLLLL | 34 -1 | 29–38 | 25–43 | 0% | 0% | 60% +6
-Does it work? Every game from GW5 on was forecast from the weeks before it only: 120 games. The side it favoured was given 48% on average and won 47%. On the ranked probability score (lower is better) it made 0.210 against 0.225 for simply saying how often home sides win, a gain that could still be luck. Its miss on the points a club went on to win was 3.8, against 5.4 for keeping up today’s pace and 4.2 for calling every club equal. The wide range held 84% of the time (it should hold 80%) and the narrow one 48% (50%). Single games stay hard to call.
+| Ipswich | #19 | 12 | 3-3-10 | 18–35 | -17 | DLLLL | 31 -1 | 26–34 | 23–39 | 0% | 0% | 78% +4
+What past seasons add, and what it has taken to win the title or stay up
+No club starts as an average one here. It begins at 80% of what it was above or below the average last season, and a club that has come up at what such clubs have usually been. Every result since then moves it. Forecast from the points below in 5 past seasons, this is set against starting everybody level: how far off a club’s points from there on were, on average. It was the closer one in 3 of the 5 seasons.
+| Forecast after | Everybody level,
+points off | From last season,
+points off
+| no games yet | 14.2 | 10.8
+| 5 rounds | 10.5 | 9.7
+... 3 more rows
+| 30 rounds | 3.6 | 3.5
+| Season | Champion | Points | Second | Top 4 | Last safe | Best to go down
+| 2025-26 | Arsenal | 85 | 78 | 65 | 41 | 39
+| 2024-25 | Liverpool | 84 | 74 | 69 | 38 | 25
+| 2023-24 | Man City | 91 | 89 | 68 | 36 | 26
+| 2022-23 | Man City | 89 | 84 | 71 | 36 | 34
+... 1 more rows
+| 2020-21 | Man City | 86 | 74 | 67 | 39 | 28
+Points won on the pitch, before any were docked.
+Does it work? Every game from GW5 on was forecast from the weeks before it only: 120 games. The side it favoured was given 50% on average and won 49%. On the ranked probability score (lower is better) it made 0.205 against 0.225 for simply saying how often home sides win, more than luck explains. Its miss on the points a club went on to win was 3.7, against 5.4 for keeping up today’s pace and 4.2 for calling every club equal. The wide range held 84% of the time (it should hold 80%) and the narrow one 49% (50%). Single games stay hard to call.
 Where each club is strong, and where it struggles
 Goals each club would score and let in against an average side on neutral ground, after counting who it has played. Top left is the best place to be: many scored, few let in.
 Attack against defence
@@ -77,10 +94,10 @@ Could it happen? Quite possibly: how well clubs finished in the first half of th
 Final points if every club scored from 32% of its shots on target, the league average
 the forecasteverybody finishing alike
 Fulham+9
-Tottenham+7
 Man United+7
-Everton+4
+Tottenham+7
 Bournemouth+4
+Everton+4
 Liverpool+3
 Sunderland+2
 Coventry+2
@@ -88,8 +105,8 @@ Nottm Forest+2
 Ipswich+0
 Chelsea-1
 Leeds-2
+Crystal Palace-2
 Arsenal-2
-Crystal Palace-3
 Hull-3
 Brighton-4
 Man City-5
@@ -100,29 +117,29 @@ The next round, game by game
 GW17, from the same ratings. Pick is the likeliest result, not a sure one. Clean sheet is the chance the other side does not score: it is what your keeper and defenders are playing for.
 Chance of each result
 home windrawaway win
-Crystal Palace v Arsenal22%21%57%
-Ipswich v Brentford23%22%55%
-Fulham v Brighton22%26%52%
-Everton v Sunderland48%27%25%
-Coventry v Chelsea31%22%47%
-Tottenham v Bournemouth42%28%30%
-Hull v Liverpool42%28%30%
-Newcastle v Man City41%24%35%
-Aston Villa v Leeds39%27%34%
-Man United v Nottm Forest38%25%37%
+Crystal Palace v Arsenal18%21%61%
+Ipswich v Brentford21%21%58%
+Coventry v Chelsea26%21%53%
+Fulham v Brighton26%27%48%
+Everton v Sunderland47%27%26%
+Man United v Nottm Forest45%24%31%
+Aston Villa v Leeds44%26%30%
+Newcastle v Man City33%24%43%
+Tottenham v Bournemouth41%27%33%
+Hull v Liverpool33%27%40%
 | Game | Pick | Likeliest score
 if it comes true | Goals expected | Clean sheet,
 home | Clean sheet,
 away
-| Crystal Palace v Arsenal | Arsenal | 1–2 | 1.2–2.0 | 13% | 30%
+| Crystal Palace v Arsenal | Arsenal | 0–1 | 1.0–2.0 | 14% | 38%
 ... 8 more rows
-| Man United v Nottm Forest | Man United | 2–1 | 1.4–1.4 | 24% | 24%
+| Hull v Liverpool | Liverpool | 0–1 | 1.2–1.3 | 27% | 30%
 Last round: 6 of 10 picks were right in GW16
 What this card would have said before GW16, from the weeks before it only, against what came.
 | Game | Pick | Its chance | Likeliest score | Result | Right
-| Brighton v Ipswich | Brighton | 74% | 2–0 | 4–0 | yes
+| Brighton v Ipswich | Brighton | 75% | 2–0 | 4–0 | yes
 | Arsenal v Man United | Arsenal | 70% | 2–0 | 3–2 | yes
-| Bournemouth v Coventry | Bournemouth | 64% | 2–1 | 1–1 | no
-| Brentford v Newcastle | Brentford | 60% | 1–0 | 1–4 | no
+| Bournemouth v Coventry | Bournemouth | 68% | 2–0 | 1–1 | no
+| Man City v Hull | Man City | 65% | 2–0 | 2–1 | yes
 ... 5 more rows
 | Nottm Forest v Everton | Nottm Forest | 43% | 1–0 | 2–1 | yes

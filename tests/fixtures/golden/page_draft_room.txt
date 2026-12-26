@@ -4,11 +4,11 @@ How the colours, prices and careers in the player guide are worked out, and how 
 No player is good value by himself, only at a price. His colour answers two questions: how likely is he to give more points than that money usually buys, going by his seasons and by what the room pays for him, and how far is the price past what players like him cost? Grade is his record: epic beat his price every time he was bought, steady gave a starter's points in every full season, fair did on average.
 Do the colours hold? Every past buy, coloured at the price paid by ladders made from the other drafts only: how often the player gave more than such a price usually buys, and by how many points a week. The first draft on file cannot be tested this way, with no season before it to judge players by, but its buys count towards what money buys.
 | Colour at the price paid | Bought | Paid | Beat the price | Points a week over it
-| Epic find | 21 | $114 | 71% | +1.0
-| Right price | 129 | $34 | 47% | +0.4
-| Small doubt | 44 | $65 | 45% | +0.0
-| Warning | 74 | $69 | 38% | -0.4
-| At your risk | 29 | $87 | 14% | -1.1
+| Epic find | 30 | $161 | 60% | +0.8
+| Right price | 176 | $34 | 51% | +0.6
+| Small doubt | 93 | $45 | 42% | +0.0
+| Warning | 111 | $68 | 32% | -0.7
+| At your risk | 47 | $87 | 17% | -1.1
 Epic find one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one; Right price about an even bet; Small doubt a little less than even, or more than he need cost; Warning the odds are against you, or he need not cost that much; At your risk far too much for him, or not worth a place at any price.
 The price moves with every sale: he costs less the later he is named and the fewer better ones are left, and never more than the richest rival can pay. Past the point where anybody as dear as him has been named, it stops falling: nobody knows. What to know is for you to weigh and does not change the colour. The choice is always yours.
 Where a colour changes is a choice, not a finding. Right needs a chance of 45% or more to beat the price, doubt 35% and warning 25%. Epic needs 80%, or an even bet on a player who beat his price every time or is likelier than not to give 10 points a week. How far over the usual price a player may go before his colour drops comes from past overpays in his price tier; whether that makes the colours truer is not proven yet. A player who gave under 6 points a game in each of his last 3 seasons is At your risk at any price: that is what he did, not a guess.

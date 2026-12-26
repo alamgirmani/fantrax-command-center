@@ -274,6 +274,27 @@ def past_seasons(folder: Path = REFERENCE, current: str = CODE) -> dict[str, str
     return {season_name.named(c): c for c in codes if c < current}
 
 
+def stat_seasons(folder: Path = PAST_STATS, current: str = CODE) -> dict[str, str]:
+    """{season: its code} for every finished season with a stats export (outfield_2324.csv), oldest first. They go
+    back past the league's first auction, so nothing about auctions may read them: that is what `past_seasons` is for
+    (docs/adr/0017)."""
+    codes = sorted(m.group(1) for f in folder.glob("outfield_*.csv") if (m := re.search(r"_(\d{4})\.csv$", f.name)))
+    return {season_name.named(c): c for c in codes if c < current}
+
+
+def load_results(path: Path = REFERENCE / "premier_results.csv") -> dict[str, list[Row]]:
+    """{season: its Premier League games in the order played}, {home, away, hg, ag, neutral}; empty without the file."""
+    out: dict[str, list[Row]] = {}
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                score = {"hg": int(r["home_goals"]), "ag": int(r["away_goals"])}
+                out.setdefault(r["season"], []).append(
+                    {"home": r["home"], "away": r["away"], "neutral": False, **score}
+                )
+    return out
+
+
 def load_season_lines(code: str, folder: Path = PAST_STATS) -> dict[str, Row]:
     """A past season (`2425`, `2526`) as {pid: {pts, gp, pos}}: each player's season points under this season's
     scoring rules, games played and primary position, from the outfield and goalkeeper exports. Empty without them."""

@@ -203,6 +203,7 @@ UNIQUE_CARD_TITLES = [
     "Next season's prices &mdash; what they will cost and what they are good for",
     "How the price falls &mdash; what the money bought in points",
     "Where the points are, and where the money goes",
+    "Why players cost what they did",
     "The next auction, simulated &mdash; who ends up with whom",
     "Draft-day simulator",
     "How much of the gap between managers is skill?",
