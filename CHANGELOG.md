@@ -17,6 +17,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
   gives without his luck with goals and assists. Every build tests them on the seasons on file and the halves of this one.
 
 ### Changed
+- What the repo runs is what was looked at: workflows name GitHub's actions by commit, and `requirements.lock` holds the hash of
+  every package file, so pip refuses any other.
 - **The wire board starts with its answer** (Players): whom to pick up, whom to drop for him, what your best eleven gains next
   week and over the rest of the season, and by when, with his labels; two others to take instead. How it is made is folded
   away below. The bar chart of the table is gone.
