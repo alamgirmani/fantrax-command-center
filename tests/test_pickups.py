@@ -1,6 +1,7 @@
 """Free players for the weeks after the next one, and the replay of the two rankings (kbp.analytics.pickups)."""
 
 import copy
+from types import SimpleNamespace
 
 import pytest
 
@@ -55,6 +56,18 @@ def test_what_the_picks_gave_is_their_points_over_the_weeks_after(state, replay)
     gave = [sum(w.points[w.pids.index(p), 5:9]) / 4 for p in best]
     assert told["next"] == pytest.approx(sum(gave) / 3)
     assert told["later_won"] + told["next_won"] <= len(told["weeks"]) == 1
+
+
+def test_a_week_is_won_only_by_a_clear_margin(state, monkeypatch):
+    """Two rankings that come within CLOSE of each other have tied that week."""
+    apart = {5: pickups.CLOSE, 6: pickups.CLOSE * 0.9, 7: -pickups.CLOSE, 8: -5.0, 9: 0.0}
+    monkeypatch.setattr(pickups, "_held", lambda _state: {t: {"somebody"} for t in apart})
+    monkeypatch.setattr(pickups, "next_week", lambda _df, weeks: dict.fromkeys(weeks))
+    monkeypatch.setattr(pickups, "_free", lambda _f, _owned: None)
+    monkeypatch.setattr(pickups, "_gave", lambda _w, t, *_: {"next": 0.0, "later": apart[t], "free": 1.0})
+    monkeypatch.setattr(pickups, "FIRST", 5)
+    told = pickups.tested(state, SimpleNamespace(last=9 + pickups.AHEAD), None, [])
+    assert (told["later_won"], told["next_won"], len(told["weeks"])) == (1, 2, 5)
 
 
 def test_the_board_is_pinned_and_says_the_player_forecasts_number(board_data, golden):
