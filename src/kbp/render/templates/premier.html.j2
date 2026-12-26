@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {# The real Premier League. `pl` is the board of kbp.analytics.premier, `names` {club code: name}. #}
 {% macro runs(form) %}{% for x in form %}<span class="pl-{{ x }}" title="{{ {'w': 'won', 'd': 'drew', 'l': 'lost'}[x] }}">{{ x | upper }}</span>{% endfor %}{% endmacro %}
 {% macro picked(g) %}{{ [names[g.home], "Draw", names[g.away]][g.pick] }}{% endmacro %}
@@ -19,7 +20,7 @@
 <section id="tab-premier" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-premier" tabindex="0" hidden>
 {% if not pl %}
   <h1 style="font-size:19px;margin:0 0 10px;">Premier League</h1>
-  <div class="card"><p class="card-sub">Needs five weeks of stats to rebuild the real results from.</p></div>
+  {{ waiting("Needs five weeks of stats to rebuild the real results from.", ["The forecast table", "Where each club is strong, and where it struggles", "What if a club finishes its chances better?", "The next round, game by game"]) }}
 {% else %}
 {% set t = pl.table %}
   <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Premier League &middot; {{ pl.games }} real results rebuilt from the players&rsquo; stats, through GW{{ pl.through }}</div>
@@ -151,6 +152,8 @@
 {% endfor %}
 </tbody></table></div></details>
   </div>
+{% else %}
+{{ waiting("Needs the fixtures of a gameweek still to play.", ["The next round, game by game"]) }}
 {% endif %}
 {% endif %}
 </section>

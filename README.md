@@ -51,7 +51,7 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 - Dependencies are locked (`requirements.lock`) and audited (`pip-audit`); CI installs from the lock.
 - `python -m tests.quality` re-baselines the lint and layering ratchets after a genuine improvement.
 
-How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
+A new season: `docs/new-season.md`. How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
 `CONTRIBUTING.md`. What changed: `CHANGELOG.md`.
 
 ## Weekly cycle

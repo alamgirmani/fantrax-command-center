@@ -53,7 +53,7 @@ def week_forecast(season: Season) -> Row | None:
     known (or the season is over)."""
     state = season.state
     cycle = schedule.fixture_cycle(state.get("matchups") or {})
-    wire = wire_board.compute(state, season.expectations)
+    wire = wire_board.compute(state, season.league, season.expectations)
     gw = state["meta"]["elapsed_gw"] + 1
     if cycle is None or wire is None or gw > season.league.season_gws:
         return None

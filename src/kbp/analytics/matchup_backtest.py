@@ -57,7 +57,7 @@ def week_games(state: SeasonState, gw: int, rosters: Row, lg: League) -> tuple[l
     """(gameweek `gw`'s real games, each forecast from the season as it stood the week before and settled; the skill
     measured on that season)."""
     before = as_of(state, gw - 1)
-    wire = wire_board.compute(before, form_model.current_expectations(before), rosters)
+    wire = wire_board.compute(before, lg, form_model.current_expectations(before), rosters)
     if wire is None:
         return [], None
     scores = luck_tables.week_scores(before["matchups"])

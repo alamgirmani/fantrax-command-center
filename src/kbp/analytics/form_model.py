@@ -163,6 +163,9 @@ def tune(rows: pd.DataFrame, positions: Iterable[str] = ("D", "M", "F")) -> dict
     return best
 
 
+type Expectations = tuple[pd.DataFrame, dict[str, dict[str, float]], int]  # the players, the tuning, the last week
+
+
 def origins_for(df: pd.DataFrame) -> range:
     """The forecast origins to score: from GW3 (enough games to have a form) to the last gameweek with a next week
     to score against, so the test window grows with the season."""
@@ -170,7 +173,10 @@ def origins_for(df: pd.DataFrame) -> range:
 
 
 def nested_cv(df: pd.DataFrame, origins: Iterable[int] | None = None) -> pd.DataFrame:
+    """Every origin's next week, predicted by the model tuned on the other origins; empty with fewer than two."""
     rows = build_eval_frame(df, origins_for(df) if origins is None else origins)
+    if len(rows) < 2:
+        return pd.DataFrame()
     out = []
     for i, (f, base) in enumerate(rows):
         train = [r for j, r in enumerate(rows) if j != i]
@@ -220,13 +226,14 @@ def holdout_gains(df: pd.DataFrame, origins: Sequence[int] | None = None) -> Row
     }
 
 
-def current_expectations(
-    state: SeasonState, origins: Sequence[int] | None = None
-) -> tuple[pd.DataFrame, dict[str, dict[str, float]], int]:
-    """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player."""
+def current_expectations(state: SeasonState, origins: Sequence[int] | None = None) -> Expectations | None:
+    """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player. None before
+    GW4: the model is tuned on weeks that have a week after them, from GW3 on."""
     df = prepared(weekly_rows(state))
     last = int(df.gw.max())
     origins = origins or origins_for(df)
+    if not origins:
+        return None
     rows = build_eval_frame(df, origins)
     prm = tune(rows)
     f = features(df, last)
@@ -322,9 +329,12 @@ def _club_feature_records(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> p
     return pd.DataFrame(recs)
 
 
-def club_form_gain(df: pd.DataFrame, fx: Fixtures) -> dict[str, tuple[float, float]]:
+def club_form_gain(df: pd.DataFrame, fx: Fixtures) -> dict[str, tuple[float, float]] | None:
     """Out of sample (leave one origin week out): per position, (rmse of the plain model's miss, rmse after
-    adding own/opponent club form and home advantage)."""
+    adding own/opponent club form and home advantage). None with fewer than two origins: each week is asked of the
+    others."""
+    if len(origins_for(df)) < 2:
+        return None
     X = _club_feature_records(df, fx, club_results(df, fx))
     gain = {}
     for p in ("D", "M", "F"):

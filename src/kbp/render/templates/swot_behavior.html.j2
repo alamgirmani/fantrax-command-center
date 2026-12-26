@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 <style>
 #tab-swot .pace-hot { color: var(--status-critical); font-weight: 700; }
 #tab-swot .pace-cold { color: var(--status-good); font-weight: 700; }
@@ -5,7 +6,7 @@
 </style>
 <section id="tab-swot" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-swot" tabindex="0" hidden>
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
-  <h1 style="font-size:19px;margin:0 0 10px;">Emperors United &mdash; what the data can and cannot tell us</h1>
+  <h1 style="font-size:19px;margin:0 0 10px;">{{ user }} &mdash; what the data can and cannot tell us</h1>
 
 {% set s = edge.signal %}
 {% if not s %}
@@ -34,6 +35,8 @@
 {% endfor %}
 </tbody></table></div>
 </div>
+{% else %}
+{{ waiting("Needs outfielders with three games in the odd gameweeks and three in the even ones.", ["Where outfield points come from — what repeats and what is luck"]) }}
 {% endif %}
 
 {% set se = sci.slot_edge %}
@@ -70,6 +73,8 @@
   <p class="card-sub">Everyone on your roster with an appearance this season played in GW{{ ro.last_week }}.</p>
 {% endif %}
 </div>
+{% else %}
+{{ waiting("Needs five gameweeks: each is predicted from the ones before it.", ["What predicts next week — and who will play"]) }}
 {% endif %}
 
 {% set ln = edge.lines %}
@@ -83,6 +88,8 @@
   {% for r in ln.lines %}<tr><td>{{ r.name }}</td><td class="num"><b>{{ r.share | pct0 }}</b></td><td class="num">{{ r.lo | pct0 }} to {{ r.hi | pct0 }}</td><td class="num">{% if r.won is not none %}{{ r.won | pct0 }}{% else %}&ndash;{% endif %}</td><td class="num">{{ "%.1f" | format(r.sd) }}</td></tr>{% endfor %}
   </tbody></table></div>
 </div>
+{% else %}
+{{ waiting("Needs more games whose stored lineups reproduce the official score.", ["Which line decides matches?"]) }}
 {% endif %}
 
   <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{{ negative_result_note }}</p>

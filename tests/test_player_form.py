@@ -87,10 +87,14 @@ def test_the_card_shows_the_runs_or_says_why_not(b):
     assert "Nothing to test yet" in _card(None)
 
 
-def test_owners_come_from_the_newest_roster_pull_not_the_weekly_export():
+def test_owners_come_from_the_newest_roster_pull_not_the_weekly_export(lg):
     snapshot = {"rosters": {"t1": {"teamName": "Emperors United", "rosterItems": [{"id": "a"}, {"id": "b"}]}}}
-    held = pf.owners(snapshot)
-    assert held == {"a": "Emperors United", "b": "Emperors United"} and pf.owners(None) is None
+    held = pf.owners(snapshot, lg)
+    assert held == {"a": "Emperors United", "b": "Emperors United"} and pf.owners(None, lg) is None
+    team_id = next(k for k, m in lg.team_ids.items() if m == "Goal Digger's XI")  # Fantrax spells it with a curly one
+    assert pf.owners({"rosters": {team_id: {"teamName": "Goal Digger’s XI", "rosterItems": [{"id": "a"}]}}}, lg) == {
+        "a": "Goal Digger's XI"
+    }
     rows = [{"pid": "a", "owner": "wire"}, {"pid": "c", "owner": "EmpUtd"}]  # a claimed since the export, c dropped
     pf.reown(rows, held)
     assert [r["owner"] for r in rows] == ["Emperors United", "wire"]

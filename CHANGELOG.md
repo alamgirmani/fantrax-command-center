@@ -11,6 +11,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
+  code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
+  a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
+  `docs/new-season.md` has the steps. Rosters are matched to managers by Fantrax's team id, not its spelling of the name.
 - **One number for a player** (Next Opponent): his expected points were 1.7 higher in "Your lineup against them" than in "Do this
   before lock". Over the weeks played, players scored what the lower number says, so it is now used everywhere. What teams
   score beyond their best eleven is added to the team's projected score, on a line of its own.
@@ -24,6 +28,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
   are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 
 ### Fixed
+- **The page builds from the first gameweek.** It crashed through GW5 and was refused through GW8, in any season. A card without
+  enough weeks now says what it waits for ("Still to come"), early in a season and after its last gameweek; at any other
+  time a missing card still fails the build. The last build of a season no longer asks for a lineup of GW39.
+- **A late stat correction no longer stops the build.** A league table a few points off the matchups (GW3 of 2026-27 was) is
+  warned of; one a week old is refused as before.
 - **Daily pull**: a call to Fantrax that failed stopped everything after it, so a failure on the finished week's scores also
   lost that day's waiver wire. Each part is now tried, and the failure is reported with the rest.
 - **Premier League odds** are the same on every computer. The simulated seasons were drawn differently from one processor to

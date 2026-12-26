@@ -16,6 +16,9 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
+from markupsafe import escape
+
+from kbp.league import League
 from kbp.paths import SHELL_PATH, TABS_DIR
 from kbp.render.jinja_env import TEMPLATES
 from kbp.render.shared_css import extract_shared_css
@@ -79,8 +82,8 @@ BUILD_STAMP_TOKEN = "<!--KBP-BUILD-STAMP-->"
 def _nav_html() -> str:
     """The tab buttons, grouped."""
     groups_html = ""
-    for group_key, group_label in [("live", "Live 2026-27 Season &mdash; updated weekly")]:
-        group_label_plain = "Live 2026-27 Season, updated weekly"
+    for group_key, group_label in [("live", "Live __SEASON__ Season &mdash; updated weekly")]:
+        group_label_plain = "Live __SEASON__ Season, updated weekly"
         buttons = "".join(
             f'      <button class="main-tab-btn" data-tab="{key}" id="tabbtn-{key}" role="tab" '
             f'aria-controls="tab-{key}" aria-selected="false" tabindex="-1" type="button">{label}</button>\n'
@@ -108,9 +111,9 @@ def _head(shared_css: str, groups_html: str) -> str:
 <div class="cc-shell">
   <header class="cc-top">
     <div>
-      <div class="eyebrow">Kappa Beta Phi &middot; Emperors United</div>
+      <div class="eyebrow">Kappa Beta Phi &middot; __USER_TEAM__</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live 2026-27: every tab is rebuilt from GW1 on each new pull or export, so nothing here is older than the data.</div>
+      <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here is older than the data.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>
@@ -200,7 +203,12 @@ def _tail(tab_keys: Sequence[str]) -> str:
 """
 
 
-def build(out_path: str | Path | None = None) -> str:
+def _named(html: str, lg: League) -> str:
+    """The shell with the season and the user's team written in."""
+    return html.replace("__SEASON__", str(escape(lg.season))).replace("__USER_TEAM__", str(escape(lg.user_team)))
+
+
+def build(lg: League, out_path: str | Path | None = None) -> str:
     """Assemble the shell from the tab fragments in build/tabs. Returns the path written.
     The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
     body_fragments = ""
@@ -216,7 +224,7 @@ def build(out_path: str | Path | None = None) -> str:
     out_path = str(out_path or SHELL_PATH)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write(out)
+        f.write(_named(out, lg))
     return out_path
 
 

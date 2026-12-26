@@ -15,7 +15,7 @@ from kbp.paths import RAW_SEASON, STATE_PATH
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
-    """Fold one gameweek's raw exports from data/raw/2026-27/gwNN/ (and the API pulls) into the state."""
+    """Fold one gameweek's raw exports from data/raw/<season>/gwNN/ (and the API pulls) into the state."""
     from kbp import replay, weekly
     from kbp.ingest import export_checks
 
@@ -70,13 +70,13 @@ def cmd_forecast(args: argparse.Namespace) -> int:
 def cmd_replay(args: argparse.Namespace) -> int:
     """Rebuild the state from data/raw alone and compare it with the live state."""
     from kbp import replay
-    from kbp.ingest.state_io import load_state
+    from kbp.ingest.state_io import load_state_or_empty
 
     result = replay.replay(league.LEAGUE, through=args.through)
     print(f"replayed {len(result.replayed)} week(s): {', '.join(result.replayed) or 'none'}")
     if result.stopped_at:
         print(f"stopped at {result.stopped_at}: {result.reason}")
-    live = load_state(json_path=STATE_PATH)
+    live = load_state_or_empty(STATE_PATH)
     diffs = replay.compare(result.state, live, result.replayed)
     print(f"{len(diffs)} difference(s) from the live state in the replayed weeks")
     for d in diffs[:40]:
@@ -96,9 +96,9 @@ def cmd_replay(args: argparse.Namespace) -> int:
 def cmd_lineups(args: argparse.Namespace) -> int:
     """Replace stored lineups that miss the official scores with ones rebuilt from the lineup log (dry run unless --apply)."""
     from kbp import replay
-    from kbp.ingest.state_io import load_state, save_state
+    from kbp.ingest.state_io import load_state_or_empty, save_state
 
-    state = load_state(json_path=STATE_PATH)
+    state = load_state_or_empty(STATE_PATH)
     fix = replay.improve_lineups(state, league.LEAGUE)
     print("mean gap between each lineup's points and the official score (before -> after):")
     for label, before in fix.before.items():
@@ -216,9 +216,9 @@ def cmd_auction_report(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    from kbp.ingest.state_io import load_state
+    from kbp.ingest.state_io import load_state_or_empty
 
-    state = load_state(json_path=STATE_PATH)
+    state = load_state_or_empty(STATE_PATH)
     print(
         f"state OK (schema v{state['meta']['schema_version']}): through GW{state['meta']['elapsed_gw']}, "
         f"{len(state['claim_pairs'])} claim pairs"
@@ -283,7 +283,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_check)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    sys.exit(args.fn(args))
+    from kbp.ingest.schema import StateError
+
+    try:
+        sys.exit(args.fn(args))
+    except StateError as e:
+        sys.exit(f"kbp {args.cmd}: {e}")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 """Rebuild the season state from the raw exports and compare it with the live state.
 
 The live state is the product of many ingests, some from files that were never kept. Replay answers "can the raw
-folder alone reproduce it?": it folds data/raw/2026-27/gwNN/ into an empty state, week by week, through the same
+folder alone reproduce it?": it folds data/raw/<season>/gwNN/ into an empty state, week by week, through the same
 driver the weekly ingest uses, and reports every difference. A replay stops at the first week whose player-stats
 exports are missing, because the stats are cumulative snapshots and the analysis indexes weeks by position, so a
 hole would silently shift every later week."""
@@ -24,7 +24,7 @@ from kbp.ingest import export_checks, lineup_log, loaders, state_io
 from kbp.ingest import fantrax_api as fx
 from kbp.ingest.csv_parsers import PlayerNameIndex
 from kbp.league import League
-from kbp.paths import API_DIR, CONFIG, RAW_SEASON, REFERENCE
+from kbp.paths import API_DIR, CONFIG, FREE_AGENT_POOL, RAW_SEASON, REFERENCE, START_PLAYERS, START_ROSTERS
 from kbp.records import GwLabel, Manager, Pid, Row, SeasonState
 
 # Required to replay a week; the other exports enrich it when present.
@@ -39,9 +39,9 @@ def fold_files() -> list[Path]:
     pre-season player snapshots the claims and trades logs are matched against (no pull rewrites these, so a new
     week of data leaves them, and the checkpoints built on them, alone)."""
     snapshots = [
-        RAW_SEASON / "current_rosters_v2.csv",
-        RAW_SEASON / "free_agent_pool_2627.csv",
-        RAW_SEASON / "players_2627_live.csv",
+        START_ROSTERS,
+        FREE_AGENT_POOL,
+        START_PLAYERS,
         REFERENCE / "fair_value_v3_full.csv",
         REFERENCE / "manager_txn_summary.csv",
     ]

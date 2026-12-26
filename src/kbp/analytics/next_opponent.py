@@ -338,7 +338,7 @@ def board(season: Season) -> Row | None:
     form model are all available."""
     state, lg = season.state, season.league
     cycle = schedule.fixture_cycle(state.get("matchups") or {})
-    wire = wire_board.compute(state, season.expectations)
+    wire = wire_board.compute(state, season.league, season.expectations)
     next_gw = state["meta"]["elapsed_gw"] + 1
     if cycle is None or wire is None or next_gw > lg.season_gws:
         return None

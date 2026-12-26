@@ -161,7 +161,7 @@ def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden
     assert flags == sorted(flags, reverse=True)
 
     # a player's expected points are the same number here as on the wire board and in the advice before the lock
-    rows = wire_board.compute(state, season.expectations)["rows"]
+    rows = wire_board.compute(state, season.league, season.expectations)["rows"]
     for side in ("me", "opponent"):
         assert all(p["exp"] == rows[p["pid"]]["exp"] for p in report[side]["players"])
     outfield = {p["name"] for p in report["me"]["players"] if p["in_xi"] and p["pos"] != "G"}
@@ -202,4 +202,4 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
     html = page(season, {**board_data, "next_opponent": None})
-    assert "Needs the fixture cycle" in html and "Their squad" not in html
+    assert "Needs every pairing played once" in html and "<h2>Their squad</h2>" not in html

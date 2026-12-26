@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {# Where every player's season is heading, and what he lives off. `pf` is the board of kbp.analytics.player_forecast. #}
 {% macro filters(first) %}
     <div class="flex-row players-pick" data-first="{{ first }}" style="margin-bottom:10px;">
@@ -33,6 +34,7 @@
 {% endif %}
 </div>
 
+{% if pf.players | selectattr("scores") | list %}
 <div class="card">
   <h2>What each player lives off, and where he struggles</h2>
   <p class="card-sub">Points from tackles, key passes, shots and the like come back week after week; goals, assists and clean sheets come and go. A player far to the right earns his points steadily. One who sits high but to the left lives on moments, and may cool.</p>
@@ -45,6 +47,9 @@
 {% endfor %}
 </tbody></table></div>
 </div>
+{% else %}
+{{ waiting("Needs outfield players with " ~ pf.min_rated ~ " games.", ["What each player lives off, and where he struggles"]) }}
+{% endif %}
 <script>
 // Each table shows the players its own buttons and search box ask for.
 document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function(bar){
@@ -77,4 +82,5 @@ document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function(bar){
 </script>
 {% else %}
 <div class="card"><h2>The player forecast</h2><p class="card-sub">Needs five weeks of stats, and weeks still to play.</p></div>
+{{ waiting("Needs the same.", ["What each player lives off, and where he struggles"]) }}
 {% endif %}

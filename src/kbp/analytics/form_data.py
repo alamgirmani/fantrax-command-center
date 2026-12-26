@@ -1,7 +1,7 @@
 """Weekly per-player rows, club fixtures and reconstructed club results.
 player_weeks are CUMULATIVE per export; one game per gameweek; the Opponent
 column on export g is the fixture for GW g+1 (GW1 fixtures come from the
-pre-season players_2627_live.csv)."""
+pre-season players_<code>_live.csv)."""
 
 import re
 from typing import Any

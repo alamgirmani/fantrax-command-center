@@ -181,7 +181,7 @@ def _lineup(d: Row, locks: Mapping[Pid, datetime]) -> Row | None:
     """The swaps, or None when the ownership data is newer than the lineup (it could name a player who left)."""
     if not wire_board.lock_is_current(d):
         return None
-    active = [p for p, (team, status) in d["owned"].items() if team == wire_board.ME and status == "ACTIVE"]
+    active = [p for p, (team, status) in d["owned"].items() if team == d["user"] and status == "ACTIVE"]
     swaps = lineup_swaps(d["me"], active)
     changed = [locks[r["pid"]] for r in (*swaps["start"], *swaps["bench"]) if r["pid"] in locks]
     sides = {side: [_player(r, locks.get(r["pid"])) for r in swaps[side]] for side in ("start", "bench")}
@@ -207,7 +207,7 @@ def _moves(d: Row, locks: Mapping[Pid, datetime], today: date) -> list[Row]:
 def board(season: Season, show_bids: bool = False) -> Row | None:
     """The card, or None until there is ownership data for the gameweek after the last one loaded."""
     state = season.state
-    d = wire_board.compute(state, season.expectations)
+    d = wire_board.compute(state, season.league, season.expectations)
     if d is None or loaders.gameweek_of(d["rosters_file"]) != state["meta"]["elapsed_gw"] + 1:
         return None
     gw = state["meta"]["elapsed_gw"] + 1
