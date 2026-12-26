@@ -44,6 +44,10 @@ def test_the_record_scores_what_is_settled():
     assert history == {"method": "history", "brier": round((0.5**2 + 0.6**2) / 2, 4), "called": 1, "right": 0}
     assert [g["gw"] for g in rec["mine"]] == ["GW1"]
 
+    # a side told 45% is not the favourite, however close: its win is a call gone wrong
+    close = forecasts.method_score([{"players": 0.45, "outcome": 1.0}, {"players": 0.45, "outcome": 0.0}], "players")
+    assert (close["called"], close["right"]) == (2, 1)
+
     # an empty log scores nothing
     rec = forecasts.score([], {}, A)
     assert rec["settled_games"] == 0 and rec["methods"] == [] and rec["logged_weeks"] == []

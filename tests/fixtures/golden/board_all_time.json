@@ -1,0 +1,936 @@
+{
+  "active": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "complete": [
+    "2024-25",
+    "2025-26"
+  ],
+  "current": "2026-27",
+  "h2h": {
+    "A": {
+      "B": {
+        "best": {
+          "gw": "GW37",
+          "mine": 147.0,
+          "season": "2024-25",
+          "theirs": 82.0
+        },
+        "d": 0,
+        "games": 29,
+        "l": 12,
+        "last": {
+          "gw": "GW7",
+          "mine": 93.0,
+          "season": "2026-27",
+          "theirs": 73.0
+        },
+        "pa": 3053.0,
+        "pf": 3182.0,
+        "w": 17,
+        "worst": {
+          "gw": "GW19",
+          "mine": 77.0,
+          "season": "2025-26",
+          "theirs": 145.0
+        }
+      },
+      "C": {
+        "best": {
+          "gw": "GW2",
+          "mine": 147.0,
+          "season": "2026-27",
+          "theirs": 90.0
+        },
+        "d": 0,
+        "games": 29,
+        "l": 6,
+        "last": {
+          "gw": "GW8",
+          "mine": 120.0,
+          "season": "2026-27",
+          "theirs": 108.0
+        },
+        "pa": 2681.0,
+        "pf": 3146.0,
+        "w": 23,
+        "worst": {
+          "gw": "GW5",
+          "mine": 77.0,
+          "season": "2025-26",
+          "theirs": 101.0
+        }
+      },
+      "D": {
+        "best": {
+          "gw": "GW6",
+          "mine": 129.0,
+          "season": "2026-27",
+          "theirs": 52.0
+        },
+        "d": 0,
+        "games": 15,
+        "l": 2,
+        "last": {
+          "gw": "GW9",
+          "mine": 147.0,
+          "season": "2026-27",
+          "theirs": 88.0
+        },
+        "pa": 1098.0,
+        "pf": 1536.0,
+        "w": 13,
+        "worst": {
+          "gw": "GW15",
+          "mine": 95.0,
+          "season": "2025-26",
+          "theirs": 98.0
+        }
+      },
+      "Gone": {
+        "best": {
+          "gw": "GW27",
+          "mine": 129.0,
+          "season": "2024-25",
+          "theirs": 52.0
+        },
+        "d": 0,
+        "games": 12,
+        "l": 0,
+        "last": {
+          "gw": "GW36",
+          "mine": 120.0,
+          "season": "2024-25",
+          "theirs": 97.0
+        },
+        "pa": 867.0,
+        "pf": 1449.0,
+        "w": 12,
+        "worst": null
+      }
+    },
+    "B": {
+      "A": {
+        "best": {
+          "gw": "GW19",
+          "mine": 145.0,
+          "season": "2025-26",
+          "theirs": 77.0
+        },
+        "d": 0,
+        "games": 29,
+        "l": 17,
+        "last": {
+          "gw": "GW7",
+          "mine": 73.0,
+          "season": "2026-27",
+          "theirs": 93.0
+        },
+        "pa": 3182.0,
+        "pf": 3053.0,
+        "w": 12,
+        "worst": {
+          "gw": "GW16",
+          "mine": 82.0,
+          "season": "2024-25",
+          "theirs": 147.0
+        }
+      },
+      "C": {
+        "best": {
+          "gw": "GW24",
+          "mine": 136.0,
+          "season": "2025-26",
+          "theirs": 74.0
+        },
+        "d": 0,
+        "games": 27,
+        "l": 5,
+        "last": {
+          "gw": "GW9",
+          "mine": 82.0,
+          "season": "2026-27",
+          "theirs": 90.0
+        },
+        "pa": 2427.0,
+        "pf": 2988.0,
+        "w": 22,
+        "worst": {
+          "gw": "GW18",
+          "mine": 91.0,
+          "season": "2024-25",
+          "theirs": 117.0
+        }
+      },
+      "D": {
+        "best": {
+          "gw": "GW26",
+          "mine": 145.0,
+          "season": "2025-26",
+          "theirs": 62.0
+        },
+        "d": 0,
+        "games": 16,
+        "l": 1,
+        "last": {
+          "gw": "GW8",
+          "mine": 109.0,
+          "season": "2026-27",
+          "theirs": 97.0
+        },
+        "pa": 1187.0,
+        "pf": 1852.0,
+        "w": 15,
+        "worst": {
+          "gw": "GW2",
+          "mine": 82.0,
+          "season": "2026-27",
+          "theirs": 88.0
+        }
+      },
+      "Gone": {
+        "best": {
+          "gw": "GW26",
+          "mine": 127.0,
+          "season": "2024-25",
+          "theirs": 61.0
+        },
+        "d": 0,
+        "games": 13,
+        "l": 2,
+        "last": {
+          "gw": "GW38",
+          "mine": 118.0,
+          "season": "2024-25",
+          "theirs": 79.0
+        },
+        "pa": 928.0,
+        "pf": 1300.0,
+        "w": 11,
+        "worst": {
+          "gw": "GW2",
+          "mine": 82.0,
+          "season": "2024-25",
+          "theirs": 88.0
+        }
+      }
+    },
+    "C": {
+      "A": {
+        "best": {
+          "gw": "GW26",
+          "mine": 101.0,
+          "season": "2025-26",
+          "theirs": 77.0
+        },
+        "d": 0,
+        "games": 29,
+        "l": 23,
+        "last": {
+          "gw": "GW8",
+          "mine": 108.0,
+          "season": "2026-27",
+          "theirs": 120.0
+        },
+        "pa": 3146.0,
+        "pf": 2681.0,
+        "w": 6,
+        "worst": {
+          "gw": "GW2",
+          "mine": 90.0,
+          "season": "2024-25",
+          "theirs": 147.0
+        }
+      },
+      "B": {
+        "best": {
+          "gw": "GW18",
+          "mine": 117.0,
+          "season": "2024-25",
+          "theirs": 91.0
+        },
+        "d": 0,
+        "games": 27,
+        "l": 22,
+        "last": {
+          "gw": "GW9",
+          "mine": 90.0,
+          "season": "2026-27",
+          "theirs": 82.0
+        },
+        "pa": 2988.0,
+        "pf": 2427.0,
+        "w": 5,
+        "worst": {
+          "gw": "GW3",
+          "mine": 74.0,
+          "season": "2025-26",
+          "theirs": 136.0
+        }
+      },
+      "D": {
+        "best": {
+          "gw": "GW25",
+          "mine": 119.0,
+          "season": "2025-26",
+          "theirs": 71.0
+        },
+        "d": 0,
+        "games": 16,
+        "l": 2,
+        "last": {
+          "gw": "GW7",
+          "mine": 63.0,
+          "season": "2026-27",
+          "theirs": 43.0
+        },
+        "pa": 1142.0,
+        "pf": 1475.0,
+        "w": 14,
+        "worst": {
+          "gw": "GW10",
+          "mine": 74.0,
+          "season": "2025-26",
+          "theirs": 80.0
+        }
+      },
+      "Gone": {
+        "best": {
+          "gw": "GW25",
+          "mine": 117.0,
+          "season": "2024-25",
+          "theirs": 70.0
+        },
+        "d": 0,
+        "games": 13,
+        "l": 2,
+        "last": {
+          "gw": "GW37",
+          "mine": 90.0,
+          "season": "2024-25",
+          "theirs": 88.0
+        },
+        "pa": 919.0,
+        "pf": 1161.0,
+        "w": 11,
+        "worst": {
+          "gw": "GW10",
+          "mine": 72.0,
+          "season": "2024-25",
+          "theirs": 79.0
+        }
+      }
+    },
+    "D": {
+      "A": {
+        "best": {
+          "gw": "GW36",
+          "mine": 98.0,
+          "season": "2025-26",
+          "theirs": 95.0
+        },
+        "d": 0,
+        "games": 15,
+        "l": 13,
+        "last": {
+          "gw": "GW9",
+          "mine": 88.0,
+          "season": "2026-27",
+          "theirs": 147.0
+        },
+        "pa": 1536.0,
+        "pf": 1098.0,
+        "w": 2,
+        "worst": {
+          "gw": "GW6",
+          "mine": 52.0,
+          "season": "2026-27",
+          "theirs": 129.0
+        }
+      },
+      "B": {
+        "best": {
+          "gw": "GW2",
+          "mine": 88.0,
+          "season": "2026-27",
+          "theirs": 82.0
+        },
+        "d": 0,
+        "games": 16,
+        "l": 15,
+        "last": {
+          "gw": "GW8",
+          "mine": 97.0,
+          "season": "2026-27",
+          "theirs": 109.0
+        },
+        "pa": 1852.0,
+        "pf": 1187.0,
+        "w": 1,
+        "worst": {
+          "gw": "GW5",
+          "mine": 62.0,
+          "season": "2025-26",
+          "theirs": 145.0
+        }
+      },
+      "C": {
+        "best": {
+          "gw": "GW31",
+          "mine": 80.0,
+          "season": "2025-26",
+          "theirs": 74.0
+        },
+        "d": 0,
+        "games": 16,
+        "l": 14,
+        "last": {
+          "gw": "GW7",
+          "mine": 43.0,
+          "season": "2026-27",
+          "theirs": 63.0
+        },
+        "pa": 1475.0,
+        "pf": 1142.0,
+        "w": 2,
+        "worst": {
+          "gw": "GW4",
+          "mine": 71.0,
+          "season": "2025-26",
+          "theirs": 119.0
+        }
+      }
+    },
+    "Gone": {
+      "A": {
+        "best": null,
+        "d": 0,
+        "games": 12,
+        "l": 12,
+        "last": {
+          "gw": "GW36",
+          "mine": 97.0,
+          "season": "2024-25",
+          "theirs": 120.0
+        },
+        "pa": 1449.0,
+        "pf": 867.0,
+        "w": 0,
+        "worst": {
+          "gw": "GW6",
+          "mine": 52.0,
+          "season": "2024-25",
+          "theirs": 129.0
+        }
+      },
+      "B": {
+        "best": {
+          "gw": "GW23",
+          "mine": 88.0,
+          "season": "2024-25",
+          "theirs": 82.0
+        },
+        "d": 0,
+        "games": 13,
+        "l": 11,
+        "last": {
+          "gw": "GW38",
+          "mine": 79.0,
+          "season": "2024-25",
+          "theirs": 118.0
+        },
+        "pa": 1300.0,
+        "pf": 928.0,
+        "w": 2,
+        "worst": {
+          "gw": "GW5",
+          "mine": 61.0,
+          "season": "2024-25",
+          "theirs": 127.0
+        }
+      },
+      "C": {
+        "best": {
+          "gw": "GW31",
+          "mine": 79.0,
+          "season": "2024-25",
+          "theirs": 72.0
+        },
+        "d": 0,
+        "games": 13,
+        "l": 11,
+        "last": {
+          "gw": "GW37",
+          "mine": 88.0,
+          "season": "2024-25",
+          "theirs": 90.0
+        },
+        "pa": 1161.0,
+        "pf": 919.0,
+        "w": 2,
+        "worst": {
+          "gw": "GW4",
+          "mine": 70.0,
+          "season": "2024-25",
+          "theirs": 117.0
+        }
+      }
+    }
+  },
+  "ledger": [
+    {
+      "by_season": {
+        "2024-25": 2.0,
+        "2025-26": -2.0,
+        "2026-27": 2.0
+      },
+      "manager": "A",
+      "total": 2.0
+    },
+    {
+      "by_season": {
+        "2024-25": -1.0,
+        "2025-26": 1.0,
+        "2026-27": -3.0
+      },
+      "manager": "B",
+      "total": -3.0
+    },
+    {
+      "by_season": {
+        "2024-25": -1.0,
+        "2025-26": 1.0,
+        "2026-27": 1.0
+      },
+      "manager": "C",
+      "total": 1.0
+    },
+    {
+      "by_season": {
+        "2025-26": 0.0,
+        "2026-27": 0.0
+      },
+      "manager": "D",
+      "total": 0.0
+    },
+    {
+      "by_season": {
+        "2024-25": 0.0
+      },
+      "manager": "Gone",
+      "total": 0.0
+    }
+  ],
+  "records": {
+    "best_season": [
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 219,
+          "pts": 105,
+          "weeks": 38
+        },
+        "sum": 5537.5,
+        "sum_of_sizes": 5537.5
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 195,
+          "pts": 99,
+          "weeks": 38
+        },
+        "sum": 5393.2,
+        "sum_of_sizes": 5393.2
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 150,
+          "pts": 69,
+          "weeks": 38
+        },
+        "sum": 4539.2,
+        "sum_of_sizes": 4541.2
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 126,
+          "pts": 63,
+          "weeks": 38
+        },
+        "sum": 4311.5,
+        "sum_of_sizes": 4315.5
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 102,
+          "pts": 54,
+          "weeks": 38
+        },
+        "sum": 4093.0,
+        "sum_of_sizes": 4093.0
+      }
+    ],
+    "high": [
+      {
+        "gw": "GW2",
+        "manager": "A",
+        "score": 147.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW9",
+        "manager": "A",
+        "score": 147.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW16",
+        "manager": "A",
+        "score": 147.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW23",
+        "manager": "A",
+        "score": 147.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW30",
+        "manager": "A",
+        "score": 147.0,
+        "season": "2024-25"
+      }
+    ],
+    "losses": [
+      {
+        "from": "GW16",
+        "kind": "l",
+        "length": 15,
+        "manager": "D",
+        "season": "2025-26",
+        "to": "GW30"
+      },
+      {
+        "from": "GW11",
+        "kind": "l",
+        "length": 12,
+        "manager": "Gone",
+        "season": "2024-25",
+        "to": "GW22"
+      },
+      {
+        "from": "GW3",
+        "kind": "l",
+        "length": 7,
+        "manager": "D",
+        "season": "2026-27",
+        "to": "GW9"
+      },
+      {
+        "from": "GW10",
+        "kind": "l",
+        "length": 3,
+        "manager": "C",
+        "season": "2024-25",
+        "to": "GW12"
+      },
+      {
+        "from": "GW1",
+        "kind": "l",
+        "length": 2,
+        "manager": "B",
+        "season": "2024-25",
+        "to": "GW2"
+      }
+    ],
+    "low": [
+      {
+        "gw": "GW7",
+        "manager": "Gone",
+        "score": 43.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW14",
+        "manager": "Gone",
+        "score": 43.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW21",
+        "manager": "Gone",
+        "score": 43.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW28",
+        "manager": "Gone",
+        "score": 43.0,
+        "season": "2024-25"
+      },
+      {
+        "gw": "GW35",
+        "manager": "Gone",
+        "score": 43.0,
+        "season": "2024-25"
+      }
+    ],
+    "margins": [
+      {
+        "gw": "GW5",
+        "high": 145.0,
+        "loser": "D",
+        "low": 62.0,
+        "margin": 83.0,
+        "season": "2025-26",
+        "winner": "B"
+      },
+      {
+        "gw": "GW26",
+        "high": 145.0,
+        "loser": "D",
+        "low": 62.0,
+        "margin": 83.0,
+        "season": "2025-26",
+        "winner": "B"
+      },
+      {
+        "gw": "GW6",
+        "high": 129.0,
+        "loser": "Gone",
+        "low": 52.0,
+        "margin": 77.0,
+        "season": "2024-25",
+        "winner": "A"
+      },
+      {
+        "gw": "GW27",
+        "high": 129.0,
+        "loser": "Gone",
+        "low": 52.0,
+        "margin": 77.0,
+        "season": "2024-25",
+        "winner": "A"
+      },
+      {
+        "gw": "GW6",
+        "high": 129.0,
+        "loser": "D",
+        "low": 52.0,
+        "margin": 77.0,
+        "season": "2026-27",
+        "winner": "A"
+      }
+    ],
+    "races": [
+      {
+        "champion": "A",
+        "gap": 36,
+        "runner_up": "B",
+        "season": "2024-25"
+      },
+      {
+        "champion": "B",
+        "gap": 36,
+        "runner_up": "A",
+        "season": "2025-26"
+      }
+    ],
+    "wins": [
+      {
+        "from": "GW20",
+        "kind": "w",
+        "length": 11,
+        "manager": "A",
+        "season": "2024-25",
+        "to": "GW30"
+      },
+      {
+        "from": "GW5",
+        "kind": "w",
+        "length": 11,
+        "manager": "B",
+        "season": "2025-26",
+        "to": "GW15"
+      },
+      {
+        "from": "GW1",
+        "kind": "w",
+        "length": 9,
+        "manager": "A",
+        "season": "2026-27",
+        "to": "GW9"
+      },
+      {
+        "from": "GW10",
+        "kind": "w",
+        "length": 3,
+        "manager": "B",
+        "season": "2024-25",
+        "to": "GW12"
+      },
+      {
+        "from": "GW2",
+        "kind": "w",
+        "length": 3,
+        "manager": "A",
+        "season": "2025-26",
+        "to": "GW4"
+      }
+    ],
+    "worst_season": [
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 12,
+          "pts": 12,
+          "weeks": 38
+        },
+        "sum": 3027.4,
+        "sum_of_sizes": 3027.4
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 12,
+          "pts": 12,
+          "weeks": 38
+        },
+        "sum": 3066.4,
+        "sum_of_sizes": 3066.4
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 72,
+          "pts": 42,
+          "weeks": 38
+        },
+        "sum": 3934.0,
+        "sum_of_sizes": 3936.0
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 102,
+          "pts": 54,
+          "weeks": 38
+        },
+        "sum": 4093.0,
+        "sum_of_sizes": 4093.0
+      },
+      {
+        "entries": 15,
+        "kept": {
+          "ap_games": 114,
+          "d": 0,
+          "mean_pts": 126,
+          "pts": 63,
+          "weeks": 38
+        },
+        "sum": 4311.5,
+        "sum_of_sizes": 4315.5
+      }
+    ]
+  },
+  "renamed": [
+    {
+      "now": "A",
+      "was": "Old A"
+    }
+  ],
+  "seasons": [
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "table": [
+    {
+      "entries": 14,
+      "kept": {
+        "ap_pct": 0.757,
+        "l": 20,
+        "mean_pts": 399,
+        "pts": 195,
+        "weeks": 85
+      },
+      "sum": 1295.647,
+      "sum_of_sizes": 1295.647
+    },
+    {
+      "entries": 14,
+      "kept": {
+        "ap_pct": 0.718,
+        "l": 25,
+        "mean_pts": 375,
+        "pts": 180,
+        "weeks": 85
+      },
+      "sum": 1211.038,
+      "sum_of_sizes": 1217.038
+    },
+    {
+      "entries": 14,
+      "kept": {
+        "ap_pct": 0.42,
+        "l": 49,
+        "mean_pts": 192,
+        "pts": 108,
+        "weeks": 85
+      },
+      "sum": 761.79,
+      "sum_of_sizes": 761.79
+    },
+    {
+      "entries": 14,
+      "kept": {
+        "ap_pct": 0.106,
+        "l": 42,
+        "mean_pts": 15,
+        "pts": 15,
+        "weeks": 47
+      },
+      "sum": 212.326,
+      "sum_of_sizes": 212.326
+    },
+    {
+      "entries": 14,
+      "kept": {
+        "ap_pct": 0.105,
+        "l": 34,
+        "mean_pts": 12,
+        "pts": 12,
+        "weeks": 38
+      },
+      "sum": 183.82500000000002,
+      "sum_of_sizes": 183.82500000000002
+    }
+  ],
+  "through": 9
+}

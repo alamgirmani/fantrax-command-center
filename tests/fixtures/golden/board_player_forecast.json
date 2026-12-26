@@ -1,0 +1,53 @@
+{
+  "entries": 13,
+  "kept": {
+    "forecast": 390,
+    "half_life": 3.0,
+    "min_rated": 6,
+    "squads": [
+      {
+        "manager": "Goal Digger\u2019s XI",
+        "week": 94.05497895923176
+      },
+      {
+        "manager": "Masters xi",
+        "week": 88.26410744513656
+      },
+      {
+        "manager": "Feviquick 11",
+        "week": 87.8565491394086
+      },
+      {
+        "manager": "Sutta_Vada_London",
+        "week": 87.15760357991795
+      },
+      {
+        "manager": "Pontifex \u269c\ufe0f",
+        "week": 85.52630530641352
+      },
+      {
+        "manager": "TrustTheProcessFC",
+        "week": 83.60700037485081
+      },
+      {
+        "manager": "Grey Wardens",
+        "week": 77.50932112897355
+      },
+      {
+        "manager": "Emperors United",
+        "week": 77.39332206214004
+      },
+      {
+        "manager": "Red Pichu1117",
+        "week": 71.78399216929148
+      },
+      {
+        "manager": "Building Contrect",
+        "week": 71.30753190581368
+      }
+    ],
+    "top": 20
+  },
+  "sum": 269950.8978459102,
+  "sum_of_sizes": 271470.0346017984
+}
