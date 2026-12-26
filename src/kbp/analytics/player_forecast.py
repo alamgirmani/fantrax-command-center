@@ -167,7 +167,10 @@ def _test_week(
     rate, share, sd = ahead(w, through, past)
     came, now = w.points[:, through:].sum(axis=1), w.points[:, :through].sum(axis=1)
     said, pace = rate * share * left, now / through * left
-    top = lambda v: set(np.argsort(-v)[:TOP].tolist())  # noqa: E731
+
+    def top(v: np.ndarray) -> set[int]:
+        return set(np.argsort(-v)[:TOP].tolist())
+
     row = {
         "ours": ((said - came)[known] ** 2).mean(),
         "pace": ((pace - came)[known] ** 2).mean(),
@@ -228,7 +231,10 @@ def profile(df: pd.DataFrame, pos: Mapping[str, str]) -> tuple[list[Row], dict[s
     if not rated:
         return [], {}
     line = pd.Series({p: pos[p] for p in rated})
-    level = lambda v: (v - v.groupby(line).transform("mean")) / v.groupby(line).transform("std").replace(0, 1)  # noqa: E731
+
+    def level(v: pd.Series) -> pd.Series:
+        return (v - v.groupby(line).transform("mean")) / v.groupby(line).transform("std").replace(0, 1)
+
     halves = [_rates(df[df.gw % 2 == k], rated) for k in (1, 0)]
     listed, scores = [], pd.DataFrame(index=rated)
     for (key, name, _, better), whole in zip(MEASURES, _rates(df, rated).values(), strict=True):

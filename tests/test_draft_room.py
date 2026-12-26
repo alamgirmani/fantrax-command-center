@@ -99,7 +99,8 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp
         assert inner.evaluate(now) == [["m0", 1000, []], ["m1", 1000, []]] and inner.evaluate("STATE.current") == first
         # the report opens by itself once every squad is full
         fill = """() => { while (MANAGERS.some(m => places(m) > 0)) {
-            putUp((free().find(p => p.pos === 'G' && MANAGERS.some(m => places(m) > 0 && missing(m).includes('G'))) || free()[0]).id);
+            const wanted = MANAGERS.some(m => places(m) > 0 && missing(m).includes('G'));
+            putUp((free().find(p => p.pos === 'G' && wanted) || free()[0]).id);
             el('winner').value = MANAGERS.find(m => places(m) > 0); el('price').value = 1; sell(); } }"""
         inner.evaluate(fill)
         report = sim.locator("#report")

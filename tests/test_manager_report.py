@@ -124,7 +124,9 @@ def test_only_what_luck_cannot_explain_is_told():
     }
 
     # claims are read from their interval
-    row = lambda m, n, lo, hi: {"mgr": m, "n": n, "alpha": 1.0, "lo": lo, "hi": hi}  # noqa: E731
+    def row(m, n, lo, hi):
+        return {"mgr": m, "n": n, "alpha": 1.0, "lo": lo, "hi": hi}
+
     rows = [row("A", 9, 0.1, 2.0), row("B", 9, -2.0, -0.1), row("C", 9, -1.0, 1.0), row("D", 2, 0.5, 1.0)]
     assert {m: r["read"] for m, r in mr._claim_reads({"managers": rows}).items()} == {
         "A": "beats",

@@ -145,7 +145,9 @@ def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
 
 
 def test_next_seasons_weeks_are_read_from_what_players_like_him_went_on_to_play():
-    line = lambda gp, a_game: {"gp": gp, "pts": gp * a_game, "pos": "M"}  # noqa: E731
+    def line(gp, a_game):
+        return {"gp": gp, "pts": gp * a_game, "pos": "M"}
+
     first = {**{f"star{i}": line(16 + i, 14.0) for i in range(9)}, **{f"dud{i}": line(16 + i, 3.0) for i in range(9)}}
     then = {p: line(32 if "star" in p else 8, 5.0) for p in first}
     lines, bought = [("a", first, 38), ("b", then, 38)], [{"season": "a", "pid": p} for p in first]
@@ -264,7 +266,9 @@ def test_what_past_buys_gave_is_told_by_price(b):
 
 
 def test_what_managers_did_about_keepers_is_counted_not_assumed():
-    buy = lambda m, n, pos, bid: {"season": "s", "manager": m, "pick": n, "pos": pos, "bid": bid, "pid": f"{m}{n}"}  # noqa: E731
+    def buy(m, n, pos, bid):
+        return {"season": "s", "manager": m, "pick": n, "pos": pos, "bid": bid, "pid": f"{m}{n}"}
+
     drafts = [buy("a", 1, "G", 9.0), buy("a", 8, "G", 2.0), buy("b", 2, "M", 50.0), buy("c", 3, "G", 5.0)]
     gave = {"a1": 4.0, "a8": 7.0, "c3": 6.0}
     told = auction_facts.keepers_bought(drafts, {p: [{"season": "s", "filled": v}] for p, v in gave.items()})
@@ -273,7 +277,9 @@ def test_what_managers_did_about_keepers_is_counted_not_assumed():
 
 
 def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():
-    season = lambda s, filled, bid, share=1.0: {"season": s, "filled": filled, "bid": bid, "share": share}  # noqa: E731
+    def season(s, filled, bid, share=1.0):
+        return {"season": s, "filled": filled, "bid": bid, "share": share}
+
     known = {f"k{i}": [season("a", 6.0, i + 1), season("b", 6.0, i + 1)] for i in range(12)}
     new = {
         "n1": [season("b", 12.0, 5)],

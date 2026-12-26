@@ -57,8 +57,13 @@ def _panel(
     """One draft's two drawings: `paid` with the average price of the stars and of the rest as it went, `gave` with the
     average points of each run of picks."""
     last, mine = curve["last"], [(b, _across(b["pick"], picks, FALL)) for b in buys if b["season"] == curve["season"]]
-    line = lambda who: _path([(_across(n, picks, FALL), _up(p, money, FALL)) for n, p in curve["split"][who]["line"]])  # noqa: E731
-    middle = lambda r: min((r["from"] + r["to"]) / 2, last)  # noqa: E731
+
+    def line(who: str) -> str:
+        return _path([(_across(n, picks, FALL), _up(p, money, FALL)) for n, p in curve["split"][who]["line"]])
+
+    def middle(r: Row) -> float:
+        return min((r["from"] + r["to"]) / 2, last)
+
     gave = [(_across(middle(r), picks, FALL), _up(r["points"], points, FALL)) for r in curve["runs"]]
     return {
         "season": curve["season"],
@@ -84,7 +89,10 @@ def falls(board: Mapping[str, Any]) -> dict[str, Any]:
 def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Every draft lined up from the dearest down, on one scale: the prices paid, and the curve through each."""
     longest, top = max(len(r["bids"]) for r in ladders), _top([b for r in ladders for b in r["bids"]], MONEY_STEP)
-    at = lambda n, v: (_across(n, longest, LADDER), _up(v, top, LADDER))  # noqa: E731
+
+    def at(n: float, v: float) -> tuple[float, float]:
+        return (_across(n, longest, LADDER), _up(v, top, LADDER))
+
     each = [
         {
             "season": r["season"],
@@ -102,8 +110,13 @@ def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
     left, right, _, bottom = MAP
     high, top = max(b["bid"] for b in board["buys"]) * 1.25, _top([b["points"] for b in board["buys"]], POINT_STEP)
     span = math.log(high / 0.8)
-    x = lambda v: round(left + math.log(max(v, 1) / 0.8) / span * (right - left), 1)  # noqa: E731
-    y = lambda v: _up(v, top, MAP)  # noqa: E731
+
+    def x(v: float) -> float:
+        return round(left + math.log(max(v, 1) / 0.8) / span * (right - left), 1)
+
+    def y(v: float) -> float:
+        return _up(v, top, MAP)
+
     prices = [high ** (k / STEPS) for k in range(STEPS + 1)]
     lines = {
         "cheap": x(board["cheap"]),

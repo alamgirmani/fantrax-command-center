@@ -34,7 +34,10 @@ def fit_market(examples: Sequence[Row]) -> Row:
     log_beta = np.linalg.lstsq(_features(w, p, pos, log=True), np.log1p(bid), rcond=None)[0]
     lin_beta = np.linalg.lstsq(_features(w, p, pos, log=False), bid, rcond=None)[0]
     pred = expected({"log": log_beta.tolist(), "lin": lin_beta.tolist()}, w, p, pos)
-    rank = lambda x: np.argsort(np.argsort(x))  # noqa: E731
+
+    def rank(x: np.ndarray) -> np.ndarray:
+        return np.argsort(np.argsort(x))
+
     return {
         "log": log_beta.tolist(),
         "lin": lin_beta.tolist(),

@@ -42,7 +42,10 @@ def _export(rows):
 
 def _lock(tmp_path):
     """A roster lock where team a holds p1-p3 (p1 ACTIVE) and team b holds p4-p6."""
-    items = lambda ids: [{"id": i, "position": "M", "status": "ACTIVE" if i == "p1" else "RESERVE"} for i in ids]  # noqa: E731
+
+    def items(ids):
+        return [{"id": i, "position": "M", "status": "ACTIVE" if i == "p1" else "RESERVE"} for i in ids]
+
     teams = {
         "ta": {"teamName": "Alpha", "rosterItems": items(["p1", "p2", "p3"])},
         "tb": {"teamName": "Beta", "rosterItems": items(["p4", "p5", "p6"])},

@@ -86,8 +86,7 @@ def test_no_function_is_too_long_or_tangled(baseline):
     assert not added, f"new long functions (split them): {added}"
     assert now == baseline["long_functions"], "a long function shrank: run `python tests/quality.py`"
 
-    # no function is more complex than radon grade b
-    """Zero tolerance, not a ratchet: every function is at most 10 (radon's grade B). Split it, don't raise the limit."""
+    # zero tolerance, not a ratchet: every function is at most 10 (radon's grade B); split it, don't raise the limit
     assert q.complex_functions() == []
 
 

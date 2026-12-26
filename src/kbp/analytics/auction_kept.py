@@ -52,7 +52,10 @@ type Told = Mapping[str, Mapping[str, Row]]  # {season: {manager: his season}}
 
 def _again(told: Told) -> list[Row]:
     """Whether the same managers kept their players from one season to the next."""
-    alike = lambda a, b: _match([(told[a][m]["share"], told[b][m]["share"]) for m in told[a] if m in told[b]])  # noqa: E731
+
+    def alike(a: str, b: str) -> float | None:
+        return _match([(told[a][m]["share"], told[b][m]["share"]) for m in told[a] if m in told[b]])
+
     return [{"from": a, "to": b, "match": alike(a, b)} for a, b in pairwise(told)]
 
 

@@ -87,7 +87,10 @@ def stability(squads: Mapping[str, Mapping[str, Sequence[Row]]], drafts: Sequenc
     shared = {p: sorted(set(squads[p[0]]) & set(squads[p[1]])) for p in pairs}
     out = []
     for name, of in _measures(drafts).items():
-        table = lambda s, who, of=of: np.array([of(squads[s][m]) for m in who])  # noqa: E731
+
+        def table(s, who, of=of):
+            return np.array([of(squads[s][m]) for m in who])
+
         out.append(
             {
                 "habit": name,

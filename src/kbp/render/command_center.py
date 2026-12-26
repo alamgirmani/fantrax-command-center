@@ -52,13 +52,17 @@ DEFAULT_TAB = "opponent"
 
 SHELL_CSS = """
   .cc-shell { max-width: 1400px; margin: 0 auto; padding: 14px 16px 40px; }
-  header.cc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom: 14px; flex-wrap:wrap; gap:8px; }
-  header.cc-top .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 2px; }
+  header.cc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom: 14px;
+    flex-wrap:wrap; gap:8px; }
+  header.cc-top .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-muted); margin-bottom: 2px; }
   header.cc-top h1 { font-size: 21px; margin: 0 0 3px; font-weight: 700; letter-spacing: -0.01em; }
   header.cc-top .cc-sub { font-size: 12.5px; color: var(--text-secondary); max-width: 680px; }
-  .main-tab-nav { display:flex; align-items:flex-end; gap: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
+  .main-tab-nav { display:flex; align-items:flex-end; gap: 14px; border-bottom: 1px solid var(--border);
+    margin-bottom: 18px; flex-wrap: wrap; }
   .main-tab-group { display:flex; flex-direction:column; gap: 4px; }
-  .main-tab-group-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); padding: 0 2px; }
+  .main-tab-group-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--text-muted); padding: 0 2px; }
   .main-tab-group-btns { display:flex; gap: 4px; flex-wrap: wrap; }
   .main-tab-divider { width: 1px; align-self: stretch; background: var(--border); margin-bottom: 9px; }
   .main-tab-btn {
@@ -90,7 +94,12 @@ def _nav_html() -> str:
             for key, label, grp in NAV_TABS
             if grp == group_key
         )
-        groups_html += f'    <div class="main-tab-group">\n      <div class="main-tab-group-label">{group_label}</div>\n      <div class="main-tab-group-btns" role="tablist" aria-label="{group_label_plain}">\n{buttons}      </div>\n    </div>\n'
+        groups_html += (
+            '    <div class="main-tab-group">\n'
+            f'      <div class="main-tab-group-label">{group_label}</div>\n'
+            f'      <div class="main-tab-group-btns" role="tablist" aria-label="{group_label_plain}">\n'
+            f"{buttons}      </div>\n    </div>\n"
+        )
     return groups_html
 
 
@@ -113,7 +122,8 @@ def _head(shared_css: str, groups_html: str) -> str:
     <div>
       <div class="eyebrow">Kappa Beta Phi &middot; __USER_TEAM__</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here is older than the data.</div>
+      <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here is older than the
+        data.</div>
     </div>
     <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
   </header>
@@ -192,7 +202,8 @@ def _tail(tab_keys: Sequence[str]) -> str:
         "__DEFAULT_TAB__", DEFAULT_TAB
     )
     return f"""
-  <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
+  <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the
+    Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
 </div>
 
 {script}

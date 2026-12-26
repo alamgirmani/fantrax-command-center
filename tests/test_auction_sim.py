@@ -104,7 +104,10 @@ def test_a_bid_leaves_money_for_every_other_place():
 def world():
     before = _priced()["before"]
     players = [{**r, "club": "RED"} for r in before["2026-27"]]
-    table = lambda: room.seated(CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000)  # noqa: E731
+
+    def table():
+        return room.seated(CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000)
+
     beta = room.learn(room.choices(CLUBBED, CLAIMS, "2025-26", SIZE, 1000))
     return {
         "before": before,

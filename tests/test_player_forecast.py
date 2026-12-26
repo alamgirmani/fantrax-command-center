@@ -128,7 +128,8 @@ def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
         browser = p.chromium.launch()
         page = browser.new_page()
         page.set_content(html)
-        shown = "document.querySelectorAll('.players-pick')[0].closest('.card').querySelectorAll('tbody tr[data-pos]:not([hidden])').length"
+        shown = """document.querySelectorAll('.players-pick')[0].closest('.card')
+            .querySelectorAll('tbody tr[data-pos]:not([hidden])').length"""
         assert page.evaluate(shown) == len(rows)
         first = page.locator(".players-pick").first
         first.locator("[data-who=mine]").click()

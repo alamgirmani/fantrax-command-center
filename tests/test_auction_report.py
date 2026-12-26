@@ -177,10 +177,18 @@ def test_the_command_says_why_there_is_no_report(monkeypatch, capsys):
 
 
 def test_a_safe_squad_has_a_narrow_range_and_the_better_one_the_better_chance():
-    man = lambda pos, week, miss: {"pos": pos, "week": week, "miss": miss}  # noqa: E731
+    def man(pos, week, miss):
+        return {"pos": pos, "week": week, "miss": miss}
+
     lines = ["G", *"DDDD", *"MMMM", *"FF"]
-    squad = lambda week, miss: {"squad": [man(q, week, miss) for q in lines], "lines": dict.fromkeys(ar.LINES, week)}  # noqa: E731
+
+    def squad(week, miss):
+        return {"squad": [man(q, week, miss) for q in lines], "lines": dict.fromkeys(ar.LINES, week)}
+
     good, safe, wild = ar.chances([squad(6.0, 0.1), squad(7.0, 0.5), squad(6.0, 3.0)])
     assert good["chances"]["all"]["said"] == pytest.approx(77, abs=1) and good["chances"]["all"]["best"] > 0.5
-    width = lambda s: s["chances"]["all"]["high"] - s["chances"]["all"]["low"]  # noqa: E731
+
+    def width(s):
+        return s["chances"]["all"]["high"] - s["chances"]["all"]["low"]
+
     assert sorted([width(safe), width(wild)])[0] < 2 < 10 < sorted([width(safe), width(wild)])[1]

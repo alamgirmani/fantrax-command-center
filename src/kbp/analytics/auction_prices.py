@@ -74,7 +74,10 @@ def going(
 def _at_the_start(rows: Sequence[Row], learned: Row, sold: int, spends: Row) -> dict[str, Row]:
     """{pid: how the room stands for him before the first sale}, as auction_going.price takes it."""
     purses, rungs = [spends["purse"] - (sold / spends["teams"] - 1)] * spends["teams"], [r["rung"] for r in rows]
-    anew = lambda r: auction_going.anew(r["rung"], rungs, spends["purse"] * spends["teams"], sold, learned["fresh"])  # noqa: E731
+
+    def anew(r: Row) -> Row:
+        return auction_going.anew(r["rung"], rungs, spends["purse"] * spends["teams"], sold, learned["fresh"])
+
     return {r["pid"]: {"purses": purses, "anew": anew(r)} for r in rows}
 
 

@@ -202,7 +202,10 @@ def _sold(rows: Sequence[Row], paid: Collection[Any]) -> float:
 
 def _order(picks: Sequence[Row], worth: Mapping[tuple[str, str], float], seasons: Iterable[str]) -> float:
     """How strictly the highest on the ladder are named first, as a correlation of normal scores: 1 is always."""
-    at = lambda d: worth.get((d["season"], d["pid"]), d["bid"])  # noqa: E731
+
+    def at(d: Row) -> float:
+        return worth.get((d["season"], d["pid"]), d["bid"])
+
     rho = [stats.spearmanr([(-at(d), d["pick"]) for d in picks if d["season"] == s]).statistic for s in seasons]
     return 2 * float(np.sin(np.pi * np.mean(rho) / 6))
 

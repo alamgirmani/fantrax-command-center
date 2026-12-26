@@ -235,7 +235,10 @@ def _effects(stage: float, ahead: float) -> np.ndarray:
 def _still(sales: Sequence[Row]) -> list[float]:
     """The share of a player's betters still to come when he is named: all of them before the first sale, then for each
     of the WHEN parts of an auction."""
-    share = lambda a, b: [s["better"] / s["above"] for s in sales if a <= s["stage"] < b and s["above"]]  # noqa: E731
+
+    def share(a: float, b: float) -> list[float]:
+        return [s["better"] / s["above"] for s in sales if a <= s["stage"] < b and s["above"]]
+
     return [1.0, *(float(np.mean(share(a, b) or [0.0])) for a, b in pairwise(WHEN))]
 
 
@@ -298,7 +301,10 @@ def _crowd(sales: Sequence[Row]) -> float:
     told = _unseen(known)
     said, paid = np.array([p for _, p in told]), np.array([s["bid"] for s, _ in told], float)
     seats = np.log([_still_in(s["room"]["purses"], p) for s, p in told])
-    off = lambda k: float((said * np.exp(k * seats) - paid * k * seats).sum())  # noqa: E731
+
+    def off(k: float) -> float:
+        return float((said * np.exp(k * seats) - paid * k * seats).sum())
+
     return float(optimize.minimize_scalar(off, bounds=(0, 4), method="bounded").x)
 
 
@@ -313,7 +319,10 @@ def _chase(told: Sequence[tuple[Row, float]]) -> float:
     after = np.array([bool(s.get("chased")) for s, _ in told])
     if after.sum() < NEAR or not (~after).any():
         return 1.0
-    ratio = lambda k: float((paid * say)[k].sum() / (said * say)[k].sum())  # noqa: E731
+
+    def ratio(k: np.ndarray) -> float:
+        return float((paid * say)[k].sum() / (said * say)[k].sum())
+
     return ratio(after) / ratio(~after)
 
 
@@ -321,7 +330,10 @@ def _phases(told: Sequence[tuple[Row, float]]) -> list[list[float]]:
     """How far prices land from what is said, by the part of the auction (WHEN): [its end, the share of the price a
     quarter of the sales came under, the share a quarter came over]. The opening is a frenzy, but a predictable one; in
     the middle managers are choosy, and as many are splurged on as go for next to nothing."""
-    ratio = lambda a, b: [s["bid"] / p for s, p in told if a <= s["stage"] < b]  # noqa: E731
+
+    def ratio(a: float, b: float) -> list[float]:
+        return [s["bid"] / p for s, p in told if a <= s["stage"] < b]
+
     every = [s["bid"] / p for s, p in told]
     return [[b, *np.percentile(ratio(a, b) or every, [25, 75]).tolist()] for a, b in pairwise(WHEN)]
 
@@ -365,7 +377,10 @@ def coming(place: Mapping[str, int], total: Callable[[Mapping[str, float]], floa
     """The stage each player should come up at, by his `place` (as a share of the sales, 0 to 1): the dearest first, but
     never in perfect order. How far the rest come up later than their place is what makes the list cost the `money` the
     room spends (`total` prices it): it cannot cost more, and has never cost much less."""
-    at = lambda late: {pid: min(p, 1.0) ** late for pid, p in place.items()}  # noqa: E731
+
+    def at(late: float) -> dict[str, float]:
+        return {pid: min(p, 1.0) ** late for pid, p in place.items()}
+
     low, high = LATE
     for _ in range(STEPS):
         middle = (low + high) / 2

@@ -87,7 +87,10 @@ def _without_draws(board):
 
 def test_the_seasons_drawn_at_random_match_their_golden(board_data, golden):
     drawn = _without_draws(board_data["player_forecast"])[1]
-    close = lambda a, b: a.keys() == b.keys() and all(math.isclose(v, b[k], rel_tol=0.02) for k, v in a.items())  # noqa: E731
+
+    def close(a, b):
+        return a.keys() == b.keys() and all(math.isclose(v, b[k], rel_tol=0.02) for k, v in a.items())
+
     golden("board_player_forecast_drawn", drawn, same=close)
 
 

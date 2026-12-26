@@ -69,7 +69,10 @@ def trust(odds: Mapping[str, Row], picks: Sequence[Row], size: int) -> Row:
     every manager's likeliest squad they bought, against sharing the same players out blindly."""
     owner = {d["pid"]: d["manager"] for d in picks}
     managers = sorted(set(owner.values()))
-    likeliest = lambda m: sorted(odds, key=lambda p: -odds[p]["by"].get(m, 0.0))[:size]  # noqa: E731
+
+    def likeliest(m: str) -> list[str]:
+        return sorted(odds, key=lambda p: -odds[p]["by"].get(m, 0.0))[:size]
+
     named = [(p, m) for m in managers for p in likeliest(m)]
     return {
         "bands": _bands([(chance, owner.get(p) == m) for p, o in odds.items() for m, chance in o["by"].items()]),
@@ -95,7 +98,10 @@ def squads(odds: Mapping[str, Row], managers: Sequence[str], size: int, budget: 
 
 def _pulls(lifts: auction_room.Lifts, clubs: set[str]) -> Row:
     """The clubs still in the league and the positions a manager leans towards, strongest first."""
-    lean = lambda table: [k for k, v in sorted(table.items(), key=lambda kv: -kv[1]) if v >= PULL]  # noqa: E731
+
+    def lean(table: Mapping[str, float]) -> list[str]:
+        return [k for k, v in sorted(table.items(), key=lambda kv: -kv[1]) if v >= PULL]
+
     return {
         "clubs": [c for c in lean(lifts["club"]) if c in clubs][:2],
         "pos": [p for p in lean(lifts["pos"]) if p != "G"][:1],
@@ -106,7 +112,10 @@ def _rivals(table: auction_room.Table, beta: np.ndarray, rows: Mapping[str, Row]
     """What the simulator needs to say who will bid for a player: how much each pull counts, each manager's lean towards
     clubs and positions, and who owned whom."""
     clubs = {r["club"] for r in rows.values()}
-    lean = lambda lifts: {k: round(v, 3) for k, v in lifts.items()}  # noqa: E731
+
+    def lean(lifts: Mapping[str, float]) -> dict[str, float]:
+        return {k: round(v, 3) for k, v in lifts.items()}
+
     pulls = {
         m: {"club": lean({k: v for k, v in p["club"].items() if k in clubs}), "pos": lean(p["pos"])}
         for m, p in table.pulls.items()

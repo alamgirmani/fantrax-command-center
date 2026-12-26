@@ -76,8 +76,10 @@ def test_the_boards_the_pages_are_tested_on_are_todays_boards(page_boards, board
 def test_the_reader_keeps_what_is_said_and_how_it_is_coloured():
     rows = "".join(f"<tr><td>{i}</td><td class='no-bad'>x</td></tr>" for i in range(9))
     html = (
-        "<style>a{}</style><h2>A &amp; B</h2><p>It is <span class='no-good'>better</span>.</p><div class='lt-week' hidden>another week</div>"
-        f"<div data-panel='x' hidden>a view</div><svg aria-label='Race'><text>9</text></svg><table>{rows}</table><script>no</script>"
+        "<style>a{}</style><h2>A &amp; B</h2><p>It is <span class='no-good'>better</span>.</p>"
+        "<div class='lt-week' hidden>another week</div>"
+        f"<div data-panel='x' hidden>a view</div><svg aria-label='Race'><text>9</text></svg>"
+        f"<table>{rows}</table><script>no</script>"
     )
     assert page_text.read(html).splitlines() == [
         "A & B",

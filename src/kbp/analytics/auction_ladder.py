@@ -78,7 +78,10 @@ def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Ro
     bought = [c for c in cases if c["bid"]]
     if len(bought) < MIN_BUYS:
         return None
-    came = lambda buys: [stand_in + c["finish"] / PAST_WEEKS for c in buys]  # noqa: E731
+
+    def came(buys: Sequence[Row]) -> list[float]:
+        return [stand_in + c["finish"] / PAST_WEEKS for c in buys]
+
     buys = auction_curves.rate([c["bid"] for c in (*bought, *more)], came([*bought, *more]))
     points = np.array(came(cases))
     money = np.array([_money(buys, c["bid"]) for c in cases])
@@ -149,7 +152,9 @@ def good_to(ladder: Bands) -> int:
 
 
 def _came(key: str, buys: Sequence[Row]) -> Row:
-    average = lambda key: float(np.mean([b[key] for b in buys]))  # noqa: E731
+    def average(key: str) -> float:
+        return float(np.mean([b[key] for b in buys]))
+
     return {"key": key, "n": len(buys), "paid": average("bid"), "over": average("over"), "beat": average("beat")}
 
 

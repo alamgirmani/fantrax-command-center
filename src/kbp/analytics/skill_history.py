@@ -113,7 +113,10 @@ def board(
         measured = summary(weeks)
         if measured:
             seasons.append({"season": label, **measured, "tested": tested(weeks)})
-    name = lambda m: (renames or {}).get(m, m)  # noqa: E731
+
+    def name(m: str) -> str:
+        return (renames or {}).get(m, m)
+
     averages = {s["season"]: luck_tables.averages(past[s["season"]]) for s in seasons} | {
         season: luck_tables.averages(current)
     }

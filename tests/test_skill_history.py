@@ -70,7 +70,10 @@ def test_skill_builds_up_and_is_compared_season_to_season():
 
 def _response(week):
     """A getMatchupScores response for one week of _league, as Fantrax sends it."""
-    side = lambda t, s: {"teamName": t, "teamId": f"id-{t}", "score": s}  # noqa: E731
+
+    def side(t, s):
+        return {"teamName": t, "teamId": f"id-{t}", "score": s}
+
     return {
         "matchups": [{"away": side(r["away"], r["awayFPts"]), "home": side(r["home"], r["homeFPts"])} for r in week]
     }

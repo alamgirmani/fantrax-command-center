@@ -52,7 +52,8 @@ def _row(name: Any, user: str | None, track: str, value: str, tip: str) -> str:
 
 def _box(kind: str, title: str, inside: str, key: str = "") -> Markup:
     return Markup(  # every value inside has been escaped above
-        f'<div class="ch {kind}" role="group" aria-label="{escape(title)}"><p class="ch-title">{escape(title)}</p>{key}{inside}</div>'
+        f'<div class="ch {kind}" role="group" aria-label="{escape(title)}">'
+        f'<p class="ch-title">{escape(title)}</p>{key}{inside}</div>'
     )
 
 
@@ -110,7 +111,10 @@ def ranges(
     at, out = _scale([float(field(r, p)) for r in kept for p in (low, high, *([now] if now else []))]), []
     for r in kept:
         (a, m, b), who = (field(r, p) for p in (low, middle, high)), field(r, name)
-        band = lambda kind, c, d: f'<i class="{kind}" style="left:{at(c):.1f}%;width:{at(d) - at(c):.1f}%"></i>'  # noqa: E731
+
+        def band(kind: str, c: float, d: float) -> str:
+            return f'<i class="{kind}" style="left:{at(c):.1f}%;width:{at(d) - at(c):.1f}%"></i>'
+
         track, tip = band("ch-band", a, b), f"{who}: {show(m)}, most likely {show(a)} to {show(b)}"
         if likely:
             c, d = (field(r, p) for p in likely)
@@ -203,8 +207,8 @@ class _Axes:
 
 
 def _drawing(kind: str, title: str, inside: str, key: str = "") -> Markup:
-    svg = f'<div class="ch-scroll"><svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{escape(title)}">{inside}</svg></div>'
-    return _box(kind, title, svg, key)
+    svg = f'<svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{escape(title)}">{inside}</svg>'
+    return _box(kind, title, f'<div class="ch-scroll">{svg}</div>', key)
 
 
 def _line(axes: _Axes, s: Mapping[str, Any], look: str, fmt: str, xname: str) -> str:

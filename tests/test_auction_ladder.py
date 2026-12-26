@@ -70,7 +70,10 @@ def test_the_margin_of_error_grows_with_the_games_on_file_and_everybody_counts()
     model = al.learn([*_cases(), *never], 5.0)
     assert al.miss(_player(0, 1.0, games=2), model) < 0.6 < 1.1 < al.miss(_player(0, 1.0), model)
     fringe = _player(-60, 1.0, games=2)
-    sure = lambda p: abs(al.chance(p, model, 1) - 0.5)  # noqa: E731
+
+    def sure(p):
+        return abs(al.chance(p, model, 1) - 0.5)
+
     assert sure(fringe) > sure({**fringe, "games": 38})
 
 

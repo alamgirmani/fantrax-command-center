@@ -87,11 +87,15 @@ def test_the_managers_fall_into_four_kinds_at_the_leagues_middle():
     assert bb.kinds([])["groups"] == []
 
 
-PAGE = """<div class="card"><div class="views"><button class="chip-btn on" data-view="one">1</button><button class="chip-btn" data-view="two">2</button></div>
+PAGE = """<div class="card"><div class="views"><button class="chip-btn on" data-view="one">1</button>
+<button class="chip-btn" data-view="two">2</button></div>
 <p data-panel="one">one</p><p data-panel="two" hidden>two</p></div><div class="ch"><b data-tip="the details">mark</b></div>
 <table class="data-table" id="t"><thead><tr><th>Name</th><th>Money</th><th>Change</th></tr></thead><tbody>
-<tr><td>GW10</td><td>$1,200</td><td>-3.5</td></tr><tr><td>GW9</td><td>$90</td><td>+2</td></tr><tr><td>GW1</td><td>&mdash;</td><td>\u22124</td></tr></tbody></table>
-<table class="data-table" id="odd"><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td colspan="2">x</td></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>"""
+<tr><td>GW10</td><td>$1,200</td><td>-3.5</td></tr><tr><td>GW9</td><td>$90</td><td>+2</td></tr>
+<tr><td>GW1</td><td>&mdash;</td><td>\u22124</td></tr></tbody></table>
+<table class="data-table" id="odd"><thead><tr><th>A</th><th>B</th></tr></thead>
+<tbody><tr><td colspan="2">x</td></tr><tr><td>1</td><td>2</td></tr>
+<tr><td>3</td><td>4</td></tr></tbody></table>"""
 
 
 def test_a_heading_sorts_its_table_and_a_button_changes_the_view():

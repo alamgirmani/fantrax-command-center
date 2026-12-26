@@ -103,9 +103,8 @@ def cmd_lineups(args: argparse.Namespace) -> int:
     fix = replay.improve_lineups(state, league.LEAGUE)
     print("mean gap between each lineup's points and the official score (before -> after):")
     for label, before in fix.before.items():
-        print(
-            f"  {label}: {before:5.2f} -> {fix.after.get(label, before):5.2f}  ({len(fix.adopted.get(label, []))} manager(s) changed)"
-        )
+        after, changed = fix.after.get(label, before), len(fix.adopted.get(label, []))
+        print(f"  {label}: {before:5.2f} -> {after:5.2f}  ({changed} manager(s) changed)")
     if fix.missing:
         print(f"weeks still missing a manager's lineup: {', '.join(fix.missing)}")
     if args.apply and fix.adopted:
@@ -266,8 +265,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_forecast)
     p = sub.add_parser(
         "pull-rosters",
-        help="save today's lineups, the finished gameweek's final record and the waiver wire from Fantrax's public API, "
-        "then rebuild everything",
+        help="save today's lineups, the finished gameweek's final record and the waiver wire from Fantrax's public "
+        "API, then rebuild everything",
     )
     p.add_argument("--final", type=int, metavar="N", help="only pull gameweek N's final lineups and scores")
     p.add_argument("--no-build", action="store_true", help="pull only; skip the forecast and the full build")

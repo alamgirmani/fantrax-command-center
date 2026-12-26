@@ -88,7 +88,10 @@ def priced(
     if model is None or curve is None:
         return None
     fit, money, at = auction_market.fit_market(ex), _usual_money(drafts), clubs or {}
-    told = lambda s: auction_sales.known_to_room(lines, drafts, at, s)  # noqa: E731
+
+    def told(s: str) -> dict[str, Row]:
+        return auction_sales.known_to_room(lines, drafts, at, s)
+
     stepped, weights = auction_rungs.before_each(drafts, seasons, tests, ex, teams, told)
     opening = auction_sales.opening(lines, drafts, at)
     room = auction_paid.learn([*opening, *chain(*stepped.values())])

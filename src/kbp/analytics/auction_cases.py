@@ -19,7 +19,10 @@ def ahead(said: Mapping[str, Row], points: Points, teams: int) -> tuple[dict[str
     """({pid: points above a stand-in to expect}, {position: replacement points}) from a projection: the weeks he plays
     of late, at the rate all his seasons give him."""
     repl = auction_worth.worth(points, teams, 0.0)[1]
-    rate = lambda r: r["rate"] if "rate" in r else r["ppg"]  # noqa: E731
+
+    def rate(r: Row) -> float:
+        return r["rate"] if "rate" in r else r["ppg"]
+
     return auction_worth.spells({p: (said[p]["pos"], said[p]["avail"], rate(said[p])) for p in points}, repl), repl
 
 

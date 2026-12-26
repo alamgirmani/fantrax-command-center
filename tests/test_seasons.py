@@ -119,7 +119,9 @@ def test_check_says_in_words_that_the_state_is_last_seasons(monkeypatch, tmp_pat
 
 def test_a_finished_seasons_daily_pulls_are_its_matchups(tmp_path):
     def week(score):
-        side = lambda team, s: {"teamId": team, "teamName": team, "score": s}  # noqa: E731
+        def side(team, s):
+            return {"teamId": team, "teamName": team, "score": s}
+
         return json.dumps({"matchups": [{"away": side("A’s XI", score), "home": side("B", 50)}]})
 
     api = tmp_path / "2026-27" / "api"

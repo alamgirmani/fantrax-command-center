@@ -47,7 +47,10 @@ def main():
     now = ap.worth(seasons[history_science.CURRENT], teams, money)[0]
     edge = np.array([pre_worth.get(d["pid"], 0.0) - d["bid"] for d in picks])
     worst = [d for d, e in zip(picks, edge, strict=True) if e <= np.quantile(edge, 0.25)]
-    ret = lambda group: sum(now.get(d["pid"], 0.0) + 1 for d in group) / sum(d["bid"] for d in group)  # noqa: E731
+
+    def ret(group):
+        return sum(now.get(d["pid"], 0.0) + 1 for d in group) / sum(d["bid"] for d in group)
+
     print(f"this season's worst-edge quarter returned {ret(worst):.2f} against the league's {ret(picks):.2f}")
 
 

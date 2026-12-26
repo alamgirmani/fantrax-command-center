@@ -65,7 +65,8 @@ def read_from(signings: Mapping[str, Row], draft: Mapping[str, Any]) -> str:
     bought = [p["playerId"] for p in draft.get("draftPicks") or []]
     there = [signings[pid]["name"] for pid in bought if pid in signings]
     example = f" (the first is {there[0]})" if there else ""
-    return f"Fantrax's player list: {len(signings)} names, {len(there)} of the {len(bought)} players bought among them{example}"
+    found = f"{len(there)} of the {len(bought)} players bought among them{example}"
+    return f"Fantrax's player list: {len(signings)} names, {found}"
 
 
 def label(draft: Mapping[str, Any]) -> str:

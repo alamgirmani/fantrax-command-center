@@ -14,8 +14,10 @@ from tests import page_text
 PLAYED = "2026-27"
 SHOWN = (2, 45, 120)  # the picks the page itself is read at
 NOW = """d => {
-  const p = STATE.pool[d.pid] || (STATE.pool[d.pid] = {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false}), v = priced(p.id);
-  const told = v && {going: goingPrice(p), rival: rivals()[0].most, anew: anew(v.rung).price, better: betters(p), level: level(v, d.bid), good: limit(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
+  STATE.pool[d.pid] ||= {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false};
+  const p = STATE.pool[d.pid], v = priced(p.id);
+  const told = v && {going: goingPrice(p), rival: rivals()[0].most, anew: anew(v.rung).price,
+    better: betters(p), level: level(v, d.bid), good: limit(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
   const room = Object.fromEntries(MANAGERS.map(m => [m, {most: most(m), missing: missing(m)}]));
   const guide = drawGuide;
   drawGuide = () => {};  // the long list, drawn only when the page is read
@@ -25,7 +27,8 @@ NOW = """d => {
   sell();
   drawGuide = guide;
   const sale = STATE.log[0];
-  return {...told, room, recorded: [sale.id, sale.winner, sale.price], known: !!v, week: gives({id: d.pid, price: d.bid}), miss: misses({id: d.pid})};
+  return {...told, room, recorded: [sale.id, sale.winner, sale.price], known: !!v,
+    week: gives({id: d.pid, price: d.bid}), miss: misses({id: d.pid})};
 }"""
 LIKELY = """() => { fresh(); const at = coming();
   return Object.fromEntries(free().filter(p => priced(p.id)).map(p => [p.id, likelyPrice(p, at[p.id])])); }"""
@@ -67,7 +70,8 @@ def played(page_boards, lg):
         page.evaluate("() => { STATE.current = null; openReport(); }")
         seen.append(page.locator("#report").inner_html())
         squads = page.evaluate(
-            "() => Object.fromEntries(MANAGERS.map(m => [m, {side: side(squad(m)).map(s => s.id), pay: paying(squad(m))}]))"
+            """() => Object.fromEntries(MANAGERS.map(m =>
+                [m, {side: side(squad(m)).map(s => s.id), pay: paying(squad(m))}]))"""
         )
     return {
         "coach": coach,

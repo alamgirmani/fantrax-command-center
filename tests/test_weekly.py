@@ -77,7 +77,10 @@ def ingested(tmp_path):
 def test_the_gw9_exports_rebuild_the_stored_week_claims_and_standings(ingested, state):
     fresh, _, _ = ingested
     assert fresh["player_weeks"][-1]["stats"] == state["player_weeks"][-1]["stats"]
-    key = lambda p: (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"])  # noqa: E731
+
+    def key(p):
+        return (p["manager"], p["addPlayer"], p["dropPlayer"], p["gw"])
+
     assert sorted(map(key, fresh["claim_pairs"])) == sorted(map(key, state["claim_pairs"]))
     assert fresh["standings_weeks"][-1]["standings"] == state["standings_weeks"][-1]["standings"]
     assert sorted((f["player"], f["manager"], f["dt"]) for f in fresh["failed_bids"]) == sorted(

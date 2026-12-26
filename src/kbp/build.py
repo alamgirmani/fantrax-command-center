@@ -377,7 +377,9 @@ def fold_seed() -> str:
     return hash_inputs([*module_closure("kbp.replay"), *replay.fold_files()])
 
 
-CORRECTION = 10.0  # points a team's season total may be off by late stat corrections; a table a week old is off by a week's score, 44 or more so far
+# Points a team's season total may be off by late stat corrections. A table a week old is off by a week's score, 44 or
+# more so far.
+CORRECTION = 10.0
 
 
 def broken_checks(state: SeasonState) -> list[str]:

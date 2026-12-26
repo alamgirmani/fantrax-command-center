@@ -98,7 +98,10 @@ def fit(picks: Sequence[Row], may_rise: bool = True) -> Row | None:
         return None
     off, line = bid - _fall(n, *found), _fall(np.arange(1.0, 1000.0), *found)
     top = int(line.argmax())
-    when = lambda price: top + 1 + int((line[top:] <= price).argmax())  # noqa: E731
+
+    def when(price: float) -> int:
+        return top + 1 + int((line[top:] <= price).argmax())
+
     return {
         **dict(zip(("start", "pace", "shape", "rise"), found, strict=True)),
         "last": int(n.max()),
@@ -258,7 +261,10 @@ def _against(buys: Sequence[Row], model: Row) -> list[Row]:
 
 def _running(buys: Sequence[Row], last: int) -> list[list[float]]:
     """[pick, average price] of the sales within half a RUN of each pick, where there are FEWEST of them."""
-    near = lambda n: [b["bid"] for b in buys if abs(b["pick"] - n) <= RUN // 2]  # noqa: E731
+
+    def near(n: int) -> list[float]:
+        return [b["bid"] for b in buys if abs(b["pick"] - n) <= RUN // 2]
+
     return [[n, float(np.mean(bids))] for n in range(1, last + 1) if len(bids := near(n)) >= FEWEST]
 
 

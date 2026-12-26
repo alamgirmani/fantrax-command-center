@@ -47,7 +47,10 @@ def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
     `week`."""
     known = {r["pid"]: r for r in day["rows"]}
     place, rung, pos = ({p: r[k] for p, r in known.items()} for k in ("place", "rung", "pos"))
-    price = lambda m: auction_going.price(day["going"], m["rung"], m["stage"], m["better"], m["room"], m["chased"])  # noqa: E731
+
+    def price(m: Row) -> float:
+        return auction_going.price(day["going"], m["rung"], m["stage"], m["better"], m["room"], m["chased"])
+
     going = {m["pid"]: price(m) for m in auction_going.moments(picks, place, rung, pos, day["purse"], day["fresh"])}
     out = []
     for d in sorted(picks, key=lambda d: d["pick"]):
