@@ -202,6 +202,12 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     assert report["opponent"]["manager"] in html and "The read on your next opponent" in html
     assert all(p["name"] in html for p in report["opponent"]["players"])
 
+    # an opponent who leaves less on the bench than most is projected higher, not lower
+    habits = {"weeks": 9, "leak": 6.0, "league": 14.0, "weight": 0.5, "gap": -4.0, "projected": 91.0, "p": 0.4, "change": -0.05}  # fmt: skip
+    told = {**report, "odds": {**report["odds"], "habits": habits}}
+    html = importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, {**board_data, "next_opponent": told})  # fmt: skip
+    assert "moves by +4.0 to 91.0" in html
+
     # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
     html = page(season, {**board_data, "next_opponent": None})

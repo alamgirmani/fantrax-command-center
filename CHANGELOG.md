@@ -6,12 +6,23 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Changed
+- **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.
+  It now tells only who is likely to end up with whom; the price list says what they go for.
+- **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers
+  are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
+
 ### Fixed
+- **Next opponent**: the move in the opponent's projection for their lineup habits was printed with the wrong sign. The projection
+  and the win chance were right.
+- **Draft Room**: the text still said that closing the page clears the sales; they have been saved since the last release.
 - **Auction reports**: a player could be both a best and a worst buy of a manager with few good ones. The best buys now all
   gave more than their price usually buys. The unsold list of a finished auction was headed by players who had no game
   that season (Luis Diaz and Son in 2025-26); they are named apart, and the rest show what they gave and in how many games.
 
 ### Added
+- **What he went for before** (Draft Room): the simulator shows a pill for every past auction a player was bought in, beside today's
+  prices in the player guide and on the block, also for players without a colour.
 - **Analyse auction** (Draft Room, `kbp auction-report`, the `auction-report` workflow). Pick a season beside the button for the
   report on its auction, or leave it on the auction on screen, a mock included; either can be saved as a PDF. Reports on finished
   seasons now also tell what came of it: what every squad went on to give against the range told, and its best and worst

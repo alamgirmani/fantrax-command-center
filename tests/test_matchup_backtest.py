@@ -70,6 +70,13 @@ def test_only_proven_skill_moves_the_odds():
     assert steady["weight"] > 0.99 and steady["between_sd"] == pytest.approx(28.28, abs=0.01)
     assert skill.measure(_scores({"A": [90], "B": [80]})) is None and skill.weight({}) == 0.0
 
+    # the chance of luck alone: tiny for clear gaps, and not moved by a week that was high for everybody
+    close = {"A": [90, 104, 95, 108], "B": [97, 92, 101, 96], "C": [99, 95, 110, 91]}
+    lifted = {m: [v + up for v, up in zip(s, (0, 30, -20, 5), strict=True)] for m, s in close.items()}
+    assert skill.gap_chance(_scores({"A": [120, 121, 119, 120], "B": [80, 79, 81, 80]})) < 0.001
+    luck = skill.gap_chance(_scores(close))
+    assert 0.5 < luck < 1 and skill.gap_chance(_scores(lifted)) == pytest.approx(luck)
+
     # only the skill the scores can vouch for is trusted
     assert skill.chi2_quantile(9) == pytest.approx(14.684, abs=0.05)  # ten managers
     assert skill.chi2_quantile(1) == pytest.approx(2.706, abs=0.1)

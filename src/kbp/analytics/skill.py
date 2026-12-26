@@ -33,6 +33,9 @@ import math
 import statistics
 from typing import Final
 
+import numpy as np
+from scipy import stats
+
 from kbp.analytics.luck_tables import Scores
 from kbp.records import Row
 
@@ -74,6 +77,17 @@ def measure(scores: Scores) -> Row | None:
         "central_weight": round(_share(n, skill_var, noise_var), 4),
         "weight": round(_share(n, low_var, noise_var), 4),
     }
+
+
+def gap_chance(scores: Scores) -> float:
+    """The chance that luck alone makes gaps between the managers' averages as wide as these: an analysis of variance
+    by manager and by week, so a week that was high or low for everybody does not count as anybody's noise."""
+    points = np.array([[week[m] for m in sorted(week)] for week in scores.values()], float)
+    n, k = points.shape
+    average = points.mean(axis=0) - points.mean()
+    left = points - points.mean(axis=1, keepdims=True) - average
+    between, noise = n * (average**2).sum() / (k - 1), (left**2).sum() / ((k - 1) * (n - 1))
+    return float(stats.f.sf(between / noise, k - 1, (k - 1) * (n - 1)))
 
 
 def weight(scores: Scores) -> float:

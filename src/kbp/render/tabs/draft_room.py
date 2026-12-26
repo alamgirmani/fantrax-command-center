@@ -14,10 +14,8 @@ PICKS = (10, 60, 120)  # the later picks the guide gives prices for
 
 
 def _told(seasons: list[Mapping[str, Any]]) -> str:
-    """A player's seasons in a few words: points a week with the weeks he missed filled, and the price when he was bought."""
-    return ", ".join(
-        f"{s['season']} {s['filled']:.1f}" + (f" for ${s['bid']:.0f}" if s["bid"] is not None else "") for s in seasons
-    )
+    """A player's seasons in a few words: points a week with the weeks he missed filled."""
+    return ", ".join(f"{s['season']} {s['filled']:.1f}" for s in seasons)
 
 
 def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[str, Any]:
@@ -28,7 +26,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
             **p,
             **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")},
             "seasons": _told(g["seasons"]),
-            "paid": [s["bid"] for s in g["seasons"] if s["bid"] is not None],
+            "paid": [b["bid"] for b in told["bought"].get(pid, [])],
         }
         for pid, p in told["players"].items()
         if (g := grades["players"].get(pid))

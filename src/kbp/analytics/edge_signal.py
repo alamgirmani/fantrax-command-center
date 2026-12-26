@@ -1,132 +1,32 @@
 """Edge Lab league-level tests: is team skill visible in weekly scores or is the table noise, and which scoring
 categories repeat (split-half reliability) and which are luck."""
 
-import collections
 import math
 from collections.abc import Callable, Mapping, Sequence
 
-import numpy as np
-
-from kbp import gameweek
+from kbp.analytics import luck_tables, skill
 from kbp.analytics.edge_core import SEASON_WEEKS, WeekRow, by_player, corr, odd_even_rates
 from kbp.ingest import loaders
-from kbp.records import GwLabel, Manager, Pid, Row, SeasonState
+from kbp.records import Pid, Row, SeasonState
 
 
 # --------------------------------------------------------------------------
 def league_signal(state: SeasonState) -> Row | None:
-    """Variance decomposition of weekly team scores. If between-team differences
-    are no bigger than week-to-week noise would produce, the table is not yet
-    measuring skill. Permutation null for the ICC; luck-only simulation for the
-    spread of wins using the real weekly pairings."""
-    weeks, sc, pairs = _weekly_scores(state)
-    teams = sorted(sc)
-    M = np.array([[sc[t][g] for g in weeks] for t in teams], float)
-    k, n = M.shape
-    if n < 3:
+    """How far one team swings from week to week, what a standing edge is then worth over the weeks left, and the chance
+    that luck alone makes the gaps between teams (skill.gap_chance)."""
+    scores = luck_tables.week_scores(state["matchups"])
+    measured = skill.measure(scores)
+    if measured is None or len(scores) < 3:
         return None
-    gm = M.mean()
-    tm = M.mean(axis=1)
-    icc, msw = _icc(M, tm, gm)
-    rng = np.random.default_rng(11)  # permutation draws first, then the coin-flip league: the order fixes the seed
-    p_skill = _permutation_p(rng, M, gm, icc)
-    actual_sd, luck_sd, p_wins = _wins_spread(rng, weeks, pairs, sc, teams)
-    sigma_w = math.sqrt(msw)  # weekly noise inside a team
-    remaining = max(0, SEASON_WEEKS - n)
+    swing = measured["noise_sd"]
+    remaining = max(0, SEASON_WEEKS - len(scores))
     return {
-        "weeks": n,
-        "icc": float(icc),
-        "pSkill": p_skill,
-        "actualSd": actual_sd,
-        "luckSd": luck_sd,
-        "pWins": p_wins,
-        "sigmaWeekly": sigma_w,
-        "between_sd": float(tm.std(ddof=1)),
-        "leagueMean": float(gm),
-        "worth": _edge_worth(sigma_w * math.sqrt(2), remaining),
+        "weeks": len(scores),
+        "pSkill": skill.gap_chance(scores),
+        "sigmaWeekly": swing,
+        "worth": _edge_worth(swing * math.sqrt(2), remaining),
         "remaining": remaining,
     }
-
-
-def _weekly_scores(
-    state: SeasonState,
-) -> tuple[list[GwLabel], dict[Manager, dict[GwLabel, float]], list[list[tuple[Manager, Manager]]]]:
-    """(weeks, {team: {gw: score}}, [[(away, home), ...] per week]) from the real matchups."""
-    weeks = sorted(state["matchups"].keys(), key=gameweek.sort_key)
-    sc: dict[Manager, dict[GwLabel, float]] = collections.defaultdict(dict)
-    pairs: list[list[tuple[Manager, Manager]]] = []
-    for g in weeks:
-        wk_pairs = []
-        for m in state["matchups"][g]:
-            a = Manager(m["away"].replace("’", "'"))
-            h = Manager(m["home"].replace("’", "'"))
-            sc[a][g] = m["awayFPts"]
-            sc[h][g] = m["homeFPts"]
-            wk_pairs.append((a, h))
-        pairs.append(wk_pairs)
-    return weeks, sc, pairs
-
-
-def _icc(M: np.ndarray, tm: np.ndarray, gm: float) -> tuple[float, float]:
-    """Intraclass correlation of a teams x weeks score matrix, and the within-team mean square."""
-    k, n = M.shape
-    msb = n * ((tm - gm) ** 2).sum() / (k - 1)
-    msw = ((M - tm[:, None]) ** 2).sum() / (k * (n - 1))
-    return (msb - msw) / (msb + (n - 1) * msw), msw
-
-
-def _permutation_p(rng: np.random.Generator, M: np.ndarray, gm: float, icc: float, reps: int = 3000) -> float:
-    """Share of shuffled leagues (scores reassigned to teams at random) whose ICC is at least the real one."""
-    k, n = M.shape
-    flat = M.ravel()
-    hits = 0
-    for _ in range(reps):
-        p = rng.permutation(flat).reshape(k, n)
-        t_ = p.mean(axis=1)
-        b = n * ((t_ - gm) ** 2).sum() / (k - 1)
-        w = ((p - t_[:, None]) ** 2).sum() / (k * (n - 1))
-        if (b - w) / (b + (n - 1) * w) >= icc:
-            hits += 1
-    return hits / reps
-
-
-def _actual_win_sd(
-    weeks: Sequence[GwLabel],
-    pairs: Sequence[Sequence[tuple[Manager, Manager]]],
-    sc: Mapping[Manager, Mapping[GwLabel, float]],
-    teams: Sequence[Manager],
-) -> float:
-    wins: collections.Counter[Manager] = collections.Counter()
-    for g, wk_pairs in zip(weeks, pairs, strict=True):
-        for a, h in wk_pairs:
-            if sc[a][g] > sc[h][g]:
-                wins[a] += 1
-            elif sc[h][g] > sc[a][g]:
-                wins[h] += 1
-    return float(np.std([wins[t] for t in teams], ddof=1))
-
-
-def _coin_flip_sd(rng: np.random.Generator, pairs: Sequence[Sequence[tuple[str, str]]], teams: Sequence[str]) -> float:
-    """Spread of win totals when every game in `pairs` is decided by a fair coin."""
-    w_: collections.Counter[str] = collections.Counter()
-    for wk_pairs in pairs:
-        for a, h in wk_pairs:
-            w_[a if rng.random() < 0.5 else h] += 1
-    return float(np.std([w_[t] for t in teams], ddof=1))
-
-
-def _wins_spread(
-    rng: np.random.Generator,
-    weeks: Sequence[GwLabel],
-    pairs: Sequence[Sequence[tuple[Manager, Manager]]],
-    sc: Mapping[Manager, Mapping[GwLabel, float]],
-    teams: Sequence[Manager],
-    reps: int = 2000,
-) -> tuple[float, float, float]:
-    """Spread of team win totals: actual versus a coin-flip league on the same pairings."""
-    actual_sd = _actual_win_sd(weeks, pairs, sc, teams)
-    sims = [_coin_flip_sd(rng, pairs, teams) for _ in range(reps)]
-    return actual_sd, float(np.mean(sims)), float(np.mean(np.array(sims) >= actual_sd))
 
 
 def _edge_worth(sigma_diff: float, remaining: int) -> list[Row]:
