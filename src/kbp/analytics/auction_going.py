@@ -22,6 +22,7 @@ price is the rung of his place in our projection; his going price starts from th
 All but the last two numbers of that (ANEW, STARS) are fitted on every past sale. How much money the room has left in all, and how far prices have run ahead so far, were
 tested as well and told nothing more on both auctions; who wins is another matter (kbp.analytics.auction_room)."""
 
+import math
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from itertools import pairwise
@@ -110,6 +111,11 @@ def better(left: Iterable[tuple[str, float]], pos: str, rung: float) -> int:
     return sum(r >= rung and kind(p) == kind(pos) for p, r in left)
 
 
+def whole(x: float) -> int:
+    """The nearest whole number, a half going up, as the draft-day simulator rounds."""
+    return math.floor(x + 0.5)
+
+
 def anew(rung: float, left: Iterable[float], money: float, places: int, fresh: tuple[float, float] = (0.0, 0.0)) -> dict[str, float]:  # fmt: skip
     """What a player on `rung` is worth if an auction started now with what remains, the league manager's own theory: the
     `money` the room has left, beyond $1 for every place still to fill, is shared among the best players still there (`left`,
@@ -117,7 +123,7 @@ def anew(rung: float, left: Iterable[float], money: float, places: int, fresh: t
     who are still to come: `fresh` is how many, and what one goes for. With it his `rank` among those left."""
     new, each = fresh
     dear = sorted(left, reverse=True)
-    share = rung / sum(dear[: max(round(places - new), 1)])
+    share = rung / sum(dear[: max(whole(places - new), 1)])
     return {"price": 1 + max(money - places - new * each, 1.0) * share, "rank": 1 + sum(r > rung for r in dear)}
 
 

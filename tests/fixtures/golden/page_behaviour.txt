@@ -1,0 +1,189 @@
+Managers · measured from every game, draft, claim and lineup through GW16
+The ten managers, side by side
+Four kinds of manager
+Grouped by how often they move and how many of those moves they pay for this season, split at the league’s middle (26 moves, 53% paid). It shows who you will bid against on the wire, and who leaves it to you. With two or three managers in a group, the averages are a description, not proof that one way is better.
+Moves made, and how many were paid for
+(chart: Moves made, and how many were paid for)
+| Kind | Managers | Average score
+| Busy, and pays | Grey Wardens, TrustTheProcessFC | 97.1
+| Busy, on free players | Emperors United, Feviquick 11, Building Contrect | 94.8
+| Few moves, paid for | Goal Digger's XI, Masters xi, Pontifex ⚜️ | 96.1
+| Few moves, mostly free | Red Pichu1117, Sutta_Vada_London | 89.9
+Manager report — results, drafts, waivers, lineups and habits
+Results
+Drafts
+Waivers
+Lineups
+Habits over seasons
+Judge skill by the long-run column, not by this season’s averages (why: League Tables, skill). Price explained 15% of what drafted players have scored; the gaps between the managers’ drafts could be luck (chance 81%).
+Wins the fixture list gave or took
+Sutta_Vada_London+2.1
+Red Pichu1117+1.5
+Feviquick 11+0.7
+Grey Wardens+0.3
+Pontifex ⚜️+0.3
+Building Contrect+0.0
+Goal Digger's XI-0.1
+Masters xi-0.8
+TrustTheProcessFC-1.7
+Emperors United-2.4
+Long-run skill, points a week above the league
+Pontifex ⚜️+5.6
+Grey Wardens+5.5
+Masters xi+4.2
+Building Contrect+2.7
+Goal Digger's XI+0.6
+TrustTheProcessFC-0.5
+Sutta_Vada_London-2.7
+Red Pichu1117-4.1
+Emperors United-4.2
+Feviquick 11-6.3
+| Manager | W-D-L | Average | Expected wins | Fixture luck | Long-run skill
+| Building Contrect | 10-0-6 | 102.6 | 10.0 | +0.0 | +2.7
+| Grey Wardens | 10-0-6 | 99.2 | 9.7 | +0.3 | +5.5
+| Goal Digger's XI | 9-0-7 | 98.0 | 9.1 | -0.1 | +0.6
+| Masters xi | 7-0-9 | 95.9 | 7.8 | -0.8 | +4.2
+... 5 more rows
+| Red Pichu1117 | 9-0-7 | 89.5 | 7.5 | +1.5 | -4.1
+Expected wins: against an average opponent every week. Fixture luck: wins the fixture list gave or took. Long-run skill: points a week above the league over 3 seasons, pulled toward zero for luck.
+What stands out so far. Each line cleared a set bar, but with this many checks a few will still be luck, most likely the fixture and form lines.
+Building Contrect: nothing yet
+Grey Wardens: [good] strong record over the seasons (+5.5 a week); [good] rising: +13.0 a week in the second half of the weeks played; [good] lineup swaps pay (+1.9 each); [good] pickups beat similar free agents (+1.8 a week)
+Goal Digger's XI: nothing yet
+Masters xi: [good] strong record over the seasons (+4.2 a week); [good] pickups beat similar free agents (+1.4 a week)
+TrustTheProcessFC: [good] rising: +16.5 a week in the second half of the weeks played; [good] pickups beat similar free agents (+2.3 a week)
+Pontifex ⚜️: [good] strong record over the seasons (+5.6 a week); [bad] fading: -21.6 a week in the second half of the weeks played
+Feviquick 11: [bad] weak record over the seasons (-6.3 a week); [good] pickups beat similar free agents (+3.0 a week)
+Sutta_Vada_London: [good] kind fixtures (+2.1 wins)
+Emperors United: [bad] cruel fixtures (-2.4 wins); [bad] weak record over the seasons (-4.2 a week); [good] lineup swaps pay (+3.1 each); [good] pickups beat similar free agents (+2.2 a week)
+Red Pichu1117: [bad] weak record over the seasons (-4.1 a week); [good] leaves little on the bench (12.3 a week)
+Draft vs price: points this season’s picks have scored above what their price usually buys, whoever holds them now. $ per point counts drafted players still on the roster. Added: points a week from players the manager did not draft.
+This season's draft, points above what the prices usually buy
+Sutta_Vada_London+211
+Goal Digger's XI+157
+Red Pichu1117+121
+Pontifex ⚜️+120
+TrustTheProcessFC+85
+Masters xi+1
+Feviquick 11-37
+Building Contrect-55
+Grey Wardens-265
+Emperors United-337
+| Manager | Draft vs price | Auction spend | Points from it | $ per point | Added
+| Building Contrect | -55 | $885 | 1,134 | $0.78 | 33.5
+| Grey Wardens | -265 | $996 | 690 | $1.44 | 54.9
+| Goal Digger's XI | +157 | $859 | 1,036 | $0.83 | 31.4
+| Masters xi | +1 | $992 | 909 | $1.09 | 44.6
+... 5 more rows
+| Red Pichu1117 | +121 | $919 | 1,173 | $0.78 | 16.3
+Who buys what, over every draft
+How many of each manager's buys landed in each group, and the points a week their whole drafted squad gave in an average year.
+| Manager | Points a week,
+whole squad | $ per
+point | High cost,
+great return | High cost,
+steady return | High cost,
+... 17 more rows
+| Emperors United | 77.7 | $12.2 | 1 | 7 | 5 | 1 | 3 | 9 | 0 | 5 | 23
+The draft is only the start
+Each manager's best drafted eleven, the points a week they went on to average, and the difference: what waivers, trades and lineups added. The drafted eleven explains 17% of the differences between managers.
+| Manager | 2026-27 (so far)
+drafted | Average | Added | 2025-26
+drafted | Average | Added | 2024-25
+drafted | Average | Added
+| Building Contrect | 86.2 | 102.6 | +16.4 | 75.9 | 92.5 | +16.6 | — | — | —
+... 9 more rows
+| TrustTheProcessFC | 87.5 | 94.9 | +7.3 | 73.8 | 88.0 | +14.3 | 67.9 | 90.2 | +22.2
+239 claims that dropped someone: the player added scored 5.1 a week over the next four weeks (blank weeks included), the player dropped 4.0; 57% of moves gained. Net per move is points a week gained.
+78 claims came after a hot fortnight (10+ points per appearance in the two weeks before). Those players averaged 14.2 per appearance before the claim and 6.4 after it, close to their earlier-season 4.6: a hot fortnight mostly does not carry over. Chase index: across all of a manager's scored claims (215 league-wide), the average drop in points per appearance from the fortnight before to the weeks after. High means they buy peaks, so sell to them after a spike; below zero means they buy before the rise.
+33 paid claims beat at least one losing bid. The winner paid a median $10 over the best losing bid, $577 in all: 41% of what those claims cost. That is money a sealed bid leaves on the table; bidding the second price plus a few dollars would have won most of them. Losing bid / winner: the median share of the winning bid a manager's losing bids reached (low means they bid timidly when it was contested).
+Points a week gained per move (the player added, less the one dropped)
+Goal Digger's XI+2.2
+Pontifex ⚜️+2.1
+Feviquick 11+2.0
+Emperors United+1.8
+Masters xi+1.7
+Sutta_Vada_London+1.4
+Grey Wardens+1.2
+Building Contrect+1.2
+TrustTheProcessFC+0.2
+Red Pichu1117-1.4
+| Manager | Moves | Net per
+move | Moves
+that gained | Chase
+index | Vs similar
+free agents | Contested
+... 15 more rows
+| Red Pichu1117 | 14 | [bad] -1.4 | 36% | +4.3 | +0.4 | 1 | $20 | 5 | 60% | TrustTheProcessFC, 2 of 5 | $0.02 | $31
+$ per point counts only points scored since each pickup. * fewer than 3 moves.
+Latest hot claims: Dario Osorio (Grey Wardens, GW15, $0: 10.5 → 22.8); Ben White (Feviquick 11, GW15, $0: 13.0 → 10.6); Kevin (Emperors United, GW15, $0: 13.0 → 0.8); Harry Maguire (Goal Digger's XI, GW15, $0: 10.8 → 8.8); Stephen Mfuni (Emperors United, GW15, $1: 11.8 → 2.8); Moises Caicedo (Emperors United, GW15, $1: 16.5 → 4.8); Trai Hume (TrustTheProcessFC, GW15, $19: 21.0 → 21.4); Costinha (TrustTheProcessFC, GW15, $18: 16.5 → 2.1).
+Left on bench: points a week the best lineup would have added, in hindsight; nobody gets this to zero. Per swap: points gained by a lineup change when both players played. Autosubs: points a week the bench gave when a starter did not play (league average 2.8); no cover is absent starters nobody could replace. D/M slots: points lost by starting a D/M player at M, where he earns no defender’s points. Managers have had only a few autosubs, so read those as what happened, not as skill.
+Points a week left on the bench (less is better)
+Red Pichu111712.3
+Building Contrect15.6
+Goal Digger's XI16.2
+Emperors United17.1
+Grey Wardens18.9
+Sutta_Vada_London19.8
+Masters xi21.4
+TrustTheProcessFC21.6
+Pontifex ⚜️24.3
+Feviquick 1130.0
+| Manager | Left on
+bench | Per swap | Autosubs | Autosub points
+a week | No cover | D/M slots,
+points lost | Keeper and defenders
+of one club, GW16
+... 9 more rows
+| Red Pichu1117 | 12.3 | +2.0 | 4 | 3.0 | 2 | 0.0 | —
+At the auction
+What comes back from one auction to the next, in all 3 of them. 1 is every manager doing the same again, 0 no link, below 0 the opposite of last time. In grey, how often managers matched up at random look as alike or as unlike: under about 5% is worth knowing. With so few auctions these are leans, not laws.
+| Habit | 2024-25 → 2025-26 | 2025-26 → 2026-27 | 2024-25 → 2026-27
+| Clubs they buy from | 0.25 1% | 0.17 2% | 0.15 10%
+| Money by position | 0.10 74% | -0.18 58% | 0.65 2%
+| Money on their 3 dearest | -0.65 5% | -0.57 9% | 0.51 16%
+| Players for $2 or less | 0.28 45% | -0.17 64% | 0.27 50%
+The league's number hides that each manager has their own way. Below, the share of their money that went on their 3 dearest players, who they were, and how many they bought in all. It shows what they did, not why.
+| Manager | Money on the dearest | 2024-25 | 2025-26 | 2026-27 | Clubs they go back to (players) | Bought back
+| Goal Digger's XI | Less every time | 77% of $1,000, 18 players
+Trent Alexander-Arnold $262, Martin Odegaard $252, Phil Foden $252 | 68% of $991, 13 players
+Viktor Gyokeres $348, Daniel Munoz $170, Phil Foden $158 | 62% of $867, 18 players
+Cole Palmer $288, Martin Odegaard $180, Elliot Anderson $70 | ARS 6 every time, NEW 6 every time, EVE 4 every time | 2 of 14
+... 34 more rows
+Bruno Fernandes $476, Antoine Semenyo $302, Daniel Munoz $125 | TOT 7 every time, MCI 6 every time, BOU 3 every time | 2 of 21
+Bought back: their own players of the auction before that they bought again, of those who were sold again. The room as a whole: 2024-25 spent 79% of its money in the first third of the sales and sold 19% of its players for $1; 2025-26 spent 84% of its money in the first third of the sales and sold 14% of its players for $1; 2026-27 spent 83% of its money in the first third of the sales and sold 16% of its players for $1.
+After the auction: who kept what they bought
+The auction is the start, not the end. How many of the players each manager bought were still theirs when the season ended (2026-27: today), how much of their auction money that was, and the points a week the ones who stayed, the ones let go and the ones picked up later gave over the whole season, whoever had them at the time.
+| Manager | Kept
+2024-25 | Kept
+2025-26 | Kept
+2026-27 | Stayed, let go,
+later 2024-25 | Stayed, let go,
+... 14 more rows
+| Feviquick 11 | 5 of 18 27% of the money | 2 of 13 6% of the money | 6 of 18 43% of the money | 5.7 · 4.0 · 6.3 | 5.0 · 4.4 · 6.3 | 8.8 · 4.1 · 7.4 | 31 | 52 | 26
+The league kept 85 of 180 in 2024-25, 53 of 155 in 2025-26, 84 of 180 in 2026-27. A habit? The same managers keep their players from one season to the next: 0.51 from 2024-25 to 2025-26, 0.76 from 2025-26 to 2026-27 (1 is the same order, 0 no link). Does it pay? Set against the team's average score: -0.09 in 2024-25, -0.14 in 2025-26, -0.63 in 2026-27. Below 0, those who kept more scored less.
+On waivers
+Each season's claims through GW16, so the seasons compare like for like. Stability is the rank correlation across managers from one season to the next (1 = the same order every year, 0 = no carry-over; with ten managers anything under about 0.6 could be chance). A stable habit is one you can plan around; an unstable one is noise. Early money: the share of last season's whole waiver spend gone by GW5.
+| Habit | 2024-25 → 2025-26 | 2025-26 → 2026-27
+| Share of claims that were paid bids | 0.69 (n 8) | 0.33 (n 10)
+| Bids of $50 or more | 0.53 (n 8) | 0.38 (n 10)
+| Number of claims | 0.40 (n 8) | 0.72 (n 10)
+Share of claims that were paid bids
+2025-262026-27
+Emperors United-3%
+Feviquick 11-6%
+Goal Digger's XI-26%
+Grey Wardens-10%
+Masters xi+10%
+Pontifex ⚜️-16%
+Red Pichu1117+3%
+Sutta_Vada_London-100%
+TrustTheProcessFC-7%
+Building Contrect-10%
+| Manager | Paid share
+2024-25 | Paid share
+2025-26 | Paid share
+2026-27 | $50+ bids
+2024-25 | $50+ bids
+... 12 more rows
+| Building Contrect | — | 62% | 52% | — | 0 | 0 | 55%

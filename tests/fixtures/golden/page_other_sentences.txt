@@ -1,0 +1,5 @@
+Claim Ann (D, 6.0), ARS; drop Bob (D, 6.0). [good] +1.0 with him starting. On waivers, clears Thu 24 Dec, 18:30.
+Bid on Ann (D, 6.0), ARS; drop Bob (D, 6.0). [good] +1.0 with him starting. Free agent, bids clear Thu 24 Dec, 18:30.
+Pick up Ann (D, 6.0), ARS; drop Bob (D, 6.0). [good] +1.0 with him starting. Free until Thu 24 Dec, 18:30.
+Building Contrect: [good] kind fixtures (+1.5 wins); [good] strong record over the seasons (+1.5 a week); [good] rising: +1.5 a week in the second half of the weeks played; [good] drafted well above the prices paid (+2 points); [good] leaves little on the bench (1.5 a week); [good] lineup swaps pay (+1.5 each); [good] pickups beat similar free agents (+1.5 a week)
+Grey Wardens: [bad] cruel fixtures (-1.5 wins); [bad] weak record over the seasons (-1.5 a week); [bad] fading: -1.5 a week in the second half of the weeks played; [bad] drafted well below the prices paid (-2 points); [bad] leaves a lot on the bench (-1.5 a week); [bad] lineup swaps cost points (-1.5 each); [bad] pickups trail similar free agents (-1.5 a week)
