@@ -61,7 +61,7 @@
 {% endif %}
 {% set h = r.odds.habits %}
 {% if h %}
-    <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ h.gap | signed1 }} to {{ h.projected | f1 }}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}.</p>
+    <p class="no-read"><b>His real lineup habits:</b> over {{ h.weeks }} weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by {{ h.leak | f1 }} a week, against {{ h.league | f1 }} for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about {{ (h.weight * 100) | round | int }}% of his difference is his rather than noise, so his projection moves by {{ (0 - h.gap) | signed1 }} to {{ h.projected | f1 }}, and your win chance by {{ (h.change * 100) | signed1 }} points to {{ h.p | pct0 }}.</p>
 {% endif %}
   </div>
 

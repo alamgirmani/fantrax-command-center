@@ -830,6 +830,14 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
     }  # fmt: skip
 
 
+def bought(drafts: Sequence[Row]) -> dict[str, list[Row]]:
+    """{pid: every price he has gone for}, the latest auction first, whether or not he then had a game."""
+    out: dict[str, list[Row]] = {}
+    for d in sorted(drafts, key=lambda d: d["season"], reverse=True):
+        out.setdefault(d["pid"], []).append({"season": d["season"], "bid": d["bid"]})
+    return out
+
+
 def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float]) -> list[Row]:
     """The price list's players with their ladder, what they should go for and the colour they have there, those with
     the most room under the price they are good for first."""
@@ -865,7 +873,7 @@ def board(drafts: Sequence[Row], seasons: Mapping[str, Points], ahead: Row | Non
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
     careers = _careers(ahead, base["lines"], drafts)
-    facts = {"zones": zones(base["histories"]), "last_big": last_big(drafts),
+    facts = {"bought": bought(drafts), "zones": zones(base["histories"]), "last_big": last_big(drafts),
              "keepers": keepers_bought(drafts, base["histories"]), "unknown": unknown_buys(drafts, base["histories"]),
              "newcomer": newcomers(base, drafts), "expects": model_at}  # fmt: skip
     return {
