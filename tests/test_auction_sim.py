@@ -161,15 +161,8 @@ def test_the_board_is_whole_and_repeatable(board, world):
     assert boards.to_json(board)
 
     # the same data gives the same board
-    again = sim._odds(
-        sim._play(
-            world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3
-        )
-    )
-    twice = sim._odds(
-        sim._play(
-            world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3
-        )
+    again, twice = (
+        sim._odds(sim._play(world["players"], world["market"], world["table"], world["beta"], 3)) for _ in range(2)
     )
     assert again == twice
 

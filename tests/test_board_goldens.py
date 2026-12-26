@@ -36,7 +36,7 @@ def _matchup_backtest(state, lg):
 def _auction_sim(state, lg):
     given = test_auction_sim
     priced = given._priced()
-    return auction_sim.board(priced, priced["before"], given.CLUBBED, given.CLAIMS, given.AVERAGES, "2027-28", 1000)
+    return auction_sim.board(priced, priced.before, given.CLUBBED, given.CLAIMS, given.AVERAGES, "2027-28", 1000)
 
 
 def _player_form(state, lg):

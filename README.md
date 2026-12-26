@@ -34,7 +34,8 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 ## Quality gates (enforced by `pytest`, so by `kbp build` and CI)
 
 - Branch coverage floor at 97% (`fail_under`; measured 97.5%); the floor only rises.
-- `mypy` is clean over the whole package with every function annotated; `ruff` findings are zero.
+- `mypy` is clean in strict mode, `ruff` findings are zero, the formatter lays out every line, and nothing in `src` switches
+  a check off (ADR 0015).
 - No function above radon grade B (cyclomatic complexity 10) and none over 60 lines of code. A hard limit, not a
   ratchet: split the function.
 - Layering, an acyclic import graph, no dead code, and analytics modules never open a file themselves.

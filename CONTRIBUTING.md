@@ -26,7 +26,10 @@ Run the whole test suite before committing. It takes a few minutes; do not edit 
 - **Layering** (`records/paths/league/gameweek -> ingest -> domain -> analytics -> render`, orchestrators on top).
   Nothing imports upward, the import graph is acyclic, analytics never touch the disk. See ADR 0002.
 - **Complexity**: no function above radon grade B (cyclomatic complexity 10). Split it; do not raise the limit.
-- **Types**: every function annotated; `mypy` clean. Data crossing the file boundary is validated by the pydantic
+- **Layout**: the formatter decides, 120 characters a line. A line in `src` never switches a check off (`noqa`,
+  `type: ignore`, `fmt:`); write it another way. See ADR 0015.
+- **Inputs**: at most 8 to a function. Past that, name what belongs together, as `kbp.analytics.auction_given` does.
+- **Types**: `mypy` in strict mode is clean. Data crossing the file boundary is validated by the pydantic
   models in `kbp/ingest/schema.py`.
 - **State shape**: changing it means bumping `SCHEMA_VERSION`, writing a step in `kbp/ingest/migrations.py`, and a
   test in `tests/test_migrations.py` with a state in the old shape. Never edit `data/state/*.json` by hand.

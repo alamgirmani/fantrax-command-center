@@ -99,4 +99,4 @@ def seen(live: Mapping[str, Row], current: Mapping[str, Row], teams: int, money:
 
 def flopped(last_price: float, prev_worth: float) -> bool:
     """Whether a player cost real money at the last auction and was worth nothing: the room may drop him."""
-    return last_price >= FLOP and prev_worth <= 0
+    return bool(last_price >= FLOP and prev_worth <= 0)

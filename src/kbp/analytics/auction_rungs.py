@@ -111,32 +111,43 @@ def _climbed(known: Known, weights: Mapping[str, float]) -> list[Row]:
     ]
 
 
+UNSOLD: Final[Row] = {"bid": None, "manager": None}
+
+
+def _expected(given: Given, live: Mapping[str, Row], learned: Learned) -> dict[str, Row]:
+    """{pid: the price to expect, what he last went for and to whom, and whether he `flop`ped since}."""
+    seen = auction_market.seen(live, given.current, given.teams, learned.money, given.weeks_left)
+    last = dict.fromkeys(live, UNSOLD) | {d["pid"]: d for d in given.last}
+    worth = np.array([seen.get(pid, 0.0) for pid in live])
+    paid = np.array([last[pid]["bid"] or 0.0 for pid in live])
+    price = auction_market.expected(learned.fit, worth, paid, [p["pos"] for p in live.values()])
+    return {
+        pid: {
+            "exp_price": float(cost),
+            "flop": auction_market.flopped(bid, was),
+            "last_price": last[pid]["bid"],
+            "last_owner": last[pid]["manager"],
+        }
+        for pid, cost, bid, was in zip(live, price, paid, worth, strict=True)
+    }
+
+
 def players(given: Given, projected: Mapping[str, Row], learned: Learned) -> tuple[list[Row], dict[str, float]]:
     """Every `projected` player priced for next season, best edge first, and each position's replacement points."""
     live = {pid: p for pid, p in projected.items() if p["points"] > 0}
     points = {pid: (p["pos"], p["points"]) for pid, p in live.items()}
     margins, repl = auction_cases.ahead(live, points, given.teams)
-    seen = auction_market.seen(live, given.current, given.teams, learned.money, given.weeks_left)
-    paid, pids = {d["pid"]: d for d in given.last}, list(live)
-    price = auction_market.expected(
-        learned.fit,
-        np.array([seen.get(p, 0.0) for p in pids]),
-        np.array([paid[p]["bid"] if p in paid else 0.0 for p in pids]),
-        [live[p]["pos"] for p in pids],
-    )
+    expected = _expected(given, live, learned)
     rows = [
         {
             "pid": pid,
-            **{k: live[pid][k] for k in ("name", "team", "pos", "points", "ppg", "avail")},
-            "note": live[pid].get("note"),
+            **{k: p[k] for k in ("name", "team", "pos", "points", "ppg", "avail")},
+            "note": p.get("note"),
             "margin": margins[pid],
             "odds": round(auction_fair.odds(margins[pid], learned.model), 2),
-            "exp_price": float(cost),
-            "flop": auction_market.flopped(paid[pid]["bid"] if pid in paid else 0.0, seen.get(pid, 0.0)),
-            "last_price": paid[pid]["bid"] if pid in paid else None,
-            "last_owner": paid[pid]["manager"] if pid in paid else None,
+            **expected[pid],
         }
-        for pid, cost in zip(pids, price, strict=True)
+        for pid, p in live.items()
     ]
     known = Known(
         rows=rows,

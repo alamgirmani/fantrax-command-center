@@ -220,6 +220,12 @@ def placed(merits: np.ndarray) -> np.ndarray:
     return places
 
 
+def _so_far(now: Mapping[str, Row], clubs: Sequence[str], sims: int) -> list[np.ndarray]:
+    """[points, goal difference, goals scored] of every club as they stand, once for each season to be played."""
+    each = [(now[c]["pts"], now[c]["gf"] - now[c]["ga"], now[c]["gf"]) for c in clubs]
+    return [np.tile(np.array(column, float), (sims, 1)) for column in zip(*each, strict=True)]
+
+
 def seasons(
     games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0, left: Sequence[Row] | None = None
 ) -> Seasons:
@@ -232,10 +238,7 @@ def seasons(
     rates = np.exp(drawn @ _design(left, clubs)[0].T)
     goals = rng.poisson(rates)
     hg, ag = goals[:, : len(left)], goals[:, len(left) :]
-    points, diff, scored = (
-        np.tile([float(v) for v in column], (sims, 1))
-        for column in zip(*((r["pts"], r["gf"] - r["ga"], r["gf"]) for r in (now[c] for c in clubs)), strict=True)
-    )
+    points, diff, scored = _so_far(now, clubs, sims)
     ph, pa = gained(hg, ag)
     for i, club in enumerate(clubs):
         home, away = ([g[k] == club for g in left] for k in ("home", "away"))
