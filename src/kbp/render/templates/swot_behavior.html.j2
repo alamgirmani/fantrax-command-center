@@ -8,7 +8,7 @@
 {% set k = edge.kpis %}
 <section id="tab-swot" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-swot" tabindex="0" hidden>
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">Edge Lab &middot; tests re-run on every rebuild &middot; live through {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
-  <h1 style="font-size:19px;margin:0 0 10px;">Emperors United &mdash; what the data can and cannot tell us</h1>
+  <h1 style="font-size:19px;margin:0 0 10px;">{{ user }} &mdash; what the data can and cannot tell us</h1>
 
   <div class="kpi-row">
     <div class="stat-tile"><div class="tile-label">Live rank</div><div class="tile-value">{{ (k.rank ~ " of 10") if k.rank else "no data yet" }}</div><div class="tile-sub">real W-D-L, through GW{{ k.elapsed_gw }}</div></div>

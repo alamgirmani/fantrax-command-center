@@ -11,6 +11,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
   backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ### Changed
+- **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
+  code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
+  a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
+  `docs/new-season.md` has the steps. Rosters are matched to managers by Fantrax's team id, not its spelling of the name.
 - **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.
   It now tells only who is likely to end up with whom; the price list says what they go for.
 - **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers

@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from kbp import read_guard
+from kbp import paths, read_guard, season_name
 from kbp.analytics.season import Season
 from kbp.boards import BOARDS, Board, to_json
 from kbp.guards import check_guards
@@ -157,8 +157,8 @@ COMMON_DATA = [
     "requirements.lock",
     "config/**/*",
     "data/reference/**/*",
-    "data/raw/2026-27/*.csv",
-    "data/raw/2026-27/*.json",
+    f"data/raw/{paths.SEASON}/*.csv",
+    f"data/raw/{paths.SEASON}/*.json",
 ]
 
 DATA_OUT = BUILD / "data"
@@ -236,7 +236,9 @@ def _tab_fn(modname: str, needs: Sequence[str]) -> Callable[[], str]:
 
 
 def _shell_fn() -> str:
-    path = command_center.build(out_path=CORE)
+    from kbp import league
+
+    path = command_center.build(league.LEAGUE, out_path=CORE)
     return Path(path).read_text(encoding="utf-8")
 
 
@@ -262,7 +264,7 @@ def targets() -> list[Target]:
             CORE,
             "kbp.render.command_center",
             _shell_fn,
-            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js"],
+            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js", "config/league.yaml"],
             after=[t.name for t in ts if t.name.startswith("tab:")],
         )
     )
@@ -362,7 +364,7 @@ def missing_week_problem(through_gw: int, finished: int | None) -> str | None:
     n = finished
     return (
         f"GW{n} is finished on Fantrax but the stats stop at GW{through_gw}. Export the Players stats "
-        f"(outfield.csv, goalkeepers.csv; with claims, trades and standings) to data/raw/2026-27/gw{n:02d}/."
+        f"(outfield.csv, goalkeepers.csv; with claims, trades and standings) to data/raw/{paths.SEASON}/gw{n:02d}/."
     )
 
 
@@ -548,6 +550,32 @@ def _log_stale_inputs(through_gw: int, log: Log) -> None:
         log(stale)
 
 
+def missing_for_season() -> list[str]:
+    """What must be on file before the season config/league.yaml names can be built, and is not (docs/new-season.md)."""
+    last = season_name.code(season_name.before(paths.SEASON))
+    wanted = [
+        *(paths.REFERENCE / f"{kind}_{last}.csv" for kind in ("players", "claims")),
+        *(paths.PAST_STATS / f"{kind}_{last}.csv" for kind in ("outfield", "gk")),
+        paths.PROJECTIONS,
+        paths.START_ROSTERS,
+        paths.FREE_AGENT_POOL,
+        paths.START_PLAYERS,
+    ]
+    found = [f.relative_to(ROOT).as_posix() for f in wanted if not f.is_file()]
+    if not list(paths.RAW_SEASON.glob("gw[0-9]*")):
+        found.append(f"data/raw/{paths.SEASON}/gw01/ (the first gameweek's exports)")
+    return found
+
+
+def _season_ready(log: Log) -> bool:
+    missing = missing_for_season()
+    if missing:
+        log(f"=== build REFUSED: {paths.SEASON} is not set up; see docs/new-season.md. Missing: ===")
+        for name in missing:
+            log(f"    {name}")
+    return not missing
+
+
 def _fresh_state(log: Log, force: bool = False) -> bool:
     """Replay the state, check the inputs reach the gameweek Fantrax is on and that they add up. False (with the reasons
     logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to mislead."""
@@ -571,7 +599,7 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     if tests and not run_tests(log, force=force):
         log("=== tests FAILED; nothing built ===")
         return False
-    if not _fresh_state(log, force=force):
+    if not _season_ready(log) or not _fresh_state(log, force=force):
         return False
     try:
         build_targets(log=log, force=force)

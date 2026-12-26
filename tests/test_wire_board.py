@@ -53,16 +53,16 @@ def test_the_best_xi_and_the_drops_follow_the_rules():
     assert wb.candidates(rows) == [rows["ok"]]
 
 
-def test_the_page_prints_the_boards_own_numbers(state, board_data):
+def test_the_page_prints_the_boards_own_numbers(state, lg, board_data):
     # board on gw9 fixture has the documented shape
-    b = wb.board(state)
+    b = wb.board(state, lg)
     assert set(b["tables"]) == {"D", "M", "F"}
     assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
     assert b["best_xi_total"] >= b["current_lock_total"]
     assert b["best_add"]["lift"] >= 0
 
     # the prose numbers come from the board not the template
-    b = wb.board(state)
+    b = wb.board(state, lg)
     assert [c["appearances"] for c in b["play_chance"]] == [0, 1, 2, 3]
     assert all(0 <= c["p"] <= 1 for c in b["play_chance"])
     assert b["max_per_position"] == wb.MAXPOS

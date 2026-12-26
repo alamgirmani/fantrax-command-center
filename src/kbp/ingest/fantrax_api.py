@@ -5,7 +5,7 @@ came from. Parsers take the league's teamId -> manager map (config/league.yaml `
 
 How the JSON is fetched: this sandbox cannot reach fantrax.com, so the weekly flow drives the user's own
 browser to each endpoint (https://www.fantrax.com/fxea/general/<name>?leagueId=<id>), saves the raw response
-under data/raw/2026-27/api/, and parses it from there. The private API key is never written to any file the
+under data/raw/<season>/api/, and parses it from there. The private API key is never written to any file the
 project delivers.
 
 Known gotcha (confirmed 2026-09-05): getStandings's totalPointsFor is a live, season-to-date figure. It
@@ -17,10 +17,16 @@ has finished.
 from collections.abc import Mapping
 from typing import Any
 
-from kbp.ingest.csv_parsers import matchup_results, to_float
+from kbp.ingest.csv_parsers import canon_mgr, matchup_results, to_float
+from kbp.league import League
 from kbp.records import DraftPick, GwLabel, Manager, Matchup, RosterItem
 
 type TeamIds = Mapping[str, Manager]  # Fantrax teamId -> canonical manager
+
+
+def manager_of(team_id: str, team: Mapping[str, Any], lg: League) -> Manager:
+    """Whose roster this is: by Fantrax's team id, since it spells some names its own way (a curly apostrophe)."""
+    return lg.team_ids.get(team_id) or canon_mgr(team["teamName"], lg)
 
 
 def parse_api_matchups(obj: Mapping[str, Any], gw_label: GwLabel, team_ids: TeamIds) -> list[Matchup]:

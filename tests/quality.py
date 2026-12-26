@@ -13,7 +13,17 @@ PKG = SRC / "kbp"
 BASELINE = Path(__file__).resolve().parent / "quality_baseline.json"
 
 # Lower layers never import higher ones.
-LAYERS = {"paths": 0, "league": 0, "gameweek": 0, "records": 0, "ingest": 1, "domain": 2, "analytics": 3, "render": 4}
+LAYERS = {
+    "season_name": 0,
+    "paths": 0,
+    "league": 0,
+    "gameweek": 0,
+    "records": 0,
+    "ingest": 1,
+    "domain": 2,
+    "analytics": 3,
+    "render": 4,
+}
 TOP = 5  # orchestration: build, cli, weekly, guards, verify, invariants
 
 

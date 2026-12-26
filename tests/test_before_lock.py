@@ -118,13 +118,13 @@ def test_the_start_of_a_gameweek_comes_from_the_newest_league_info(tmp_path):
 
 
 def test_no_card_when_the_rosters_are_for_another_gameweek(season, monkeypatch):
-    real = wb.compute(season.state, season.expectations)
+    real = wb.compute(season.state, season.league, season.expectations)
     monkeypatch.setattr(wb, "compute", lambda *_: {**real, "rosters_file": "rosters_gw12_2026-11-20.json"})
     assert bl.board(season) is None
 
 
 def test_no_swaps_from_a_lineup_older_than_the_ownership(season):
-    real = wb.compute(season.state, season.expectations)
+    real = wb.compute(season.state, season.league, season.expectations)
     assert bl._lineup({**real, "wire_file": "players_2027-01-01.csv"}, {}) is None
 
 

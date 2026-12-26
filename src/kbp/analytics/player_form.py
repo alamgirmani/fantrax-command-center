@@ -17,6 +17,8 @@ from typing import Any, Final
 
 import numpy as np
 
+from kbp.ingest.fantrax_api import manager_of
+from kbp.league import League
 from kbp.records import Row
 
 FORM: Final = 4  # weeks in a run
@@ -148,12 +150,12 @@ def owner(st: Mapping[str, Any]) -> str:
     return "wire" if raw.startswith(("W", "FA")) else raw
 
 
-def owners(snapshot: Mapping[str, Any] | None) -> dict[str, str] | None:
-    """{player id: team name} from the newest roster pull (loaders.load_wire_snapshot), or None without one. The
+def owners(snapshot: Mapping[str, Any] | None, lg: League) -> dict[str, str] | None:
+    """{player id: manager} from the newest roster pull (loaders.load_wire_snapshot), or None without one. The
     weekly export is days old by the time waivers clear; the daily pull is not."""
     if not snapshot:
         return None
-    return {i["id"]: team["teamName"] for team in snapshot["rosters"].values() for i in team["rosterItems"]}
+    return {i["id"]: manager_of(k, team, lg) for k, team in snapshot["rosters"].items() for i in team["rosterItems"]}
 
 
 def reown(rows: Sequence[Row], held: Mapping[str, str] | None) -> None:
