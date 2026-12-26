@@ -7,6 +7,7 @@ import pytest
 
 from kbp.analytics import manager_report as mr
 from kbp.analytics.season import Season
+from tests.page_text import flowing
 
 
 def test_luck_is_read_from_the_tail_of_what_could_happen():
@@ -153,7 +154,7 @@ def test_the_report_waits_for_enough_weeks(season, mutable_state):
 
 def _page(season, board_data, report):
     page = importlib.import_module("kbp.render.tabs.behaviour")
-    return page.build_page(season, {**board_data, "manager_report": report})
+    return flowing(page.build_page(season, {**board_data, "manager_report": report}))
 
 
 def test_the_card_words_every_tell_and_the_empty_season(season, board_data):

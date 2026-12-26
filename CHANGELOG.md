@@ -25,6 +25,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **Red at any price** (Draft Room, Auction): a player under 6 points a game in each of his last three seasons is At your risk
   even at $1, and the guide says why. 57 of these 73 players had shown Small doubt.
 - "What each player lives off" no longer lists goals over shots and finishing notes: the luck above says it in points.
+- The page's JavaScript, CSS and templates are held to the standards of the package (ADR 0017). The simulator is ten parts
+  with one job each instead of a script with lines of up to 757 characters. The page does the same as before.
+
+### Fixed
+- Green figures, the numbers on Next Opponent's badges, the bars of the Premier League's next round and the moves in its table
+  are dark enough to read, in light and dark mode (contrast 3.3-4.4 to at least 4.5), and two tables name their first column.
 
 ## [0.4.0] - 2026-12-26
 

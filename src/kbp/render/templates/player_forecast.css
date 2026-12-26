@@ -1,0 +1,22 @@
+.player-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 7px;
+  border: 1px solid var(--text-muted);
+  border-radius: 9px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.label-underrated {
+  border-color: #0a7a35;
+  background: rgba(10, 122, 53, 0.14);
+}
+.label-lucky {
+  border-color: #c79000;
+  background: rgba(255, 194, 31, 0.2);
+}
+.label-steady {
+  border-color: #2a78d6;
+  background: rgba(42, 120, 214, 0.14);
+}

@@ -63,8 +63,9 @@ works out what all auction boards rest on (`Base`), from these parts:
 | `auction_ladder`, `auction_grades` | how good he is at a price: the colours |
 
 `auction_prices` is the price board, `auction_sim` the simulated auction, `auction_report` the report on a finished one. The
-draft-day simulator repeats part of `auction_going` and `auction_ladder` in the browser
-(`src/kbp/render/templates/simulator.js`); a test holds the two together (ADR 0014).
+draft-day simulator repeats part of `auction_going` and `auction_ladder` in the browser; a test holds the two together
+(ADR 0014). It is one script in parts (`src/kbp/render/templates/simulator_*.js`), in the order `simulator.html.j2` puts them:
+the state of the auction, prices, players, then what draws each panel, and `simulator.js`, which starts it.
 
 ## Known gaps
 - Nine of 130 rebuilt lineups miss Fantrax's final score by up to 3 points; the README says why.

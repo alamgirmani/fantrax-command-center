@@ -87,7 +87,7 @@ Every week in numbers
 | Red Pichu1117 | 72 | 85 | 101 | 54 | 98 | 94 | 103 | 116 | 66 | 94 | 81 | 82 | 61 | 100 | 98 | 128
 How they run their team
 What the claims, bids, trades and lineup history say about the opponent (and, for contrast, about you and the league median).
-| | Red Pichu1117 | Emperors United | League median
+| Habit | Red Pichu1117 | Emperors United | League median
 | Waiver and free-agent moves | 23 | 28 | 26
 | Paid bids / free pickups | 9 / 14 | 12 / 16 | —
 | Average / highest paid bid | 61.1 / 530 | 10.2 / 41 | —

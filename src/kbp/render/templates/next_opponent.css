@@ -1,0 +1,44 @@
+#tab-opponent .kpi-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+#tab-opponent .no-pill {
+  background: var(--accent-fill);
+  color: #fff;
+  border-radius: 8px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+#tab-opponent .no-risk {
+  color: var(--status-critical);
+  font-weight: 700;
+  font-size: 11px;
+}
+#tab-opponent .no-hot {
+  color: var(--status-warning, var(--text-secondary));
+  font-weight: 700;
+  font-size: 11px;
+}
+#tab-opponent .no-good {
+  color: var(--status-good);
+  font-weight: 700;
+}
+#tab-opponent .no-bad {
+  color: var(--status-critical);
+  font-weight: 700;
+}
+#tab-opponent .no-read {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#tab-opponent .no-grid td,
+#tab-opponent .no-grid th {
+  text-align: center;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+#tab-opponent .no-grid td:first-child,
+#tab-opponent .no-grid th:first-child {
+  text-align: left;
+}

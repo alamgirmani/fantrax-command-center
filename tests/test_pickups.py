@@ -10,6 +10,7 @@ from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.matchup_backtest import as_of
 from kbp.boards import BOARDS, _past_lines
 from kbp.render.jinja_env import ENV
+from tests.page_text import flowing
 
 
 @pytest.fixture(scope="module")
@@ -77,7 +78,7 @@ def test_the_board_is_pinned_and_says_the_player_forecasts_number(board_data, go
     listed = [r for rows in b["tables"].values() for r in rows]
     shared = [r for r in listed if r["name"] in weeks]
     assert shared and all(r["later"] == pytest.approx(weeks[r["name"]]) for r in shared)
-    html = ENV.get_template("wire_board.html.j2").render(board=b, pf=None)
+    html = flowing(ENV.get_template("wire_board.html.j2").render(board=b, pf=None))
     assert "How the pick is made" in html and "past gameweek (GW5)" in html
 
 
@@ -86,7 +87,7 @@ def test_a_waiver_day_is_named_only_when_fantrax_names_it(board_data):
     one, other = b["tables"]["M"][:2]
     one.update(pool="WW", clears=None)
     other.update(pool="WW", clears="Tue")
-    html = ENV.get_template("wire_board.html.j2").render(board=b, pf=None)
+    html = flowing(ENV.get_template("wire_board.html.j2").render(board=b, pf=None))
     assert "<td>Waivers</td>" in html and "<td>Waivers (Tue)</td>" in html
 
 
@@ -153,7 +154,7 @@ def test_the_card_opens_with_the_pick_and_his_labels(board_data):
     other = {**pick, "pid": two["pid"], "name": two["name"], "verdict": "one to keep", "drop": None}
     pf = {**pf, "lucky": [one["pid"]], "players": [r for r in pf["players"] if r["pid"] != one["pid"]]}
     b = {**board_data["wire_board"], "picks": [pick, other], "picked_by": "later"}
-    html = ENV.get_template("wire_board.html.j2").render(board=b, pf=pf)
+    html = flowing(ENV.get_template("wire_board.html.j2").render(board=b, pf=pf))
     top = html.split("Or instead:")[0]
     for said in ("Pick up", one["name"], ">Lucky<", "Drop", "Old Hand", "Tue 29 Dec, 18:30", "+0.6", "+1.0"):
         assert said in top

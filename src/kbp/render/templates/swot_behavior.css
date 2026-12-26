@@ -1,0 +1,11 @@
+#tab-swot .pace-hot {
+  color: var(--status-critical);
+  font-weight: 700;
+}
+#tab-swot .pace-cold {
+  color: var(--status-good);
+  font-weight: 700;
+}
+#tab-swot .pace-normal {
+  color: var(--text-secondary);
+}

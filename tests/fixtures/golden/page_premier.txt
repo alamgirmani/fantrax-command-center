@@ -72,7 +72,7 @@ Finishing its chances
 Shots it faces
 Where it finishes: the chance of each place
 with your changesas things stand
-| | As things stand | With your changes
+| The season | As things stand | With your changes
 Could it happen? Quite possibly: how well clubs finished in the first half of the weeks told almost nothing about the second half (correlation 0.07, where 1 is perfect), so much of it is luck. It is a question, not a forecast: the forecast above works from goals, because shots on target did not predict later goals better.
 Final points if every club scored from 32% of its shots on target, the league average
 the forecasteverybody finishing alike
