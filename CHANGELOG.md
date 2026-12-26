@@ -6,77 +6,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
-### Tests
-- What every page says is compared with an approved text: which sentence is told, who is named, what is called good.
-- Every board is pinned by a golden file (16 of 25 were not), and the matchup, season, player and Premier League
-  backtests, and the auction prices judged on past drafts, are tested for look-ahead.
-
-### Changed
-- **A release is one command**, `python .github/scripts/release.py cut X.Y.Z`. A pull request into `main` fails while entries
-  have no version, and `main` is tagged with its notes by itself.
-- The docs describe today's code. `docs/repo-architecture.md` is rewritten, four diaries of the first version moved to
-  `docs/archive/`, the branch rules are the ones GitHub enforces, and a test fails when a page names what is gone.
-- No check is switched off in the package any more (ADR 0015): the formatter lays out every line, lines are at most 120
-  characters, `mypy` is strict, a function takes at most 8 inputs, and the auction's data has named types. Python 3.13 is
-  required, as the lock file already did. No number on the page changed.
-- `auction_prices.py`, 882 lines, is nine modules by what each answers: worth, what the room pays, weeks to expect, past cases,
-  the price ladder, past sales, what every auction board rests on, facts of past auctions, and the board. No number changed.
-- Removed `auction-legacy/` (60 files, 2.7 MB): the pre-season builders and pages, which nothing ran. Git history has them. Its five
-  league records with no other copy are in `data/reference/`: both past seasons' trades and final standings, and Fantrax's
-  pre-season projections for 2026-27.
-- **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
-  code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
-  a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
-  `docs/new-season.md` has the steps. Rosters are matched to managers by Fantrax's team id, not its spelling of the name.
-- **One number for a player** (Next Opponent): his expected points were 1.7 higher in "Your lineup against them" than in "Do this
-  before lock". Over the weeks played, players scored what the lower number says, so it is now used everywhere. What teams
-  score beyond their best eleven is added to the team's projected score, on a line of its own.
-- **Nothing told twice**: Next Opponent has one win chance and no longer repeats the last meeting, the form, the lines and the benched
-  players; how much of a gap is skill is explained on League Tables only; Edge Lab loses the rank and record (League Tables) and
-  the club card, whose one useful test is a line under "What predicts next week"; the wire board names a best add only
-  when he would lift your eleven by 0.1 a week or more.
-- **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.
-  It now tells only who is likely to end up with whom; the price list says what they go for.
-- **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers
-  are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
-
-### Fixed
-- **A misspelt or missing field stops the build** (ADR 0016). Until now a page printed nothing for it, or dropped the card. It
-  found one: the table of how the price falls was to follow the longest auction and followed the first.
-- **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
-  on past auctions: over the 2026-27 auction 20 of 177 going prices were more than $5 apart, one $21, and in all 6% too high.
-  The auction is now played again in a test and both are asked at every sale.
-- **The page builds from the first gameweek.** It crashed through GW5 and was refused through GW8, in any season. A card without
-  enough weeks now says what it waits for ("Still to come"), early in a season and after its last gameweek; at any other
-  time a missing card still fails the build. The last build of a season no longer asks for a lineup of GW39.
-- **A late stat correction no longer stops the build.** A league table a few points off the matchups (GW3 of 2026-27 was) is
-  warned of; one a week old is refused as before.
-- **Daily pull**: a call to Fantrax that failed stopped everything after it, so a failure on the finished week's scores also
-  lost that day's waiver wire. Each part is now tried, and the failure is reported with the rest.
-- **Premier League odds** are the same on every computer. The simulated seasons were drawn differently from one processor to
-  another with the same seed; the odds move once, within the simulation's own error.
-- **Quality gates that could not fail**: the dead-code check ran `vulture`, which was never installed, and read its silence as
-  clean; a missing golden file was written on the spot instead of failing. `vulture` is now locked, and both fail.
-- **Next opponent**: the move in the opponent's projection for their lineup habits was printed with the wrong sign. The projection
-  and the win chance were right.
-- **Draft Room**: the text still said that closing the page clears the sales; they have been saved since the last release.
-- **Auction reports**: a player could be both a best and a worst buy of a manager with few good ones. The best buys now all
-  gave more than their price usually buys. The unsold list of a finished auction was headed by players who had no game
-  that season (Luis Diaz and Son in 2025-26); they are named apart, and the rest show what they gave and in how many games.
-- **A wrong export is refused** (`kbp.ingest.export_checks`). Last week's file saved again, a file cut short, a sign-in page or a
-  renamed column was read without a word, and a column that was not there counted as zero: with the points column renamed, every
-  outfielder had no points and the page still said whom to drop. The message names the file and what is wrong with it. A
-  claims log with nothing new is told of, and a file saved again by a spreadsheet (a byte-order mark) is read.
-- **`kbp build` runs the reconciliations of `kbp check`** and builds nothing on a state that fails one, nor stores it.
-- **The build could hang for ever** on a chart: a label moved just clear of another could be a rounding error too close, and was
-  moved to the same place again. It took no more than an unlucky set of points. Workflows also have a time limit now.
-- **Small print is dark enough to read** in light mode (contrast 3.2-3.5 to at least 4.5), as are the words on blue buttons.
-- **The pull runs soon after the 18:30 clear, on Tuesday, Thursday and Friday.** GitHub started it two to six hours late and
-  dropped some days. It is now asked every hour of those days and pulls once after the clear, and once more if that failed.
-- **A clean pull merges itself into `dev`** once its tests pass, with no approval to click (needs the `PULLS_DEPLOY_KEY`
-  secret). A pull, build or test that fails leaves its pull request open.
+## [0.4.0] - 2026-12-26
 
 ### Added
+- **What a free player should give after next week** (Players, wire board): a gameweek over the rest of the season, beside the
+  points expected next gameweek, with the best three by it listed at each position. Every build replays the past gameweeks and
+  says which of the two numbers picked the better free players.
 - **A bolder range** (Players, Premier League): beside the range that should hold four times in five, a narrow one that should hold
   half the time. The players' ranges are now stretched or tightened to what past forecasts of similar players needed: the
   best players' held 57-64% of the time, not 80%. The clubs' wide range is now the narrowest that holds 80% of seasons.
@@ -421,6 +356,33 @@ state (a change to the state's shape is a minor version and ships with a migrati
   rebuilt from the end-of-week stat exports. The stored scores (tied to the standings) are kept.
 
 ### Changed
+- **A release is one command**, `python .github/scripts/release.py cut X.Y.Z`. A pull request into `main` fails while entries
+  have no version, and `main` is tagged with its notes by itself.
+- The docs describe today's code. `docs/repo-architecture.md` is rewritten, four diaries of the first version moved to
+  `docs/archive/`, the branch rules are the ones GitHub enforces, and a test fails when a page names what is gone.
+- No check is switched off in the package any more (ADR 0015): the formatter lays out every line, lines are at most 120
+  characters, `mypy` is strict, a function takes at most 8 inputs, and the auction's data has named types. Python 3.13 is
+  required, as the lock file already did. No number on the page changed.
+- `auction_prices.py`, 882 lines, is nine modules by what each answers: worth, what the room pays, weeks to expect, past cases,
+  the price ladder, past sales, what every auction board rests on, facts of past auctions, and the board. No number changed.
+- Removed `auction-legacy/` (60 files, 2.7 MB): the pre-season builders and pages, which nothing ran. Git history has them. Its five
+  league records with no other copy are in `data/reference/`: both past seasons' trades and final standings, and Fantrax's
+  pre-season projections for 2026-27.
+- **The season and the user's team are named once**, in `config/league.yaml`. The season was also written into 30 places in the
+  code, the past seasons were a fixed list, and the wire board and the page's headings named the team themselves. A build of
+  a season that is not set up says which files are missing, the old season's state is never carried into the new one, and
+  `docs/new-season.md` has the steps. Rosters are matched to managers by Fantrax's team id, not its spelling of the name.
+- **One number for a player** (Next Opponent): his expected points were 1.7 higher in "Your lineup against them" than in "Do this
+  before lock". Over the weeks played, players scored what the lower number says, so it is now used everywhere. What teams
+  score beyond their best eleven is added to the team's projected score, on a line of its own.
+- **Nothing told twice**: Next Opponent has one win chance and no longer repeats the last meeting, the form, the lines and the benched
+  players; how much of a gap is skill is explained on League Tables only; Edge Lab loses the rank and record (League Tables) and
+  the club card, whose one useful test is a line under "What predicts next week"; the wire board names a best add only
+  when he would lift your eleven by 0.1 a week or more.
+- **One price for one player** (Auction): the simulated auction showed its own prices beside the price list's, up to $49 apart.
+  It now tells only who is likely to end up with whom; the price list says what they go for.
+- **One test of skill against luck** (`skill.gap_chance`): Edge Lab and Managers asked whether the gaps between managers
+  are luck in two ways and gave two answers. Both now use the same analysis of variance by manager and by week.
 - **The simulator has its own tab, Draft Room,** and works from the auction findings: fair and going prices, who is likely
   to bid against you and why, how far a price is over fair as you type it, and each player's grade and warnings. It
   informs; it never rules a player out. A player guide lists who has proved it over the seasons and whom to be careful
@@ -506,7 +468,48 @@ state (a change to the state's shape is a minor version and ships with a migrati
   chance by 0.35 points on average (at most 1.1), so it is measured and kept, but it is not what the odds were
   missing.
 
+### Removed
+- The week-by-week tables of past seasons (League Tables). The card on every season together stays, and so do the scores they
+  were made from.
+
 ### Fixed
+- **The simulator's list of past auctions starts with the latest.** It called 2024-25 the latest, being first in the alphabet.
+- **The wire board no longer says every waiver clears on Thursday.** It did whenever Fantrax named no day; waivers clear on
+  Tuesday too.
+- **A misspelt or missing field stops the build** (ADR 0016). Until now a page printed nothing for it, or dropped the card. It
+  found one: the table of how the price falls was to follow the longest auction and followed the first.
+- **The simulator's prices are the tested ones** (Draft Room). Its copy of the pricing had drifted from the Python that is tested
+  on past auctions: over the 2026-27 auction 20 of 177 going prices were more than $5 apart, one $21, and in all 6% too high.
+  The auction is now played again in a test and both are asked at every sale.
+- **The page builds from the first gameweek.** It crashed through GW5 and was refused through GW8, in any season. A card without
+  enough weeks now says what it waits for ("Still to come"), early in a season and after its last gameweek; at any other
+  time a missing card still fails the build. The last build of a season no longer asks for a lineup of GW39.
+- **A late stat correction no longer stops the build.** A league table a few points off the matchups (GW3 of 2026-27 was) is
+  warned of; one a week old is refused as before.
+- **Daily pull**: a call to Fantrax that failed stopped everything after it, so a failure on the finished week's scores also
+  lost that day's waiver wire. Each part is now tried, and the failure is reported with the rest.
+- **Premier League odds** are the same on every computer. The simulated seasons were drawn differently from one processor to
+  another with the same seed; the odds move once, within the simulation's own error.
+- **Quality gates that could not fail**: the dead-code check ran `vulture`, which was never installed, and read its silence as
+  clean; a missing golden file was written on the spot instead of failing. `vulture` is now locked, and both fail.
+- **Next opponent**: the move in the opponent's projection for their lineup habits was printed with the wrong sign. The projection
+  and the win chance were right.
+- **Draft Room**: the text still said that closing the page clears the sales; they have been saved since the last release.
+- **Auction reports**: a player could be both a best and a worst buy of a manager with few good ones. The best buys now all
+  gave more than their price usually buys. The unsold list of a finished auction was headed by players who had no game
+  that season (Luis Diaz and Son in 2025-26); they are named apart, and the rest show what they gave and in how many games.
+- **A wrong export is refused** (`kbp.ingest.export_checks`). Last week's file saved again, a file cut short, a sign-in page or a
+  renamed column was read without a word, and a column that was not there counted as zero: with the points column renamed, every
+  outfielder had no points and the page still said whom to drop. The message names the file and what is wrong with it. A
+  claims log with nothing new is told of, and a file saved again by a spreadsheet (a byte-order mark) is read.
+- **`kbp build` runs the reconciliations of `kbp check`** and builds nothing on a state that fails one, nor stores it.
+- **The build could hang for ever** on a chart: a label moved just clear of another could be a rounding error too close, and was
+  moved to the same place again. It took no more than an unlucky set of points. Workflows also have a time limit now.
+- **Small print is dark enough to read** in light mode (contrast 3.2-3.5 to at least 4.5), as are the words on blue buttons.
+- **The pull runs soon after the 18:30 clear, on Tuesday, Thursday and Friday.** GitHub started it two to six hours late and
+  dropped some days. It is now asked every hour of those days and pulls once after the clear, and once more if that failed.
+- **A clean pull merges itself into `dev`** once its tests pass, with no approval to click (needs the `PULLS_DEPLOY_KEY`
+  secret). A pull, build or test that fails leaves its pull request open.
 - **Points a week read about 1.2 too low, and likely stars were undercounted** (Auction, Draft Room). A free player was taken to give
   the 4.5 a week a projection says of the best player left over; in the seasons played he gave 5.7. "Good up to" compares a
   player with what money buys on the same scale, so none of the 544 limits moves. The star's 10 points is a fixed mark:
@@ -579,6 +582,11 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - GitHub Actions moved to checkout, setup-python and upload-artifact v7 (the v4/v5 actions ran on deprecated Node 20).
 - `to_float` read thousands separators ("1,215") as 0.0, so season totals above 999 in an export were stored as zero.
 - Ties in the derived-pairing choice are no longer accepted (a best pairing must beat the runner-up outright).
+
+### Tests
+- What every page says is compared with an approved text: which sentence is told, who is named, what is called good.
+- Every board is pinned by a golden file (16 of 25 were not), and the matchup, season, player and Premier League
+  backtests, and the auction prices judged on past drafts, are tested for look-ahead.
 
 ## [0.3.0] - 2026-11-11
 

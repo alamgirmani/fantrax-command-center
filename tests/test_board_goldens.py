@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from kbp.analytics import all_time, auction_sim, matchup_backtest, player_form, stat_signals, table_board
+from kbp.analytics import all_time, auction_sim, matchup_backtest, player_form, stat_signals
 from kbp.boards import BOARDS, to_json
 from kbp.ingest import loaders
 from tests import test_all_time, test_auction_sim, test_player_form, test_stat_signals
@@ -54,7 +54,6 @@ BUILT = {
     "all_time": lambda state, lg: all_time.board(
         "2026-27", test_all_time.NOW, test_all_time.PAST, test_all_time.RENAMES
     ),
-    "past_tables": lambda state, lg: table_board.past(test_all_time.PAST),
 }
 
 

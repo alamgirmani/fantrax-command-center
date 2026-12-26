@@ -1,6 +1,6 @@
 """What a page says, as lines of text to compare and to read in a diff: headings, sentences, table rows and chart
 titles, with [good] or [bad] before words the page colours so. Drawings and scripts are left out, and of the panels that
-are the same card for another week or season only the one shown is read. Long tables keep their first rows and the
+are the same card for another week or table only the one shown is read. Long tables keep their first rows and the
 last."""
 
 import os
@@ -36,7 +36,7 @@ MARKS = {
     "pace-cold": "[good] ",
     "pace-hot": "[bad] ",
 }
-AGAIN = {"lt-week", "lt-season", "lt-proj"}  # a panel for each week, season or table, one of them shown
+AGAIN = {"lt-week", "lt-proj"}  # a panel for each week or table, one of them shown
 FIRST_ROWS = 4
 
 
