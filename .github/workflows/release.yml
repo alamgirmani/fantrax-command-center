@@ -1,0 +1,35 @@
+name: release
+
+# Tags what lands on main with the version in pyproject.toml and publishes that version's part of the changelog. A push
+# that brings no new version (a Fantrax pull) finds its tag there already and does nothing.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag a new version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/release.py notes > told.md
+          version="v$(head -n 1 told.md)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$version" > /dev/null; then
+            echo "$version is out already"
+            exit 0
+          fi
+          tail -n +2 told.md > notes.md
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --notes-file notes.md
