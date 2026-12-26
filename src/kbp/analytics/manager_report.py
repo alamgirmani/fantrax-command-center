@@ -22,7 +22,7 @@ from typing import Final
 import numpy as np
 from scipy import stats
 
-from kbp.analytics import all_time, edge_edits, edge_players, flips, history_science, luck_tables, waivers
+from kbp.analytics import all_time, edge_edits, edge_players, flips, history_science, luck_tables, skill, waivers
 from kbp.analytics.luck_tables import Scores
 from kbp.analytics.season import Season
 from kbp.records import Manager, Pid, Row
@@ -275,7 +275,7 @@ def board(season: Season, past: Mapping[str, all_time.Weeks], drafts: Sequence[R
     return {
         "through_gw": state["meta"]["elapsed_gw"],
         "seasons": len(old) + 1,
-        "gap_chance": float(stats.f_oneway(*above_league(scores).values()).pvalue),
+        "gap_chance": skill.gap_chance(scores),
         "draft_chance": draft["chance"],
         "draft_fit": draft["fit"],
         "managers": _rows(season, scores, record, picks, draft),

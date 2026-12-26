@@ -35,7 +35,7 @@ from kbp.records import Row, SeasonState
 # Boards: the plain data the Edge Lab page shows. Wording thresholds live here, as flags, so a template
 # only chooses sentences; it never decides what the numbers mean.
 # --------------------------------------------------------------------------
-SKILL_P = 0.05  # permutation p under which team skill counts as visible
+SKILL_P = 0.05  # the chance of luck alone under which team skill counts as visible
 
 
 def _dna_view(dna: Sequence[Row]) -> Row:
