@@ -65,13 +65,17 @@ def _counts(played: Mapping[str, Sequence[float]], swing: float) -> list[Row]:
 
 
 def board(lines: Sequence[tuple[str, Mapping[str, Row], int]], drafts: Sequence[Row], said: Mapping[str, str]) -> Row:
-    """{players: {pid: {stage, a_game, said}}, counts, swing}. `lines` is (season, its player lines, weeks played), oldest
-    first; `said` {pid: the stage the manager gives him}, which stands over the one read."""
+    """{players: {pid: {stage, a_game, said}}, counts, swing}. `lines` is (season, its player lines, weeks played),
+    oldest first; `said` {pid: the stage the manager gives him}, which stands over the one read."""
     played = _played(lines)
     bought = {d["pid"]: played[d["pid"]] for d in drafts if d["pid"] in played}
     swing = _usual_step(bought)
     told = {
-        pid: {"stage": said.get(pid) or stage(played.get(pid, []), swing), "a_game": played.get(pid, []), "said": pid in said}
+        pid: {
+            "stage": said.get(pid) or stage(played.get(pid, []), swing),
+            "a_game": played.get(pid, []),
+            "said": pid in said,
+        }
         for pid in {*played, *said}
-    }  # fmt: skip
+    }
     return {"players": told, "counts": _counts(bought, swing), "swing": swing}

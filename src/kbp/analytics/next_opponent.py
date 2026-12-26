@@ -18,8 +18,9 @@ scored what it expected of them, so nothing is added to a player. Teams do score
 points add up to, so a team's projected score adds what the league's teams have scored beyond that this season, the
 same for every team. Differences between squads, which is what decides a game, are untouched. Tested on GW5-13 (each
 week from the season before it), the whole season's level misses each team's next score as narrowly as the last three
-or six weeks' (the league's weekly average swings on luck), and so needs no window to be chosen. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
-his best XI by expected points, which is the strongest assumption for him and so the conservative one for the user."""
+or six weeks' (the league's weekly average swings on luck), and so needs no window to be chosen. Nothing is typed in;
+the opponent's real lineup is unknown, so the opponent is assumed to field his best XI by expected points, which is the
+strongest assumption for him and so the conservative one for the user."""
 
 import math
 import re

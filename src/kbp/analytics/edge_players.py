@@ -1,4 +1,5 @@
-"""Player-level tests: do a manager's waiver adds beat matched free agents, and do clean sheets and goals against persist."""
+"""Player-level tests: do a manager's waiver adds beat matched free agents, and do clean sheets and goals against
+persist."""
 
 import collections
 from collections.abc import Mapping, Sequence

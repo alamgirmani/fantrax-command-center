@@ -197,15 +197,21 @@ def load_final_rosters(api_dir: Path = API_DIR) -> dict[int, Row]:
         m = re.match(r"final_rosters_gw(\d+)_", path.name)
         if m:
             rosters = json.loads(path.read_text(encoding="utf-8"))["rosters"]
-            out[int(m.group(1))] = {"rosters": rosters, "ww": set(), "ww_clear": {}, "rosters_file": path.name,
-                                    "wire_file": path.name}  # fmt: skip
+            out[int(m.group(1))] = {
+                "rosters": rosters,
+                "ww": set(),
+                "ww_clear": {},
+                "rosters_file": path.name,
+                "wire_file": path.name,
+            }
     return out
 
 
 def load_past_matchups(raw: Path = RAW, current: str = RAW_SEASON.name) -> dict[str, dict[GwLabel, list[Matchup]]]:
     """{season: {GWn: matchup rows}} for every past season saved as Fantrax's getMatchupScores responses
     (data/raw/<season>/api/matchups_gw<n>.json, pulled with that season's league id, or the daily pulls' final record of
-    the week, final_matchups_gw<n>_<date>.json, which has the last word), each team named as it was that season. The current season's own folder is left out: its weeks come from the season state."""
+    the week, final_matchups_gw<n>_<date>.json, which has the last word), each team named as it was that season. The
+    current season's own folder is left out: its weeks come from the season state."""
     out: dict[str, dict[GwLabel, list[Matchup]]] = {}
     plain, final = raw.glob("*/api/matchups_gw*.json"), raw.glob("*/api/final_matchups_gw*.json")
     for path in [*sorted(plain), *sorted(final)]:  # dated names: the newest record of a week comes last
@@ -306,7 +312,8 @@ def load_season_categories(code: str, folder: Path = PAST_STATS) -> dict[str, Ro
 
 
 def load_drafts(lg: League, path: Path | None = None) -> list[Row]:
-    """Every auction pick on file (the newest drafts_<from>_<to>.csv): {season, pick, manager, pid, name, pos, club, bid}; empty without the file."""
+    """Every auction pick on file (the newest drafts_<from>_<to>.csv): {season, pick, manager, pid, name, pos, club,
+    bid}; empty without the file."""
     path = path or max(REFERENCE.glob("drafts_*.csv"), default=None)
     if path is None:
         return []
@@ -364,16 +371,21 @@ def load_season_names(code: str) -> dict[str, str]:
 
 
 def load_season_scorers(code: str) -> dict[str, Row]:
-    """{pid: {name, club, pos, pts}} for everybody in a past season (`2425`, `2526`): the last club he had in it, and the
-    first position."""
+    """{pid: {name, club, pos, pts}} for everybody in a past season (`2425`, `2526`): the last club he had in it, and
+    the first position."""
     path = REFERENCE / f"players_{code}.csv"
     if not path.exists():
         return {}
     with open(path, encoding="utf-8") as f:
         return {
-            r["PlayerID"]: {"name": r["Player"], "club": r["Team"].split("/")[-1], "pos": r["Position"][:1], "pts": to_float(r["FPts"], 0.0)}
+            r["PlayerID"]: {
+                "name": r["Player"],
+                "club": r["Team"].split("/")[-1],
+                "pos": r["Position"][:1],
+                "pts": to_float(r["FPts"], 0.0),
+            }
             for r in csv.DictReader(f)
-        }  # fmt: skip
+        }
 
 
 def load_season_owners(code: str, lg: League) -> dict[str, str]:

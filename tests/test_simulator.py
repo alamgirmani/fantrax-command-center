@@ -1,6 +1,6 @@
-"""The draft-day simulator works its prices out in the browser (templates/simulator.js), because they move with every sale.
-What it works out has to be what the Python it copies says: that is the version tested on past auctions. So the auction of
-2026-27 is played again in the page, sale by sale, and both are asked at every sale."""
+"""The draft-day simulator works its prices out in the browser (templates/simulator.js), because they move with every
+sale. What it works out has to be what the Python it copies says: that is the version tested on past auctions. So the
+auction of 2026-27 is played again in the page, sale by sale, and both are asked at every sale."""
 
 import importlib
 
@@ -52,7 +52,10 @@ def played(page_boards, lg):
         page.set_content(html)
         likely, ideas = page.evaluate(LIKELY), page.evaluate(IDEAS)
         # everybody at the position he was sold at: some have moved line since
-        page.evaluate("ps => ps.forEach(d => { if (STATE.pool[d.pid]) STATE.pool[d.pid].pos = d.pos; })", [{"pid": d["pid"], "pos": d["pos"]} for d in picks])  # fmt: skip
+        page.evaluate(
+            "ps => ps.forEach(d => { if (STATE.pool[d.pid]) STATE.pool[d.pid].pos = d.pos; })",
+            [{"pid": d["pid"], "pos": d["pos"]} for d in picks],
+        )
         capped = page.evaluate("""() => { const top = PLAN.going.top; PLAN.going.top = 50; board.at = -1;
           const dear = Math.max(...free().filter(p => priced(p.id)).map(p => goingPrice(p))); PLAN.going.top = top; return dear; }""")
         told, seen = [], []
@@ -63,8 +66,20 @@ def played(page_boards, lg):
             told.append(page.evaluate(NOW, {k: d[k] for k in ("pid", "name", "pos", "manager", "bid")}))
         page.evaluate("() => { STATE.current = null; openReport(); }")
         seen.append(page.locator("#report").inner_html())
-        squads = page.evaluate("() => Object.fromEntries(MANAGERS.map(m => [m, {side: side(squad(m)).map(s => s.id), pay: paying(squad(m))}]))")  # fmt: skip
-    return {"coach": coach, "listed": listed, "picks": picks, "told": told, "squads": squads, "likely": likely, "ideas": ideas, "seen": seen, "capped": capped}  # fmt: skip
+        squads = page.evaluate(
+            "() => Object.fromEntries(MANAGERS.map(m => [m, {side: side(squad(m)).map(s => s.id), pay: paying(squad(m))}]))"
+        )
+    return {
+        "coach": coach,
+        "listed": listed,
+        "picks": picks,
+        "told": told,
+        "squads": squads,
+        "likely": likely,
+        "ideas": ideas,
+        "seen": seen,
+        "capped": capped,
+    }
 
 
 def test_every_going_price_is_the_one_python_gives(played):
@@ -128,7 +143,9 @@ def test_who_will_bid_is_what_python_learned_from_past_sales(played, lg):
     coach, listed = played["coach"], played["listed"]
     rivals = coach["rivals"]
     others = [m for m in lg.managers if m != lg.user_team]
-    table = auction_room.Table(lg.managers, rivals["pulls"], rivals["owners"], coach["size"], coach["budget"], 99, rivals["middling"])  # fmt: skip
+    table = auction_room.Table(
+        lg.managers, rivals["pulls"], rivals["owners"], coach["size"], coach["budget"], 99, rivals["middling"]
+    )
     for d, t in zip(played["picks"], played["told"], strict=True):
         if t["known"]:
             player = {"pid": d["pid"], "pos": d["pos"], "club": listed[d["pid"]]["team"]}

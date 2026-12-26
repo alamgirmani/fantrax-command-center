@@ -51,7 +51,13 @@ def test_habits_and_past_sales_set_who_is_likely_to_buy():
     assert room.learn(sales) == pytest.approx(truth, abs=0.2)
 
     # past flops share their own chance of being sold
-    before = {"2026-27": [{**_player("M0"), "rung": 90.0}, {**_player("M1", flop=True), "rung": 80.0}, {**_player("gone", flop=True), "rung": 9.0}]}  # fmt: skip
+    before = {
+        "2026-27": [
+            {**_player("M0"), "rung": 90.0},
+            {**_player("M1", flop=True), "rung": 80.0},
+            {**_player("gone", flop=True), "rung": 9.0},
+        ]
+    }
     s = room.surprises(before, DRAFTS, {"beta": [0, 0, 0], "caps": [0, 0, 0, 0], "named_at": []})
     assert s["sold"][room.FLOPS] == 0.5 and s["sold"][room._tier(_player("M0"))] == 1.0 and s["sold"][0] == 0.0
     assert s["new_a_draft"] == TEAMS * SIZE - 2 and 0 < s["order"] <= 1
@@ -151,8 +157,16 @@ def test_the_board_is_whole_and_repeatable(board, world):
     assert boards.to_json(board)
 
     # the same data gives the same board
-    again = sim._odds(sim._play(world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3))  # fmt: skip
-    twice = sim._odds(sim._play(world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3))  # fmt: skip
+    again = sim._odds(
+        sim._play(
+            world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3
+        )
+    )
+    twice = sim._odds(
+        sim._play(
+            world["players"], world["market"], (CLUBBED, CLAIMS, "2026-27", ["m0", "m1"], SIZE, 1000), world["beta"], 3
+        )
+    )
     assert again == twice
 
 
@@ -164,8 +178,11 @@ def test_the_record_and_the_lessons_are_worked_out():
     assert [(b["n"], b["was"]) for b in t["bands"]] == [(1, 0.0), (1, 0.0), (3, pytest.approx(2 / 3))]
 
     # a better eleven is worth what past seasons say
-    rows = [{"season": s, "eleven": 70.0 + x, "average": 90 + x / 2 + e}
-            for s in ("a", "b") for x, e in ((-4, 1), (0, -2), (4, 1))]  # fmt: skip
+    rows = [
+        {"season": s, "eleven": 70.0 + x, "average": 90 + x / 2 + e}
+        for s in ("a", "b")
+        for x, e in ((-4, 1), (0, -2), (4, 1))
+    ]
     c = sim.carries(rows)
     assert c["slope"] == pytest.approx(0.5) and 0 < c["explains"] < 1
     assert sim.carries(rows[:2]) is None and sim.carries([{**r, "eleven": 1.0} for r in rows]) is None
@@ -178,7 +195,7 @@ def _card(board):
 
 def test_the_card_tells_the_odds_and_their_record(board):
     html = _card(board)
-    for text in ("Where habits lead each manager", "How far to trust it", "The going price, built down from the top"):  # fmt: skip
+    for text in ("Where habits lead each manager", "How far to trust it", "The going price, built down from the top"):
         assert text in html
     assert "None" not in html and "nan" not in html
     bare = _card({**board, "trust": None, "carry": None})

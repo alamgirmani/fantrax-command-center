@@ -110,7 +110,8 @@ def test_matchup_scores_follow_the_standings_when_the_two_disagree(mutable_state
 
 
 def test_fantraxs_final_record_stands_against_the_standings(mutable_state):
-    """GW4 has a snapshot on either side, so the standings would correct it: only its final record stops them (ADR 0013)."""
+    """GW4 has a snapshot on either side, so the standings would correct it: only its final record stops them (ADR
+    0013)."""
     row = mutable_state["matchups"]["GW4"][0]
     row["awayFPts"] += 1.0
     official = copy.deepcopy(mutable_state["matchups"]["GW4"])

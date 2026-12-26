@@ -268,7 +268,8 @@ def check_guards(html: str, log: Log = print, waits: bool = False) -> bool:
     """Regression-string guard + unique-card-title guard. Reads the just-
     rebuilt shell and fails loudly (returns False, reasons sent to `log`) rather
     than silently, per house-rules.md rule #7 -- a cut card or reverted bug
-    fix is protected here so it can't come back unnoticed. With `waits` (see `may_wait`) a card may be named as still to come instead."""
+    fix is protected here so it can't come back unnoticed. With `waits` (see `may_wait`) a card may be named as still to
+    come instead."""
     waiting = _waiting(html) if waits else set()
     seen = Counter(re.findall(r"<h2>(.*?)</h2>", html, re.S))
     regression_ok = _regression_ok(html, log)

@@ -86,10 +86,14 @@ def test_drafts_sources_and_form_are_measured():
 
 def _row(**kw):
     quiet = {
-        "fixtures": {"luck": 0.4, "chance": 0.1}, "lasting": {"skill": 1.0}, "form": {"change": 5.0, "p": 0.5},
-        "draft": {"over": 50.0, "z": 0.5}, "bench": {"mean": 20.0, "above": True, "p": 0.3},
-        "swaps": {"mean": 1.0, "read": "unclear"}, "claims": None,
-    }  # fmt: skip
+        "fixtures": {"luck": 0.4, "chance": 0.1},
+        "lasting": {"skill": 1.0},
+        "form": {"change": 5.0, "p": 0.5},
+        "draft": {"over": 50.0, "z": 0.5},
+        "bench": {"mean": 20.0, "above": True, "p": 0.3},
+        "swaps": {"mean": 1.0, "read": "unclear"},
+        "claims": None,
+    }
     return {**quiet, **kw}
 
 
@@ -110,15 +114,24 @@ def test_only_what_luck_cannot_explain_is_told():
     )
     told = {t["kind"]: t["good"] for t in mr.tells(loud)}
     assert told == {
-        "fixtures": False, "record": False, "form": True, "draft": False, "bench": False, "swaps": True, "claims": False,
-    }  # fmt: skip
+        "fixtures": False,
+        "record": False,
+        "form": True,
+        "draft": False,
+        "bench": False,
+        "swaps": True,
+        "claims": False,
+    }
 
     # claims are read from their interval
     row = lambda m, n, lo, hi: {"mgr": m, "n": n, "alpha": 1.0, "lo": lo, "hi": hi}  # noqa: E731
     rows = [row("A", 9, 0.1, 2.0), row("B", 9, -2.0, -0.1), row("C", 9, -1.0, 1.0), row("D", 2, 0.5, 1.0)]
     assert {m: r["read"] for m, r in mr._claim_reads({"managers": rows}).items()} == {
-        "A": "beats", "B": "trails", "C": "unclear", "D": "few",
-    }  # fmt: skip
+        "A": "beats",
+        "B": "trails",
+        "C": "unclear",
+        "D": "few",
+    }
     assert mr._claim_reads(None) == {}
 
 
@@ -148,7 +161,18 @@ def test_the_card_words_every_tell_and_the_empty_season(season, board_data):
     first = {**report["managers"][0], "tells": loud, "draft": None, "lasting": None}
     second = {**report["managers"][1], "tells": []}
     html = _page(season, board_data, {**report, "managers": [first, second], "gap_chance": 0.001, "draft_chance": 0.01})
-    for words in ("kind fixtures", "cruel fixtures", "strong record", "fading", "drafted well below", "leaves little",
-                  "swaps cost points", "pickups beat", "nothing yet", "chance under 1%", "more than luck"):  # fmt: skip
+    for words in (
+        "kind fixtures",
+        "cruel fixtures",
+        "strong record",
+        "fading",
+        "drafted well below",
+        "leaves little",
+        "swaps cost points",
+        "pickups beat",
+        "nothing yet",
+        "chance under 1%",
+        "more than luck",
+    ):
         assert words in html
     assert "Not enough weeks played" in _page(season, board_data, None)

@@ -18,9 +18,21 @@ def _frame(weeks=12, players=40, seed=0, swing=3.0, levels=10):
         for gw in range(1, weeks + 1):
             on = int(not (i == 0 and gw > 6))
             made = rng.poisson(1 + i % 5)
-            rows.append({"pid": f"p{i:02}", "gw": gw, "team": "X", "pos": "DMF"[i % 3], "played": on,
-                         "fp": on * (3 + i % levels + rng.normal(0, swing)), **dict.fromkeys(pf.STAB, 0), "G": 0, "AT": 0,
-                         "KP": on * made, "SOT": on * (i % 4)})  # fmt: skip
+            rows.append(
+                {
+                    "pid": f"p{i:02}",
+                    "gw": gw,
+                    "team": "X",
+                    "pos": "DMF"[i % 3],
+                    "played": on,
+                    "fp": on * (3 + i % levels + rng.normal(0, swing)),
+                    **dict.fromkeys(pf.STAB, 0),
+                    "G": 0,
+                    "AT": 0,
+                    "KP": on * made,
+                    "SOT": on * (i % 4),
+                }
+            )
     return pd.DataFrame(rows)
 
 
@@ -76,8 +88,12 @@ def test_the_profile_finds_who_leads_and_what_repeats():
 
 
 def test_squads_and_stand_ins_come_from_who_holds_whom():
-    rows = [{"name": f"{o}{p}{k}", "owner": o, "pos": p, "eligible": [p], "week": w + k / 10}
-            for o, w in (("A", 8.0), ("B", 5.0), ("wire", 3.0)) for p in "GDMF" for k in range(6)]  # fmt: skip
+    rows = [
+        {"name": f"{o}{p}{k}", "owner": o, "pos": p, "eligible": [p], "week": w + k / 10}
+        for o, w in (("A", 8.0), ("B", 5.0), ("wire", 3.0))
+        for p in "GDMF"
+        for k in range(6)
+    ]
     first, second = pf.squads(rows)
     assert (first["manager"], second["manager"]) == ("A", "B") and first["week"] > second["week"] > 50
     free = pf._stand_ins(rows)
@@ -112,7 +128,7 @@ def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
         browser = p.chromium.launch()
         page = browser.new_page()
         page.set_content(html)
-        shown = "document.querySelectorAll('.players-pick')[0].closest('.card').querySelectorAll('tbody tr[data-pos]:not([hidden])').length"  # fmt: skip
+        shown = "document.querySelectorAll('.players-pick')[0].closest('.card').querySelectorAll('tbody tr[data-pos]:not([hidden])').length"
         assert page.evaluate(shown) == len(rows)
         first = page.locator(".players-pick").first
         first.locator("[data-who=mine]").click()

@@ -128,8 +128,14 @@ def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[s
             told = k.get("points")
             better = {} if told is None else {"ppg": told, "rate": told}
             by = told / p["ppg"] if told is not None and p["ppg"] else 1.0
-            out[pid] = {**p, **better, "points": round(p["points"] * k["plays"] * by, 1), "plays": k["plays"],
-                        "career": k.get("career"), "note": k["note"]}  # fmt: skip
+            out[pid] = {
+                **p,
+                **better,
+                "points": round(p["points"] * k["plays"] * by, 1),
+                "plays": k["plays"],
+                "career": k.get("career"),
+                "note": k["note"],
+            }
     return out
 
 

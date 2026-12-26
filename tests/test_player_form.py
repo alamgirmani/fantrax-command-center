@@ -17,8 +17,19 @@ def _weeks(n=14):
             hot = 12 if i % 2 and w in (3, 4, 5, 6, 11, 12, 13, 14) else 0
             tot[f"p{i}"][0] += level + hot + ((i * w) % 5 - 2)
             tot[f"p{i}"][1] += 1
-        out.append({p: {"FPts": v[0], "GP": v[1], "name": p, "team": "X", "pos": "M", "raw": {"Status": "W (Tue)" if p == "p1" else "ABC"}}
-                    for p, v in tot.items()})  # fmt: skip
+        out.append(
+            {
+                p: {
+                    "FPts": v[0],
+                    "GP": v[1],
+                    "name": p,
+                    "team": "X",
+                    "pos": "M",
+                    "raw": {"Status": "W (Tue)" if p == "p1" else "ABC"},
+                }
+                for p, v in tot.items()
+            }
+        )
     return out
 
 

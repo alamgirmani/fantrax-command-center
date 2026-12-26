@@ -1,4 +1,5 @@
-"""A hand-saved export that is not the file it should be is refused with a message that says so (kbp.ingest.export_checks)."""
+"""A hand-saved export that is not the file it should be is refused with a message that says so
+(kbp.ingest.export_checks)."""
 
 import shutil
 

@@ -26,7 +26,9 @@ def _page(board):
 
 def test_the_simulator_holds_the_guide_and_the_card_says_how_it_works(board):
     told = [{"key": "epic", "n": 3, "paid": 90.0, "beat": 0.6, "over": 0.4}]
-    html = ENV.get_template("draft_room.html.j2").render(p=None, ap={**board, "coloured": told}, levels=al.LEVELS, rules=al.rules(), simulator=None)  # fmt: skip
+    html = ENV.get_template("draft_room.html.j2").render(
+        p=None, ap={**board, "coloured": told}, levels=al.LEVELS, rules=al.rules(), simulator=None
+    )
     assert html.count('class="card"') == 1 and "Do the colours hold?" in html and "is a choice, not a finding" in html
     assert "Do the colours hold?" not in _page(None)
     players = tab.coach_for(board, None)["players"]
@@ -108,7 +110,10 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp
         assert report.locator(".squad").count() == TEAMS and report.locator(".squad .lv").count() == TEAMS * SIZE
         sim.locator("#report-close").click()
         sim.locator("#reset").click()
-        assert sim.locator("#report-open").is_disabled() and inner.evaluate("JSON.parse(localStorage.getItem(KEY)).log") == []  # fmt: skip
+        assert (
+            sim.locator("#report-open").is_disabled()
+            and inner.evaluate("JSON.parse(localStorage.getItem(KEY)).log") == []
+        )
         sim.locator("#which").select_option("2024-25")
         sim.locator("#report-open").click()
         assert "What came of it" in report.inner_text() and "Old Buy" in report.inner_text()

@@ -68,7 +68,11 @@ def current_claims(state: SeasonState) -> list[Row]:
 def _wired(code: str, lg: League) -> list[Row]:
     """A past season's executed claims as {manager, club}."""
     clubs = loaders.load_season_clubs(code)
-    done = [r for r in loaders.load_historical_claims(f"claims_{code}.csv") if r.get("Type") == "Claim" and r.get("Gameweek")]  # fmt: skip
+    done = [
+        r
+        for r in loaders.load_historical_claims(f"claims_{code}.csv")
+        if r.get("Type") == "Claim" and r.get("Gameweek")
+    ]
     return [{"manager": canon_mgr(r["Team"], lg), "club": clubs.get(r["Player"], "")} for r in done]
 
 

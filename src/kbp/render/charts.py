@@ -19,9 +19,15 @@ PLOT: Final = (46, 700, 14, 268)  # left, right, top, bottom
 CLOSE: Final = 13  # labels nearer than this, up and down, are moved apart
 
 FORMATS: Final[Mapping[str, Callable[[float], str]]] = {
-    "0": lambda v: f"{v:,.0f}", "1": lambda v: f"{v:.1f}", "2": lambda v: f"{v:.2f}", "%": lambda v: f"{v * 100:.0f}%",
-    "$": lambda v: f"${v:,.0f}", "+1": lambda v: f"{v:+.1f}", "+0": lambda v: f"{v:+,.0f}", "+2": lambda v: f"{v:+.2f}",
-}  # fmt: skip
+    "0": lambda v: f"{v:,.0f}",
+    "1": lambda v: f"{v:.1f}",
+    "2": lambda v: f"{v:.2f}",
+    "%": lambda v: f"{v * 100:.0f}%",
+    "$": lambda v: f"${v:,.0f}",
+    "+1": lambda v: f"{v:+.1f}",
+    "+0": lambda v: f"{v:+,.0f}",
+    "+2": lambda v: f"{v:+.2f}",
+}
 
 
 def field(row: Mapping[str, Any], path: str) -> Any:
@@ -38,8 +44,10 @@ def _having(rows: Rows, *paths: str) -> list[Mapping[str, Any]]:
 
 def _row(name: Any, user: str | None, track: str, value: str, tip: str) -> str:
     mine = " me" if user is not None and name == user else ""
-    return (f'<div class="ch-row{mine}" data-tip="{escape(tip)}"><span class="ch-name">{escape(name)}</span>'
-            f'<span class="ch-track">{track}</span><span class="ch-value">{escape(value)}</span></div>')  # fmt: skip
+    return (
+        f'<div class="ch-row{mine}" data-tip="{escape(tip)}"><span class="ch-name">{escape(name)}</span>'
+        f'<span class="ch-track">{track}</span><span class="ch-value">{escape(value)}</span></div>'
+    )
 
 
 def _box(kind: str, title: str, inside: str, key: str = "") -> Markup:
@@ -53,7 +61,9 @@ def _key(names: Sequence[str]) -> str:
     return f'<p class="ch-key">{keys}</p>'
 
 
-def bars(rows: Rows, name: str, value: str, title: str, fmt: str = "1", user: str | None = None, tip: str | None = None) -> Markup:  # fmt: skip
+def bars(
+    rows: Rows, name: str, value: str, title: str, fmt: str = "1", user: str | None = None, tip: str | None = None
+) -> Markup:
     """One bar a row from a shared zero; below zero it runs the other way in the other colour. With `user`, that row
     keeps the colour and the others step back. `tip` is a field with the words to show for a row."""
     kept, show = _having(rows, value), FORMATS[fmt]
@@ -80,9 +90,20 @@ def _scale(values: Sequence[float]) -> Callable[[Any], float]:
     return lambda v: (float(v) - first) / span * 100
 
 
-def ranges(rows: Rows, name: str, low: str, middle: str, high: str, title: str, fmt: str = "0", user: str | None = None, now: str | None = None, likely: tuple[str, str] | None = None) -> Markup:  # fmt: skip
-    """A band from `low` to `high` with a dot at `middle`; `now` adds a mark for where the row stands today, and `likely` a
-    darker band between two more fields, the range that holds half the time."""
+def ranges(
+    rows: Rows,
+    name: str,
+    low: str,
+    middle: str,
+    high: str,
+    title: str,
+    fmt: str = "0",
+    user: str | None = None,
+    now: str | None = None,
+    likely: tuple[str, str] | None = None,
+) -> Markup:
+    """A band from `low` to `high` with a dot at `middle`; `now` adds a mark for where the row stands today, and
+    `likely` a darker band between two more fields, the range that holds half the time."""
     kept, show = _having(rows, low, middle, high), FORMATS[fmt]
     if not kept:
         return Markup("")
@@ -103,7 +124,9 @@ def ranges(rows: Rows, name: str, low: str, middle: str, high: str, title: str, 
     return _box("ch-ranges", title, "".join(out))
 
 
-def pairs(rows: Rows, name: str, one: str, two: str, names: tuple[str, str], title: str, fmt: str = "1", lead: bool = False) -> Markup:  # fmt: skip
+def pairs(
+    rows: Rows, name: str, one: str, two: str, names: tuple[str, str], title: str, fmt: str = "1", lead: bool = False
+) -> Markup:
     """Two dots a row joined by a line, on one scale from zero. At the end, how far two is past one; with `lead`, how
     far one is past two."""
     kept, show = _having(rows, one, two), FORMATS[fmt]
@@ -113,8 +136,10 @@ def pairs(rows: Rows, name: str, one: str, two: str, names: tuple[str, str], tit
     for r in kept:
         a, b = float(field(r, one)), float(field(r, two))
         x, y = max(a, 0) / top * 100, max(b, 0) / top * 100
-        track = (f'<i class="ch-join" style="left:{min(x, y):.1f}%;width:{abs(y - x):.1f}%"></i>'
-                 f'<i class="ch-dot ch-s1" style="left:{x:.1f}%"></i><i class="ch-dot ch-s2" style="left:{y:.1f}%"></i>')  # fmt: skip
+        track = (
+            f'<i class="ch-join" style="left:{min(x, y):.1f}%;width:{abs(y - x):.1f}%"></i>'
+            f'<i class="ch-dot ch-s1" style="left:{x:.1f}%"></i><i class="ch-dot ch-s2" style="left:{y:.1f}%"></i>'
+        )
         tip = f"{field(r, name)}: {names[0]} {show(a)}, {names[1]} {show(b)}"
         gap = a - b if lead else b - a
         out.append(
@@ -130,9 +155,14 @@ def shares(rows: Rows, name: str, parts: Sequence[tuple[str, str]], title: str) 
         return Markup("")
     for r in kept:
         told = [(float(field(r, p)), n) for p, n in parts]
-        split = "".join(f'<i class="ch-part ch-s{k}" style="flex:{v:.4f}">{f"{v:.0%}" if v >= 0.12 else ""}</i>'
-                        for k, (v, _) in enumerate(told, 1) if v > 0)  # fmt: skip
-        out.append(_row(field(r, name), None, split, "", f"{field(r, name)}: " + ", ".join(f"{n} {v:.0%}" for v, n in told)))  # fmt: skip
+        split = "".join(
+            f'<i class="ch-part ch-s{k}" style="flex:{v:.4f}">{f"{v:.0%}" if v >= 0.12 else ""}</i>'
+            for k, (v, _) in enumerate(told, 1)
+            if v > 0
+        )
+        out.append(
+            _row(field(r, name), None, split, "", f"{field(r, name)}: " + ", ".join(f"{n} {v:.0%}" for v, n in told))
+        )
     return _box("ch-shares", title, "".join(out), _key([n for _, n in parts]))
 
 
@@ -162,9 +192,14 @@ class _Axes:
             f'<text x="{PLOT[0] - 6}" y="{self.y(v) + 4}" text-anchor="end">{FORMATS[fy](v)}</text>'
             for v in self.up
         )
-        columns = "".join(f'<text x="{self.x(v)}" y="{PLOT[3] + 15}" text-anchor="middle">{FORMATS[fx](v)}</text>' for v in self.across)  # fmt: skip
-        return (f'{rows}{columns}<text x="{PLOT[1]}" y="{HEIGHT - 3}" text-anchor="end">{escape(xname)}</text>'
-                f'<text x="{PLOT[0]}" y="10">{escape(yname)}</text>')  # fmt: skip
+        columns = "".join(
+            f'<text x="{self.x(v)}" y="{PLOT[3] + 15}" text-anchor="middle">{FORMATS[fx](v)}</text>'
+            for v in self.across
+        )
+        return (
+            f'{rows}{columns}<text x="{PLOT[1]}" y="{HEIGHT - 3}" text-anchor="end">{escape(xname)}</text>'
+            f'<text x="{PLOT[0]}" y="10">{escape(yname)}</text>'
+        )
 
 
 def _drawing(kind: str, title: str, inside: str, key: str = "") -> Markup:
@@ -200,8 +235,9 @@ def lines(series: Rows, xname: str, yname: str, title: str, fmt: str = "0", user
 
 
 def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
-    """Heights for the labels beside their dots, moved down where two would print over each other. A label moved just clear
-    of another counts as clear: rounding can leave the two a hair closer than CLOSE, and it would be moved for ever."""
+    """Heights for the labels beside their dots, moved down where two would print over each other. A label moved just
+    clear of another counts as clear: rounding can leave the two a hair closer than CLOSE, and it would be moved for
+    ever."""
     placed: list[tuple[float, float, float]] = []
     out = {}
     for x, y, name in sorted(spots, key=lambda s: (s[1], s[0])):
@@ -216,23 +252,40 @@ def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
 def _quarters(axes: _Axes, middle: tuple[float, float], corners: Sequence[str]) -> str:
     """The two lines that split a scatter, and the name of each quarter in its corner."""
     mx, my, (left, right, top, bottom) = axes.x(middle[0]), axes.y(middle[1]), PLOT
-    out = "".join(f'<line x1="{a}" x2="{b}" y1="{c}" y2="{d}" class="ch-half"/>'
-                  for a, b, c, d in ((mx, mx, top, bottom), (left, right, my, my)))  # fmt: skip
+    out = "".join(
+        f'<line x1="{a}" x2="{b}" y1="{c}" y2="{d}" class="ch-half"/>'
+        for a, b, c, d in ((mx, mx, top, bottom), (left, right, my, my))
+    )
     at = [(x, y, end) for y in (top + 12, bottom - 6) for x, end in ((left + 6, "start"), (right, "end"))]
-    return out + "".join(f'<text x="{x}" y="{y}" text-anchor="{end}" class="ch-corner">{escape(words)}</text>'
-                         for (x, y, end), words in zip(at, corners, strict=False))  # fmt: skip
+    return out + "".join(
+        f'<text x="{x}" y="{y}" text-anchor="{end}" class="ch-corner">{escape(words)}</text>'
+        for (x, y, end), words in zip(at, corners, strict=False)
+    )
 
 
 def _spot(at: tuple[float, float, str], height: float, tip: str, mine: str) -> tuple[str, str]:
     """A dot's name, written on the other side of it near the right edge, and the dot."""
     x, y, who = at
     where = f'x="{x - 16:.1f}" text-anchor="end"' if x + 7 * len(who) > PLOT[1] else f'x="{x:.1f}"'
-    return (f'<text class="ch-who{mine}" {where} y="{height:.1f}">{escape(who)}</text>',
-            f'<circle class="ch-spot{mine}" cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>')  # fmt: skip
+    return (
+        f'<text class="ch-who{mine}" {where} y="{height:.1f}">{escape(who)}</text>',
+        f'<circle class="ch-spot{mine}" cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>',
+    )
 
 
-def scatter(rows: Rows, name: str, x: str, y: str, xname: str, yname: str, title: str, fmt: tuple[str, str] = ("1", "1"),
-            user: str | None = None, middle: tuple[float, float] | None = None, corners: Sequence[str] = ()) -> Markup:  # fmt: skip
+def scatter(
+    rows: Rows,
+    name: str,
+    x: str,
+    y: str,
+    xname: str,
+    yname: str,
+    title: str,
+    fmt: tuple[str, str] = ("1", "1"),
+    user: str | None = None,
+    middle: tuple[float, float] | None = None,
+    corners: Sequence[str] = (),
+) -> Markup:
     """A named dot a row. `middle` draws the two lines that split the plot, and `corners` names its quarters: top left,
     top right, bottom left, bottom right."""
     kept = _having(rows, x, y)

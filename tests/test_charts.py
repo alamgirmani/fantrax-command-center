@@ -8,7 +8,11 @@ from kbp.analytics import behaviour_board as bb
 from kbp.render import charts
 from kbp.render.jinja_env import TEMPLATES
 
-ROWS = [{"n": "A&B", "v": 4.0, "w": {"lo": 1, "hi": 6}}, {"n": "Me", "v": -2.0, "w": {"lo": -3, "hi": 0}}, {"n": "none", "v": None}]  # fmt: skip
+ROWS = [
+    {"n": "A&B", "v": 4.0, "w": {"lo": 1, "hi": 6}},
+    {"n": "Me", "v": -2.0, "w": {"lo": -3, "hi": 0}},
+    {"n": "none", "v": None},
+]
 
 
 def test_bars_ranges_and_pairs_draw_what_the_rows_say():
@@ -62,15 +66,22 @@ def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():
 
 
 def test_nothing_to_draw_draws_nothing():
-    calls = [charts.bars([], "n", "v", "T"), charts.ranges([], "n", "a", "b", "c", "T"), charts.lines([], "x", "y", "T"),
-             charts.pairs([], "n", "a", "b", ("a", "b"), "T"), charts.shares([], "n", [("a", "a")], "T"),
-             charts.scatter([], "n", "x", "y", "x", "y", "T")]  # fmt: skip
+    calls = [
+        charts.bars([], "n", "v", "T"),
+        charts.ranges([], "n", "a", "b", "c", "T"),
+        charts.lines([], "x", "y", "T"),
+        charts.pairs([], "n", "a", "b", ("a", "b"), "T"),
+        charts.shares([], "n", [("a", "a")], "T"),
+        charts.scatter([], "n", "x", "y", "x", "y", "T"),
+    ]
     assert set(calls) == {""} and charts.wash(0) == charts.wash(None) == "" and "s-down" in charts.wash(-1)
 
 
 def test_the_managers_fall_into_four_kinds_at_the_leagues_middle():
-    rows = [{"manager": m, "moves": v, "paid": p, "average": a} for m, v, p, a in
-            (("a", 40, 0.9, 100), ("b", 30, 0.1, 90), ("c", 5, 0.8, 80), ("d", 4, 0.2, 70))]  # fmt: skip
+    rows = [
+        {"manager": m, "moves": v, "paid": p, "average": a}
+        for m, v, p, a in (("a", 40, 0.9, 100), ("b", 30, 0.1, 90), ("c", 5, 0.8, 80), ("d", 4, 0.2, 70))
+    ]
     k = bb.kinds(rows)
     assert [g["managers"] for g in k["groups"]] == [["a"], ["b"], ["c"], ["d"]] and k["groups"][0]["average"] == 100
     assert bb.kinds([])["groups"] == []
@@ -80,7 +91,7 @@ PAGE = """<div class="card"><div class="views"><button class="chip-btn on" data-
 <p data-panel="one">one</p><p data-panel="two" hidden>two</p></div><div class="ch"><b data-tip="the details">mark</b></div>
 <table class="data-table" id="t"><thead><tr><th>Name</th><th>Money</th><th>Change</th></tr></thead><tbody>
 <tr><td>GW10</td><td>$1,200</td><td>-3.5</td></tr><tr><td>GW9</td><td>$90</td><td>+2</td></tr><tr><td>GW1</td><td>&mdash;</td><td>\u22124</td></tr></tbody></table>
-<table class="data-table" id="odd"><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td colspan="2">x</td></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>"""  # fmt: skip
+<table class="data-table" id="odd"><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td colspan="2">x</td></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>"""
 
 
 def test_a_heading_sorts_its_table_and_a_button_changes_the_view():
@@ -91,7 +102,11 @@ def test_a_heading_sorts_its_table_and_a_button_changes_the_view():
         page = browser.new_page()
         page.set_content(f"{PAGE}<script>{(TEMPLATES / 'page.js').read_text(encoding='utf-8')}</script>")
         order = "[...document.querySelectorAll('#t tbody tr')].map(r => r.cells[0].textContent)"
-        for heading, first, second in ((1, ["GW10", "GW9", "GW1"], ["GW9", "GW10", "GW1"]), (2, ["GW9", "GW10", "GW1"], ["GW1", "GW10", "GW9"]), (0, ["GW1", "GW9", "GW10"], ["GW10", "GW9", "GW1"])):  # fmt: skip
+        for heading, first, second in (
+            (1, ["GW10", "GW9", "GW1"], ["GW9", "GW10", "GW1"]),
+            (2, ["GW9", "GW10", "GW1"], ["GW1", "GW10", "GW9"]),
+            (0, ["GW1", "GW9", "GW10"], ["GW10", "GW9", "GW1"]),
+        ):
             page.locator("#t th").nth(heading).click()
             assert page.evaluate(order) == first  # numbers from the highest, names from A; a blank stays last
             page.locator("#t th").nth(heading).press("Enter")

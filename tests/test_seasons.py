@@ -30,9 +30,16 @@ def test_a_season_has_a_name_a_code_and_a_next_one():
 
 def _names_written_out(tree, team):
     """Every string of a module, docstrings aside, that spells out a season, its code or the user's team."""
-    docs = {id(n.body[0].value) for n in ast.walk(tree)
-            if isinstance(n, ast.Module | ast.ClassDef | ast.FunctionDef) and n.body and isinstance(n.body[0], ast.Expr)}  # fmt: skip
-    strings = (n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs)  # fmt: skip
+    docs = {
+        id(n.body[0].value)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Module | ast.ClassDef | ast.FunctionDef) and n.body and isinstance(n.body[0], ast.Expr)
+    }
+    strings = (
+        n.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+    )
     return [s for s in strings if re.search(r"\b20\d\d-\d\d\b(?!-)|(?<!\d)2[4-9]2[5-9](?!\d)", s) or team in s]
 
 
@@ -60,14 +67,20 @@ def test_no_code_spells_out_a_season_or_the_users_team(lg):
 def test_every_path_follows_the_season_in_the_config(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "league.yaml").write_text("season: 2027-28\n", encoding="utf-8")
-    show = ("import json; from kbp import paths as p; print(json.dumps([x.relative_to(p.ROOT).as_posix() for x in "
-            "(p.API_DIR, p.START_PLAYERS, p.FREE_AGENT_POOL, p.PROJECTIONS, p.PAST_STATS, p.FORECAST_PATH)]))")  # fmt: skip
+    show = (
+        "import json; from kbp import paths as p; print(json.dumps([x.relative_to(p.ROOT).as_posix() for x in "
+        "(p.API_DIR, p.START_PLAYERS, p.FREE_AGENT_POOL, p.PROJECTIONS, p.PAST_STATS, p.FORECAST_PATH)]))"
+    )
     env = {**os.environ, "KBP_ROOT": str(tmp_path)}
     out = subprocess.run([sys.executable, "-c", show], env=env, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [
-        "data/raw/2027-28/api", "data/raw/2027-28/players_2728_live.csv", "data/raw/2027-28/free_agent_pool_2728.csv",
-        "data/reference/projections_2728_v2.csv", "data/reference/stats_2728", "data/forecasts/2027-28.json",
-    ]  # fmt: skip
+        "data/raw/2027-28/api",
+        "data/raw/2027-28/players_2728_live.csv",
+        "data/raw/2027-28/free_agent_pool_2728.csv",
+        "data/reference/projections_2728_v2.csv",
+        "data/reference/stats_2728",
+        "data/forecasts/2027-28.json",
+    ]
 
 
 def test_the_past_seasons_are_those_on_file_before_this_one(tmp_path):
@@ -111,8 +124,12 @@ def test_a_finished_seasons_daily_pulls_are_its_matchups(tmp_path):
 
     api = tmp_path / "2026-27" / "api"
     api.mkdir(parents=True)
-    files = {"matchups_gw1.json": 1, "final_matchups_gw1_2026-09-01.json": 2, "final_matchups_gw1_2026-09-02.json": 3,
-             "final_matchups_gw2_2026-09-09.json": 4}  # fmt: skip
+    files = {
+        "matchups_gw1.json": 1,
+        "final_matchups_gw1_2026-09-01.json": 2,
+        "final_matchups_gw1_2026-09-02.json": 3,
+        "final_matchups_gw2_2026-09-09.json": 4,
+    }
     for name, score in files.items():
         (api / name).write_text(week(score), encoding="utf-8")
     nameless = {"matchups": [{"away": {"teamId": "x", "score": 1}, "home": {"teamId": "y", "score": 2}}]}

@@ -94,7 +94,8 @@ def cmd_replay(args: argparse.Namespace) -> int:
 
 
 def cmd_lineups(args: argparse.Namespace) -> int:
-    """Replace stored lineups that miss the official scores with ones rebuilt from the lineup log (dry run unless --apply)."""
+    """Replace stored lineups that miss the official scores with ones rebuilt from the lineup log (dry run unless
+    --apply)."""
     from kbp import replay
     from kbp.ingest.state_io import load_state_or_empty, save_state
 

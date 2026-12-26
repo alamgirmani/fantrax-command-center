@@ -11,10 +11,13 @@ def _season(filled, bid=None, share=1.0, season="s"):
 
 def test_a_grade_says_what_the_seasons_prove():
     cases = {
-        "epic": [_season(9, 100), _season(8, 50)], "overpaid": [_season(7, 300), _season(8, 300)],
-        "steady": [_season(7.5), _season(8)], "fair": [_season(9), _season(5)], "below": [_season(5), _season(6)],
+        "epic": [_season(9, 100), _season(8, 50)],
+        "overpaid": [_season(7, 300), _season(8, 300)],
+        "steady": [_season(7.5), _season(8)],
+        "fair": [_season(9), _season(5)],
+        "below": [_season(5), _season(6)],
         "unproven": [_season(12, 5), _season(12, share=0.2)],  # one full season is not proof, however good
-    }  # fmt: skip
+    }
     assert {name: ag.grade(rows, FLAT) for name, rows in cases.items()} == {name: name for name in ag.GRADES}
 
 

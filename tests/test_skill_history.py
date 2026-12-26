@@ -19,10 +19,17 @@ def _league(weeks, base=(120.0, 100.0, 90.0, 70.0), names=TEAMS):
         scores = {t: base[i] + 9 * (((n * (i + 3)) % 7) - 3) for i, t in enumerate(names)}
         pairs = [(names[TEAMS.index(a)], names[TEAMS.index(b)]) for a, b in ROUND[(n - 1) % 3]]
         out[f"GW{n}"] = [
-            {"gw": f"GW{n}", "away": a, "home": b, "awayFPts": scores[a], "homeFPts": scores[b],
-             "awayResult": "W" if scores[a] > scores[b] else "L", "homeResult": "L" if scores[a] > scores[b] else "W"}
+            {
+                "gw": f"GW{n}",
+                "away": a,
+                "home": b,
+                "awayFPts": scores[a],
+                "homeFPts": scores[b],
+                "awayResult": "W" if scores[a] > scores[b] else "L",
+                "homeResult": "L" if scores[a] > scores[b] else "W",
+            }
             for a, b in pairs
-        ]  # fmt: skip
+        ]
     return out
 
 

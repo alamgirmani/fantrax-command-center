@@ -1,8 +1,8 @@
 """`kbp auction-report`: the report on every manager's squad once the auction is over (analytics.auction_report).
 
 Fantrax keeps the auction itself (getDraftResults), so nothing is typed in: who bought whom, for how much and when. A
-mock auction held in a Fantrax league of its own is read the same way, by that league's id. The result is one page of its
-own, build/auction_report.html, the same as a PDF, and a short table (build/auction_report.md) for the summary of
+mock auction held in a Fantrax league of its own is read the same way, by that league's id. The result is one page of
+its own, build/auction_report.html, the same as a PDF, and a short table (build/auction_report.md) for the summary of
 the workflow run. The auction of a season already on file is judged by what was known on its day."""
 
 import json
@@ -45,8 +45,8 @@ def _entry(p: Mapping[str, Any]) -> Row:
 
 
 def listed(raw: Any) -> dict[str, Row]:
-    """{pid: {name, pos}} from Fantrax's list of every player in the sport. Its documents do not say what it looks like, so
-    an entry that is not {id: {name, ...}} is passed over instead of trusted."""
+    """{pid: {name, pos}} from Fantrax's list of every player in the sport. Its documents do not say what it looks like,
+    so an entry that is not {id: {name, ...}} is passed over instead of trusted."""
     entries = raw.items() if isinstance(raw, Mapping) else []
     return {str(pid): _entry(p) for pid, p in entries if isinstance(p, Mapping) and p.get("name")}
 
@@ -84,8 +84,8 @@ def _manager(team: str, info: Mapping[str, Any], league: League) -> str:
 
 
 def _player(pid: str, info: Mapping[str, Any], players: Mapping[str, Row]) -> Row:
-    """{name, pos} of a player. One nobody knows goes by his id, and a position nobody knows is the one Fantrax gives him
-    in the league."""
+    """{name, pos} of a player. One nobody knows goes by his id, and a position nobody knows is the one Fantrax gives
+    him in the league."""
     known = players.get(pid) or {"name": f"New player {pid}", "pos": "?"}
     if known["pos"] in auction_report.LINES:
         return known
@@ -96,10 +96,15 @@ def _player(pid: str, info: Mapping[str, Any], players: Mapping[str, Row]) -> Ro
 def picks(draft: Mapping[str, Any], info: Mapping[str, Any], league: League, players: Mapping[str, Row]) -> list[Row]:
     """Every sale {pick, pid, name, pos, manager, bid}."""
     out = [
-        {"pick": p["pick"], "pid": p["playerId"], "bid": float(p["bid"]), "manager": _manager(p["teamId"], info, league),
-         **_player(p["playerId"], info, players)}
+        {
+            "pick": p["pick"],
+            "pid": p["playerId"],
+            "bid": float(p["bid"]),
+            "manager": _manager(p["teamId"], info, league),
+            **_player(p["playerId"], info, players),
+        }
         for p in draft["draftPicks"]
-    ]  # fmt: skip
+    ]
     if odd := [d["name"] for d in out if d["pos"] not in auction_report.LINES]:
         raise NotReadyError(f"no position on file for {', '.join(odd)}")
     return out
@@ -108,15 +113,24 @@ def picks(draft: Mapping[str, Any], info: Mapping[str, Any], league: League, pla
 def _on_file(given: Row, upcoming: str) -> dict[str, Row]:
     """{pid: {name, pos}} of everybody in a past draft or on the league's list, which has the last word, but for the
     position a player had at the auction of `upcoming` when that one is on file."""
-    drafted = {s: {d["pid"]: {"name": d["name"], "pos": d["pos"]} for d in given["drafts"] if (d["season"] == upcoming) == s} for s in (True, False)}  # fmt: skip
+    drafted = {
+        s: {d["pid"]: {"name": d["name"], "pos": d["pos"]} for d in given["drafts"] if (d["season"] == upcoming) == s}
+        for s in (True, False)
+    }
     listed = {pid: {"name": p["name"], "pos": p["pos"]} for pid, p in given["ahead"]["players"].items()}
     known = {**drafted[False], **drafted[True], **listed}
     return {pid: {**p, "pos": drafted[True].get(pid, p)["pos"]} for pid, p in known.items()}
 
 
-def report(draft: Mapping[str, Any], info: Mapping[str, Any], season: Season, signings: Mapping[str, Row] | None = None, held_for: str | None = None) -> Row:  # fmt: skip
-    """The report on a finished auction. `signings` (`fetch_players`) name the players not on file yet, and `held_for` is
-    the season to judge it by when that is not the year it was held in: a mock for next season held in spring."""
+def report(
+    draft: Mapping[str, Any],
+    info: Mapping[str, Any],
+    season: Season,
+    signings: Mapping[str, Row] | None = None,
+    held_for: str | None = None,
+) -> Row:
+    """The report on a finished auction. `signings` (`fetch_players`) name the players not on file yet, and `held_for`
+    is the season to judge it by when that is not the year it was held in: a mock for next season held in spring."""
     upcoming, given = label(draft), boards.auction_inputs(season)
     upcoming = held_for or upcoming
     players = {**(signings or {}), **_on_file(given, upcoming)}
@@ -148,7 +162,14 @@ def print_pdf(page: Path) -> Path:
         browser = p.chromium.launch()
         sheet = browser.new_page(color_scheme="light")
         sheet.goto(page.resolve().as_uri())
-        sheet.pdf(path=out, format="A4", landscape=True, print_background=True, scale=0.75, margin=dict.fromkeys(("top", "bottom", "left", "right"), "10mm"))  # type: ignore[arg-type]  # fmt: skip
+        sheet.pdf(
+            path=out,
+            format="A4",
+            landscape=True,
+            print_background=True,
+            scale=0.75,
+            margin=dict.fromkeys(("top", "bottom", "left", "right"), "10mm"),
+        )  # type: ignore[arg-type]
         browser.close()
     return out
 

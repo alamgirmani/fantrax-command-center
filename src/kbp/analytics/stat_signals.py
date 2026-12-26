@@ -198,10 +198,14 @@ def test(model: Row, first: Lines, last: Lines) -> Row | None:
     up, down = _fifths(change, {pid: _gap(model, first[pid]) for pid in change})
     group = _groups(change, flags({pid: first[pid] for pid in change}))
     return {
-        "n": len(change), "up": _mean(up), "down": _mean(down), "p": _p(up, down), "all": _mean(list(change.values())),
+        "n": len(change),
+        "up": _mean(up),
+        "down": _mean(down),
+        "p": _p(up, down),
+        "all": _mean(list(change.values())),
         "flags": {name: {"n": len(v), "change": _mean(v)} for name, v in group.items()},
         "finishing_p": _p(group[FLAGS[0]], group[FLAGS[1]]),
-    }  # fmt: skip
+    }
 
 
 def _listed(
@@ -213,11 +217,21 @@ def _listed(
             continue
         points, s = say(model, p)
         info = names.get(pid, {})
-        out.append({
-            "pid": pid, "name": info.get("name") or pid, "team": info.get("team") or "", "pos": p["pos"],
-            "owner": info.get("owner") or "", "gp": p["gp"], "now": round(float(p["pts"]) / float(p["gp"]), 2),
-            "points_say": round(points, 2), "stats_say": round(s, 2), "gap": round(s - points, 2), "flags": fl.get(pid, []),
-        })  # fmt: skip
+        out.append(
+            {
+                "pid": pid,
+                "name": info.get("name") or pid,
+                "team": info.get("team") or "",
+                "pos": p["pos"],
+                "owner": info.get("owner") or "",
+                "gp": p["gp"],
+                "now": round(float(p["pts"]) / float(p["gp"]), 2),
+                "points_say": round(points, 2),
+                "stats_say": round(s, 2),
+                "gap": round(s - points, 2),
+                "flags": fl.get(pid, []),
+            }
+        )
     return out
 
 

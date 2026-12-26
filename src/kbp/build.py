@@ -6,9 +6,10 @@ that cannot have changed:
           newest checkpoint still on the chain. A new week folds one week; a corrected export for week k refolds k
           onward; new ingest code refolds the season.
   cards   Each target (a board's JSON, a tab, the shell) declares its inputs: data files, its code's import
-          closure, the code that feeds it, the library versions, and the targets it consumes. It is rebuilt when their hash differs from its stamp, and skipped
-          otherwise. While a target or a fold runs, every file it reads is checked against what it declared
-          (read_guard.py), and a read it did not declare fails the build: a skip can never hide a stale input.
+          closure, the code that feeds it, the library versions, and the targets it consumes. It is rebuilt when their
+          hash differs from its stamp, and skipped otherwise. While a target or a fold runs, every file it reads is
+          checked against what it declared (read_guard.py), and a read it did not declare fails the build: a skip can
+          never hide a stale input.
   outputs Anything in build/ no current target produces is deleted.
 
 Before any card is built the inputs are checked for freshness: a gameweek Fantrax has finished whose stat exports
@@ -380,9 +381,10 @@ CORRECTION = 10.0  # points a team's season total may be off by late stat correc
 
 
 def broken_checks(state: SeasonState) -> list[str]:
-    """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape and
-    still be wrong, and only setting the files against each other shows it. The league table may be a few points off: a
-    stat corrected after the standings were exported (GW3 of 2026-27, 3.25 points) is right again in the next export."""
+    """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape
+    and still be wrong, and only setting the files against each other shows it. The league table may be a few points
+    off: a stat corrected after the standings were exported (GW3 of 2026-27, 3.25 points) is right again in the next
+    export."""
     from kbp import invariants, league
 
     found = invariants.run_all(state, league.LEAGUE, points_off=CORRECTION)
@@ -423,8 +425,8 @@ class StaleInputs(Exception):
 
 
 def freshness_problems(through_gw: int) -> list[str]:
-    """Every input that would make a card describe an older week than the one Fantrax is on. After the last gameweek there
-    is no coming lineup to ask for."""
+    """Every input that would make a card describe an older week than the one Fantrax is on. After the last gameweek
+    there is no coming lineup to ask for."""
     found = [
         missing_week_problem(through_gw, finished_gw()),
         None if through_gw >= _season_gws() else stale_lock_warning(loaders.roster_lock_gw(), through_gw),
@@ -594,7 +596,8 @@ def _season_ready(log: Log) -> bool:
 
 def _fresh_state(log: Log, force: bool = False) -> bool:
     """Replay the state, check the inputs reach the gameweek Fantrax is on and that they add up. False (with the reasons
-    logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to mislead."""
+    logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to
+    mislead."""
     try:
         through = rebuild_state(log, force=force)
         if problems := freshness_problems(through):

@@ -18,10 +18,16 @@ def _season(rounds, seed=1):
     rng, pairs = np.random.default_rng(seed), list(itertools.permutations(CLUBS, 2))
     rng.shuffle(pairs)
     return [
-        {"gw": 1 + k // 3, "home": h, "away": a, "neutral": False,
-         "hg": int(rng.poisson(np.exp(0.45 + LEVEL[h] - LEVEL[a]))), "ag": int(rng.poisson(np.exp(0.2 + LEVEL[a] - LEVEL[h])))}
+        {
+            "gw": 1 + k // 3,
+            "home": h,
+            "away": a,
+            "neutral": False,
+            "hg": int(rng.poisson(np.exp(0.45 + LEVEL[h] - LEVEL[a]))),
+            "ag": int(rng.poisson(np.exp(0.2 + LEVEL[a] - LEVEL[h]))),
+        }
         for k, (h, a) in enumerate(pairs[: 3 * rounds])
-    ]  # fmt: skip
+    ]
 
 
 def _row(team, gw, goals=0, own=0, let_in=0, pos="G"):
@@ -33,7 +39,10 @@ def test_results_come_from_goals_and_a_round_without_fixtures_only_when_one_pair
     df = pd.DataFrame([_row(c, gw, goals=g, let_in=a) for gw in (1, 2) for c, (g, a) in scores.items()])
     named = {"A": ("B", "H"), "B": ("A", "A"), "C": ("D", "A"), "D": ("C", "H")}
     games = pl.matches(df[df.gw == 1], {1: named})
-    assert [(g["home"], g["away"], g["hg"], g["ag"], g["neutral"]) for g in games] == [("A", "B", 2, 0, False), ("D", "C", 3, 1, False)]  # fmt: skip
+    assert [(g["home"], g["away"], g["hg"], g["ag"], g["neutral"]) for g in games] == [
+        ("A", "B", 2, 0, False),
+        ("D", "C", 3, 1, False),
+    ]
     assert pl.matches(df, {1: named})[2:] == []  # the only fit repeats a game already played
     assert {(g["home"], g["away"]) for g in pl.matches(df[df.gw == 2].assign(gw=1), {})} == {("A", "B"), ("C", "D")}
     level = pd.DataFrame([_row(c, 1, goals=1, let_in=1) for c in scores])
@@ -100,12 +109,22 @@ def test_the_board_and_the_page_hold_the_whole_league(board_data, season):
     table = b["table"]
     assert len(table) == 20 and not b["missing"] and b["games"] == 10 * b["through"]
     assert sum(r["champion"] for r in table) == pytest.approx(1) and sum(r["down"] for r in table) == pytest.approx(3)
-    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(r["low"] <= r["likely_low"] <= r["expected"] + 1 and r["expected"] - 1 <= r["likely_high"] <= r["high"] for r in table)  # fmt: skip
+    assert sorted(r["place"] for r in table) == list(range(1, 21)) and all(
+        r["low"] <= r["likely_low"] <= r["expected"] + 1 and r["expected"] - 1 <= r["likely_high"] <= r["high"]
+        for r in table
+    )
     assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
     w = b["what_if"]
     own = {r["club"]: r["cases"]["own-own"] for r in w["clubs"]}
-    assert all(own[r["club"]]["points"] == pytest.approx(r["expected"]) and own[r["club"]]["down"] == pytest.approx(r["down"]) for r in table)  # fmt: skip
-    assert all(sum(c["places"]) == pytest.approx(1, abs=0.01) and c["great"] <= c["good"] for r in w["clubs"] for c in r["cases"].values())  # fmt: skip
+    assert all(
+        own[r["club"]]["points"] == pytest.approx(r["expected"]) and own[r["club"]]["down"] == pytest.approx(r["down"])
+        for r in table
+    )
+    assert all(
+        sum(c["places"]) == pytest.approx(1, abs=0.01) and c["great"] <= c["good"]
+        for r in w["clubs"]
+        for c in r["cases"].values()
+    )
     was = b["called"]
     assert (
         was["gw"] == b["through"] and len(was["games"]) == 10 and was["right"] == sum(g["right"] for g in was["games"])

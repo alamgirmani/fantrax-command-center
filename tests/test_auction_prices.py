@@ -92,8 +92,10 @@ def test_worth_shares_the_money_among_starters_within_the_caps():
     starters = set(w)
     assert sum(1 for p in starters if p[0] == "G") == TEAMS and sum(1 for p in starters if p[0] != "G") == 10 * TEAMS
     assert all(sum(1 for p in starters if p[0] == pos) <= cap * TEAMS for pos, cap in auction_worth.CAPS.items())
-    best_bench = {pos: max(pts for p, (q, pts) in SEASONS["2024-25"].items() if q == pos and p not in starters)
-                  for pos in auction_worth.POS}  # fmt: skip
+    best_bench = {
+        pos: max(pts for p, (q, pts) in SEASONS["2024-25"].items() if q == pos and p not in starters)
+        for pos in auction_worth.POS
+    }
     assert repl == best_bench and min(w.values()) >= 0
 
 
@@ -149,7 +151,9 @@ def test_next_seasons_weeks_are_read_from_what_players_like_him_went_on_to_play(
     lines, bought = [("a", first, 38), ("b", then, 38)], [{"season": "a", "pid": p} for p in first]
     plays = auction_plays.plays_next(lines, bought)
     assert plays(0.5, 14.0) == pytest.approx(32 / 38, abs=0.05) and plays(0.5, 3.0) == pytest.approx(8 / 38, abs=0.05)
-    out = auction_plays.rested({"hurt": {"avail": 0.5, "ppg": 14.0, "points": 190.0}, "idle": {"avail": 0.0, "ppg": 4.0, "points": 0.0}}, plays)  # fmt: skip
+    out = auction_plays.rested(
+        {"hurt": {"avail": 0.5, "ppg": 14.0, "points": 190.0}, "idle": {"avail": 0.0, "ppg": 4.0, "points": 0.0}}, plays
+    )
     assert out["hurt"]["points"] == pytest.approx(380 * out["hurt"]["avail"]) and out["idle"]["points"] == 0
     assert (
         auction_plays.plays_next(lines[:1], bought) is None
@@ -232,14 +236,29 @@ def _cases(slope: float, n: int = 200, noise: float = 60.0) -> list[dict]:
     rng = np.random.default_rng(4)
     margin = np.linspace(-90, 200, n)
     finish = slope * margin - 20 + rng.normal(0, noise, n)
-    return [{"pid": f"p{i}", "margin": float(m), "finish": float(f), "worth": max(float(f), 0.0), "weekly": float(f) / 38 + 6, "bid": 0.0}
-            for i, (m, f) in enumerate(zip(margin, finish, strict=True))]  # fmt: skip
+    return [
+        {
+            "pid": f"p{i}",
+            "margin": float(m),
+            "finish": float(f),
+            "worth": max(float(f), 0.0),
+            "weekly": float(f) / 38 + 6,
+            "bid": 0.0,
+        }
+        for i, (m, f) in enumerate(zip(margin, finish, strict=True))
+    ]
 
 
 def test_what_past_buys_gave_is_told_by_price(b):
-    seasons = {"a": [{"bid": 30.0, "filled": 10.5}, {"bid": None, "filled": 12.0}], "b": [{"bid": 59.0, "filled": 5.0}, {"bid": 400.0, "filled": 11.0}]}  # fmt: skip
+    seasons = {
+        "a": [{"bid": 30.0, "filled": 10.5}, {"bid": None, "filled": 12.0}],
+        "b": [{"bid": 59.0, "filled": 5.0}, {"bid": 400.0, "filled": 11.0}],
+    }
     told = auction_facts.zones(seasons)
-    assert [(z["from"], z["to"], z["n"], z["star"], z["poor"]) for z in told] == [(25, 60, 2, 0.5, 0.5), (320, None, 1, 1.0, 0.0)]  # fmt: skip
+    assert [(z["from"], z["to"], z["n"], z["star"], z["poor"]) for z in told] == [
+        (25, 60, 2, 0.5, 0.5),
+        (320, None, 1, 1.0, 0.0),
+    ]
     drafts = [{"season": "s", "pick": n, "bid": bid} for n, bid in ((1, 250.0), (9, 200.0), (12, 199.0))]
     assert auction_facts.last_big(drafts) == {"s": 9} and auction_facts.last_big([]) == {} and b["coach"]["zones"]
 

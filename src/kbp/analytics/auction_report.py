@@ -43,7 +43,8 @@ TOP: Final = 3  # places the chance is told for
 
 
 def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
-    """Every sale in order: what he was `going` for then, the most he was `good` for, his colour and his points a `week`."""
+    """Every sale in order: what he was `going` for then, the most he was `good` for, his colour and his points a
+    `week`."""
     known = {r["pid"]: r for r in day["rows"]}
     place, rung, pos = ({p: r[k] for p, r in known.items()} for k in ("place", "rung", "pos"))
     price = lambda m: auction_going.price(day["going"], m["rung"], m["stage"], m["better"], m["room"], m["chased"])  # noqa: E731
@@ -62,15 +63,22 @@ def _buys(picks: Sequence[Row], day: Row) -> list[Row]:
         }
         if r:
             ladder = day["ladders"][d["pid"]]
-            told = {"new": False, "going": going[d["pid"]], "good": auction_ladder.good_to(ladder), "level": auction_ladder.level(ladder, d["bid"]),
-                    "grade": r["grade"], "week": auction_ladder.expected(r, day["model"], d["bid"]), "miss": auction_ladder.miss(r, day["model"])}  # fmt: skip
+            told = {
+                "new": False,
+                "going": going[d["pid"]],
+                "good": auction_ladder.good_to(ladder),
+                "level": auction_ladder.level(ladder, d["bid"]),
+                "grade": r["grade"],
+                "week": auction_ladder.expected(r, day["model"], d["bid"]),
+                "miss": auction_ladder.miss(r, day["model"]),
+            }
         out.append({**d, **told})
     return out
 
 
 def side(squad: Sequence[Row]) -> list[Row]:
-    """The best legal eleven of a squad: a keeper and ten outfielders, the fewest of each line first. Without a keeper it
-    is ten men."""
+    """The best legal eleven of a squad: a keeper and ten outfielders, the fewest of each line first. Without a keeper
+    it is ten men."""
     best = sorted(squad, key=lambda b: -b["week"])
     lines = {q: [b for b in best if b["pos"] == q] for q in LINES}
     chosen = [b for q in LINES for b in lines[q][: FEWEST[q]]]
@@ -85,13 +93,17 @@ def _past(buy: Row) -> float:
 
 
 def _money(squad: Sequence[Row], budget: float) -> Row:
-    """What a squad cost: spent and left, against the going prices, past what its players were good for, on its dearest."""
+    """What a squad cost: spent and left, against the going prices, past what its players were good for, on its
+    dearest."""
     spent, past = sum(b["bid"] for b in squad), [_past(b) for b in squad]
     return {
-        "spent": spent, "left": budget - spent, "over": sum(b["bid"] - b["going"] for b in squad if not b["new"]),
-        "past": sum(past), "n_past": sum(p > 0 for p in past),
+        "spent": spent,
+        "left": budget - spent,
+        "over": sum(b["bid"] - b["going"] for b in squad if not b["new"]),
+        "past": sum(past),
+        "n_past": sum(p > 0 for p in past),
         "top": sum(sorted((b["bid"] for b in squad), reverse=True)[:TOLD]) / spent if spent else 0.0,
-    }  # fmt: skip
+    }
 
 
 def _lines(eleven: Sequence[Row]) -> dict[str, float]:
@@ -119,11 +131,18 @@ def _squad(manager: str, squad: Sequence[Row], budget: float) -> Row:
     eleven = side(squad)
     bargains = sorted((b for b in squad if not b["new"] and b["good"] > b["bid"]), key=lambda b: b["bid"] - b["good"])
     return {
-        "manager": manager, "squad": sorted(squad, key=lambda b: (LINES.index(b["pos"]), -b["bid"])), "players": len(squad),
-        **_money(squad, budget), **_count(squad),
-        "eleven": sum(b["week"] for b in eleven), "eleven_pids": [b["pid"] for b in eleven], "lines": _lines(eleven), "missing": _missing(squad),
-        "best": bargains[:TOLD], "dearest": sorted((b for b in squad if _past(b)), key=_past, reverse=True)[:TOLD],
-    }  # fmt: skip
+        "manager": manager,
+        "squad": sorted(squad, key=lambda b: (LINES.index(b["pos"]), -b["bid"])),
+        "players": len(squad),
+        **_money(squad, budget),
+        **_count(squad),
+        "eleven": sum(b["week"] for b in eleven),
+        "eleven_pids": [b["pid"] for b in eleven],
+        "lines": _lines(eleven),
+        "missing": _missing(squad),
+        "best": bargains[:TOLD],
+        "dearest": sorted((b for b in squad if _past(b)), key=_past, reverse=True)[:TOLD],
+    }
 
 
 def _elevens(weeks: np.ndarray, pos: Sequence[str]) -> np.ndarray:
@@ -140,9 +159,15 @@ def _told(totals: np.ndarray) -> list[Row]:
     place = (-totals).argsort(axis=0).argsort(axis=0)
     low, high = np.percentile(totals, RANGE, axis=1)
     return [
-        {"said": float(mine.mean()), "low": float(a), "high": float(b), "best": float((p == 0).mean()), "top": float((p < TOP).mean())}
+        {
+            "said": float(mine.mean()),
+            "low": float(a),
+            "high": float(b),
+            "best": float((p == 0).mean()),
+            "top": float((p < TOP).mean()),
+        }
         for mine, a, b, p in zip(totals, low, high, place, strict=True)
-    ]  # fmt: skip
+    ]
 
 
 def _played(squad: Sequence[Row], rng: np.random.Generator) -> np.ndarray:
@@ -165,15 +190,27 @@ def chances(squads: list[Row]) -> list[Row]:
     elevens = _told(np.array([_elevens(d, [b["pos"] for b in s["squad"]]) for d, s in zip(drawn, squads, strict=True)]))
     whole = _told(np.array([d.sum(axis=1) for d in drawn]))
     usual = {q: float(np.mean([s["lines"][q] for s in squads])) for q in LINES}
-    out = [{**s, "chances": {"eleven": e, "all": a}, **_against(s, usual)} for s, e, a in zip(squads, elevens, whole, strict=True)]  # fmt: skip
+    out = [
+        {**s, "chances": {"eleven": e, "all": a}, **_against(s, usual)}
+        for s, e, a in zip(squads, elevens, whole, strict=True)
+    ]
     return sorted(out, key=lambda s: -s["chances"]["all"]["said"])
 
 
 def _unsold(day: Row, sold: set[str], names: Mapping[str, str]) -> list[Row]:
     """Everybody nobody bought, by what he should give for the least bid."""
-    free = [{"pid": r["pid"], "name": names.get(r["pid"], r["pid"]), "pos": r["pos"], "grade": r["grade"],
-             "good": auction_ladder.good_to(day["ladders"][r["pid"]]), "week": auction_ladder.expected(r, day["model"], auction_rungs.LEAST)}
-            for r in day["rows"] if r["pid"] not in sold]  # fmt: skip
+    free = [
+        {
+            "pid": r["pid"],
+            "name": names.get(r["pid"], r["pid"]),
+            "pos": r["pos"],
+            "grade": r["grade"],
+            "good": auction_ladder.good_to(day["ladders"][r["pid"]]),
+            "week": auction_ladder.expected(r, day["model"], auction_rungs.LEAST),
+        }
+        for r in day["rows"]
+        if r["pid"] not in sold
+    ]
     return sorted(free, key=lambda r: -r["week"])
 
 
@@ -197,7 +234,8 @@ def _left(best: Sequence[Row], since: Mapping[str, Row] | None) -> Row:
 
 
 def _since(base: Row, came: Mapping[str, Mapping[str, float]], season: str) -> dict[str, Row] | None:
-    """{pid: {games, gave}}: the games of everybody in `season` and the points a week he gave, or None before it starts."""
+    """{pid: {games, gave}}: the games of everybody in `season` and the points a week he gave, or None before it
+    starts."""
     now = {s: lines for s, lines, _ in base["lines"]}.get(season)
     if now is None or season not in came:
         return None
@@ -233,13 +271,22 @@ def _hindsight(manager: str, squad: Sequence[Row], budget: float) -> Row:
     fell the furthest short of it among the ones that cost real money (over auction_curves.CHEAP). Nobody is both."""
     order, spent = sorted(squad, key=lambda b: -b["over"]), sum(b["bid"] for b in squad)
     gave, dear = {b["pid"]: b["gave"] for b in squad}, [b for b in order if b["bid"] > auction_curves.CHEAP]
-    return {"manager": manager, "players": len(squad), "spent": spent, "left": budget - spent, **_gave(squad, gave, 0.0),
-            "best": [b for b in order if b["over"] > 0][:TOLD], "worst": [b for b in reversed(dear) if b["over"] < 0][:TOLD]}  # fmt: skip
+    return {
+        "manager": manager,
+        "players": len(squad),
+        "spent": spent,
+        "left": budget - spent,
+        **_gave(squad, gave, 0.0),
+        "best": [b for b in order if b["over"] > 0][:TOLD],
+        "worst": [b for b in reversed(dear) if b["over"] < 0][:TOLD],
+    }
 
 
-def looking_back(picks: Sequence[Row], came: Mapping[str, float], stand_in: float, usual: Row, budget: float) -> list[Row]:  # fmt: skip
-    """What each squad's players went on to give a week, whoever held them by then and with a stand-in for the weeks they
-    missed, the best squad first; `over` is a buy's points beyond what its price usually buys (`usual`)."""
+def looking_back(
+    picks: Sequence[Row], came: Mapping[str, float], stand_in: float, usual: Row, budget: float
+) -> list[Row]:
+    """What each squad's players went on to give a week, whoever held them by then and with a stand-in for the weeks
+    they missed, the best squad first; `over` is a buy's points beyond what its price usually buys (`usual`)."""
     buys = []
     for d in picks:
         gave = came.get(d["pid"], stand_in)
@@ -257,11 +304,15 @@ def usual(drafts: Sequence[Row], came: Mapping[str, Mapping[str, float]], stand_
 def _others(base: Row, drafts: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> dict[str, Row]:
     """The reports on the auctions on file but that of `season`, each as it would have been told on its day."""
     sold = {s: [d for d in drafts if d["season"] == s] for s in base["before"] if s != season}
-    told = {s: board(auction_base.on_the_day(base, drafts, s, budget), sales, s, budget, names) for s, sales in sold.items()}  # fmt: skip
+    told = {
+        s: board(auction_base.on_the_day(base, drafts, s, budget), sales, s, budget, names) for s, sales in sold.items()
+    }
     return {s: r for s, r in told.items() if r}
 
 
-def full(base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> Row | None:  # fmt: skip
+def full(
+    base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str]
+) -> Row | None:
     """The whole report on one auction: what could be said on the day, how such reports `held` in the other seasons, and
     what came of it (`back`, over so many `weeks` while the season is going). None when neither half can be told."""
     came, free = auction_base.came(base, drafts), auction_base.stand_in(base)
@@ -272,19 +323,38 @@ def full(base: Row, drafts: Sequence[Row], picks: Sequence[Row], season: str, bu
         return None
     facts = {"season": season, "sold": len(picks), "spent": sum(d["bid"] for d in picks), "top": TOP, "squads": []}
     weeks = {s: n for s, _, n in base["lines"]}.get(season)
-    return {**facts, **(now or {}), "back": back, "cheap": auction_curves.CHEAP, "weeks": weeks if weeks != PAST_WEEKS else None,
-            "held": held(_others(base, drafts, season, budget, names), came, free)}  # fmt: skip
+    return {
+        **facts,
+        **(now or {}),
+        "back": back,
+        "cheap": auction_curves.CHEAP,
+        "weeks": weeks if weeks != PAST_WEEKS else None,
+        "held": held(_others(base, drafts, season, budget, names), came, free),
+    }
 
 
-def board(day: Row | None, picks: Sequence[Row], season: str, budget: float, names: Mapping[str, str], since: Mapping[str, Row] | None = None) -> Row | None:  # fmt: skip
-    """The report on the auction `picks` {pick, pid, name, pos, manager, bid}, or None when it cannot be priced. `day` is
-    auction_base.on_the_day, and `since` is what came of the players nobody bought."""
+def board(
+    day: Row | None,
+    picks: Sequence[Row],
+    season: str,
+    budget: float,
+    names: Mapping[str, str],
+    since: Mapping[str, Row] | None = None,
+) -> Row | None:
+    """The report on the auction `picks` {pick, pid, name, pos, manager, bid}, or None when it cannot be priced. `day`
+    is auction_base.on_the_day, and `since` is what came of the players nobody bought."""
     if day is None or not picks:
         return None
     buys = _buys(picks, day)
     managers = sorted({b["manager"] for b in buys})
     squads = chances([_squad(m, [b for b in buys if b["manager"] == m], budget) for m in managers])
     return {
-        "season": season, "squads": squads, "sold": len(buys), **_left(_unsold(day, {b["pid"] for b in buys}, names), since),
-        **{k: sum(s[k] for s in squads) for k in ("spent", "over", "new")}, "star": auction_curves.STAR, "steady": auction_grades.STEADY, "top": TOP,
-    }  # fmt: skip
+        "season": season,
+        "squads": squads,
+        "sold": len(buys),
+        **_left(_unsold(day, {b["pid"] for b in buys}, names), since),
+        **{k: sum(s[k] for s in squads) for k in ("spent", "over", "new")},
+        "star": auction_curves.STAR,
+        "steady": auction_grades.STEADY,
+        "top": TOP,
+    }

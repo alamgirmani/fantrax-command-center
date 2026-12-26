@@ -25,7 +25,10 @@ def _targets(values: Mapping[str, float], usual: float) -> dict[str, dict[str, f
     """{club: {level: how many times today's rate that is}}, from each club's rate, the best first, and the league's
     usual one."""
     best = next(iter(values.values()))
-    return {c: {"own": 1.0, "average": usual / v, "best": best / v} if v else dict.fromkeys(LEVELS, 1.0) for c, v in values.items()}  # fmt: skip
+    return {
+        c: {"own": 1.0, "average": usual / v, "best": best / v} if v else dict.fromkeys(LEVELS, 1.0)
+        for c, v in values.items()
+    }
 
 
 def rescored(goals: np.ndarray, rate: np.ndarray, k: float, rng: np.random.Generator) -> np.ndarray:
@@ -39,10 +42,16 @@ def _told(points: np.ndarray, places: np.ndarray, clubs: int) -> Row:
     low, high = premier.narrowest(points, premier.SHARES[0])
     reached = {k: int(np.percentile(places, q, method="inverted_cdf")) for k, q in ODDS.items()}
     return {
-        "points": float(points.mean()), "low": low, "high": high, "place": float(places.mean()), **reached,
-        "champion": float(share[0]), "top": float(share[: premier.TOP].sum()), "down": float(share[-premier.BOTTOM :].sum()),
+        "points": float(points.mean()),
+        "low": low,
+        "high": high,
+        "place": float(places.mean()),
+        **reached,
+        "champion": float(share[0]),
+        "top": float(share[: premier.TOP].sum()),
+        "down": float(share[-premier.BOTTOM :].sum()),
         "places": [round(float(v), 4) for v in share],
-    }  # fmt: skip
+    }
 
 
 def _mine(s: premier.Seasons, i: int) -> Iterator[tuple[int, list[np.ndarray]]]:
@@ -54,7 +63,9 @@ def _mine(s: premier.Seasons, i: int) -> Iterator[tuple[int, list[np.ndarray]]]:
             yield (a if i == h else h), [mine, theirs, my_rate, their_rate]
 
 
-def _case(s: premier.Seasons, i: int, scored: float, let_in: float, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
+def _case(
+    s: premier.Seasons, i: int, scored: float, let_in: float, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
     """Club `i`'s final points and places with its goals scored and let in at so many times today's rates."""
     points, merits = s.points[:, i].copy(), s.merits.copy()
     for other, (mine, theirs, my_rate, their_rate) in _mine(s, i):
@@ -77,7 +88,9 @@ def _halves(df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str]) -> flo
     return float(np.corrcoef([one[c] for c in clubs], [two[c] for c in clubs])[0, 1])
 
 
-def _everybody(s: premier.Seasons, clubs: Sequence[str], finish: Mapping[str, Mapping[str, float]], rng: np.random.Generator) -> np.ndarray:  # fmt: skip
+def _everybody(
+    s: premier.Seasons, clubs: Sequence[str], finish: Mapping[str, Mapping[str, float]], rng: np.random.Generator
+) -> np.ndarray:
     """Average final points when every club finishes at the league's usual rate from here on."""
     points = s.now.copy()
     for g, (h, a) in enumerate(s.sides):
@@ -104,18 +117,27 @@ def cases(df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str], s: premi
     finish, stop = (_targets(ranked[k], usual[k]) for k in ("finishing", "stopping"))
     out: list[Row] = [
         {
-            "club": c, "name": premier.NAMES.get(c, c), "finishing": m["finishing"][c], "stopping": m["stopping"][c],
-            "cases": {f"{f}-{d}": _told(*_case(s, i, finish[c][f], stop[c][d], rng), len(clubs)) for f in LEVELS for d in LEVELS},
+            "club": c,
+            "name": premier.NAMES.get(c, c),
+            "finishing": m["finishing"][c],
+            "stopping": m["stopping"][c],
+            "cases": {
+                f"{f}-{d}": _told(*_case(s, i, finish[c][f], stop[c][d], rng), len(clubs))
+                for f in LEVELS
+                for d in LEVELS
+            },
         }
         for i, c in enumerate(clubs)
-    ]  # fmt: skip
+    ]
     alike = _everybody(s, clubs, finish, rng)
     even: list[Row] = [
         {"name": r["name"], "now": r["cases"]["own-own"]["points"], "even": float(v)}
         for r, v in zip(out, alike, strict=True)
     ]
     return {
-        "clubs": sorted(out, key=lambda r: r["name"]), "usual": usual, "carries": _halves(df, games, clubs),
+        "clubs": sorted(out, key=lambda r: r["name"]),
+        "usual": usual,
+        "carries": _halves(df, games, clubs),
         "best": {k: _first(ranked[k]) for k in ranked},
         "even": sorted(even, key=lambda r: r["now"] - r["even"]),
-    }  # fmt: skip
+    }

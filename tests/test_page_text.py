@@ -1,6 +1,7 @@
-"""What every tab says about one set of boards, compared with an approved copy (tests/fixtures/golden/page_*.txt). The boards'
-numbers are pinned elsewhere (test_board_goldens.py); this pins the words chosen for them: which of two sentences is told, who
-is named, what is called good. `KBP_UPDATE_GOLDEN=1` approves a change, and the diff reads as the page does."""
+"""What every tab says about one set of boards, compared with an approved copy (tests/fixtures/golden/page_*.txt). The
+boards' numbers are pinned elsewhere (test_board_goldens.py); this pins the words chosen for them: which of two
+sentences is told, who is named, what is called good. `KBP_UPDATE_GOLDEN=1` approves a change, and the diff reads as the
+page does."""
 
 import importlib
 from types import SimpleNamespace
@@ -27,7 +28,10 @@ def test_the_tab_says_what_was_approved(tab, page_boards, whose):
 
 def test_the_reports_on_past_auctions_say_what_was_approved(page_boards, lg):
     tab = importlib.import_module("kbp.render.tabs.draft_room")
-    coach = {**tab.coach_for(page_boards["auction_prices"], page_boards["auction_sim"]), "kept": page_boards["auction_kept"]}  # fmt: skip
+    coach = {
+        **tab.coach_for(page_boards["auction_prices"], page_boards["auction_sim"]),
+        "kept": page_boards["auction_kept"],
+    }
     page = tab.simulator(coach, [], lg.managers, lg.user_team, page_boards["auction_reports"])
     page_text.approved("auction_reports", page_text.read(page))
 
@@ -36,7 +40,14 @@ def test_what_these_boards_do_not_bring_up_says_what_was_approved(page_boards, w
     """Every way to get a player before the lock, and everything a manager can be told for, good and bad."""
     lock, report = page_boards["before_lock"], page_boards["manager_report"]
     player = {"name": "Ann", "pos": "D", "team": "ARS", "exp": 6.0, "exp_play": 7.0, "lock": None}
-    move = {"add": player, "drop": {**player, "name": "Bob"}, "over": [], "attack": [], "gain": 1.0, "deadline": "2026-12-24T18:30:00+01:00"}  # fmt: skip
+    move = {
+        "add": player,
+        "drop": {**player, "name": "Bob"},
+        "over": [],
+        "attack": [],
+        "gain": 1.0,
+        "deadline": "2026-12-24T18:30:00+01:00",
+    }
     moves = [{**move, "how": how} for how in ("waivers", "bid", "free")]
     kinds = ("fixtures", "record", "form", "draft", "bench", "swaps", "claims")
     tells = {good: [{"kind": k, "good": good, "value": 1.5 if good else -1.5} for k in kinds] for good in (True, False)}
@@ -69,6 +80,15 @@ def test_the_reader_keeps_what_is_said_and_how_it_is_coloured():
         f"<div data-panel='x' hidden>a view</div><svg aria-label='Race'><text>9</text></svg><table>{rows}</table><script>no</script>"
     )
     assert page_text.read(html).splitlines() == [
-        "A & B", "It is [good] better.", "a view", "(chart: Race)",
-        "| 0 | [bad] x", "| 1 | [bad] x", "| 2 | [bad] x", "| 3 | [bad] x", "| 4 | [bad] x", "... 3 more rows", "| 8 | [bad] x",
-    ]  # fmt: skip
+        "A & B",
+        "It is [good] better.",
+        "a view",
+        "(chart: Race)",
+        "| 0 | [bad] x",
+        "| 1 | [bad] x",
+        "| 2 | [bad] x",
+        "| 3 | [bad] x",
+        "| 4 | [bad] x",
+        "... 3 more rows",
+        "| 8 | [bad] x",
+    ]

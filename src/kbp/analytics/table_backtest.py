@@ -4,8 +4,8 @@ The projection (kbp.analytics.season_projection) plays out the rest of the seaso
 level. The end of the season cannot be checked yet, but every week already played can. For each gameweek t from
 FIRST_ORIGIN on, the season is rewound to t, the weeks after it up to the latest one loaded are simulated on the
 real fixture cycle (fixed before the season, so knowing it leaks no result, and the test can start before the
-projection itself has seen a full round), and each manager's expected league points gained over those weeks is set against what he
-actually gained, in every table (the real head-to-head and the mean and median ghosts).
+projection itself has seen a full round), and each manager's expected league points gained over those weeks is set
+against what he actually gained, in every table (the real head-to-head and the mean and median ghosts).
 
 Four ways of setting a manager's level are compared, each from the season as it stood at t:
 

@@ -120,7 +120,10 @@ def test_the_moment_is_learned_from_the_other_drafts():
     }
 
     # whoever missed out on a star pays more for the next of his position
-    dear = [{**p, "bid": b} for p, b in zip([pid("a", "F", 0, 1), pid("b", "F", 0, 2), pid("d", "D", 0, 3)], (200, 90, 30), strict=True)]  # fmt: skip
+    dear = [
+        {**p, "bid": b}
+        for p, b in zip([pid("a", "F", 0, 1), pid("b", "F", 0, 2), pid("d", "D", 0, 3)], (200, 90, 30), strict=True)
+    ]
     assert [s["chased"] for s in go.moments(dear, dict.fromkeys(rung, 1), rung, {**pos, "b": "F"})] == [
         False,
         True,

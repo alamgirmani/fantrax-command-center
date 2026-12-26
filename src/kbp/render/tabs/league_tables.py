@@ -1,6 +1,7 @@
 """League Tables tab: the ghost-opponent tables after every gameweek, each manager's place over time, and the
-simulation that compares the mean and median ghosts, with the same tables for past seasons. All numbers come from the `luck_tables` board in
-kbp.analytics.luck_tables; the markup is templates/league_tables.html.j2. Nothing here computes."""
+simulation that compares the mean and median ghosts, with the same tables for past seasons. All numbers come from the
+`luck_tables` board in kbp.analytics.luck_tables; the markup is templates/league_tables.html.j2. Nothing here
+computes."""
 
 from collections.abc import Mapping
 from typing import Any

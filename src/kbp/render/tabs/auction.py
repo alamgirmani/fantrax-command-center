@@ -1,6 +1,6 @@
-"""Auction tab: next season's prices, what the money bought in past drafts (the `auction_prices` board) and the next auction
-simulated (`auction_sim`), and where the points are against where the money goes (`auction_split`). The markup is templates/auction.html.j2; kbp.render.auction_charts lays out the charts.
-Nothing here computes."""
+"""Auction tab: next season's prices, what the money bought in past drafts (the `auction_prices` board) and the next
+auction simulated (`auction_sim`), and where the points are against where the money goes (`auction_split`). The markup
+is templates/auction.html.j2; kbp.render.auction_charts lays out the charts. Nothing here computes."""
 
 from collections.abc import Mapping
 from typing import Any

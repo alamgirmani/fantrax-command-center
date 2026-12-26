@@ -72,9 +72,11 @@ def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager],
 
 
 KINDS = (  # moves more than half the league, pays for more of them than half the league does
-    (True, True, "Busy, and pays"), (True, False, "Busy, on free players"),
-    (False, True, "Few moves, paid for"), (False, False, "Few moves, mostly free"),
-)  # fmt: skip
+    (True, True, "Busy, and pays"),
+    (True, False, "Busy, on free players"),
+    (False, True, "Few moves, paid for"),
+    (False, False, "Few moves, mostly free"),
+)
 
 
 def _habits(traits: Row, averages: Mapping[str, float]) -> list[Row]:
@@ -82,10 +84,14 @@ def _habits(traits: Row, averages: Mapping[str, float]) -> list[Row]:
     now = traits["seasons"][-1]
     known = [r for r in traits["managers"] if r["manager"] in averages]
     return [
-        {"manager": r["manager"], "moves": r["claims"][now] or 0, "paid": r["paid_share"][now] or 0.0,
-         "average": averages[r["manager"]]}
+        {
+            "manager": r["manager"],
+            "moves": r["claims"][now] or 0,
+            "paid": r["paid_share"][now] or 0.0,
+            "average": averages[r["manager"]],
+        }
         for r in known
-    ]  # fmt: skip
+    ]
 
 
 def kinds(rows: Sequence[Row]) -> Row:

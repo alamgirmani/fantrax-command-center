@@ -28,8 +28,10 @@ def _up(v: float, high: float, box: Box) -> float:
 
 
 def _dot(b: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:
-    tip = (f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}, {b['manager']} paid ${b['bid']:.0f} for "
-           f"{b['points']:.1f} points a week; that price usually buys {b['points'] - b['over']:.1f}")  # fmt: skip
+    tip = (
+        f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}, {b['manager']} paid ${b['bid']:.0f} for "
+        f"{b['points']:.1f} points a week; that price usually buys {b['points'] - b['over']:.1f}"
+    )
     return {"x": x, "y": y, "level": b["group"].split("_")[1], "tip": tip}
 
 
@@ -49,7 +51,9 @@ def _path(points: Sequence[tuple[float, float]]) -> str:
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
 
 
-def _panel(curve: Mapping[str, Any], buys: Sequence[Mapping[str, Any]], picks: int, money: int, points: int) -> dict[str, Any]:  # fmt: skip
+def _panel(
+    curve: Mapping[str, Any], buys: Sequence[Mapping[str, Any]], picks: int, money: int, points: int
+) -> dict[str, Any]:
     """One draft's two drawings: `paid` with the average price of the stars and of the rest as it went, `gave` with the
     average points of each run of picks."""
     last, mine = curve["last"], [(b, _across(b["pick"], picks, FALL)) for b in buys if b["season"] == curve["season"]]
@@ -57,10 +61,13 @@ def _panel(curve: Mapping[str, Any], buys: Sequence[Mapping[str, Any]], picks: i
     middle = lambda r: min((r["from"] + r["to"]) / 2, last)  # noqa: E731
     gave = [(_across(middle(r), picks, FALL), _up(r["points"], points, FALL)) for r in curve["runs"]]
     return {
-        "season": curve["season"], "stars": line("stars"), "rest": line("rest"), "points": _path(gave),
+        "season": curve["season"],
+        "stars": line("stars"),
+        "rest": line("rest"),
+        "points": _path(gave),
         "paid": [_dot(b, x, _up(b["bid"], money, FALL)) for b, x in mine],
         "gave": [_dot(b, x, _up(b["points"], points, FALL)) for b, x in mine],
-    }  # fmt: skip
+    }
 
 
 def falls(board: Mapping[str, Any]) -> dict[str, Any]:
@@ -68,9 +75,10 @@ def falls(board: Mapping[str, Any]) -> dict[str, Any]:
     buys, picks = board["buys"], max(c["last"] for c in board["curves"])
     money, points = _top([b["bid"] for b in buys], MONEY_STEP), _top([b["points"] for b in buys], POINT_STEP)
     return {
-        "money": _frame(picks, money, MONEY_STEP, "$"), "points": _frame(picks, points, POINT_STEP, ""),
+        "money": _frame(picks, money, MONEY_STEP, "$"),
+        "points": _frame(picks, points, POINT_STEP, ""),
         "each": [_panel(c, buys, picks, money, points) for c in board["curves"]],
-    }  # fmt: skip
+    }
 
 
 def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -97,19 +105,29 @@ def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
     x = lambda v: round(left + math.log(max(v, 1) / 0.8) / span * (right - left), 1)  # noqa: E731
     y = lambda v: _up(v, top, MAP)  # noqa: E731
     prices = [high ** (k / STEPS) for k in range(STEPS + 1)]
-    lines = {"cheap": x(board["cheap"]), "dear": x(board["dear"]), "star": y(board["star"]), "starter": y(board["starter"])}  # fmt: skip
+    lines = {
+        "cheap": x(board["cheap"]),
+        "dear": x(board["dear"]),
+        "star": y(board["star"]),
+        "starter": y(board["starter"]),
+    }
     return {
-        "box": MAP, **lines, "dots": [_dot(b, x(b["bid"]), y(b["points"])) for b in board["buys"]],
+        "box": MAP,
+        **lines,
+        "dots": [_dot(b, x(b["bid"]), y(b["points"])) for b in board["buys"]],
         "columns": [{"x": x(t), "label": t} for t in TICKS if t < high],
         "rows": [{"y": y(v), "label": v} for v in range(0, top + 1, POINT_STEP)],
         "usual": _path([(x(p), y(usually(board["rate"], p))) for p in prices]),
         "zones": _zones(board["groups"], (left, lines["cheap"], lines["dear"]), (MAP[2], lines["star"], bottom - 40)),
-    }  # fmt: skip
+    }
 
 
 def _zones(groups: Sequence[Mapping[str, Any]], across: Sequence[float], down: Sequence[float]) -> list[dict[str, Any]]:
     """The name and count written in the corner of each group's part of the map."""
-    column, row = dict(zip(("low", "mid", "dear"), across, strict=True)), dict(zip(("star", "fair", "poor"), down, strict=True))  # fmt: skip
+    column, row = (
+        dict(zip(("low", "mid", "dear"), across, strict=True)),
+        dict(zip(("star", "fair", "poor"), down, strict=True)),
+    )
     out = []
     for g in groups:
         cost, gave = g["key"].split("_")

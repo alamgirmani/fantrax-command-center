@@ -121,7 +121,8 @@ def settle_floats(obj):
 
 def near(a, b):
     """Whether two documents agree, numbers to a part in ten million or a millionth: a fit that searches for its answer
-    stops that close to it on one machine and another, which is coarser than the last-bit noise `settle_floats` absorbs."""
+    stops that close to it on one machine and another, which is coarser than the last-bit noise `settle_floats`
+    absorbs."""
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(near(v, b[k]) for k, v in a.items())
     if isinstance(a, list) and isinstance(b, list):
@@ -163,9 +164,11 @@ def thin(obj):
         "entries": len(obj),
         "sum": math.fsum(numbers),
         "sum_of_sizes": math.fsum(map(abs, numbers)),
-        "kept": {str(keys[i * (len(keys) - 1) // (THIN_KEEPS - 1)]): thin(obj[keys[i * (len(keys) - 1) // (THIN_KEEPS - 1)]])
-                 for i in range(THIN_KEEPS)},
-    }  # fmt: skip
+        "kept": {
+            str(keys[i * (len(keys) - 1) // (THIN_KEEPS - 1)]): thin(obj[keys[i * (len(keys) - 1) // (THIN_KEEPS - 1)]])
+            for i in range(THIN_KEEPS)
+        },
+    }
 
 
 @pytest.fixture

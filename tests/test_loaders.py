@@ -43,8 +43,10 @@ def _export(rows):
 def _lock(tmp_path):
     """A roster lock where team a holds p1-p3 (p1 ACTIVE) and team b holds p4-p6."""
     items = lambda ids: [{"id": i, "position": "M", "status": "ACTIVE" if i == "p1" else "RESERVE"} for i in ids]  # noqa: E731
-    teams = {"ta": {"teamName": "Alpha", "rosterItems": items(["p1", "p2", "p3"])},
-             "tb": {"teamName": "Beta", "rosterItems": items(["p4", "p5", "p6"])}}  # fmt: skip
+    teams = {
+        "ta": {"teamName": "Alpha", "rosterItems": items(["p1", "p2", "p3"])},
+        "tb": {"teamName": "Beta", "rosterItems": items(["p4", "p5", "p6"])},
+    }
     (tmp_path / "api").mkdir()
     (tmp_path / "api" / "rosters_gw10_2026-11-03.json").write_text(json.dumps({"rosters": teams}), encoding="utf-8")
     (tmp_path / "api" / "wire_status_2026-11-03.json").write_text(json.dumps({"ww": ["old"]}), encoding="utf-8")
@@ -66,7 +68,7 @@ def test_a_newer_players_export_sets_ownership_waivers_and_claim_days(tmp_path):
                 ("w2", "G", "W <small>(Thu)</small>"),
                 ("p6", "M", "FA"),
             ]
-        ),  # fmt: skip
+        ),
         encoding="utf-8",
     )
     snap = loaders.load_wire_snapshot(api)

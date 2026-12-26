@@ -49,8 +49,17 @@ def load(season: str) -> dict:
         for m in raw["matchups"]:
             a, h = m["away"], m["home"]
             ra = "W" if a["score"] > h["score"] else "L" if a["score"] < h["score"] else "T"
-            rows.append({"gw": f"GW{p}", "away": a["teamName"], "home": h["teamName"], "awayFPts": a["score"],
-                         "homeFPts": h["score"], "awayResult": ra, "homeResult": {"W": "L", "L": "W", "T": "T"}[ra]})  # fmt: skip
+            rows.append(
+                {
+                    "gw": f"GW{p}",
+                    "away": a["teamName"],
+                    "home": h["teamName"],
+                    "awayFPts": a["score"],
+                    "homeFPts": h["score"],
+                    "awayResult": ra,
+                    "homeResult": {"W": "L", "L": "W", "T": "T"}[ra],
+                }
+            )
         out[f"GW{p}"] = rows
     return out
 
@@ -67,8 +76,11 @@ def odds_brier(matchups: dict, keep: dict, weeks: range) -> float:
     sq = []
     for gw in weeks:
         hist = luck_tables.week_scores(upto(matchups, gw - 1))
-        side = {m: {"average": statistics.fmean(v), "spread": statistics.stdev(v)}
-                for m in next(iter(hist.values())) for v in [[w[m] for w in hist.values()]]}  # fmt: skip
+        side = {
+            m: {"average": statistics.fmean(v), "spread": statistics.stdev(v)}
+            for m in next(iter(hist.values()))
+            for v in [[w[m] for w in hist.values()]]
+        }
         for r in matchups[f"GW{gw}"]:
             p = next_opponent.history_odds(side[r["away"]], side[r["home"]], keep[gw - 1])
             won = 1.0 if r["awayFPts"] > r["homeFPts"] else 0.0 if r["awayFPts"] < r["homeFPts"] else 0.5
@@ -86,7 +98,9 @@ def table_rmse(matchups: dict, keep: dict, origins: range, cycle: schedule.Cycle
         level = season_projection.shrink(matrix, keep[o])
         rest, _ = season_projection.simulate_rest(level, noise, range(o + 1, WEEKS + 1), cycle, managers)
         actual = table_backtest.gained(matchups, [gameweek.label(w) for w in range(o + 1, WEEKS + 1)])
-        misses += [float(rest[t][:, i].mean()) - actual[t][m] for t in luck_tables.TABLES for i, m in enumerate(managers)]  # fmt: skip
+        misses += [
+            float(rest[t][:, i].mean()) - actual[t][m] for t in luck_tables.TABLES for i, m in enumerate(managers)
+        ]
     return math.sqrt(statistics.fmean(x * x for x in misses))
 
 
@@ -97,8 +111,10 @@ def main() -> None:
         scores = luck_tables.week_scores(matchups)
         for part, weeks in (("whole", range(1, 39)), ("GW1-19", range(1, 20)), ("GW20-38", range(20, 39))):
             m = skill.measure({f"GW{w}": scores[f"GW{w}"] for w in weeks})
-            print(f"  {s} {part:>7}: skill {m['skill_sd']:5.2f} (at least {m['skill_low']:5.2f}) a week, "
-                  f"noise {m['noise_sd']:5.2f}, share trusted {m['weight']:.2f} (central {m['central_weight']:.2f})")  # fmt: skip
+            print(
+                f"  {s} {part:>7}: skill {m['skill_sd']:5.2f} (at least {m['skill_low']:5.2f}) a week, "
+                f"noise {m['noise_sd']:5.2f}, share trusted {m['weight']:.2f} (central {m['central_weight']:.2f})"
+            )
 
     print("2. season averages carried over to the next season (same team name)")
     avg = {s: averages(luck_tables.week_scores(m)) for s, m in seasons.items()}
@@ -116,10 +132,13 @@ def main() -> None:
         measured = {t: skill.measure(luck_tables.week_scores(upto(matchups, t))) for t in range(4, WEEKS)}
         for name, pick in ESTIMATES.items():
             keep = {t: pick(m) for t, m in measured.items()}
-            print(f"  {s} {name:>22}: odds {odds_brier(matchups, keep, range(5, 14)):.4f} (GW5-13) "
-                  f"{odds_brier(matchups, keep, range(5, WEEKS + 1)):.4f} (GW5-38)  final table "
-                  f"{table_rmse(matchups, keep, range(6, 13), cycle):5.2f} (from GW6-12) "
-                  f"{table_rmse(matchups, keep, range(6, WEEKS), cycle):5.2f} (from GW6-37)", flush=True)  # fmt: skip
+            print(
+                f"  {s} {name:>22}: odds {odds_brier(matchups, keep, range(5, 14)):.4f} (GW5-13) "
+                f"{odds_brier(matchups, keep, range(5, WEEKS + 1)):.4f} (GW5-38)  final table "
+                f"{table_rmse(matchups, keep, range(6, 13), cycle):5.2f} (from GW6-12) "
+                f"{table_rmse(matchups, keep, range(6, WEEKS), cycle):5.2f} (from GW6-37)",
+                flush=True,
+            )
 
 
 if __name__ == "__main__":

@@ -28,8 +28,12 @@ from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
 LEVELS: Final = {  # the colours from the best down, and the word each goes with
-    "epic": "Epic find", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At your risk",
-}  # fmt: skip
+    "epic": "Epic find",
+    "right": "Right price",
+    "doubt": "Small doubt",
+    "warning": "Warning",
+    "risk": "At your risk",
+}
 GOOD: Final = ("epic", "right")
 CHANCES: Final = (0.45, 0.35, 0.25)  # the least chance of beating the price for right, doubt and warning
 GREAT: Final = 0.8  # the chance that makes anybody an epic find
@@ -49,8 +53,8 @@ def rules() -> Row:
 
 
 def _misses(games: np.ndarray, off: np.ndarray) -> list[float]:
-    """How far players land from what was expected of them, by the games they had on file: the line through the log of the
-    usual miss that makes the misses `off` likeliest."""
+    """How far players land from what was expected of them, by the games they had on file: the line through the log of
+    the usual miss that makes the misses `off` likeliest."""
     known = np.log1p(games)
 
     def unlikely(line: np.ndarray) -> float:
@@ -68,8 +72,9 @@ def miss(player: Row, model: Row) -> float:
 
 def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Row | None:
     """What to expect of a player from his projected `margin` and his price, and what money buys, from past players
-    {margin, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before it, so nothing to project from,
-    still tell what money buys. `stand_in` is a free player's points a week. None with too few buys."""
+    {margin, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before it, so
+    nothing to project from, still tell what money buys. `stand_in` is a free player's points a week. None with too few
+    buys."""
     bought = [c for c in cases if c["bid"]]
     if len(bought) < MIN_BUYS:
         return None
@@ -90,12 +95,16 @@ def _money(buys: Row, price: float) -> float:
 
 def expected(player: Row, model: Row, price: float) -> float:
     """The points a week to expect of him, his missed weeks filled, once the room has taken him to `price`."""
-    return float(model["base"] + model["margin"] * player["margin"] / PAST_WEEKS + model["price"] * _money(model["buys"], price))  # fmt: skip
+    return float(
+        model["base"] + model["margin"] * player["margin"] / PAST_WEEKS + model["price"] * _money(model["buys"], price)
+    )
 
 
 def chance(player: Row, model: Row, price: float) -> float:
     """The chance he gives more than `price` usually buys."""
-    return float(stats.norm.sf(auction_curves.usually(model["buys"], price), expected(player, model, price), miss(player, model)))  # fmt: skip
+    return float(
+        stats.norm.sf(auction_curves.usually(model["buys"], price), expected(player, model, price), miss(player, model))
+    )
 
 
 def star(player: Row, model: Row) -> float:
@@ -144,7 +153,7 @@ def _came(key: str, buys: Sequence[Row]) -> Row:
     return {"key": key, "n": len(buys), "paid": average("bid"), "over": average("over"), "beat": average("beat")}
 
 
-def _coloured(rows: Sequence[Row], model: Row, limits: Row, stand_in: float) -> list[Row]:  # fmt: skip
+def _coloured(rows: Sequence[Row], model: Row, limits: Row, stand_in: float) -> list[Row]:
     """The players bought among `rows`, with their colour at the price paid and what they gave over what it buys."""
     out = []
     for r in (r for r in rows if r["bid"]):

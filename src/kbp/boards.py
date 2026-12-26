@@ -81,7 +81,8 @@ def _projection(s: Season) -> dict | None:
 
 
 def _player_forecast(s: Season) -> dict | None:
-    """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster pull."""
+    """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster
+    pull."""
     return player_forecast.board(
         s.state,
         [loaders.load_season_lines(code) for code in _past_newest_first()],
@@ -93,7 +94,8 @@ def _player_forecast(s: Season) -> dict | None:
 
 
 def _stat_signals(weeks: Sequence[PlayerWeek]) -> Row | None:
-    """What this season's stat categories say (kbp.analytics.stat_signals), and the two seasons the reading is fitted on."""
+    """What this season's stat categories say (kbp.analytics.stat_signals), and the two seasons the reading is fitted
+    on."""
     middle, last = weeks[len(weeks) // 2 - 1], weeks[-1]
     names = {
         pid: {"name": st.get("name"), "team": st.get("team"), "owner": player_form.owner(st)}

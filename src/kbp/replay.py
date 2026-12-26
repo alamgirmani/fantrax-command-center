@@ -112,7 +112,8 @@ def week_inputs(
 
 
 def _final_lineup_inputs(n: int, lg: League, raw_dir: str | Path, api_dir: str | Path) -> dict[str, Any]:
-    """The week's final lineup pull and the lineup log's autosub rows for it, as WeekInputs fields; none without both."""
+    """The week's final lineup pull and the lineup log's autosub rows for it, as WeekInputs fields; none without
+    both."""
     final = loaders.latest_api_for_week(api_dir, "final_rosters", n)
     log = lineup_log.find_log(raw_dir) if final else None
     if final is None or log is None:

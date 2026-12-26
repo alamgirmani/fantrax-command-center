@@ -1,6 +1,7 @@
-"""Every registered board pinned to a checked-in file. Most are computed on the frozen GW9 inputs; those the inputs cannot
-fill (they need finished gameweeks' locked squads or past seasons' scores) are computed on the small made-up leagues
-their own tests use. A new board fails here until it has a golden file, and one that comes out empty until it has inputs."""
+"""Every registered board pinned to a checked-in file. Most are computed on the frozen GW9 inputs; those the inputs
+cannot fill (they need finished gameweeks' locked squads or past seasons' scores) are computed on the small made-up
+leagues their own tests use. A new board fails here until it has a golden file, and one that comes out empty until it
+has inputs."""
 
 import json
 import math
@@ -15,9 +16,16 @@ from tests.conftest import GOLDEN, near, thin
 
 # pinned whole, by the tests of the board itself
 PINNED_APART = {
-    "behaviour", "edge_form", "edge_lab", "efficiency", "luck_tables", "manager_report", "next_opponent",
-    "player_science", "wire_board",
-}  # fmt: skip
+    "behaviour",
+    "edge_form",
+    "edge_lab",
+    "efficiency",
+    "luck_tables",
+    "manager_report",
+    "next_opponent",
+    "player_science",
+    "wire_board",
+}
 
 
 def _matchup_backtest(state, lg):

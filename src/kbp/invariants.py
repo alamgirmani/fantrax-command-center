@@ -106,8 +106,8 @@ def every_logged_player_resolves_to_an_id(state: SeasonState) -> list[str]:
 
 
 def run_all(state: SeasonState, lg: League, points_off: float = 0.01) -> dict[str, list[str]]:
-    """Every check on `state`, as {check name: problems}. `points_off` is how far a team's matchup scores may be from the
-    league table."""
+    """Every check on `state`, as {check name: problems}. `points_off` is how far a team's matchup scores may be from
+    the league table."""
     return {
         "matchups_tie_to_standings": matchups_tie_to_standings(state, points_off),
         "every_claim_has_a_pool": every_claim_has_a_pool(state),
