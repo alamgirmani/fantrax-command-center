@@ -41,7 +41,7 @@ cycles (ADR 0002).
 | What repeats, and what is luck | `edge_lab` and its `edge_*` parts, `skill`, `science` |
 | Tables, luck and the end of the season | `luck_tables`, `season_projection`, `table_backtest`, `all_time` |
 | Next opponent and the coming week | `next_opponent`, `matchup_sim`, `matchup_backtest`, `before_lock`, `forecasts` |
-| Players: form, forecast, the wire | `form_model`, `player_forecast`, `player_form`, `stat_signals`, `wire_board` |
+| Players: form, forecast, the wire | `form_model`, `player_forecast`, `player_form`, `stat_signals`, `wire_board`, `pickups` |
 | Managers | `behaviour_board`, `manager_report`, `claims`, `flips`, `efficiency` |
 | The Premier League | `premier`, `premier_what_if` |
 | The auction | below |
