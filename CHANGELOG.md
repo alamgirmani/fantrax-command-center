@@ -19,6 +19,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **Auction reports**: a player could be both a best and a worst buy of a manager with few good ones. The best buys now all
   gave more than their price usually buys. The unsold list of a finished auction was headed by players who had no game
   that season (Luis Diaz and Son in 2025-26); they are named apart, and the rest show what they gave and in how many games.
+- **A wrong export is refused** (`kbp.ingest.export_checks`). Last week's file saved again, a file cut short, a sign-in page or a
+  renamed column was read without a word, and a column that was not there counted as zero: with the points column renamed, every
+  outfielder had no points and the page still said whom to drop. The message names the file and what is wrong with it. A
+  claims log with nothing new is told of, and a file saved again by a spreadsheet (a byte-order mark) is read.
+- **`kbp build` runs the reconciliations of `kbp check`** and builds nothing on a state that fails one, nor stores it.
+- **The build could hang for ever** on a chart: a label moved just clear of another could be a rounding error too close, and was
+  moved to the same place again. It took no more than an unlucky set of points. Workflows also have a time limit now.
+- **Small print is dark enough to read** in light mode (contrast 3.2-3.5 to at least 4.5), as are the words on blue buttons.
 
 ### Added
 - **A pick for every Premier League game**: the next round shows the likeliest result, its likeliest score and both clean sheet
