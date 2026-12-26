@@ -25,7 +25,7 @@
   <h2>What came of it{{ ", " ~ r.weeks ~ " weeks in" if r.weeks }}</h2>
   <p class="card-sub">What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over ${{ r.cheap }}.{% if r.squads %} The range is what could be said on auction day.{% endif %}{% if r.back | map(attribute="players") | unique | list | length > 1 %} Squads were not all the same size: the eleven compares them better than the whole squad.{% endif %}{% if not r.squads %} There is no season on file before this auction, so nothing can be said about what was known on its day.{% endif %}</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Players</th><th class="num">Spent</th><th class="num">All gave</th>{% if r.squads %}<th class="num">Range told</th>{% endif %}<th class="num">Best eleven<br>gave</th><th>Best buys, points a week</th><th>Worst buys, points a week</th></tr></thead><tbody>
-{% for s in r.back %}{% set told = r.squads | selectattr("manager", "equalto", s.manager) | list | first %}
+{% for s in r.back %}{% set told = r.squads | row_with("manager", s.manager) %}
 <tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td><td class="num">{{ s.players }}</td><td class="num">{{ s.spent | money }}</td><td class="num"><b>{{ s["all"] | fmt0 }}</b></td>{% if told %}<td class="num">{{ told.chances["all"].low | fmt0 }}&ndash;{{ told.chances["all"].high | fmt0 }}</td>{% endif %}<td class="num"><b>{{ s.eleven | fmt0 }}</b></td>{% for buys in (s.best, s.worst) %}<td>{% for b in buys %}{{ b.name }} {{ b.bid | money }} <span style="color:var(--text-muted);">({{ b.gave | f1 }})</span>{{ ", " if not loop.last }}{% else %}none{% endfor %}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
@@ -41,7 +41,7 @@
 
 {% if s.dearest %}    <li><b>Furthest past their limit:</b> {% for b in s.dearest %}{{ b.name }} {{ b.bid | money }} (good up to {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
-{% set after = (kept.managers | selectattr("manager", "equalto", s.manager) | list | first) if kept else none %}
+{% set after = (kept.managers | row_with("manager", s.manager)) if kept else none %}
 {% if after %}    <li><b>After past auctions</b> they still had{% for y, d in after.by.items() %} {{ d.kept }} of {{ d.bought }} {{ "so far in" if y == kept.going else "at the end of" }} {{ y }} ({{ d.claims }} claims){{ "," if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
 {% if s.new %}    <li>{{ s.new }} without a record: nobody can say yet.</li>{% endif %}
@@ -49,7 +49,7 @@
   <table class="data-table squad"><tbody>{% for q in lines %}<tr><td>{{ {"G": "Keepers", "D": "Defenders", "M": "Midfielders", "F": "Forwards"}[q] }}</td><td>{% for b in s.squad if b.pos == q %}{{ buy(b, s.eleven_pids) }} {% else %}nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>
 </section>
 {% endfor %}
-{% if r.left %}
+{% if r.get("left") %}
 <section class="card">
   <h2>Left unsold: whom to look at on waivers first</h2>
 {% set played = r.left[0].games is defined %}

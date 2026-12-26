@@ -156,5 +156,11 @@ def test_the_card_draws_each_year_in_points_and_names_the_groups(b):  # noqa: F8
     assert "How the price falls" in html and html.count('class="fall"') == 2 * len(b["curves"]["curves"])
     assert html.count('class="fall star"') == len(b["curves"]["curves"])
     assert all(label in html for _, label in ac.GROUPS) and "points a week" in html
+    # every stretch of the longest auction has a row, whichever season it was
+    short = b["curves"]["curves"][0]
+    [stage, *_] = short["stages"]
+    longer = {**short, "season": "2030-31", "stages": [stage, {**stage, "from": 901, "to": 950}]}
+    table = _card({**b, "curves": {**b["curves"], "curves": [short, longer]}}).split("<th>Picks</th>")[1]
+    assert "901&ndash;950" in table.split("</table>")[0]
     assert "No draft history to draw yet" in _card(None)
     assert "No draft history to draw yet" in _card({**b, "curves": None})

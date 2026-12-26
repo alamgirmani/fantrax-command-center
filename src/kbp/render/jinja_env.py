@@ -1,11 +1,12 @@
 """Jinja environment. Autoescape is on, so values are escaped by default; the number filters
 return Markup because they emit entities (&mdash;) on purpose."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 
 from kbp.render import charts
@@ -60,6 +61,11 @@ def signed_money(n: float | None) -> str:
     return f"+${round(n)}" if n > 0 else f"-${round(abs(n))}"
 
 
+def row_with(rows: Iterable[Mapping[str, Any]], key: str, value: Any) -> Mapping[str, Any] | None:
+    """The first of some rows with this `value`, or None: a card then says what it says without one."""
+    return next((r for r in rows if r[key] == value), None)
+
+
 def when(iso: str) -> str:
     """A deadline as the page says it: "Wed 23 Dec, 18:30" (English whatever the computer's language)."""
     t = datetime.fromisoformat(iso)
@@ -80,6 +86,7 @@ def make_env() -> Environment:
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=False,
+        undefined=StrictUndefined,  # a field no board has stops the build; it does not print as nothing
     )
     env.filters.update(
         money=money,
@@ -94,6 +101,7 @@ def make_env() -> Environment:
         signed_money=signed_money,
         pos_badge=pos_badge,
         when=when,
+        row_with=row_with,
     )
     env.globals.update(
         {
