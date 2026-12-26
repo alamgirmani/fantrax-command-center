@@ -38,6 +38,15 @@ def test_labels_are_moved_apart_whatever_the_rounding():
             assert abs(x - z) >= wide - 7 or abs(heights[one] - heights[other]) > charts.CLOSE - 1e-5
 
 
+def test_one_point_is_drawn():
+    """The first gameweek of a season: one value each way, and still an axis to put it on."""
+    html = charts.lines([{"name": "Me", "points": [(1, 3)]}], "gameweek", "points", "T", user="Me")
+    assert html.count("ch-point") == 1 and "nan" not in html
+    for v in (0.0, 1.0, 3.0, 87.25):
+        ticks = charts._ticks(v, v)
+        assert len(ticks) >= 2 and ticks[0] <= v <= ticks[-1]
+
+
 def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():
     told = [{"name": n, "points": [(1, 0), (2, k)]} for k, n in enumerate(("a", "Me", "c"), 1)]
     html = charts.lines(told, "week", "points", "T", user="Me")

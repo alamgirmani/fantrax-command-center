@@ -354,7 +354,7 @@ def test_run_checks_the_browser_on_every_build(monkeypatch):
     monkeypatch.setattr(build, "_fresh_state", lambda log, force=False: True)
     monkeypatch.setattr(build, "build_targets", lambda **_: {})
     monkeypatch.setattr(build, "stamp_shell", lambda: MANIFEST)
-    monkeypatch.setattr(build, "check_guards", lambda html, log=print: True)
+    monkeypatch.setattr(build, "check_guards", lambda html, log=print, waits=False: True)
     monkeypatch.setattr(build, "verify", lambda path: seen.append("browser") or True)
     build.write_atomic(build.SHELL_PATH, "<html></html>")
     assert build.run(tests=False, log=lambda *_: None) is True

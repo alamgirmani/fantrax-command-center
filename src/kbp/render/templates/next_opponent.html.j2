@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {% macro squad_table(side) -%}
 <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th><th>Fixture</th><th class="num">GP</th><th class="num">FP/G</th><th class="num">Last 3</th><th class="num">Apps<br>last 3</th><th class="num">Chance<br>plays</th><th class="num">Expected</th><th>Flags</th></tr></thead><tbody>
 {% for p in side.players %}
@@ -20,7 +21,7 @@
 <section id="tab-opponent" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-opponent" tabindex="0" hidden>
 {% if not r %}
   <h1 style="font-size:19px;margin:0 0 10px;">Next Opponent</h1>
-  <div class="card"><p class="card-sub">Needs the fixture cycle (one full round of matchups), a roster snapshot and the form model.</p></div>
+  {{ waiting("Needs every pairing played once (it gives the fixtures), a roster pull, four gameweeks of stats and one still to play.", ["Do this before lock", "The read on your next opponent", "Where the game is decided, line by line", "Your lineup against them", "Their squad", "How each side has scored", "How they run their team"]) }}
 {% else %}
 {% set me = r.me %}{% set op = r.opponent %}
 {% set pm = r.odds.player_model %}{% set hi = r.odds.history %}{% set sk = r.odds.skill %}

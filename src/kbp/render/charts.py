@@ -126,11 +126,11 @@ def shares(rows: Rows, name: str, parts: Sequence[tuple[str, str]], title: str) 
 
 
 def _ticks(low: float, high: float) -> list[float]:
-    """Three to six round numbers from below `low` to above `high`."""
+    """Two to six round numbers from below `low` to above `high`; one value alone still gets an axis."""
     step = 10 ** math.floor(math.log10((high - low) or 1.0))
     step = next(s for s in (step / 5, step / 2, step, 2 * step, 5 * step) if (high - low) / s <= 5)
     first = math.floor(low / step)
-    return [first * step + k * step for k in range(math.ceil(high / step) - first + 1)]
+    return [first * step + k * step for k in range(max(math.ceil(high / step) - first, 1) + 1)]
 
 
 class _Axes:

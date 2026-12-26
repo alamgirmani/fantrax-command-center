@@ -38,7 +38,7 @@ from pathlib import Path
 from kbp import paths, read_guard, season_name
 from kbp.analytics.season import Season
 from kbp.boards import BOARDS, Board, to_json
-from kbp.guards import check_guards
+from kbp.guards import check_guards, may_wait
 from kbp.ingest import loaders
 from kbp.paths import API_DIR, BUILD, ROOT, SHELL_PATH, STATE_PATH, TABS_DIR
 from kbp.records import Log, Manifest, SeasonState
@@ -376,12 +376,16 @@ def fold_seed() -> str:
     return hash_inputs([*module_closure("kbp.replay"), *replay.fold_files()])
 
 
+CORRECTION = 10.0  # points a team's season total may be off by late stat corrections; a table a week old is off by a week's score, 44 or more so far
+
+
 def broken_checks(state: SeasonState) -> list[str]:
     """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape and
-    still be wrong, and only setting the files against each other shows it."""
+    still be wrong, and only setting the files against each other shows it. The league table may be a few points off: a
+    stat corrected after the standings were exported (GW3 of 2026-27, 3.25 points) is right again in the next export."""
     from kbp import invariants, league
 
-    found = invariants.run_all(state, league.LEAGUE)
+    found = invariants.run_all(state, league.LEAGUE, points_off=CORRECTION)
     return [f"{name}: {'; '.join(problems[:3])}" for name, problems in found.items() if problems]
 
 
@@ -390,7 +394,7 @@ def rebuild_state(log: Log = print, force: bool = False) -> int:
     chain still matches the inputs and fold only the weeks after it (`force`: drop the checkpoints, fold from GW1).
     Returns the last gameweek in the state. A gap stops the build: weeks after it would be silently missing. So does
     a state that does not add up, before it replaces the stored one."""
-    from kbp import league, replay
+    from kbp import invariants, league, replay
     from kbp.ingest import state_io
 
     if force:
@@ -400,6 +404,8 @@ def rebuild_state(log: Log = print, force: bool = False) -> int:
         raise StaleInputs([f"the replay stopped at {result.stopped_at}: {result.reason}"])
     if broken := broken_checks(result.state):
         raise StaleInputs(broken)
+    for off in invariants.matchups_tie_to_standings(result.state):
+        log(f"  WARNING: {off}: a late stat correction, or an old standings export; the next export should agree")
     state_io.save_state(result.state, STATE_PATH)
     start = f"from the {result.resumed_from} checkpoint" if result.resumed_from else "from GW1"
     folded = ", ".join(result.folded) or "nothing new"
@@ -417,8 +423,12 @@ class StaleInputs(Exception):
 
 
 def freshness_problems(through_gw: int) -> list[str]:
-    """Every input that would make a card describe an older week than the one Fantrax is on."""
-    found = [missing_week_problem(through_gw, finished_gw()), stale_lock_warning(loaders.roster_lock_gw(), through_gw)]
+    """Every input that would make a card describe an older week than the one Fantrax is on. After the last gameweek there
+    is no coming lineup to ask for."""
+    found = [
+        missing_week_problem(through_gw, finished_gw()),
+        None if through_gw >= _season_gws() else stale_lock_warning(loaders.roster_lock_gw(), through_gw),
+    ]
     return [p.strip().removeprefix("WARNING: ") for p in found if p]
 
 
@@ -567,6 +577,12 @@ def missing_for_season() -> list[str]:
     return found
 
 
+def _season_gws() -> int:
+    from kbp import league
+
+    return league.LEAGUE.season_gws
+
+
 def _season_ready(log: Log) -> bool:
     missing = missing_for_season()
     if missing:
@@ -609,7 +625,7 @@ def run(force: bool = False, verify_browser: bool = True, tests: bool = True, lo
     m = stamp_shell()
     log(f"  {footer_line(m).replace('&middot;', '-')}")
     _log_stale_inputs(m["through_gw"], log)
-    ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log)
+    ok = check_guards(SHELL_PATH.read_text(encoding="utf-8"), log, waits=may_wait(m["through_gw"], _season_gws()))
     if verify_browser:
         ok = verify(SHELL_PATH) and ok
     log("=== build OK ===" if ok else "=== build FAILED verification; do not deliver this file ===")

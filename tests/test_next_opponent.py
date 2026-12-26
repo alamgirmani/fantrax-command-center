@@ -211,4 +211,4 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
     html = page(season, {**board_data, "next_opponent": None})
-    assert "Needs the fixture cycle" in html and "Their squad" not in html
+    assert "Needs every pairing played once" in html and "<h2>Their squad</h2>" not in html

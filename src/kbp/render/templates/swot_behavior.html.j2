@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 <style>
 #tab-swot .kpi-row { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 980px) { #tab-swot .kpi-row { grid-template-columns: repeat(2, 1fr); } }
@@ -44,6 +45,8 @@
 {% endfor %}
 </tbody></table></div>
 </div>
+{% else %}
+{{ waiting("Needs outfielders with three games in the odd gameweeks and three in the even ones.", ["Where outfield points come from — what repeats and what is luck"]) }}
 {% endif %}
 
 {% set se = sci.slot_edge %}
@@ -78,6 +81,8 @@
   <p class="card-sub">Everyone on your roster with an appearance this season played in GW{{ ro.last_week }}.</p>
 {% endif %}
 </div>
+{% else %}
+{{ waiting("Needs five gameweeks: each is predicted from the ones before it.", ["What predicts next week — and who will play"]) }}
 {% endif %}
 
 {% set ct = form.club %}
@@ -98,6 +103,8 @@
   <p class="card-sub">Clean sheets pay a keeper 8 and a defender 7 but a midfielder 1 and a forward 0, so a club's keeper and defenders are the one group whose weekly scores rise and fall together{% if ct %} (same-week correlation {{ "%.2f" | format(ct["co_D+G"][0]) }}, against {{ "%.2f" | format(ct["co_M+F"][0]) }} for midfielders and forwards; above){% endif %}. Fielding two or more of them is a single bet on that club's clean sheet: it widens the weekly swing without raising the average. {% if st.spread_gain is not none %} Widening the swing barely helps even the weaker side: at this league's weekly spread ({{ st.weekly_sd | f1 }} points), a team {{ st.gap }} points a week worse than its opponent gains only {{ (100 * st.spread_gain) | f1 }} points of win chance by doubling its own spread.{% endif %} So a pair is worth fielding only for its own points, not as a gamble. In the XIs stored for {{ st.gw }}, {{ st.holders }} of {{ st.managers | length }} managers field one (Managers, Lineups).</p>
 {% endif %}
 </div>
+{% else %}
+{{ waiting("Needs five gameweeks of results.", ["Club and player — do they move together, and can you use it?"]) }}
 {% endif %}
 
 {% set ln = edge.lines %}
@@ -111,6 +118,8 @@
   {% for r in ln.lines %}<tr><td>{{ r.name }}</td><td class="num"><b>{{ r.share | pct0 }}</b></td><td class="num">{{ r.lo | pct0 }} to {{ r.hi | pct0 }}</td><td class="num">{% if r.won is not none %}{{ r.won | pct0 }}{% else %}&ndash;{% endif %}</td><td class="num">{{ "%.1f" | format(r.sd) }}</td></tr>{% endfor %}
   </tbody></table></div>
 </div>
+{% else %}
+{{ waiting("Needs more games whose stored lineups reproduce the official score.", ["Which line decides matches?"]) }}
 {% endif %}
 
   <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{{ negative_result_note }}</p>

@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {% macro result(x) -%}
 <span class="lt-{{ x }}">{{ x | upper }}</span>
 {%- endmacro %}
@@ -41,7 +42,7 @@
 <section id="tab-leaguetables" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-leaguetables" tabindex="0" hidden>
 {% if not lt %}
   <h1 style="font-size:19px;margin:0 0 10px;">League Tables</h1>
-  <div class="card"><p class="card-sub">Needs one week of matchups.</p></div>
+  {{ waiting("Needs one week of matchups.", ["The tables after any gameweek", "How much of the gap between managers is skill?", "The league across every season", "Where each table finishes"]) }}
 {% else %}
   <div class="swot-eyebrow" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px;">League Tables &middot; ghost opponents &middot; every gameweek through {{ lt.by_week[-1].gw }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">Fairer league tables &mdash; everyone also plays the week's mean and the week's median</h1>
@@ -220,6 +221,8 @@
 {% endif %}
     </details>
   </div>
+{% else %}
+{{ waiting("Needs every pairing played once and gameweeks still to play.", ["Where each table finishes"]) }}
 {% endif %}
 <script>
 (function(){

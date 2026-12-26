@@ -21,7 +21,7 @@ seasons the cards look back on and every label on the page follow from it. File 
 5. Add the season to the choices in `.github/workflows/auction-report.yml` (GitHub needs them written out).
 6. `kbp pull-rosters`, then `kbp build`. The weekly cycle in the README goes on from there.
 
-Known gap, whatever the season: the page cannot be built in the first weeks. Through GW5 `kbp build` stops with a division
-by zero (the form model, then the player cards, have too little to go on), and through GW8 it is refused because the League
-Tables card "Where each table finishes" needs a full round of fixtures. `kbp ingest`, `kbp check` and `kbp pull-rosters
---no-build` work from the first week.
+The page builds from the first gameweek. A card that needs more weeks says so under "Still to come"; by GW10 every card has
+what it needs, and from then on the build refuses a page with one missing. After the last gameweek the cards about the next
+one are "still to come" again. "Your next opponent" needs every pairing played once (nine weeks), as Fantrax's fixtures are
+read off the matchups.

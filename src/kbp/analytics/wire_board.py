@@ -129,6 +129,12 @@ def _attach_expectations(rows: Mapping[str, Row], fx_: pd.DataFrame) -> None:
             r["exp"] = r["exp_play"] * r["p_play"]
 
 
+def _attach_owners(rows: Mapping[str, Row], owned: Mapping[str, tuple[Manager, str]], snapshot: Row) -> None:
+    for pid, r in rows.items():
+        r["owner"] = _owner(pid, owned, snapshot["ww"])
+        r["clears"] = snapshot["ww_clear"].get(pid)
+
+
 def _owner(pid: str, owned: Mapping[str, tuple[Manager, str]], waivers: Container[str]) -> str:
     """Whose roster a player is on: a manager's name, "WW" (on waivers) or "FA"."""
     if pid in owned:
@@ -174,16 +180,17 @@ def compute(state: SeasonState, lg: League, expectations: Any = None, snapshot: 
     snapshot = snapshot or loaders.load_wire_snapshot()
     if snapshot is None or not state.get("player_weeks"):
         return None
+    told = expectations or form_model.current_expectations(state)
+    if told is None:
+        return None
     owned = _owned_by(snapshot, lg)
     cum = _cum(state)
     last = _last_week(cum)
     rules = loaders.load_scoring_rules()
     rows = {pid: _player_row(pid, p, last, last - 3, rules) for pid, p in cum.items()}
-    fx_, _prm, form_through = expectations or form_model.current_expectations(state)
+    fx_, _prm, form_through = told
     _attach_expectations(rows, fx_)
-    for pid, r in rows.items():
-        r["owner"] = _owner(pid, owned, snapshot["ww"])
-        r["clears"] = snapshot["ww_clear"].get(pid)
+    _attach_owners(rows, owned, snapshot)
     return {
         "rows": rows,
         "user": lg.user_team,

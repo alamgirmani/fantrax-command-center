@@ -6,8 +6,6 @@ differently (the drift the house rules warn about)."""
 from functools import cached_property
 from pathlib import Path
 
-import pandas as pd
-
 from kbp import league as league_config
 from kbp.analytics import edge_edits, form_model
 from kbp.domain import players as dplayers
@@ -49,9 +47,9 @@ class Season:
         return dplayers.current_index(self.players_orig, self.state)
 
     @cached_property
-    def expectations(self) -> tuple[pd.DataFrame, dict[str, dict[str, float]], int]:
+    def expectations(self) -> form_model.Expectations | None:
         """Next-gameweek expected points for every player (the tuned form model), computed once per Season so the
-        cache lives exactly as long as the data it was computed from."""
+        cache lives exactly as long as the data it was computed from. None before the model can be tuned."""
         return form_model.current_expectations(self.state)
 
     @cached_property

@@ -1,3 +1,4 @@
+{% from "waiting.html.j2" import waiting %}
 {% if board %}
 <div class="card">
   <h2>Wire board &mdash; best unowned players by expected points</h2>
@@ -13,4 +14,6 @@
   </tbody></table></div>
   {% endfor %}
 </div>
+{% else %}
+{{ waiting("Needs four gameweeks of stats, a roster pull and a waiver pull.", ["Wire board — best unowned players by expected points"]) }}
 {% endif %}
