@@ -59,7 +59,7 @@ function drawSquads() {
   const up = block();
   const odds = up ? Object.fromEntries(bidders(up).map(r => [r.m, r])) : {};
   const buyer = STATE.log[0] && STATE.log[0].winner;
-  const all = MANAGERS.map(m => ({ m, pay: paying(squad(m)), need: missing(m), xi: eleven(squad(m)) }));
+  const all = inRoom().map(m => ({ m, pay: paying(squad(m)), need: missing(m), xi: eleven(squad(m)) }));
   const look = r => (r.m === USER ? 'you' : only(r.m === buyer, 'last'));
   const line = ([name, title, cell]) =>
     `<tr><td title="${title}">${name}</td>${html(all, r => `<td class="${look(r)}">${cell(r)}</td>`)}</tr>`;

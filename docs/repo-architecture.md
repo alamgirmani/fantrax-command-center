@@ -18,6 +18,8 @@ Read this before changing code. Why it is so is in the decision records (`docs/a
 4. **Tabs**: `kbp.build.TABS` says which boards each tab shows. A module in `src/kbp/render/tabs/` hands them to a Jinja
    template in `src/kbp/render/templates/`, and `kbp.render.command_center` puts the tabs in one page that opens offline.
    A template computes nothing: a threshold it quotes comes from the constant the analysis used.
+   What differs from manager to manager is written once for each and shown by `page.js` to whoever has chosen that team
+   (`viewer.html.j2`, ADR 0020).
    One that reads a field no board has stops the build (ADR 0016).
 5. **Checks** run before a build counts: the reconciliations of `kbp check` (`kbp.invariants`), the guards against cards that
    were cut (`kbp.guards`) and a browser that opens every tab (`kbp.verify`).

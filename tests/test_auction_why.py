@@ -48,7 +48,7 @@ def test_the_card_names_whom_the_room_missed():
 
 def test_what_the_room_pays_reads_no_season_older_than_the_one_before_the_first(season, monkeypatch, tmp_path):
     """Before 2024-25 the league held a draft (docs/adr/0019). Only what players are worth may look further back
-    (docs/adr/0021), and it is handed its seasons apart."""
+    (docs/adr/0022), and it is handed its seasons apart."""
     monkeypatch.setattr(boards, "_records", lambda *_: ())
     monkeypatch.setattr(boards, "_lucky", lambda _: {})
     first = min(d["season"] for d in loaders.load_drafts(season.league))

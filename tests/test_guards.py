@@ -28,6 +28,19 @@ def test_the_page_guard_catches_doubled_missing_and_returning_cards(capsys):
     assert "A brand new card" in capsys.readouterr().out
 
 
+def test_a_card_for_each_manager_is_one_card_to_whoever_looks():
+    first, *others = guards.UNIQUE_CARD_TITLES
+
+    def block(manager, *titles):
+        return f'<div data-for="{manager}" hidden><div>{_page(titles)}</div></div><!--/for-->'
+
+    assert guards.check_guards(_page(others) + block("A", first) + block("B", first))
+    assert guards.check_guards(_page(others) + block("A", first) + block("B"))  # B is told to wait
+    assert not guards.check_guards(_page(others) + block("A", first, first) + block("B", first))
+    assert not guards.check_guards(_page([first, *others]) + block("A", first))
+    assert not guards.check_guards(_page(others) + block("A") + block("B"))
+
+
 def test_a_card_may_be_still_to_come_early_and_late_in_a_season_only(capsys):
     from kbp.render.jinja_env import ENV
 

@@ -187,7 +187,7 @@ def test_the_record_and_the_lessons_are_worked_out():
 
 def _card(board):
     prices = auction_prices.board(Given(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
-    return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices, user="m0")
+    return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices)
 
 
 def test_the_card_tells_the_odds_and_their_record(board):

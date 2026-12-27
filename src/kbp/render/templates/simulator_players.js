@@ -5,7 +5,7 @@
 function bidders(p, price = goingPrice(p)) {
   const club = String(p.team || '').split('/')[0];
   const R = PLAN.rivals;
-  const able = others.filter(m => most(m) >= price);
+  const able = others().filter(m => most(m) >= price);
   if (!R) return able.map(m => ({ m, chance: 1 / able.length, why: [] }));
   const scored = able.map(m => {
     const pull = R.pulls[m] || { club: {}, pos: {} };

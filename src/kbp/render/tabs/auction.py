@@ -21,7 +21,7 @@ def _charts(prices: Mapping[str, Any] | None) -> dict[str, Any]:
     return {**drawn, "ladder": ladder(prices["ladders"])}
 
 
-def build_page(season: Season, boards: Mapping[str, Any]) -> str:
+def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     prices = boards.get("auction_prices")
     return ENV.get_template("auction.html.j2").render(
         ap=prices,
@@ -31,5 +31,4 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         phases=auction_phase.PHASES,
         phase_says=auction_phase.says(),
         **_charts(prices),
-        user=season.league.user_team,
     )

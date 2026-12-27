@@ -48,7 +48,7 @@ def _simulator(board):
     buy = {"name": "Old Buy", "bid": 9, "gave": 5.0}
     squad = {"manager": "m1", "players": 2, "spent": 10, "all": 9.0, "eleven": 8.0, "best": [buy], "worst": [buy]}
     past = {"2024-25": {"season": "2024-25", "squads": [], "back": [squad], "held": [], "weeks": None, "cheap": 25}}
-    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m1", "m0"], "m0", past)
+    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m0", "m1"], past)
 
 
 def test_everybody_on_the_list_can_be_named():

@@ -1,6 +1,6 @@
 # 0018. What a player is worth comes from his last season, not his reputation
 
-**Status:** Superseded by 0021 for the colours; what it found stands
+**Status:** Superseded by 0022 for the colours; what it found stands
 **Date:** 2026-12-26
 
 ## Context

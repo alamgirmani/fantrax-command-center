@@ -1,4 +1,4 @@
-"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0020).
+"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0021).
 
 Which window of past weeks the Next Opponent projections should read, tested on the weeks already played.
 

@@ -153,7 +153,7 @@ def auction_inputs(s: Season) -> Given:
 
 
 def _records(s: Season, current: Mapping[str, Row]) -> list[Played]:
-    """Every season of players on file, oldest first: what they are worth is learned from them all (docs/adr/0021)."""
+    """Every season of players on file, oldest first: what they are worth is learned from them all (docs/adr/0022)."""
     past = [(k, loaders.load_season_everybody(code)) for k, code in loaders.stat_seasons().items()]
     finished = [Played(k, lines, projection.PAST_WEEKS) for k, lines in past if lines]
     return [*finished, Played(history_science.CURRENT, current, len(s.state["player_weeks"]))]
@@ -329,7 +329,7 @@ BOARDS = {
         Board(
             "forecast_record",
             "kbp.analytics.forecasts",
-            lambda s: forecasts.score(s.forecast_log, s.state["matchups"], s.league.user_team),
+            lambda s: forecasts.score(s.forecast_log, s.state["matchups"]),
             ("data/forecasts/*",),
         ),
         Board(

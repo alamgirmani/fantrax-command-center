@@ -1,10 +1,12 @@
 {% from "waiting.html.j2" import waiting %}
+{% from "viewer.html.j2" import choose %}
 {# Where every player's season is heading, and what he lives off. `pf` is the board of kbp.analytics.player_forecast. #}
 {% macro filters(first) %}
     <div class="flex-row players-pick" data-first="{{ first }}" style="margin-bottom:10px;">
       <div class="chip-row" role="group" aria-label="Whose players">
         {% for key, label in [("all", "Everybody"), ("mine", "Yours"), ("wire", "Free")] %}<button type="button"
-        class="chip-btn" data-who="{{ key }}">{{ label }}</button>{% endfor %}</div>
+        class="chip-btn" data-who="{{ key }}"
+        {{ 'data-for="*" hidden' | safe if key == "mine" }}>{{ label }}</button>{% endfor %}</div>
       <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
         ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
         data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
@@ -16,9 +18,9 @@
       <span class="card-sub" aria-live="polite" style="margin:0;"></span>
     </div>
 {% endmacro %}
-{% macro row(r) %}<tr data-who="{{ "mine" if r.owner == user else ("wire" if r.owner == "wire" else "") }}"
+{% macro row(r) %}<tr data-who="{{ "wire" if r.owner == "wire" }}"
   data-pos="{{ r.pos }}" data-owner="{{ r.owner }}"
-  data-labels="{{ r.labels | join(" ") }}"{{ r.owner | user_row(user) }}><td class="who">{{ r.name }}
+  data-labels="{{ r.labels | join(" ") }}"{{ r.owner | team }}><td class="who">{{ r.name }}
   <span class="muted" style="font-weight:400;">{{ r.pos }} {{ r.team }}</span>{% for k in r.labels %} <span
   class="player-label label-{{ k }}" title="{{ pf.labels[k].says }}">{{ pf.labels[k].name }}</span>{% endfor %}</td>
   {% endmacro %}
@@ -28,33 +30,34 @@
 <style>
 {% include "player_forecast.css" %}
 </style>
-{% set mine = pf.players | selectattr("owner", "equalto", user) | list %}
-{% set weak = mine | selectattr("worse", "ge", 0.5) | sort(attribute="worse", reverse=true) %}
 {% set place = pf.squads | map(attribute="manager") | list %}
 <div class="card">
   <h2>The player forecast</h2>
   <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;"><b>{{ pf.players[0].name }}</b> is heading for
     {{ pf.players[0].final | fmt0 }} points, <b>{{ pf.players[1].name }}</b>
-    for {{ pf.players[1].final | fmt0 }}.{% if user in place %} From here your best eleven is worth
-    <b>{{ (pf.squads | row_with("manager", user)).week | f1 }} points a gameweek</b>, number {{ place.index(user) + 1 }}
-    of {{ place | length }}.{% endif %}{% if weak %} A free player would more likely than not outscore
+    for {{ pf.players[1].final | fmt0 }}.
+    {% for squad in pf.squads %}{% set weak = pf.players | selectattr("owner", "equalto", squad.manager) |
+    selectattr("worse", "ge", 0.5) | sort(attribute="worse", reverse=true) %}<span data-for="{{ squad.manager }}"
+    hidden>From here your best eleven is worth <b>{{ squad.week | f1 }} points a gameweek</b>,
+    number {{ loop.index }} of {{ place | length }}.{% if weak %} A free player would more likely than not outscore
     {% for r in weak %}{{ r.name }} ({{ r.worse | pct0 }}){{ " and " if loop.revindex == 2 else (", " if not
-    loop.last) }}{% endfor %} over the rest of the season.{% endif %}</p>
+    loop.last) }}{% endfor %} over the rest of the season.{% endif %}</span>{% endfor %}</p>
   <p class="card-sub">Points still to come are a player&rsquo;s <b>rate</b> (this season, a little of the last two,
     and his position&rsquo;s average while games are few) times the share of the {{ pf.left }} gameweeks left he should
     <b>play</b> (mostly his recent weeks). Each season is played out {{ "{:,}".format(pf.sims) }} times for the ranges,
     which are then stretched or tightened to what past forecasts of players like him needed. It cannot see injury news,
     transfers or a new manager: check those before you act on it.</p>
 {% set free = pf.players | selectattr("owner", "equalto", "wire") | list %}
-{% set less, bargains, calm = mine | having("labels", "less"), free | having("labels", "underrated"), mine |
-  having("labels", "steady") %}
+{% set bargains = free | having("labels", "underrated") %}
 {% set q = pf.outlook_tested %}
-{% if less or bargains or calm %}
-  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">{% if less %}On your team <b>expect less</b> from
-    {% for r in less %}<b>{{ r.name }}</b> ({{ r.why | join(", ") }}){{ "; " if not loop.last }}{% endfor %}: a good
-    time to trade.{% endif %}{% if bargains %} Free and <b>underrated</b>: {{ people(bargains) }}.{% endif %}{% if
-    calm %} Your <b>steady</b> ones: {{ people(calm) }}.{% endif %}</p>
-{% endif %}
+  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">{% if bargains %}Free and <b>underrated</b>:
+    {{ people(bargains) }}.{% endif %}
+    {% for m in place %}{% set mine = pf.players | selectattr("owner", "equalto", m) | list %}{% set less, calm =
+    mine | having("labels", "less"), mine | having("labels", "steady") %}{% if less or calm %}<span
+    data-for="{{ m }}" hidden>{% if less %} On your team <b>expect less</b> from {% for r in less %}<b>{{ r.name }}</b>
+    ({{ r.why | join(", ") }}){{ "; " if not loop.last }}{% endfor %}: a good time to trade.{% endif %}{% if
+    calm %} Your <b>steady</b> ones: {{ people(calm) }}.{% endif %}</span>{% endif %}
+    {% endfor %}</p>
   <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">What the labels
     mean, and how they have held</summary>
   <p class="card-sub">{% for k, l in pf.labels.items() %}<span class="player-label label-{{ k }}">{{ l.name }}</span>
@@ -88,7 +91,7 @@
   {{ ranges(pf.players[:20], "name", "low", "final", "high",
     "The twenty heading highest: final points; the dark band holds half the time, the pale one four times in five "
     ~ "(the mark is today)", now="points", likely=("likely_low", "likely_high")) }}
-  {{ bars(pf.squads, "manager", "week", "Each squad's best eleven from here, points a gameweek", user=user) }}
+  {{ bars(pf.squads, "manager", "week", "Each squad's best eleven from here, points a gameweek", pick=true) }}
   </div>
 {{ filters("all") }}
   <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th>
@@ -133,11 +136,15 @@
   <p class="card-sub">Points from tackles, key passes, shots and the like come back week after week; goals, assists and
     clean sheets come and go. A player far to the right earns his points steadily. One who sits high but to the left
     lives on moments, and may cool.</p>
-  {{ scatter(mine | selectattr("scores"), "name", "steady", "events", "steady points a game",
-    "points a game from goals, assists and clean sheets", "Your outfield players", middle=((pf.players |
-    selectattr("scores") | map(attribute="steady") | sum) / (pf.players | selectattr("scores") | list | length),
-    (pf.players | selectattr("scores") | map(attribute="events") | sum) / (pf.players | selectattr("scores") | list |
-    length)), corners=["Lives on moments", "Does both", "Gives little", "Steady worker"]) }}
+{% set rated = pf.players | selectattr("scores") | list %}
+  {{ choose("to see your outfield players drawn") }}
+{% for m in place %}
+  <div data-for="{{ m }}" hidden>{{ scatter(rated | selectattr("owner", "equalto", m) | list, "name", "steady",
+    "events", "steady points a game", "points a game from goals, assists and clean sheets", "Your outfield players",
+    middle=((rated | map(attribute="steady") | sum) / (rated | length),
+    (rated | map(attribute="events") | sum) / (rated | length)),
+    corners=["Lives on moments", "Does both", "Gives little", "Steady worker"]) }}</div>
+{% endfor %}
   <p class="card-sub">The dashed lines are the average of the players listed. In the table each number is a
     player&rsquo;s place at his own position, 1 the best, blue where he is well above it and red where he is well below.
     Under each heading is how well his odd weeks tell his even weeks (1 = perfectly, 0 = not at all). Outfield players

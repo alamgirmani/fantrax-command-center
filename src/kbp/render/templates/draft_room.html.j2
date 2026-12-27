@@ -1,6 +1,7 @@
 {# The draft-day tab: the simulator with its coach, and the players by colour. `ap` is the
    auction_prices board. #}
 {% from "colours.html.j2" import colours, says %}
+{% from "viewer.html.j2" import choose %}
 <style>
 {{ colours() }}
 #tab-draftroom .grid2 > div { min-width: 0; }
@@ -9,19 +10,21 @@
 body:has(#tab-draftroom:not([hidden])) :is(.cc-top .eyebrow, .cc-sub, .main-tab-group-label) { display: none; }
 body:has(#tab-draftroom:not([hidden])) .main-tab-nav { margin-bottom: 12px; }
 #tab-draftroom iframe.sim {
-  display: block; width: calc(100vw - 48px); margin: -6px 0 12px calc(50% - 50vw + 24px);
+  width: calc(100vw - 48px); margin: -6px 0 12px calc(50% - 50vw + 24px);
   height: calc(100vh - 112px); min-height: 540px; border: 0;
 }
+#tab-draftroom iframe.sim:not([hidden]) { display: block; }
 #tab-draftroom .grade { font-weight: 700; text-transform: capitalize; }
 </style>
 <section id="tab-draftroom" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-draftroom" tabindex="0"
   hidden>
 {% if simulator %}
-  <iframe class="sim" title="Draft-day simulator" srcdoc="{{ simulator }}"></iframe>
+  <iframe class="sim" title="Draft-day simulator" data-for="*" hidden srcdoc="{{ simulator }}"></iframe>
 {% endif %}
   <div class="card">
     <h2>Draft-day simulator</h2>
 {% if simulator %}
+    {{ choose("to open the simulator: the coach and the room are drawn from your side") }}
     <p class="card-sub">Put the player up for sale on the block, then record who won him and the price. Every price,
       rival and warning comes from the Auction tab's findings, through GW{{ p.through_gw }}.
       All {{ p.players | length }} players on the league's list can be named; those with next to no games on file are

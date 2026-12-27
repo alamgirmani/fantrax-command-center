@@ -15,7 +15,7 @@ import os
 import re
 from pathlib import Path
 
-from markupsafe import escape
+from markupsafe import Markup, escape
 
 from kbp.league import League
 from kbp.paths import SHELL_PATH, TABS_DIR
@@ -47,7 +47,8 @@ LIVE_TAB_FILES = {
     "draftroom": "tab_draft_room.html",
 }
 
-DEFAULT_TAB = "opponent"
+DEFAULT_TAB = "opponent"  # what the page opens on for a manager
+NEUTRAL_TAB = "leaguetables"  # and while no team is chosen
 
 SHELL_CSS = """
   .cc-shell { max-width: 1400px; margin: 0 auto; padding: 14px 16px 40px; }
@@ -57,6 +58,9 @@ SHELL_CSS = """
     color: var(--text-muted); margin-bottom: 2px; }
   header.cc-top h1 { font-size: 21px; margin: 0 0 3px; font-weight: 700; letter-spacing: -0.01em; }
   header.cc-top .cc-sub { font-size: 12.5px; color: var(--text-secondary); max-width: 680px; }
+  header.cc-top .cc-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  header.cc-top .cc-tools label { font-size: 12.5px; color: var(--text-secondary); }
+  header.cc-top .cc-tools select { width:auto; max-width:220px; margin-left:6px; }
   .main-tab-nav { display:flex; align-items:flex-end; gap: 14px; border-bottom: 1px solid var(--border);
     margin-bottom: 18px; flex-wrap: wrap; }
   .main-tab-group { display:flex; flex-direction:column; gap: 4px; }
@@ -119,15 +123,20 @@ def _head(shared_css: str, groups_html: str) -> str:
 <div class="cc-shell">
   <header class="cc-top">
     <div>
-      <div class="eyebrow">Kappa Beta Phi &middot; __USER_TEAM__</div>
+      <div class="eyebrow">Kappa Beta Phi</div>
       <h1>Season Command Center</h1>
       <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here
         is older than the data.</div>
     </div>
-    <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
+    <div class="cc-tools">
+      <label>Viewing as<select class="sel" id="ccViewer" data-league="__LEAGUE_ID__" data-default="__OPENS_ON__">
+        <option value="">Choose your team</option>__TEAMS__</select></label>
+      <button class="btn" id="ccThemeToggle" type="button" aria-pressed="false"></button>
+    </div>
   </header>
 
-  <nav class="main-tab-nav" id="mainTabNav" data-first="{DEFAULT_TAB}">
+  <nav class="main-tab-nav" id="mainTabNav" data-first="{DEFAULT_TAB}"
+    data-neutral="{NEUTRAL_TAB}">
 {groups_html}  </nav>
 
 """
@@ -152,8 +161,12 @@ def _tail() -> str:
 
 
 def _named(html: str, lg: League) -> str:
-    """The shell with the season and the user's team written in."""
-    return html.replace("__SEASON__", str(escape(lg.season))).replace("__USER_TEAM__", str(escape(lg.user_team)))
+    """The shell with the season, the teams to choose from and the one it opens on written in."""
+    teams = Markup("").join(Markup('<option value="{0}">{0}</option>').format(m) for m in lg.managers)
+    written = {"SEASON": lg.season, "LEAGUE_ID": lg.league_id, "OPENS_ON": lg.user_team or "", "TEAMS": teams}
+    for name, value in written.items():
+        html = html.replace(f"__{name}__", str(escape(value)))
+    return html
 
 
 def build(lg: League, out_path: str | Path | None = None) -> str:

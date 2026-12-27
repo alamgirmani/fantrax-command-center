@@ -1,4 +1,4 @@
-# 0021. The auction has two models, and neither knows the other
+# 0022. The auction has two models, and neither knows the other
 
 **Status:** Accepted (takes over the colours of 0018 and, for what players are worth, the seasons of 0019)
 **Date:** 2026-12-27

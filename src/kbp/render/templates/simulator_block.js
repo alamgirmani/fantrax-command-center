@@ -73,7 +73,7 @@ function whoHeIs(p, v) {
 }
 // The fields for the sale, with the winner typed before still chosen.
 function saleForm(was) {
-  const names = html(MANAGERS, m => `<option value="${text(m)}"${only(m === was, ' selected')}>${text(m)}</option>`);
+  const names = html(inRoom(), m => `<option value="${text(m)}"${only(m === was, ' selected')}>${text(m)}</option>`);
   const off = 'Take him off the block';
   return `<div class="row" style="margin:5px 0;">${[
     `<select class="sel" id="winner" aria-label="Who won him" style="flex:1;min-width:0;">${names}</select>\n    `,

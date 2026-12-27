@@ -225,7 +225,6 @@ def _card(ap_board):
         ap=ap_board,
         phases=auction_phase.PHASES,
         phase_says=auction_phase.says(),
-        user="m0",
         **_shapes(ap_board),
     )
 

@@ -1,5 +1,5 @@
 // Shared by every tab and by the draft-day simulator: sort a table by any heading, name the mark under the pointer,
-// and switch a card between its views.
+// switch a card between its views, and show what belongs to the team the page is seen from.
 (function () {
   const NUMBER = /^[#$<>~+-]*\$?(\d[\d,]*(\.\d+)?|\.\d+)/;
   function value(cell) {
@@ -88,8 +88,43 @@
       });
     });
   }
+
+  // data-viewer on the root names the team the page is seen from, and is the only place that does (ADR 0020). What
+  // carries that team's name in data-mgr stands out; what is meant for one manager (data-for) is shown to them only.
+  const root = document.documentElement;
+  function seen() {
+    const who = root.dataset.viewer || '';
+    document.querySelectorAll('[data-for]').forEach(function (el) {
+      el.hidden = el.dataset.for === '*' ? !who : el.dataset.for !== who;
+    });
+    document.querySelectorAll('[data-mgr]').forEach(function (el) {
+      const mine = !!who && el.dataset.mgr === who;
+      el.classList.toggle('me', mine);
+      // a line is drawn over the ones before it
+      if (mine && el.localName === 'g' && el.nextElementSibling) el.parentNode.appendChild(el);
+    });
+    document.querySelectorAll('[data-viewer-name]').forEach(function (el) {
+      if (el.textContent !== who) el.textContent = who;
+    });
+  }
+  function added(changes) {
+    return changes.some(function (c) {
+      return Array.prototype.some.call(c.addedNodes, function (n) {
+        return n.nodeType === Node.ELEMENT_NODE;
+      });
+    });
+  }
   mark();
-  new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+  seen();
+  new MutationObserver(function (changes) {
+    if (!added(changes)) return;
+    mark();
+    seen();
+  }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(function () {
+    seen();
+    document.dispatchEvent(new Event('viewer'));
+  }).observe(root, { attributes: true, attributeFilter: ['data-viewer'] });
 
   // Buttons with data-view show the panel of the same name inside their card.
   document.addEventListener('click', function (e) {

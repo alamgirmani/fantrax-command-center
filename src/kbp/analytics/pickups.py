@@ -8,8 +8,8 @@ rate times the share of the weeks he should play, the number of the player forec
 weeks up to it only and among the players nobody owned then, and what they went on to give over the AHEAD gameweeks
 after. Those stretches overlap, so neighbouring weeks are not separate proof.
 
-`picks` is the answer in short: the free players who would lift the user's best eleven most, by whichever number has
-picked better so far, each with whom to drop for him and by when to ask."""
+`picks` is the answer in short, for each manager: the free players who would lift their best eleven most, by
+whichever number has picked better so far, each with whom to drop for him and by when to ask."""
 
 from collections.abc import Collection, Mapping, Sequence
 from datetime import date
@@ -95,7 +95,7 @@ def _over_the_season(rows: Sequence[Row], later: Mapping[str, float]) -> list[Ro
 
 
 def _to_drop(me: Sequence[Row], needed: set[str], later: Mapping[str, float]) -> Row | None:
-    """The outfielder of the user's who should give least from here, among those no best eleven needs. Whoever has
+    """The outfielder of the squad `me` who should give least from here, among those no best eleven needs. Whoever has
     hardly played of late is left alone: he may be injured, and the bench can hold him."""
     spare = [
         r for r in me if r["pos"] in wire_board.MAXPOS and r["pid"] not in needed and r["app3"] >= wire_board.MIN_LATELY
@@ -109,10 +109,10 @@ def _to_drop(me: Sequence[Row], needed: set[str], later: Mapping[str, float]) ->
     }
 
 
-def picks(d: Row, later: Mapping[str, float], by: str) -> list[Row]:
-    """The SHOWN free players who lift the user's best eleven most, each on his own, the best first `by` one of the two
-    numbers ("next" or "later"). Nobody who adds less than MIN_GAIN by both."""
-    me, pool = d["me"], wire_board.candidates(d["rows"])
+def picks(me: Sequence[Row], d: Row, later: Mapping[str, float], by: str) -> list[Row]:
+    """The SHOWN free players who lift the best eleven of the squad `me` most, each on his own, the best first `by`
+    one of the two numbers ("next" or "later"). Nobody who adds less than MIN_GAIN by both."""
+    pool = wire_board.candidates(d["rows"])
     ahead = _over_the_season(me, later)
     now, then = wire_board.best_xi(me)[0], wire_board.best_xi(ahead)[0]
     today = date.fromisoformat(wire_board.file_date(d["wire_file"]))
@@ -152,4 +152,9 @@ def board(state: SeasonState, lg: League, expectations: Any, past: Past) -> Row 
         return None
     rankings = tested(state, w, df, past)
     by = "next" if rankings and rankings["next"] > rankings["later"] else "later"
-    return {**told, "rankings": rankings, "picks": picks(d, later, by), "picked_by": by}
+    return {
+        **told,
+        "rankings": rankings,
+        "picks": {m: picks(me, d, later, by) for m, me in d["squads"].items()},
+        "picked_by": by,
+    }

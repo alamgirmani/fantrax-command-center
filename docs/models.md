@@ -93,7 +93,7 @@ a set bar [55 to 57]; with so many checks, one or two will still be luck.
 
 ## 5. The auction
 
-Two models, and neither knows the other (ADR 0021). The room says what a player will cost; his worth says what he should.
+Two models, and neither knows the other (ADR 0022). The room says what a player will cost; his worth says what he should.
 
 ### What the room will pay
 Learned from the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).

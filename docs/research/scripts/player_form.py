@@ -1,4 +1,4 @@
-"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0020).
+"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0021).
 
 Does a hot run last, and where do each season's breakouts come from?
 

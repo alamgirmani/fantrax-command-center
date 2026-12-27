@@ -3,7 +3,9 @@
 league_id: kbp
 season: 2026-27
 season_gws: 38
-user_team: Emperors United
+# The team the page opens on for somebody who has not chosen one in the "Viewing as" menu. Leave it out, and the page opens
+# with no team chosen; a copy for one manager can name theirs.
+# user_team: Emperors United
 # The league's id on Fantrax (the leagueId of its public fxea endpoints; `kbp pull-rosters` reads it).
 fantrax_league_id: jazf6k59ms4ko7x1
 

@@ -26,7 +26,7 @@ class Given:
     season before the first auction, when it is on file: what that auction's players are judged by. `luck` is the points
     a week each player had from goals and assists beyond his chances, by season
     (kbp.analytics.outlook). `records` is every season of players on file, oldest first, for what players are worth
-    (kbp.analytics.auction_value): it may go back past the first auction, the prices may not (docs/adr/0021)."""
+    (kbp.analytics.auction_value): it may go back past the first auction, the prices may not (docs/adr/0022)."""
 
     drafts: Sequence[Row]
     seasons: Mapping[str, Points]

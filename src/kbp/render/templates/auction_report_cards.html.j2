@@ -9,7 +9,7 @@
   title="Pick {{ b.pick }}{{ ". No record of him" if b.new else ": " ~ then }}. Expected {{ b.week | f1 }} a week">
   {{- b.name }} {{ b.bid | money }}</span>
 {%- endmacro %}
-{% macro cards(r, kept, user, lines) %}
+{% macro cards(r, kept, lines) %}
 {% if r.squads %}
 <section class="card">
   <h2>The squads side by side</h2>
@@ -25,7 +25,7 @@
     <th class="num">Past what they<br>were good for</th><th class="num">On the three<br>dearest</th>
     <th class="num">No<br>record</th></tr></thead><tbody>
 {% for s in r.squads %}
-<tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td>
+<tr{{ s.manager | team }}><td>{{ s.manager }}</td>
   {% for key in ("all", "eleven") %}{% set c = s.chances[key] %}<td class="num">{{ c.low | fmt0 }}&ndash;{{ c.high |
   fmt0 }}</td><td class="num"><b>{{ c.top | pct0 }}</b></td><td class="num">{{ c.best | pct0 }}</td>
   {% endfor %}<td class="num">{{ s.players }}</td><td class="num">{{ s.spent | money }}</td>
@@ -66,7 +66,7 @@
     {% endif %}<th class="num">Best eleven<br>gave</th><th>Best buys, points a week</th><th>Worst buys, points a
     week</th></tr></thead><tbody>
 {% for s in r.back %}{% set told = r.squads | row_with("manager", s.manager) %}
-<tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td><td class="num">{{ s.players }}</td>
+<tr{{ s.manager | team }}><td>{{ s.manager }}</td><td class="num">{{ s.players }}</td>
   <td class="num">{{ s.spent | money }}</td><td class="num"><b>{{ s["all"] | fmt0 }}</b></td>
   {% if told %}<td class="num">{{ told.chances["all"].low | fmt0 }}&ndash;{{ told.chances["all"].high | fmt0 }}</td>
   {% endif %}<td class="num"><b>{{ s.eleven | fmt0 }}</b></td>{% for buys in (s.best, s.worst) %}<td>

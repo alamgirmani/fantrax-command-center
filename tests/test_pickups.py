@@ -113,12 +113,18 @@ def _league(*free):
     return {"me": me, "rows": rows, "wire_file": "wire_status_2026-12-26.json"}
 
 
+def _seen_by_me(board):
+    """The board with one manager in the league, "Me"."""
+    tables = {pos: [{**r, "lift": {"Me": 1.0}} for r in rows] for pos, rows in board["tables"].items()}
+    return {**board, "tables": tables}
+
+
 def test_the_pick_says_whom_to_drop_what_it_gains_and_by_when():
     d = _league(
         _p("both", "D", 8.0, "WW"), _p("keeps", "M", 5.0, "FA"), _p("now", "F", 7.0, "FA"), _p("no", "D", 5.0, "FA")
     )
     later = {**{r["pid"]: r["exp"] for r in d["me"]}, "both": 7.0, "keeps": 9.0, "now": 1.0, "no": 5.0}
-    got = pickups.picks(d, later, "later")
+    got = pickups.picks(d["me"], d, later, "later")
     assert [(p["name"], p["verdict"]) for p in got] == [
         ("keeps", "one to keep"), ("both", "pick up"), ("now", "next week only"),
     ]  # fmt: skip
@@ -126,13 +132,13 @@ def test_the_pick_says_whom_to_drop_what_it_gains_and_by_when():
     assert {p["drop"]["name"] for p in got} == {"worst"}  # not the injured one, who may come back
     # Saturday: free agents clear on Monday, waivers on Tuesday
     assert (got[0]["by"], got[1]["by"]) == ("2026-12-28T18:30:00+01:00", "2026-12-29T18:30:00+01:00")
-    assert pickups.picks(d, later, "next")[0]["name"] == "both"
+    assert pickups.picks(d["me"], d, later, "next")[0]["name"] == "both"
 
 
 def test_nobody_is_recommended_who_would_not_help(board_data):
     d = _league(_p("no", "D", 5.0, "FA"))
-    assert pickups.picks(d, {r["pid"]: r["exp"] for r in d["rows"].values()}, "later") == []
-    b = {**board_data["wire_board"], "picks": []}
+    assert pickups.picks(d["me"], d, {r["pid"]: r["exp"] for r in d["rows"].values()}, "later") == []
+    b = _seen_by_me({**board_data["wire_board"], "picks": {"Me": []}})
     assert "Stand pat" in ENV.get_template("wire_board.html.j2").render(board=b, pf=None)
 
 
@@ -156,7 +162,7 @@ def test_the_card_opens_with_the_pick_and_his_labels(board_data):
     }
     other = {**pick, "pid": two["pid"], "name": two["name"], "verdict": "one to keep", "drop": None}
     pf = {**pf, "less": [one["pid"]], "players": [r for r in pf["players"] if r["pid"] != one["pid"]]}
-    b = {**board_data["wire_board"], "picks": [pick, other], "picked_by": "later"}
+    b = _seen_by_me({**board_data["wire_board"], "picks": {"Me": [pick, other]}, "picked_by": "later"})
     html = flowing(ENV.get_template("wire_board.html.j2").render(board=b, pf=pf))
     top = html.split("Or instead:")[0]
     for said in ("Pick up", one["name"], ">Expect less<", "Drop", "Old Hand", "Tue 29 Dec, 18:30", "+0.6", "+1.0"):

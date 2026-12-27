@@ -50,11 +50,6 @@ def pct0(p: float | None) -> str:
     return Markup("&mdash;") if p is None else f"{p * 100:.0f}%"
 
 
-def user_row(name: str, user: str) -> str:
-    """Bold the row of the user's own team; `user` is the league's user team, passed in by the page."""
-    return Markup(" style='font-weight:700;'") if name == user else Markup("")
-
-
 def signed_money(n: float | None) -> str:
     """Whole-dollar delta with its sign; zero shows as a dash."""
     if not n:
@@ -103,7 +98,7 @@ def make_env() -> Environment:
         signed0=signed0,
         signed1=signed1,
         pct0=pct0,
-        user_row=user_row,
+        team=charts.team,
         signed_money=signed_money,
         pos_badge=pos_badge,
         when=when,
