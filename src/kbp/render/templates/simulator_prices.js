@@ -136,7 +136,9 @@ function coming() {
 // The first pick by which so much of the room's money is gone, going from here as in past auctions; null once it is.
 function pickAt(share) {
   if (gone() >= share) return null;
-  for (let n = picks() + 1; n <= PLAN.total; n++) if (goneBy(n / PLAN.total) >= share) return n;
+  for (let n = picks() + 1; n <= PLAN.total; n++) {
+    if (goneBy(n / PLAN.total) >= share) return n;
+  }
   return null;
 }
 const bargainsStart = () => pickAt(PLAN.stages[1].until);

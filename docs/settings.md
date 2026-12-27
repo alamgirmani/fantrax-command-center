@@ -68,9 +68,9 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 
 | # | Setting | Value | Why |
 |---|---|---|---|
-| N1 | Suggested "for you" | worth at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
+| N1 | Suggested "for you" | goes for no more than he is worth, and you can pay it; the positions you need first, then points a week | you, 2026-12-27; whether he gets cheaper is told beside him and rules nobody out |
 | N2 | Suggested "against them" | goes for more than he is worth, and two rivals or more can pay | one bidder alone does not push a price up |
-| N3 | Suggested "cheaper if you wait" | in 60 picks at a price he is worth, and lower than now | 30 told of nobody at the start; the guide gives pick 60 too |
+| N3 | Suggested "too dear now, good later" | goes for more than he is worth now, and for no more once the bargains start (20e); gone from there | you, 2026-12-27; so nobody is on this list and on N1 |
 
 ## D. Next season's and this season's points
 

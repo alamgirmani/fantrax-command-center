@@ -33,7 +33,7 @@ pays | Worth
 up to | Room | His ladder | Last paid | Last owner
 | Jayden Bogle | Value | D | LEE | 73% | 17% | $23 | $84 | +61 | $42$84$127$212$213+ | — |
 ... 148 more rows
-| Bruno Fernandes | Epic | M | MUN | 78% | 2% | $450 | Good at any price | — | $130$131+ | $476 | TrustTheProcessFC
+| Bruno Fernandes | Epic | M | MUN | 78% | 2% | $450 | Good at any price, worth $173 | — | $130$131+ | $476 | TrustTheProcessFC
 Keepers, most room first
 Of 30 squads in past auctions, 2 bought no keepers, 26 bought 1 keeper, 2 bought 2 keepers. The second one cost $2–3. A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
 | Player | Phase | Pos | Club | Plays | Flop
@@ -70,29 +70,20 @@ paid | Points
 | 151–180 | $2 | 4.0 | $0.6 | $1 | 4.8 | $0.2 | $2 | 4.3 | $0.5
 Averages of the players sold in each stretch. $ per point is what one point a week cost.
 The same prices, dearest first
-Why do some years look smoother by pick? Not because the room paid differently. Lined up from the dearest down, every draft falls along nearly the same curve: 2024-25 99.4% explained; 2025-26 99.8% explained; 2026-27 99.5% explained. What differs is the running order. The 15 dearest came up at pick 14 on average in 2024-25, pick 10 on average in 2025-26, pick 10 on average in 2026-27, and 8, 4, 2 of the first 30 picks went for $75 or less. Cheap players among the opening picks pull the curve by pick down and flatten it.
+Why do some years look smoother by pick? Not because the room paid differently. Lined up from the dearest down, every draft falls along nearly the same curve: 2024-25 99.4% explained; 2025-26 99.8% explained; 2026-27 99.5% explained. What differs is the running order. The 15 dearest came up at pick 14 on average in 2024-25, pick 10 on average in 2025-26, pick 10 on average in 2026-27. Cheap players among the opening picks pull the curve by pick down and flatten it.
 2024-252025-262026-27
 (chart: Every draft's prices from the dearest player down, with the curve through each)
 Points for the money
-All 515 buys: the price paid against the points a week it bought. The price scale doubles as it goes, so $3 and $300 players both show. The dashed line is what each price usually buys: a player above it gave more than his price does. Price explains only 16% of the difference in points, so any one player can land far from it. High cost is over $75, low cost $25 or less.
-10+ points a week6 to 10under 6
-(chart: Every buy by price paid and points a week given, split into groups)
-| Group | Buys | 2024-25 | 2025-26 | 2026-27 | Paid | Points a week | Clearest examples
-| High cost, great return | 23 | 8 | 7 | 8 | $265 | 12.3 | Mohamed Salah Ghaly 2024-25, $277 → 18.7; Florian Wirtz 2026-27, $304 → 15.5; Bruno Fernandes 2025-26, $406 → 16.5
-| High cost, steady return | 53 | 20 | 14 | 19 | $178 | 7.8 | Jeremy Doku 2025-26, $85 → 9.0; Morgan Gibbs-White 2024-25, $110 → 9.2; Dominik Szoboszlai 2024-25, $90 → 8.7
-| High cost, poor return | 33 | 10 | 13 | 10 | $171 | 3.7 | Ivan Toney 2024-25, $136 → 0.0; Alexander Isak 2025-26, $232 → 1.4; Ollie Watkins 2026-27, $96 → 0.0
-| Fair cost, great return | 9 | 3 | 0 | 6 | $38 | 12.3 | Bryan Mbeumo 2024-25, $36 → 15.0; Pascal Gross 2026-27, $39 → 14.7; Daniel Munoz 2024-25, $41 → 13.1
-... 4 more rows
-| Low cost, no return | 209 | 71 | 62 | 76 | $8 | 3.0 | Andreas Hugo Hoelgebaum Pereira 2025-26, $17 → 0.0; Nick Woltemade 2026-27, $13 → 0.0; Conor Gallagher 2024-25, $10 → 0.0
-Paying for last year
-32 players beat their price and then cost $50 or more extra in the next draft. On average the price went from $88 to $211, and the points from 10.3 a week to 7.1; 7 of the 32 scored more than the year before. The other high-cost players bought two drafts running cost $182 and went from 7.5 to 7.8.
-| Biggest drops | Year before | Then | Bought by
-| Mohamed Salah Ghaly 2025-26 | $277 → 18.7 | $455 → 6.6 | Grey Wardens
-| Alexander Isak 2025-26 | $160 → 11.5 | $232 → 1.4 | Emperors United
-| Yoane Wissa 2025-26 | $15 → 9.9 | $74 → 0.9 | TrustTheProcessFC
-| Cole Palmer 2025-26 | $320 → 14.5 | $501 → 5.9 | Feviquick 11
-... 5 more rows
-| Antonee Robinson 2025-26 | $20 → 9.8 | $102 → 4.1 | TrustTheProcessFC
+All 515 buys: the price paid against the points a week it bought. The price scale doubles as it goes, so $3 and $300 players both show. The dashed line is what each price usually buys: a player above it gave more than his price does. Price explains only 16% of the difference in points, so any one player can land far from it. The colour is the one each player had at the price paid, by what could be known before that auction.
+Steal 210 Right price 107 Small doubt 58 Warning 49 At your risk 35 Unknown 56
+(chart: Every buy by price paid and points a week given, in the colour at the price paid)
+| Colour at the price paid | Buys | 2024-25 | 2025-26 | 2026-27 | Paid | Points a week | Gave 10+ | Gave under 6 | Gave the most | Gave the least
+| Steal | 210 | 68 | 65 | 77 | $8 | 4.8 | 11 | 147 | Maxim De Cuyper 2026-27, $14 → 15.7; Pascal Gross 2026-27, $39 → 14.7 | Rayan Ait-Nouri 2026-27, $7 → 0.0; Kaoru Mitoma 2026-27, $10 → 0.0
+| Right price | 107 | 35 | 35 | 37 | $47 | 5.5 | 10 | 63 | Bruno Fernandes 2026-27, $476 → 15.6; Bryan Mbeumo 2024-25, $36 → 15.0 | Jakub Kiwior 2025-26, $10 → 0.0; Nicolas Jackson 2025-26, $50 → 0.0
+| Small doubt | 58 | 22 | 15 | 21 | $74 | 5.5 | 3 | 29 | Antoine Semenyo 2025-26, $125 → 11.2; Luis Diaz 2024-25, $140 → 10.4 | Ismaila Sarr 2026-27, $40 → 0.0; Kyle Walker 2024-25, $44 → 0.1
+| Warning | 49 | 24 | 13 | 12 | $132 | 6.0 | 7 | 23 | Mohamed Salah Ghaly 2024-25, $277 → 18.7; Morgan Gibbs-White 2026-27, $202 → 13.2 | Ivan Toney 2024-25, $136 → 0.0; Luke Shaw 2024-25, $55 → 0.1
+... 1 more rows
+| Unknown | 56 | 18 | 18 | 20 | $41 | 4.1 | 4 | 43 | Luka Vuskovic 2026-27, $3 → 13.4; Jack Rudoni 2026-27, $14 → 11.6 | Haji Wright 2026-27, $1 → 0.0; Nick Woltemade 2026-27, $13 → 0.0
 Where the points are, and where the money goes
 Every point scored by anybody in the Premier League, bought or not, against what the auction paid. A player counts for the last club and the first position he had that season.
 | Season | Points of
@@ -269,14 +260,6 @@ What moves the price, and what moves the points
 | The season before that | 0.13 | 0.13
 | What he cost last time | 0.26 | 0.01
 Each with the other two held still: 0 adds nothing. Something that moves the price and not the points is what the room overpays for.
-Dear buys against what their price usually brings
-| Kind of buy | Bought | Beat the price | Points a week
-over it | 2026-27 | 2025-26 | 2024-25
-| Forwards who cannot play in midfield, $60 or more | 33 | 24% | -1.1 | -1.4 | -1.6 | -0.6
-| Midfielders, $60 or more | 80 | 50% | +0.3 | +0.2 | +0.6 | +0.1
-| Played under half of last season, $60 or more | 9 | 0% | -1.9 | -0.8 | -2.8 | -2.4
-| Played half of last season or more, $60 or more | 118 | 46% | +0.0 | -0.1 | +0.0 | +0.1
-Few buys each, so a warning and not a rule. A player who has beaten his own price every time is an exception to it.
 Below, points a game before the auction and after it.
 2026-27: paid on hope, and overlooked
 Paid far beyond last season ($60 or more): Alexander Isak $250 (3.7, then 8.8), Kai Havertz $105 (6.0, then 7.2), Rayan $136 (9.2, then 7.2), Martin Odegaard $180 (7.2, then 10.3), Mohammed Kudus $148 (10.0, then 8.3).

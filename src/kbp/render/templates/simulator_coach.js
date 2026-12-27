@@ -68,14 +68,13 @@ function drawTips() {
   el('tips').innerHTML = html(tips(), t => `<li>${t}</li>`);
 }
 
-// Ideas for whom to name, not rules. For you: good for at least what he goes for, and no cheaper if you wait. Against
-// them: going for more than he is good for, with two rivals or more who can pay it.
+// Ideas for whom to name, not rules. For you: whoever goes for no more than he is worth now, and you can pay. Good
+// later: whoever is too dear now and comes within his worth when the bargains start, so nobody is on both lists.
+// Against them: going for more than he is good for, with two rivals or more who can pay it.
 const ideas = () => (innerHeight > 700 ? 5 : innerHeight > 600 ? 3 : 2); // as many as the window holds
-const WAIT = 60; // picks ahead that the last list looks: when the dear ones have gone
 const canPay = x => others().filter(m => most(m) >= x.now).length;
-const later = x => goingPrice(x.p, 30);
-const cheaperLater = x => Math.round(later(x)) < Math.round(x.now);
-const spare = x => (anyPrice(x.v) ? 0 : goodTo(x.v) - x.now);
+const whole = price => Math.max(Math.round(price), 1); // as the colours read a price
+const spare = x => (anyPrice(x.v) ? 0 : goodTo(x.v) - whole(x.now));
 const goodNow = () => onOffer().filter(x => spare(x) >= 0);
 
 function ideaList(name, title, rows, more) {
@@ -91,20 +90,27 @@ function ideaList(name, title, rows, more) {
 function drawIdeas() {
   const need = missing(USER);
   const wants = x => need.includes(x.p.pos[0]);
-  const good = goodNow().filter(x => x.now <= most(USER));
-  const forYou = good.filter(x => !cheaperLater(x)).sort((a, b) => wants(b) - wants(a) || b.week - a.week);
+  const start = bargainsStart();
+  const next = start || PLAN.late; // the moment the later price is told for: a late pick once the bargains are on
+  const then = x => namedAt(x.p, next);
+  const best = (a, b) => b.week - a.week;
+  const forYou = goodNow()
+    .filter(x => x.now <= most(USER))
+    .sort((a, b) => wants(b) - wants(a) || best(a, b));
   const against = onOffer().filter(x => spare(x) < 0 && canPay(x) > 1);
-  const then = x => goingPrice(x.p, WAIT);
-  const saved = x => goodTo(x.v) - then(x);
-  const waits = x => !anyPrice(x.v) && then(x) < x.now && saved(x) > 0 && then(x) <= most(USER);
-  const waiting = onOffer().filter(waits);
+  const cheaper = x => then(x) !== null && whole(then(x)) <= goodTo(x.v);
+  const goodLater = onOffer()
+    .filter(x => spare(x) < 0 && cheaper(x))
+    .sort(best);
+  const when = start ? 'when the bargains start' : `at pick ${PLAN.late}`;
+  const nextPrice = x => only(then(x) !== null, `, ${usd(then(x))} ${when}`);
   el('ideas').innerHTML = [
     ideaList(
       'Name for you',
-      'Good for at least what he goes for, and no cheaper by waiting. Ideas, not rules: buy whoever you want, past ' +
-        'his limit too.',
+      'Goes for no more than he is worth now, and you can pay it: the positions you still need first, then the most ' +
+        'points a week. Ideas, not rules: buy whoever you want, past his limit too.',
       forYou,
-      x => `${worth(x.v)}, ${many(canPay(x), 'rival')} can pay${only(wants(x), ', you need one')}`,
+      x => `${worth(x.v)}${nextPrice(x)}, ${many(canPay(x), 'rival')} can pay${only(wants(x), ', you need one')}`,
     ),
     ideaList(
       'Name against them',
@@ -113,13 +119,15 @@ function drawIdeas() {
       against.sort((a, b) => spare(a) - spare(b)),
       x => `${usd(-spare(x))} over, likeliest ${text(bidders(x.p)[0].m)}`,
     ),
-    ideaList(
-      'Likely cheaper if you wait',
-      'Within what they are good for in ' +
-        `${WAIT} picks, and cheaper then than now. If you cannot do without one, there ` +
-        'is no need to wait.',
-      waiting.sort((a, b) => saved(b) - saved(a)),
-      x => `${worth(x.v)}, in ${WAIT} picks ${usd(then(x))}`,
+    only(
+      start,
+      ideaList(
+        'Too dear now, good later',
+        'Goes for more than he is worth now, and should come within it when the bargains start, about pick ' +
+          `${start}: the most points a week first. If you cannot do without one, there is no need to wait.`,
+        goodLater,
+        x => `${worth(x.v)}${nextPrice(x)}`,
+      ),
     ),
   ].join('');
 }

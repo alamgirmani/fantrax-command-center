@@ -23,14 +23,14 @@ Too close to call: 7 of 10 have more than a 1 in 20 chance of the best squad. On
 How such reports held for the other auctions: in 2025-26, 9 of 10 squads landed in their range and 9 of 10 elevens, and the order matched 0.92 for squads and 0.87 for elevens; in 2026-27, 4 of 10 squads landed in their range and 4 of 10 elevens, and the order matched 0.42 for squads and -0.20 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
 well under what he should be worth; up to what he should be worth; a little more than that; a good deal more; far too much for him, or not worth a place at any price. no record of him. An outline marks the best eleven; point at a player for the numbers.
 What came of it
-What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. The range is what could be said on auction day.
+What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it. The range is what could be said on auction day.
 | Manager | Players | Spent | All gave | Range told | Best eleven
 gave | Best buys, points a week | Worst buys, points a week
-| Pontifex ⚜️ | 18 | $986 | 135 | 115–142 | 95 | Bryan Mbeumo $36 (15.0), Matheus Santos Carneiro Da Cunha $40 (12.6), Antoine Semenyo $14 (10.3) | Joshua Zirkzee $54 (3.8), Luke Shaw $55 (4.8), Andrew Robertson $59 (5.3)
-| Masters xi | 18 | $1000 | 133 | 109–135 | 95 | Alexander Isak $160 (12.5), Cole Palmer $320 (14.3), Rayan Ait-Nouri $1 (9.8) | Kai Havertz $220 (7.7), Riccardo Calafiori $29 (5.3)
-| nasheelimuniya | 18 | $999 | 131 | 122–148 | 92 | Jarrod Bowen $123 (10.9), Kaoru Mitoma $56 (9.3), James Tarkowski $26 (8.2) | John McGinn $46 (4.5), Pedro Lomba Neto $86 (6.9)
+| Pontifex ⚜️ | 18 | $986 | 135 | 115–142 | 95 | Bryan Mbeumo $36 (15.0), Matheus Santos Carneiro Da Cunha $40 (12.6), Antoine Semenyo $14 (10.3) | Joshua Zirkzee $54 (3.8), Emiliano Buendia $1 (3.9), Luke Shaw $55 (4.8)
+| Masters xi | 18 | $1000 | 133 | 109–135 | 95 | Alexander Isak $160 (12.5), Cole Palmer $320 (14.3), Rayan Ait-Nouri $1 (9.8) | Kiernan Dewsbury-Hall $25 (4.1), Hee-Chan Hwang $1 (3.9), Ian Maatsen $6 (4.5)
+| nasheelimuniya | 18 | $999 | 131 | 122–148 | 92 | Jarrod Bowen $123 (10.9), Kaoru Mitoma $56 (9.3), James Tarkowski $26 (8.2) | John McGinn $46 (4.5), Ricardo Domingos Barbosa Pereira $1 (4.4), Ben Mee $1 (4.9)
 ... 6 more rows
-| Emperors United | 18 | $850 | 103 | 110–135 | 70 | Amad Diallo $56 (10.0), Jose Diogo Dalot Teixeira $53 (7.9), Alisson Ramses Becker $35 (7.3) | Rasmus Hojlund $127 (3.9), Kyle Walker $44 (3.6), Lucas Tolentino Coelho de Lima $75 (5.2)
+| Emperors United | 18 | $850 | 103 | 110–135 | 70 | Amad Diallo $56 (10.0), Jose Diogo Dalot Teixeira $53 (7.9), Alisson Ramses Becker $35 (7.3) | Rasmus Hojlund $127 (3.9), Kyle Walker $44 (3.6), Manuel Akanji $6 (3.7)
 nasheelimuniya
 All 18: 122 to 148 points a week, 58% for a top 3 squad. Best eleven: 89 to 106, 54%. Strongest in midfield (+1.2 a starter against the league), weakest in defence (-0.3).
 Spent $999, -$227 against the going price; 61% of it on three players. $1 goes to waivers.
@@ -161,12 +161,12 @@ Too close to call: 5 of 10 have more than a 1 in 20 chance of the best squad. On
 How such reports held for the other auctions: in 2024-25, 6 of 10 squads landed in their range and 6 of 10 elevens, and the order matched 0.05 for squads and -0.18 for elevens; in 2026-27, 4 of 10 squads landed in their range and 4 of 10 elevens, and the order matched 0.42 for squads and -0.20 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
 well under what he should be worth; up to what he should be worth; a little more than that; a good deal more; far too much for him, or not worth a place at any price. no record of him. An outline marks the best eleven; point at a player for the numbers.
 What came of it
-What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. The range is what could be said on auction day. Squads were not all the same size: the eleven compares them better than the whole squad.
+What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it. The range is what could be said on auction day. Squads were not all the same size: the eleven compares them better than the whole squad.
 | Manager | Players | Spent | All gave | Range told | Best eleven
 gave | Best buys, points a week | Worst buys, points a week
-| Pontifex ⚜️ | 18 | $1000 | 127 | 120–146 | 89 | Antoine Semenyo $125 (11.7), James Tarkowski $10 (9.4), Virgil van Dijk $43 (9.7) | Martin Odegaard $211 (6.8), Amad Diallo $183 (7.6), Bryan Mbeumo $266 (8.8)
-| TrustTheProcessFC | 18 | $987 | 124 | 115–141 | 89 | Rayan Cherki $67 (9.8), Dominik Szoboszlai $126 (10.5), Harry Wilson $8 (8.8) | Yoane Wissa $74 (3.8), Simon Adingra $31 (5.0), Dominic Solanke $72 (6.0)
-| Building Contrect | 18 | $854 | 121 | 103–129 | 86 | Declan Rice $45 (10.5), Patrick Dorgu $20 (9.0), Yankuba Minteh $49 (9.1) | Benjamin Sesko $300 (7.0), Milos Kerkez $40 (5.0), Ollie Watkins $233 (8.5)
+| Pontifex ⚜️ | 18 | $1000 | 127 | 120–146 | 89 | Antoine Semenyo $125 (11.7), James Tarkowski $10 (9.4), Virgil van Dijk $43 (9.7) | Adama Traore $1 (2.7), Martin Odegaard $211 (6.8), Nikola Milenkovic $3 (4.2)
+| TrustTheProcessFC | 18 | $987 | 124 | 115–141 | 89 | Rayan Cherki $67 (9.8), Dominik Szoboszlai $126 (10.5), Harry Wilson $8 (8.8) | Yoane Wissa $74 (3.8), Jorgen Strand Larsen $10 (3.5), Simon Adingra $31 (5.0)
+| Building Contrect | 18 | $854 | 121 | 103–129 | 86 | Declan Rice $45 (10.5), Patrick Dorgu $20 (9.0), Yankuba Minteh $49 (9.1) | Benjamin Sesko $300 (7.0), Myles Lewis-Skelly $1 (3.5), Emile Smith Rowe $4 (4.0)
 ... 6 more rows
 | Grey Wardens | 11 | $1000 | 72 | 69–90 | 62 | Enzo Le Fée $5 (8.6), Iliman Ndiaye $32 (8.5), Marc Cucurella $27 (7.0) | Anthony Elanga $99 (3.2), Mohamed Salah Ghaly $455 (8.4), Kyle Walker $26 (3.5)
 Pontifex ⚜️
@@ -300,14 +300,14 @@ Too close to call: 8 of 10 have more than a 1 in 20 chance of the best squad. On
 How such reports held for the other auctions: in 2024-25, 6 of 10 squads landed in their range and 6 of 10 elevens, and the order matched 0.05 for squads and -0.18 for elevens; in 2025-26, 9 of 10 squads landed in their range and 9 of 10 elevens, and the order matched 0.92 for squads and 0.87 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
 well under what he should be worth; up to what he should be worth; a little more than that; a good deal more; far too much for him, or not worth a place at any price. no record of him. An outline marks the best eleven; point at a player for the numbers.
 What came of it, 16 weeks in
-What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. The range is what could be said on auction day.
+What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it. The range is what could be said on auction day.
 | Manager | Players | Spent | All gave | Range told | Best eleven
 gave | Best buys, points a week | Worst buys, points a week
-| Goal Digger's XI | 18 | $867 | 134 | 111–132 | 95 | Pascal Gross $39 (14.5), Pedro Lomba Neto $62 (11.6), Justin Kluivert $23 (8.9) | Reece James $42 (5.2)
-| Sutta_Vada_London | 18 | $991 | 130 | 105–126 | 94 | Diego Gómez $4 (14.2), David Raya $18 (8.7), Erling Haaland $465 (13.7) | Eberechi Eze $35 (4.6), Ismaila Sarr $40 (5.0), Marc Guehi $30 (5.8)
-| Masters xi | 18 | $992 | 127 | 105–127 | 92 | Jan-Paul van Hecke $30 (11.9), Marcus Tavernier $42 (11.4), Trai Hume $2 (10.2) | Igor Thiago Nascimento Rodrigues $140 (6.2), Ollie Watkins $96 (5.7), Joao Pedro Junqueira de Jesus $398 (9.4)
+| Goal Digger's XI | 18 | $867 | 134 | 111–132 | 95 | Pascal Gross $39 (14.5), Pedro Lomba Neto $62 (11.6), Justin Kluivert $23 (8.9) | Yoane Wissa $1 (2.5), Martin Zubimendi $1 (3.1), Reece James $42 (5.2)
+| Sutta_Vada_London | 18 | $991 | 130 | 105–126 | 94 | Diego Gómez $4 (14.2), David Raya $18 (8.7), Erling Haaland $465 (13.7) | Eberechi Eze $35 (4.6), Ismaila Sarr $40 (5.0), Boubacar Kamara $1 (4.6)
+| Masters xi | 18 | $992 | 127 | 105–127 | 92 | Jan-Paul van Hecke $30 (11.9), Marcus Tavernier $42 (11.4), Trai Hume $2 (10.2) | Pep Chavarría $1 (2.6), Gustavo Hamer $7 (2.7), Igor Thiago Nascimento Rodrigues $140 (6.2)
 ... 6 more rows
-| Grey Wardens | 18 | $999 | 106 | 102–124 | 81 | Morgan Gibbs-White $202 (13.3), Caoimhin Kelleher $1 (9.1), Iliman Ndiaye $50 (8.6) | Nico O'Reilly $42 (2.8), Patrick Dorgu $139 (5.8), Pedro Porro $93 (5.9)
+| Grey Wardens | 18 | $999 | 106 | 102–124 | 81 | Morgan Gibbs-White $202 (13.3), Caoimhin Kelleher $1 (9.1), Iliman Ndiaye $50 (8.6) | Dwight McNeil $20 (1.8), Nico O'Reilly $42 (2.8), Brenden Aaronson $5 (3.5)
 Goal Digger's XI
 All 18: 111 to 132 points a week, 60% for a top 3 squad. Best eleven: 75 to 89, 29%. Strongest in defence (+0.7 a starter against the league), weakest in goal (-5.5). Cannot field a side yet: short of G.
 Spent $867, -$114 against the going price; 62% of it on three players. $133 goes to waivers.
