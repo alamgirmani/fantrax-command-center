@@ -3,7 +3,7 @@ Fairer league tables — everyone also plays the week's mean and the week's medi
 The tables after any gameweek
 Each gameweek every manager plays the real opponent and a ghost that scores the week's mean (or median) of all ten scores, so 38 gameweeks make 76 matches. Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places gained (+) or lost (−) against the real table. Click any heading to sort by it. Pick a gameweek to see the tables as they stood after it, and what each manager did that week.
 The race so far, real table
-Emperors Unitedeverybody else
+everybody else
 (chart: The race so far, real table)
 GW1
 GW2

@@ -58,7 +58,7 @@
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th>
       <th style="min-width:110px;">Leans towards</th><th style="min-width:420px;">Likely core</th></tr></thead><tbody>
 {% for m in sim.likely %}
-<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}</td><td>
+<tr{{ m.manager | team }}><td>{{ m.manager }}</td><td>
   {% for x in m.pulls.clubs + m.pulls.pos %}{{ names.get(x, x) }}{{ ', ' if not
   loop.last }}{% else %}&mdash;{% endfor %}</td><td style="font-weight:400;">{% for c in m.core %}<b>{{ c.name }}</b>
   <span class="muted">{{ c.odds | pct0 }}</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>

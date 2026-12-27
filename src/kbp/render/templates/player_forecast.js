@@ -10,12 +10,21 @@ document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function (bar)
       return b.dataset[k] !== undefined;
     });
   }
+  const root = document.documentElement;
+  // "Yours" means everybody until a team is chosen.
+  function wanted(k) {
+    return k === 'who' && picked.who === 'mine' && !root.dataset.viewer ? 'all' : picked[k];
+  }
+  function whose(r) {
+    const who = wanted('who');
+    return who === 'all' || (who === 'mine' ? r.dataset.owner === root.dataset.viewer : r.dataset.who === who);
+  }
   function draw() {
     const words = find.value.trim().toLowerCase();
     let n = 0;
     rows.forEach(function (r) {
       const show =
-        (picked.who === 'all' || r.dataset.who === picked.who) &&
+        whose(r) &&
         (!picked.pos || r.dataset.pos === picked.pos) &&
         (!picked.label || r.dataset.labels.split(' ').includes(picked.label)) &&
         (!words || (r.cells[0].textContent + ' ' + r.dataset.owner).toLowerCase().includes(words));
@@ -23,7 +32,7 @@ document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function (bar)
       n += show;
     });
     bar.querySelectorAll('.chip-btn').forEach(function (b) {
-      const on = b.dataset[kind(b)] === picked[kind(b)];
+      const on = b.dataset[kind(b)] === wanted(kind(b));
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -36,5 +45,6 @@ document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function (bar)
     draw();
   });
   find.addEventListener('input', draw);
+  document.addEventListener('viewer', draw);
   draw();
 });

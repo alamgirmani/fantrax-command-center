@@ -36,7 +36,7 @@
 {% set race = [] %}{% for m in lt.by_week[-1].rows %}{% set pts = [] %}{% for w in lt.by_week %}{% set r = w.rows |
   row_with("manager", m.manager) %}{% set _ = pts.append((w.gw | replace("GW", "") | int,
   r.h2h.pts)) %}{% endfor %}{% set _ = race.append({"name": m.manager, "points": pts}) %}{% endfor %}
-    {{ lines(race, "gameweek", "points", "The race so far, real table", user=user) }}
+    {{ lines(race, "gameweek", "points", "The race so far, real table", pick=true) }}
     <div class="chip-row" role="group" aria-label="Gameweek" id="ltPicker" style="margin-bottom:10px;">
 {% for w in lt.by_week %}
       <button type="button" class="chip-btn{{ ' on' if loop.last }}" data-gw="{{ w.gw }}"
@@ -56,7 +56,7 @@
         Median<br>W-D-L</th><th class="num" data-sort="desc">pts</th><th class="num" data-sort="asc">place</th>
         <th class="num" data-sort="asc">All-play<br>place</th></tr></thead><tbody>
 {% for r in w.rows %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.week.score | f1 }}</td>
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td><td class="num">{{ r.week.score | f1 }}</td>
   <td class="num">{{ result(r.week.real) }}</td><td class="num">{{ result(r.week.mean) }}</td>
   <td class="num">{{ result(r.week.median) }}</td><td class="num">{{ r.h2h.pts }}
   <span style="color:var(--text-muted);font-size:11px;">(#{{ r.h2h.rank }})</span></td>
@@ -199,7 +199,7 @@
     </div>
     <div class="lt-all" id="lta-table">
       {{ bars(at.table | sort(attribute="per_week", reverse=true), "manager", "per_week",
-        "Real league points a week, every season", fmt="2", user=user) }}
+        "Real league points a week, every season", fmt="2", pick=true) }}
       <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th>
         <th class="num" data-sort="desc">Weeks</th><th class="num">Real<br>W-D-L</th>
         <th class="num" data-sort="desc">Real<br>pts</th><th class="num" data-sort="desc">Pts per<br>week</th>
@@ -207,7 +207,7 @@
         <th class="num" data-sort="desc">All-play<br>win %</th><th class="num" data-sort="desc">Average<br>score</th>
         <th class="num" data-sort="desc">Luck<br>pts</th><th>Titles</th></tr></thead><tbody>
 {% for r in at.table %}
-<tr{{ r.manager | user_row(user) }}><td>{{ who(r.manager) }}</td><td class="num">{{ r.weeks }}</td>
+<tr{{ r.manager | team }}><td>{{ who(r.manager) }}</td><td class="num">{{ r.weeks }}</td>
   <td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.pts }}</td><td class="num">
   <b>{{ '%.2f' | format(r.per_week) }}</b></td><td class="num">{{ r.mean_pts }}</td>
   <td class="num">{{ r.median_pts }}</td><td class="num">{{ (100 * r.ap_pct) | round(1) }}%</td>
@@ -218,12 +218,12 @@
     </div>
     <div class="lt-all" id="lta-luck" hidden>
       {{ bars(at.ledger | sort(attribute="total", reverse=true), "manager", "total",
-        "League points luck gave or took, every season", fmt="+1", user=user) }}
+        "League points luck gave or took, every season", fmt="+1", pick=true) }}
       <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th>
         {% for s in at.seasons %}<th class="num" data-sort="desc">{{ s }}{% if s == at.current %}<br>so
         far{% endif %}</th>{% endfor %}<th class="num" data-sort="desc">Total</th></tr></thead><tbody>
 {% for r in at.ledger | sort(attribute='total', reverse=true) %}
-<tr{{ r.manager | user_row(user) }}><td>{{ who(r.manager) }}</td>{% for s in at.seasons %}<td class="num">
+<tr{{ r.manager | team }}><td>{{ who(r.manager) }}</td>{% for s in at.seasons %}<td class="num">
   {% if s in r.by_season %}{% set luck = r.by_season[s] %}
   <span class="{{ 'pace-cold' if luck >= 3 else ('pace-hot' if luck <= -3 else 'pace-normal') }}">
     {{- '%+.1f' | format(luck) }}</span>{% else %}&mdash;{% endif %}</td>{% endfor %}<td class="num">
@@ -240,7 +240,7 @@
       <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Record of &darr; against &rarr;</th>
         {% for o in names %}<th class="num" style="font-size:11px;">{{ o }}</th>{% endfor %}</tr></thead><tbody>
 {% for m in names %}
-<tr{{ m | user_row(user) }}><td>{{ m }}</td>
+<tr{{ m | team }}><td>{{ m }}</td>
   {% for o in names %}{% set p = at.h2h[m].get(o) %}<td
   class="num"{{ wash((p.w - p.l) / p.games) if p and p.games and m != o }}>
   {% if m == o %}&middot;{% elif p and p.games %}<span
@@ -305,14 +305,14 @@
     <div class="lt-proj" id="ltp-{{ key }}"{{ '' if loop.first else ' hidden' }}>
       <h3 style="font-size:13px;margin:4px 0;">{{ label }} &mdash; projected final</h3>
       {{ ranges(pj.tables[key], "manager", "low", "expected", "high",
-        "Final league points, with the range four seasons in five fall in (the mark is today)", user=user, now="now") }}
+        "Final league points, with the range four seasons in five fall in (the mark is today)", pick=true, now="now") }}
       <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th data-sort="asc">Manager</th>
         <th class="num" data-sort="desc">Now</th><th class="num" data-sort="desc">Expected<br>final pts</th>
         <th class="num">80% range</th><th class="num" data-sort="asc">Average<br>place</th>
         <th class="num" data-sort="desc">Wins the<br>table</th><th class="num" data-sort="desc">Top 3</th>
         <th class="num" data-sort="desc">Bottom 3</th></tr></thead><tbody>
 {% for r in pj.tables[key] %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.now | fmt0 }}</td><td class="num">
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td><td class="num">{{ r.now | fmt0 }}</td><td class="num">
   <b>{{ r.expected | f1 }}</b></td><td class="num">{{ r.low | f1 }}&ndash;{{ r.high | f1 }}</td>
   <td class="num">{{ r.rank_mean | f1 }}</td><td class="num">{{ r.p_first | pct0 }}</td>
   <td class="num">{{ r.p_top3 | pct0 }}</td><td class="num">{{ r.p_bottom3 | pct0 }}</td></tr>

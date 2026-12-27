@@ -13,71 +13,594 @@
     "M": 5
   },
   "picked_by": "later",
-  "picks": [
-    {
-      "by": "2026-11-05T18:30:00+01:00",
-      "drop": {
-        "expected": 2.1273353072474324,
-        "later": 2.9554289318904767,
-        "name": "Myles Lewis-Skelly",
-        "pos": "D"
+  "picks": {
+    "Building Contrect": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.4946701152601465,
+          "later": 2.786131233105714,
+          "name": "Anthony Elanga",
+          "pos": "F"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 2.19133648554822,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
       },
-      "expected": 4.97878865538127,
-      "gain": {
-        "later": 1.496526315789481,
-        "next": 0.0
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 3.4946701152601465,
+          "later": 2.786131233105714,
+          "name": "Anthony Elanga",
+          "pos": "F"
+        },
+        "expected": 5.188232909892147,
+        "gain": {
+          "later": 0.8521197057649914,
+          "next": 0.18862654670008538
+        },
+        "later": 5.550783220216772,
+        "name": "Mikkel Damsgaard",
+        "pid": "063q8",
+        "pool": "FA",
+        "pos": "M",
+        "team": "BRF",
+        "verdict": "pick up"
       },
-      "later": 6.89,
-      "name": "James Garner",
-      "pid": "04spw",
-      "pool": "WW",
-      "pos": "M",
-      "team": "EVE",
-      "verdict": "one to keep"
-    },
-    {
-      "by": "2026-11-05T18:30:00+01:00",
-      "drop": {
-        "expected": 2.1273353072474324,
-        "later": 2.9554289318904767,
-        "name": "Myles Lewis-Skelly",
-        "pos": "D"
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.4946701152601465,
+          "later": 2.786131233105714,
+          "name": "Anthony Elanga",
+          "pos": "F"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.682755041404917,
+          "next": 0.0
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "one to keep"
+      }
+    ],
+    "Emperors United": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.1273353072474324,
+          "later": 2.9554289318904767,
+          "name": "Myles Lewis-Skelly",
+          "pos": "D"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 1.496526315789481,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
       },
-      "expected": 5.428110505008123,
-      "gain": {
-        "later": 0.8822813571943868,
-        "next": 0.0
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.1273353072474324,
+          "later": 2.9554289318904767,
+          "name": "Myles Lewis-Skelly",
+          "pos": "D"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.8822813571943868,
+          "next": 0.0
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "one to keep"
       },
-      "later": 6.275755041404916,
-      "name": "Jarrad Branthwaite",
-      "pid": "05l27",
-      "pool": "WW",
-      "pos": "D",
-      "team": "EVE",
-      "verdict": "one to keep"
-    },
-    {
-      "by": "2026-11-04T18:30:00+01:00",
-      "drop": {
-        "expected": 2.1273353072474324,
-        "later": 2.9554289318904767,
-        "name": "Myles Lewis-Skelly",
-        "pos": "D"
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 2.1273353072474324,
+          "later": 2.9554289318904767,
+          "name": "Myles Lewis-Skelly",
+          "pos": "D"
+        },
+        "expected": 6.098156636784286,
+        "gain": {
+          "later": 0.5505263157894689,
+          "next": 0.40169115810394374
+        },
+        "later": 5.943999999999999,
+        "name": "David Affengruber",
+        "pid": "0794f",
+        "pool": "FA",
+        "pos": "D",
+        "team": "FUL",
+        "verdict": "pick up"
+      }
+    ],
+    "Feviquick 11": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 4.282973817833758,
+          "later": 4.036894736842106,
+          "name": "Dominic Solanke",
+          "pos": "F"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 0.6992631578947481,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
       },
-      "expected": 6.098156636784286,
-      "gain": {
-        "later": 0.5505263157894689,
-        "next": 0.40169115810394374
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 4.282973817833758,
+          "later": 4.036894736842106,
+          "name": "Dominic Solanke",
+          "pos": "F"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.08501819929965393,
+          "next": 0.3768973125000201
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "next week only"
       },
-      "later": 5.943999999999999,
-      "name": "David Affengruber",
-      "pid": "0794f",
-      "pool": "FA",
-      "pos": "D",
-      "team": "FUL",
-      "verdict": "pick up"
-    }
-  ],
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 4.282973817833758,
+          "later": 4.036894736842106,
+          "name": "Dominic Solanke",
+          "pos": "F"
+        },
+        "expected": 6.609855850364197,
+        "gain": {
+          "later": 0.0,
+          "next": 1.5586426578560832
+        },
+        "later": 4.6147023708411945,
+        "name": "Milan van Ewijk",
+        "pid": "076d0",
+        "pool": "FA",
+        "pos": "D",
+        "team": "COV",
+        "verdict": "next week only"
+      }
+    ],
+    "Goal Digger's XI": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.9415073953410618,
+          "later": 2.0115,
+          "name": "Dejan Kulusevski",
+          "pos": "M"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 0.40223156708402996,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 3.9415073953410618,
+          "later": 2.0115,
+          "name": "Dejan Kulusevski",
+          "pos": "M"
+        },
+        "expected": 6.609855850364197,
+        "gain": {
+          "later": 0.0,
+          "next": 1.2766976968463695
+        },
+        "later": 4.6147023708411945,
+        "name": "Milan van Ewijk",
+        "pid": "076d0",
+        "pool": "FA",
+        "pos": "D",
+        "team": "COV",
+        "verdict": "next week only"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 3.9415073953410618,
+          "later": 2.0115,
+          "name": "Dejan Kulusevski",
+          "pos": "M"
+        },
+        "expected": 6.098156636784286,
+        "gain": {
+          "later": 0.0,
+          "next": 0.7649984832664671
+        },
+        "later": 5.943999999999999,
+        "name": "David Affengruber",
+        "pid": "0794f",
+        "pool": "FA",
+        "pos": "D",
+        "team": "FUL",
+        "verdict": "next week only"
+      }
+    ],
+    "Grey Wardens": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.654896139821499,
+          "later": 2.500157894736842,
+          "name": "Aaron Hickey",
+          "pos": "D"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 1.0165000000000077,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.654896139821499,
+          "later": 2.500157894736842,
+          "name": "Aaron Hickey",
+          "pos": "D"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.4022550414049135,
+          "next": 0.0
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 2.654896139821499,
+          "later": 2.500157894736842,
+          "name": "Aaron Hickey",
+          "pos": "D"
+        },
+        "expected": 6.609855850364197,
+        "gain": {
+          "later": 0.0,
+          "next": 0.5051721654886308
+        },
+        "later": 4.6147023708411945,
+        "name": "Milan van Ewijk",
+        "pid": "076d0",
+        "pool": "FA",
+        "pos": "D",
+        "team": "COV",
+        "verdict": "next week only"
+      }
+    ],
+    "Masters xi": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.273555853490841,
+          "later": 1.9099999999999997,
+          "name": "Leon Goretzka",
+          "pos": "M"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 1.0597544878017118,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.273555853490841,
+          "later": 1.9099999999999997,
+          "name": "Leon Goretzka",
+          "pos": "M"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.4455095292066318,
+          "next": 0.06308898051348422
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 3.273555853490841,
+          "later": 1.9099999999999997,
+          "name": "Leon Goretzka",
+          "pos": "M"
+        },
+        "expected": 6.098156636784286,
+        "gain": {
+          "later": 0.11375448780171382,
+          "next": 0.733135112289645
+        },
+        "later": 5.943999999999999,
+        "name": "David Affengruber",
+        "pid": "0794f",
+        "pool": "FA",
+        "pos": "D",
+        "team": "FUL",
+        "verdict": "pick up"
+      }
+    ],
+    "Pontifex \u269c\ufe0f": [],
+    "Red Pichu1117": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.6478523669333187,
+          "later": 2.1692865022784558,
+          "name": "Marco Palestra",
+          "pos": "D"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 1.870004239885617,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.6478523669333187,
+          "later": 2.1692865022784558,
+          "name": "Marco Palestra",
+          "pos": "D"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 1.255759281290537,
+          "next": 0.4170197725688922
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "pick up"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 2.6478523669333187,
+          "later": 2.1692865022784558,
+          "name": "Marco Palestra",
+          "pos": "D"
+        },
+        "expected": 6.098156636784286,
+        "gain": {
+          "later": 0.924004239885619,
+          "next": 1.087065904345053
+        },
+        "later": 5.943999999999999,
+        "name": "David Affengruber",
+        "pid": "0794f",
+        "pool": "FA",
+        "pos": "D",
+        "team": "FUL",
+        "verdict": "pick up"
+      }
+    ],
+    "Sutta_Vada_London": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.2538893929605446,
+          "later": 2.880083085283419,
+          "name": "Eberechi Eze",
+          "pos": "M"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 1.354473684210518,
+          "next": 0.0
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "one to keep"
+      },
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 2.2538893929605446,
+          "later": 2.880083085283419,
+          "name": "Eberechi Eze",
+          "pos": "M"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.7402287256154381,
+          "next": 0.3963310273067293
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "pick up"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 2.2538893929605446,
+          "later": 2.880083085283419,
+          "name": "Eberechi Eze",
+          "pos": "M"
+        },
+        "expected": 6.098156636784286,
+        "gain": {
+          "later": 0.4084736842105201,
+          "next": 1.0663771590829043
+        },
+        "later": 5.943999999999999,
+        "name": "David Affengruber",
+        "pid": "0794f",
+        "pool": "FA",
+        "pos": "D",
+        "team": "FUL",
+        "verdict": "pick up"
+      }
+    ],
+    "TrustTheProcessFC": [
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.750221969497469,
+          "later": 2.834903489974659,
+          "name": "Jean-Philippe Mateta",
+          "pos": "F"
+        },
+        "expected": 4.97878865538127,
+        "gain": {
+          "later": 1.331000000000003,
+          "next": 0.436126139155931
+        },
+        "later": 6.89,
+        "name": "James Garner",
+        "pid": "04spw",
+        "pool": "WW",
+        "pos": "M",
+        "team": "EVE",
+        "verdict": "pick up"
+      },
+      {
+        "by": "2026-11-05T18:30:00+01:00",
+        "drop": {
+          "expected": 3.750221969497469,
+          "later": 2.834903489974659,
+          "name": "Jean-Philippe Mateta",
+          "pos": "F"
+        },
+        "expected": 5.428110505008123,
+        "gain": {
+          "later": 0.35253464074553165,
+          "next": 0.13714517535002813
+        },
+        "later": 6.275755041404916,
+        "name": "Jarrad Branthwaite",
+        "pid": "05l27",
+        "pool": "WW",
+        "pos": "D",
+        "team": "EVE",
+        "verdict": "pick up"
+      },
+      {
+        "by": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "expected": 3.750221969497469,
+          "later": 2.834903489974659,
+          "name": "Jean-Philippe Mateta",
+          "pos": "F"
+        },
+        "expected": 6.098156636784286,
+        "gain": {
+          "later": 0.020779599340613686,
+          "next": 0.8071913071261889
+        },
+        "later": 5.943999999999999,
+        "name": "David Affengruber",
+        "pid": "0794f",
+        "pool": "FA",
+        "pos": "D",
+        "team": "FUL",
+        "verdict": "next week only"
+      }
+    ]
+  },
   "play_chance": [
     {
       "appearances": 0,
@@ -124,7 +647,18 @@
         "gp": 8,
         "last3_fpg": 6.75,
         "later": 4.6147023708411945,
-        "lift": 0.9133903716838603,
+        "lift": {
+          "Building Contrect": 0.8816858751314172,
+          "Emperors United": 0.9133903716838603,
+          "Feviquick 11": 1.5586426578560832,
+          "Goal Digger's XI": 1.2766976968463695,
+          "Grey Wardens": 0.5051721654886308,
+          "Masters xi": 1.2448343258695616,
+          "Pontifex \u269c\ufe0f": 0.08569859720670081,
+          "Red Pichu1117": 1.5987651179249553,
+          "Sutta_Vada_London": 1.5780763726628066,
+          "TrustTheProcessFC": 1.3188905207061055
+        },
         "name": "Milan van Ewijk",
         "p_plays": 0.8906020558002937,
         "pid": "076d0",
@@ -142,7 +676,18 @@
         "gp": 6,
         "last3_fpg": 10.666666666666666,
         "later": 5.943999999999999,
-        "lift": 0.40169115810394374,
+        "lift": {
+          "Building Contrect": 0.3699866615515077,
+          "Emperors United": 0.40169115810394374,
+          "Feviquick 11": 1.046943444276181,
+          "Goal Digger's XI": 0.7649984832664671,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.733135112289645,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 1.087065904345053,
+          "Sutta_Vada_London": 1.0663771590829043,
+          "TrustTheProcessFC": 0.8071913071261889
+        },
         "name": "David Affengruber",
         "p_plays": 0.8906020558002937,
         "pid": "0794f",
@@ -160,7 +705,18 @@
         "gp": 9,
         "last3_fpg": 3.1666666666666665,
         "later": 5.744342105263158,
-        "lift": 0.16775565112914137,
+        "lift": {
+          "Building Contrect": 0.13605115457670536,
+          "Emperors United": 0.16775565112914137,
+          "Feviquick 11": 0.8130079373013785,
+          "Goal Digger's XI": 0.5310629762916648,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.49919960531484264,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.8531303973702506,
+          "Sutta_Vada_London": 0.832441652108102,
+          "TrustTheProcessFC": 0.5732558001513866
+        },
         "name": "Chris Richards",
         "p_plays": 0.8906020558002937,
         "pid": "0635j",
@@ -178,7 +734,18 @@
         "gp": 9,
         "last3_fpg": 2.4166666666666665,
         "later": 4.743,
-        "lift": 0.043849070040621996,
+        "lift": {
+          "Building Contrect": 0.012144573488185983,
+          "Emperors United": 0.043849070040621996,
+          "Feviquick 11": 0.6891013562128592,
+          "Goal Digger's XI": 0.4071563952031454,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.37529302422632327,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.7292238162817313,
+          "Sutta_Vada_London": 0.7085350710195826,
+          "TrustTheProcessFC": 0.4493492190628672
+        },
         "name": "Dara O'Shea",
         "p_plays": 0.8906020558002937,
         "pid": "04gpx",
@@ -196,7 +763,18 @@
         "gp": 8,
         "last3_fpg": 11.25,
         "later": 6.275755041404916,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.3768973125000201,
+          "Goal Digger's XI": 0.09495235149029213,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.06308898051348422,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.4170197725688922,
+          "Sutta_Vada_London": 0.3963310273067293,
+          "TrustTheProcessFC": 0.13714517535002813
+        },
         "name": "Jarrad Branthwaite",
         "p_plays": 0.6155378486055777,
         "pid": "05l27",
@@ -214,7 +792,18 @@
         "gp": 8,
         "last3_fpg": 10.0,
         "later": 4.05977349615622,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.06907559487017068,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.10919805493904278,
+          "Sutta_Vada_London": 0.08850930967689408,
+          "TrustTheProcessFC": 0.0
+        },
         "name": "Levi Colwill",
         "p_plays": 0.8906020558002937,
         "pid": "062p5",
@@ -234,7 +823,18 @@
         "gp": 9,
         "last3_fpg": 6.333333333333333,
         "later": 4.709,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.40434161807982605
+        },
         "name": "Brandon Thomas-Asante",
         "p_plays": 0.8906020558002937,
         "pid": "076db",
@@ -252,7 +852,18 @@
         "gp": 8,
         "last3_fpg": 4.666666666666667,
         "later": 2.8926107156545737,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
         "name": "Alysson",
         "p_plays": 0.8906020558002937,
         "pid": "072j3",
@@ -270,7 +881,18 @@
         "gp": 7,
         "last3_fpg": 5.333333333333333,
         "later": 4.215539359617995,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
         "name": "Zian Flemming",
         "p_plays": 0.8906020558002937,
         "pid": "06uzo",
@@ -288,7 +910,18 @@
         "gp": 5,
         "last3_fpg": 1.5,
         "later": 3.4707947979474065,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
         "name": "Sidiki Cherif",
         "p_plays": 0.8906020558002937,
         "pid": "078wn",
@@ -306,7 +939,18 @@
         "gp": 8,
         "last3_fpg": 2.25,
         "later": 4.836472634141638,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
         "name": "Noah Okafor",
         "p_plays": 0.6155378486055777,
         "pid": "070cj",
@@ -326,7 +970,18 @@
         "gp": 9,
         "last3_fpg": 6.666666666666667,
         "later": 4.59,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.29686735193343594,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.24526052261738585,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.28538298268625795,
+          "Sutta_Vada_London": 0.26469423742410925,
+          "TrustTheProcessFC": 0.7538111989001663
+        },
         "name": "Xaver Schlager",
         "p_plays": 0.8906020558002937,
         "pid": "0785g",
@@ -344,7 +999,18 @@
         "gp": 8,
         "last3_fpg": 2.1666666666666665,
         "later": 5.550783220216772,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.18862654670008538,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.1370197173840353,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.1771421774529074,
+          "Sutta_Vada_London": 0.1564534321907587,
+          "TrustTheProcessFC": 0.6455703936668158
+        },
         "name": "Mikkel Damsgaard",
         "p_plays": 0.8906020558002937,
         "pid": "063q8",
@@ -362,7 +1028,18 @@
         "gp": 9,
         "last3_fpg": 2.8333333333333335,
         "later": 4.794,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.07421683798335721,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.02261000866731422,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.06273246873618632,
+          "Sutta_Vada_London": 0.04204372347403762,
+          "TrustTheProcessFC": 0.5311606849500805
+        },
         "name": "Regan Slater",
         "p_plays": 0.8906020558002937,
         "pid": "05o2p",
@@ -380,7 +1057,18 @@
         "gp": 9,
         "last3_fpg": 3.0,
         "later": 4.871907894736841,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.06096924764686662,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.00936241833082363,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.04948487839969573,
+          "Sutta_Vada_London": 0.02879613313754703,
+          "TrustTheProcessFC": 0.5179130946135899
+        },
         "name": "Noah Sadiki",
         "p_plays": 0.8906020558002937,
         "pid": "06y59",
@@ -398,7 +1086,18 @@
         "gp": 9,
         "last3_fpg": 5.333333333333333,
         "later": 5.079868421052631,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.02823962209620845,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.01675525284903756,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.48518346906293175
+        },
         "name": "Alexis Mac Allister",
         "p_plays": 0.8906020558002937,
         "pid": "0522h",
@@ -416,7 +1115,18 @@
         "gp": 9,
         "last3_fpg": 3.6666666666666665,
         "later": 6.89,
-        "lift": 0.0,
+        "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.436126139155931
+        },
         "name": "James Garner",
         "p_plays": 0.8906020558002937,
         "pid": "04spw",
@@ -427,6 +1137,5 @@
       }
     ]
   },
-  "team": "Emperors United",
   "wire_date": "2026-11-03"
 }

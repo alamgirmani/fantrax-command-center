@@ -42,10 +42,15 @@ def _having(rows: Rows, *paths: str) -> list[Mapping[str, Any]]:
     return [r for r in rows if all(field(r, p) is not None for p in paths)]
 
 
-def _row(name: Any, user: str | None, track: str, value: str, tip: str) -> str:
-    mine = " me" if user is not None and name == user else ""
+def team(name: Any) -> str:
+    """The mark of what belongs to a manager's team: templates/page.js makes it stand out for whoever has chosen it."""
+    return Markup(f' data-mgr="{escape(name)}"') if name else Markup("")
+
+
+def _row(name: Any, pick: bool, track: str, value: str, tip: str) -> str:
+    mark = team(name) if pick else ""
     return (
-        f'<div class="ch-row{mine}" data-tip="{escape(tip)}"><span class="ch-name">{escape(name)}</span>'
+        f'<div class="ch-row"{mark} data-tip="{escape(tip)}"><span class="ch-name">{escape(name)}</span>'
         f'<span class="ch-track">{track}</span><span class="ch-value">{escape(value)}</span></div>'
     )
 
@@ -63,10 +68,11 @@ def _key(names: Sequence[str]) -> str:
 
 
 def bars(
-    rows: Rows, name: str, value: str, title: str, fmt: str = "1", user: str | None = None, tip: str | None = None
+    rows: Rows, name: str, value: str, title: str, fmt: str = "1", pick: bool = False, tip: str | None = None
 ) -> Markup:
-    """One bar a row from a shared zero; below zero it runs the other way in the other colour. With `user`, that row
-    keeps the colour and the others step back. `tip` is a field with the words to show for a row."""
+    """One bar a row from a shared zero; below zero it runs the other way in the other colour. With `pick` the
+    rows are managers: the one whose team is chosen keeps the colour and the others step back. `tip` is a field with
+    the words to show for a row."""
     kept, show = _having(rows, value), FORMATS[fmt]
     if not kept:
         return Markup("")
@@ -80,8 +86,8 @@ def bars(
         if low < 0:
             track += f'<i class="ch-zero" style="left:{-low / span * 100:.1f}%"></i>'
         words = field(r, tip) if tip else None
-        out.append(_row(field(r, name), user, track, show(v), words or f"{field(r, name)}: {show(v)}"))
-    return _box("ch-bars" + (" pick" if user is not None else ""), title, "".join(out))
+        out.append(_row(field(r, name), pick, track, show(v), words or f"{field(r, name)}: {show(v)}"))
+    return _box("ch-bars" + (" pick" if pick else ""), title, "".join(out))
 
 
 def _scale(values: Sequence[float]) -> Callable[[Any], float]:
@@ -99,7 +105,7 @@ def ranges(
     high: str,
     title: str,
     fmt: str = "0",
-    user: str | None = None,
+    pick: bool = False,
     now: str | None = None,
     likely: tuple[str, str] | None = None,
 ) -> Markup:
@@ -124,7 +130,7 @@ def ranges(
         if now:
             track += f'<i class="ch-now" style="left:{at(field(r, now)):.1f}%"></i>'
             tip += f"; {show(field(r, now))} now"
-        out.append(_row(who, user, track, show(m), tip))
+        out.append(_row(who, pick, track, show(m), tip))
     return _box("ch-ranges", title, "".join(out))
 
 
@@ -147,7 +153,9 @@ def pairs(
         tip = f"{field(r, name)}: {names[0]} {show(a)}, {names[1]} {show(b)}"
         gap = a - b if lead else b - a
         out.append(
-            _row(field(r, name), None, track, ("-" if gap < 0 and show(-gap) != show(0) else "+") + show(abs(gap)), tip)
+            _row(
+                field(r, name), False, track, ("-" if gap < 0 and show(-gap) != show(0) else "+") + show(abs(gap)), tip
+            )
         )
     return _box("ch-pairs", title, "".join(out), _key(names))
 
@@ -165,7 +173,7 @@ def shares(rows: Rows, name: str, parts: Sequence[tuple[str, str]], title: str) 
             if v > 0
         )
         out.append(
-            _row(field(r, name), None, split, "", f"{field(r, name)}: " + ", ".join(f"{n} {v:.0%}" for v, n in told))
+            _row(field(r, name), False, split, "", f"{field(r, name)}: " + ", ".join(f"{n} {v:.0%}" for v, n in told))
         )
     return _box("ch-shares", title, "".join(out), _key([n for _, n in parts]))
 
@@ -223,19 +231,21 @@ def _line(axes: _Axes, s: Mapping[str, Any], look: str, fmt: str, xname: str) ->
     return f'<polyline class="ch-line {look}" points="{path}"/>{dots}'
 
 
-def lines(series: Rows, xname: str, yname: str, title: str, fmt: str = "0", user: str | None = None) -> Markup:
-    """{name, points: [(x, y), ...]} drawn as lines. With `user`, theirs is in colour and the rest are grey, told
-    apart by pointing at them; without, up to three lines each have a colour and a key."""
-    drawn = sorted((s for s in series if s["points"]), key=lambda s: s["name"] == user)  # theirs last, so on top
+def lines(series: Rows, xname: str, yname: str, title: str, fmt: str = "0", pick: bool = False) -> Markup:
+    """{name, points: [(x, y), ...]} drawn as lines. With `pick` the lines are managers': the one whose team is
+    chosen is in colour and the rest are grey, told apart by pointing at them; without, up to three lines each have a
+    colour and a key."""
+    drawn = [s for s in series if s["points"]]
     if not drawn:
         return Markup("")
     axes = _Axes(*zip(*chain.from_iterable(s["points"] for s in drawn), strict=True))
     grid = axes.grid("0", fmt, xname, yname)
-    if user is None:
+    if not pick:
         inside = "".join(_line(axes, s, f"ch-l{k}", fmt, xname) for k, s in enumerate(drawn, 1))
         return _drawing("ch-lines", title, grid + inside, _key([s["name"] for s in drawn]))
-    inside = "".join(_line(axes, s, ("ch-rest", "ch-mine")[s["name"] == user], fmt, xname) for s in drawn)
-    return _drawing("ch-lines pick", title, grid + inside, _key([user, "everybody else"]))
+    inside = "".join(f"<g{team(s['name'])}>{_line(axes, s, 'ch-rest', fmt, xname)}</g>" for s in drawn)
+    key = '<span><i class="ch-s1"></i><b data-viewer-name></b></span><span><i class="ch-s2"></i>everybody else</span>'
+    return _drawing("ch-lines pick", title, grid + inside, f'<p class="ch-key" data-for="*" hidden>{key}</p>')
 
 
 def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
@@ -272,8 +282,8 @@ def _spot(at: tuple[float, float, str], height: float, tip: str, mine: str) -> t
     x, y, who = at
     where = f'x="{x - 16:.1f}" text-anchor="end"' if x + 7 * len(who) > PLOT[1] else f'x="{x:.1f}"'
     return (
-        f'<text class="ch-who{mine}" {where} y="{height:.1f}">{escape(who)}</text>',
-        f'<circle class="ch-spot{mine}" cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>',
+        f'<text class="ch-who"{mine} {where} y="{height:.1f}">{escape(who)}</text>',
+        f'<circle class="ch-spot"{mine} cx="{x - 8:.1f}" cy="{y - 4:.1f}" r="5" data-tip="{escape(tip)}"/>',
     )
 
 
@@ -286,12 +296,12 @@ def scatter(
     yname: str,
     title: str,
     fmt: tuple[str, str] = ("1", "1"),
-    user: str | None = None,
+    pick: bool = False,
     middle: tuple[float, float] | None = None,
     corners: Sequence[str] = (),
 ) -> Markup:
     """A named dot a row. `middle` draws the two lines that split the plot, and `corners` names its quarters: top left,
-    top right, bottom left, bottom right."""
+    top right, bottom left, bottom right. With `pick` the dots are managers, as in `bars`."""
     kept = _having(rows, x, y)
     if not kept:
         return Markup("")
@@ -301,9 +311,9 @@ def scatter(
     heights, drawn = _apart(spots), []
     for r, at in zip(kept, spots, strict=True):
         tip = f"{at[2]}: {xname} {FORMATS[fmt[0]](field(r, x))}, {yname} {FORMATS[fmt[1]](field(r, y))}"
-        drawn.append(_spot(at, heights[at[2]], tip, " me" if at[2] == user else ""))
+        drawn.append(_spot(at, heights[at[2]], tip, team(at[2]) if pick else ""))
     out += "".join(chain(*zip(*drawn, strict=True)))  # every name, then every dot, so no name hides a dot
-    return _drawing("ch-scatter" + (" pick" if user is not None else ""), title, out)
+    return _drawing("ch-scatter" + (" pick" if pick else ""), title, out)
 
 
 def wash(value: float | None, most: float = 1.0) -> Markup:

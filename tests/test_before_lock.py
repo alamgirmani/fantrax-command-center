@@ -118,8 +118,8 @@ def test_bids_need_the_file_only_this_computer_has(tmp_path, season):
     assert not loaders.show_bids(tmp_path / "show_bids")
     (tmp_path / "show_bids").touch()
     assert loaders.show_bids(tmp_path / "show_bids")
-    assert bl.board(season)["bids"] is None
-    assert bl.board(season, show_bids=True)["bids"]["bid"] >= 1
+    assert all(card["bids"] is None for card in bl.board(season).values())
+    assert all(card["bids"]["bid"] >= 1 for card in bl.board(season, show_bids=True).values())
 
 
 def test_the_start_of_a_gameweek_comes_from_the_newest_league_info(tmp_path):
@@ -138,7 +138,7 @@ def test_no_card_when_the_rosters_are_for_another_gameweek(season, monkeypatch):
 
 def test_no_swaps_from_a_lineup_older_than_the_ownership(season):
     real = wb.compute(season.state, season.league, season.expectations)
-    assert bl._lineup({**real, "wire_file": "players_2027-01-01.csv"}, {}) is None
+    assert bl._lineup({**real, "wire_file": "players_2027-01-01.csv"}, season.league.managers[0], {}) is None
 
 
 def _html(**lock):
@@ -172,6 +172,6 @@ def test_the_card_leads_the_page_and_the_public_one_has_no_bids(season, board_da
     from kbp.render.tabs import next_opponent
 
     html = next_opponent.build_page(season, board_data)
-    assert board_data["before_lock"]["bids"] is None
+    assert all(card["bids"] is None for card in board_data["before_lock"].values())
     assert "Suggested bid" not in html and "About the bid" not in html
     assert html.index("Do this before lock") < html.index(">Win chance<")

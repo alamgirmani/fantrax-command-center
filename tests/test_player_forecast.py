@@ -132,6 +132,14 @@ def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
             .querySelectorAll('tbody tr[data-pos]:not([hidden])').length"""
         assert page.evaluate(shown) == len(rows)
         first = page.locator(".players-pick").first
+        turn = """who => { document.documentElement.dataset.viewer = who; document.dispatchEvent(new Event('viewer'));
+            document.querySelectorAll('[data-for="*"]').forEach(e => { e.hidden = !who; }); }"""
+        listed = shown.replace("[0]", "[1]")
+        everybody = page.evaluate(
+            listed
+        )  # the second table opens on yours, which is everybody's until a team is chosen
+        page.evaluate(turn, user)
+        assert 0 < page.evaluate(listed) < everybody and page.evaluate(shown) == len(rows)
         first.locator("[data-who=mine]").click()
         assert page.evaluate(shown) == sum(r["owner"] == user for r in rows)
         first.locator("[data-pos=D]").click()

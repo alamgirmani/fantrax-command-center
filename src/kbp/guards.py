@@ -216,6 +216,10 @@ FULL_FROM = (
 )
 
 
+_TITLE = re.compile(r"<h2>(.*?)</h2>", re.DOTALL)
+_FOR_ONE = re.compile(r'<div data-for="([^"]*)" hidden>(.*?)</div><!--/for-->', re.DOTALL)
+
+
 def may_wait(through_gw: int, season_gws: int) -> bool:
     """Whether a card may say what it waits for instead of being drawn: early in a season, and once it is over."""
     return through_gw < FULL_FROM or through_gw >= season_gws
@@ -233,6 +237,18 @@ def _regression_ok(html: str, log: Log) -> bool:
             log(f"FAIL (regression guard): found forbidden string {forbidden!r} -- {note}")
             ok = False
     return ok
+
+
+def titles_seen(html: str) -> Counter[str]:
+    """How often each card title is met by whoever meets it most. The blocks for one manager (templates/viewer.html.j2)
+    are never on the screen together, so each viewer meets the shared cards and their own."""
+    own: dict[str, list[str]] = {}
+    for viewer, block in _FOR_ONE.findall(html):
+        own.setdefault(viewer, []).extend(_TITLE.findall(block))
+    shared, most = Counter(_TITLE.findall(_FOR_ONE.sub("", html))), Counter[str]()
+    for titles in own.values() or [[]]:
+        most |= shared + Counter(titles)
+    return most
 
 
 def _missing(seen: Collection[str], waiting: Collection[str]) -> list[str]:
@@ -263,7 +279,7 @@ def check_guards(html: str, log: Log = print, waits: bool = False) -> bool:
     fix is protected here so it can't come back unnoticed. With `waits` (see `may_wait`) a card may be named as still to
     come instead."""
     waiting = _waiting(html) if waits else set()
-    seen = Counter(re.findall(r"<h2>(.*?)</h2>", html, re.DOTALL))
+    seen = titles_seen(html)
     regression_ok = _regression_ok(html, log)
     titles_ok = _titles_ok(seen, waiting, log)
     ok = regression_ok and titles_ok
