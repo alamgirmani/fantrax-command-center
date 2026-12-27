@@ -44,16 +44,15 @@ function drawChips(all, shown, narrowed) {
   );
 }
 
-// [heading, the cell of a player]; a heading with # is a column of numbers.
+// [heading, the cell of a player, a note under the heading]; a heading with # is a column of numbers.
 function columns() {
-  const later = PLAN.picks.filter(n => n > picks());
   const toKnow = x => [everyTime(x.v, x.now), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
     ['Phase', x => phaseOf(x.v)],
     ['#Likeliest', x => pill(x.v, x.now)],
     ['#Now', x => pill(x.v, goingPrice(x.p))],
     ['#Went for', x => went(x.p.id) || DASH],
-    ...later.map(n => [`#Pick ${n}`, x => pill(x.v, namedAt(x.p, n))]),
+    ...ahead().map(([name, n]) => [`#${name}`, x => pill(x.v, namedAt(x.p, n)), n === PLAN.late ? '' : `pick ${n}`]),
     ['Worth up to', x => ladder(x.v, x.now)],
     ['#Points a week', x => gives(x.p).toFixed(1)],
     ['#Flop risk', x => share(x.v.flop)],
@@ -84,8 +83,9 @@ function guideRow(x, cols) {
 function guideTable(rows) {
   if (!rows.length) return '<p class="meta">Nobody like that is left.</p>';
   const cols = columns();
-  const heads = html(['', 'Player', ...cols.map(([head]) => head)], h => {
-    return `<th data-head="${h}"${only(h[0] === '#', ' class="num"')}>${h.replace('#', '')}</th>`;
+  const heads = html([[''], ['Player'], ...cols], ([h, , note]) => {
+    const under = only(note, `<br><span class="meta">${note}</span>`);
+    return `<th data-head="${h}"${only(h[0] === '#', ' class="num"')}>${h.replace('#', '')}${under}</th>`;
   });
   const body = html(rows, x => guideRow(x, cols));
   return `<table class="data-table"><thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table>`;

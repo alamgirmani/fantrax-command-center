@@ -28,7 +28,7 @@ NOW = """d => {
   sell();
   [drawSquads, drawTips, drawIdeas, drawGuide] = whole;
   const sale = STATE.log[0];
-  return {...told, room, doing: whereWeAre(), recorded: [sale.id, sale.winner, sale.price], known: !!v,
+  return {...told, room, doing: whereWeAre(), ahead: ahead(), recorded: [sale.id, sale.winner, sale.price], known: !!v,
     week: gives({id: d.pid}), miss: misses({id: d.pid})};
 }"""
 LIKELY = """() => { fresh(); const at = coming();
@@ -57,6 +57,7 @@ def played(page_boards, lg):
         page = p.chromium.launch().new_page(viewport={"width": 1400, "height": 900})
         page.set_content(html)
         likely, ideas = page.evaluate(LIKELY), page.evaluate(IDEAS)
+        turns = page.evaluate("ahead()")
         # everybody at the position he was sold at: some have moved line since
         page.evaluate(
             "ps => ps.forEach(d => { if (STATE.pool[d.pid]) STATE.pool[d.pid].pos = d.pos; })",
@@ -84,6 +85,7 @@ def played(page_boards, lg):
         "told": told,
         "squads": squads,
         "likely": likely,
+        "ahead": turns,
         "ideas": ideas,
         "seen": seen,
         "capped": capped,
@@ -116,6 +118,17 @@ def test_the_page_says_what_the_room_is_doing_by_the_money_gone(played):
         said.append(next(s["name"] for s in stages if gone < s["until"]))
         assert f"The room is {said[-1]}</b>, {int(gone * 100 + 0.5)}% of its money gone" in t["doing"], d["name"]
     assert len(set(said)) == len(stages)
+
+
+def test_later_prices_are_told_for_the_turns_of_the_auction(played):
+    """Before the first sale, the picks by which past auctions had spent so much; they pass as the money goes."""
+    coach = played["coach"]
+    total = coach["total"]
+    gone = np.interp(np.arange(1, total + 1) / total, *coach["going"]["spent"])
+    turns = [int(np.argmax(gone >= s["until"])) + 1 for s in coach["stages"][:2]]
+    assert played["ahead"] == [["Splurge ends", turns[0]], ["Bargains start", turns[1]], ["Pick 120", 120]]
+    names = [[name for name, _ in t["ahead"]] for t in played["told"]]
+    assert ["Bargains start", "Pick 120"] in names and ["Pick 120"] in names and names[-1] == []
 
 
 def test_the_price_list_before_the_first_sale_is_the_one_of_the_auction_tab(played, page_boards):

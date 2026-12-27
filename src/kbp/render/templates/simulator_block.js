@@ -20,10 +20,17 @@ function ownBuys(id) {
   const buys = PLAN.bought[id];
   if (!buys) return '<span class="meta">Not bought before.</span>';
   const one = ({ season, bid, level: key, gave }) => {
-    const price = `<span class="lv lv-${key || 'note'}" title="${PLAN.levels[key] || 'No record then'}">${usd(bid)}</span>`;
+    const title = PLAN.levels[key] || 'No record then';
+    const price = `<span class="lv lv-${key || 'note'}" title="${title}">${usd(bid)}</span>`;
     return `${season} ${price}${only(gave !== null, ` gave ${gave && gave.toFixed(1)}`)}`;
   };
   return `<span class="meta">Past buys, points a week:</span> ${buys.map(one).join(', ')}`;
+}
+
+// What he should go for if he is named at a later moment; nothing where nobody as dear has been named so late.
+function laterPrice(p, name, n) {
+  const price = namedAt(p, n);
+  return only(price !== null, `${name}${only(n !== PLAN.late, ` (pick ${n})`)}: ${usd(price)}. `);
 }
 
 // What the price is, for somebody with a record and for somebody without.
@@ -38,7 +45,7 @@ function pricesOf(p, v) {
   const range = only(PLAN.going, ` <span class="meta" title="${title}">half land at ${between(now)}</span>`);
   return [
     `<p>${good} &nbsp;Should go for <b class="big">${usd(now)}</b>${range}</p>`,
-    `<p class="meta">30 picks on ${usd(goingPrice(p, 30))}</p><p id="verdict"></p>`,
+    `<p class="meta">${html(ahead(), ([name, n]) => laterPrice(p, name, n))}</p><p id="verdict"></p>`,
   ].join('');
 }
 function known(p, v) {

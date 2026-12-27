@@ -132,3 +132,18 @@ function coming() {
   }
   return Object.fromEntries(list.map((p, i) => [p.id, turn(i, (low + high) / 2)]));
 }
+
+// The first pick by which so much of the room's money is gone, going from here as in past auctions; null once it is.
+function pickAt(share) {
+  if (gone() >= share) return null;
+  for (let n = picks() + 1; n <= PLAN.total; n++) if (goneBy(n / PLAN.total) >= share) return n;
+  return null;
+}
+const bargainsStart = () => pickAt(PLAN.stages[1].until);
+// The moments still to come that later prices are told for: [what happens, the pick to expect it at].
+const ahead = () =>
+  [
+    ['Splurge ends', pickAt(PLAN.stages[0].until)],
+    ['Bargains start', bargainsStart()],
+    [`Pick ${PLAN.late}`, PLAN.late > picks() ? PLAN.late : null],
+  ].filter(([, pick]) => pick);

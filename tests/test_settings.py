@@ -67,7 +67,7 @@ SETTINGS = {  # row: the numbers of its Value column
     "15": [auction_grades.IDLE],
     "16": [auction_market.FLOP],
     "16a": [auction_grades.LOW],
-    "18": draft_room.PICKS,
+    "18": [100 * auction_going.RESTART, 100 * auction_stages.CHOOSY, draft_room.LATE],
     "19": [auction_going.REACH],
     "20": [auction_going.HOLD],
     "20a": [auction_paid.HOLD],

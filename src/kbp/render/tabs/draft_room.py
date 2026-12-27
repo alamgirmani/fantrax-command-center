@@ -10,7 +10,7 @@ from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
 
-PICKS = (10, 60, 120)  # the later picks the guide gives prices for
+LATE = 120  # the pick the guide gives prices for beside the turns of the auction (auction_stages)
 GRADES = {  # the colour of each grade and what it says
     "steady": ("right", f"{auction_grades.STEADY:.0f} points a week or more in every full season"),
     "fair": ("doubt", f"{auction_grades.FAIR} points a week or more on average"),
@@ -46,7 +46,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
         "players": graded,
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
-        "picks": PICKS,
+        "late": LATE,
         "phases": auction_phase.PHASES,
         "grades": GRADES,
         "rivals": sim["rivals"] if sim else None,
