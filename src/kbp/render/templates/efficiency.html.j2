@@ -6,12 +6,6 @@
 <p class="card-sub">Auction $/pt uses players still on the roster from the draft; waiver $/pt counts only points scored
   since that acquisition. Each manager&rsquo;s totals are on the Managers tab.</p>
 <div class="ch-two">
-{{ bars(board.steals | sort(attribute="fpts", reverse=true), "name", "fpts", "Best value so far, points scored",
-  fmt="0") }}
-{{ bars(board.concerns | sort(attribute="bid", reverse=true), "name", "bid",
-  "Biggest bids with least to show, price paid", fmt="$") }}
-</div>
-<div class="ch-two">
 {% for title, rows in [('Best value so far ($/pt) &mdash; top ' ~ board.rules.top_n, board.steals),
   ('Biggest bids, least to show ($' ~ board.rules.big_bid ~ '+, lowest FPts) &mdash; top ' ~ board.rules.top_n,
   board.concerns)] %}

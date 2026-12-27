@@ -145,8 +145,36 @@ def test_reads_lead_with_what_the_data_supports_and_say_nothing_else():
 
 
 @pytest.fixture(scope="module")
-def report(season):
+def reports(season):
     return no.board(season)
+
+
+@pytest.fixture(scope="module")
+def report(reports, season):
+    return reports[season.league.user_team]
+
+
+def test_every_manager_gets_the_same_game_from_their_own_side(reports, season):
+    assert list(reports) == list(season.league.managers)
+    for m, r in reports.items():
+        other = reports[r["opponent"]["manager"]]
+        assert r["me"]["manager"] == m and other["opponent"] == r["me"] and other["me"] == r["opponent"]
+        assert r["odds"]["history"] + other["odds"]["history"] == pytest.approx(1.0, abs=1e-3)
+        assert r["odds"]["player_model"] + other["odds"]["player_model"] == pytest.approx(1.0, abs=0.03)  # simulated
+
+
+def test_a_manager_who_cannot_fill_an_eleven_waits_and_the_others_do_not(season, monkeypatch):
+    short, real = season.league.managers[0], no.projected_squads
+
+    def without(*given):
+        squads, players, *rest = real(*given)
+        return squads, {**players, short: []}, *rest
+
+    monkeypatch.setattr(no, "projected_squads", without)
+    told = no.board(season)
+    assert len(told) == len(season.league.managers) - 2 and short not in told  # nor whoever plays them
+    page = importlib.import_module("kbp.render.tabs.next_opponent")
+    assert page._for(short, {"next_opponent": told}).report is None
 
 
 def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden):
@@ -176,7 +204,7 @@ def test_the_board_is_legal_and_matches_its_golden(report, state, season, golden
     for side in ("me", "opponent"):
         assert all(p["exp"] == rows[p["pid"]]["exp"] for p in report[side]["players"])
     outfield = {p["name"] for p in report["me"]["players"] if p["in_xi"] and p["pos"] != "G"}
-    advised = before_lock.board(season)["lineup"]
+    advised = before_lock.board(season)[season.league.user_team]["lineup"]
     assert advised is None or {p["name"] for p in advised["start"]} <= outfield
 
     # the gw9 board matches its golden
@@ -200,7 +228,7 @@ def test_the_board_is_none_without_a_fixture_cycle_or_after_the_season(season):
 def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     # the tab renders both squads and each read
     html = flowing(importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, board_data))
-    assert 'id="tab-opponent"' in html and "Their squad" in html and "Your whole squad, bench included" in html
+    assert 'id="tab-opponent"' in html and "Their squad" in html
     assert report["opponent"]["manager"] in html and "The read on your next opponent" in html
     assert all(p["name"] in html for p in report["opponent"]["players"])
 
@@ -217,8 +245,8 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     }
     told = {**report, "odds": {**report["odds"], "habits": habits}}
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
-    html = flowing(page(season, {**board_data, "next_opponent": told}))
-    assert "moves by +4.0 to 91.0" in html
+    html = flowing(page(season, {**board_data, "next_opponent": {report["me"]["manager"]: told}}))
+    assert "moves by +4.0 to 91.0" in html and "One of the two squads cannot fill an eleven yet" in html
 
     # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page

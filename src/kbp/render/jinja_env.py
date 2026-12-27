@@ -9,6 +9,7 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 
+from kbp.analytics import auction_ladder
 from kbp.render import charts
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -47,11 +48,6 @@ def signed1(n: float | None) -> str:
 
 def pct0(p: float | None) -> str:
     return Markup("&mdash;") if p is None else f"{p * 100:.0f}%"
-
-
-def user_row(name: str, user: str) -> str:
-    """Bold the row of the user's own team; `user` is the league's user team, passed in by the page."""
-    return Markup(" style='font-weight:700;'") if name == user else Markup("")
 
 
 def signed_money(n: float | None) -> str:
@@ -102,12 +98,13 @@ def make_env() -> Environment:
         signed0=signed0,
         signed1=signed1,
         pct0=pct0,
-        user_row=user_row,
+        team=charts.team,
         signed_money=signed_money,
         pos_badge=pos_badge,
         when=when,
         row_with=row_with,
         having=having,
+        worth=auction_ladder.worth,
     )
     env.globals.update(
         {

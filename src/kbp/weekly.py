@@ -1,7 +1,7 @@
 """The weekly driver: fold one gameweek's exports into the running season state.
 
-`run_weekly_update` loads the state, ingests whichever inputs this run was given, and recomputes everything derived
-from it, then saves the state (validated, atomically) and returns it with a `computed` dict for the page builders.
+`run_weekly_update` loads the state, ingests whichever inputs this run was given, saves the state (validated,
+atomically) and returns it with the week's lineup reports. Everything a page shows is worked out by its board.
 Every input is optional, so a run can carry only a claims log, or only an API pull.
 
 Sources, by quality:
@@ -31,11 +31,9 @@ from typing import Any
 from kbp import gameweek
 from kbp import league as league_config
 from kbp.analytics import claims
-from kbp.analytics import fair_value as fair_value
-from kbp.analytics import waivers as waivers
 from kbp.domain import players as dplayers
 from kbp.domain import rules as rules
-from kbp.domain import standings as standings
+from kbp.domain import standings
 from kbp.domain.rules import SeasonFptsFn
 from kbp.ingest import csv_parsers as csvp
 from kbp.ingest import export_checks, lineup_log, loaders, provenance
@@ -120,11 +118,9 @@ def run_weekly_update(
     state_path: str | Path = STATE_PATH,
     players: PlayerIndex | None = None,
     lg: League | None = None,
-) -> tuple[SeasonState, Row]:
-    """Runs one gameweek's update against the running state and returns the
-    updated state dict plus a `computed` dict of everything the two dynamic
-    pages need to render (so build_swot_behavior.py / build_fairvalue_efficiency.py
-    don't have to re-derive it)."""
+) -> tuple[SeasonState, dict[Manager, Row]]:
+    """Runs one gameweek's update against the running state and returns the updated state, and each manager's lineup
+    report for the week ({} for a week without its own lineups)."""
     inputs = inputs or WeekInputs()
     lg = lg or league_config.LEAGUE
     if players is None:
@@ -156,19 +152,16 @@ def run_weekly_update(
     # and trades are folded in; must run before any roster-dependent computation below.
     players = dplayers.current_index(players, state)
 
-    computed = _derive(state, players, latest_week, lg)
-    computed["startingXiReports"] = _starting_xi_reports(
-        state, gw_label, players, starting_xi_matched, latest_week, prior_week
-    )
+    reports = _starting_xi_reports(state, gw_label, players, starting_xi_matched, latest_week, prior_week)
 
     # Multi-week bench-watch tracker: one week of a bench player outscoring a starter is never a fair
     # critique (every player locks before their OWN kickoff); repeated occurrences across gameweeks are.
     # Auto-subs are a league rule, not a manager decision, and are handled separately.
-    if computed["startingXiReports"]:
-        rules.update_bench_watch(state, gw_label, computed["startingXiReports"])
+    if reports:
+        rules.update_bench_watch(state, gw_label, reports)
         state_io.save_state(state, state_path)  # persist the updated bench_watch counters
 
-    return state, computed
+    return state, reports
 
 
 def _csv_matchups_to_take(state: SeasonState, gw_label: GwLabel, export: Path, lg: League) -> list[Matchup]:
@@ -425,28 +418,6 @@ def _lineups_typed(
         if unmatched:
             log.warning("%s starting XI — couldn't match: %s", mgr, unmatched)
     return matched
-
-
-def _derive(state: SeasonState, players: PlayerIndex, latest_week: PlayerWeek | None, lg: League) -> Row:
-    """Everything derived from the folded-in state that the page builders read."""
-    computed = {}
-    if state["standings_weeks"]:
-        computed["weeklyDeltas"] = standings.weekly_deltas(state["standings_weeks"])
-    # Real head-to-head schedule luck (supersedes the old all-play-all approximation).
-    if state.get("matchups"):
-        computed["scheduleLuck"] = standings.real_schedule_luck(
-            state["matchups"], state["standings_weeks"], lg.managers
-        )
-    computed["wavierPace"] = waivers.waiver_pace_table(
-        state["claim_pairs"], state["trade_events"], state["standings_weeks"], loaders.load_mgr_txn(), lg
-    )
-    computed["costPointsList"] = fair_value.cost_points_list(players, latest_week, player_weeks=state["player_weeks"])
-    computed["waiverValueFinder"] = (
-        waivers.waiver_value_finder(loaders.load_free_agents(), latest_week, lg, players_index=players)
-        if latest_week
-        else []
-    )
-    return computed
 
 
 def rebuild_bench_watch(state: SeasonState, players: PlayerLookup) -> None:

@@ -43,7 +43,7 @@ def most_lost_to(misses: Sequence[Row]) -> tuple[str, int, int] | None:
     return (rival, count, len(winners)) if count >= 2 else None
 
 
-def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager], user: Manager) -> list[Row] | None:
+def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager]) -> list[Row] | None:
     """None when nothing failed yet; otherwise a row per manager, the costliest losers first."""
     if not misses_summary:
         return None
@@ -57,14 +57,13 @@ def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager],
         rows.append(
             {
                 "manager": m,
-                "is_user": m == user,
                 "misses": d["numMisses"],
                 "total_bid": d["totalBidOnMisses"],
                 "tell": tell,
             }
         )
     rows += [
-        {"manager": m, "is_user": m == user, "misses": 0, "total_bid": 0, "tell": {"kind": "no_record"}}
+        {"manager": m, "misses": 0, "total_bid": 0, "tell": {"kind": "no_record"}}
         for m in managers
         if m not in misses_summary
     ]
@@ -126,9 +125,7 @@ def board(season: Season) -> Row:
             )
         ),
         "low_budget": LOW_BUDGET,
-        "bid_loss": bid_loss(
-            claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"], lg), managers, lg.user_team
-        ),
+        "bid_loss": bid_loss(claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"], lg), managers),
         "hot_hand": science.hot_hand(history, managers),
         "moves": science.add_vs_drop(history, managers),
         "market": science.bid_market(state, managers),

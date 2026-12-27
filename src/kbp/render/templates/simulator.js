@@ -11,7 +11,7 @@ function whereWeAre() {
   return `<b>${picks()} of ${PLAN.total} sold.</b> ${again}You: ${mine} ${room}`;
 }
 function lastSale(s) {
-  const then = `<span class="meta">(going for ${usd(s.going)}, good up to ${usd(s.good)})</span>`;
+  const then = `<span class="meta">(going for ${usd(s.going)}, ${worth(priced(s.id))})</span>`;
   const sale = `#${s.n} ${text(short(s.player))} to ${s.winner === USER ? 'you' : text(s.winner)}`;
   return `<li>${sale}, <b>${usd(s.price)}</b>${only('going' in s, ` ${then}`)}</li>`;
 }
@@ -54,7 +54,8 @@ function wrongWith(winner, price) {
 }
 // What a sale has done: to the rival who made it, or to you.
 function whatItMeans(v, winner, price) {
-  if (winner === USER) return v && price > limit(v) ? `That is ${usd(price - limit(v))} past his limit.` : '';
+  const over = pastLimit(v, price);
+  if (winner === USER) return over ? `That is ${usd(over)} past what he is good for.` : '';
   if (!places(winner)) return 'Their squad is full: one bidder fewer.';
   return `They can now pay ${usd(most(winner))} at most.`;
 }
@@ -77,8 +78,8 @@ function sell() {
     pos: p.pos,
     winner,
     price,
-    could: places(USER) > 0 && most(USER) > price,
-    ...(v ? { going: goingPrice(p), good: limit(v) } : {}),
+    could: MANAGERS.filter(m => places(m) > 0 && most(m) > price), // everybody who could have paid more
+    ...(v ? { going: goingPrice(p), good: goodTo(v) } : {}),
   };
   p.sold = true;
   STATE.managers[winner].money -= price;
@@ -152,6 +153,13 @@ addEventListener('beforeunload', e => {
   if (picks() && !kept) e.preventDefault();
 });
 
+// It is seen from the team chosen in the command center; every sale stays as it was recorded.
+function seenFrom(who) {
+  if (!MANAGERS.includes(who) || who === USER) return;
+  turnTo(who);
+  draw();
+  if (!el('report').hidden) analyse(el('which').value);
+}
 // In the command center it takes the app's light or dark, and the height the window has left.
 function settle() {
   const frame = window.frameElement;
@@ -165,10 +173,14 @@ function settle() {
       Math.max(540, parent.innerHeight - frame.getBoundingClientRect().top - parent.scrollY - 6) + 'px';
   }
 }
+function follow() {
+  settle();
+  seenFrom(parent.document.documentElement.dataset.viewer);
+}
 if (window.frameElement) {
-  new MutationObserver(settle).observe(parent.document.documentElement, {
+  new MutationObserver(follow).observe(parent.document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme'],
+    attributeFilter: ['data-theme', 'data-viewer'],
   });
   parent.addEventListener('resize', settle);
 }
@@ -176,7 +188,9 @@ addEventListener('resize', () => {
   settle();
   drawIdeas();
 });
+turnTo(USER);
 settle();
 fresh();
 resume();
 draw();
+if (window.frameElement) follow();

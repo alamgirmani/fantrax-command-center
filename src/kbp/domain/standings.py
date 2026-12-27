@@ -1,30 +1,12 @@
-"""League standings read from the weekly snapshots and the real head-to-head matchups: per-gameweek points,
-the real W-D-L rank, schedule luck, and the blend of preseason and live rank."""
+"""The league table's points per result, and the matchups of a gameweek with no export of its own, worked out from the
+table around it."""
 
 from collections.abc import Iterator, Mapping, Sequence
 
-from kbp import gameweek
 from kbp.ingest.csv_parsers import matchup_results
-from kbp.records import GwLabel, Manager, Matchup, Row, StandingsWeek, TableLine
+from kbp.records import GwLabel, Manager, Matchup, TableLine
 
 WIN_POINTS, DRAW_POINTS = 3, 1  # the league's league-table points per result
-
-
-def weekly_deltas(standings_weeks: Sequence[StandingsWeek]) -> list[Row]:
-    """Non-cumulative per-team FPts per week, diffed from cumulative standings snapshots. A snapshot that covers
-    several gameweeks (the weeks before it were never exported) has no single week's score and is left out."""
-    out: list[Row] = []
-    spans = gameweek.spans(w["label"] for w in standings_weeks)
-    for i, w in enumerate(standings_weeks):
-        if spans[i] != 1:
-            continue
-        prev = standings_weeks[i - 1] if i > 0 else None
-        per_team = {}
-        for team, row in w["standings"].items():
-            prev_row = prev["standings"].get(team) if prev else None
-            per_team[team] = row["fpts"] - (prev_row["fpts"] if prev_row else 0)
-        out.append({"label": w["label"], "perTeam": per_team})
-    return out
 
 
 def _records(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> dict[Manager, dict[str, int]]:
@@ -36,79 +18,6 @@ def _records(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> dict[Manage
                 d = out.setdefault(mgr, {"w": 0, "d": 0, "l": 0, "gp": 0})
                 d["gp"] += 1
                 d[result.lower()] += 1
-    return out
-
-
-def _win_fraction(mine: float, others: Sequence[float]) -> float:
-    """Share of `others` that `mine` beats, a tie counting half."""
-    wins = sum(1 for v in others if v < mine)
-    ties = sum(1 for v in others if v == mine)
-    return (wins + ties * 0.5) / len(others)
-
-
-def _scores(rows: Sequence[Matchup]) -> dict[Manager, float]:
-    """Each manager's score that week as the matchups give it: the fallback when no pair of standings snapshots
-    brackets the week (it was skipped, or its snapshot is not loaded)."""
-    out: dict[Manager, float] = {}
-    for row in rows:
-        out[row["away"]], out[row["home"]] = row["awayFPts"], row["homeFPts"]
-    return out
-
-
-def _expected_wins(
-    matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], deltas_by_gw: Mapping[GwLabel, Mapping[Manager, float]]
-) -> dict[Manager, float]:
-    """Each week a manager's win fraction against the field: the other managers he outscored that week (ties
-    half) over the number of others, summed over every week with both a real matchup and standings data."""
-    out: dict[Manager, float] = {}
-    for gw, rows in matchups_by_gw.items():
-        per_team = deltas_by_gw.get(gw) or _scores(rows)
-        for row in rows:
-            for mgr in (row["away"], row["home"]):
-                out.setdefault(mgr, 0.0)
-                others = [v for t, v in per_team.items() if t != mgr]
-                if mgr in per_team and others:
-                    out[mgr] += _win_fraction(per_team[mgr], others)
-    return out
-
-
-def real_schedule_luck(
-    matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]],
-    standings_weeks: Sequence[StandingsWeek],
-    managers: Sequence[Manager],
-) -> list[Row]:
-    """Each manager's actual head-to-head record against the record an all-play-all read of the same weeks'
-    real FPts would predict. `luckWins` = actual wins minus expected wins: positive means winning more
-    matchups than raw output against the whole field explains (a kind schedule), negative the reverse.
-
-    Returns [{manager, gp, w, d, l, actualPts, expWins, expPts, luckWins, luckPts}] sorted by luckPts descending
-    (luckiest first), in the league's 3/1/0 points."""
-    deltas_by_gw = {d["label"]: d["perTeam"] for d in weekly_deltas(standings_weeks)}
-    records = _records(matchups_by_gw)
-    expected = _expected_wins(matchups_by_gw, deltas_by_gw)
-    out: list[Row] = []
-    for mgr in managers:
-        d = records.get(mgr)
-        if not d or d["gp"] == 0:
-            continue
-        actual_pts = d["w"] * WIN_POINTS + d["d"] * DRAW_POINTS
-        exp_wins = expected.get(mgr, 0.0)
-        exp_pts = exp_wins * WIN_POINTS
-        out.append(
-            {
-                "manager": mgr,
-                "gp": d["gp"],
-                "w": d["w"],
-                "d": d["d"],
-                "l": d["l"],
-                "actualPts": actual_pts,
-                "expWins": round(exp_wins, 2),
-                "expPts": round(exp_pts, 2),
-                "luckWins": round(d["w"] - exp_wins, 2),
-                "luckPts": round(actual_pts - exp_pts, 2),
-            }
-        )
-    out.sort(key=lambda r: r["luckPts"], reverse=True)
     return out
 
 

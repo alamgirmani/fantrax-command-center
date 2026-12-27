@@ -5,7 +5,7 @@
 function bidders(p, price = goingPrice(p)) {
   const club = String(p.team || '').split('/')[0];
   const R = PLAN.rivals;
-  const able = others.filter(m => most(m) >= price);
+  const able = others().filter(m => most(m) >= price);
   if (!R) return able.map(m => ({ m, chance: 1 / able.length, why: [] }));
   const scored = able.map(m => {
     const pull = R.pulls[m] || { club: {}, pos: {} };
@@ -41,9 +41,19 @@ function ladder(v, price) {
     return `<span class="lv step lv-${key}${only(now === key, ' at')}" title="${PLAN.levels[key]}">${amount}</span>`;
   });
 }
-// The most to pay before the odds turn against you.
-const limit = v =>
-  Math.max(0, ...v.bands.filter(([key]) => ['epic', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
+// The most he is worth, 0 for a player at your risk at any price, and that in words, as auction_ladder has them.
+const goodTo = v =>
+  Math.max(0, ...v.bands.filter(([key]) => ['steal', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
+const anyPrice = v => v.bands.at(-1)[0] === 'right';
+function worth(v) {
+  if (!v) return 'no record of him';
+  if (anyPrice(v)) return 'good at any price';
+  return goodTo(v) ? `good up to ${usd(goodTo(v))}` : 'at your risk at any price';
+}
+// How far a price is past that: nothing for an epic player, or for one without a record.
+const pastLimit = (v, price) => (v && !anyPrice(v) ? Math.max(price - Math.max(goodTo(v), 1), 0) : 0);
+// Where he belongs in the auction (kbp.analytics.auction_phase).
+const phaseOf = v => `<span class="phase phase-${v.phase}">${PLAN.phases[v.phase]}</span>`;
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // What he went for in each past auction, the latest first; told of everybody ever bought, a colour or not.
 function went(id) {
@@ -73,21 +83,10 @@ function pill(v, price) {
 const namedAt = (p, pick) =>
   pick <= picks() || pick / PLAN.total > latest(priced(p.id).rung) ? null : likelyPrice(p, pick - picks() - 1);
 
-// What to expect a week of a player at the price he fetched, as auction_ladder.expected has it, and how far such
-// players land from it (auction_ladder.miss). Without a record, what past newcomers gave.
-const E = PLAN.expects;
-const gives = (s, price = s.price) => {
-  const v = priced(s.id);
-  return !v
-    ? PLAN.newcomer.average
-    : E
-      ? E.base + E.record * v.record + E.lines[v.pos] + E.price * (price / 100) ** E.buys.bend
-      : v.week;
-};
-const misses = s => {
-  const v = priced(s.id);
-  return v && E ? Math.exp(E.miss[0] + E.miss[1] * Math.log1p(v.games)) : PLAN.newcomer.spread;
-};
+// What to expect a week of a player, and how far such players land from it (auction_value.settled). Without a record,
+// what past newcomers gave.
+const gives = s => (priced(s.id) ? priced(s.id).week : PLAN.newcomer.average);
+const misses = s => (priced(s.id) ? priced(s.id).miss : PLAN.newcomer.spread);
 // The best legal eleven of a squad: the fewest of each line first, then the best of the rest within the caps. Without a
 // keeper it is ten men.
 function side(rows) {
@@ -110,11 +109,6 @@ const eleven = rows => sum(side(rows).map(s => gives(s)));
 // What a set of sales cost against what such players were going for at the time, and against what they are good for.
 function paying(sales) {
   const told = sales.filter(s => 'going' in s);
-  const past = told.filter(s => s.price > Math.max(s.good, 1));
-  return {
-    n: told.length,
-    over: sum(told.map(s => s.price - s.going)),
-    past: past.length,
-    by: sum(past.map(s => s.price - Math.max(s.good, 1))),
-  };
+  const past = told.map(s => pastLimit(priced(s.id), s.price)).filter(x => x > 0);
+  return { n: told.length, over: sum(told.map(s => s.price - s.going)), past: past.length, by: sum(past) };
 }

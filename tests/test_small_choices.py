@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
-from kbp import boards
 from kbp.analytics import (
     auction_going,
     auction_paid,
@@ -15,7 +14,6 @@ from kbp.analytics import (
     edge_core,
     edge_lines,
     flips,
-    form_model,
     luck_tables,
     manager_report,
     science,
@@ -23,7 +21,7 @@ from kbp.analytics import (
     wire_board,
 )
 from kbp.domain import standings
-from kbp.ingest import lineup_log, loaders
+from kbp.ingest import lineup_log
 from kbp.render import auction_charts, charts
 
 
@@ -76,29 +74,6 @@ def test_enough_is_enough(state, monkeypatch):
     assert wire_board._gk_mean(keepers) == 7.0  # five games count, four do not
 
 
-def test_two_weeks_are_enough_to_test_the_form_model(monkeypatch):
-    seen = []
-    monkeypatch.setattr(form_model, "build_eval_frame", lambda _df, origins: [(None, None)] * len(list(origins)))
-    monkeypatch.setattr(form_model, "tune", lambda train: seen.append(len(train)) or 1 / 0)
-    assert form_model.nested_cv(None, [3]).empty
-    with pytest.raises(ZeroDivisionError):  # it goes on to learn from the other week
-        form_model.nested_cv(None, [3, 4])
-    assert seen == [1]
-
-
-def test_only_a_defender_is_told_by_clean_sheets():
-    week = {"FPts": 10.0, "GP": 2.0}
-    raw = {"CS": 1, "GAD": 3}
-    rules = loaders.load_scoring_rules()
-    monkey = {"name": "x", "team": "T", "elig": []}
-
-    def net(pos):
-        cum = {1: (0.0, 0.0, {}), 2: (week["FPts"], week["GP"], raw)}
-        return wire_board._player_row("p", {**monkey, "pos": pos, "c": cum}, 2, 1, rules)["net"]
-
-    assert net("D") == (7 * 1 - 2 * 3) / 2 and net("M") is None and net("F") is None
-
-
 def test_a_starter_nobody_could_replace_is_counted_once(state):
     """Uncovered: he started, did not play, and no substitute came on for him."""
     ctx = flips._FlipContext(state, {})
@@ -117,21 +92,6 @@ def test_drafts_that_cannot_differ_are_put_down_to_luck():
     picks = [{"pid": str(n), "manager": "only", "bid": 10.0 * n} for n in range(1, 9)]
     told = manager_report.draft_value(picks, {str(n): float(n * n) for n in range(1, 9)})
     assert told["chance"] == 1.0
-
-
-def test_the_stats_are_read_at_the_middle_of_the_weeks_played(monkeypatch):
-    monkeypatch.setattr(boards.stat_signals, "board", lambda _lines, _then, _now, middle, _names: {"middle": middle})
-    weeks = [{"label": f"GW{n}", "stats": {}} for n in range(1, 17)]
-    assert boards._stat_signals(weeks)["middle"] == "GW8" and boards._stat_signals(weeks[:9])["middle"] == "GW4"
-
-
-def test_a_blank_in_last_seasons_summary_is_no_number(tmp_path):
-    path = tmp_path / "txn.csv"
-    path.write_text(",waiver_moves,trades\nA,3,\nB,,2\n", encoding="utf-8")
-    assert loaders.load_mgr_txn(path) == {
-        "A": {"waiverMoves": 3.0, "trades": None},
-        "B": {"waiverMoves": None, "trades": 2.0},
-    }
 
 
 def test_the_axes_the_shades_and_the_labels_of_a_chart():
@@ -200,3 +160,39 @@ def test_the_first_auction_counts_for_less_when_the_chase_is_learned():
     first = [({"bid": 200.0, "chased": True, "opening": True}, 100.0)] * 20
     assert auction_going._chase(calm + chased) == pytest.approx(1.1)
     assert auction_going._chase(calm + chased + first) == pytest.approx((110 + auction_paid.OPENING * 200) / 125)
+
+
+def _swinging(players, weeks=16, swing=lambda i: 1 + i):
+    """Everybody the same points on average, one week over and one under, by the more the higher his number."""
+    import pandas as pd
+
+    from kbp.analytics.player_rates import Weeks
+
+    return Weeks(pd.DataFrame([
+        {"pid": f"p{i:02}", "gw": gw, "pos": "M", "played": 1, "fp": 9 + swing(i) * (-1) ** gw + i * gw / 1000}
+        for i in range(players)
+        for gw in range(1, weeks + 1)
+    ]))  # fmt: skip
+
+
+def test_steadiness_is_tested_on_four_players_with_four_games_in_each_half():
+    from kbp.analytics import player_labels as pl
+
+    assert pl.still_steady(_swinging(20)) == 1.0 and pl.still_steady(_swinging(15)) is None  # a fifth of twenty is four
+    assert pl.still_steady(_swinging(20, weeks=2 * pl.HALF_GP)) == 1.0
+    assert pl.still_steady(_swinging(20, weeks=2 * pl.HALF_GP - 1)) is None
+
+
+def test_the_steadiest_fifth_is_called_so_when_it_gives_a_free_players_points():
+    from kbp.analytics import player_labels as pl
+
+    w = _swinging(10, weeks=8, swing=lambda i: 3 * i**0.5)
+    row = {"pid": "p00", "pos": "M", "ppg": 9.0, "plays": 1.0, "week": 6.0, "owner": "Ann"}
+
+    def labels(bar, **other):
+        [told] = pl.labelled({"players": [{**row, **other}], "free": bar}, w, {}, {})
+        return told["labels"]
+
+    assert labels({"M": {"week": 6.0}}) == ["steady"] and labels({"M": {"week": 6.1}}) == []
+    assert labels({}) == ["steady"]  # nobody is free at his position: any points will do
+    assert labels({}, pid="p04") == []

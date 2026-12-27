@@ -95,9 +95,9 @@ def method_score(games: Sequence[Row], method: str) -> Row:
     }
 
 
-def score(log: Sequence[Row], matchups: Mapping[GwLabel, Sequence[Matchup]], user: Manager) -> Row:
-    """The forecast record as plain data: how each method has scored on the games already played, which logged
-    weeks are still to be played, and the user's own games forecast and settled."""
+def score(log: Sequence[Row], matchups: Mapping[GwLabel, Sequence[Matchup]]) -> Row:
+    """The forecast record as plain data: how each method has scored on the games already played and which logged
+    weeks are still to be played."""
     games = _settled(log, matchups)
     settled_weeks = {g["gw"] for g in games}
     return {
@@ -106,5 +106,4 @@ def score(log: Sequence[Row], matchups: Mapping[GwLabel, Sequence[Matchup]], use
         "settled_games": len(games),
         "coin_flip_brier": COIN_FLIP_BRIER,
         "methods": [method_score(games, m) for m in METHODS] if games else [],
-        "mine": [g for g in games if user in (g["a"], g["b"])],
     }

@@ -8,6 +8,7 @@ import pytest
 from kbp.analytics import auction_ladder as al
 from kbp.analytics import auction_prices
 from kbp.analytics.auction_given import Given
+from kbp.analytics.auction_phase import PHASES
 from kbp.render.jinja_env import ENV
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
@@ -21,14 +22,14 @@ def board():
 
 def _page(board):
     return ENV.get_template("draft_room.html.j2").render(
-        p=None, ap=board, levels=al.LEVELS, rules=al.rules(), simulator=None
+        p=None, ap=board, levels=al.LEVELS, phases=PHASES, rules=al.rules(), simulator=None
     )
 
 
 def test_the_simulator_holds_the_guide_and_the_card_says_how_it_works(board):
-    told = [{"key": "epic", "n": 3, "paid": 90.0, "beat": 0.6, "over": 0.4}]
+    told = [{"key": "steal", "n": 3, "paid": 90.0, "back": 1.6, "flop": 0.4}]
     html = ENV.get_template("draft_room.html.j2").render(
-        p=None, ap={**board, "coloured": told}, levels=al.LEVELS, rules=al.rules(), simulator=None
+        p=None, ap={**board, "coloured": told}, levels=al.LEVELS, phases=PHASES, rules=al.rules(), simulator=None
     )
     assert html.count('class="card"') == 1 and "Do the colours hold?" in html and "is a choice, not a finding" in html
     assert "Do the colours hold?" not in _page(None)
@@ -47,7 +48,7 @@ def _simulator(board):
     buy = {"name": "Old Buy", "bid": 9, "gave": 5.0}
     squad = {"manager": "m1", "players": 2, "spent": 10, "all": 9.0, "eleven": 8.0, "best": [buy], "worst": [buy]}
     past = {"2024-25": {"season": "2024-25", "squads": [], "back": [squad], "held": [], "weeks": None, "cheap": 25}}
-    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m1", "m0"], "m0", past)
+    return tab.simulator({**tab.coach_for(board, None), "unknown": new}, players, ["m0", "m1"], past)
 
 
 def test_everybody_on_the_list_can_be_named():

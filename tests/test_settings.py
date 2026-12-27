@@ -16,7 +16,9 @@ from kbp.analytics import (
     auction_market,
     auction_paid,
     auction_patterns,
+    auction_phase,
     auction_room,
+    auction_value,
     before_lock,
     behaviour_board,
     edge_edits,
@@ -26,11 +28,12 @@ from kbp.analytics import (
     manager_report,
     matchup_sim,
     next_opponent,
+    outlook,
     pickups,
     player_forecast,
-    player_form,
     player_history,
     player_labels,
+    player_rates,
     premier,
     premier_past,
     projection,
@@ -50,13 +53,15 @@ WORDS = {
     "a third of the weeks or more": 1 / 3,
 }
 SETTINGS = {  # row: the numbers of its Value column
-    "1": [round(100 * c) for c in auction_ladder.CHANCES],
-    "2": [100 * auction_ladder.GREAT],
-    "3": [100 * auction_ladder.STAR],
-    "4": auction_ladder.SHARES,
+    "1": [100 * s for s in auction_ladder.STEPS],
+    "2": [auction_phase.EPIC_POINTS, auction_phase.EPIC_SEASONS, auction_phase.EPIC_COST, auction_phase.EPIC_AUCTIONS],
+    "3": [auction_phase.KEEPS, auction_phase.LAST],
+    "4": [auction_phase.MIDDLE],
+    "4a": [auction_value.STEADY, auction_value.SEEN, auction_value.BACK],
+    "4b": [auction_value.HOLD],
     "5": [auction_grades.STEADY],
     "6": [auction_grades.FAIR],
-    "7": [auction_grades.EPIC],
+    "7": [auction_grades.PROVES],
     "8": [auction_curves.SHORT],
     "9": [auction_grades.FULL],
     "10": [auction_grades.SEASONS],
@@ -75,6 +80,7 @@ SETTINGS = {  # row: the numbers of its Value column
     "20": [auction_going.HOLD],
     "20a": [auction_paid.HOLD],
     "20b": [100 * auction_going.ANEW],
+    "20d": [auction_going.RESTART],
     "20c": [auction_paid.OPENING],
     "21": [auction_room.CLAIM],
     "22": [auction_room.PICKS_PRIOR],
@@ -84,25 +90,26 @@ SETTINGS = {  # row: the numbers of its Value column
     "28": [projection.LONG_DECAY],
     "29": [projection.AVAIL_DECAY],
     "30": [projection.SHRINK_GAMES],
-    "31": [player_forecast.HALF_LIFE],
-    "32": [100 * player_forecast.STEADY],
+    "31": [player_rates.HALF_LIFE],
+    "32": [100 * player_rates.STEADY],
     "33": [player_forecast.RATE_MISS],
     "34": [player_forecast.CLUMP],
     "34a": [player_forecast.NEAR],
-    "34b": [player_labels.FIFTH],
-    "34c": [player_labels.MIN_GP, player_labels.FULL_GP, player_labels.HALF_GP],
+    "34b": [outlook.FIFTH],
+    "34c": [outlook.MIN_GP, player_labels.HALF_GP],
     "34d": [player_labels.CHEAP],
     "34e": [player_history.APART],
     "34f": [player_history.SEASONS, player_history.FULL],
     "34g": [player_history.NOW, player_history.HALF],
     "34h": [player_history.MOST, player_history.PROOF],
     "34i": [player_history.LISTED],
+    "34j": [outlook.AGREE, len(outlook.SIGNS)],
+    "34k": [outlook.AHEAD, outlook.AFTER],
     "35": [player_forecast.MIN_GP, player_forecast.MIN_RATED],
     "36": [player_forecast.FREE],
     "37": [player_forecast.TOP],
     "38": [player_forecast.STANDS_OUT],
-    "39": [player_form.FORM],
-    "40": [player_form.HOT],
+    "39": [player_forecast.FORM],
     "41": [science.HOT],
     "42": [science.AFTER_WEEKS],
     "43": [science.REGULAR_APPS, science.ROTATION_APPS],
@@ -141,7 +148,7 @@ def _approved():
 @pytest.mark.parametrize("row", SETTINGS)
 def test_the_code_has_the_approved_number(row):
     value = _approved()[row]
-    told = [WORDS[value]] if value in WORDS else [float(n) for n in re.findall(r"\d+(?:\.\d+)?", value)]
+    told = [WORDS[value]] if value in WORDS else [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", value)]
     assert told == [pytest.approx(float(v)) for v in SETTINGS[row]]
 
 
@@ -151,6 +158,6 @@ def test_every_place_a_setting_is_kept_twice_agrees():
 
 def test_a_new_setting_is_checked_too():
     """Rows without a number of their own in the code: a rule, a shared constant or a table in config/league.yaml."""
-    by_rule = {"24", "26", "57", "60", "61", "N1", "N2"}
+    by_rule = {"24", "26", "57", "60", "61", "N1", "N2", "N3"}
     rows = {row for row in _approved() if re.fullmatch(r"N?\d+[a-z]?", row)}
     assert rows - set(SETTINGS) == by_rule

@@ -1,26 +1,7 @@
 {% from "waiting.html.j2" import waiting %}
-{# Every player across every season on file (`h`, the board of kbp.analytics.player_history); `pf` is the forecast. #}
+{# Every player across every season on file (`h`, the board of kbp.analytics.player_history). #}
 {% macro owned(r) %}{{ "free" if r.owner == "wire" else (r.owner or "left the league") }}{% endmacro %}
-{% macro gaps(rows, title) %}
-      <div><h3 style="font-size:13px;margin:4px 0;">{{ title }}</h3>
-        <div style="overflow:auto;max-height:480px;">
-        <table class="data-table"><thead><tr><th>Player</th><th>Owner</th><th class="num">His<br>level</th>
-        <th class="num">This<br>season</th>
-        <th class="num">Away<br>from it</th><th class="num">Forecast<br>from here</th></tr></thead><tbody>
-{% for r in rows %}{% set f = pf.players | row_with("pid", r.pid) if pf else none %}
-<tr{{ (r.owner or "") | user_row(user) }}><td>{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }}
-  {{ r.team }}</span></td><td>{{ owned(r) }}</td><td class="num">{{ r.level | f1 }}</td>
-  <td class="num">{{ r.now | f1 }}</td><td class="num"{{ wash(-r.gap, 6) }}><b>{{ r.gap | signed1 }}</b></td>
-  <td class="num">{% if f %}{{ f.rate | f1 }}{% else %}&mdash;{% endif %}</td></tr>
-{% endfor %}
-</tbody></table></div></div>
-{% endmacro %}
 {% if h %}
-{% set known = h.players | rejectattr("gap", "none") | list %}
-{% set over = known | selectattr("gap", "ge", h.apart) | sort(attribute="gap", reverse=true) %}
-{% set under = known | selectattr("gap", "le", -h.apart) | sort(attribute="gap") %}
-{% set mine_over = over | selectattr("owner", "equalto", user) | list %}
-{% set mine_under = under | selectattr("owner", "equalto", user) | list %}
 {% set t = h.tested[0] if h.tested else none %}
 <div class="card">
   <h2>Every player across every season</h2>
@@ -28,40 +9,21 @@
   <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;"><b>Players come back to their own level.</b> From
     {{ t.name }}, {{ t.over.back | pct0 }} of those far above what they usually give came down
     ({{ t.over.now | f1 }} points a game, then {{ t.over.then | f1 }}) and {{ t.under.back | pct0 }} of those far below
-    it came up ({{ t.under.now | f1 }}, then {{ t.under.then | f1 }}).{% if mine_over %} On your team
-    {% for r in mine_over %}<b>{{ r.name }}</b>{{ " and " if loop.revindex == 2 else (", " if not
-    loop.last) }}{% endfor %} {{ "is" if mine_over | length == 1 else "are" }} far above, so expect less
-    from here.{% endif %}{% if mine_under %} Far below: {% for r in mine_under %}<b>{{ r.name }}</b>{{ " and " if
-    loop.revindex == 2 else (", " if not loop.last) }}{% endfor %}.{% endif %}</p>
+    it came up ({{ t.under.now | f1 }}, then {{ t.under.then | f1 }}). The player forecast
+    marks those of now.</p>
 {% endif %}
   <p class="card-sub">{{ "{:,}".format(h.count) }} players and {{ h.seasons | length }} seasons,
     {{ h.seasons[0] }} to {{ h.current }} so far. <b>His level</b> is the average of his points a game in the seasons
     before this one, those with {{ h.full }} games or more, two at least. Far is {{ h.apart | f1 }} points a game.</p>
-  <div class="views chip-row" role="group" aria-label="View">{% for key, label in [("level", "Against his own level"),
-    ("all", "All-time table"), ("records", "Records"), ("tested", "How it has held")] %}<button type="button"
+  <div class="views chip-row" role="group" aria-label="View">{% for key, label in [("all", "All-time table"),
+    ("records", "Records"), ("tested", "How it has held")] %}<button type="button"
     class="chip-btn{{ " on" if loop.first }}" data-view="{{ key }}"
     aria-pressed="{{ "true" if loop.first else "false" }}">{{ label }}</button>{% endfor %}</div>
-  <div data-panel="level">
-    {{ scatter(known | selectattr("owner", "equalto", user) | list, "name", "level", "now",
-      "his level, points a game", "this season, points a game", "Your players against their own level") }}
-    <div class="ch-two">
-{{ gaps(over | rejectattr("owner", "equalto", "wire") | list, "Far above his level, on a team") }}
-{{ gaps(under | rejectattr("owner", "equalto", "wire") | list, "Far below his level, on a team") }}
-    </div>
-{% set hopes = under | selectattr("owner", "equalto", "wire") | sort(attribute="level", reverse=true) %}
-{% if hopes %}
-    <p class="card-sub" style="margin-top:8px;"><b>Free and far below their level</b>, the best level first:
-      {% for r in hopes[:10] %}{{ r.name }} ({{ r.level | f1 }}, now {{ r.now | f1 }}){{ ", " if not
-      loop.last }}{% endfor %}.</p>
-{% endif %}
-    <p class="card-sub">Coming back is not the same as coming all the way: a lost place in the side, an injury or a new
-      role can last. The forecast is his points a game from here, from this season and the last two.</p>
-  </div>
-  <div data-panel="all" hidden>
+  <div data-panel="all">
     <div class="flex-row players-pick" data-first="all" style="margin-bottom:10px;">
       <div class="chip-row" role="group" aria-label="Whose players">{% for key, label in [("all", "Everybody"),
         ("mine", "Yours"), ("wire", "Free"), ("left", "Left the league")] %}<button type="button" class="chip-btn"
-        data-who="{{ key }}">{{ label }}</button>{% endfor %}</div>
+        data-who="{{ key }}"{{ ' data-for="*" hidden' | safe if key == "mine" }}>{{ label }}</button>{% endfor %}</div>
       <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
         ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
         data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
@@ -71,14 +33,16 @@
     </div>
     <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th>
       <th class="num">Seasons</th><th class="num">Games</th><th class="num">Points</th><th class="num">A game</th>
+      <th class="num">His<br>level</th>
       {% for s in h.seasons | reverse %}<th class="num">{{ s[2:] }}</th>{% endfor %}</tr></thead><tbody>
 {% for r in h.players %}
 <tr data-pos="{{ r.pos }}" data-owner="{{ r.owner or "" }}" data-labels=""
-  data-who="{{ "mine" if r.owner == user else ("wire" if r.owner == "wire" else ("" if r.owner else "left")) }}"
-  {{- (r.owner or "") | user_row(user) }}><td>{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }}
+  data-who="{{ "wire" if r.owner == "wire" else ("" if r.owner else "left") }}"
+  {{- (r.owner or "") | team }}><td>{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }}
   {{ r.team }}</span></td><td>{{ owned(r) }}</td><td class="num">{{ r.seasons }}</td>
   <td class="num">{{ r.games | fmt0 }}</td><td class="num"><b>{{ r.points | fmt0 }}</b></td>
-  <td class="num">{{ r.a_game | f1 }}</td>{% for s in h.seasons | reverse %}{% set y = r.by.get(s) %}<td class="num">
+  <td class="num">{{ r.a_game | f1 }}</td><td class="num">{{ r.level | f1 }}</td>
+  {% for s in h.seasons | reverse %}{% set y = r.by.get(s) %}<td class="num">
   {%- if y %}<span title="{{ y.points | fmt0 }} points in {{ y.games | fmt0 }} games">{{ y.a_game | f1 }}</span>
   {%- else %}&mdash;{% endif %}</td>{% endfor %}</tr>
 {% endfor %}

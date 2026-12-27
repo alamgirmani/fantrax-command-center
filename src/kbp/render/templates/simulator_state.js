@@ -3,6 +3,11 @@
 // simulator.html.j2 puts them: this one keeps the sales and answers what every manager has and lacks.
 const XI = { G: [1, 1], D: [3, 5], M: [3, 5], F: [1, 3] };
 const LINES = Object.keys(XI);
+let USER = SEEN_FROM; // the manager the page is seen from: the command center can turn it to another
+function turnTo(who) {
+  USER = who;
+  document.documentElement.dataset.viewer = who;
+}
 const PLACES = PLAN.total / MANAGERS.length;
 const el = id => document.getElementById(id);
 const usd = n => '$' + Math.max(0, Math.round(n));
@@ -86,10 +91,14 @@ const places = m => PLACES - squad(m).length;
 const picks = () => STATE.log.length;
 const free = () => Object.values(STATE.pool).filter(p => !p.sold);
 const block = () => STATE.current && STATE.pool[STATE.current];
-const others = MANAGERS.filter(m => m !== USER);
+const others = () => MANAGERS.filter(m => m !== USER);
+const inRoom = () => [USER, ...others()]; // whoever the simulator is seen from comes first
 // The starters a manager still has to find: a keeper, and the fewest of each line a side may field.
 const missing = m =>
   LINES.flatMap(q => Array(Math.max(0, XI[q][0] - squad(m).filter(s => s.pos[0] === q).length)).fill(q));
 // A bid must leave $1 for every other place, even if a manager means to ask to stop with a full side.
 const most = m => (places(m) > 0 ? money(m) - (places(m) - 1) : 0);
-const rivals = () => others.map(m => ({ m, most: most(m) })).sort((a, b) => b.most - a.most);
+const rivals = () =>
+  others()
+    .map(m => ({ m, most: most(m) }))
+    .sort((a, b) => b.most - a.most);

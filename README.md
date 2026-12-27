@@ -3,7 +3,7 @@
 Code, inputs and outputs live in separate places. Nothing in `build/` is ever edited by hand.
 
 ```
-config/            league.yaml (league, user team, team ids, budgets, renames, model), overrides.yaml (injured /
+config/            league.yaml (league, managers, team ids, budgets, renames, model), overrides.yaml (injured /
                    departed), scoring_rules.json
 src/kbp/
   records.py       the shapes of the data (TypedDicts for the state, rows, manifest); no logic
@@ -51,6 +51,12 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 
 A new season: `docs/new-season.md`. How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
 `CONTRIBUTING.md`. What changed: `CHANGELOG.md`.
+
+## Whose page it is
+
+Everybody's. "Viewing as" at the top of the page chooses a team: Next Opponent, the pickups, the highlights and the Draft Room
+turn to it, and the browser remembers it. With no team chosen the page is the league's. `user_team` in `config/league.yaml`
+can name the team it opens on. The choice is not a sign-in: everybody can read everybody's advice (ADR 0020).
 
 ## Weekly cycle
 

@@ -3,13 +3,13 @@
 {% from "colours.html.j2" import says %}
 {% set line = {"G": "in goal", "D": "in defence", "M": "in midfield", "F": "up front"} %}
 {% macro buy(b, eleven) %}
-{% set then = "" if b.new else "going for " ~ (b.going | money) ~ " then, good up to " ~ (b.good | money) ~ ", "
+{% set then = "" if b.new else "going for " ~ (b.going | money) ~ " then, " ~ b.worth ~ ", "
   ~ b.grade %}
 <span class="lv lv-{{ b.level or "note" }}{{ " xi" if b.pid in eleven }}"
   title="Pick {{ b.pick }}{{ ". No record of him" if b.new else ": " ~ then }}. Expected {{ b.week | f1 }} a week">
   {{- b.name }} {{ b.bid | money }}</span>
 {%- endmacro %}
-{% macro cards(r, kept, user, lines) %}
+{% macro cards(r, kept, lines) %}
 {% if r.squads %}
 <section class="card">
   <h2>The squads side by side</h2>
@@ -22,10 +22,10 @@
     <th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Eleven: range</th>
     <th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Players</th>
     <th class="num">Spent</th><th class="num">Left for<br>waivers</th><th class="num">Against the<br>going price</th>
-    <th class="num">Past their<br>limits by</th><th class="num">On the three<br>dearest</th>
+    <th class="num">Past what they<br>were good for</th><th class="num">On the three<br>dearest</th>
     <th class="num">No<br>record</th></tr></thead><tbody>
 {% for s in r.squads %}
-<tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td>
+<tr{{ s.manager | team }}><td>{{ s.manager }}</td>
   {% for key in ("all", "eleven") %}{% set c = s.chances[key] %}<td class="num">{{ c.low | fmt0 }}&ndash;{{ c.high |
   fmt0 }}</td><td class="num"><b>{{ c.top | pct0 }}</b></td><td class="num">{{ c.best | pct0 }}</td>
   {% endfor %}<td class="num">{{ s.players }}</td><td class="num">{{ s.spent | money }}</td>
@@ -66,7 +66,7 @@
     {% endif %}<th class="num">Best eleven<br>gave</th><th>Best buys, points a week</th><th>Worst buys, points a
     week</th></tr></thead><tbody>
 {% for s in r.back %}{% set told = r.squads | row_with("manager", s.manager) %}
-<tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td><td class="num">{{ s.players }}</td>
+<tr{{ s.manager | team }}><td>{{ s.manager }}</td><td class="num">{{ s.players }}</td>
   <td class="num">{{ s.spent | money }}</td><td class="num"><b>{{ s["all"] | fmt0 }}</b></td>
   {% if told %}<td class="num">{{ told.chances["all"].low | fmt0 }}&ndash;{{ told.chances["all"].high | fmt0 }}</td>
   {% endif %}<td class="num"><b>{{ s.eleven | fmt0 }}</b></td>{% for buys in (s.best, s.worst) %}<td>
@@ -88,11 +88,12 @@
       {{ s.missing | join(", ") }}.{% endif %}</li>
     <li>Spent {{ s.spent | money }}, {{ s.over | signed_money }} against the going price; {{ s.top | pct0 }} of it on
       three players. {{ s.left | money }} goes to waivers.</li>
-{% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }} (good up to
-  {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
+{% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }}
+  ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
-{% if s.dearest %}    <li><b>Furthest past their limit:</b> {% for b in s.dearest %}{{ b.name }} {{ b.bid | money }}
-  (good up to {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
+{% if s.dearest %}    <li><b>Furthest past what they were good for:</b> {% for b in s.dearest %}
+  {{- b.name }} {{ b.bid | money }}
+  ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
 {% set after = (kept.managers | row_with("manager", s.manager)) if kept else none %}
 {% if after %}    <li><b>After past auctions</b> they still had{% for y, d in after.by.items() %} {{ d.kept }}

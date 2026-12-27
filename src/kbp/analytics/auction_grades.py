@@ -4,7 +4,7 @@ Every season is read in points a week with the weeks he missed filled by a stand
 that is what a missed week costs his manager. Set against what his price usually buys
 (kbp.analytics.auction_curves.rate), the seasons give a grade:
 
-  epic      bought at least twice, never short of his price, and EPIC points a week over it on average
+  proven    bought at least twice, never short of his price, and PROVES points a week over it on average
   steady    STEADY points a week or more in every full season, two at least
   fair      FAIR points a week or more on average over two full seasons or more
   below     two full seasons or more, and less than that
@@ -22,7 +22,7 @@ import numpy as np
 from kbp.analytics import auction_curves
 from kbp.records import Row
 
-EPIC: Final = 1.0
+PROVES: Final = 1.0
 STEADY: Final = 7.0
 FAIR: Final = 6.5
 FULL: Final = 1 / 3
@@ -30,8 +30,7 @@ SEASONS: Final = 2  # full seasons, or drafts bought in, that prove anything
 LOW: Final = 6.0  # points a game; a player under it in each of his last LOW_SEASONS seasons is red at any price
 LOW_SEASONS: Final = 3
 IDLE: Final = 4  # gameweeks without a game that call for a look at the injury news
-GRADES: Final = ("epic", "steady", "fair", "below", "overpaid", "unproven")
-PROVEN: Final = ("epic", "steady", "fair")
+GRADES: Final = ("proven", "steady", "fair", "below", "overpaid", "unproven")
 
 type Season = Mapping[str, tuple[float, float]]  # pid -> (points a week, share of the weeks played)
 
@@ -75,8 +74,8 @@ def _by_price(over: Sequence[float]) -> str | None:
     """The grade his prices give him, if he was bought often enough for one."""
     if len(over) < SEASONS:
         return None
-    if min(over) >= 0 and np.mean(over) >= EPIC:
-        return "epic"
+    if min(over) >= 0 and np.mean(over) >= PROVES:
+        return "proven"
     under = sum(o < 0 for o in over)
     return "overpaid" if np.mean(over) <= -auction_curves.SHORT and under > len(over) / 2 else None
 
@@ -115,9 +114,9 @@ def _check(player: Row, given: str, idle: int) -> list[str]:
     """What to look up before bidding."""
     rise = player["rung"] - (player["last_price"] or player["rung"])
     out = [f"no game for {idle} gameweeks: check the injury news"] if idle >= IDLE else []
-    if given != "epic" and rise >= auction_curves.JUMP:
+    if given != "proven" and rise >= auction_curves.JUMP:
         out.append(f"his price is up about ${rise:.0f} on what he last cost")
-    if player["flop"] and given not in ("epic", "steady"):
+    if player["flop"] and given not in ("proven", "steady"):
         out.append("cost real money last time and did not beat a stand-in")
     return out
 

@@ -5,11 +5,65 @@ All notable changes to the repo. Format follows [Keep a Changelog](https://keepa
 state (a change to the state's shape is a minor version and ships with a migration).
 
 ## [Unreleased]
-### Tests
-- The page's scripts are used in a browser as a person would (`tests/test_page_scripts.py`): keys, menus, sorting, tooltips, the
-  coach through a whole auction, sales refused and taken back. Of random one-character bugs in them 54 of 56 are caught, from 17
-  of 28.
-- The boundaries of the newest boards are tested: from how many buys, games or points on something is said.
+
+## [0.9.0] - 2026-12-27
+
+### Added
+- **What a player is worth, from no price at all** (Auction, Draft Room, auction reports): a second model learned from every
+  season of players on file says what each should give, and his rational price is his share of the money the room spends. It
+  ranked what bought players then gave at 0.45, the prices paid at 0.37.
+- **Epic, middle and value**: where a player belongs in an auction, whenever he is named. Epic players have given over 11 points a
+  game in two seasons and cost over $200 in two auctions, and lose it after two seasons under 10 a week.
+- **Flop risk**: the chance that a player gives no more than a free one, on the block, in the guide and in the price list.
+
+### Changed
+- **The colours set the price against his worth**, no longer against what the room usually pays. Over three auctions a dollar gave
+  back $5.22 on steals, $1.35 at the right price, $0.72, $0.58 and $0.52 past it. Epic players are never yellow or red.
+- **Every sale starts the auction again for the best three left in its first third only**: after that it told nothing more.
+- "Epic find" is now Steal, and the epic grade is proven: epic is a kind of player.
+
+### Removed
+- "No good price" and the odds of beating a price: everybody but the red ones is worth at least $1.
+
+## [0.8.0] - 2026-12-27
+
+### Added
+- Tests that use the page's scripts in a browser as a person would (`tests/test_page_scripts.py`): keys, menus, sorting, tooltips,
+  the coach through a whole auction, sales refused and taken back. Of random one-character bugs in the scripts 54 of 56 were
+  caught, from 17 of 28. The newest boards are tested where they draw a line: from how many buys, games or points on.
+- **How every model works, in plain words** (`docs/models.md`): the rule, how it has held, and what is a judgement.
+- **Expect less** (Players): one label in place of four signs that could contradict each other. It takes two of three: luck with
+  goals and assists, points far above a player's own level, and stats that say less. Those players fell further short of their
+  forecast than the rest in 7 of 7 past weeks. It replaces Lucky; Underrated and Steady stay.
+
+### Changed
+- **No good price is no longer told as $0** (Auction, Draft Room, auction reports): a player whose odds are under 45% at any price
+  shows the best colour he has, such as "no good price, small doubt up to $47", and "past his limit" counts from there. The odds
+  and the colours are the same.
+- **Next gameweek's points and the chance to play** (Next Opponent, Players) come from the player forecast, so every page says
+  the same. The points were closer in 12 of 13 past weeks, the chance in 10 of 13.
+- **Luck in last season's points counts against a player** (Auction, Draft Room): the odds came out truer in all three auctions.
+- **Fewer repeats**: your eleven and the weekly scores are shown once on Next Opponent, what the money bought once on Players, how
+  categories repeat once on Edge Lab, and dollars a point once under Managers.
+
+### Removed
+- The form card (Players): a hot month says nothing the forecast has not counted.
+- Five calculations made at every weekly update that no page showed, the pre-season projection as an input, and a note on the Edge
+  Lab that never changed.
+
+## [0.7.0] - 2026-12-27
+
+### Added
+- **Viewing as** (every tab; ADR 0020): choose any of the ten teams at the top of the page and it is seen from there: the next
+  opponent and what to do before the lock, whom to pick up and drop, your players, the highlighted rows and lines, and the
+  Draft Room. The browser remembers the choice.
+
+### Changed
+- **The page is no longer one manager's.** With no team chosen it opens on League Tables and nobody stands out. `user_team` in
+  `config/league.yaml` is now optional: the team the page opens on.
+- The simulator keeps, with each sale, everybody who could have paid more, so an auction can be read from any side. Of an
+  auction saved by an earlier version, "Could have been yours" lists nobody.
+- `kbp build` checks every tab as every manager.
 
 ## [0.6.0] - 2026-12-27
 

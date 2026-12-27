@@ -54,7 +54,8 @@ def shown(page, css):
 
 # ---- the command center around the tabs -------------------------------------------------------------------------
 
-SHELL = """<header><button id="ccThemeToggle"></button></header><nav id="mainTabNav" data-first="b">%s</nav>%s"""
+SHELL = """<header><select id="ccViewer" data-league="x" data-default=""><option value=""></option></select>
+<button id="ccThemeToggle"></button></header><nav id="mainTabNav" data-first="a" data-neutral="b">%s</nav>%s"""
 
 
 def _shell():
@@ -254,7 +255,7 @@ def test_every_picker_of_the_league_tables_shows_its_own_panel_alone(page, page_
 
 
 def test_the_players_buttons_and_words_narrow_the_list_together(page, page_boards, lg):
-    page.set_content(tab("fairvalue_efficiency", page_boards, lg))
+    page.set_content(tab("fairvalue_efficiency", page_boards, lg) + _script("page.js"))
     rows = page_boards["player_forecast"]["players"]
     bar = page.locator(".players-pick").first
     listed = """() => [...document.querySelector('.players-pick').closest('.card')
@@ -267,15 +268,21 @@ def test_the_players_buttons_and_words_narrow_the_list_together(page, page_board
         return n
 
     assert told(lambda r: True) == len(rows)
+    assert not bar.locator("[data-who=mine]").is_visible()  # nobody's until a team is chosen
+    page.evaluate("who => { document.documentElement.dataset.viewer = who; }", lg.user_team)
     bar.locator("[data-who=mine]").click()
     told(lambda r: r["owner"] == lg.user_team)
+    page.evaluate("who => { document.documentElement.dataset.viewer = who; }", lg.managers[3])
+    page.wait_for_function("n => document.querySelector('.players-pick span').innerText.startsWith(n + ' ')",
+                           arg=sum(r["owner"] == lg.managers[3] for r in rows))  # fmt: skip
+    told(lambda r: r["owner"] == lg.managers[3])
     bar.locator("[data-who=wire]").click()
     told(lambda r: r["owner"] == "wire")
     bar.locator("[data-who=all]").click()
-    bar.locator("[data-label=lucky]").click()
-    assert 1 < told(lambda r: "lucky" in r["labels"]) < len(rows)
+    bar.locator("[data-label=less]").click()
+    assert 1 < told(lambda r: "less" in r["labels"]) < len(rows)
     bar.locator("[data-pos=M]").click()
-    told(lambda r: "lucky" in r["labels"] and r["pos"] == "M")
+    told(lambda r: "less" in r["labels"] and r["pos"] == "M")
     assert sorted(bar.locator(".on").all_inner_texts()) == sorted(bar.locator("[aria-pressed=true]").all_inner_texts())
     assert bar.locator(".on").count() == 3  # one of each row of buttons
     bar.locator("[data-label='']").last.click()
@@ -291,7 +298,7 @@ def test_the_players_buttons_and_words_narrow_the_list_together(page, page_board
 def test_a_deadline_that_has_passed_says_so(page):
     due = '<b class="bl-due" data-deadline="%s">%s</b>'
     page.set_content(
-        f'<div id="before-lock">{due % ("2020-01-01T10:00:00Z", "one")}{due % ("2999-01-01T10:00:00Z", "two")}</div>'
+        f'<div class="before-lock">{due % ("2020-01-01T10:00:00Z", "one")}{due % ("2999-01-01T10:00:00Z", "two")}</div>'
         f"{_script('before_lock.js')}"
     )
     assert page.locator(".bl-due").all_inner_texts() == ["one (passed)", "two"]
@@ -308,7 +315,7 @@ def simulator(page_boards, lg):
         **room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"]),
         "kept": page_boards["auction_kept"],
     }
-    html = room.simulator(coach, room.pool(page_boards["projection"]["players"]), lg.managers, lg.user_team)
+    html = room.simulator(coach, room.pool(page_boards["projection"]["players"]), lg.managers)
     picks = sorted((d for d in loaders.load_drafts(lg) if d["season"] == PLAYED), key=lambda d: d["pick"])
     return SimpleNamespace(
         html=html, picks=[{k: d[k] for k in ("pid", "name", "pos", "manager", "bid")} for d in picks]
@@ -551,10 +558,18 @@ def test_the_coach_tells_how_long_stars_have_lasted(page, simulator):
 
 def test_only_who_is_worth_it_and_gets_cheaper_is_worth_waiting_for(page, simulator):
     page.set_content(simulator.html)
-    # two to buy now, two that get cheaper, and nobody else left
-    kept = page.evaluate("""() => { const all = goodNow().filter(x => x.now <= most(USER) && spare(x) > 0);
-      const two = rows => rows.slice(0, 2).map(x => x.p.id);
-      return [...two(all.filter(x => !cheaperLater(x))), ...two(all.filter(cheaperLater))]; }""")
+    judged = """() => { board.at = -1; return Object.fromEntries(onOffer().map(x => [x.p.id,
+      [goingPrice(x.p), goingPrice(x.p, WAIT), goodTo(x.v), anyPrice(x.v)]])); }"""
+
+    def waits(row):
+        now, then, good, always = row
+        return not always and then < now and then < good
+
+    # two worth the wait, two never worth it and two who are good at any price, and nobody else left
+    told = page.evaluate(judged)
+    kinds = (waits, lambda r: not r[3] and r[1] > r[2], lambda r: r[3])
+    kept = [pid for kind in kinds for pid in [p for p, r in told.items() if kind(r)][:2]]
+    assert len(kept) == 6
     page.evaluate("ids => { free().forEach(p => { p.sold = !ids.includes(p.id); }); draw(); }", kept)
     lists = page.evaluate("""() => { const out = [];
       for (const x of el('ideas').children) {
@@ -562,5 +577,6 @@ def test_only_who_is_worth_it_and_gets_cheaper_is_worth_waiting_for(page, simula
         else out.at(-1).push(...[...x.querySelectorAll('.put-up')].map(b => b.dataset.id));
       }
       return out; }""")
-    cheaper = page.evaluate("onOffer().filter(x => spare(x) > 0 && cheaperLater(x)).map(x => x.p.id)")
-    assert set(lists[2]) == set(cheaper) and set(cheaper) < set(kept)
+    left = page.evaluate(judged)
+    assert set(lists[2]) == {p for p, r in left.items() if waits(r)} and 0 < len(lists[2]) < 6
+    assert set(lists[0]) >= set(kept[4:])  # good at any price: name them now

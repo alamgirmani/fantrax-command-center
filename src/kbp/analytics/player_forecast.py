@@ -2,10 +2,8 @@
 
   points still to come = points a game x share of the gameweeks he plays x gameweeks left
 
-**Points a game** is the season projection's rate (kbp.analytics.projection): this season, a quarter of each season back
-and four games of his position's average. Splitting it into stat categories, each steadied on its own, was tried and
-did not forecast better. **Share he plays** is his recent weeks, each one worth half of those HALF_LIFE weeks later,
-mixed with his longer record (STEADY of it), which matters more the more weeks are left.
+Both come from kbp.analytics.player_rates, which next gameweek's points are read from too. Splitting the points a game
+into stat categories, each steadied on its own, was tried and did not forecast better.
 
 A player's range comes from playing his season out many times, with a rate that may be wrong (RATE_MISS), spells in and
 out of the side (CLUMP: 0 is a fresh coin toss every week, 1 all or nothing) and the week-to-week swing of his position.
@@ -22,16 +20,15 @@ from typing import Any, Final
 import numpy as np
 import pandas as pd
 
-from kbp.analytics import projection
+from kbp.analytics import player_rates
 from kbp.analytics.form_data import weekly_rows
-from kbp.analytics.form_model import STAB
-from kbp.analytics.player_form import FORM
+from kbp.analytics.player_rates import Weeks
 from kbp.analytics.wire_board import best_xi, playable_slots
 from kbp.domain.rules import stat_weight
 from kbp.records import Row, SeasonState
 
-HALF_LIFE: Final = 3.0
-STEADY: Final = 0.3
+STAB: Final = ("TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC")  # what repeats week after week
+FORM: Final = 4  # weeks in "the last weeks"
 RATE_MISS: Final = 1.6  # points a game: the usual error of the rate, luck in the games aside
 CLUMP: Final = 0.5
 NEAR: Final = 160  # past forecasts, closest to his, that a player's range is stretched by
@@ -59,38 +56,6 @@ MEASURES: Final = (  # key, name, category or categories, whether more is better
 )
 
 
-class Weeks:
-    """Every player's points and games by gameweek, a row per player and a column per week."""
-
-    def __init__(self, df: pd.DataFrame) -> None:
-        def table(column: str) -> np.ndarray:
-            wide = df.pivot_table(index="pid", columns="gw", values=column, aggfunc="sum")
-            return wide.reindex(index=self.pids, columns=range(1, self.last + 1)).fillna(0.0).to_numpy()
-
-        self.last, self.pids = int(df.gw.max()), sorted(df.pid.unique())
-        self.played = table("played")
-        self.points = table("fp") * (self.played > 0)
-        self.pos = df.sort_values("gw").groupby("pid").pos.last().reindex(self.pids).to_numpy()
-
-    def lines(self, through: int) -> dict[str, Row]:
-        """The season as it stood, in the shape the projection reads."""
-        pts, gp = self.points[:, :through].sum(axis=1), self.played[:, :through].sum(axis=1)
-        return {
-            p: {"pts": float(a), "gp": float(b), "pos": str(q), "name": p, "team": ""}
-            for p, a, b, q in zip(self.pids, pts, gp, self.pos, strict=True)
-        }
-
-
-def plays(played: np.ndarray, usual: np.ndarray) -> np.ndarray:
-    """The share of the gameweeks to come each player should play, from his weeks so far and the share he played last
-    season (`usual`, his share of this one where there was none)."""
-    weeks = played.shape[1]
-    weight = 0.5 ** ((weeks - 1 - np.arange(weeks)) / HALF_LIFE)
-    season = played.mean(axis=1)
-    longer = (np.where(np.isnan(usual), season, usual) + season) / 2
-    return (1 - STEADY) * (played @ weight / weight.sum()) + STEADY * longer
-
-
 def swing(points: np.ndarray, played: np.ndarray, pos: np.ndarray) -> np.ndarray:
     """How far a week lies from a player's own average, by position: one number a player."""
     games = played.sum(axis=1)
@@ -105,10 +70,8 @@ def swing(points: np.ndarray, played: np.ndarray, pos: np.ndarray) -> np.ndarray
 def ahead(w: Weeks, through: int, past: Sequence[Mapping[str, Row]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(points a game, share of weeks he plays, week-to-week swing) of every player, from the weeks to `through`
     only."""
-    told = projection.project(w.lines(through), past, through, projection.PAST_WEEKS)
-    usual = np.array([past[0][p]["gp"] / projection.PAST_WEEKS if past and p in past[0] else np.nan for p in w.pids])
-    rate, played = np.array([told[p]["ppg"] for p in w.pids]), w.played[:, :through]
-    return rate, plays(played, usual), swing(w.points[:, :through], played, w.pos)
+    swung = swing(w.points[:, :through], w.played[:, :through], w.pos)
+    return player_rates.rate(w, through, past), player_rates.share(w, through, past), swung
 
 
 def play_out(rate: np.ndarray, share: np.ndarray, sd: np.ndarray, left: int, sims: int, seed: int = 0) -> np.ndarray:
@@ -398,5 +361,4 @@ def board(
         "squads": squads(rows),
         "tested": tested(before),
         "min_rated": MIN_RATED,
-        "half_life": HALF_LIFE,
     }
