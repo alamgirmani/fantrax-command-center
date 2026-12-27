@@ -361,4 +361,9 @@ body {
 #squads {
   grid-area: squads;
 }
-.own { margin: 4px 0; font-size: 12px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.own {
+  margin: 4px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
