@@ -95,9 +95,9 @@
       (', ' if not loop.last) }}{% endfor %} the skill was real, about {{ (sk.seasons | map(attribute='skill_sd') | sum
       / sk.seasons | length) | f1 }} points a week.{% endif %}</p>
 {% if sk.carry %}
-    <p class="card-sub"><b>Does a season tell the next?</b>{% for c in sk.carry %} {{ 'From' if loop.first else 'from' }}
-      {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %}, {{ c.tells }}
-      ({{ c.r | f2 }}){{ '.' if loop.last else ';' }}{% endfor %} 1 would be the same order again.</p>
+    <p class="card-sub"><b>Does a season tell the next?</b>{% for c in sk.carry %}
+      {{ 'From' if loop.first else 'from' }} {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %},
+      {{ c.tells }} ({{ c.r | f2 }}){{ '.' if loop.last else ';' }}{% endfor %} 1 would be the same order again.</p>
 {% endif %}
     <details style="margin-top:8px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How this is
       worked out,
