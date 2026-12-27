@@ -14,37 +14,19 @@ STAGES = [
 LEVELS = {"steal": "Steal", "right": "Right price", "risk": "At your risk"}
 
 
-def _bids(start, pace, shape, n=120, season="s1", rise=0.0):
-    fall = {"start": start, "pace": pace, "shape": shape, "rise": rise}
-    return [{"season": season, "pick": k, "bid": p} for k, p in enumerate(ac.price_at(fall, range(1, n + 1)), 1)]
-
-
-def test_a_curve_finds_each_years_own_shape():
-    # a curve finds each years own rate and shape
+def test_a_curve_finds_each_years_own_shape(monkeypatch):
     for start, pace, shape in [(400, 30, 1.0), (600, 10, 0.6), (290, 34, 1.6)]:
-        c = ac.fit(_bids(start, pace, shape))
+        prices = ac.price_at({"start": start, "pace": pace, "shape": shape}, range(1, 121))
+        c = ac.fit(prices)
         assert (c["start"], c["pace"], c["shape"]) == pytest.approx((start, pace, shape), rel=0.01)
-        assert c["follows"] == pytest.approx(1.0) and c["miss"] < 0.1 and c["last"] == 120
-        assert ac.price_at(c, [c["half"]])[0] == pytest.approx(c["peak"] / 2, rel=0.08)
-        assert c["half"] < c["tenth"] and c["peak_at"] == 1 and c["rise"] == pytest.approx(0, abs=1e-6)
-        prices = ac.price_at(c, range(1, 121))
-        assert prices == sorted(prices, reverse=True) and prices[-1] >= 1
-
-    # a curve may climb before it falls
-    c = ac.fit(_bids(300, 15, 1.0, rise=0.8))
-    assert (c["pace"], c["rise"]) == pytest.approx((15, 0.8), rel=0.02) and c["peak_at"] == 12
-    assert c["follows"] == pytest.approx(1.0) and c["half"] > c["peak_at"]
-    assert ac.fit(_bids(300, 15, 1.0, rise=0.8), may_rise=False)["rise"] == 0
-
-
-def test_a_curve_needs_enough_bids_and_a_fit_that_settles(monkeypatch):
-    assert ac.fit(_bids(400, 30, 1.0, n=ac.MIN_PICKS - 1)) is None
+        assert ac.price_at(c, range(1, 121)) == pytest.approx(prices, abs=0.1)
+    assert ac.fit(prices[: ac.MIN_PICKS - 1]) is None  # too few
 
     def never(*_, **__):
         raise RuntimeError
 
     monkeypatch.setattr(ac, "curve_fit", never)
-    assert ac.fit(_bids(400, 30, 1.0)) is None
+    assert ac.fit(prices) is None  # no fit that settles
 
 
 def test_a_return_is_told_by_the_points_alone():

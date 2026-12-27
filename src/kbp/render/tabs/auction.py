@@ -8,17 +8,15 @@ from typing import Any
 
 from kbp.analytics import auction_type
 from kbp.analytics.season import Season
-from kbp.render.auction_charts import falls, ladder
+from kbp.render.auction_charts import falls
 from kbp.render.jinja_env import ENV
 
 
 def _charts(prices: Mapping[str, Any] | None) -> dict[str, Any]:
     """The shapes of the price card's charts, for the parts of the board that are there."""
-    if not prices:
+    if not prices or not prices["curves"]:
         return {}
-    curves = prices["curves"]
-    drawn = {"falls": falls(curves, prices["coach"]["stages"])} if curves else {}
-    return {**drawn, "ladder": ladder(prices["ladders"])}
+    return {"falls": falls(prices["curves"], prices["coach"]["stages"])}
 
 
 def build_page(_season: Season, boards: Mapping[str, Any]) -> str:

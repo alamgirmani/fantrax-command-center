@@ -1,7 +1,13 @@
 Auction · every draft on file priced against the points they bought · this season through GW16
 What a dollar buys at the auction, and who bids on what
 Next season's prices — what players will cost and what they are worth
-Priced for the 2027-28 auction by two models. Cost is what he should go for at the moment he would usually be named, learned from what this league paid in past auctions. Worth is his rational price: what he should give, learned from every season of players on file and from no price, as his share of the money the room spends. Edge is what lies between the two: a plus is a player the room asks too little for. Ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Flop risk is the chance that he gives no more than a free player, and Plays the share of the weeks he should play.
+The largest edges for 2027-28: Jayden Bogle (cost $23, worth $84), James Justin (cost $7, worth $65), Olivier Boscagli (cost $29, worth $83), Ethan Ampadu (cost $27, worth $78), Trai Hume (cost $17, worth $67). This league has never bought 4 of them.
+Where your own habits lead: MUN, LIV; Jeremy Doku 18%, Cody Gakpo 20%, Virgil van Dijk 12%, Enzo Fernandez 16%, Phil Foden 12%, Benjamin Sesko 14%. A lean, not a forecast.
+Does edge work? Told from what was known before each past auction: the 72 buys that cost $40 or more under their worth went for $8 on average and gave +37 points a season against a free player. The 101 others of up to $40, with an edge under $20, went for $16 and gave -1. Paying up is no mistake in itself: the 54 buys at $60 or more over their worth gave +134, and 7% of them flopped.
+Before you trust a large edge, ask why nobody bids: 58 players worth $40 or more were never bought, and 67% of them flopped, where the list said 32%. The room may know of an injury, a move or a lost place that the stats cannot see.
+What cost, worth, edge, ladder, flop risk and type mean
+Priced for the 2027-28 auction by two models. Cost is what he should go for at the moment he would usually be named, learned from what this league paid in past auctions. Worth is his rational price: what he should give, learned from every season of players on file and from no price, as his share of the money the room spends. Edge is what lies between the two: a plus is a player who costs less than his worth. Ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Plays is the share of the weeks he should play.
+Flop risk is the chance that he gives no more than a free player, if the room buys him. Of the 459 players bought it was 34% on average and 40% flopped; of all 1,306 on the lists it was 51% and 68% did. So take it as too low, most of all for whom nobody wants. At your risk, whatever he costs: under 6 points a game in each of his last 3 seasons.
 Type is what his own record looks like, whatever he costs and whenever he is named. Last season is the one before the auction, so for now 2026-27 so far. Only epic changes a colour: a type is there to know him by, and moves no cost and no worth. What the room is doing when he comes up is its phase.
 Epic over 11 points a game in 2 seasons or more, over $200 in 2 auctions or more, and 10 a game in one of the last 2 seasons: never yellow or red
 Star 10 points a game or more last season
@@ -36,6 +42,23 @@ Daniel Munoz-$34
 Alexander Isak-$40
 Luka Vuskovic-$28
 Gabriel Magalhaes-$60
+Everybody
+Yours last time
+All positions
+GK
+DEF
+MID
+FWD
+Any type
+Epic
+Star
+Solid
+Anchor
+Fragile
+Comeback
+Regular
+Filler
+Unknown
 Outfield players, the largest edge first
 | Player | Type | Pos | Club | Plays | Flop
 risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
@@ -43,16 +66,16 @@ risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
 | James Justin | Anchor | D | LEE | 72% | 25% | $7 bargains | $65 | +58 | $36$65$93$151$152+ | — |
 | Olivier Boscagli | Star | D | BHA | 69% | 16% | $29 bargains | $83 | +54 | $40$83$125$211$212+ | — |
 ... 501 more rows
-| Frank Onyeka | Filler | M | COV | 56% | 74% | $1 bargains | $9 at your risk | — | $1+ | — |
+| Frank Onyeka | Filler | M | COV | 56% | 74% | $1 bargains | $9 at your risk: under 6 a game, 3 seasons running | — | $1+ | — |
 Keepers, the largest edge first
-Of 30 squads in past auctions, 2 bought no keepers, 26 bought 1 keeper, 2 bought 2 keepers. The second one cost $2–3. A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
+A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
 | Player | Type | Pos | Club | Plays | Flop
 risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
 | Robin Roefs | Keeper | G | SUN | 72% | 34% | $2 bargains | $50 | +48 | $21$50$78$136$137+ | $2 bargains | Masters xi
 | Caoimhin Kelleher | Keeper | G | BRF | 73% | 34% | $3 bargains | $48 | +45 | $20$48$77$134$135+ | $1 bargains | Grey Wardens
 | Bart Verbruggen | Keeper | G | BHA | 74% | 36% | $2 bargains | $47 | +45 | $27$47$66$106$107+ | $1 bargains | Red Pichu1117
 ... 35 more rows
-| Bernd Leno | Keeper | G | FUL | 70% | 43% | $1 bargains | $38 at your risk | — | $1+ | — |
+| Bernd Leno | Keeper | G | FUL | 70% | 43% | $1 bargains | $38 at your risk: under 6 a game, 3 seasons running | — | $1+ | — |
 How the price falls — what the money bought in points
 You spend money to buy points, so every return here is in points a week: a player's season points over the gameweeks played, which sets 2026-27 (so far) beside a full season. 10 or more is a great return: eleven players on 10 make 110 points a week. Under 6 is a poor one: a player left free does about as well. Point at a dot to see the player.
 10+ points a week6 to 10under 6average of the sales of $200 or moreaverage of everybody else. Both are the real prices of the 15 picks around each one.
@@ -81,10 +104,6 @@ average price | Back
 ... 7 more rows
 | Hunting for bargains | $15 | $2.88 | 180 | $16 | $2.78 | 155 | $13 | $3.79 | 180
 How far cost was off, each auction priced sale by sale from the others only: 2024-25 by $20 a sale, 2025-26 by $19 a sale, 2026-27 by $17 a sale.
-The same prices, dearest first
-Why do some years look smoother by pick? Not because the room paid differently. Lined up from the dearest down, every draft falls along nearly the same curve: 2024-25 99.4% explained; 2025-26 99.8% explained; 2026-27 99.5% explained. What differs is the running order. The 15 dearest came up at pick 14 on average in 2024-25, pick 10 on average in 2025-26, pick 10 on average in 2026-27. Cheap players among the opening picks pull the curve by pick down and flatten it.
-2024-252025-262026-27
-(chart: Every draft's prices from the dearest player down, with the curve through each)
 Where the points are, and where the money goes
 Every point scored by anybody in the Premier League, bought or not, against what the auction paid. A player counts for the last club and the first position he had that season.
 | Season | Points of
@@ -94,9 +113,8 @@ points bought | Points the
 auction left | Unbought players
 ... 4 more rows
 | 2024-25 | 64,329 | 1,693 | 180 | 54% | 29,554 | 13 | $374 | ARS, MCI, LIV, MUN, TOT: 61% of the money, 28% of the points
-2026-27
-2025-26
-2024-25
+The same in all 3 auctions: a larger share of the money than of the points went to midfielders (+14 to +20), ARS (+8 to +11), LIV (+6 to +13), MCI (+6 to +12), forwards (+7 to +10) and MUN (+6 to +11); a smaller one to keepers (-7 to -6) and defenders (-24 to -16). In points of a hundred, the lowest and the highest.
+2026-27 by position and club
 By position: points against money
 share of all pointsshare of the money
 Keepers-7%
@@ -146,107 +164,9 @@ bought
 | LIV | 1,732 | 12 | 81%
 ... 16 more rows
 | IPS | 1,026 | 2 | 12%
-By position: points against money
-share of all pointsshare of the money
-Keepers-7%
-Defenders-24%
-Midfielders+20%
-Forwards+10%
-| Position | Points | Bought | Of their points,
-bought
-| Keepers | 4,921 | 9 | 36%
-| Defenders | 23,849 | 44 | 36%
-| Midfielders | 29,363 | 81 | 56%
-| Forwards | 6,837 | 20 | 47%
-The best nobody bought
-| Player | Pos | Club | Points | A week
-| Igor Thiago | F | BRF | 400 | 10.5
-| James Garner | D | EVE | 361 | 9.5
-| Anton Stach | M | LEE | 338 | 8.9
-| Adrien Truffert | D | BOU | 326 | 8.6
-... 5 more rows
-| Maxence Lacroix | D | CRY | 299 | 7.9
-By club: points against money, most points first
-share of all pointsshare of the money
-MCI+6%
-ARS+8%
-MUN+10%
-LIV+13%
-BHA-3%
-LEE-4%
-EVE-3%
-CHE+6%
-BOU-5%
-NEW-1%
-CRY-2%
-NOT-2%
-BRF-4%
-FUL-3%
-TOT-1%
-SUN-4%
-AVL-1%
-WHU-2%
-WOL-4%
-BUR-3%
-| Club | Points | Bought | Of their points,
-bought
-| MCI | 4,414 | 16 | 77%
-| ARS | 4,114 | 19 | 92%
-| MUN | 3,858 | 13 | 70%
-... 16 more rows
-| BUR | 2,336 | 2 | 9%
-By position: points against money
-share of all pointsshare of the money
-Keepers-6%
-Defenders-16%
-Midfielders+14%
-Forwards+8%
-| Position | Points | Bought | Of their points,
-bought
-| Keepers | 5,168 | 11 | 47%
-| Defenders | 19,619 | 53 | 43%
-| Midfielders | 32,335 | 91 | 61%
-| Forwards | 7,208 | 25 | 58%
-The best nobody bought
-| Player | Pos | Club | Points | A week
-| Enzo Fernandez | M | CHE | 370 | 9.7
-| Mikkel Damsgaard | M | BRF | 352 | 9.2
-| Aaron Wan-Bissaka | D | WHU | 337 | 8.9
-| Mark Flekken | G | BRF | 330 | 8.7
-... 5 more rows
-| Ismaila Sarr | F | CRY | 278 | 7.3
-By club: points against money, most points first
-share of all pointsshare of the money
-LIV+6%
-NEW+1%
-ARS+9%
-MCI+8%
-BOU-5%
-CRY-2%
-CHE+2%
-NOT-3%
-BRF-3%
-BHA-4%
-FUL-4%
-EVE-4%
-AVL+1%
-MUN+6%
-WOL-4%
-TOT+5%
-WHU-1%
-IPS-2%
-LEI-2%
-SOU-3%
-| Club | Points | Bought | Of their points,
-bought
-| LIV | 4,300 | 13 | 81%
-| NEW | 3,664 | 13 | 81%
-| ARS | 3,649 | 14 | 79%
-... 16 more rows
-| SOU | 2,015 | 1 | 3%
 A club or position that takes more of the money than it gives of the points is not a bad buy for that alone: the dearest cost more than their points, since each fills only one of your places, and you can start five defenders at most. It shows where the room looks, and where it does not.
 Why players cost what they did
-In all 3 auctions, last season’s points told better than the price what a player would go on to give. Neither tells much by itself, so weigh both: a price far beyond what a player has done is a bet on hope.
+In all 3 auctions, last season’s points told better than the price what a player would go on to give. Neither tells much by itself, so weigh both.
 | Auction | Price followed last
 season’s points a game | Price told what
 he then gave | Last season’s points
@@ -260,14 +180,13 @@ What moves the price, and what moves the points
 | Last season's points | 0.47 | 0.43
 | The season before that | 0.13 | 0.13
 | What he cost last time | 0.26 | 0.01
-Each with the other two held still: 0 adds nothing. Something that moves the price and not the points is what the room overpays for.
+Each with the other two held still: 0 adds nothing. What moves the price and not the points is what the room goes by beyond them.
 The next auction, simulated — who ends up with whom
 The 2027-28 auction played 400 times from what each manager has done before: the clubs and positions they lean towards, the players they buy back, and the money and places they have left. New signings are not known yet.
-How far to trust it. The 2026-27 draft, played the same way from what was known before it: of each manager's likeliest squad, 22 of 180 players did go to them, against 16.3 if the same players had been handed out blindly. Of the odds themselves: players given 1.4% went that way 1.8% of the time; players given 7.4% went that way 6.5% of the time; players given 12.5% went that way 11.0% of the time.
 Where habits lead each manager
-The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him.
+The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him. A lean, not a forecast: played the same way from what was known before it, the 2026-27 auction gave 22 of the 180 players named to the right manager, against 16 by chance.
 | Manager | Leans towards | Likely core
-| Building Contrect | ARS, MUN | Florian Wirtz 19%; Bukayo Saka 11%; Dominik Szoboszlai 18%; Konstantinos Tzolakis 15%; Caoimhin Kelleher 5%; Elliot Stroud 1%
+| Building Contrect | ARS, MUN | Florian Wirtz 19%; Bukayo Saka 11%; Dominik Szoboszlai 18%; Konstantinos Tzolakis 15%; Caoimhin Kelleher 5%
 | Emperors United | MUN, LIV | Jeremy Doku 18%; Cody Gakpo 20%; Virgil van Dijk 12%; Enzo Fernandez 16%; Phil Foden 12%; Benjamin Sesko 14%
 | Feviquick 11 | IPS, TOT, midfielders | Pascal Gross 15%; Rayan Cherki 12%; Matheus Cunha 15%; Declan Rice 15%; Mohammed Kudus 20%; Anton Stach 19%
 | Goal Digger's XI | NEW, ARS, defenders | Cole Palmer 12%; Maxim De Cuyper 10%; Pedro Neto 16%; Martin Odegaard 18%; Elliot Anderson 18%; Diego Gomez 12%

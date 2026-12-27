@@ -8,7 +8,7 @@
 # next_season: what you know about a player's next season, for the auction prices. All but `player` are optional:
 #   plays   the share of the season he can play, 0 to 1 (a move abroad, a contract running out, a ban, a long injury)
 #   points  the points a game you expect of him, in place of the projection's
-#   career  rising, holding or falling: stands over the stage read from his seasons; shown, it moves no price
+#   career  rising, holding or falling: shown beside his seasons; it moves no price
 #   Format: {player, plays, points, career, since, note}. Empty it once that season's draft is done.
 departed:
   - {player: Nick Woltemade, since: 2026-09-03, note: "left the league in the 2026 transfer window"}

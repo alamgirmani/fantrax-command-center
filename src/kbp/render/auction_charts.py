@@ -5,24 +5,22 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
-from kbp.analytics.auction_curves import price_at
 from kbp.analytics.auction_stages import TAGS
 
 type Box = tuple[float, float, float, float]  # left, right, top, bottom of the plot inside its drawing
 
 FALL: Final[Box] = (40, 372, 12, 184)
-LADDER: Final[Box] = (44, 740, 12, 250)
 MONEY_STEP: Final = 100  # dollars between grid lines
 POINT_STEP: Final = 3  # points a week between grid lines: two of them fall on the group limits
 PICKS: Final = (1, 30, 60, 90, 120, 150, 180)
 
 
-def _across(v: float, high: float, box: Box) -> float:
-    return round(box[0] + v / high * (box[1] - box[0]), 1)
+def _across(v: float, high: float) -> float:
+    return round(FALL[0] + v / high * (FALL[1] - FALL[0]), 1)
 
 
-def _up(v: float, high: float, box: Box) -> float:
-    return round(box[3] - v / high * (box[3] - box[2]), 1)
+def _up(v: float, high: float) -> float:
+    return round(FALL[3] - v / high * (FALL[3] - FALL[2]), 1)
 
 
 def _dot(b: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:
@@ -38,11 +36,11 @@ def _top(values: Sequence[float], step: int) -> int:
     return math.ceil(max(values) / step) * step
 
 
-def _frame(picks: int, top: int, step: int, unit: str, box: Box = FALL) -> dict[str, Any]:
+def _frame(picks: int, top: int, step: int, unit: str) -> dict[str, Any]:
     return {
-        "box": box,
-        "rows": [{"y": _up(v, top, box), "label": f"{unit}{v}"} for v in range(0, top + 1, step)],
-        "columns": [{"x": _across(n, picks, box), "label": n} for n in PICKS if n <= picks],
+        "box": FALL,
+        "rows": [{"y": _up(v, top), "label": f"{unit}{v}"} for v in range(0, top + 1, step)],
+        "columns": [{"x": _across(n, picks), "label": n} for n in PICKS if n <= picks],
     }
 
 
@@ -55,32 +53,32 @@ def _panel(
 ) -> dict[str, Any]:
     """One draft's two drawings: `paid` with the average price of the stars and of the rest as it went, `gave` with the
     average points of each run of picks."""
-    last, mine = curve["last"], [(b, _across(b["pick"], picks, FALL)) for b in buys if b["season"] == curve["season"]]
+    last, mine = curve["last"], [(b, _across(b["pick"], picks)) for b in buys if b["season"] == curve["season"]]
 
     def line(who: str) -> str:
-        return _path([(_across(n, picks, FALL), _up(p, money, FALL)) for n, p in curve["split"][who]["line"]])
+        return _path([(_across(n, picks), _up(p, money)) for n, p in curve["split"][who]["line"]])
 
     def middle(r: Mapping[str, Any]) -> float:
         return min((r["from"] + r["to"]) / 2, last)
 
-    gave = [(_across(middle(r), picks, FALL), _up(r["points"], points, FALL)) for r in curve["runs"]]
+    gave = [(_across(middle(r), picks), _up(r["points"], points)) for r in curve["runs"]]
     return {
         "season": curve["season"],
         "stars": line("stars"),
         "rest": line("rest"),
         "points": _path(gave),
-        "paid": [_dot(b, x, _up(b["bid"], money, FALL)) for b, x in mine],
-        "gave": [_dot(b, x, _up(b["points"], points, FALL)) for b, x in mine],
+        "paid": [_dot(b, x, _up(b["bid"], money)) for b, x in mine],
+        "gave": [_dot(b, x, _up(b["points"], points)) for b, x in mine],
     }
 
 
 def _bands(stages: Sequence[Mapping[str, Any]], season: str, picks: int) -> list[dict[str, Any]]:
     """Where each phase of an auction lies across its drawings: [{key, name, x, width}]."""
-    out, left = [], _across(1, picks, FALL)
+    out, left = [], _across(1, picks)
     for s in stages:
         ended = s["by"].get(season, {}).get("ended")
         if ended:
-            right = _across(ended, picks, FALL)
+            right = _across(ended, picks)
             out.append({"key": s["key"], "name": s["name"], "x": left, "width": round(right - left, 1)})
             left = right
     return out
@@ -99,21 +97,3 @@ def falls(board: Mapping[str, Any], stages: Sequence[Mapping[str, Any]]) -> dict
             for c in board["curves"]
         ],
     }
-
-
-def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Every draft lined up from the dearest down, on one scale: the prices paid, and the curve through each."""
-    longest, top = max(len(r["bids"]) for r in ladders), _top([b for r in ladders for b in r["bids"]], MONEY_STEP)
-
-    def at(n: float, v: float) -> tuple[float, float]:
-        return (_across(n, longest, LADDER), _up(v, top, LADDER))
-
-    each = [
-        {
-            "season": r["season"],
-            "dots": [at(n, b) for n, b in enumerate(r["bids"], 1)],
-            "line": _path([at(n, v) for n, v in enumerate(price_at(r["curve"], range(1, len(r["bids"]) + 1)), 1)]),
-        }
-        for r in ladders
-    ]
-    return {"frame": _frame(longest, top, MONEY_STEP, "$", LADDER), "each": each}

@@ -1,29 +1,10 @@
-// The live coach: what past auctions and the rivals' purses say, as facts, and ideas for whom to name.
+// The live coach: who can outbid you, who is low on cash, and ideas for whom to name, keepers like everybody else.
 const onOffer = () =>
   free()
     .filter(p => priced(p.id))
     .map(p => ({ p, v: priced(p.id), now: goingPrice(p) }))
     .map(x => ({ ...x, week: gives(x.p) }));
 
-function starsLeft() {
-  const picked = Object.values(PLAN.last_big);
-  if (!picked.length || squad(USER).some(s => s.price >= PLAN.big)) return null;
-  const big = `${usd(PLAN.big)} or more`;
-  if (picks() >= Math.max(...picked)) return `No past auction sold a player at ${big} this late. You have none.`;
-  const range = `between pick ${Math.min(...picked)} and ${Math.max(...picked)}`;
-  return `<b>Stars go early:</b> the last player at ${big} was sold ${range}. You have none yet.`;
-}
-function keepers() {
-  const K = PLAN.keepers;
-  const good = goodNow()
-    .filter(x => x.p.pos[0] === 'G')
-    .sort((a, b) => b.week - a.week)
-    .slice(0, 3);
-  if (!good.length || !missing(USER).includes('G')) return null;
-  const names = good.map(x => `${text(brief(x.p.player))} ${usd(x.now)} (${worth(x.v)})`).join(', ');
-  const counts = K.counts.map(c => `${c.squads} bought ${c.keepers || 'none'}`).join(', ');
-  return `<b>Keepers:</b> ${names}. Of ${K.squads} past squads, ${counts}.`;
-}
 function whoCanOutbid(all) {
   const above = all.filter(r => r.most > most(USER));
   if (!above.length) {
@@ -33,36 +14,20 @@ function whoCanOutbid(all) {
   const names = named.join(', ') + only(above.length > 3, ' and others');
   return `<b>${many(above.length, 'rival')} can outbid you</b> on anybody: ${names}.`;
 }
-function readings() {
-  const all = rivals().filter(r => places(r.m) > 0);
-  if (!all.length) return ['Every rival is full: whoever is named is yours for $1.'];
-  const [dear] = others()
-    .map(m => ({ m, ...paying(squad(m)) }))
-    .filter(r => Math.round(r.over) > 0)
-    .sort((a, b) => b.over - a.over);
-  if (!dear) return [whoCanOutbid(all)];
-  const over = `${usd(dear.over)} in ${many(dear.n, 'buy')}`;
-  return [whoCanOutbid(all), `<b>${text(dear.m)}</b> has gone furthest over cost: ${over}.`];
+// Whoever has much less for each open place than the room has: they bid small from here on, whoever is named.
+function lowOnCash() {
+  const each = m => money(m) / places(m);
+  const usual = sum(MANAGERS.map(money)) / seatsLeft();
+  const low = MANAGERS.filter(m => places(m) > 0 && each(m) < PLAN.low_cash * usual).sort((a, b) => most(a) - most(b));
+  if (!low.length) return null;
+  const said = m => `${m === USER ? 'you' : text(m)} (${usd(money(m))} for ${many(places(m), 'place')})`;
+  return `<b>Running low on cash:</b> ${low.map(said).join(', ')}.`;
 }
 function tips() {
-  const left = places(USER);
-  const need = missing(USER);
-  const waivers = usd(money(USER));
-  if (left <= 0) {
-    return [`<b>Your squad is full.</b>${only(money(USER) > 0, ` ${waivers} goes to your waiver money.`)}`];
-  }
-  const full = squad(USER).length >= PLAN.xi && !need.length;
-  return [
-    need.length &&
-      need.length >= left - 1 &&
-      `<b>Fill your lineup first:</b> you still need ${need.join(', ')} and have ${many(left, 'place')}.`,
-    full &&
-      'You have a full side, so you can ask the commissioner to stop here: ' +
-        `${waivers} would go to your waiver money.`,
-    starsLeft(),
-    keepers(),
-    ...readings(),
-  ].filter(Boolean);
+  if (places(USER) <= 0) return ['<b>Your squad is full.</b>', lowOnCash()].filter(Boolean);
+  const all = rivals().filter(r => places(r.m) > 0);
+  if (!all.length) return ['Every rival is full: whoever is named is yours for $1.'];
+  return [whoCanOutbid(all), lowOnCash()].filter(Boolean);
 }
 function drawTips() {
   el('tips').innerHTML = html(tips(), t => `<li>${t}</li>`);
