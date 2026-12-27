@@ -90,32 +90,37 @@ def _rmse(errors: Sequence[float]) -> float:
     return float(np.sqrt(np.mean(np.square(errors))))
 
 
-def _pooled(errors: Mapping[str, list[float]]) -> list[Row]:
-    """Each variant's root mean square error and mean error over everything pooled."""
-    return [{"variant": v, "rmse": round(_rmse(e), 2), "bias": round(float(np.mean(e)), 2)} for v, e in errors.items()]
+def _pooled(found: Sequence[Mapping[str, list[float]]]) -> list[Row]:
+    """Each variant's root mean square error and mean error over the misses of every origin."""
+    pooled = {v: [e for origin in found for e in origin[v]] for v in VARIANTS}
+    return [{"variant": v, "rmse": round(_rmse(e), 2), "bias": round(float(np.mean(e)), 2)} for v, e in pooled.items()]
+
+
+def _every_origin(
+    matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], last: int
+) -> dict[GwLabel, tuple[dict[str, list[float]], dict[str, float]]]:
+    """{origin: its `origin_errors`} for every one that can be projected; none without a fixture cycle."""
+    cycle = schedule.fixture_cycle(matchups_by_gw)
+    if cycle is None:
+        return {}
+    every = {gameweek.label(o): origin_errors(matchups_by_gw, o, last, cycle) for o in range(FIRST_ORIGIN, last)}
+    return {gw: told for gw, told in every.items() if told[0]}
 
 
 def _tested(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> tuple[Row, dict[GwLabel, float]] | None:
     """(the season's `board`, {origin: the projection's typical miss in the real table from that week on})."""
     last = max((gameweek.number(g) or 0 for g in matchups_by_gw), default=0)
-    cycle = schedule.fixture_cycle(matchups_by_gw)
-    if cycle is None:
+    told = _every_origin(matchups_by_gw, last)
+    if not told:
         return None
-    errors: dict[str, list[float]] = {v: [] for v in VARIANTS}
-    weights = []
-    real: dict[GwLabel, float] = {}
-    for origin in range(FIRST_ORIGIN, last):
-        found, keeps = origin_errors(matchups_by_gw, origin, last, cycle)
-        weights += [{"gw": gameweek.label(origin), "weight": round(keeps["measured"], 4)}] if found else []
-        for v, e in found.items():
-            errors[v] += e
-        if found:
-            table = found["measured"][: len(found["measured"]) // len(luck_tables.TABLES)]  # the real one comes first
-            real[gameweek.label(origin)] = round(_rmse(table), 1)
-    if not weights:
-        return None
-    origins = [w["gw"] for w in weights]
-    row = {"origins": origins, "through": gameweek.label(last), "variants": _pooled(errors), "weights": weights}
+    row = {
+        "origins": list(told),
+        "through": gameweek.label(last),
+        "variants": _pooled([found for found, _kept in told.values()]),
+        "weights": [{"gw": gw, "weight": round(kept["measured"], 4)} for gw, (_found, kept) in told.items()],
+    }
+    managers = len(next(iter(told.values()))[0]["measured"]) // len(luck_tables.TABLES)  # the real table comes first
+    real = {gw: round(_rmse(found["measured"][:managers]), 1) for gw, (found, _kept) in told.items()}
     return row, real
 
 
