@@ -79,3 +79,36 @@ def test_the_forecast_carries_the_labels_and_nothing_else_changes(board_data):
     assert all(r["luck"] is None and "lucky" not in r["labels"] for r in pf["players"] if r["pos"] == "G")
     assert not any({"lucky", "underrated"} <= set(r["labels"]) for r in pf["players"])
     assert pl.board(None, [], [], "2026-27", {}, RULES) is None
+
+
+def test_a_label_is_tested_on_thirty_players_and_steadiness_on_four():
+    before = {f"p{i:02}": _line(gp=12, g=i % 5) for i in range(30)}
+    after = {p: _line(gp=6) for p in before}
+    assert pl._turn("x", before, after, RULES, (12, 6))["players"] == 30
+    for few in (dict(list(before.items())[1:]), {**before, "p00": _line(gp=11)}):
+        assert pl._turn("x", few, after, RULES, (12, 6)) is None
+    assert pl._turn("x", before, {**after, "p00": _line(gp=5)}, RULES, (12, 6)) is None
+
+    def told(players):
+        """Everybody the same points on average, and swinging the more the higher his number, all season."""
+        totals = [{f"p{i:02}": _line(gp=w + 1, pts=0.0) for i in range(players)} for w in range(16)]
+        for i in range(players):
+            so_far = 0.0
+            for week in totals:
+                so_far += 6 + (1 + i) * (1 if week["p00"]["gp"] % 2 else -1) + 0.001 * i * week["p00"]["gp"]
+                week[f"p{i:02}"]["pts"] = so_far
+        return pl._still_steady(totals, 8)
+
+    assert told(20) == 1.0 and told(15) is None  # a fifth of twenty is four
+
+
+def test_points_without_luck_and_a_free_players_bar_decide_who_is_steady_or_underrated():
+    weekly = [
+        {f"p{i}": _line(gp=w, pts=8.0 * w + (3 * i**0.5 if w % 2 else 0)) for i in range(10)} for w in range(1, 8)
+    ]
+    row = {"pid": "p0", "pos": "M", "ppg": 8.0, "plays": 1.0, "week": 6.0, "owner": "Ann"}
+    for bar, steady in ((6.0, True), (6.1, False)):
+        [told] = pl.labelled({"players": [row], "free": {"M": {"week": bar}}}, weekly, {}, RULES)
+        assert ("steady" in told["labels"]) is steady
+    [free] = pl.labelled({"players": [{**row, "pos": "G"}], "free": {}}, weekly, {"p0": 99.0}, RULES)
+    assert "steady" in free["labels"]  # nobody free at his position: any points will do

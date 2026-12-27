@@ -84,3 +84,39 @@ def test_what_the_manager_says_of_next_season_stands_over_the_record():
     last = Played("2030-31", {"a": {"pts": 380.0, "gp": 38.0, "pos": "M"}}, 38)
     rows = [{"pid": "a"}, {"pid": "a", "told": [12.0, 0.5]}, {"pid": "never"}]
     assert [r["record"] for r in auction_base._recorded(rows, last, 6.0)] == [10.0, 9.0, 6.0]
+
+
+def test_a_kind_of_buy_is_poor_from_eight_buys_under_a_third():
+    def kind(n, beat):
+        return [{"key": "forward", "name": "Forwards", "n": n, "beat": beat}]
+
+    him = {"a": {"pos": "F", "bid": float(ap.DEAR), "share": 0.9, "epic": False}}
+    assert ap.warnings(kind(ap.FEW, 0.32), him) and not ap.warnings(kind(ap.FEW - 1, 0.32), him)
+    assert not ap.warnings(kind(ap.FEW, ap.POOR), him)
+    # what a price usually brings is enough to beat it, and half a season is not under half
+    [told] = [g for g in ap.groups([_buy(over=0.0, share=0.5), _buy(over=-0.1, share=0.5)]) if g["key"] == "present"]
+    assert (told["n"], told["beat"]) == (2, 0.5)
+
+
+def test_every_auction_is_levelled_by_its_own_average():
+    seasons = np.array(["a", "a", "b", "b", "c"])
+    assert ap._levelled([1.0, 3.0, 100.0, 300.0, 7.0], seasons).tolist() == [-1.0, 1.0, -1.0, 1.0, 0.0]
+    rng = np.random.default_rng(2)
+    bought = [_buy(bid=10.0 + i, was=rng.normal(), older=rng.normal(), last=0.0, gave=1.0) for i in range(ap.MIN_BUYS)]
+    assert len(ap.moves(bought)) == 3 and ap.moves(bought[1:]) == []
+
+
+def test_a_week_missed_counts_as_a_free_players():
+    from kbp.analytics.auction_given import Played
+
+    played = Played("2030-31", {"a": {"pts": 200.0, "gp": 20.0, "pos": "M"}, "b": {"pts": 0.0, "gp": 0.0}}, 40)
+    assert ap._week(played, "a", 6.0) == (8.0, 0.5)  # ten a game in half of the weeks, six in the others
+    assert ap._week(played, "b", 6.0) is ap._week(played, "c", 6.0) is ap._week(None, "a", 6.0) is None
+
+
+def test_every_kind_of_dear_buy_starts_at_the_same_price():
+    for key, buy in (
+        ("forward", _buy(pos="F", bid=60.0)), ("midfielder", _buy(bid=60.0)),
+        ("absent", _buy(bid=60.0, share=0.49)), ("present", _buy(bid=60.0, share=0.5)),
+    ):  # fmt: skip
+        assert ap.GROUPS[key][1](buy) and not ap.GROUPS[key][1]({**buy, "bid": 59.0}), key

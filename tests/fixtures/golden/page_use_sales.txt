@@ -1,0 +1,73 @@
+-- nothing sold
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+Nothing sold yet.
+-- Bruno Miguel Borges Fernandes,  typed
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+$499$534$621$622+ Epic find
+Nothing sold yet.
+-- sold to Feviquick 11
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+Not recorded. Type the price he went for first.
+$499$534$621$622+ Epic find
+Nothing sold yet.
+-- Bruno Miguel Borges Fernandes, 984 typed
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+$499$534$621$622+ At your risk $485 past his limit
+Nothing sold yet.
+-- sold to Feviquick 11
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+Not recorded. Feviquick 11 can pay $983 at most, with $1 for every other place. Check the price and the winner.
+$499$534$621$622+ At your risk $485 past his limit
+Nothing sold yet.
+-- Bruno Miguel Borges Fernandes, 983 typed
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+$499$534$621$622+ At your risk $484 past his limit
+Nothing sold yet.
+-- sold to Feviquick 11
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: +$530 against the going price, $50 left for each place.
+Bruno Fernandes to Feviquick 11 for $983. They can now pay $1 at most.
+#1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- Erling Haaland, 2 typed
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: +$530 against the going price, $50 left for each place.
+$451$486$573$574+ Epic find within his limit
+#1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- sold to Feviquick 11
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: +$530 against the going price, $50 left for each place.
+Not recorded. Feviquick 11 can pay $1 at most, with $1 for every other place. Check the price and the winner.
+$451$486$573$574+ Epic find within his limit
+#1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- Erling Haaland, 5 typed
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: +$530 against the going price, $50 left for each place.
+$451$486$573$574+ Epic find within his limit
+#1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- sold to Emperors United
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room: +$122 against the going price, $51 left for each place.
+Erling Haaland to you for $5.
+#2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- Bukayo Saka, 900 typed
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room: +$122 against the going price, $51 left for each place.
+$133$254$392$393+ At your risk $767 past his limit
+#2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- sold to Emperors United
+3 of 180 sold. You: $95, 16 places, up to $80 for one player. The room: +$612 against the going price, $46 left for each place.
+Bukayo Saka to you for $900. That is $767 past his limit.
+#3 B. Saka to you, $900 (going for $410, good up to $133) #2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- the last sale undone
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room: +$122 against the going price, $51 left for each place.
+$133$254$392$393+ At your risk
+#2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- nobody on the block
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room: +$122 against the going price, $51 left for each place.
+#2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- Bukayo Saka, 1 typed
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room: +$122 against the going price, $56 left for each place.
+$133$254$392$393+ Right price within his limit
+#2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- sold to Feviquick 11
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room: +$122 against the going price, $56 left for each place.
+Not recorded. Feviquick 11 already has 18 players. Check the winner.
+$133$254$392$393+ Right price within his limit
+#2 E. Haaland to you, $5 (going for $413, good up to $451) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good up to $499)
+-- begun again
+0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room: $56 left for each place.
+Nothing sold yet.

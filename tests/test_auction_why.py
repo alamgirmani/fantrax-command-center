@@ -74,3 +74,8 @@ def test_every_season_with_stats_is_there_for_the_other_tabs(tmp_path):
     for f in ("outfield_2223.csv", "outfield_2425.csv", "gk_2122.csv", "outfield_2627.csv"):
         (tmp_path / f).write_text("", encoding="utf-8")
     assert loaders.stat_seasons(tmp_path, "2627") == {"2022-23": "2223", "2024-25": "2425"}
+
+
+def test_ten_buys_are_enough_to_say_how_prices_followed_points():
+    assert auction_why.board(_draft()[: auction_why.MIN_BUYS], _lines(), {})
+    assert auction_why.board(_draft()[: auction_why.MIN_BUYS - 1], _lines(), {}) is None

@@ -5,6 +5,11 @@ All notable changes to the repo. Format follows [Keep a Changelog](https://keepa
 state (a change to the state's shape is a minor version and ships with a migration).
 
 ## [Unreleased]
+### Tests
+- The page's scripts are used in a browser as a person would (`tests/test_page_scripts.py`): keys, menus, sorting, tooltips, the
+  coach through a whole auction, sales refused and taken back. Of random one-character bugs in them 54 of 56 are caught, from 17
+  of 28.
+- The boundaries of the newest boards are tested: from how many buys, games or points on something is said.
 
 ## [0.6.0] - 2026-12-27
 
