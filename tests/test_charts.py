@@ -16,8 +16,13 @@ ROWS = [
 
 
 def test_bars_ranges_and_pairs_draw_what_the_rows_say():
-    html = charts.bars(ROWS, "n", "v", "Title", user="Me")
-    assert "A&amp;B: 4.0" in html and "none" not in html and html.count("ch-row me") == 1
+    html = charts.bars(ROWS, "n", "v", "Title", pick=True)
+    assert (
+        "A&amp;B: 4.0" in html
+        and "none" not in html
+        and html.count('data-mgr="Me"') == 1
+        and 'data-mgr="A&amp;B"' in html
+    )
     assert "left:33.3%;width:66.7%" in html and 'ch-bar down" style="left:0.0%;width:33.3%' in html  # one shared zero
     band = charts.ranges(ROWS, "n", "w.lo", "v", "w.hi", "T")
     assert "most likely 1 to 6" in band and band.count("ch-band") == 2 and "ch-likely" not in band
@@ -46,7 +51,7 @@ def test_labels_are_moved_apart_whatever_the_rounding():
 
 def test_one_point_is_drawn():
     """The first gameweek of a season: one value each way, and still an axis to put it on."""
-    html = charts.lines([{"name": "Me", "points": [(1, 3)]}], "gameweek", "points", "T", user="Me")
+    html = charts.lines([{"name": "Me", "points": [(1, 3)]}], "gameweek", "points", "T", pick=True)
     assert html.count("ch-point") == 1 and "nan" not in html
     for v in (0.0, 1.0, 3.0, 87.25):
         ticks = charts._ticks(v, v)
@@ -55,8 +60,8 @@ def test_one_point_is_drawn():
 
 def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():
     told = [{"name": n, "points": [(1, 0), (2, k)]} for k, n in enumerate(("a", "Me", "c"), 1)]
-    html = charts.lines(told, "week", "points", "T", user="Me")
-    assert html.count("ch-line ch-rest") == 2 and html.rindex("ch-line ch-mine") > html.rindex("ch-line ch-rest")
+    html = charts.lines(told, "week", "points", "T", pick=True)
+    assert html.count("ch-line ch-rest") == 3 and html.count("<g data-mgr=") == 3
     assert charts.lines(told, "week", "points", "T").count("<polyline") == 3
     dots = [{"n": f"club {k}", "x": 1 + k / 1000, "y": 1.0} for k in range(4)] + [{"n": "far", "x": 9, "y": 9}]
     html = charts.scatter(dots, "n", "x", "y", "x", "y", "T", middle=(5, 5), corners=["p", "q", "r", "s"])
@@ -97,6 +102,33 @@ PAGE = """<div class="card"><div class="views"><button class="chip-btn on" data-
 <table class="data-table" id="odd"><thead><tr><th>A</th><th>B</th></tr></thead>
 <tbody><tr><td colspan="2">x</td></tr><tr><td>1</td><td>2</td></tr>
 <tr><td>3</td><td>4</td></tr></tbody></table>"""
+
+
+def test_the_page_turns_to_whichever_team_is_chosen():
+    """One attribute says who is looking: what is theirs stands out, what is another's is hidden, nothing stays."""
+    from playwright.sync_api import sync_playwright
+
+    race = [{"name": n, "points": [(1, k), (2, k + 1)]} for k, n in enumerate(("Goal Digger's XI", "B", "C"))]
+    parts = "".join(f'<p data-for="{m}" hidden>{m}</p>' for m in ("*", "Goal Digger's XI", "B"))
+    race_drawn = charts.lines(race, "gameweek", "points", "Race", pick=True)
+    page_of = f'{race_drawn}<p data-for="">nobody</p>{parts}'
+    shown = "Array.from(document.querySelectorAll('p[data-for]:not(.ch-key):not([hidden])'), e => e.dataset.for)"
+    mine = "Array.from(document.querySelectorAll('.me'), e => e.dataset.mgr)"
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.set_content(f"{page_of}<script>{(TEMPLATES / 'page.js').read_text(encoding='utf-8')}</script>")
+        assert page.evaluate(shown) == [""] and page.evaluate(mine) == [] and not page.is_visible(".ch-key")
+        for who in ("Goal Digger's XI", "B"):
+            page.evaluate("who => { document.documentElement.dataset.viewer = who; }", who)
+            assert page.evaluate(shown) == ["*", who] and page.evaluate(mine) == [who]
+            assert page.inner_text("[data-viewer-name]") == who
+            assert page.evaluate("document.querySelector('g:last-of-type').dataset.mgr") == who  # drawn over the rest
+        page.evaluate("document.body.insertAdjacentHTML('beforeend', '<b data-mgr=\"B\">later</b>')")
+        assert page.evaluate(mine) == ["B", "B"]  # what is drawn later is marked too
+        page.evaluate("delete document.documentElement.dataset.viewer")
+        assert page.evaluate(shown) == [""] and page.evaluate(mine) == []
+        browser.close()
 
 
 def test_a_heading_sorts_its_table_and_a_button_changes_the_view():

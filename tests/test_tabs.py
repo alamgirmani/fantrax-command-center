@@ -62,16 +62,3 @@ def test_thresholds_quoted_in_page_prose_are_the_ones_the_analytics_use(board_da
         "rotation_apps": science.ROTATION_APPS,
         "regular": science.REGULAR_APPS,
     }
-
-
-def test_a_different_league_changes_who_is_the_user(season):
-    """The user team is configuration, not a constant: the same data viewed as another manager flips the flag."""
-    import dataclasses
-
-    from kbp.analytics import behaviour_board
-    from kbp.analytics.season import Season
-
-    other = "Grey Wardens"
-    assert season.league.user_team != other
-    board = behaviour_board.board(Season(season.state_path, dataclasses.replace(season.league, user_team=other)))
-    assert [r["manager"] for r in board["bid_loss"] if r["is_user"]] == [other]

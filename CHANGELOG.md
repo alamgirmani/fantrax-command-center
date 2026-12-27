@@ -6,6 +6,20 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
+### Added
+- **Viewing as** (every tab; ADR 0020): choose any of the ten teams at the top of the page and it is seen from there: the next
+  opponent and what to do before the lock, whom to pick up and drop, your players, the highlighted rows and lines, and the
+  Draft Room. The browser remembers the choice.
+
+### Changed
+- **The page is no longer one manager's.** With no team chosen it opens on League Tables and nobody stands out. `user_team` in
+  `config/league.yaml` is now optional: the team the page opens on.
+- The simulator keeps, with each sale, everybody who could have paid more, so an auction can be read from any side. Of an
+  auction saved by an earlier version, "Could have been yours" lists nobody.
+- `kbp build` checks every tab as every manager.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added

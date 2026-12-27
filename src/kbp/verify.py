@@ -1,4 +1,5 @@
-"""Browser check: load the built shell, click every tab, fail on any console or page error.
+"""Browser check: load the built shell, click every tab with no team chosen and seen from every team, fail on any
+console or page error.
 
 Playwright is a development dependency, so it is imported when the check runs, not when the package loads."""
 
@@ -8,10 +9,13 @@ from kbp.records import Log
 
 MIN_TABS = 8
 TAB_SELECTOR = "[role=tab]"
+TEAM_SELECTOR = "#ccViewer"
+TEAMS = "s => Array.from(document.querySelectorAll(s + ' option'), o => o.value).filter(Boolean)"
 
 
 def browse(path: Path) -> tuple[int, list[str]]:
-    """Open the page, click each tab, and return (tabs found, console and page errors)."""
+    """Open the page, click each tab, with no team chosen and then as each manager, and return (tabs found,
+    console and page errors)."""
     from playwright.sync_api import sync_playwright
 
     errors: list[str] = []
@@ -26,6 +30,11 @@ def browse(path: Path) -> tuple[int, list[str]]:
         for tab in tabs:
             tab.click()
             page.wait_for_timeout(300)
+        for team in page.evaluate(TEAMS, TEAM_SELECTOR):
+            page.select_option(TEAM_SELECTOR, team)
+            for tab in tabs:
+                tab.click()
+                page.wait_for_timeout(50)
         browser.close()
     return len(tabs), errors
 

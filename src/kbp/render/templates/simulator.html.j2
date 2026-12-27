@@ -42,7 +42,7 @@
 </section>
 <section class="panel" id="squads" aria-label="The room"></section>
 <div id="report" role="dialog" aria-label="Auction report" hidden></div>
-{% for season, r in reports.items() %}<template id="past-{{ season }}">{{ cards(r, coach.kept, user,
+{% for season, r in reports.items() %}<template id="past-{{ season }}">{{ cards(r, coach.kept,
   lines) }}</template>
 {% endfor %}
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -53,7 +53,7 @@
 const PLAN = {{ coach | tojson }};
 const POOL = {{ pool | tojson }};
 const MANAGERS = {{ managers | tojson }};
-const USER = {{ user | tojson }};
+const SEEN_FROM = {{ user | tojson }};
 {% include "simulator_state.js" %}
 {% include "simulator_prices.js" %}
 {% include "simulator_players.js" %}

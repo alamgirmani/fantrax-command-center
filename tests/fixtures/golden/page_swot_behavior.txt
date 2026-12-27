@@ -1,5 +1,5 @@
 Edge Lab · tests re-run on every rebuild · live through GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, GW9, GW10, GW11, GW12, GW13, GW14, GW15, GW16
-Emperors United — what the data can and cannot tell us
+What the data can and cannot tell us
 What a point is worth
 What a real edge over an opponent does to one head-to-head and to the 22 weeks left. One team swings ±22.3 points from week to week, so a small edge pays slowly.
 | Edge over opponent | Win chance | Extra wins to season end

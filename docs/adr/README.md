@@ -27,3 +27,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0017](0017-the-pages-scripts-are-held-to-the-same-standards.md) | The page's scripts, styles and templates are held to the same standards | Accepted |
 | [0018](0018-a-players-worth-comes-from-his-last-season.md) | What a player is worth comes from his last season, not his reputation | Accepted |
 | [0019](0019-which-past-seasons-each-part-reads.md) | The auction reads its own seasons, the Players and Premier League tabs all of them | Accepted |
+| [0020](0020-the-page-is-seen-from-whichever-team-is-chosen.md) | The page is seen from whichever team is chosen, not built for one manager | Accepted |

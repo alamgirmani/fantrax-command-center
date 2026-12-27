@@ -214,6 +214,16 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     assert verify.verify(page, log=lines.append)
     assert f"PASS: {verify.MIN_TABS} tabs" in lines[-1]
 
+    # what only goes wrong for one manager is found too
+    page = tmp_path / "one.html"
+    choose = '<select id="ccViewer"><option value="">Choose</option><option>A</option><option>B</option></select>'
+    only_b = "<script>ccViewer.onchange = () => { if (ccViewer.value === 'B') throw new Error('not for B'); }</script>"
+    page.write_text(
+        f"<html><body>{choose}{'<button role=tab>t</button>' * verify.MIN_TABS}{only_b}</body></html>", encoding="utf-8"
+    )
+    assert not verify.verify(page, log=lines.append)
+    assert any("not for B" in line for line in lines)
+
     page = tmp_path / "broken.html"
     page.write_text(
         "<html><body><button role=tab>one</button><script>throw new Error('boom')</script></body></html>",

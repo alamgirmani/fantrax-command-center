@@ -77,7 +77,7 @@ function sell() {
     pos: p.pos,
     winner,
     price,
-    could: places(USER) > 0 && most(USER) > price,
+    could: MANAGERS.filter(m => places(m) > 0 && most(m) > price), // everybody who could have paid more
     ...(v ? { going: goingPrice(p), good: limit(v) } : {}),
   };
   p.sold = true;
@@ -152,6 +152,13 @@ addEventListener('beforeunload', e => {
   if (picks() && !kept) e.preventDefault();
 });
 
+// It is seen from the team chosen in the command center; every sale stays as it was recorded.
+function seenFrom(who) {
+  if (!MANAGERS.includes(who) || who === USER) return;
+  turnTo(who);
+  draw();
+  if (!el('report').hidden) analyse(el('which').value);
+}
 // In the command center it takes the app's light or dark, and the height the window has left.
 function settle() {
   const frame = window.frameElement;
@@ -165,10 +172,14 @@ function settle() {
       Math.max(540, parent.innerHeight - frame.getBoundingClientRect().top - parent.scrollY - 6) + 'px';
   }
 }
+function follow() {
+  settle();
+  seenFrom(parent.document.documentElement.dataset.viewer);
+}
 if (window.frameElement) {
-  new MutationObserver(settle).observe(parent.document.documentElement, {
+  new MutationObserver(follow).observe(parent.document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme'],
+    attributeFilter: ['data-theme', 'data-viewer'],
   });
   parent.addEventListener('resize', settle);
 }
@@ -176,7 +187,9 @@ addEventListener('resize', () => {
   settle();
   drawIdeas();
 });
+turnTo(USER);
 settle();
 fresh();
 resume();
 draw();
+if (window.frameElement) follow();

@@ -17,7 +17,7 @@ class League:
     league_id: str
     season: str
     season_gws: int
-    user_team: Manager
+    user_team: Manager | None  # the team the page opens on; None: whoever opens it chooses
     managers: tuple[Manager, ...]
     budgets: dict[str, float]
     renames: dict[str, Manager]  # as spelled in an export -> canonical manager
@@ -80,6 +80,14 @@ def _known(entry: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _opens_on(cfg: Mapping[str, Any]) -> Manager | None:
+    """The team the page opens on (`user_team:`), or None when league.yaml leaves it to whoever opens the page."""
+    team = cfg.get("user_team")
+    if team is not None and team not in cfg["managers"]:
+        raise ValueError(f"league.yaml user_team: {team} is not one of the managers")
+    return None if team is None else Manager(team)
+
+
 def _skipped(cfg: Mapping[str, Any]) -> tuple[int, ...]:
     """The gameweeks the league played but never exported (`skipped_gameweeks:` in league.yaml; usually none)."""
     return tuple(int(n) for n in cfg.get("skipped_gameweeks") or ())
@@ -94,7 +102,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         league_id=cfg["league_id"],
         season=str(cfg["season"]),
         season_gws=int(cfg["season_gws"]),
-        user_team=Manager(cfg["user_team"]),
+        user_team=_opens_on(cfg),
         managers=tuple(Manager(m) for m in cfg["managers"]),
         budgets=dict(cfg["budgets"]),
         renames=_named(cfg["renames"]),
