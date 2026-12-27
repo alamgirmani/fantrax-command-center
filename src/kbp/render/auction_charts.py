@@ -5,7 +5,7 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
-from kbp.analytics.auction_curves import price_at, usually
+from kbp.analytics.auction_curves import price_at
 
 type Box = tuple[float, float, float, float]  # left, right, top, bottom of the plot inside its drawing
 
@@ -30,9 +30,9 @@ def _up(v: float, high: float, box: Box) -> float:
 def _dot(b: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:
     tip = (
         f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}, {b['manager']} paid ${b['bid']:.0f} for "
-        f"{b['points']:.1f} points a week; that price usually buys {b['points'] - b['over']:.1f}"
+        f"{b['points']:.1f} points a week"
     )
-    return {"x": x, "y": y, "level": b["gave"], "colour": b["group"], "tip": tip}
+    return {"x": x, "y": y, "level": b["gave"], "tip": tip}
 
 
 def _top(values: Sequence[float], step: int) -> int:
@@ -102,31 +102,3 @@ def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         for r in ladders
     ]
     return {"frame": _frame(longest, top, MONEY_STEP, "$", LADDER), "each": each}
-
-
-def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
-    """Every buy by what it cost (across, on a doubling scale so $3 and $300 both show) and the points a week it gave
-    (up), with the line of what each price usually buys."""
-    left, right, _, _ = MAP
-    high, top = max(b["bid"] for b in board["buys"]) * 1.25, _top([b["points"] for b in board["buys"]], POINT_STEP)
-    span = math.log(high / 0.8)
-
-    def x(v: float) -> float:
-        return round(left + math.log(max(v, 1) / 0.8) / span * (right - left), 1)
-
-    def y(v: float) -> float:
-        return _up(v, top, MAP)
-
-    prices = [high ** (k / STEPS) for k in range(STEPS + 1)]
-    lines = {
-        "star": y(board["star"]),
-        "starter": y(board["starter"]),
-    }
-    return {
-        "box": MAP,
-        **lines,
-        "dots": [_dot(b, x(b["bid"]), y(b["points"])) for b in board["buys"]],
-        "columns": [{"x": x(t), "label": t} for t in TICKS if t < high],
-        "rows": [{"y": y(v), "label": v} for v in range(0, top + 1, POINT_STEP)],
-        "usual": _path([(x(p), y(usually(board["rate"], p))) for p in prices]),
-    }

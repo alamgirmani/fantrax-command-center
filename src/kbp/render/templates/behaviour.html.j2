@@ -4,8 +4,6 @@
   a week)
 {%- elif t.kind == "form" %}{{ "rising" if t.good else "fading" }}: {{ t.value | signed1 }} a week in the second half of
   the weeks played
-{%- elif t.kind == "draft" %}drafted {{ "well above" if t.good else "well below" }} the prices paid
-  ({{ t.value | signed0 }} points)
 {%- elif t.kind == "bench" %}{{ "leaves little" if t.good else "leaves a lot" }} on the bench ({{ t.value | f1 }}
   a week)
 {%- elif t.kind == "swaps" %}lineup swaps {{ "pay" if t.good else "cost points" }} ({{ t.value | signed1 }} each)
@@ -59,11 +57,7 @@
 {% else %}
     <p class="card-sub">{% if report.gap_chance > 0.05 %}Judge skill by the long-run column, not by this season&rsquo;s
       averages (why: League Tables, skill).{% else %}This season&rsquo;s gaps in average score are wider than luck alone
-      makes (chance {{ "under 1%" if report.gap_chance < 0.01 else report.gap_chance | pct0 }}).{% endif %}{% if
-      report.draft_chance is not none %} Price explained {{ report.draft_fit | pct0 }} of what drafted players have
-      scored; {% if report.draft_chance > 0.05 %}the gaps between the managers&rsquo; drafts could be luck (chance
-      {{ report.draft_chance | pct0 }}){% else %}the managers&rsquo; drafts differ by more than
-      luck{% endif %}.{% endif %}</p>
+      makes (chance {{ "under 1%" if report.gap_chance < 0.01 else report.gap_chance | pct0 }}).{% endif %}</p>
     {{ bars(rows | selectattr("report.lasting") | sort(attribute="report.lasting.skill", reverse=true), "manager",
       "report.lasting.skill", "Long-run skill, points a week above the league", fmt="+1", pick=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">W-D-L</th>
@@ -93,18 +87,13 @@
     </div>
 
     <div data-panel="draft" hidden>
-{% set drafted = rows | selectattr("report") | selectattr("report.draft") | list %}
-    <p class="card-sub"><b>Draft vs price</b>: points this season&rsquo;s picks have scored above what their price
-      usually buys, whoever holds them now. <b>$ per point</b> counts drafted players still on the roster. <b>Not
-      drafted</b>: points a week from players the manager did not draft.</p>
-    {{ bars(drafted | sort(attribute="report.draft.over", reverse=true), "manager", "report.draft.over",
-      "This season's draft, points above what the prices usually buy", fmt="+0", pick=true) }}
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Draft vs
-      price</th><th class="num">Auction spend</th><th class="num">Points from it</th><th class="num">$ per point</th>
+    <p class="card-sub"><b>Points from it</b> counts drafted players still on the roster. <b>Not drafted</b>: points a
+      week from players the manager did not draft.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction
+      spend</th><th class="num">Points from it</th><th class="num">$ per point</th>
       <th class="num">Not drafted</th></tr></thead><tbody>
 {% for r in rows %}
 <tr{{ r.manager | team }}><td>{{ r.manager }}</td>
-  <td class="num">{{ (r.report.draft.over if r.report and r.report.draft else none) | signed0 }}</td>
   <td class="num">{{ (r.money.auction_spend if r.money else none) | money }}</td>
   <td class="num">{{ (r.money.auction_pts if r.money else none) | fmt0 }}</td>
   <td class="num">{{ (r.money.auction_dpp if r.money else none) | dpp }}</td>
@@ -118,13 +107,13 @@
       squad gave in an average year.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Points a
       week,<br>whole squad</th>
-      {% for g in curves.groups %}<th class="num">{{ g.label }}</th>
+      {% for label in curves.levels.values() %}<th class="num">{{ label }}</th>
       {% endfor %}</tr></thead><tbody>
 {% for m in curves.managers %}
 <tr{{ m.manager | team }}><td>{{ m.manager }}{% if m.drafts < curves.seasons | length %} <span
   class="muted">{{ m.drafts }} draft{{ "s" if m.drafts > 1 }}</span>{% endif %}</td><td class="num">
   <b>{{ m.points | f1 }}</b></td>
-  {% for g in curves.groups %}<td class="num">{{ m.counts[g.key] }}</td>{% endfor %}</tr>
+  {% for key in curves.levels %}<td class="num">{{ m.counts[key] }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}

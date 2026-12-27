@@ -1,5 +1,5 @@
 {# The auction's price curves, and the points each buy gave for its money. `v` is the
-   board of kbp.analytics.auction_curves; `falls` and `map` are the shapes from kbp.render.auction_charts. #}
+   board of kbp.analytics.auction_curves; `falls` holds the shapes from kbp.render.auction_charts. #}
 {% macro plot_frame(f) %}
 {% for r in f.rows %}
       <line x1="{{ f.box[0] }}" x2="{{ f.box[1] }}" y1="{{ r.y }}" y2="{{ r.y }}" stroke="var(--gridline)"
@@ -14,13 +14,6 @@
 {% for level in ['poor', 'fair', 'star'] %}{% for d in rows if d.level == level %}<circle cx="{{ d.x }}" cy="{{ d.y }}"
   r="4" class="buy {{ level }}" data-tip="{{ d.tip }}"/>{% endfor %}{% endfor %}
 {% endmacro %}
-{% macro coloured(rows) %}
-{% for d in rows %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="4" class="buy at-price lv-{{ d.colour }}"
-  data-tip="{{ d.tip }}"/>{% endfor %}
-{% endmacro %}
-{% macro named(rows) %}{% for e in rows %}{{ e.name }} <span class="muted">{{ e.season }}, ${{ e.bid | fmt0 }} &rarr;
-  {{ e.points | f1 }}</span>{{ "; " if not loop.last }}{% endfor %}{% endmacro %}
-{% macro money0(n) %}{% if n is none %}&mdash;{% else %}${{ n | fmt0 }}{% endif %}{% endmacro %}
 {% macro legend() %}<span class="key" style="background:var(--s1);"></span>{{ v.star }}+ points a
   week<span class="key" style="background:var(--s1);opacity:.45;"></span>{{ v.starter }}
   to {{ v.star }}<span class="key" style="background:var(--text-muted);opacity:.55;"></span>under
@@ -33,7 +26,6 @@
 {% if not v %}
   <p class="card-sub">No draft history to draw yet.</p>
 {% else %}
-{% set usual = v.rate %}
   <p class="card-sub">You spend money to buy points, so every return here is in <b>points a week</b>: a player's season
     points over the gameweeks played, which sets {{ v.seasons[-1] }} (so far) beside a full season. <b>{{ v.star }}
     or more</b> is a great return: eleven players on {{ v.star }} make {{ 11 * v.star }} points a week. <b>Under
@@ -113,48 +105,6 @@
       <text x="740" y="282" text-anchor="end" class="tick">place, dearest first</text>
   </svg>
 {% endif %}
-
-  <h3>Points for the money</h3>
-  <p class="card-sub">All {{ v.buys | length }} buys: the price paid against the points a week it bought. The price
-    scale doubles as it goes, so $3 and $300 players both show. The dashed line is <b>what each price usually buys</b>:
-    a player above it gave more than his price does. Price explains only {{ usual.explains | pct0 }} of the difference
-    in points, so any one player can land far from it. The colour is the one each player had
-    at the price paid, by what could be known before that auction.</p>
-  <p class="card-sub">{% for g in v.groups %}<span class="lv lv-{{ g.key }}">{{ g.label }}</span> {{ g.n }}
-    {% endfor %}</p>
-  <div style="overflow-x:auto;"><svg viewBox="0 0 900 516" style="min-width:640px;" role="img"
-    aria-label="Every buy by price paid and points a week given, in the colour at the price paid">
-{% for r in map.rows %}
-      <line x1="{{ map.box[0] }}" x2="{{ map.box[1] }}" y1="{{ r.y }}" y2="{{ r.y }}" stroke="var(--gridline)"
-        stroke-width="1"/>
-      <text x="{{ map.box[0] - 6 }}" y="{{ r.y + 4 }}" text-anchor="end" class="tick">{{ r.label }}</text>
-{% endfor %}
-{% for t in map.columns %}
-      <text x="{{ t.x }}" y="{{ map.box[3] + 16 }}" text-anchor="middle" class="tick">${{ t.label }}</text>
-{% endfor %}
-{% for y in [map.star, map.starter] %}
-      <line x1="{{ map.box[0] }}" x2="{{ map.box[1] }}" y1="{{ y }}" y2="{{ y }}" stroke="var(--text-muted)"
-        stroke-width="1"/>
-{% endfor %}
-{{ coloured(map.dots) }}
-      <polyline points="{{ map.usual }}" fill="none" stroke="var(--text-primary)" stroke-width="2"
-        stroke-dasharray="6 4"/>
-      <text x="{{ map.box[1] }}" y="{{ map.box[3] + 32 }}" text-anchor="end" class="tick">price paid</text>
-      <text x="{{ map.box[1] }}" y="{{ map.box[2] - 8 }}" text-anchor="end" class="tick">up: points a week</text>
-  </svg></div>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Colour at the price paid</th>
-    <th class="num">Buys</th>{% for s in v.seasons %}<th class="num">{{ s }}</th>{% endfor %}<th class="num">Paid</th>
-    <th class="num">Points a week</th><th class="num">Gave
-    {{ v.star }}+</th><th class="num">Gave under {{ v.starter }}</th><th style="min-width:200px;">Gave the most</th>
-    <th style="min-width:200px;">Gave the least</th></tr></thead><tbody>
-{% for g in v.groups %}
-<tr><td><span class="lv lv-{{ g.key }}">{{ g.label }}</span></td><td class="num">{{ g.n }}</td>
-  {% for s in v.seasons %}<td class="num">{{ g.by_season[s] }}</td>{% endfor %}<td class="num">{{ money0(g.paid) }}</td>
-  <td class="num"><b>{% if g.n %}{{ g.points | f1 }}{% else %}&mdash;{% endif %}</b></td><td class="num">{{ g.star
-    }}</td>
-  <td class="num">{{ g.poor }}</td><td>{{ named(g.most) }}</td><td>{{ named(g.least) }}</td></tr>
-{% endfor %}
-</tbody></table></div>
 
   <div class="tip" hidden></div>
 <script>

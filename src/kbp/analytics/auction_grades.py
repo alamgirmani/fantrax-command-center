@@ -16,7 +16,6 @@ from typing import Final
 
 import numpy as np
 
-from kbp.analytics import auction_curves
 from kbp.records import Row
 
 STEADY: Final = 7.0
@@ -53,12 +52,6 @@ def histories(seasons: Mapping[str, Season], drafts: Sequence[Row], stand_in: fl
                 }
                 out.setdefault(pid, []).append(row)
     return out
-
-
-def usual_buys(history: Mapping[str, Sequence[Row]]) -> Row:
-    """What a price usually buys, missed weeks filled, over every buy in the histories."""
-    buys = [(r["bid"], r["filled"]) for rows in history.values() for r in rows if r["bid"] is not None]
-    return auction_curves.rate([b for b, _ in buys], [p for _, p in buys])
 
 
 def grade(rows: Sequence[Row]) -> str:

@@ -24,10 +24,6 @@
   fill: var(--s1);
   fill-opacity: 1;
 }
-#tab-auction .curves .buy.at-price {
-  fill: var(--lv);
-  fill-opacity: 0.8;
-}
 #tab-auction .curves .fall {
   fill: none;
   stroke: var(--text-primary);

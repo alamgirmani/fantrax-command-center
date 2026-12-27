@@ -9,12 +9,10 @@ import pytest
 from kbp.analytics import (
     auction_going,
     auction_prices,
-    auction_report,
     edge_core,
     edge_lines,
     flips,
     luck_tables,
-    manager_report,
     science,
     season_projection,
     wire_board,
@@ -48,14 +46,6 @@ def test_a_first_bid_leaves_a_dollar_for_every_other_place():
     assert room["a"]["purses"] == [983] * 10  # docs/settings.md: $983 at the start
 
 
-def test_a_buy_that_gave_what_its_price_buys_is_neither_a_best_nor_a_worst():
-    def buy(pid, over):
-        return {"pid": pid, "pos": "M", "bid": 100, "gave": 8.0 + over, "over": over}
-
-    told = auction_report._hindsight("me", [buy("good", 2.0), buy("fair", 0.0), buy("bad", -2.0)], 1000)
-    assert [b["pid"] for b in told["best"]] == ["good"] and [b["pid"] for b in told["worst"]] == ["bad"]
-
-
 def test_enough_is_enough(state, monkeypatch):
     """Each minimum is met by as many as it names, and not by one fewer."""
     games = len(edge_lines.line_gaps(state))
@@ -85,12 +75,6 @@ def test_a_starter_nobody_could_replace_is_counted_once(state):
             assert uncovered == sum(ctx.gp_delta(p, i) == 0 for p in as_set) - subs
             checked += uncovered > 0
     assert checked
-
-
-def test_drafts_that_cannot_differ_are_put_down_to_luck():
-    picks = [{"pid": str(n), "manager": "only", "bid": 10.0 * n} for n in range(1, 9)]
-    told = manager_report.draft_value(picks, {str(n): float(n * n) for n in range(1, 9)})
-    assert told["chance"] == 1.0
 
 
 def test_the_axes_the_shades_and_the_labels_of_a_chart():

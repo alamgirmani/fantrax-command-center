@@ -518,7 +518,7 @@ def test_players_without_a_record_are_told_as_one_group(page, simulator):
     _next(page, {**simulator.picks[0], "pid": "nobody", "name": "New Man"})
     new = page.evaluate("PLAN.unknown")
     told = page.inner_text("#block")
-    assert f"{new['n']} players new to the league" in told and f"{new['beat']} beat their price" in told
+    assert f"{new['n']} players new to the league" in told
     assert "Not bought before." in told
     for price in ("5", "300"):  # whatever he costs
         page.fill("#price", price)

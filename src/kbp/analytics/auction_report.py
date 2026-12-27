@@ -10,8 +10,8 @@ from what is expected of him as players with his games on file have. `held` says
 What to expect of a player is the ladder's own view of him at the price he fetched. A player without games on file is
 given what past newcomers gave, and is counted. Nothing that happened after the auction is used for any of it.
 
-`looking_back` is the other half, once the season has been played or part of it: what every squad and buy went on to
-give. The first auction on file has only that half, with no season before it to judge anybody by."""
+`looking_back` is the other half, once the season has been played or part of it: what every squad went on to give. The
+first auction on file has only that half, with no season before it to judge anybody by."""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -268,39 +268,16 @@ def held(past: Mapping[str, Row], came: Mapping[str, Mapping[str, float]], stand
     return out
 
 
-def _hindsight(manager: str, squad: Sequence[Row], budget: float) -> Row:
-    """What a squad cost and gave, with the buys that gave the most beyond what their price usually buys, and those that
-    fell the furthest short of it. Nobody is both."""
-    order, spent = sorted(squad, key=lambda b: -b["over"]), sum(b["bid"] for b in squad)
-    gave = {b["pid"]: b["gave"] for b in squad}
-    return {
-        "manager": manager,
-        "players": len(squad),
-        "spent": spent,
-        "left": budget - spent,
-        **_gave(squad, gave, 0.0),
-        "best": [b for b in order if b["over"] > 0][:TOLD],
-        "worst": [b for b in reversed(order) if b["over"] < 0][:TOLD],
-    }
-
-
-def looking_back(
-    picks: Sequence[Row], came: Mapping[str, float], stand_in: float, usual: Row, budget: float
-) -> list[Row]:
-    """What each squad's players went on to give a week, whoever held them by then and with a stand-in for the weeks
-    they missed, the best squad first; `over` is a buy's points beyond what its price usually buys (`usual`)."""
-    buys = []
-    for d in picks:
-        gave = came.get(d["pid"], stand_in)
-        buys.append({**d, "gave": gave, "over": gave - auction_curves.usually(usual, d["bid"])})
-    squads = [_hindsight(m, [b for b in buys if b["manager"] == m], budget) for m in {b["manager"] for b in buys}]
-    return sorted(squads, key=lambda s: (-s["all"], s["manager"]))
-
-
-def usual(drafts: Sequence[Row], came: Mapping[str, Mapping[str, float]], stand_in: float) -> Row:
-    """What a price usually buys, over every auction on file."""
-    buys = [(d["bid"], came[d["season"]].get(d["pid"], stand_in)) for d in drafts if d["season"] in came]
-    return auction_curves.rate([b for b, _ in buys], [g for _, g in buys])
+def looking_back(picks: Sequence[Row], came: Mapping[str, float], stand_in: float, budget: float) -> list[Row]:
+    """What each squad cost, and what its players went on to give a week, whoever held them by then and with a stand-in
+    for the weeks they missed: the best squad first."""
+    out = []
+    for m in {d["manager"] for d in picks}:
+        squad = [d for d in picks if d["manager"] == m]
+        spent = sum(d["bid"] for d in squad)
+        gave = _gave(squad, came, stand_in)
+        out.append({"manager": m, "players": len(squad), "spent": spent, "left": budget - spent, **gave})
+    return sorted(out, key=lambda s: (-s["all"], s["manager"]))
 
 
 def _others(base: Base, drafts: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> dict[str, Row]:
@@ -320,7 +297,7 @@ def full(
     came, free = auction_base.came(base, drafts), base.stand_in
     day, since = auction_base.on_the_day(base, drafts, season, budget), _since(base, came, season)
     now = board(day, picks, season, budget, names, since)
-    back = looking_back(picks, came[season], free, usual(drafts, came, free), budget) if season in came else None
+    back = looking_back(picks, came[season], free, budget) if season in came else None
     if not now and not back:
         return None
     facts = {"season": season, "sold": len(picks), "spent": sum(d["bid"] for d in picks), "top": TOP, "squads": []}

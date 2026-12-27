@@ -49,13 +49,6 @@ def test_a_return_is_told_by_the_points_alone():
 
 
 def test_prices_and_runs_are_summed_up():
-    # what a price usually buys is found with its own bend
-    bids = list(range(1, 400, 3))
-    model = ac.rate(bids, [4 + 2 * (x / 100) ** 0.6 for x in bids])
-    assert (model["free"], model["gain"], model["bend"]) == pytest.approx((4, 2, 0.6), rel=0.02)
-    assert ac.usually(model, 100) == pytest.approx(6, abs=0.02) and model["explains"] == pytest.approx(1)
-    assert ac.rate(bids, [5.0] * len(bids))["explains"] == 0.0  # nothing to explain
-
     # the picks are averaged in runs
     buys = [{"pick": n, "bid": 10.0 * n, "points": 5.0} for n in (1, 2, 5)]
     assert ac._spans(buys, 2) == [
@@ -95,18 +88,13 @@ def story():
 
 
 def test_the_buys_are_grouped_and_averaged(story):
-    # the groups and managers count every buy once
-    assert sum(g["n"] for g in story["groups"]) == len(story["buys"]) == sum(m["buys"] for m in story["managers"])
-    assert all(sum(g["by_season"].values()) == g["n"] for g in story["groups"])
+    assert len(story["buys"]) == sum(m["buys"] for m in story["managers"])
+    assert list(story["levels"]) == [*LEVELS, ac.UNKNOWN]
+    for level, n in {"steal": 3, "right": 3, "risk": 3, ac.UNKNOWN: 93}.items():
+        assert sum(m["counts"][level] for m in story["managers"]) == n
     assert all(sum(m["counts"].values()) == m["buys"] for m in story["managers"])
     drafted = sum(x["points"] for x in story["buys"])
     assert sum(m["points"] * m["drafts"] for m in story["managers"]) == pytest.approx(drafted)
-    by = {g["key"]: g for g in story["groups"]}
-    assert list(by) == [*LEVELS, ac.UNKNOWN] and [by[k]["n"] for k in LEVELS] == [3, 3, 3]
-    assert (by["risk"]["star"], by["risk"]["poor"], by["right"]["star"]) == (0, 3, 3)
-    assert [e["points"] for e in by["risk"]["most"] + by["risk"]["least"]] == [5.0, 4.0, 3.0]  # nobody is told twice
-    empty = ac._group_row("steal", "x", [], SEASONS)
-    assert empty["n"] == 0 and empty["paid"] is None and empty["most"] == empty["least"] == []
 
 
 def test_the_drawings_set_points_against_money(story):
@@ -118,11 +106,8 @@ def test_the_drawings_set_points_against_money(story):
         assert ys and all(top <= y <= bottom for y in ys)
         assert len(e["paid"]) == len(e["gave"]) and [d["x"] for d in e["paid"]] == [d["x"] for d in e["gave"]]
         assert all(left <= d["x"] <= right and top <= d["y"] <= bottom for d in e["paid"] + e["gave"])
-    m = charts.value_map(story)
-    assert m["star"] < m["starter"] and len(m["dots"]) == len(story["buys"])
-    for d, buy in zip(m["dots"], story["buys"], strict=True):
-        assert (d["colour"], d["level"]) == (buy["group"], buy["gave"])
-        assert (d["level"] == "star") == (d["y"] <= m["star"]) and f"{buy['points']:.1f} points a week" in d["tip"]
+    for d, buy in zip(shapes["each"][0]["gave"], story["buys"], strict=False):
+        assert d["level"] == buy["gave"] and f"{buy['points']:.1f} points a week" in d["tip"]
 
 
 def test_the_stars_and_the_rest_have_a_line_each_of_what_was_really_paid():
@@ -139,7 +124,7 @@ def test_the_card_draws_each_year_in_points_and_names_the_groups(b):  # noqa: F8
     html = _card(b)
     assert "How the price falls" in html and html.count('class="fall"') == 2 * len(b["curves"]["curves"])
     assert html.count('class="fall star"') == len(b["curves"]["curves"])
-    assert all(g["label"] in html for g in b["curves"]["groups"]) and "points a week" in html
+    assert "points a week" in html
     # every stretch of the longest auction has a row, whichever season it was
     short = b["curves"]["curves"][0]
     [stage, *_] = short["stages"]

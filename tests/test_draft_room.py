@@ -120,7 +120,7 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp
         )
         sim.locator("#which").select_option("2024-25")
         sim.locator("#report-open").click()
-        assert "What came of it" in report.inner_text() and "Old Buy" in report.inner_text()
+        assert "What came of it" in report.inner_text()
         sim.locator("#report-close").click()
         sim.locator("#search").fill("signing")
         assert "Unknown" in sim.locator("#browseList").inner_text()

@@ -65,7 +65,7 @@ function unknown() {
   const gave = `${NEW.steady} gave ${PLAN.steady}+ points a week and ${NEW.star} gave ${PLAN.star}+`;
   return [
     `<b>${NEW.n} players new to the league</b> were bought in past drafts: ${half}.`,
-    `${gave}. ${NEW.beat} beat their price.`,
+    `${gave}.`,
     'He gets no colour: so few buys do not tell good from bad.',
   ];
 }

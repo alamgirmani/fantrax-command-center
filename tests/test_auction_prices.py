@@ -297,7 +297,7 @@ def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():
     histories = {**known, **new}
     drafts = [{"season": s["season"], "pid": p, "bid": s["bid"]} for p, v in histories.items() for s in v if s["bid"]]
     told = auction_facts.unknown_buys(drafts, histories)
-    assert (told["n"], told["beat"], told["star"], told["most"]) == (2, 1, 1, 60)
+    assert (told["n"], told["star"], told["steady"], told["most"]) == (2, 1, 1, 60)
     assert auction_facts.unknown_buys([d for d in drafts if d["pid"] in known], histories) is None
 
 

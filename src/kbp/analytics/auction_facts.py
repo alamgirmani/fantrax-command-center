@@ -45,23 +45,22 @@ def unknown(d: Row, histories: Mapping[str, Sequence[Row]]) -> bool:
 def _came_good(buys: Sequence[Row]) -> Row:
     return {
         "n": len(buys),
-        "beat": sum(b["over"] >= 0 for b in buys),
         "star": sum(b["filled"] >= auction_curves.STAR for b in buys),
         "steady": sum(b["filled"] >= auction_grades.STEADY for b in buys),
     }
 
 
 def _new_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
-    """Every buy of a player without a game in the league before: {bid, filled, over}, `over` against what his price
-    usually buys. The first draft is left out: nobody has a season before it."""
-    first, model = min(d["season"] for d in drafts), auction_grades.usual_buys(histories)
+    """Every buy of a player without a game in the league before: {bid, filled}. The first draft is left out: nobody has
+    a season before it."""
+    first = min(d["season"] for d in drafts)
     came = {(p, s["season"]): s["filled"] for p, mine in histories.items() for s in mine}
     new = [
         (d["bid"], came[key])
         for d in drafts
         if d["season"] > first and unknown(d, histories) and (key := (d["pid"], d["season"])) in came
     ]
-    return [{"bid": bid, "filled": gave, "over": gave - auction_curves.usually(model, bid)} for bid, gave in new]
+    return [{"bid": bid, "filled": gave} for bid, gave in new]
 
 
 def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> Row | None:

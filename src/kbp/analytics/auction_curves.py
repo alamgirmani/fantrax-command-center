@@ -16,8 +16,7 @@ curve (kbp.analytics.auction_going).
 Every buy falls in one group, by the colour the player had at the price paid as it could be known that day
 (kbp.analytics.auction_base.coloured), or Unknown without a record. What he gave is a great return from STAR a week (the
 league manager's own line), a poor one under STARTER (about the best player left free once every team's starting places
-are filled). What a price usually buys is one curve through every buy, points a week = free + gain * (price / 100) **
-bend; a player who beats it gave more than his price usually does."""
+are filled)."""
 
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
@@ -32,7 +31,6 @@ STAR: Final = 10  # points a week of a star: the league manager's own line (2026
 MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from
 FOLDS: Final = 10
-EXAMPLES: Final = 2  # named at either end of each group
 RUN: Final = 15  # picks averaged together where the points are drawn by pick
 STAGE: Final = 30  # picks in each stage of the table
 BIG: Final = 200  # a price only stars fetch
@@ -109,44 +107,8 @@ def returned(points: float) -> str:
     return "star" if points >= STAR else "fair" if points >= STARTER else "poor"
 
 
-def _bought(bid: np.ndarray, free: float, gain: float, bend: float) -> np.ndarray:
-    return free + gain * (bid / 100) ** bend
-
-
-def rate(bids: Sequence[float], points: Sequence[float]) -> Row:
-    """What a price usually buys: the curve through every buy, and the share of the difference in points it explains."""
-    x, y = np.array(bids, float), np.array(points, float)
-    found, _ = curve_fit(_bought, x, y, p0=[y.mean(), 1.0, 1.0], bounds=([0, 0, 0.1], [50, 100, 3]), maxfev=20000)
-    spread = float(((y - y.mean()) ** 2).sum())
-    left = float(((y - _bought(x, *found)) ** 2).sum())
-    free, gain, bend = found.tolist()
-    return {"free": free, "gain": gain, "bend": bend, "explains": 1 - left / spread if spread else 0.0}
-
-
-def usually(model: Mapping[str, Any], bid: float) -> float:
-    """The points a week a price usually buys."""
-    return float(_bought(np.array(bid, float), model["free"], model["gain"], model["bend"]))
-
-
 def _average(buys: Sequence[Row], key: str) -> float | None:
     return float(np.mean([b[key] for b in buys])) if buys else None
-
-
-def _group_row(key: str, label: str, buys: Sequence[Row], seasons: Sequence[str]) -> Row:
-    """The buys of one colour: how many, what they cost and gave, how many were stars or poor, and the `most` and the
-    `least` any of them gave."""
-    inside = sorted((b for b in buys if b["group"] == key), key=lambda b: -b["points"])
-    return {
-        "key": key,
-        "label": label,
-        "n": len(inside),
-        "by_season": {s: sum(b["season"] == s for b in inside) for s in seasons},
-        "paid": _average(inside, "bid"),
-        "points": _average(inside, "points"),
-        **{k: sum(b["gave"] == k for b in inside) for k in ("star", "poor")},
-        "most": inside[:EXAMPLES],
-        "least": inside[EXAMPLES:][: -EXAMPLES - 1 : -1],
-    }
 
 
 def _cost(buys: Sequence[Row]) -> float | None:
@@ -210,11 +172,6 @@ def _buys(
     return out
 
 
-def _against(buys: Sequence[Row], model: Row) -> list[Row]:
-    """The buys, each with `over`: the points a week he gave beyond what his price usually buys."""
-    return [{**b, "over": b["points"] - usually(model, b["bid"])} for b in buys]
-
-
 def _running(buys: Sequence[Row], last: int) -> list[list[float]]:
     """[pick, average price] of the sales within half a RUN of each pick, where there are FEWEST of them."""
 
@@ -252,23 +209,20 @@ def board(
     colours: Colours,
     levels: Mapping[str, str],
 ) -> Row | None:
-    """The price curves and the groups. `weekly` is each season's {pid: points a week}, `names` the short name of anyone
-    still in the league, `levels` the name of each colour."""
+    """The price curves, and what each manager bought. `weekly` is each season's {pid: points a week}, `names` the short
+    name of anyone still in the league, `levels` the name of each colour."""
     seasons, buys = sorted(weekly), _buys(drafts, weekly, names, colours)
     levels = {**levels, UNKNOWN: "Unknown"}
     curves = [{"season": s, **c} for s in seasons if (c := fit([b for b in buys if b["season"] == s]))]
     if not curves:
         return None
-    model = rate([b["bid"] for b in buys], [b["points"] for b in buys])
-    buys = _against(buys, model)
     return {
         "curves": [_drawn(c, buys) for c in curves],
         "big": BIG,
         "run": RUN,
         "buys": buys,
         "seasons": seasons,
-        "rate": model,
-        "groups": [_group_row(*g, buys, seasons) for g in levels.items()],
+        "levels": levels,
         "managers": _managers(buys, levels),
         "star": STAR,
         "starter": STARTER,
