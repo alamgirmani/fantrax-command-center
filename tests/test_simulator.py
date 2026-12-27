@@ -16,7 +16,7 @@ SHOWN = (2, 45, 120)  # the picks the page itself is read at
 NOW = """d => {
   STATE.pool[d.pid] ||= {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false};
   const p = STATE.pool[d.pid], v = priced(p.id);
-  const told = v && {going: goingPrice(p), rival: rivals()[0].most, anew: anew(v.rung).price,
+  const told = v && {going: goingPrice(p), gone: gone(), rival: rivals()[0].most, anew: anew(v.rung).price,
     better: betters(p), level: level(v, d.bid), good: goodTo(v), worth: worth(v),
     past: pastLimit(v, d.bid), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
   const room = Object.fromEntries(MANAGERS.map(m => [m, {most: most(m), missing: missing(m)}]));
@@ -28,7 +28,7 @@ NOW = """d => {
   sell();
   drawGuide = guide;
   const sale = STATE.log[0];
-  return {...told, room, recorded: [sale.id, sale.winner, sale.price], known: !!v,
+  return {...told, room, doing: whereWeAre(), recorded: [sale.id, sale.winner, sale.price], known: !!v,
     week: gives({id: d.pid}), miss: misses({id: d.pid})};
 }"""
 LIKELY = """() => { fresh(); const at = coming();
@@ -102,8 +102,20 @@ def test_every_going_price_is_the_one_python_gives(played):
     for m, (d, t) in zip(moments, known, strict=True):
         assert m["pid"] == d["pid"] and t["better"] == m["better"], d["name"]
         assert t["anew"] == pytest.approx(m["room"]["anew"]["price"]), d["name"]
+        assert t["gone"] == pytest.approx(m["room"]["gone"]), d["name"]
         said = auction_going.price(model, m["rung"], m["stage"], m["better"], m["room"], m["chased"])
         assert t["going"] == pytest.approx(max(1, min(said, going["top"], t["rival"]))), (d["name"], d["pick"])
+
+
+def test_the_page_says_what_the_room_is_doing_by_the_money_gone(played):
+    stages, spent = played["coach"]["stages"], 0
+    said = []
+    for d, t in zip(played["picks"], played["told"], strict=True):
+        spent += d["bid"]
+        gone = spent / (played["coach"]["budget"] * len(t["room"]))
+        said.append(next(s["name"] for s in stages if gone < s["until"]))
+        assert f"The room is {said[-1]}</b>, {int(gone * 100 + 0.5)}% of its money gone" in t["doing"], d["name"]
+    assert len(set(said)) == len(stages)
 
 
 def test_the_price_list_before_the_first_sale_is_the_one_of_the_auction_tab(played, page_boards):

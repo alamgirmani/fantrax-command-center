@@ -1,4 +1,12 @@
 // Draws the page after every sale and listens to it: the last part of the simulator, which starts it.
+function roomNow() {
+  const at = PLAN.stages.findIndex(s => gone() < s.until);
+  const now = PLAN.stages.at(at);
+  const says = s => `${s.name} until ${share(s.until)}: $${s.back.toFixed(2)} back for a dollar`;
+  const past = PLAN.stages.filter(s => s.n).map(says);
+  const title = `By the share of its money that is gone. In past auctions: ${past.join('; ')}.`;
+  return `<b title="${title}">The room is ${now.name}</b>, ${share(gone())} of its money gone`;
+}
 function whereWeAre() {
   const pay = paying(STATE.log);
   const open = seatsLeft();
@@ -7,7 +15,7 @@ function whereWeAre() {
   const over = only(pay.n, `${signed(pay.over)} against the going price, `);
   const each = open ? `${usd(sum(MANAGERS.map(money)) / open)} left for each place` : 'full';
   const again = only(resumed, '<b>Picked up where you left off.</b> ');
-  const room = `<span class="meta">The room: ${over}${each}.</span>`;
+  const room = `<span class="meta">${roomNow()}: ${over}${each}.</span>`;
   return `<b>${picks()} of ${PLAN.total} sold.</b> ${again}You: ${mine} ${room}`;
 }
 function lastSale(s) {

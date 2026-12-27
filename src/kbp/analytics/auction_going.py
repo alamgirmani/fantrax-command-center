@@ -9,18 +9,18 @@ price is the rung of his place in our projection; his going price starts from th
 (what the managers have paid for players like him, auction_paid) and then moves with the auction (`price`):
 
 - the later he is named, the less he goes for: purses and places have run down;
-- the more better players of his kind are still to come, the more he goes for: he is named early for his place. There
-  is no premium on the last good one. Midfielders and forwards are one kind, because a player's label moves between
-  the two from season to season.
+- how many better players of his kind are still to come is counted too, and on the auctions so far moves the price by
+  next to nothing. There is no premium on the last good one. Midfielders and forwards are one kind, because a player's
+  label moves between the two from season to season.
 
 - the fewer managers can still pay his price, the less he goes for: every sale takes a bidder's money, so it moves the
   price of everybody still to come.
 
-- for the best few still there, what the room has left counts as if an auction started now (`anew`): nobody saves, since
-  the season has money of its own. Early overspending makes the stars still to come cheaper, and saving makes them
-  dearer.
+- for the best few still there, as long as the room splurges (RESTART), what it has left counts as if an auction started
+  now (`anew`): nobody saves, since the season has money of its own. Early overspending makes the stars still to come
+  cheaper, and saving makes them dearer.
 
-All but the last two numbers of that (ANEW, STARS) are fitted on every past sale. How much money the room has left in
+All but three numbers of that (ANEW, STARS, RESTART) are fitted on every past sale. How much money the room has left in
 all, and how far prices have run ahead so far, were tested as well and told nothing more on both auctions; who wins is
 another matter (kbp.analytics.auction_room)."""
 
@@ -50,13 +50,14 @@ EVEN: Final = 0.5  # two sides count alike until past drafts tell them apart
 FOLDS: Final = 5  # parts the sales are dealt into, so that each is priced by a model that has not seen it
 ANEW: Final = 0.3  # how much the price of an auction started now with what is left counts for the STARS best left
 STARS: Final = 3
-RESTART: Final = 1 / 3  # of an auction: after that the best are gone, and starting anew tells nothing more
+RESTART: Final = 0.55  # of the room's money gone: until then it splurges as if each sale began a new auction
 LATE: Final = (0.2, 2.0)  # where `coming` looks
 STEPS: Final = 30
 LEAST: Final = 30  # sales it takes to tell what a bidder fewer does
 SEED: Final = 3
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
 STAR: Final = 150  # a sale at or over this takes a star of his position off the board
+SPENT: Final = 20  # parts of an auction that `_spent` follows the money over
 SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
 STAGES: Final = (0, 1 / 12, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 1.01)
 GONE: Final = (0, 2, 5, 8, 1000)  # stars of a position already sold, grouped from each of these up
@@ -141,15 +142,16 @@ class _Room:
     def __init__(self, picks: Sequence[Row], purse: float, fresh: tuple[float, float]) -> None:
         held = Counter(d["manager"] for d in picks)
         self.size, self.money, self.bought = max(held.values()), dict.fromkeys(held, purse), Counter[str]()
-        self.fresh = fresh
+        self.fresh, self.start = fresh, purse * len(held)
 
     def now(self, rung: float, left: Iterable[float]) -> Row:
-        """How the room stands for a player on `rung`: what each manager can pay, and his price in an auction started
-        `anew`."""
+        """How the room stands for a player on `rung`: what each manager can pay, the share of all its money that is
+        `gone`, and his price in an auction started `anew`."""
         spare = {m: self.size - 1 - self.bought[m] for m in self.money}
         places = sum(max(n + 1, 0) for n in spare.values())
         return {
             "purses": [self.money[m] - n if n >= 0 else 0.0 for m, n in spare.items()],
+            "gone": 1 - sum(self.money.values()) / self.start,
             "anew": anew(rung, left, sum(self.money.values()), places, self.fresh),
         }
 
@@ -339,18 +341,37 @@ def _phases(told: Sequence[tuple[Row, float]]) -> list[list[float]]:
     return [[b, *np.percentile(ratio(a, b) or every, [25, 75]).tolist()] for a, b in pairwise(WHEN)]
 
 
+def _spent(sales: Sequence[Row]) -> list[list[float]]:
+    """How the money goes in an auction that runs as past ones did: [stages, the share gone by each]. Evenly without a
+    past one to tell."""
+    known = [(s["stage"], s["room"]["gone"]) for s in sales if s.get("room")]
+    if not known:
+        return [[0.0, 1.0], [0.0, 1.0]]
+    parts = [[x for x in known if k / SPENT < x[0] <= (k + 1) / SPENT] for k in range(SPENT)]
+    middle = [np.mean(p, axis=0).tolist() for p in parts if p]
+    stages, gone = zip([min(known)[0], 0.0], *middle, strict=True)
+    return [list(stages), np.maximum.accumulate(gone).tolist()]
+
+
 def learn(sales: Sequence[Row]) -> Row:
     """The going price from past sales: what the moment does (`_moment`), what each manager who drops out does
-    (`crowd`), and how far prices land from it in each part of an auction (`phases`)."""
+    (`crowd`), how far prices land from it in each part of an auction (`phases`), and how fast the money goes
+    (`spent`)."""
     told = _unseen(sales)
-    return {**_moment(sales), "crowd": _crowd(sales), "chase": _chase(told), "phases": _phases(told)}
+    return {
+        **_moment(sales),
+        "crowd": _crowd(sales),
+        "chase": _chase(told),
+        "phases": _phases(told),
+        "spent": _spent(sales),
+    }
 
 
 def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None, chased: bool = False) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come,
     and, knowing how the `room` stands (`_Room.now`), with as many managers in it as can still pay. For the best STARS
-    left the price of an auction started anew counts for ANEW of it, and for less the further down he is, up to
-    RESTART of the way: nobody saves money while they are there. `chased` is whether the last one of his position was
+    left the price of an auction started anew counts for ANEW of it, and for less the further down he is, until
+    RESTART of the money is gone: nobody saves before that. `chased` is whether the last one of his position was
     a star (`_chase`)."""
     *moment, lead = model["beta"]
     moved = rung ** (1 + lead) * float(
@@ -360,7 +381,7 @@ def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None 
     if room is None:
         return said
     seen, started = max(1.0, said * _still_in(room["purses"], said) ** model["crowd"]), room["anew"]
-    if stage > RESTART:
+    if room["gone"] >= RESTART:
         return seen
     weight = ANEW * min(1.0, STARS / started["rank"])
     return float(seen ** (1 - weight) * max(started["price"], 1.0) ** weight)
@@ -374,6 +395,8 @@ def middles() -> list[float]:
 def named(model: Row, rung: float, over: int, stage: float, room: Row | None = None) -> float:
     """What a player on `rung` should go for if he is named at `stage` of an auction that has run as past ones did, with
     `over` better players of his kind in it at the start."""
+    if room is not None:
+        room = {**room, "gone": float(np.interp(stage, *model["spent"]))}
     return price(model, rung, stage, over * float(np.interp(stage, middles(), model["still"])), room)
 
 

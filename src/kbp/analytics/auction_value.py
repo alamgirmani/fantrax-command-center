@@ -3,7 +3,7 @@ from what anybody paid. The room model (kbp.analytics.auction_going) says what h
 
   gives    points a week above the best free player of his position. Learned from every pair of seasons on file, one
            after the other: what each gave against his season before (points a game, steadied by his games, the share of
-           it he played, the luck in it), the three before that, and his position. How far he may land from it is
+           it he played, the luck in it), all those before that, and his position. How far he may land from it is
            learned too, from how much of him had been seen.
   value    his average over the seasons he could have, a failed one counting nothing: he is dropped, and a free player
            takes his place
@@ -24,8 +24,6 @@ from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
 STEADY: Final = 6.0  # games of a free player added to a season's points a game
-BACK: Final = 3  # seasons before the last that count
-SEEN: Final = 8  # games in an older season for it to count
 HOLD: Final = 2.0  # how hard the fit holds each thing known towards counting for nothing
 MIN_PAIRS: Final = 30  # players seen in two seasons running that it takes to learn from
 LEAST_MISS: Final = 0.5  # points a week: nobody is surer than this
@@ -70,9 +68,8 @@ NOBODY: Final = {"over": 0.0, "share": 0.0, "games": 0.0}  # a season he was not
 
 
 def _older(pid: str, seasons: Sequence[Season]) -> list[float]:
-    """[his steadied points a game over the last BACK of the `seasons` that count, the share he played, whether there is
-    none]."""
-    mine = [s[pid] for s in seasons if pid in s and s[pid]["games"] >= SEEN][-BACK:]
+    """[his steadied points a game over the `seasons`, the share he played, whether there is none]."""
+    mine = [s[pid] for s in seasons if pid in s]
     if not mine:
         return [0.0, 0.0, 1.0]
     return [float(np.mean([_steadied(r) for r in mine])), float(np.mean([r["share"] for r in mine])), 0.0]
