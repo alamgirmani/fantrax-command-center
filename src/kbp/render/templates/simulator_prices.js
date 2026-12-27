@@ -65,7 +65,8 @@ function goingPrice(p, later = 0, better = null) {
   const still = MANAGERS.filter(m => most(m) >= said).length;
   const seen = Math.max(1, said * ((still + 1) / (MANAGERS.length + 1)) ** PLAN.going.crowd);
   const from = anew(v.rung);
-  const weight = PLAN.going.anew * Math.min(1, PLAN.going.stars / from.rank);
+  const early = (picks() + 1 + later) / PLAN.total <= PLAN.going.restart;
+  const weight = early ? PLAN.going.anew * Math.min(1, PLAN.going.stars / from.rank) : 0;
   return Math.max(
     1,
     Math.min(seen ** (1 - weight) * Math.max(from.price, 1) ** weight, PLAN.going.top, rivals()[0].most),

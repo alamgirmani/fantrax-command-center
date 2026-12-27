@@ -25,9 +25,9 @@ from kbp.analytics import (
     auction_grades,
     auction_ladder,
     auction_patterns,
+    auction_phase,
     auction_sales,
     auction_worth,
-    projection,
 )
 from kbp.analytics.auction_given import Given
 from kbp.records import Row
@@ -125,6 +125,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "parts": auction_going.middles(),
         "fresh": learned["fresh"],
         "anew": auction_going.ANEW,
+        "restart": auction_going.RESTART,
         "stars": auction_going.STARS,
         "late": auction_going.LATE,
         "star": auction_going.STAR,
@@ -139,14 +140,11 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "tiers": learned["model"]["tiers"] if learned else [],
         "players": {
             r["pid"]: {
-                "walk": r["walk_away"],
                 "exp": r["exp_price"],
                 "rung": r["rung"],
-                "week": r["points"] / projection.PAST_WEEKS,
-                "record": r["record"],
-                "luck": r["luck"],
                 "pos": r["pos"],
-                "games": r["games"],
+                "phase": facts["phases"][r["pid"]],
+                **{k: v for k, v in facts["values"].get(r["pid"], {}).items() if k != "price"},
             }
             for r in rows
         },
@@ -154,11 +152,13 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "steady": auction_grades.STEADY,
         "cheap": auction_curves.CHEAP,
         "big": auction_curves.BIG,
-        **facts,
+        **{k: v for k, v in facts.items() if k not in ("phases", "values")},
     }
 
 
-def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float]) -> list[Row]:
+def _by_room(
+    rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float], facts: Row
+) -> list[Row]:
     """The price list's players with their ladder, what they should go for and the colour they have there, those with
     the most room under the price they are good for first and those with no good price last, the dearest first."""
     told = []
@@ -168,6 +168,8 @@ def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], c
         told.append(
             {
                 **r,
+                "phase": facts["phases"][r["pid"]],
+                "flop": facts["values"][r["pid"]]["flop"],
                 "bands": ladder,
                 "goes": goes,
                 "level": auction_ladder.level(ladder, goes),
@@ -192,7 +194,7 @@ def _warned(grades: Mapping[str, Row], base: auction_base.Base, given: Given) ->
             "pos": r["pos"],
             "bid": r["rung"],
             "share": given.current.get(r["pid"], {"gp": 0.0})["gp"] / weeks,
-            "epic": grades[r["pid"]]["grade"] == "epic",
+            "proven": grades[r["pid"]]["grade"] == "proven",
         }
         for r in base.rows
     }
@@ -210,7 +212,8 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     names = {pid: p["name"] for pid, p in given.projected.items()}
     learned = going(drafts, base.before, budget, base.opening)
     grades = _warned(auction_grades.graded(rows, base.histories, idle), base, given)
-    ladders, coloured, model_at = auction_base.bands(base)
+    ladders, coloured = auction_base.bands(base, drafts)
+    upcoming = season_name.after(given.season)
     usual = auction_base.usual_spent(drafts)
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
@@ -222,7 +225,8 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "keepers": auction_facts.keepers_bought(drafts, base.histories),
         "unknown": auction_facts.unknown_buys(drafts, base.histories),
         "newcomer": auction_base.newcomers(base, drafts),
-        "expects": model_at,
+        "values": base.values[upcoming],
+        "phases": auction_phase.phases({r["pid"]: r["rung"] for r in rows}, auction_base.epics(base, drafts, upcoming)),
     }
     return {
         "curves": auction_curves.board(drafts, base.weekly, names),
@@ -235,7 +239,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "dearest": auction_facts.DEAREST,
         "first": auction_facts.FIRST,
         "weights": base.weights,
-        "season": season_name.after(given.season),
+        "season": upcoming,
         "through_gw": given.weeks_played,
         "teams": teams,
         "budget": budget,
@@ -243,7 +247,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "money": round(base.money),
         "replacement": {p: round(v) for p, v in base.repl.items()},
         "market": {k: base.fit[k] for k in ("examples", "typical_miss", "rank_corr")},
-        "players": _by_room(_shown(rows), ladders, costs),
-        "keepers": _by_room(_keepers(rows), ladders, costs),
+        "players": _by_room(_shown(rows), ladders, costs, facts),
+        "keepers": _by_room(_keepers(rows), ladders, costs, facts),
         "model": base.model,
     }

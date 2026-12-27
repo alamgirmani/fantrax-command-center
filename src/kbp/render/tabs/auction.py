@@ -6,6 +6,7 @@ Nothing here computes."""
 from collections.abc import Mapping
 from typing import Any
 
+from kbp.analytics import auction_phase
 from kbp.analytics.season import Season
 from kbp.render.auction_charts import falls, ladder, value_map
 from kbp.render.jinja_env import ENV
@@ -27,6 +28,8 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         sim=boards.get("auction_sim"),
         split=boards.get("auction_split"),
         why=boards.get("auction_why"),
+        phases=auction_phase.PHASES,
+        phase_says=auction_phase.says(),
         **_charts(prices),
         user=season.league.user_team,
     )

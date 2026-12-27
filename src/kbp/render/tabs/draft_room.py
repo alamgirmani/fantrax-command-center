@@ -5,14 +5,14 @@ boards' numbers are copied in."""
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from kbp.analytics import auction_grades, auction_ladder, auction_report
+from kbp.analytics import auction_grades, auction_ladder, auction_phase, auction_report
 from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
 
 PICKS = (10, 60, 120)  # the later picks the guide gives prices for
 GRADES = {  # the colour of each grade and what it says
-    "epic": ("epic", "beat his price every time he was bought, by a lot"),
+    "proven": ("steal", "beat his price every time he was bought, by a lot"),
     "steady": ("right", f"{auction_grades.STEADY:.0f} points a week or more in every full season"),
     "fair": ("doubt", f"{auction_grades.FAIR} points a week or more on average"),
     "below": ("warning", f"under {auction_grades.FAIR} points a week on average"),
@@ -49,7 +49,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
         "picks": PICKS,
-        "proven": list(auction_grades.PROVEN),
+        "phases": auction_phase.PHASES,
         "grades": GRADES,
         "rivals": sim["rivals"] if sim else None,
     }
@@ -92,5 +92,10 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
             boards.get("auction_reports"),
         )
     return ENV.get_template("draft_room.html.j2").render(
-        p=projection, ap=prices, levels=auction_ladder.LEVELS, rules=auction_ladder.rules(), simulator=page
+        p=projection,
+        ap=prices,
+        levels=auction_ladder.LEVELS,
+        phases=auction_phase.PHASES,
+        rules=auction_ladder.rules(),
+        simulator=page,
     )

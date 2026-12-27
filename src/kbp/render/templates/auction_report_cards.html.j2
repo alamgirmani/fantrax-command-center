@@ -22,7 +22,7 @@
     <th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Eleven: range</th>
     <th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Players</th>
     <th class="num">Spent</th><th class="num">Left for<br>waivers</th><th class="num">Against the<br>going price</th>
-    <th class="num">Past their<br>limits by</th><th class="num">On the three<br>dearest</th>
+    <th class="num">Past what they<br>were good for</th><th class="num">On the three<br>dearest</th>
     <th class="num">No<br>record</th></tr></thead><tbody>
 {% for s in r.squads %}
 <tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td>
@@ -91,7 +91,8 @@
 {% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }}
   ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
-{% if s.dearest %}    <li><b>Furthest past their limit:</b> {% for b in s.dearest %}{{ b.name }} {{ b.bid | money }}
+{% if s.dearest %}    <li><b>Furthest past what they were good for:</b> {% for b in s.dearest %}
+  {{- b.name }} {{ b.bid | money }}
   ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
 {% set after = (kept.managers | row_with("manager", s.manager)) if kept else none %}

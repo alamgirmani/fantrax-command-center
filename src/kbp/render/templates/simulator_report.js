@@ -2,6 +2,7 @@
 // its button when managers stop early. Everything in it was known at the time of each sale.
 const WHERE = { G: 'in goal', D: 'in defence', M: 'in midfield', F: 'up front' };
 const NAMED = 3;
+const over = s => pastLimit(priced(s.id), s.price);
 const bargain = s => s.good - s.price;
 const upTo = s => `${text(brief(s.player))} ${usd(s.price)} (${worth(priced(s.id))})`;
 const range = c => `${c.low.toFixed(0)}\u2013${c.high.toFixed(0)}`;
@@ -34,8 +35,8 @@ function judgedSquad(m) {
       bargain,
     ),
     dearest: first(
-      mine.filter(s => pastLimit(s) > 0),
-      pastLimit,
+      mine.filter(s => over(s) > 0),
+      over,
     ),
   };
 }
@@ -85,7 +86,7 @@ function squadCard(r) {
     `<li>Spent ${usd(r.spent)}, ${signed(r.pay.over)} against the going price; ${share(r.top)} of it on the `,
     `${NAMED} dearest. ${usd(money(r.m))} goes to waivers.</li>\n    `,
     only(r.best.length, `<li><b>Best buys:</b> ${r.best.map(upTo).join(', ')}.</li>`),
-    only(r.dearest.length, `<li><b>Furthest past their limit:</b> ${r.dearest.map(upTo).join(', ')}.</li>`),
+    only(r.dearest.length, `<li><b>Furthest past what they were good for:</b> ${r.dearest.map(upTo).join(', ')}.</li>`),
     only(r.fresh, `<li>${many(r.fresh, 'player')} without a record.</li>`),
     after(r.m),
   ].join('');
@@ -141,7 +142,7 @@ const COMPARED = [
   ['Spent', r => usd(r.spent)],
   ['Left for waivers', r => usd(money(r.m))],
   ['Against the going price', r => signed(r.pay.over)],
-  ['Past their limits by', r => `${usd(r.pay.by)} (${r.pay.past})`],
+  ['Past what they were good for', r => `${usd(r.pay.by)} (${r.pay.past})`],
   [`On the ${NAMED} dearest`, r => share(r.top)],
   ['No record', r => r.fresh],
 ];
@@ -177,7 +178,7 @@ function couldHaveBeenYours() {
 function leftUnsold() {
   const rows = free()
     .filter(p => priced(p.id))
-    .map(p => ({ p, week: gives(p, 1) }))
+    .map(p => ({ p, week: gives(p) }))
     .sort((a, b) => b.week - a.week)
     .slice(0, 10);
   const row = ({ p, week }) => {

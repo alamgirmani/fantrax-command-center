@@ -2,7 +2,7 @@
 
 import pytest
 
-from kbp import season_name
+from kbp import boards, season_name
 from kbp.analytics import auction_why
 from kbp.analytics.auction_given import Played
 from kbp.boards import BOARDS
@@ -46,8 +46,11 @@ def test_the_card_names_whom_the_room_missed():
     assert "<h2>" not in page.render(why=None)
 
 
-def test_nothing_about_auctions_reads_a_season_older_than_the_one_before_the_first(season, monkeypatch, tmp_path):
-    """Before 2024-25 the league held a draft (docs/adr/0019)."""
+def test_what_the_room_pays_reads_no_season_older_than_the_one_before_the_first(season, monkeypatch, tmp_path):
+    """Before 2024-25 the league held a draft (docs/adr/0019). Only what players are worth may look further back
+    (docs/adr/0021), and it is handed its seasons apart."""
+    monkeypatch.setattr(boards, "_records", lambda *_: ())
+    monkeypatch.setattr(boards, "_lucky", lambda _: {})
     first = min(d["season"] for d in loaders.load_drafts(season.league))
     opened: dict[str, set[str]] = {}
     for name in ("lines", "players", "everybody", "categories", "scorers", "owners", "names", "people"):

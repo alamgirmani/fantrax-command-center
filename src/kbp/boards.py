@@ -5,7 +5,7 @@ from those files, so tests check the numbers without parsing HTML and no page re
 
 import json
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -147,16 +147,21 @@ def auction_inputs(s: Season) -> Given:
         teams=len(s.league.managers),
         clubs=clubs,
         prelude=_before_the_first(drafts),
-        luck=_lucky(s, drafts),
+        luck=_lucky(s),
+        records=_records(s, current),
     )
 
 
-def _lucky(s: Season, drafts: Sequence[Row]) -> dict[str, dict[str, float]]:
-    """{season: {pid: the points a week he had from goals and assists beyond his chances}}, from the season before the
-    first auction to this one."""
-    first = season_name.before(min((d["season"] for d in drafts), default=SEASON))
-    codes = {first: season_name.code(first), **loaders.past_seasons()}
-    played = {k: (loaders.load_season_categories(code), projection.PAST_WEEKS) for k, code in codes.items()}
+def _records(s: Season, current: Mapping[str, Row]) -> list[Played]:
+    """Every season of players on file, oldest first: what they are worth is learned from them all (docs/adr/0021)."""
+    past = [(k, loaders.load_season_everybody(code)) for k, code in loaders.stat_seasons().items()]
+    finished = [Played(k, lines, projection.PAST_WEEKS) for k, lines in past if lines]
+    return [*finished, Played(history_science.CURRENT, current, len(s.state["player_weeks"]))]
+
+
+def _lucky(s: Season) -> dict[str, dict[str, float]]:
+    """{season: {pid: the points a week he had from goals and assists beyond his chances}}, for every season on file."""
+    played = {k: (loaders.load_season_categories(c), projection.PAST_WEEKS) for k, c in loaders.stat_seasons().items()}
     if weeks := s.state["player_weeks"]:
         played[history_science.CURRENT] = (stat_signals.snapshot(weeks[-1]["stats"]), len(weeks))
     rules = loaders.load_scoring_rules()

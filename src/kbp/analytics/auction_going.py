@@ -50,6 +50,7 @@ EVEN: Final = 0.5  # two sides count alike until past drafts tell them apart
 FOLDS: Final = 5  # parts the sales are dealt into, so that each is priced by a model that has not seen it
 ANEW: Final = 0.3  # how much the price of an auction started now with what is left counts for the STARS best left
 STARS: Final = 3
+RESTART: Final = 1 / 3  # of an auction: after that the best are gone, and starting anew tells nothing more
 LATE: Final = (0.2, 2.0)  # where `coming` looks
 STEPS: Final = 30
 LEAST: Final = 30  # sales it takes to tell what a bidder fewer does
@@ -348,8 +349,9 @@ def learn(sales: Sequence[Row]) -> Row:
 def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None, chased: bool = False) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come,
     and, knowing how the `room` stands (`_Room.now`), with as many managers in it as can still pay. For the best STARS
-    left the price of an auction started anew counts for ANEW of it, and for less the further down he is: nobody saves
-    money while they are there. `chased` is whether the last one of his position was a star (`_chase`)."""
+    left the price of an auction started anew counts for ANEW of it, and for less the further down he is, up to
+    RESTART of the way: nobody saves money while they are there. `chased` is whether the last one of his position was
+    a star (`_chase`)."""
     *moment, lead = model["beta"]
     moved = rung ** (1 + lead) * float(
         np.exp(_effects(min(stage, latest(model["named_at"], rung)), ahead) @ np.array(moment))
@@ -358,6 +360,8 @@ def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None 
     if room is None:
         return said
     seen, started = max(1.0, said * _still_in(room["purses"], said) ** model["crowd"]), room["anew"]
+    if stage > RESTART:
+        return seen
     weight = ANEW * min(1.0, STARS / started["rank"])
     return float(seen ** (1 - weight) * max(started["price"], 1.0) ** weight)
 
