@@ -6,6 +6,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Fixed
+- The player history says that 2020-21 counts as it was scored then, under slightly other rules. ADR 0019, which said that season
+  is never set against today's, has the decision and what it costs: 2 players would be marked differently.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added

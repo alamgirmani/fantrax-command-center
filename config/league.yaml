@@ -55,6 +55,11 @@ status_codes:
   BuCo: Building Contrect
   nasheeli: nasheelimuniya
 
+# Past seasons Fantrax scored by other rules, and what was worth something else. Their points stay as they were given
+# (docs/adr/0019), and the page says so.
+other_scoring:
+  2020-21: "defenders' clean sheets, cards, missed penalties and a few smaller things"
+
 # Confirmed 2026-08-27: $1,500 season purse = $1,000 live-auction purse plus a
 # separate $500 waiver base. Unspent auction money also funds waivers, so the
 # waiver pool is WAIVER_BASE + (AUCTION - auction_spend).

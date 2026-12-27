@@ -1,17 +1,24 @@
 """Every player across every season (kbp.analytics.player_history)."""
 
 import csv
+import importlib
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from kbp.analytics import player_history as ph
 from kbp.ingest import loaders
+from kbp.league import load_league
+from tests.page_text import flowing
 
 
 def _line(a_game, gp=30, club="A", pos="M", name="x"):
     return {"name": name, "club": club, "pos": pos, "pts": a_game * gp, "gp": gp}
 
 
+REPO = Path(__file__).resolve().parents[1]
 SEASONS = ("2027-28", "2028-29", "2029-30")
 NOW = "2030-31"
 
@@ -96,3 +103,16 @@ def test_a_past_season_has_everybody_in_it_at_the_club_he_had_then(tmp_path):
     write("players_2930.csv", {**stays, "Team": "THEN"}, left)
     told = loaders.load_season_people("2930", tmp_path, tmp_path)
     assert (told["a"]["club"], told["b"]["name"], told["b"]["gp"]) == ("THEN", "Left", 10.0)
+
+
+def test_a_season_scored_by_other_rules_is_said_to_be(page_boards, lg):
+    """Its points stay as they were given (docs/adr/0019), so whoever reads the table has to be told."""
+    tab = importlib.import_module("kbp.render.tabs.fairvalue_efficiency")
+    first = page_boards["player_history"]["seasons"][0]
+
+    def page(rules):
+        return flowing(tab.build_page(SimpleNamespace(league=replace(lg, other_scoring=rules)), page_boards))
+
+    said = f"{first} counts as it was scored then, when cards were worth a little more or less than today."
+    assert said in page({first: "cards"}) and "scored then" not in page({"1999-00": "cards"})
+    assert list(load_league(REPO / "config" / "league.yaml").other_scoring) == [first]  # the one on file today

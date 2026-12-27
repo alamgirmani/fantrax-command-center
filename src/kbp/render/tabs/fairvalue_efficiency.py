@@ -13,4 +13,7 @@ from kbp.render.jinja_env import ENV
 
 
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
-    return ENV.get_template("fairvalue_efficiency.html.j2").render(boards=boards, user=season.league.user_team)
+    lg = season.league
+    return ENV.get_template("fairvalue_efficiency.html.j2").render(
+        boards=boards, user=lg.user_team, other_scoring=lg.other_scoring
+    )
