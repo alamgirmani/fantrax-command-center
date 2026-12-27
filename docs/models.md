@@ -68,7 +68,8 @@ not that the forecast does. A hot month is not a sign in either direction.
 **Rule:** both best elevens are played out thousands of times, with a club's keeper and defenders sharing clean sheets. Only the
 share of the gap proven to be skill is kept (section 4), which is 0% now, so the odds sit near 50%.
 **Held:** no better than a coin flip over 60 games, slightly worse. Read it as "too close to call".
-**To confirm:** the opponent is assumed to field his best eleven. What he usually leaves on the bench is told beside it.
+**To confirm:** the opponent is assumed to field his best eleven. What he usually leaves on the bench is told beside it, and
+lowers or raises his projected score.
 
 ## 4. The league
 

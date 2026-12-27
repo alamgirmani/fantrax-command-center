@@ -121,7 +121,6 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 48 | Nearly out of waiver money | $25 | picked |
 | 49 | "Early" waiver money | by gameweek 5 | picked |
 | 50 | A risky starter: chance of playing under | 75% | picked |
-| 51 | A hot starter: last three games over his rate by | 4 points a game | picked |
 
 ## F. Odds, tables and managers
 

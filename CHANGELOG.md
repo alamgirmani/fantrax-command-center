@@ -10,12 +10,19 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - **Edge Lab reads as its numbers do**: what predicts next week opens with who on your roster missed the last gameweek and with how
   little any one week tells, what costs points is marked as such, and the words are shorter.
 
+- **Next Opponent is shorter and says one thing once**: one projected score for him, the lineups he really sets counted; the chart by
+  line without the same numbers under it; how far to trust the odds in one sentence and one table, the rest folded away.
+- Once every deadline has passed, the advice before the lock says that the gameweek is locked.
+
 ### Fixed
+- The advice on bids names its bid, and shows only where a suggested move needs one (Next Opponent).
 - Edge Lab said that a season average does worse than ignoring the player, whatever the numbers were. The sentence follows them now.
 - A player whose two slots give the same is no longer listed as gaining +0.0 (Edge Lab).
 
 ### Removed
 - The advice on where to spend, under which line decides matches (Edge Lab).
+- What Next Opponent said of a manager without grounds: a lineup blind spot, which it said of all ten, and that a quiet manager
+  loses points by it. The "running hot" flag, since a hot spell is no sign of what comes.
 
 ## [0.12.0] - 2026-12-27
 

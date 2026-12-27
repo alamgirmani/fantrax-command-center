@@ -296,13 +296,17 @@ def test_the_players_buttons_and_words_narrow_the_list_together(page, page_board
 
 
 def test_a_deadline_that_has_passed_says_so(page):
-    due = '<b class="bl-due" data-deadline="%s">%s</b>'
+    due, over = '<b class="bl-due" data-deadline="%s">%s</b>', '<p class="bl-over" hidden>locked</p>'
+    past, ahead = due % ("2020-01-01T10:00:00Z", "one"), due % ("2999-01-01T10:00:00Z", "two")
     page.set_content(
-        f'<div class="before-lock">{due % ("2020-01-01T10:00:00Z", "one")}{due % ("2999-01-01T10:00:00Z", "two")}</div>'
+        f'<div class="before-lock">{over}{past}{ahead}</div><div class="before-lock" id="none">{over}</div>'
         f"{_script('before_lock.js')}"
     )
     assert page.locator(".bl-due").all_inner_texts() == ["one (passed)", "two"]
     assert page.locator(".passed").all_inner_texts() == ["one (passed)"]
+    assert not page.locator(".bl-over:visible").count()  # one is still to come, and the other card has none
+    page.set_content(f'<div class="before-lock">{over}{past}</div>{_script("before_lock.js")}')
+    assert page.locator(".bl-over:visible").count() == 1
 
 
 # ---- the draft-day simulator -----------------------------------------------------------------------------------------

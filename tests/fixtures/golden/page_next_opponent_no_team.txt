@@ -1,22 +1,24 @@
 Next Opponent
 Choose your team at the top of the page to see what to do before the lineup locks and the report on whoever you play next.
 How far to trust these odds
-60 games, GW5 to GW16, each forecast the way this tab would have forecast it the week before: the season rewound to that week, the form model refitted on it, and the squads Fantrax locked for the week. Gap: the method's Brier score less the coin flip's 0.25, with the range that 90% of resamples of these games fall in; below zero is better than calling every game 50-50.
-| Method | Brier score | Gap | 90% range | vs coin flip | Favourite won
-| From the players, adjusted for skill | 0.254 | +0.004 | +0.001 to +0.007 | [bad] worse | 26 of 58
-| From the players, whole gap | 0.279 | +0.029 | +0.009 to +0.049 | [bad] worse | 20 of 60
-| From the score history, adjusted for skill | 0.254 | +0.004 | -0.002 to +0.012 | too close to tell | 6 of 10
-| From the score history, whole gap | 0.273 | +0.023 | -0.007 to +0.056 | too close to tell | 33 of 60
+Treat every game as a coin flip. The side this tab favoured won 26 of 58 games from GW5 to GW16, each forecast from the weeks before it only.
+| Method | Off by
+(a coin flip: 0.25) | Against a coin flip | Favourite won
+| From the players, adjusted for skill | 0.254 | [bad] worse | 26 of 58
+| From the players, whole gap | 0.279 | [bad] worse | 20 of 60
+| From the score history, adjusted for skill | 0.254 | too close to tell | 6 of 10
+| From the score history, whole gap | 0.273 | too close to tell | 33 of 60
+How this is measured, and what was logged before each game
+Off by is the Brier score, the mean squared gap between forecast and result: lower is better. Better and worse are said only when 90% of resamples of these 60 games agree. Adjusted for skill: the odds keep the share of each gap that the scores up to that week showed to be skill, 0% before GW5 and 0% before GW16. Whole gap: the odds without that.
 | Method | Favourite given | Games | Forecast | Favourite won
 | From the players, adjusted for skill | 50-55% | 58 | 50% | 47%
 | | 55-65% | 2 | 56% | 0%
 | From the score history, adjusted for skill | 50-55% | 57 | 50% | 58%
 | | 55-65% | 1 | 55% | 100%
 | | 65-100% | 2 | 65% | 0%
-Worse than a coin flip on these weeks, by more than luck over 60 games explains: from the players, adjusted for skill, from the players, whole gap. The favourites named won less often than the odds said: the odds are too sure of themselves. Adjusted for skill: each week's odds keep the share of each gap that the scores up to that week showed to be skill, 0% before GW5 and 0% before GW16; whole gap: the odds as they were before that adjustment.
 Logged before each game
 Every game of each coming gameweek is forecast before it is played (kbp ingest logs it for the next week, kbp forecast on demand) and scored once the result is in. Brier score: the mean squared gap between forecast and result (win 1, draw 0.5, loss 0); calling every game a coin flip scores 0.25, lower is better.
-| Method | Brier score | vs coin flip | Favourite won
-| From the players | 0.238 | [good] better | 7 of 14
-| From the score history | 0.254 | [bad] no better | 3 of 5
+| Method | Brier score | Favourite won
+| From the players | 0.238 | 7 of 14
+| From the score history | 0.254 | 3 of 5
 15 games scored; still to be played: GW17. A few weeks of games cannot separate a good method from a lucky one; read this as it grows.

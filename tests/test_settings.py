@@ -117,7 +117,6 @@ SETTINGS = {  # row: the numbers of its Value column
     "48": [behaviour_board.LOW_BUDGET],
     "49": [history_science.EARLY_GW],
     "50": [100 * next_opponent.RISKY_P_PLAY],
-    "51": [next_opponent.HOT_GAP],
     "52": [matchup_sim.OWN_WEIGHT],
     "53": [next_opponent.RECENT],
     "54": [100 * skill.CONFIDENCE],
