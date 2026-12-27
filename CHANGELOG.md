@@ -6,6 +6,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-27
+
+### Changed
+- **The build works out what to rebuild sooner**: a file is read once for each version of it, for its digest and for what it
+  imports. The browser check waits until a click has been drawn, no longer a set time, and once more at the end.
+
+### Tests
+- The build tests take a third of the time. One of them wrote the season back in another form, so every card was built again.
+
 ## [0.11.0] - 2026-12-27
 
 ### Changed
