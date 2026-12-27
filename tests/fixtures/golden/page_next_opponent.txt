@@ -1,7 +1,8 @@
-Next Opponent · GW17 · ownership from wire_status_2026-12-26.json, lineup lock rosters_gw17_2026-12-26.json
+Next Opponent · GW17 · squads as of 2026-12-26, lineups as of 2026-12-26
 Emperors United vs Red Pichu1117
 Do this before lock
 GW17, from rosters and waivers as of 2026-12-26. Times are league time (CET). The number after a name is his expected points this week.
+GW17 is locked. Every deadline below has passed; new advice comes once GW17 is loaded.
 Start Ethan Ampadu (D, 8.9), Youri Tielemans (M, 6.4), Stephen Mfuni (D, 5.6); bench Luke Shaw (D, 4.4), Jack Hinshelwood (M, 4.9), Kristoffer Ajer (D, 5.3). [good] +6.4 (65.6 to 72.0, outfielders only). Play Cody Gakpo in attack. By Sat 26 Dec, 13:25.
 Pick up Tatsuhiro Sakamoto (M, 5.8), COV; drop Ross Barkley (M, 2.5). [good] +0.2 with him starting over Stephen Mfuni. Play Justin Kluivert and Cody Gakpo in attack. Free until Sun 27 Dec, 14:55.
 Each pickup's gain is on top of the lines above it. Players hurt or just back are never suggested as drops.
@@ -9,35 +10,25 @@ Win chance
 50%
 close to a coin flip: both best XIs, simulated; counts 0% of the gap between you (why: League Tables, skill)
 Projected score
-91.4 v 86.9
-you v them, each with his best XI
+91.4 v 91.0
+your best XI v the lineups he really sets
 Last meeting
 101.0–115.5
 GW8, lost
 The read on your next opponent
-Built from the squads and the score history; the opponent's real lineup is unknown, so the projection starts from his best XI by expected points (the strongest assumption for him, so a cautious one for you) and the lineup-habits line below says how far his real lineups have fallen short of that.
-Lineup blind spot: Lewis Hall, Christos Tzolis, Harry Wilson have each outscored one of his starters from his bench in at least two weeks and are still there. His lineup follows reputation, not recent points, so do not assume his best XI is the one he plays.
-Where his points sit: 24% of his XI's expected points come from Harvey Barnes and Johan Manzambi. His week is largely theirs to make or break.
+Where his points sit: 24% of his best XI's expected points come from Harvey Barnes and Johan Manzambi.
 All-time (2024-25 on): you are 3-0-8 against him in 11 meetings, 849.5 points to 989.0. Biggest win 120.8–46.8 (2025-26 GW29); biggest loss 61.0–145.8 (2024-25 GW19). League Tables has every manager's record against every other.
-His real lineup habits: over 16 weeks whose stored lineup matches the real score, the best XI in hindsight from his squad beat his real score by 12.3 a week, against 19.7 for the league's typical manager. Nobody gets this to zero (lineups lock before the games); about 55% of his difference is his rather than noise, so his projection moves by +4.1 to 91.0.
+What he leaves on the bench: 12.3 points a week over 16 weeks, against 19.7 for the league's typical manager (his best XI in hindsight, less what he scored). Nobody gets this to zero. Counting it, he is heading for 91.0.
 Where the game is decided, line by line
-Expected points of each side's best XI by position. Teams score more in a week than their best eleven's expected points add up to: 13.2 more on average this season, added to both sides alike.
+Expected points of each side's best XI by position: 78.2 for you and 73.7 for him in all. Teams score 13.2 more in a week than that on average, the same for both sides.
 Expected points by line, and your lead
 Emperors UnitedRed Pichu1117
 Keeper+0.3
 Defence+1.3
 Midfield+2.6
 Attack+0.2
-| Line | Emperors United | Red Pichu1117 | You minus them
-| Keeper | 6.2 | 5.9 | [good] +0.3
-| Defence | 20.2 | 18.9 | [good] +1.3
-| Midfield | 39.3 | 36.7 | [good] +2.6
-| Attack | 12.5 | 12.3 | [good] +0.2
-... 2 more rows
-| Projected score | 91.4 | 86.9 | +4.5
 Your lineup against them
-Two ways to pick the same eleven (one keeper, ten outfielders, at most 5 D, 5 M, 3 F). The expected-points XI is the best total. The win-probability XI is the one that beats this opponent most often over thousands of simulated weeks, chosen on one set of weeks and judged on another so that picking the best of thousands of near-equal lineups cannot flatter it.
-Play the expected-points XI. No legal lineup beats it by more than the simulation can resolve; against this opponent, trading expected points for variance does not help.
+Your best eleven by expected points comes first, in bold. No other lineup beats this opponent more often.
 | Player | Pos | Club | Fixture | GP | FP/G | Last 3 | Apps
 last 3 | Chance
 plays | Expected | Flags
@@ -71,24 +62,25 @@ What the claims, bids, trades and lineup history say about the opponent (and, fo
 | Failed bids | 5 | 4 | —
 ... 5 more rows
 | Waiver budget left | 31 | 379 | —
-Lost 5 bids this season (his bids total 42).
 How far to trust these odds
-60 games, GW5 to GW16, each forecast the way this tab would have forecast it the week before: the season rewound to that week, the form model refitted on it, and the squads Fantrax locked for the week. Gap: the method's Brier score less the coin flip's 0.25, with the range that 90% of resamples of these games fall in; below zero is better than calling every game 50-50.
-| Method | Brier score | Gap | 90% range | vs coin flip | Favourite won
-| From the players, adjusted for skill | 0.254 | +0.004 | +0.001 to +0.007 | [bad] worse | 26 of 58
-| From the players, whole gap | 0.279 | +0.029 | +0.009 to +0.049 | [bad] worse | 20 of 60
-| From the score history, adjusted for skill | 0.254 | +0.004 | -0.002 to +0.012 | too close to tell | 6 of 10
-| From the score history, whole gap | 0.273 | +0.023 | -0.007 to +0.056 | too close to tell | 33 of 60
+Treat every game as a coin flip. The side this tab favoured won 26 of 58 games from GW5 to GW16, each forecast from the weeks before it only.
+| Method | Off by
+(a coin flip: 0.25) | Against a coin flip | Favourite won
+| From the players, adjusted for skill | 0.254 | [bad] worse | 26 of 58
+| From the players, whole gap | 0.279 | [bad] worse | 20 of 60
+| From the score history, adjusted for skill | 0.254 | too close to tell | 6 of 10
+| From the score history, whole gap | 0.273 | too close to tell | 33 of 60
+How this is measured, and what was logged before each game
+Off by is the Brier score, the mean squared gap between forecast and result: lower is better. Better and worse are said only when 90% of resamples of these 60 games agree. Adjusted for skill: the odds keep the share of each gap that the scores up to that week showed to be skill, 0% before GW5 and 0% before GW16. Whole gap: the odds without that.
 | Method | Favourite given | Games | Forecast | Favourite won
 | From the players, adjusted for skill | 50-55% | 58 | 50% | 47%
 | | 55-65% | 2 | 56% | 0%
 | From the score history, adjusted for skill | 50-55% | 57 | 50% | 58%
 | | 55-65% | 1 | 55% | 100%
 | | 65-100% | 2 | 65% | 0%
-Worse than a coin flip on these weeks, by more than luck over 60 games explains: from the players, adjusted for skill, from the players, whole gap. The favourites named won less often than the odds said: the odds are too sure of themselves. Adjusted for skill: each week's odds keep the share of each gap that the scores up to that week showed to be skill, 0% before GW5 and 0% before GW16; whole gap: the odds as they were before that adjustment.
 Logged before each game
 Every game of each coming gameweek is forecast before it is played (kbp ingest logs it for the next week, kbp forecast on demand) and scored once the result is in. Brier score: the mean squared gap between forecast and result (win 1, draw 0.5, loss 0); calling every game a coin flip scores 0.25, lower is better.
-| Method | Brier score | vs coin flip | Favourite won
-| From the players | 0.238 | [good] better | 7 of 14
-| From the score history | 0.254 | [bad] no better | 3 of 5
+| Method | Brier score | Favourite won
+| From the players | 0.238 | 7 of 14
+| From the score history | 0.254 | 3 of 5
 15 games scored; still to be played: GW17. A few weeks of games cannot separate a good method from a lucky one; read this as it grows.

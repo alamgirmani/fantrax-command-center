@@ -28,28 +28,20 @@ def test_steady_players_are_followed_from_the_middle_of_the_season():
     assert pl.still_steady(Weeks(pd.DataFrame(rows[:36]))) is None  # three players tell nothing
 
 
-def test_underrated_is_unlucky_worth_having_and_to_be_had():
+def test_a_label_says_why():
     frame = pd.DataFrame([{"pid": "p0", "gw": 1, "pos": "M", "played": 1, "fp": 9.0}])
-    told = {f"p{i}": {"less": [], "word": "unlucky" if i < 4 else None, "luck": -1.0} for i in range(5)}
-    told["p5"] = {"less": ["luck", "level"], "word": "less", "luck": 3.0}
-    players = [
-        {"pid": f"p{i}", "pos": "M", "ppg": 3.0 if i == 3 else 9.0, "plays": 1.0, "week": 9.0,
-         "owner": "wire" if i == 0 else "Ann"}
-        for i in range(6)
+    told = {"p0": {"less": ["luck", "level"], "word": "less"}, "p1": {"less": ["luck"], "word": None}}
+    board = {"players": [{"pid": f"p{i}", "pos": "M", "week": 9.0} for i in range(3)], "free": {"M": {"week": 6.0}}}
+    rows = pl.labelled(board, Weeks(frame), told)
+    assert [r["labels"] for r in rows] == [["less"], [], []]
+    assert [r["why"] for r in rows] == [
+        ["lucky with goals and assists", "far above his own level"], ["lucky with goals and assists"], [],
     ]  # fmt: skip
-    board = {"players": players, "free": {"M": {"week": 6.0}}}
-    rows = pl.labelled(board, Weeks(frame), told, {"p1": 25.0, "p2": 26.0, "p3": 1.0})
-    # free; bought for $25; bought for more; cheap but worth less than a free player; not unlucky; one to expect less of
-    assert ["underrated" in r["labels"] for r in rows] == [True, True, False, False, False, False]
-    assert rows[5]["labels"] == ["less"] and rows[5]["why"] == [
-        "lucky with goals and assists",
-        "far above his own level",
-    ]
 
 
 def test_the_forecast_carries_the_labels(board_data):
     pf = board_data["player_forecast"]
-    assert pf["cheap"] == pl.CHEAP and set(pf["labels"]) == set(pl.LABELS)
+    assert set(pf["labels"]) == set(pl.LABELS)
     assert not any(r["labels"] for r in pf["players"] if r["pos"] == "G")
     assert all(("less" in r["labels"]) == (len(r["why"]) >= 2) for r in pf["players"])
     assert {r["pid"] for r in pf["players"] if "less" in r["labels"]} <= set(pf["less"])

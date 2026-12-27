@@ -254,7 +254,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "league_tables",
         "tab_league_tables.html",
         ["@code/kbp/render/templates/*"],
-        ["luck_tables", "all_time", "skill_history"],
+        ["luck_tables", "all_time", "skill_history", "table_history"],
     ),
     (
         "fairvalue_efficiency",
@@ -278,7 +278,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
             "auction_sim",
         ],
     ),
-    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier"]),
+    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier", "player_forecast"]),
     (
         "auction",
         "tab_auction.html",

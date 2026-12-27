@@ -46,6 +46,7 @@ from kbp.analytics import (
     science_board,
     skill_history,
     stat_signals,
+    table_backtest,
     table_board,
 )
 from kbp.analytics.auction_given import Given, Played
@@ -102,7 +103,6 @@ def _player_forecast(s: Season) -> Row | None:
         [stat_signals.snapshot(w["stats"]) for w in s.state["player_weeks"]],
         past,
         _before_this_season(),
-        {d["pid"]: d["bid"] for d in loaders.load_drafts(s.league) if d["season"] == SEASON},
         rules,
     )
 
@@ -352,6 +352,12 @@ BOARDS = {
             ("data/raw/*/api/*matchups_gw*.json",),
         ),
         Board(
+            "table_history",
+            "kbp.analytics.table_backtest",
+            lambda _s: table_backtest.history(loaders.load_past_matchups()),
+            ("data/raw/*/api/*matchups_gw*.json",),
+        ),
+        Board(
             "skill_history",
             "kbp.analytics.skill_history",
             lambda s: skill_history.board(SEASON, s.state["matchups"], loaders.load_past_matchups(), s.league.renames),
@@ -416,7 +422,7 @@ BOARDS = {
             "player_forecast",
             "kbp.analytics.player_labels",
             _player_forecast,
-            (PAST_STATS, "data/reference/drafts_*.csv", *PULLS),
+            (PAST_STATS, *PULLS),
         ),
         Board(
             "player_history",

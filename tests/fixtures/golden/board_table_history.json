@@ -1,0 +1,37 @@
+{
+  "seasons": [
+    {
+      "missed": {
+        "GW10": 0.0,
+        "GW11": 0.0,
+        "GW6": 0.0,
+        "GW7": 0.0,
+        "GW8": 0.0,
+        "GW9": 0.0
+      },
+      "season": "2025-26",
+      "variants": [
+        {
+          "bias": 0.0,
+          "rmse": 0.0,
+          "variant": "measured"
+        },
+        {
+          "bias": 0.0,
+          "rmse": 0.0,
+          "variant": "central"
+        },
+        {
+          "bias": 0.0,
+          "rmse": 0.0,
+          "variant": "averages"
+        },
+        {
+          "bias": -0.23,
+          "rmse": 8.79,
+          "variant": "even"
+        }
+      ]
+    }
+  ]
+}

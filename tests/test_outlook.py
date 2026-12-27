@@ -29,7 +29,7 @@ def test_two_signs_must_agree():
     levels = {f"p{i}": 6.0 if 2 <= i < 6 else 7.5 for i in range(20)}
     told = outlook.signs(players, levels, None, RULES)
     assert [p for p, r in told.items() if r["word"] == "less"] == ["p2", "p3"]
-    assert told["p0"]["less"] == ["luck"] and told["p5"]["less"] == ["level"] and told["p19"]["word"] == "unlucky"
+    assert told["p0"]["less"] == ["luck"] and told["p5"]["less"] == ["level"] and told["p19"]["word"] is None
     assert "level" not in outlook.signs(players, {}, None, RULES)["p5"]["less"]  # no full seasons: no level to be above
 
 

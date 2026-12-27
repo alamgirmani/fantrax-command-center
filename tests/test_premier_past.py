@@ -10,6 +10,7 @@ import pytest
 from kbp.analytics import premier, premier_past
 from kbp.ingest import loaders
 from kbp.render.jinja_env import ENV
+from tests.page_text import flowing
 
 REFERENCE = Path(__file__).resolve().parents[1] / "data" / "reference"  # the real files: they do not change
 CLUBS = [f"C{i}" for i in range(10)]
@@ -52,6 +53,17 @@ def test_a_club_starts_from_last_season_and_one_that_came_up_from_what_such_club
     assert premier_past.start(strengths, "2030-31", CLUBS) is premier.LEVEL  # the season before is not on file
     only = {"2020-21": strengths["2020-21"]}
     assert premier_past.start(only, "2021-22", ["NEW"]).attack["NEW"] == 0.0  # nobody has come up yet
+
+
+def test_past_seasons_are_called_game_by_game_from_the_games_before(results):
+    told = premier_past.called(results, premier_past.rated(results))
+    assert (told["seasons"], told["games"]) == (2, 2 * (90 - 5 * premier_past.FIRST))  # ten clubs, five games a round
+    assert told["sheets"]["said"] == pytest.approx(told["sheets"]["came"], abs=0.08)
+    assert told["picks"]["said"] == pytest.approx(told["picks"]["came"], abs=0.12) and 0 < told["score"] < 0.3
+    assert premier_past.called({"2020-21": results["2020-21"]}, premier_past.rated(results)) is None
+    said = {"home_sheet": 0.4, "away_sheet": 0.2, "win": 0.5, "draw": 0.3, "loss": 0.2, "pick": 0, "score": [1, 0]}
+    assert premier_past._came(said, {"hg": 1, "ag": 0}) == (pytest.approx(0.3), 0.5, 0.5, 1.0, 1.0, 0.0, 0.0)
+    assert premier_past._came(said, {"hg": 0, "ag": 0}) == (pytest.approx(0.3), 1.0, 0.5, 0.0, 0.0, 0.0, 1.0)
 
 
 def test_starting_from_last_season_beats_starting_level_where_clubs_stay_what_they_are(results):
@@ -99,13 +111,26 @@ def test_the_results_on_file_are_whole_and_agree_with_fantraxs_goals_conceded():
 def test_the_card_says_what_past_seasons_add(board_data, results):
     pl = board_data["premier"]
     page = ENV.get_template("premier.html.j2")
-    assert pl["past"] is None and "What past seasons add" not in page.render(pl=pl, names=premier.NAMES)
+    assert pl["past"] is None and "What past seasons add" not in page.render(pl=pl, names=premier.NAMES, backs={})
     past = {
         "tested": premier_past.tested(results, premier_past.rated(results)),
+        "called": {
+            "seasons": 5,
+            "games": 1650,
+            "score": 0.1,
+            "sheets": {"said": 0.26, "came": 0.25},
+            "picks": {"said": 0.53, "came": 0.52},
+            "draws": {"picked": 0.0, "came": 0.24},
+        },
         "finishes": premier_past.finishes(results),
         "carry": premier_past.CARRY,
     }
-    html = page.render(pl={**pl, "past": past}, names=premier.NAMES)
+    mine = {"Me": [{"name": "Ann", "against": "ARS", "home": False, "chance": 0.32}]}
+    html = flowing(page.render(pl={**pl, "past": past}, names=premier.NAMES, backs=mine))
+    assert (
+        "clean sheets were given 26% on average and 25% came" in html and "a draw was the pick in none of them" in html
+    )
+    assert "Ann <b>32%</b>" in html and "(at Arsenal)" in html
     assert "What past seasons add" in html and "no games yet" in html and "2020-21" in html
 
 
@@ -147,10 +172,11 @@ def test_level_clubs_are_placed_by_goal_difference_then_goals():
 def test_a_seasons_forecast_never_reads_its_own_results_or_later_ones(results, monkeypatch):
     read, known = [], (None, {}, results["2022-23"], [*CLUBS[:-1], "UP2"])
     monkeypatch.setattr(premier, "rebuilt", lambda state: known)
-    monkeypatch.setattr(premier, "board", lambda *given: {})
+    monkeypatch.setattr(premier, "board", lambda *given: {"measures": [{"key": "finishing", "repeats": 0.2}]})
     monkeypatch.setattr(premier, "seasons", lambda *given, **more: None)
-    monkeypatch.setattr(premier_past.premier_what_if, "cases", lambda *given: [])
+    monkeypatch.setattr(premier_past.premier_what_if, "cases", lambda *given: {})
     monkeypatch.setattr(premier_past, "rated", lambda earlier: read.append(list(earlier)) or {})
     told = premier_past.board({}, results, "2021-22")
     assert read == [["2020-21"]] and [r["season"] for r in told["past"]["finishes"]] == ["2020-21"]
+    assert told["what_if"] == {"carries": 0.2}  # one number for what finishing repeats, wherever it is told
     assert premier_past.board({}, results, "2020-21")["past"] is None

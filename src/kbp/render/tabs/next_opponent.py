@@ -1,6 +1,6 @@
 """Next Opponent tab: for each manager, the scouting report on whoever they play next, from the `next_opponent` board.
 
-The existing boards already describe every manager's habits (budget left, failed bids, the chase index and the
+The existing boards already describe every manager's habits (budget left, the chase index and the
 bid-market overpay in `behaviour`, the auction/waiver ledger in `efficiency`); this page picks out the opponent's
 and the manager's rows from them by name so nothing is computed twice. The markup is
 templates/next_opponent.html.j2, with next_opponent_report.html.j2 for each manager."""
@@ -19,12 +19,11 @@ def _row(rows: Sequence[Row] | None, manager: Manager, key: str = "manager") -> 
 
 
 def _scout(boards: Mapping[str, Any], manager: Manager) -> Row:
-    """What the league-wide boards say about one manager: budget, failed bids, chase index, bid overpay, ledger."""
+    """What the league-wide boards say about one manager: budget, chase index, bid overpay, ledger."""
     b = boards["behaviour"]
     return {
         "budget": _row(b["budget"], manager),
         "ledger": _row(boards["efficiency"]["teams"], manager),
-        "misses": _row(b["bid_loss"], manager),
         "chase": _row(b["hot_hand"]["managers"], manager),
         "market": _row(b["market"]["managers"], manager),
     }

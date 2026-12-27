@@ -6,6 +6,50 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-27
+
+### Changed
+- **Edge Lab reads as its numbers do**: what predicts next week opens with who on your roster missed the last gameweek and with how
+  little any one week tells, what costs points is marked as such, and the words are shorter.
+- **Next Opponent is shorter and says one thing once**: one projected score for him, the lineups he really sets counted; the chart by
+  line without the same numbers under it; how far to trust the odds in one sentence and one table, the rest folded away.
+- Once every deadline has passed, the advice before the lock says that the gameweek is locked.
+- **League Tables opens with your own case**: your place, the place your scores alone would give you, and what the fixtures gave or
+  took. How skill is told from luck is folded under its headline, and the introductions are shorter.
+- **Where each table finishes** says how far it missed from this gameweek in past seasons, and its test runs on every season,
+  not only this one (League Tables).
+- **What each player lives off** (Players) sets everybody against the average at his own position, and says among how many he is
+  ranked. The forecast's method is folded away.
+- **Managers opens with your own case**: your long-run skill, what the fixtures gave or took, and your moves. Habits over seasons
+  starts with which of them come back, the tables folded under it.
+- **The next round shows the clean sheets of your own keeper and defenders** (Premier League), and how such calls, picks and scores
+  have held over five past seasons: 26% said and 25% came. The method is folded away.
+- Names on the scatter charts keep clear of each other and of the dots (Players, Managers, Premier League).
+
+### Removed
+- Rising and fading managers (Managers): it told nothing of the weeks to come.
+- The label **Underrated** (Players). Such players fell short of their forecast by more than others with as good a one.
+- The advice on where to spend, under which line decides matches (Edge Lab).
+- What Next Opponent said of a manager without grounds: a lineup blind spot, which it said of all ten, and that a quiet manager
+  loses points by it. The "running hot" flag, since a hot spell is no sign of what comes.
+
+### Fixed
+- What repeats from week to week is told by one number (Premier League): finishing was 0.3 in the table and 0.07 under the what if,
+  each from one way to split the weeks. It is now the average of a hundred, and the least steady measures are named by it.
+- "The likeliest total" of the forecast table is the average, and is called so (Premier League).
+- **What everybody does is no longer told as one manager's strength** (Managers): pickups that beat similar free agents and lineup
+  swaps that pay are told once, for the league.
+- Three sentences on Managers follow their numbers: how much of a hot fortnight lasts, whether keeping players pays, and whether
+  the same managers keep them. The colours go from Steal to At your risk, and the moves that can be scored are called so.
+- **The wire board promised points for a gameweek he could not play in** (Players): a player whose claim clears after his lineup locks
+  now counts from the gameweek after, and nobody is suggested for next week only when he would come too late.
+- What a player had from goals, assists and clean sheets "may cool": over seven past weeks it did not (Players).
+- The table of all seasons is in the order of points a week, as the text and the chart above it are (League Tables).
+- How well one season tells the next follows the numbers; the page always called it a weak guide (League Tables).
+- The advice on bids names its bid, and shows only where a suggested move needs one (Next Opponent).
+- Edge Lab said that a season average does worse than ignoring the player, whatever the numbers were. The sentence follows them now.
+- A player whose two slots give the same is no longer listed as gaining +0.0 (Edge Lab).
+
 ## [0.12.0] - 2026-12-27
 
 ### Added

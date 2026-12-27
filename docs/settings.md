@@ -90,9 +90,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
 | 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
-| 34b | Lucky, unlucky, steady, and stats that say less: the share of outfielders at the end | a fifth | picked |
+| 34b | Lucky, steady, and stats that say less: the share of outfielders at the end | a fifth | picked |
 | 34c | Games before a label; and in each half of this season, for the test of Steady | 6; 4 | picked |
-| 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
 | 34e | Far from his own level, points a game | 2.0 | picked; 75% to 80% came down from there in 5 of 5 tests |
 | 34f | His own level: full seasons it needs, and the games of a full one | 2; 12 | picked, as setting 34c |
 | 34g | Games this season before he is set against it, and in each half for the test | 6; 4 | picked, as setting 34c |
@@ -102,6 +101,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
 | 38 | A strength or weakness stands out from the average by | 1 spread | picked |
+| 38a | Two ways of telling the next game do about as well when their misses differ by less than | 0.1 points | picked |
 
 ## E. Form, waivers and lineups
 
@@ -121,7 +121,6 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 48 | Nearly out of waiver money | $25 | picked |
 | 49 | "Early" waiver money | by gameweek 5 | picked |
 | 50 | A risky starter: chance of playing under | 75% | picked |
-| 51 | A hot starter: last three games over his rate by | 4 points a game | picked |
 
 ## F. Odds, tables and managers
 
@@ -130,9 +129,11 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 52 | Games before a player's own ups and downs count as much as his position's | 6 | picked |
 | 53 | Recent form of a side | 6 weeks | picked |
 | 54 | How sure skill must be before the odds use it | 90% | picked |
+| 54a | One season's order tells the next fairly well, or partly, from a correlation of | 0.6, 0.4 | picked |
 | 55 | Fixture luck: this unlikely, and worth this many wins | 20%, 1 win | picked |
 | 56 | A strong or weak record over the seasons | 3 points a week | picked |
-| 57 | Sureness needed: bench, form | 1%, 10% | picked |
+| 57 | Sureness needed: bench | 1% | picked |
+| 57a | A gap between managers, or a habit that comes back, is told when luck makes it less often than this; results a manager needs for it | 5%, 8 | picked |
 | 58 | Weeks before the season and the manager report are shown | 6 | picked |
 | 59 | Swaps before a manager's lineup calls are judged | 8 | picked |
 | 60 | Live games against the pre-season view | 1 game, 1 gameweek | you asked for live to count most |

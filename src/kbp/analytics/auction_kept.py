@@ -11,6 +11,7 @@ from itertools import pairwise
 import numpy as np
 from scipy import stats
 
+from kbp.analytics import links
 from kbp.records import Row
 
 MIN_SHARED = 5  # managers two seasons must share to be compared
@@ -43,8 +44,12 @@ def _squads(
     return {m: _season(m, picks, owners, weekly, claims.get(m, 0)) for m in sorted({d["manager"] for d in picks})}
 
 
-def _match(pairs: Sequence[tuple[float, float]]) -> float | None:
-    return float(stats.spearmanr(pairs).statistic) if len(pairs) >= MIN_SHARED else None
+def _match(pairs: Sequence[tuple[float, float]]) -> Row:
+    """How alike two rankings are, and how often luck alone makes them so; both None with too few to compare."""
+    if len(pairs) < MIN_SHARED:
+        return {"match": None, "chance": None}
+    a, b = zip(*pairs, strict=True)
+    return {"match": float(stats.spearmanr(a, b).statistic), "chance": links.chance(a, b)}
 
 
 type Told = Mapping[str, Mapping[str, Row]]  # {season: {manager: his season}}
@@ -53,18 +58,26 @@ type Told = Mapping[str, Mapping[str, Row]]  # {season: {manager: his season}}
 def _again(told: Told) -> list[Row]:
     """Whether the same managers kept their players from one season to the next."""
 
-    def alike(a: str, b: str) -> float | None:
+    def alike(a: str, b: str) -> Row:
         return _match([(told[a][m]["share"], told[b][m]["share"]) for m in told[a] if m in told[b]])
 
-    return [{"from": a, "to": b, "match": alike(a, b)} for a, b in pairwise(told)]
+    return [{"from": a, "to": b, **alike(a, b)} for a, b in pairwise(told)]
 
 
-def _pays(told: Told, averages: Mapping[str, Mapping[str, float]]) -> dict[str, float | None]:
+def _pays(told: Told, averages: Mapping[str, Mapping[str, float]]) -> dict[str, Row]:
     """Whether keeping players went with a better team average, season by season."""
     return {
         s: _match([(r["share"], averages[s][m]) for m, r in mine.items() if m in averages.get(s, {})])
         for s, mine in told.items()
     }
+
+
+def _clearly(pays: Sequence[Row]) -> str | None:
+    """Whether those who kept more scored "less" or "more" in every season, each time beyond luck; None if not."""
+    if any(p["chance"] is None or p["chance"] > links.SURE for p in pays):
+        return None
+    ways = {"less" if p["match"] < 0 else "more" for p in pays}
+    return ways.pop() if len(ways) == 1 else None
 
 
 def _usually(row: Row) -> float:
@@ -98,10 +111,13 @@ def board(
     }
     if not told:
         return None
+    again, pays = _again(told), _pays(told, averages)
     return {
         "seasons": seasons,
         "managers": _rows(told),
-        "again": _again(told),
-        "pays": _pays(told, averages),
+        "again": again,
+        "comes_back": links.comes_back([(a["match"], a["chance"]) for a in again]),
+        "pays": pays,
+        "pays_clearly": _clearly(list(pays.values())),
         "league": {s: _league(mine) for s, mine in told.items()},
     }

@@ -57,10 +57,10 @@ def test_a_pickup_is_judged_by_when_he_clears_and_plays():
 
     # a player who clears after his kickoff is free or out of reach
     lock, friday = _at(26, 15, 55), date(2026, 12, 25)
-    assert bl._claim(_p("a", "D", 5.0), friday, lock) == {"how": "free", "deadline": lock.isoformat()}
-    assert bl._claim(_p("a", "D", 5.0, owner="WW"), friday, lock) is None
-    assert bl._claim(_p("a", "D", 5.0, owner="WW"), WEDNESDAY, lock)["how"] == "waivers"
-    assert bl._claim(_p("a", "D", 5.0), WEDNESDAY, None)["how"] == "bid"  # kickoff unknown
+    assert bl.claim(_p("a", "D", 5.0), friday, lock) == {"how": "free", "deadline": lock.isoformat()}
+    assert bl.claim(_p("a", "D", 5.0, owner="WW"), friday, lock) is None
+    assert bl.claim(_p("a", "D", 5.0, owner="WW"), WEDNESDAY, lock)["how"] == "waivers"
+    assert bl.claim(_p("a", "D", 5.0), WEDNESDAY, None)["how"] == "bid"  # kickoff unknown
 
 
 def test_each_move_is_measured_on_top_of_the_last_and_never_drops_the_injured():

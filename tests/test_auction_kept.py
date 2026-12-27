@@ -31,10 +31,17 @@ def test_the_same_managers_keeping_their_players_and_what_it_brings_are_told_as_
     owners = {s: {f"{s}0": "m0", f"{s}1": "m0", f"{s}2": "m1"} for s in "ab"}
     averages = {"a": {f"m{k}": 80.0 + k for k in range(6)}}
     told = ak.board(drafts, owners, {"a": {}, "b": {}}, {}, averages)
-    assert told["again"] == [{"from": "a", "to": "b", "match": pytest.approx(1)}] and told["pays"]["a"] < 0
-    assert told["pays"]["b"] is None and ak.board(drafts, {}, {}, {}, {}) is None
+    assert told["again"] == [{"from": "a", "to": "b", "match": pytest.approx(1), "chance": pytest.approx(0)}]
+    assert told["comes_back"] and told["pays"]["a"]["match"] < 0 and told["pays_clearly"] is None
+    assert told["pays"]["b"] == {"match": None, "chance": None} and ak.board(drafts, {}, {}, {}, {}) is None
 
 
 def test_every_short_name_in_the_past_players_files_is_a_manager(season):
     board = boards.auction_kept_board(season)
     assert board["seasons"][-1] == "2026-27" and len(board["managers"]) == len(season.league.managers)
+
+
+def test_keeping_players_pays_or_not_only_when_every_season_says_so():
+    clear, luck = {"match": -0.8, "chance": 0.01}, {"match": -0.6, "chance": 0.06}
+    assert ak._clearly([clear, clear]) == "less" and ak._clearly([clear, luck]) is None
+    assert ak._clearly([clear, {"match": 0.8, "chance": 0.01}]) is None

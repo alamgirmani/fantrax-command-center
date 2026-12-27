@@ -36,6 +36,8 @@ def test_a_habit_that_returns_and_one_that_turns_round():
     match = {h["habit"]: [p["match"] for p in h["pairs"]] for h in b["stability"]}
     assert np.allclose(match["Clubs they buy from"], 1) and np.allclose(match["Money on their 3 dearest"], [-1, -1, 1])
     assert [(p["from"], p["to"]) for p in b["stability"][0]["pairs"]] == [("s1", "s2"), ("s2", "s3"), ("s1", "s3")]
+    back = {h["habit"]: h["comes_back"] for h in b["stability"]}
+    assert back["Clubs they buy from"] and not back["Money on their 3 dearest"]
     m0 = b["managers"][0]
     assert m0["clubs"][0] == {"club": "C0", "drafts": 3, "players": 9} and m0["back"] == {"again": 2, "sold": 2}
     s1 = m0["drafts"]["s1"]

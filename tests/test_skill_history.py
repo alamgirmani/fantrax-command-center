@@ -7,6 +7,8 @@ import pytest
 
 from kbp.analytics import skill_history
 from kbp.ingest import loaders
+from kbp.render import jinja_env
+from kbp.render.tabs import league_tables
 
 TEAMS = ["A", "B", "C", "D"]
 ROUND = [[("A", "B"), ("C", "D")], [("A", "C"), ("B", "D")], [("A", "D"), ("B", "C")]]
@@ -48,8 +50,9 @@ def test_skill_builds_up_and_is_compared_season_to_season():
     (p,) = b["seasons"]
     assert p["season"] == "2025-26"
     assert b["carry"] == [
-        {"from": "2025-26", "to": "2026-27", "teams": 4, "r": pytest.approx(1.0, abs=0.05)}
+        {"from": "2025-26", "to": "2026-27", "teams": 4, "r": pytest.approx(1.0, abs=0.05), "tells": "fairly well"}
     ]  # same order
+    assert [skill_history._tells(r) for r in (0.68, 0.5, 0.33, -0.4)] == ["fairly well", "partly", "barely", "barely"]
 
     # nothing until the season can be measured and no carry over without shared teams
     assert skill_history.board("2026-27", _league(1), {"2025-26": _league(12)}) is None
@@ -87,7 +90,20 @@ def test_the_card_explains_the_skill_with_past_seasons_and_without(season, board
     assert "How much of the gap between managers is skill?" in bare
     full = skill_history.board("2026-27", _league(9), {"2025-26": _league(12, base=(118.0, 101.0, 92.0, 69.0))})
     html = tab.build_page(season, {**board_data, "skill_history": json.loads(json.dumps(full))})
-    assert "Does it carry over?" in html and "<polyline" in html
+    assert "Does a season tell the next?" in html and "<polyline" in html
     assert "2026-27 (so far)" in html
     empty = tab.build_page(season, {**board_data, "skill_history": None})
     assert "Nothing to measure yet" in empty
+
+
+def test_each_manager_is_told_their_place_and_what_the_fixtures_did():
+    def row(m, place, by_scores):
+        return {"manager": m, "h2h": {"rank": place}, "allplay": {"rank": by_scores}}
+
+    lt = {"by_week": [{"rows": []}, {"rows": [row("A", 1, 3), row("B", 2, 2), row("C", 3, 1)]}]}
+    ledger = [{"manager": m, "by_season": {"now": v, "then": 9.0}} for m, v in (("A", 6.3), ("B", 0.8), ("C", -7.1))]
+    told = league_tables._standings(lt, {"current": "now", "ledger": ledger})
+    assert told["A"] == {"place": 1, "by_scores": 3, "luck": 6.3, "most": True}
+    assert told["B"]["most"] is False and told["C"]["most"] is True
+    assert league_tables._standings(lt, None)["C"] == {"place": 3, "by_scores": 1, "luck": None, "most": False}
+    assert [jinja_env.nth(n) for n in (1, 2, 3, 4, 11, 21)] == ["1st", "2nd", "3rd", "4th", "11th", "21st"]

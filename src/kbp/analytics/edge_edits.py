@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterable, Sequence
 import numpy as np
 
 from kbp import gameweek
-from kbp.analytics import flips
+from kbp.analytics import flips, links
 from kbp.domain.rules import week_span
 from kbp.ingest.lineup_log import Change, batch_times, is_batch
 from kbp.records import Manager, Pid, Row, SeasonState
@@ -115,7 +115,14 @@ def swap_quality(state: SeasonState, swaps: Iterable[Swap]) -> Row | None:
     rng = np.random.default_rng(SEED)
     managers = sorted((_manager_row(m, v, rng) for m, v in gains.items()), key=lambda r: -r["mean"])
     lo, hi = _interval(every, rng)
-    league = {"n": len(every), "mean": float(every.mean()), "lo": lo, "hi": hi, "helped": float(np.mean(every > 0))}
+    league: Row = {
+        "n": len(every),
+        "mean": float(every.mean()),
+        "lo": lo,
+        "hi": hi,
+        "helped": float(np.mean(every > 0)),
+    }
+    league["apart"] = links.apart(gains.values())
     return {"league": {**league, "p": _coin_p(every, rng)}, "managers": managers}
 
 
