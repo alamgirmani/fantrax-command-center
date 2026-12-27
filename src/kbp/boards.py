@@ -37,6 +37,7 @@ from kbp.analytics import (
     pickups,
     player_forecast,
     player_form,
+    player_history,
     player_labels,
     premier_past,
     projection,
@@ -102,6 +103,30 @@ def _player_forecast(s: Season) -> Row | None:
         {d["pid"]: d["bid"] for d in loaders.load_drafts(s.league) if d["season"] == SEASON},
         rules,
     )
+
+
+def _player_history(s: Season) -> Row | None:
+    """Every player across every season on file (kbp.analytics.player_history), this season's from the weekly stats."""
+    weeks = s.state["player_weeks"]
+    if len(weeks) < 2:
+        return None
+
+    def lines(week: PlayerWeek) -> dict[str, Row]:
+        return {
+            str(pid): {
+                "name": st.get("name") or "",
+                "club": st.get("team") or "",
+                "pos": st.get("pos") or "M",
+                "pts": float(st.get("FPts") or 0),
+                "gp": float(st.get("GP") or 0),
+            }
+            for pid, st in week["stats"].items()
+        }
+
+    half = len(weeks) // 2
+    past = {season: loaders.load_season_people(code) for season, code in loaders.stat_seasons().items()}
+    held = player_form.owners(loaders.load_wire_snapshot(), s.league)
+    return player_history.board(past, SEASON, lines(weeks[-1]), (half, len(weeks), lines(weeks[half - 1])), held)
 
 
 def _stat_signals(weeks: Sequence[PlayerWeek]) -> Row | None:
@@ -402,6 +427,12 @@ BOARDS = {
             "kbp.analytics.player_labels",
             _player_forecast,
             (PAST_STATS, "data/reference/drafts_*.csv", *PULLS),
+        ),
+        Board(
+            "player_history",
+            "kbp.analytics.player_history",
+            _player_history,
+            (PAST_STATS, "data/reference/players_*.csv", *PULLS),
         ),
         Board(
             "player_form",
