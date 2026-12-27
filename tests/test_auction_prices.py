@@ -19,7 +19,7 @@ from kbp.analytics import (
 )
 from kbp.analytics import auction_fair as af
 from kbp.analytics import projection as pj
-from kbp.analytics.auction_given import Given
+from kbp.analytics.auction_given import Given, Played
 from kbp.analytics.auction_rungs import Known
 from kbp.ingest import loaders
 from kbp.league import load_league
@@ -271,6 +271,15 @@ def test_every_time_a_player_was_bought_is_told_with_its_colour_and_what_came(b)
     assert auction_facts.last_big(drafts) == {"a": 9} and auction_facts.last_big([]) == {}
     paid = [x for mine in b["coach"]["bought"].values() for x in mine]
     assert len(paid) == len(DRAFTS) and all(x["gave"] is not None for x in paid)
+
+
+def test_the_share_of_games_is_told_for_a_players_last_three_seasons():
+    played = [Played(s, {"x": {"gp": n}, "y": {"gp": 0}}, w) for s, n, w in (("a", 38, 38), ("b", 0, 38), ("c", 19, 38),
+              ("d", 9, 38), ("e", 17, 16))]  # fmt: skip
+    told = auction_facts.games(played)
+    assert told == {
+        "x": [{"season": "e", "share": 1.0}, {"season": "d", "share": 9 / 38}, {"season": "c", "share": 0.5}]
+    }
 
 
 def test_what_managers_did_about_keepers_is_counted_not_assumed():

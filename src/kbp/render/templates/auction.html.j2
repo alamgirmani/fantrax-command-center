@@ -29,12 +29,12 @@
       a fresh injury. Add what you know under <code>next_season</code> in config/overrides.yaml and every price here
       follows; the player's note then shows beside his name.</p>
 {% macro price_list(rows) %}
-<table class="data-table"><thead><tr><th>Player</th><th>Type</th><th>Pos</th><th>Club</th>
+<table class="data-table prices"><thead><tr><th>Player</th><th>Type</th><th>Pos</th><th>Club</th>
   <th class="num">Plays</th><th class="num">Flop<br>risk</th><th class="num">Cost</th>
   <th class="num">Worth</th><th class="num">Edge</th><th style="min-width:300px;">Ladder</th>
   <th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
 {% for r in rows %}
-<tr{% if r.last_owner %}{{ r.last_owner | team }}{% endif %}>
+<tr data-id="{{ r.pid }}"{% if r.last_owner %}{{ r.last_owner | team }}{% endif %}>
   <td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td>
   <td>{{ type(r.type, types[r.type]) }}</td><td>{{ r.pos }}</td>
   <td>{{ r.team }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.flop | pct0 }}</td>

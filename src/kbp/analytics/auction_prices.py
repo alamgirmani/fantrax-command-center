@@ -97,7 +97,7 @@ def _told(
     """{pid: his grade, what to know of him, his seasons, his career and his price ladder}."""
     return {
         p: {
-            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "seasons")},
+            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "out", "seasons")},
             "bands": ladders[p],
             "career": careers.get(p),
         }
@@ -132,6 +132,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
                 "rung": r["rung"],
                 "pos": r["pos"],
                 "type": facts["types"][r["pid"]],
+                "games": facts["games"].get(r["pid"], []),
                 **facts["values"].get(r["pid"], {}),
             }
             for r in rows
@@ -139,7 +140,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "star": auction_curves.STAR,
         "steady": auction_grades.STEADY,
         "big": auction_curves.BIG,
-        **{k: v for k, v in facts.items() if k not in ("types", "values")},
+        **{k: v for k, v in facts.items() if k not in ("types", "values", "games")},
     }
 
 
@@ -188,6 +189,7 @@ def _facts(base: auction_base.Base, drafts: Sequence[Row], budget: float, upcomi
         "unknown": auction_facts.unknown_buys(drafts, base.histories),
         "newcomer": auction_base.newcomers(base, drafts),
         "values": base.values[upcoming],
+        "games": auction_facts.games(base.played),
         "stages": auction_stages.board(drafts, base.days, budget),
         "types": auction_phase.phases(rung, auction_base.epics(base, drafts, upcoming)),
     }

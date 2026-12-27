@@ -48,12 +48,22 @@ function pricesOf(p, v) {
     `<p class="meta">${html(ahead(), ([name, n]) => laterPrice(p, name, n))}</p><p id="verdict"></p>`,
   ].join('');
 }
+// What the files say of how much he plays. They have games and no reasons, so nor does this.
+function ownRecord(v) {
+  const seasons = v.games.map(g => `<span title="${g.season}">${share(g.share)}</span>`).join(', ');
+  return [
+    `<b>His own record:</b> played ${seasons} of games, the latest season first`,
+    only(v.steady, '; <b>steady</b>, his weeks lie close together'),
+    `. <b>${share(v.flop)}</b> chance that he gives no more than a free player.`,
+    only(v.out, ` <b>Out now:</b> ${outNow(v)}.`),
+  ].join('');
+}
 function known(p, v) {
   const now = goingPrice(p);
   const before = everyTime(v, now);
   return [
-    `Expect <b>${gives(p).toFixed(1)} points a week</b>, with a <b>${share(v.flop)}</b> chance that he gives no more ` +
-      `than a free player. His seasons, the latest first: ${seasonsOf(v)}.`,
+    `Expect <b>${gives(p).toFixed(1)} points a week</b>. His seasons, the latest first: ${seasonsOf(v)}.`,
+    ownRecord(v),
     careful(v, now).length && `<b>Be careful:</b> ${said(careful(v, now))}`,
     v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
     before && `<b>His price before:</b> ${before}.`,

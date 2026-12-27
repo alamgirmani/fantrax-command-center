@@ -2,8 +2,8 @@
 {% set says = {"steal": "well under what he should be worth", "right": "up to what he should be worth", "doubt":
   "a little more than that", "warning": "a good deal more", "risk":
   "far too much for him, or not worth a place at any price"} %}
-{% set names = {"steal": "Steal", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At
-  your risk"} %}
+{% set names = {"steal": "Steal", "right": "Right price", "doubt": "Small doubt", "warning": "Warning",
+  "risk": "At your risk"} %}
 {% macro type(key, name) %}<span class="type type-{{ key }}">{{ name }}</span>{% endmacro %}
 {% macro ladder(bands, price=none) %}{% for key, top in bands %}<span
   class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ names[key] }}">${{ top if top

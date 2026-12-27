@@ -26,14 +26,23 @@ def _told(mine: Sequence[Mapping[str, Any]], seasons: Sequence[str]) -> list[tup
     return [(s, gave.get(s)) for s in seasons if gave and s >= min(gave)]
 
 
-def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[str, Any]:
-    """What the coach works from: every player's prices, ladder, grade and warnings, and what moves each rival."""
+def _steady(forecast: Mapping[str, Any] | None) -> set[str]:
+    return {r["pid"] for r in forecast["players"] if "steady" in r["labels"]} if forecast else set()
+
+
+def coach_for(
+    prices: Mapping[str, Any], sim: Mapping[str, Any] | None, forecast: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    """What the coach works from: every player's prices, ladder, grade and warnings, what moves each rival, and who is
+    called steady on the Players tab (`forecast`)."""
+    steady = _steady(forecast)
     told, grades = prices["coach"], prices["grades"]
     seasons = sorted({s["season"] for g in grades["players"].values() for s in g["seasons"]}, reverse=True)
     graded = {
         pid: {
             **p,
-            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "bands", "career")},
+            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "out", "bands", "career")},
+            "steady": pid in steady,
             "seasons": _told(g["seasons"], seasons),
             "paid": [b["bid"] for b in told["bought"].get(pid, [])],
         }
@@ -81,7 +90,10 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection, prices = boards.get("projection"), boards.get("auction_prices")
     page = None
     if projection and prices and prices["grades"]:
-        coach = {**coach_for(prices, boards.get("auction_sim")), "kept": boards.get("auction_kept")}
+        coach = {
+            **coach_for(prices, boards.get("auction_sim"), boards.get("player_forecast")),
+            "kept": boards.get("auction_kept"),
+        }
         page = simulator(
             coach,
             pool(projection["players"]),

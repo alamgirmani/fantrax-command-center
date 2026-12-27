@@ -78,16 +78,9 @@ def _weak(given: str) -> str | None:
     return told.get(given)
 
 
-def _check(player: Row, given: str, idle: int) -> list[str]:
-    """What to look up before bidding."""
-    out = [f"no game for {idle} gameweeks: check the injury news"] if idle >= IDLE else []
-    if player["flop"] and given != "steady":
-        out.append("cost real money last time and did not beat a stand-in")
-    return out
-
-
 def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:
-    """{pid: {grade, low, seasons, avoid, weak, check}} for every priced player."""
+    """{pid: {grade, low, seasons, avoid, weak, check, out}} for every priced player: `check` is what to look up before
+    bidding, `out` how many gameweeks he has gone without a game, from IDLE of them."""
     out = {}
     for r in rows:
         mine = history.get(r["pid"], [])
@@ -97,7 +90,10 @@ def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapp
             "low": low(mine),
             "avoid": [f"under {LOW:.0f} points a game in each of his last {LOW_SEASONS} seasons"] if low(mine) else [],
             "weak": None if low(mine) else _weak(given),
-            "check": _check(r, given, idle.get(r["pid"], 0)),
+            "check": ["cost real money last time and did not beat a stand-in"]
+            if r["flop"] and given != "steady"
+            else [],
+            "out": gone if (gone := idle.get(r["pid"], 0)) >= IDLE else None,
             "seasons": list(mine),
         }
     return out

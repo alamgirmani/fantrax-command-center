@@ -14,8 +14,10 @@ from kbp.analytics import (
     auction_grades,
     auction_worth,
 )
+from kbp.analytics.auction_given import Played
 from kbp.records import Row
 
+SEASONS: Final = 3  # a player's latest seasons whose games are told
 DEAREST: Final = 15  # players whose place in the running order is shown
 
 
@@ -127,4 +129,15 @@ def bought(
         out.setdefault(pid, []).append(
             {"season": season, "bid": d["bid"], "level": level, "gave": gave, "phase": d.get("phase")}
         )
+    return out
+
+
+def games(played: Sequence[Played]) -> dict[str, list[Row]]:
+    """{pid: the share of the games he played in each season on file for him}, the latest first, SEASONS of them. The
+    files say how many games he had and not why he missed the others."""
+    out: dict[str, list[Row]] = {}
+    for season, players, weeks in reversed(played):
+        for pid, r in players.items():
+            if r["gp"] and len(mine := out.setdefault(pid, [])) < SEASONS:
+                mine.append({"season": season, "share": min(r["gp"] / weeks, 1.0)})
     return out

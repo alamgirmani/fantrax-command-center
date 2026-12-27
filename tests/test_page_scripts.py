@@ -312,7 +312,7 @@ def test_a_deadline_that_has_passed_says_so(page):
 def simulator(page_boards, lg):
     room = importlib.import_module("kbp.render.tabs.draft_room")
     coach = {
-        **room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"]),
+        **room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"], page_boards["player_forecast"]),
         "kept": page_boards["auction_kept"],
     }
     html = room.simulator(coach, room.pool(page_boards["projection"]["players"]), lg.managers)
@@ -558,6 +558,47 @@ def test_the_coach_tells_how_long_stars_have_lasted(page, simulator):
     assert told[1].startswith("No past auction sold a player at") and early < late - 1
     page.evaluate("squad(USER).push({price: PLAN.big})")
     assert page.evaluate("starsLeft()") is None
+
+
+def test_his_own_record_is_what_the_files_say_and_no_more(page, simulator):
+    page.set_content(simulator.html)
+    steady, out = page.evaluate("""() => ['steady', 'out'].map(k => Object.keys(PLAN.players).find(id =>
+      STATE.pool[id] && PLAN.players[id][k] && PLAN.players[id].games.length === 3))""")
+    for pid, words in ((steady, "steady, his weeks lie close"), (out, "Out now: no game for")):
+        page.evaluate("id => putUp(id)", pid)
+        games = page.evaluate("id => PLAN.players[id].games.map(g => Math.round(g.share * 100) + '%').join(', ')", pid)
+        told = page.inner_text("#block")
+        assert f"His own record: played {games} of games" in told and words in told
+        assert "injur" not in told.lower()
+
+
+LISTED = """table => Object.fromEntries([...document.querySelectorAll(table)].flatMap(t => {
+  const heads = [...t.querySelectorAll('th')].map(h => (h.dataset.head || h.textContent).replace('#', '').trim());
+  const said = (c, head) => head === 'Ladder'
+    ? [...c.querySelectorAll('.step')].map(s => `${s.title} ${s.textContent}`).join(', ')
+    : c.textContent.replace(/\\s+/g, ' ').trim();
+  return [...t.querySelectorAll('tbody tr')].map(r =>
+    [r.dataset.id, Object.fromEntries(heads.map((h, i) => [h, said(r.cells[i], h)]))]);
+}))"""
+
+
+def test_both_tabs_show_the_same_cost_worth_ladder_and_names(page, simulator, page_boards, lg):
+    """Before the first sale. Everybody with a record is on both; the guide lists everybody else on the list too."""
+    page.set_content(tab("auction", page_boards, lg))
+    auction = page.evaluate(LISTED, "table.prices")
+    page.set_content(simulator.html)
+    guide = page.evaluate(LISTED, "#browseList table")
+    assert len(guide) == page.evaluate("POOL.length") and set(auction) == set(
+        page.evaluate("Object.keys(PLAN.players)")
+    )
+    both = auction.keys() & guide.keys()
+    assert len(both) > 0.95 * len(auction)
+    for pid in both:
+        ours, theirs = auction[pid], guide[pid]
+        assert ours["Type"] == theirs["Type"] and ours["Ladder"] == theirs["Ladder"], ours["Player"]
+        assert ours["Worth"].split()[0] == theirs["Worth"], ours["Player"]
+        (cost, *phase), (same, *then) = ours["Cost"].split(), theirs["Cost"].split()
+        assert abs(int(cost[1:]) - int(same[1:])) <= 1 and phase == then, ours["Player"]
 
 
 def test_nobody_is_good_to_name_now_and_good_later_too(page, simulator):

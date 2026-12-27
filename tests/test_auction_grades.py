@@ -30,8 +30,9 @@ def _priced(price, fair, last=None, flop=False):
 def test_the_warnings_name_what_is_wrong():
     assert "2 full seasons" in ag._weak("unproven") and ag._weak("steady") is ag._weak("fair") is None
     assert "starter" in ag._weak("below")
-    assert len(ag._check(_priced(90, 90, last=10, flop=True), "fair", ag.IDLE)) == 2
-    assert ag._check(_priced(90, 90, last=80), "steady", 0) == []
+    rows = [{"pid": p, **_priced(90, 90, flop=p == "dear")} for p in ("dear", "fit")]
+    told = ag.graded(rows, {}, {"dear": ag.IDLE, "fit": ag.IDLE - 1})
+    assert [(told[p]["out"], len(told[p]["check"])) for p in ("dear", "fit")] == [(ag.IDLE, 1), (None, 0)]
 
 
 def test_three_seasons_under_six_a_game_are_a_fact_and_not_a_doubt():
