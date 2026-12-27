@@ -22,6 +22,7 @@ TrustTheProcessFC
 Building Contrect
 Sold
 ×
+Epic: over 11 points a game in 2 seasons or more, over $200 in 2 auctions or more, and 10 a game in one of the last 2 seasons: never yellow or red.
 Expect 10.0 points a week. His seasons, the latest first: 13.9, 13.0, 11.6 holding.
 His own record: played 100%, 92%, 82% of games, the latest season first. 3% chance that he gives no more than a free player.
 Player guide
@@ -41,11 +42,11 @@ Unknown 182
 splurging | Went for | Splurge ends
 pick 28 | Bargains start
 pick 64 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
-| + | Florian Wirtz M LIV | Middle | $405 splurging | $417 | $304, $310 | $229 | — | — | $134 | $91$134$177$262$263+ | 9.6 | 5% | steady | 15.5, 8.5 |
+| + | Florian Wirtz M LIV | Star | $405 splurging | $417 | $304, $310 | $229 | — | — | $134 | $91$134$177$262$263+ | 9.6 | 5% | steady | 15.5, 8.5 |
 ... 723 more rows
-| + | Younes Ibrahim M BHA | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
+| + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
-Stars go early: the last player at $200 or more was sold between pick 20 and 32. You have none yet.
+The dearest go early: the last sale of $200 or more came between pick 20 and 32. You have none yet.
 Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 Nobody can outbid you. Feviquick 11 comes closest, with $983.
 TrustTheProcessFC has gone furthest over cost: $26 in 1 buy.
@@ -99,7 +100,7 @@ The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
-Piero Hincapie D · ARS below Value
+Piero Hincapie D · ARS below Filler
 Past buys, points a week: 2026-27 $26 choosing gave 4.1
 Worth $17 Cost now $31 half land at $22–39
 Bargains start (pick 59): $29. Pick 120: $8.
@@ -116,6 +117,7 @@ TrustTheProcessFC
 Building Contrect
 Sold
 ×
+Filler: under 5.5 a game last season, or hardly played, and nothing better before to go by.
 Expect 5.0 points a week. His seasons, the latest first: 4.1, 6.1.
 His own record: played 63%, 66% of games, the latest season first. 62% chance that he gives no more than a free player.
 Be careful: Has not given a starter's points over his seasons.
@@ -135,10 +137,10 @@ Unknown 182
 | | Player | Type | Cost | Cost now
 choosing | Went for | Bargains start
 pick 59 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
-| + | Pascal Gross M BHA | Middle | $97 choosing | $117 | $39 | $87 | — | $117 | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
-| + | Pedro Neto F CHE | Middle | $83 choosing | $101 | $62, $130, $86 | $82 | $23 | $88 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
+| + | Pascal Gross M BHA | Star | $97 choosing | $117 | $39 | $87 | — | $117 | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
+| + | Pedro Neto F CHE | Star | $83 choosing | $101 | $62, $130, $86 | $82 | $23 | $88 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
 ... 680 more rows
-| + | Younes Ibrahim M BHA | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
+| + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
 Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 4 rivals can outbid you on anybody: Red Pichu1117 ($599), Goal Digger's XI ($485), Building Contrect ($305) and others.
@@ -195,7 +197,7 @@ The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
-Georginio Rutter F · BHA below Value
+Georginio Rutter F · BHA below Filler
 Past buys, points a week: 2026-27 $25 bargains gave 4.0, 2025-26 $1 bargains gave 5.2
 Worth $17 Cost now $8 half land at $3–13
 Pick 120: $8.
@@ -212,6 +214,7 @@ TrustTheProcessFC
 Building Contrect
 Sold
 ×
+Filler: under 5.5 a game last season, or hardly played, and nothing better before to go by.
 Expect 5.0 points a week. His seasons, the latest first: 4.0, 5.2, 6.2 up and down.
 His own record: played 81%, 84%, 74% of games, the latest season first. 62% chance that he gives no more than a free player.
 Player guide
@@ -229,11 +232,11 @@ At your risk 68
 Unknown 182
 | | Player | Type | Cost | Cost now
 bargains | Went for | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
-| + | Nicolas Jackson F AVL | Middle | $19 bargains | $20 | $50, $20 | $20 | $100 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
-| + | Diego Gomez M BHA | Middle | $15 bargains | $18 | $4 | $18 | $104 | $61$104$146$231$232+ | 8.6 | 11% | fair | 14.4, 6.6, 5.1 rising |
-| + | Harvey Barnes M NEW | Middle | $14 bargains | $17 | $7, $32, $2 | $17 | $84 | $42$84$127$212$213+ | 8.0 | 17% | fair | 12.8, 5.1, 7.5 up and down |
+| + | Nicolas Jackson F AVL | Star | $19 bargains | $20 | $50, $20 | $20 | $100 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
+| + | Diego Gomez M BHA | Star | $15 bargains | $18 | $4 | $18 | $104 | $61$104$146$231$232+ | 8.6 | 11% | fair | 14.4, 6.6, 5.1 rising |
+| + | Harvey Barnes M NEW | Star | $14 bargains | $17 | $7, $32, $2 | $17 | $84 | $42$84$127$212$213+ | 8.0 | 17% | fair | 12.8, 5.1, 7.5 up and down |
 ... 605 more rows
-| + | Younes Ibrahim M BHA | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
+| + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
 You have a full side, so you can ask the commissioner to stop here: $9 would go to your waiver money.
 8 rivals can outbid you on anybody: Goal Digger's XI ($157), Building Contrect ($157), Red Pichu1117 ($132) and others.

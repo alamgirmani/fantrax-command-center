@@ -546,18 +546,18 @@ def test_the_share_of_better_players_still_to_come_is_read_between_the_stages_as
     )
 
 
-def test_the_coach_tells_how_long_stars_have_lasted(page, simulator):
+def test_the_coach_tells_how_late_the_dearest_have_sold(page, simulator):
     page.set_content(simulator.html)
     early, late = page.evaluate("[Math.min, Math.max].map(end => end(...Object.values(PLAN.last_big)))")
     sales = """n => { fresh(); STATE.log = Array.from({length: n}, (_, i) => ({n: i, id: 'x' + i, price: 1})); }"""
     told = []
     for sold in (late - 1, late):
         page.evaluate(sales, sold)
-        told.append(page.evaluate("starsLeft()"))
-    assert "Stars go early" in told[0] and f"between pick {early} and {late}. You have none yet" in told[0]
-    assert told[1].startswith("No past auction sold a player at") and early < late - 1
+        told.append(page.evaluate("bigLeft()"))
+    assert "The dearest go early" in told[0] and f"came between pick {early} and {late}. You have none yet" in told[0]
+    assert told[1].startswith("No past auction had a sale of $200 or more") and early < late - 1
     page.evaluate("squad(USER).push({price: PLAN.big})")
-    assert page.evaluate("starsLeft()") is None
+    assert page.evaluate("bigLeft()") is None
 
 
 def test_his_own_record_is_what_the_files_say_and_no_more(page, simulator):
@@ -593,6 +593,7 @@ def test_both_tabs_show_the_same_cost_worth_ladder_and_names(page, simulator, pa
     )
     both = auction.keys() & guide.keys()
     assert len(both) > 0.95 * len(auction)
+    assert {guide[pid]["Type"] for pid in guide.keys() - auction.keys()} == {"Unknown"}
     for pid in both:
         ours, theirs = auction[pid], guide[pid]
         assert ours["Type"] == theirs["Type"] and ours["Ladder"] == theirs["Ladder"], ours["Player"]

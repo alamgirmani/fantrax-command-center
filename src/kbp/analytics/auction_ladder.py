@@ -7,7 +7,7 @@ How far past is in dollars, by the tier his rational price falls in (STEPS of th
 is a lot for a $20 player and little for a star.
 
 Two kinds of players do not follow it. One who was `low` (auction_grades) three seasons running is at your risk at any
-price. An `epic` one (auction_phase) is never yellow or red: he is a good buy at any price.
+price. An `epic` one (auction_type) is never yellow or red: he is a good buy at any price.
 
 `tested` colours the buys of every past auction at the price paid, knowing the others only, and tells what each colour
 gave back."""

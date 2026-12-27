@@ -6,7 +6,7 @@ Nothing here computes."""
 from collections.abc import Mapping
 from typing import Any
 
-from kbp.analytics import auction_phase
+from kbp.analytics import auction_type
 from kbp.analytics.season import Season
 from kbp.render.auction_charts import falls, ladder
 from kbp.render.jinja_env import ENV
@@ -28,7 +28,7 @@ def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
         sim=boards.get("auction_sim"),
         split=boards.get("auction_split"),
         why=boards.get("auction_why"),
-        types=auction_phase.PHASES,
-        type_says=auction_phase.says(),
+        types=auction_type.TYPES,
+        type_says=auction_type.says(),
         **_charts(prices),
     )

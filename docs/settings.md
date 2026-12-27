@@ -34,7 +34,12 @@ held; each manager's leans; the form model's four weights.
 | 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.29, $1.30, $0.75 and $0.56 for a dollar, and $0.52 past them |
 | 2 | Type, epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
 | 3 | Epic is lost under so many Fantrax points a game in each of the last seasons | 10 in 2 | you, 2026-12-27: a missed week counts for nothing, so an injury alone does not cost it |
-| 4 | Type, middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |
+| 4 | Type, by points a game last season: star from the first, solid, anchor or fragile from the second, regular from the third, and filler under it | 10, 7, 5.5 | you, 2026-12-27; tested: moving each changed little. Seasons before last count at the 7 line for a player who hardly played last season |
+| 4c | Type, comeback: under 7 last season, but once gave so much a game over so many games or more | 9 over 8 | you, 2026-12-27; tested: moving each changed little |
+| 4d | Type, fragile: 7 a game or more last season, but played under so much of its weeks | 60% | you, 2026-12-27; tested: moving each changed little |
+| 4e | Hardly played: under so much of last season's weeks | a third | you, 2026-12-27; tested: moving each changed little |
+| 4f | Type, anchor: so much of last season's points or more from defending | a half | you, 2026-12-27; tested: moving each changed little |
+| 4g | Type, unknown: under so many games on file | 5 | you, 2026-12-27; tested: moving each changed little |
 | 4a | What a player is worth: games of a free player added to each season on file | 6 | you, 2026-12-27; tested: 3 and 10 did about the same, and without any it ranked bought players worse. Every older season counts: cut-offs by games, seasons or points told nothing more |
 | 4b | How firmly each thing known of a player is held back | 2 | tested: 0.5 to 200 hardly differ |
 | 5 | A steady starter | 7 points a week | picked |

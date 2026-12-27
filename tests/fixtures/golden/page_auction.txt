@@ -2,7 +2,17 @@ Auction · every draft on file priced against the points they bought · this sea
 What a dollar buys at the auction, and who bids on what
 Next season's prices — what players will cost and what they are worth
 Priced for the 2027-28 auction by two models. Cost is what he should go for at the moment he would usually be named, learned from what this league paid in past auctions. Worth is his rational price: what he should give, learned from every season of players on file and from no price, as his share of the money the room spends. Edge is what lies between the two: a plus is a player the room asks too little for. Ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Flop risk is the chance that he gives no more than a free player, and Plays the share of the weeks he should play.
-Epic over 11 points a game in 2 seasons or more, over $200 in 2 auctions or more, and 10 a game in one of the last 2 seasons: never yellow or red; Middle the rest of the 60 the room should pay most for, where most money is lost: hold to his worth; Value everybody else, where the bargains are. Type is the player’s own: named late, he is still what he is. What the room is doing when he comes up is its phase.
+Type is what his own record looks like, whatever he costs and whenever he is named. Last season is the one before the auction, so for now 2026-27 so far. Only epic changes a colour: a type is there to know him by, and moves no cost and no worth. What the room is doing when he comes up is its phase.
+Epic over 11 points a game in 2 seasons or more, over $200 in 2 auctions or more, and 10 a game in one of the last 2 seasons: never yellow or red
+Star 10 points a game or more last season
+Solid 7 to 10 a game last season
+Anchor 7 to 10 a game last season, half of it or more from defending
+Fragile 7 a game or more last season, but played under 60% of the weeks
+Comeback gave 7 a game or more before and hardly played last season, or once gave 9 and fell under 7
+Regular 5.5 to 7 a game last season
+Filler under 5.5 a game last season, or hardly played, and nothing better before to go by
+Keeper a goalkeeper
+Unknown under 5 games on file
 Check before bidding: the stats cannot see a move abroad, an expiring contract, a ban or a fresh injury. Add what you know under next_season in config/overrides.yaml and every price here follows; the player's note then shows beside his name.
 The twenty dearest but for the epic ones: cost against worth
 costworth
@@ -29,36 +39,36 @@ Gabriel Magalhaes-$60
 Outfield players, the largest edge first
 | Player | Type | Pos | Club | Plays | Flop
 risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
-| Jayden Bogle | Value | D | LEE | 73% | 17% | $23 bargains | $84 | +61 | $42$84$127$212$213+ | — |
-| James Justin | Value | D | LEE | 72% | 25% | $7 bargains | $65 | +58 | $36$65$93$151$152+ | — |
-| Olivier Boscagli | Value | D | BHA | 69% | 16% | $29 bargains | $83 | +54 | $40$83$125$211$212+ | — |
+| Jayden Bogle | Star | D | LEE | 73% | 17% | $23 bargains | $84 | +61 | $42$84$127$212$213+ | — |
+| James Justin | Anchor | D | LEE | 72% | 25% | $7 bargains | $65 | +58 | $36$65$93$151$152+ | — |
+| Olivier Boscagli | Star | D | BHA | 69% | 16% | $29 bargains | $83 | +54 | $40$83$125$211$212+ | — |
 ... 501 more rows
-| Frank Onyeka | Value | M | COV | 56% | 74% | $1 bargains | $9 at your risk | — | $1+ | — |
+| Frank Onyeka | Filler | M | COV | 56% | 74% | $1 bargains | $9 at your risk | — | $1+ | — |
 Keepers, the largest edge first
 Of 30 squads in past auctions, 2 bought no keepers, 26 bought 1 keeper, 2 bought 2 keepers. The second one cost $2–3. A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
 | Player | Type | Pos | Club | Plays | Flop
 risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
-| Robin Roefs | Value | G | SUN | 72% | 34% | $2 bargains | $50 | +48 | $21$50$78$136$137+ | $2 bargains | Masters xi
-| Caoimhin Kelleher | Value | G | BRF | 73% | 34% | $3 bargains | $48 | +45 | $20$48$77$134$135+ | $1 bargains | Grey Wardens
-| Bart Verbruggen | Value | G | BHA | 74% | 36% | $2 bargains | $47 | +45 | $27$47$66$106$107+ | $1 bargains | Red Pichu1117
+| Robin Roefs | Keeper | G | SUN | 72% | 34% | $2 bargains | $50 | +48 | $21$50$78$136$137+ | $2 bargains | Masters xi
+| Caoimhin Kelleher | Keeper | G | BRF | 73% | 34% | $3 bargains | $48 | +45 | $20$48$77$134$135+ | $1 bargains | Grey Wardens
+| Bart Verbruggen | Keeper | G | BHA | 74% | 36% | $2 bargains | $47 | +45 | $27$47$66$106$107+ | $1 bargains | Red Pichu1117
 ... 35 more rows
-| Bernd Leno | Value | G | FUL | 70% | 43% | $1 bargains | $38 at your risk | — | $1+ | — |
+| Bernd Leno | Keeper | G | FUL | 70% | 43% | $1 bargains | $38 at your risk | — | $1+ | — |
 How the price falls — what the money bought in points
 You spend money to buy points, so every return here is in points a week: a player's season points over the gameweeks played, which sets 2026-27 (so far) beside a full season. 10 or more is a great return: eleven players on 10 make 110 points a week. Under 6 is a poor one: a player left free does about as well. Point at a dot to see the player.
-10+ points a week6 to 10under 6average of the stars, $200 or moreaverage of everybody else. Both are the real prices of the 15 picks around each one.
+10+ points a week6 to 10under 6average of the sales of $200 or moreaverage of everybody else. Both are the real prices of the 15 picks around each one.
 2024-25
-13 went for $200 or more, $284 on average, the last at pick 32. The other 167: $36 on average.
-(chart: 2024-25: price paid at each pick, with the average of the stars and of everybody else as the auction went)
+13 sales of $200 or more, $284 on average, the last at pick 32. The other 167: $36 on average.
+(chart: 2024-25: price paid at each pick, with the average of the sales of $200 or more and of everybody else as the auction went)
 Points a week from the same players: the line is the average of each 15 picks
 (chart: 2024-25: points a week the player bought at each pick gave, with the average of every 15 picks)
 2025-26
-14 went for $200 or more, $318 on average, the last at pick 23. The other 141: $37 on average.
-(chart: 2025-26: price paid at each pick, with the average of the stars and of everybody else as the auction went)
+14 sales of $200 or more, $318 on average, the last at pick 23. The other 141: $37 on average.
+(chart: 2025-26: price paid at each pick, with the average of the sales of $200 or more and of everybody else as the auction went)
 Points a week from the same players: the line is the average of each 15 picks
 (chart: 2025-26: points a week the player bought at each pick gave, with the average of every 15 picks)
 2026-27 (so far)
-16 went for $200 or more, $298 on average, the last at pick 20. The other 164: $30 on average.
-(chart: 2026-27: price paid at each pick, with the average of the stars and of everybody else as the auction went)
+16 sales of $200 or more, $298 on average, the last at pick 20. The other 164: $30 on average.
+(chart: 2026-27: price paid at each pick, with the average of the sales of $200 or more and of everybody else as the auction went)
 Points a week from the same players: the line is the average of each 15 picks
 (chart: 2026-27: points a week the player bought at each pick gave, with the average of every 15 picks)
 What the room did, phase by phase
@@ -234,7 +244,7 @@ bought
 | ARS | 3,649 | 14 | 79%
 ... 16 more rows
 | SOU | 2,015 | 1 | 3%
-A club or position that takes more of the money than it gives of the points is not a bad buy for that alone: a star costs more than his points, since he fills only one of your places, and you can start five defenders at most. It shows where the room looks, and where it does not.
+A club or position that takes more of the money than it gives of the points is not a bad buy for that alone: the dearest cost more than their points, since each fills only one of your places, and you can start five defenders at most. It shows where the room looks, and where it does not.
 Why players cost what they did
 In all 3 auctions, last season’s points told better than the price what a player would go on to give. Neither tells much by itself, so weigh both: a price far beyond what a player has done is a bet on hope.
 | Auction | Price followed last

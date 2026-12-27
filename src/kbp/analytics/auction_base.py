@@ -15,10 +15,10 @@ from kbp.analytics import (
     auction_ladder,
     auction_market,
     auction_paid,
-    auction_phase,
     auction_plays,
     auction_rungs,
     auction_sales,
+    auction_type,
     auction_value,
     auction_worth,
     projection,
@@ -295,7 +295,7 @@ def _values(
 
 def epics(base: Base, drafts: Sequence[Row], season: str) -> set[str]:
     """The epic players before the auction of `season`."""
-    return auction_phase.epics(
+    return auction_type.epics(
         [p for p in base.played if p.season < season], [d for d in drafts if d["season"] < season]
     )
 

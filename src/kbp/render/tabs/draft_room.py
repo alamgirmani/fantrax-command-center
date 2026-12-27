@@ -5,7 +5,7 @@ boards' numbers are copied in."""
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from kbp.analytics import auction_grades, auction_ladder, auction_phase, auction_report
+from kbp.analytics import auction_grades, auction_ladder, auction_report, auction_type
 from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
@@ -56,7 +56,8 @@ def coach_for(
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
         "late": LATE,
-        "types": auction_phase.PHASES,
+        "types": auction_type.TYPES,
+        "type_says": auction_type.says(),
         "grades": GRADES,
         "rivals": sim["rivals"] if sim else None,
     }
@@ -104,7 +105,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         p=projection,
         ap=prices,
         levels=auction_ladder.LEVELS,
-        types=auction_phase.PHASES,
+        types=auction_type.TYPES,
         rules=auction_ladder.rules(),
         simulator=page,
     )

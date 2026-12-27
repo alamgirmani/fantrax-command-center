@@ -23,6 +23,7 @@ from kbp.analytics import (
     auction_sim,
     auction_split,
     auction_stages,
+    auction_type,
     auction_why,
     before_lock,
     behaviour_board,
@@ -154,6 +155,7 @@ def auction_inputs(s: Season) -> Given:
         clubs=clubs,
         luck=_lucky(s),
         records=_records(s, current),
+        defends=_defends(s),
     )
 
 
@@ -162,6 +164,13 @@ def _records(s: Season, current: Mapping[str, Row]) -> list[Played]:
     past = [(k, loaders.load_season_everybody(code)) for k, code in loaders.stat_seasons().items()]
     finished = [Played(k, lines, projection.PAST_WEEKS) for k, lines in past if lines]
     return [*finished, Played(history_science.CURRENT, current, len(s.state["player_weeks"]))]
+
+
+def _defends(s: Season) -> dict[str, float]:
+    """{pid: the share of his points this season that came from defending} (kbp.analytics.auction_type)."""
+    weeks = s.state["player_weeks"]
+    lines = stat_signals.snapshot(weeks[-1]["stats"]) if weeks else {}
+    return auction_type.defending(lines, loaders.load_scoring_rules())
 
 
 def _lucky(s: Season) -> dict[str, dict[str, float]]:

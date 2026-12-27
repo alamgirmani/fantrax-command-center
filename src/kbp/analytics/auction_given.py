@@ -25,7 +25,8 @@ class Given:
     seasons, oldest first. `season` is the one being played; the prices are for the auction after it. `luck` is the
     points a week each player had from goals and assists beyond his chances, by season (kbp.analytics.outlook).
     `records` is every season of players on file, oldest first, for what players are worth (kbp.analytics.auction_value)
-    and for the first auction, which has only older ones before it (`earlier`; docs/adr/0019)."""
+    and for the first auction, which has only older ones before it (`earlier`; docs/adr/0019).
+    `defends` is the share of this season's points that each made by defending (kbp.analytics.auction_type)."""
 
     drafts: Sequence[Row]
     seasons: Mapping[str, Points]
@@ -37,6 +38,7 @@ class Given:
     clubs: Clubs = field(default_factory=dict)
     luck: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
     records: Sequence[Played] = ()
+    defends: Mapping[str, float] = field(default_factory=dict)
 
     @property
     def last(self) -> list[Row]:

@@ -57,8 +57,11 @@ const pastLimit = (v, price) => (v && !anyPrice(v) ? Math.max(price - Math.max(g
 const careful = (v, price) => [...v.avoid, ...(v.weak && pastLimit(v, price) > 0 ? [v.weak] : [])];
 // Whoever has gone without a game for weeks; the files do not say why.
 const outNow = v => only(v.out, `no game for ${v.out} gameweeks`);
-// His type: epic, middle or value (kbp.analytics.auction_phase).
-const typeOf = v => `<span class="type type-${v.type}">${PLAN.types[v.type]}</span>`;
+// What kind of player his record makes him (kbp.analytics.auction_type); without one, unknown.
+const typeOf = v => {
+  const type = v ? v.type : 'unknown';
+  return `<span class="type type-${type}" title="${text(PLAN.type_says[type])}">${PLAN.types[type]}</span>`;
+};
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // What he went for in each past auction, the latest first; told of everybody ever bought, a colour or not.
 function went(id) {

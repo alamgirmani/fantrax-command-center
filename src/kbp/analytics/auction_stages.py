@@ -2,7 +2,7 @@
 then it hunts for bargains. By money and not by picks: in all three auctions the last $200 player went with 55 to 58% of
 it gone, after 32, 23 and 20 picks, and from 80 to 85% a dollar gave back more than it cost. Every page takes the phase
 of a sale from here (`with_phase`), and the simulator reads the same STAGES. A player's own label is his type
-(kbp.analytics.auction_phase)."""
+(kbp.analytics.auction_type)."""
 
 from collections.abc import Mapping, Sequence
 from typing import Final

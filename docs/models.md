@@ -134,18 +134,29 @@ half past it, in dollars of his price tier [1].
 | Warning | 49 | $0.56 | 35% |
 | At your risk | 35 | $0.52 | 11% |
 
-**To confirm:** stars are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
+**To confirm:** the dearest are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
 three seasons is red at any price [16a].
 
-### Type: epic, middle, value
-The player's own, whenever he is named.
-- **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last
-  two seasons [3]. Never yellow or red; his worth is shown beside it.
-- **Middle:** the rest of the 60 the room should pay most for [4]. Most money is lost here: 40% of buys at $26 to $75 gave no more
-  than a free player, but only 29% of those bought within their worth.
-- **Value:** everybody else, where the bargains are.
+### Type
+What his own record looks like, whatever he costs and whenever he is named. The first that fits [4, 4c to 4g]; last season is the
+one before the auction.
 
-**Held:** after two auctions, two of three epic players gave 10 a week again; after one, three of six.
+| Type | What it says |
+|---|---|
+| Keeper | a goalkeeper |
+| Epic | over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last two seasons [3]. Never yellow or red |
+| Unknown | under 5 games on file |
+| Comeback, Filler | hardly played last season: Comeback if his games before gave 7 or more, else Filler |
+| Fragile | 7 a game or more last season, in under 60% of the weeks |
+| Star | 10 or more |
+| Anchor | 7 to 10, half of it or more from defending |
+| Solid | 7 to 10 |
+| Comeback | under 7, but once gave 9 or more over a season of 8 games |
+| Regular, Filler | 5.5 to 7, or under it |
+
+No price goes into a type but Epic's, and only Epic changes a colour.
+**Held:** a type says nothing of his next season that his worth does not, so it is there to know him by. After two auctions, two of
+three epic players gave 10 a week again; after one, three of six.
 
 ### Grade
 Steady, fair, below or unproven, from points alone over the auction seasons, whatever he cost [5, 6, 9 to 11]. It is shown and

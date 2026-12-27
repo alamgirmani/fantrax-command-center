@@ -62,6 +62,7 @@ function known(p, v) {
   const now = goingPrice(p);
   const before = everyTime(v, now);
   return [
+    `<b>${PLAN.types[v.type]}:</b> ${PLAN.type_says[v.type]}.`,
     `Expect <b>${gives(p).toFixed(1)} points a week</b>. His seasons, the latest first: ${seasonsOf(v)}.`,
     ownRecord(v),
     careful(v, now).length && `<b>Be careful:</b> ${said(careful(v, now))}`,
@@ -82,9 +83,8 @@ function unknown() {
 function whoHeIs(p, v) {
   const record = v ? ` ${gradeOf(v)}` : '';
   const about = `<span class="meta">${text(p.pos)} &middot; ${text(p.team)}${record}</span>`;
-  const type = v ? ` ${typeOf(v)}` : '';
   return [
-    `<div><span class="who">${text(brief(p.player))}</span> ${about}${type}</div>`,
+    `<div><span class="who">${text(brief(p.player))}</span> ${about} ${typeOf(v)}</div>`,
     `<p class="own">${ownBuys(p.id)}</p>`,
   ].join('');
 }

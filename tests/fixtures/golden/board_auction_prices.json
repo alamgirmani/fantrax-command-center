@@ -146,7 +146,7 @@
           "pos": "M",
           "price": 61.29840230999638,
           "rung": 1.391466414743391,
-          "type": "value",
+          "type": "fragile",
           "week": 7.499145060146456
         },
         "05gcs": {
@@ -166,7 +166,7 @@
           "pos": "M",
           "price": 30.26958845711695,
           "rung": 1.0440473194885516,
-          "type": "value",
+          "type": "filler",
           "week": 5.752325997726043
         },
         "068yt": {
@@ -186,7 +186,7 @@
           "pos": "M",
           "price": 29.45271717081527,
           "rung": 1.7479372367194757,
-          "type": "value",
+          "type": "filler",
           "week": 5.76271147064717
         },
         "06yxe": {
@@ -206,7 +206,7 @@
           "pos": "M",
           "price": 25.10619117255588,
           "rung": 3.329143260715439,
-          "type": "value",
+          "type": "filler",
           "week": 5.443561150074029
         },
         "07959": {
@@ -222,7 +222,7 @@
           "pos": "F",
           "price": 16.550216034301602,
           "rung": 1.7975331138137838,
-          "type": "value",
+          "type": "unknown",
           "week": 5.254137128670049
         }
       },
@@ -1297,7 +1297,7 @@
         "team": "NOT",
         "told": null,
         "top": 8.0,
-        "type": "value",
+        "type": "keeper",
         "value": 25.928116794904508,
         "walk_away": 2,
         "worth": 49
@@ -1354,7 +1354,7 @@
         "team": "CHE",
         "told": null,
         "top": 3.0,
-        "type": "value",
+        "type": "keeper",
         "value": 52.671416651297505,
         "walk_away": 8,
         "worth": 43
@@ -1411,7 +1411,7 @@
         "team": "LEE",
         "told": null,
         "top": 0.0,
-        "type": "value",
+        "type": "keeper",
         "value": 19.397845064820668,
         "walk_away": 1,
         "worth": 28
@@ -1468,7 +1468,7 @@
         "team": "HUL",
         "told": null,
         "top": 0.0,
-        "type": "middle",
+        "type": "keeper",
         "value": 76.26312892357512,
         "walk_away": 11,
         "worth": 45
@@ -1525,7 +1525,7 @@
         "team": "EVE",
         "told": null,
         "top": 24.0,
-        "type": "value",
+        "type": "keeper",
         "value": 37.46329009255525,
         "walk_away": 6,
         "worth": 47
@@ -1690,7 +1690,7 @@
         "team": "NOT",
         "told": null,
         "top": 0.0,
-        "type": "value",
+        "type": "solid",
         "value": 29.418015663210713,
         "walk_away": 1,
         "worth": 64
@@ -1747,7 +1747,7 @@
         "team": "BOU",
         "told": null,
         "top": 12.0,
-        "type": "middle",
+        "type": "anchor",
         "value": 72.9640764535371,
         "walk_away": 21,
         "worth": 66
@@ -1804,7 +1804,7 @@
         "team": "TOT",
         "told": null,
         "top": 0.0,
-        "type": "value",
+        "type": "unknown",
         "value": 28.490916903399114,
         "walk_away": 1,
         "worth": 19
@@ -1861,7 +1861,7 @@
         "team": "BHA",
         "told": null,
         "top": 0.0,
-        "type": "value",
+        "type": "unknown",
         "value": 20.734557227789825,
         "walk_away": 1,
         "worth": 14
@@ -1918,7 +1918,7 @@
         "team": "MUN",
         "told": null,
         "top": 476.0,
-        "type": "middle",
+        "type": "star",
         "value": 200.3261949383389,
         "walk_away": 486,
         "worth": 79
@@ -1934,6 +1934,7 @@
     "M": 180
   },
   "season": "2027-28",
+  "season_now": "2026-27",
   "size": 18,
   "teams": 10,
   "through_gw": 9,

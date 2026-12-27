@@ -11,10 +11,10 @@ from kbp.analytics import (
     auction_cases,
     auction_facts,
     auction_market,
-    auction_phase,
     auction_plays,
     auction_prices,
     auction_rungs,
+    auction_type,
     auction_worth,
 )
 from kbp.analytics import auction_fair as af
@@ -222,8 +222,8 @@ def _card(ap_board):
     return ENV.get_template("auction.html.j2").render(
         **dict.fromkeys(("a", "p", "sim", "split", "why", "simulator")),
         ap=ap_board,
-        types=auction_phase.PHASES,
-        type_says=auction_phase.says(),
+        types=auction_type.TYPES,
+        type_says=auction_type.says(),
         **_shapes(ap_board),
     )
 

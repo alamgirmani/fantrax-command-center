@@ -4,7 +4,8 @@
   "far too much for him, or not worth a place at any price"} %}
 {% set names = {"steal": "Steal", "right": "Right price", "doubt": "Small doubt", "warning": "Warning",
   "risk": "At your risk"} %}
-{% macro type(key, name) %}<span class="type type-{{ key }}">{{ name }}</span>{% endmacro %}
+{% macro type(key, name, says="") %}<span class="type type-{{ key }}"{% if says %}
+  title="{{ says }}"{% endif %}>{{ name }}</span>{% endmacro %}
 {% macro ladder(bands, price=none) %}{% for key, top in bands %}<span
   class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ names[key] }}">${{ top if top
   else ((bands[loop.index0 - 1][1] if not loop.first else 0) + 1) ~ "+" }}</span>{% endfor %}{% endmacro %}
@@ -18,5 +19,4 @@
   .type { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; white-space:
     nowrap; border: 1px solid var(--text-muted); color: var(--text-secondary); }
   .type-epic { border-color: #7a35c9; color: var(--text-primary); background: rgba(122, 53, 201, 0.16); }
-  .type-middle { color: var(--text-primary); }
 {% endmacro %}

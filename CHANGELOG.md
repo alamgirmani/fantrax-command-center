@@ -18,14 +18,17 @@ state (a change to the state's shape is a minor version and ships with a migrati
   in place of two by pick, with the phases as bands in the charts.
 - **A player's own record** (Draft Room): the share of games he played in his last three seasons, whether he is steady, and how long
   he has been out.
+- **What kind of player he is** (Auction, Draft Room): epic, star, solid, anchor, fragile, comeback, regular, filler, keeper or
+  unknown, read from his own record and with what it means. It takes the place of epic, middle and value. Only epic is as before,
+  and only epic changes a colour.
 
 ### Changed
 - **The first auction is learned from as it could be known on its day**, from the four seasons before it, and counts like the others
   (ADR 0019). With each auction priced unseen, a sale is missed by $18.33 on average, from $19.10; the latest one by more than before.
 - **Each manager's buys are counted by their colour at the price paid** (Managers), no longer as low, fair and high cost. A thin or poor
   record is noted where a player costs more than he is worth.
-- **The same names on both tabs** (Auction, Draft Room): cost, cost now, worth, edge and ladder. Epic, middle and value are a player's
-  type; phase is what the room is doing.
+- **The same names on both tabs** (Auction, Draft Room): cost, cost now, worth, edge, ladder and type. Phase is what the room
+  is doing.
 - **Both tabs show everybody**: the Auction tab every player with a record, the guide everybody on the league's list. A redraw after a
   sale takes about as long as before.
 - **Grades go by points alone.** Proven and overpaid are gone.

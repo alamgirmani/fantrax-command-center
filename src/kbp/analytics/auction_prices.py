@@ -26,9 +26,9 @@ from kbp.analytics import (
     auction_going,
     auction_grades,
     auction_ladder,
-    auction_phase,
     auction_sales,
     auction_stages,
+    auction_type,
     auction_worth,
 )
 from kbp.analytics.auction_given import Given
@@ -179,9 +179,10 @@ def _careers(given: Given) -> Row:
     return auction_careers.board(given.lines, given.drafts, said)
 
 
-def _facts(base: auction_base.Base, drafts: Sequence[Row], budget: float, upcoming: str, colours: Row) -> Row:
+def _facts(base: auction_base.Base, given: Given, budget: float, upcoming: str, colours: Row) -> Row:
     """What the past auctions say that the pages tell, and what is said of each player for the `upcoming` one."""
-    rung = {r["pid"]: r["rung"] for r in base.rows}
+    drafts, positions = given.drafts, {r["pid"]: r["pos"] for r in base.rows}
+    epic = auction_base.epics(base, drafts, upcoming)
     return {
         "bought": auction_facts.bought(drafts, colours, base.histories),
         "last_big": auction_facts.last_big(drafts),
@@ -191,7 +192,7 @@ def _facts(base: auction_base.Base, drafts: Sequence[Row], budget: float, upcomi
         "values": base.values[upcoming],
         "games": auction_facts.games(base.played),
         "stages": auction_stages.board(drafts, base.days, budget),
-        "types": auction_phase.phases(rung, auction_base.epics(base, drafts, upcoming)),
+        "types": auction_type.types(positions, epic, base.played, given.defends),
     }
 
 
@@ -211,7 +212,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs, comes = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
     careers, colours = _careers(given), auction_base.coloured(base, drafts)
-    facts = _facts(base, drafts, budget, upcoming, colours)
+    facts = _facts(base, given, budget, upcoming, colours)
     listed = [{**r, "goes": costs[r["pid"]], "phase": comes.get(r["pid"])} for r in rows]
     return {
         "curves": auction_curves.board(drafts, base.weekly, names, colours, auction_ladder.LEVELS),
@@ -224,6 +225,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "dearest": auction_facts.DEAREST,
         "weights": base.weights,
         "season": upcoming,
+        "season_now": given.season,
         "through_gw": given.weeks_played,
         "teams": teams,
         "budget": budget,
