@@ -11,7 +11,7 @@ def _season(filled, bid=None, share=1.0, season="s"):
 
 def test_a_grade_says_what_the_seasons_prove():
     cases = {
-        "epic": [_season(9, 100), _season(8, 50)],
+        "proven": [_season(9, 100), _season(8, 50)],
         "overpaid": [_season(7, 300), _season(8, 300)],
         "steady": [_season(7.5), _season(8)],
         "fair": [_season(9), _season(5)],
@@ -35,7 +35,9 @@ def test_the_warnings_name_what_is_wrong():
     assert "2 full seasons" in ag._avoid(_priced(60, 60), "unproven", None, False)[0]
     assert ag._avoid(_priced(10, 5), "unproven", None, False) == []  # a cheap unknown is a fair gamble
     assert "1.5 points a week less" in ag._avoid(_priced(10, 60), "overpaid", -1.5, False)[0]
-    assert ag._avoid(_priced(100, 50), "steady", None, False) == ag._avoid(_priced(100, 50), "epic", None, False) == []
+    assert (
+        ag._avoid(_priced(100, 50), "steady", None, False) == ag._avoid(_priced(100, 50), "proven", None, False) == []
+    )
     assert len(ag._check(_priced(90, 90, last=10, flop=True), "fair", ag.IDLE)) == 3
     assert ag._check(_priced(90, 90, last=80), "steady", 0) == []
 

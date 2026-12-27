@@ -93,39 +93,55 @@ a set bar [55 to 57]; with so many checks, one or two will still be luck.
 
 ## 5. The auction
 
-It reads the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).
+Two models, and neither knows the other (ADR 0022). The room says what a player will cost; his worth says what he should.
 
-### What he should go for
-1. **What the room pays for players like him:** his place among last auction's prices, what the league spends on his club, the
-   most ever paid for him, last season's points, and his position.
+### What the room will pay
+Learned from the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).
+1. **What it pays for players like him:** his place among last auction's prices, what the league spends on his club, the most
+   ever paid for him, last season's points, and his position.
 2. **The moment:** cheaper the later he is named, dearer the more better players are still to come, cheaper the fewer rivals can
-   pay. For the three best left, a 30% share of what he would cost if an auction started now [20b].
+   pay. In the first third of the auction every sale starts it again for the three best left: 30% of their price is what they
+   would cost if an auction began now with the money, places and players that remain [20b, 20d].
 
 **Held:** misses by $14 to $21 a sale; the price set before the auction missed by $30.
 **To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
 
-### What he is worth: the colours
-**Rule:** what to expect of him at a price (last season's points a week with missed weeks filled by a free player, less about 40%
-of the luck in them, his position, and a little for the price itself) against what that money has usually bought. The chance he
-beats it sets the colour: Right 45%, Small doubt 35%, Warning 25% [1]. A price far over his fair one drops the colour as well
-[4]. Epic is for likely stars, or players who always beat their price [2, 3].
+### What he is worth
+**Rule:** what a player should give next season above a free player of his position, learned from every pair of seasons since
+2020-21: his last season (points a game, share of weeks, luck), up to three before it, and his position [4a, 4b]. A season that
+fails counts nothing, since he is dropped. His **rational price** is his share, by that, of the money the room spends.
+**Held:** judged from the seasons before each auction, it ranked what bought players gave at 0.45 (1 is perfect). The price paid
+did at 0.37.
+**To confirm:** no price goes into it, so it does not know what the room may know: an injury, a transfer, a new role.
 
-| Colour at the price paid | Buys | Beat the price |
-|---|---|---|
-| Epic find | 28 | 68% |
-| Right price | 171 | 52% |
-| Small doubt | 99 | 38% |
-| Warning | 108 | 32% |
-| At your risk | 51 | 20% |
+### The colours
+**Rule:** the price against his rational price. Right holds up to it; the others end a half under it, and a half and one and a
+half past it, in dollars of his price tier [1].
 
-**Good up to** is the top of Right. A player under 45% even at $1 has **no good price**, and the best colour he has is told
-instead; "past his limit" counts from there [1a].
-**To confirm:** "beats his price" means more points than such money usually buys, not more than a free player gives. Under 6 a
-game in each of three seasons is red at any price [16a].
+| Colour at the price paid | Buys | Back for a dollar | No better than a free player |
+|---|---|---|---|
+| Steal | 205 | $5.22 | 48% |
+| Right price | 110 | $1.35 | 36% |
+| Small doubt | 56 | $0.72 | 38% |
+| Warning | 53 | $0.58 | 30% |
+| At your risk | 33 | $0.52 | 12% |
+
+**To confirm:** stars are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
+three seasons is red at any price [16a].
+
+### Epic, middle, value
+Where a player belongs, whenever he is named.
+- **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a week in one of the last
+  two seasons [3]. Never yellow or red.
+- **Middle:** the rest of the 60 the room should pay most for [4]. Most money is lost here: 40% of buys at $26 to $75 gave no more
+  than a free player, but only 29% of those bought within their worth.
+- **Value:** everybody else, where the bargains are.
+
+**Held:** after two auctions, two of three epic players gave 10 a week again; after one, three of six.
 
 ### Grade
-Epic, steady, fair, below, overpaid or unproven, from points and prices over the auction seasons [5 to 10]. It is shown; only
-Epic changes a colour.
+Proven, steady, fair, below, overpaid or unproven, from points and prices over the auction seasons [5 to 10]. It is shown and
+changes no colour.
 
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction

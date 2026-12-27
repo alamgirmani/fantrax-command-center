@@ -16,7 +16,7 @@ function found() {
     const now = v ? likelyPrice(p, turns[p.id]) : 0;
     return { p, v, now, key: v ? level(v, now) : 'new' };
   };
-  const week = x => (x.v ? gives(x.p, x.now) : 0);
+  const week = x => (x.v ? gives(x.p) : 0);
   return free()
     .filter(p => p.pos.startsWith(show.pos) && named(p))
     .map(told)
@@ -49,12 +49,14 @@ function columns() {
   const later = PLAN.picks.filter(n => n > picks());
   const toKnow = x => [everyTime(x.v, x.now), ...x.v.avoid, ...x.v.check].filter(Boolean).join('; ');
   return [
+    ['Phase', x => phaseOf(x.v)],
     ['#Likeliest', x => pill(x.v, x.now)],
     ['#Now', x => pill(x.v, goingPrice(x.p))],
     ['#Went for', x => went(x.p.id) || DASH],
     ...later.map(n => [`#Pick ${n}`, x => pill(x.v, namedAt(x.p, n))]),
     ['Worth up to', x => ladder(x.v, x.now)],
-    ['#Points a week', x => gives(x.p, x.now).toFixed(1)],
+    ['#Points a week', x => gives(x.p).toFixed(1)],
+    ['#Flop risk', x => share(x.v.flop)],
     ['Grade', x => gradeOf(x.v)],
     ['Seasons', x => seasonsOf(x.v)],
     ['To know', x => text(toKnow(x))],
@@ -62,7 +64,7 @@ function columns() {
 }
 function unknownCells(x, heads) {
   const range = only(newRange, `<span class="meta">if bought</span> ${newRange}`) || DASH;
-  const told = [range, DASH, went(x.p.id) || DASH];
+  const told = [DASH, range, DASH, went(x.p.id) || DASH];
   return [...told, ...Array(heads.length - told.length - 1).fill(DASH), NO_RECORD];
 }
 function guideRow(x, cols) {

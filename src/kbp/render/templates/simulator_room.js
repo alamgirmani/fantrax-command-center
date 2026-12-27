@@ -43,8 +43,8 @@ const ROOM = [
     r => (r.pay.n ? signed(r.pay.over) : '&mdash;'),
   ],
   [
-    'Past limits',
-    'Paid past what their players are good for, or past the best colour of those with no good price, and for how many',
+    'Past worth',
+    'Paid past what their players are good for, and for how many of them',
     r => (r.pay.past ? `${usd(r.pay.by)} (${r.pay.past} of ${r.pay.n})` : r.pay.n ? '$0' : '&mdash;'),
   ],
   [

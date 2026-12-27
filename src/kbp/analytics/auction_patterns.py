@@ -133,7 +133,7 @@ def moves(bought: Sequence[Row]) -> list[Row]:
 
 
 def warnings(told: Sequence[Row], players: Mapping[str, Row]) -> dict[str, list[str]]:
-    """{pid: what kinds of buys like him have done}, for `players` {pid: {pos, bid, share, epic}} at the price they
+    """{pid: what kinds of buys like him have done}, for `players` {pid: {pos, bid, share, proven}} at the price they
     should start from."""
     poor = [g for g in told if g["n"] >= FEW and g["beat"] < POOR]
     out = {}
@@ -141,7 +141,7 @@ def warnings(told: Sequence[Row], players: Mapping[str, Row]) -> dict[str, list[
         said = [
             f"{g['name'][0].lower()}{g['name'][1:]}: {g['beat']:.0%} of {g['n']} past buys beat their price"
             for g in poor
-            if not p["epic"] and GROUPS[g["key"]][1](p)
+            if not p["proven"] and GROUPS[g["key"]][1](p)
         ]
         if said:
             out[pid] = said

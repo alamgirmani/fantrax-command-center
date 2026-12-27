@@ -1,47 +1,48 @@
 Auction · every draft on file priced against the points they bought · this season through GW16
 What a dollar buys at the auction, and who bids on what
 Next season's prices — what they will cost and what they are good for
-Priced for the 2027-28 auction. Likeliest price is what he should go for at the moment he would usually be named, in the colour he has at it. Good up to is the most he is worth before the odds turn against you. A player who is a poor bet even at $1 has no good price, and the best colour he has is told instead. His ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Room is what lies between the two: a plus is a player going for less than he is good for. Plays is the share of the weeks he should play next season, and Starter the chance he beats a stand-in: on 852 past players, each point projected came in as 0.58.
+Priced for the 2027-28 auction by two models. The room pays is what he should go for at the moment he would usually be named, learned from what this league paid in past auctions. Worth up to is his rational price: what he should give, learned from every season of players on file and from no price, as his share of the money the room spends. Room is what lies between the two: a plus is a player the room asks too little for. His ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Flop risk is the chance that he gives no more than a free player, and Plays the share of the weeks he should play.
+Epic over 11 points a game in 2 seasons or more, over $200 in 2 auctions or more, and 10 a week in one of the last 2 seasons: never yellow or red; Middle the rest of the 60 the room should pay most for, where most money is lost: hold to his worth; Value everybody else, where the bargains are. The label is the player’s and not the moment’s: named late, he is still what he is.
 Check before bidding: the stats cannot see a move abroad, an expiring contract, a ban or a fresh injury. Add what you know under next_season in config/overrides.yaml and every price here follows; the player's note then shows beside his name.
-The twenty dearest: what they should go for against what they are good for
-likeliest pricegood up to
-Bruno Fernandes+$62
-Erling Haaland+$46
-Florian Wirtz+$32
-Bukayo Saka-$167
-Joao Pedro-$215
-Cole Palmer+$51
-Jeremy Doku+$10
-Morgan Gibbs-White+$91
-Dominik Szoboszlai+$5
-Bryan Mbeumo+$44
-Morgan Rogers-$33
-Rayan Cherki-$64
-Pascal Gross+$196
-Cody Gakpo-$47
-Antoine Semenyo-$156
-Matheus Cunha-$70
-Pedro Neto-$31
-Martin Odegaard+$4
-Declan Rice-$7
-Nicolas Jackson+$26
+The twenty dearest but for the epic ones: what the room should pay against what they are worth
+the room paysworth
+Florian Wirtz-$250
+Joao Pedro-$229
+Jeremy Doku-$161
+Morgan Gibbs-White-$117
+Dominik Szoboszlai-$139
+Bryan Mbeumo-$120
+Morgan Rogers-$112
+Rayan Cherki-$123
+Pascal Gross-$67
+Cody Gakpo-$94
+Antoine Semenyo-$116
+Matheus Cunha-$92
+Pedro Neto-$58
+Declan Rice-$72
+Nicolas Jackson-$35
+Alexander Isak-$47
+Maxim De Cuyper-$1
+Johan Manzambi-$54
+Enzo Fernandez-$54
+Daniel Munoz-$13
 Outfield players, most room first
-| Player | Pos | Club | Proj | Plays | Starter | Likeliest
-price | Good
+| Player | Phase | Pos | Club | Plays | Flop
+risk | The room
+pays | Worth
 up to | Room | His ladder | Last paid | Last owner
-| Pascal Gross | M | BHA | 358 | 75% | 97% | $188 | $384 | +196 | $384$419$506$507+ | $39 | Goal Digger's XI
-| Luka Vuskovic | D | BHA | 328 | 73% | 95% | $92 | $276 | +184 | $276$311$398$399+ | $3 | Feviquick 11
-... 147 more rows
-| Brenden Aaronson | M | LEE | 114 | 62% | 51% | $2 | No good price, warning up to $11 | — | $11$12+ | $5 | Grey Wardens
+| Jayden Bogle | Value | D | LEE | 73% | 17% | $18 | $83 | +65 | $41$83$125$210$211+ | — |
+... 148 more rows
+| Luke Shaw | Value | D | MUN | 61% | 54% | $4 | At your risk at any price | — | $1+ | $11 | TrustTheProcessFC
 Keepers, most room first
 Of 30 squads in past auctions, 2 bought no keepers, 26 bought 1 keeper, 2 bought 2 keepers. The second one cost $2–3. A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
-| Player | Pos | Club | Proj | Plays | Starter | Likeliest
-price | Good
+| Player | Phase | Pos | Club | Plays | Flop
+risk | The room
+pays | Worth
 up to | Room | His ladder | Last paid | Last owner
-| Konstantinos Tzolakis | G | HUL | 321 | 72% | 94% | $2 | $47 | +45 | $47$65$139$140+ | — |
-| James Trafford | G | LEE | 249 | 70% | 82% | $6 | $47 | +41 | $47$65$139$140+ | $10 | TrustTheProcessFC
-... 7 more rows
-| Mark Travers | G | EVE | 205 | 58% | 64% | $1 | $1 | -0 | $1$15$54$55+ | — |
+| Robin Roefs | Value | G | SUN | 72% | 34% | $2 | $49 | +47 | $20$49$78$135$136+ | $2 | Masters xi
+... 8 more rows
+| Mark Travers | Value | G | EVE | 58% | 60% | $1 | $17 | +16 | $5$17$28$52$53+ | — |
 How the price falls — what the money bought in points
 You spend money to buy points, so every return here is in points a week: a player's season points over the gameweeks played, which sets 2026-27 (so far) beside a full season. 10 or more is a great return: eleven players on 10 make 110 points a week. Under 6 is a poor one: a player left free does about as well. Point at a dot to see the player.
 10+ points a week6 to 10under 6average of the stars, $200 or moreaverage of everybody else. Both are the real prices of the 15 picks around each one.
@@ -301,15 +302,15 @@ Every player starts at what the managers have paid for players like him: his pla
 | Stars of his position already sold | Players | Rung | Paid | Model
 | 0–1 | 8 | $357 | $360 | $388
 | 2–4 | 13 | $173 | $249 | $251
-| 5–7 | 23 | $110 | $125 | $114
-| 8 or more | 36 | $103 | $95 | $98
+| 5–7 | 23 | $110 | $125 | $115
+| 8 or more | 36 | $103 | $95 | $100
 From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. Does it work? Priced sale by sale, learning from the other drafts only: in 2025-26 it missed by $21 on average against $30 for the expected price set before the auction, and put the $150+ players at $253 when they cost $265 (expected price: $222); in 2026-27 it missed by $14 on average against $30 for the expected price set before the auction, and put the $150+ players at $277 when they cost $283 (expected price: $210). The price also falls with every manager who can no longer pay it, and for the best few left it leans on what the room still has. How far prices had already run ahead was tried too and told nothing more. What each player should go for is in the price list above.
 Where habits lead each manager
 The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him.
 | Manager | Leans towards | Likely core
-| Building Contrect | ARS, MUN | Bruno Fernandes 14%; Florian Wirtz 17%; Maxim De Cuyper 14%; Youri Tielemans 22%; Mateus Fernandes 10%; Jay da Silva 2%
-| Emperors United | MUN, LIV | Jeremy Doku 16%; Dominik Szoboszlai 12%; Cody Gakpo 21%; Enzo Fernandez 21%; Kai Havertz 15%; Amad Diallo 11%
-| Feviquick 11 | IPS, TOT, midfielders | Matheus Cunha 16%; Declan Rice 15%; Luka Vuskovic 15%; Diego Gomez 14%; Mohammed Kudus 24%; Jack Rudoni 22%
-| Goal Digger's XI | NEW, ARS, defenders | Cole Palmer 16%; Pascal Gross 16%; Martin Odegaard 17%; Pedro Neto 19%; Elliot Anderson 18%; Kiernan Dewsbury-Hall 14%
+| Building Contrect | ARS, MUN | Florian Wirtz 18%; Dominik Szoboszlai 18%; Maxim De Cuyper 16%; Youri Tielemans 18%; Nordi Mukiele 13%; Noni Madueke 17%
+| Emperors United | MUN, LIV | Jeremy Doku 16%; Cody Gakpo 21%; Enzo Fernandez 19%; Kiernan Dewsbury-Hall 14%; Benjamin Sesko 13%; Kevin Schade 13%
+| Feviquick 11 | IPS, TOT, midfielders | Matheus Cunha 14%; Declan Rice 14%; Diego Gomez 13%; Iliman Ndiaye 12%; Mohammed Kudus 18%; Jack Rudoni 24%
+| Goal Digger's XI | NEW, ARS, defenders | Cole Palmer 17%; Pascal Gross 16%; Pedro Neto 17%; Martin Odegaard 18%; Luka Vuskovic 13%; Elliot Anderson 14%
 ... 5 more rows
-| TrustTheProcessFC | COV, TOT | Antoine Semenyo 18%; Daniel Munoz 18%; Iliman Ndiaye 13%; Enzo Le Fee 18%; Justin Kluivert 14%; Evanilson 16%
+| TrustTheProcessFC | COV, TOT | Bruno Fernandes 13%; Antoine Semenyo 16%; Daniel Munoz 16%; Enzo Le Fee 19%; Evanilson 17%; Rayan Ait-Nouri 10%

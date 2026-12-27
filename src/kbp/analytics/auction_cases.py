@@ -71,16 +71,6 @@ def past_cases(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> di
     return out
 
 
-def first_buys(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> list[Row]:
-    """The buys {bid, finish} of the first draft on file. There is no season before it to have projected anybody from,
-    so it is in none of the `past_cases`, but it tells what money bought."""
-    season, now, weeks = lines[0]
-    picks = auction_worth.drafted(drafts, season)
-    final = {pid: (v["pos"], v["pts"] / weeks * projection.PAST_WEEKS) for pid, v in now.items()}
-    finish = auction_worth.finishes(now, weeks, auction_worth.worth(final, teams, 0.0)[1])
-    return [{"bid": d["bid"], "finish": finish[d["pid"]]} for d in picks if d["pid"] in finish]
-
-
 def learned(drafts: Sequence[Row], lines: Sequence[Played], teams: int) -> tuple[dict[str, Row], Row | None]:
     """(the past cases, the line fitted on all of them)."""
     tests = past_cases(drafts, lines, teams)

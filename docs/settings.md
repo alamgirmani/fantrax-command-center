@@ -31,14 +31,15 @@ held; each manager's leans; the form model's four weights.
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 1 | Chance to beat the price: Right, Small doubt, Warning | 45%, 35%, 25% | picked; Value (55%) went into Right on 2026-12-25: past buys of either beat their price about as often |
-| 1a | His limit, for "past his limit" | the most he is good for; without a good price, the top of his best colour | you, 2026-12-27: a player just under the 45% used to show $0; of 39 past buys at 40 to 45% for $1, 28% beat their price, so the colours stay |
-| 2 | Chance that makes anybody Epic | 80% | picked |
-| 3 | Epic also for a player likelier than this to give a star's season | 50% | picked |
-| 4 | How far over his fair price before the colour drops (share of past overpays) | 25%, 50%, 90% | picked |
+| 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.22, $1.35, $0.72 and $0.58 for a dollar, and $0.52 past them |
+| 2 | Epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
+| 3 | Epic is lost under so many points a week in each of the last seasons | 10 in 2 | you, 2026-12-27 |
+| 4 | Middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |
+| 4a | What a player is worth: games of a free player added to a season, games for an older one to count, older ones read | 6, 8, 3 | picked |
+| 4b | How firmly each thing known of a player is held back | 2 | picked |
 | 5 | A steady starter | 7 points a week | picked |
 | 6 | A fair starter | 6.5 points a week | picked |
-| 7 | Epic grade: over his price by, on average, and never short of it | 1 point a week | picked |
+| 7 | Proven grade: over his price by, on average, and never short of it | 1 point a week | picked |
 | 8 | Overpaid grade: short of his price by, on average | 1 point a week | picked |
 | 9 | A full season | a third of the weeks or more | picked |
 | 10 | Seasons or buys that prove a player | 2 | picked |
@@ -58,6 +59,7 @@ held; each manager's leans; the form model's four weights.
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
 | 20b | How much "as if an auction started now" counts, for the 3 best left and fading below | 30% | tested: 30, 50, 70% and 3, 5, 8 players; the one that helped in both auctions |
 | 20c | What the first auction (2024-25) counts for, its players judged by the points they went on to give | a quarter | tested: 0, 10, 25, 50, 100%; the lowest average miss |
+| 20d | How far into an auction every sale counts as the start of a new one | a third | you, 2026-12-27; tested: $17.2 a sale against $17.1 without an end |
 | 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |
@@ -72,8 +74,9 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 
 | # | Setting | Value | Why |
 |---|---|---|---|
-| N1 | Suggested "for you" | good up to at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
-| N2 | Suggested "against them" | goes for more than he is good for, and two rivals or more can pay | one bidder alone does not push a price up |
+| N1 | Suggested "for you" | worth at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
+| N2 | Suggested "against them" | goes for more than he is worth, and two rivals or more can pay | one bidder alone does not push a price up |
+| N3 | Suggested "cheaper if you wait" | in 60 picks at a price he is worth, and lower than now | 30 told of nobody at the start; the guide gives pick 60 too |
 
 ## D. Next season's and this season's points
 

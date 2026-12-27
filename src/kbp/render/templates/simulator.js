@@ -54,7 +54,8 @@ function wrongWith(winner, price) {
 }
 // What a sale has done: to the rival who made it, or to you.
 function whatItMeans(v, winner, price) {
-  if (winner === USER) return v && price > limit(v) ? `That is ${usd(price - limit(v))} past his limit.` : '';
+  const over = pastLimit(v, price);
+  if (winner === USER) return over ? `That is ${usd(over)} past what he is good for.` : '';
   if (!places(winner)) return 'Their squad is full: one bidder fewer.';
   return `They can now pay ${usd(most(winner))} at most.`;
 }

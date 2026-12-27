@@ -29,7 +29,8 @@ function pricesOf(p, v) {
     return `<p>${badge('note', 'Unknown')} No games in the league on file, or next to none.</p><p id="verdict"></p>`;
   }
   const now = goingPrice(p);
-  const good = goodTo(v) ? `Good up to <b class="big">${usd(goodTo(v))}</b>` : `<b>${said([worth(v)])}</b>`;
+  const top = `Good up to <b class="big">${usd(goodTo(v))}</b>`;
+  const good = goodTo(v) && !anyPrice(v) ? top : `<b>${said([worth(v)])}</b>`;
   const title = 'Half the players sold at this part of past auctions landed in this range around the price';
   const range = only(PLAN.going, ` <span class="meta" title="${title}">half land at ${between(now)}</span>`);
   return [
@@ -41,7 +42,8 @@ function known(p, v) {
   const now = goingPrice(p);
   const before = everyTime(v, now);
   return [
-    `Expect <b>${gives(p, now).toFixed(1)} points a week</b>. His seasons, the latest first: ${seasonsOf(v)}.`,
+    `Expect <b>${gives(p).toFixed(1)} points a week</b>, with a <b>${share(v.flop)}</b> chance that he gives no more ` +
+      `than a free player. His seasons, the latest first: ${seasonsOf(v)}.`,
     v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`,
     v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
     before && `<b>His price before:</b> ${before}.`,
@@ -62,9 +64,10 @@ function unknown() {
 function whoHeIs(p, v) {
   const record = v ? ` ${gradeOf(v)}` : '';
   const about = `<span class="meta">${text(p.pos)} &middot; ${text(p.team)}${record}</span>`;
+  const phase = v ? ` ${phaseOf(v)}` : '';
   const paid = went(p.id);
   return [
-    `<div><span class="who">${text(brief(p.player))}</span> ${about}</div>`,
+    `<div><span class="who">${text(brief(p.player))}</span> ${about}${phase}</div>`,
     only(paid, `<p><span class="meta">Went for</span> ${paid}</p>`),
   ].join('');
 }
@@ -105,8 +108,8 @@ function judge() {
 }
 function verdict(v, bid, going) {
   const at = bid || going;
-  const over = bid - limit(v);
-  const room = over > 0 ? `${usd(over)} past his limit` : goodTo(v) ? 'within his limit' : 'but no good price';
+  const over = pastLimit(v, bid);
+  const room = over > 0 ? `${usd(over)} past what he is good for` : 'within what he is good for';
   return `${ladder(v, at)} ${badge(level(v, at))}${only(bid, ` ${room}`)}`;
 }
 function newVerdict(bid) {
