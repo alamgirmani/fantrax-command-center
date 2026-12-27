@@ -107,3 +107,50 @@ def test_the_card_says_what_past_seasons_add(board_data, results):
     }
     html = page.render(pl={**pl, "past": past}, names=premier.NAMES)
     assert "What past seasons add" in html and "no games yet" in html and "2020-21" in html
+
+
+def test_a_forecast_is_off_by_the_points_a_win_and_a_draw_are_worth(monkeypatch):
+    """Two clubs, one game left: said 50% to win and 30% to draw, the home side then wins it."""
+    monkeypatch.setattr(premier, "expected", lambda left, clubs, told: [(1.0, 1.0)] * len(left))
+    monkeypatch.setattr(premier, "chances", lambda h, a: (0.5, 0.3, 0.2))
+    first = {"home": "A", "away": "B", "neutral": False, "hg": 5, "ag": 0}
+
+    def off(hg, ag):
+        games = [first, {**first, "hg": hg, "ag": ag}]
+        return premier_past._miss(games, ["A", "B"], 1, premier.LEVEL)
+
+    # expected 1.8 and 0.9 points; got 3 and 0, then 1 and 1, then 0 and 3
+    assert [off(2, 0), off(1, 1), off(0, 1)] == pytest.approx([(1.2 + 0.9) / 2, (0.8 + 0.1) / 2, (1.8 + 2.1) / 2])
+
+
+def test_a_past_season_is_forecast_from_whole_rounds_and_told_the_latest_first(results, monkeypatch):
+    asked = []
+    monkeypatch.setattr(premier_past, "_miss", lambda games, clubs, played, begin: asked.append(played) or 1.0)
+    rows = premier_past.tested(results, premier_past.rated(results))["rows"]
+    assert [r["round"] for r in rows] == [0, 5, 10, 16, 22, 30]
+    assert asked == [5 * r["round"] for r in rows for _ in range(4)]  # five games a round of ten clubs; twice, two ways
+    assert [r["season"] for r in premier_past.finishes(results)] == ["2022-23", "2021-22", "2020-21"]
+
+
+def test_level_clubs_are_placed_by_goal_difference_then_goals():
+    def game(home, away, hg, ag):
+        return {"home": home, "away": away, "neutral": False, "hg": hg, "ag": ag}
+
+    # A and B both win once at 2-0 and 3-1, C wins by one; the others lose
+    games = [game("A", "X", 2, 0), game("B", "Y", 3, 1), game("C", "Z", 9, 8), game("X", "A", 0, 0)]
+    games += [game("Y", "B", 0, 0), game("Z", "C", 0, 0)]
+    assert premier_past.finishes({"2020-21": games})[0]["champion"] == "B"
+    games[0] = game("A", "X", 3, 0)
+    assert premier_past.finishes({"2020-21": games})[0]["champion"] == "A"
+
+
+def test_a_seasons_forecast_never_reads_its_own_results_or_later_ones(results, monkeypatch):
+    read, known = [], (None, {}, results["2022-23"], [*CLUBS[:-1], "UP2"])
+    monkeypatch.setattr(premier, "rebuilt", lambda state: known)
+    monkeypatch.setattr(premier, "board", lambda *given: {})
+    monkeypatch.setattr(premier, "seasons", lambda *given, **more: None)
+    monkeypatch.setattr(premier_past.premier_what_if, "cases", lambda *given: [])
+    monkeypatch.setattr(premier_past, "rated", lambda earlier: read.append(list(earlier)) or {})
+    told = premier_past.board({}, results, "2021-22")
+    assert read == [["2020-21"]] and [r["season"] for r in told["past"]["finishes"]] == ["2020-21"]
+    assert premier_past.board({}, results, "2020-21")["past"] is None

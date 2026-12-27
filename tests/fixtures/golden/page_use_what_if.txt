@@ -1,0 +1,144 @@
+==== ARS: like the average club (32% scored), as it does now (27% let in) ====
+as it does now (35% scored)
+like the average club (32% scored)
+like the best, Brentford (47% scored)
+as it does now (27% let in)
+like the average club (32% let in)
+like the best, Hull (18% let in)
+Arsenal would go from 80 points to 78 and finish 2nd on average. In 1 season in 10 it is 1st, in 1 in 100 1st.
+Final points | 80 | 78
+Four seasons in five | 72–89 | 70–87
+Average place | 1st | 2nd
+1 season in 10 | 1st | 1st
+1 season in 100 | 1st | 1st
+Champion | 71% | 63%
+Top 4 | 98% | 97%
+Relegated | 0% | 0%
+1 | 1st: 63% with your changes, 71% as things stand | was 100%, now 88.5%
+2 | 2nd: 21% with your changes, 18% as things stand | was 25.6%, now 29.3%
+3 | 3rd: 9% with your changes, 7% as things stand | was 9.8%, now 13.3%
+4 | 4th: 4% with your changes, 3% as things stand | was 3.6%, now 5.9%
+5 | 5th: 2% with your changes, under 1% as things stand | was 1.4%, now 2.5%
+6 | 6th: under 1% with your changes, under 1% as things stand | was 0.7%, now 1%
+7 | 7th: under 1% with your changes, under 1% as things stand | was 0.3%, now 0.6%
+8 | 8th: under 1% with your changes, under 1% as things stand | was 0.1%, now 0.3%
+9 | 9th: under 1% with your changes, under 1% as things stand | was 0.1%, now 0.1%
+10 | 10th: under 1% with your changes, under 1% as things stand | was 0%, now 0.1%
+11 | 11th: under 1% with your changes, under 1% as things stand | was 0%, now 0%
+12 | 12th: under 1% with your changes, 0% as things stand | was 0%, now 0%
+13 | 13th: 0% with your changes, 0% as things stand | was 0%, now 0%
+14 | 14th: 0% with your changes, 0% as things stand | was 0%, now 0%
+15 | 15th: 0% with your changes, 0% as things stand | was 0%, now 0%
+16 | 16th: 0% with your changes, 0% as things stand | was 0%, now 0%
+17 | 17th: 0% with your changes, 0% as things stand | was 0%, now 0%
+18 | 18th: 0% with your changes, 0% as things stand | was 0%, now 0%
+19 | 19th: 0% with your changes, 0% as things stand | was 0%, now 0%
+20 | 20th: 0% with your changes, 0% as things stand | was 0%, now 0%
+==== ARS: as it does now (35% scored), as it does now (27% let in) ====
+as it does now (35% scored)
+like the average club (32% scored)
+like the best, Brentford (47% scored)
+as it does now (27% let in)
+like the average club (32% let in)
+like the best, Hull (18% let in)
+Arsenal: 80 points and finish 1st on average. In 1 season in 10 it is 1st, in 1 in 100 1st.
+Final points | 80 | 80
+Four seasons in five | 72–89 | 72–89
+Average place | 1st | 1st
+1 season in 10 | 1st | 1st
+1 season in 100 | 1st | 1st
+Champion | 71% | 71%
+Top 4 | 98% | 98%
+Relegated | 0% | 0%
+1 | 1st: 71% with your changes, 71% as things stand | was 100%, now 100%
+2 | 2nd: 18% with your changes, 18% as things stand | was 25.6%, now 25.6%
+3 | 3rd: 7% with your changes, 7% as things stand | was 9.8%, now 9.8%
+4 | 4th: 3% with your changes, 3% as things stand | was 3.6%, now 3.6%
+5 | 5th: under 1% with your changes, under 1% as things stand | was 1.4%, now 1.4%
+6 | 6th: under 1% with your changes, under 1% as things stand | was 0.7%, now 0.7%
+7 | 7th: under 1% with your changes, under 1% as things stand | was 0.3%, now 0.3%
+8 | 8th: under 1% with your changes, under 1% as things stand | was 0.1%, now 0.1%
+9 | 9th: under 1% with your changes, under 1% as things stand | was 0.1%, now 0.1%
+10 | 10th: under 1% with your changes, under 1% as things stand | was 0%, now 0%
+11 | 11th: under 1% with your changes, under 1% as things stand | was 0%, now 0%
+12 | 12th: 0% with your changes, 0% as things stand | was 0%, now 0%
+13 | 13th: 0% with your changes, 0% as things stand | was 0%, now 0%
+14 | 14th: 0% with your changes, 0% as things stand | was 0%, now 0%
+15 | 15th: 0% with your changes, 0% as things stand | was 0%, now 0%
+16 | 16th: 0% with your changes, 0% as things stand | was 0%, now 0%
+17 | 17th: 0% with your changes, 0% as things stand | was 0%, now 0%
+18 | 18th: 0% with your changes, 0% as things stand | was 0%, now 0%
+19 | 19th: 0% with your changes, 0% as things stand | was 0%, now 0%
+20 | 20th: 0% with your changes, 0% as things stand | was 0%, now 0%
+==== TOT: as it does now (23% scored), like the best, Hull (18% let in) ====
+as it does now (23% scored)
+like the average club (32% scored)
+like the best, Brentford (47% scored)
+as it does now (29% let in)
+like the average club (32% let in)
+like the best, Hull (18% let in)
+Tottenham would go from 48 points to 55 and finish 9th on average. In 1 season in 10 it is 5th or better, in 1 in 100 2nd or better.
+Final points | 48 | 55
+Four seasons in five | 39–56 | 47–64
+Average place | 12th | 9th
+1 season in 10 | 8th or better | 5th or better
+1 season in 100 | 4th or better | 2nd or better
+Champion | under 1% | under 1%
+Top 4 | 1% | 8%
+Relegated | 4% | under 1%
+1 | 1st: under 1% with your changes, under 1% as things stand | was 0.1%, now 0.9%
+2 | 2nd: under 1% with your changes, under 1% as things stand | was 0.6%, now 7.8%
+3 | 3rd: 2% with your changes, under 1% as things stand | was 2.3%, now 19.7%
+4 | 4th: 5% with your changes, under 1% as things stand | was 5.1%, now 38.9%
+5 | 5th: 7% with your changes, 1% as things stand | was 9.8%, now 55.1%
+6 | 6th: 9% with your changes, 2% as things stand | was 18.4%, now 70.8%
+7 | 7th: 11% with your changes, 4% as things stand | was 28.5%, now 86.7%
+8 | 8th: 12% with your changes, 5% as things stand | was 41.1%, now 96.2%
+9 | 9th: 12% with your changes, 6% as things stand | was 52.1%, now 99.7%
+10 | 10th: 11% with your changes, 9% as things stand | was 69.4%, now 88%
+11 | 11th: 10% with your changes, 11% as things stand | was 88.1%, now 79.3%
+12 | 12th: 7% with your changes, 12% as things stand | was 100%, now 57.2%
+13 | 13th: 6% with your changes, 12% as things stand | was 99.3%, now 45.3%
+14 | 14th: 4% with your changes, 11% as things stand | was 92.8%, now 32.5%
+15 | 15th: 2% with your changes, 9% as things stand | was 73.8%, now 17%
+16 | 16th: under 1% with your changes, 7% as things stand | was 58.1%, now 7.6%
+17 | 17th: under 1% with your changes, 4% as things stand | was 35.4%, now 4%
+18 | 18th: under 1% with your changes, 2% as things stand | was 19.8%, now 1.7%
+19 | 19th: under 1% with your changes, 1% as things stand | was 9.6%, now 0.2%
+20 | 20th: 0% with your changes, under 1% as things stand | was 4%, now 0%
+==== TOT: like the best, Brentford (47% scored), like the best, Hull (18% let in) ====
+as it does now (23% scored)
+like the average club (32% scored)
+like the best, Brentford (47% scored)
+as it does now (29% let in)
+like the average club (32% let in)
+like the best, Hull (18% let in)
+Tottenham would go from 48 points to 70 and finish 3rd on average. In 1 season in 10 it is 1st, in 1 in 100 1st.
+Final points | 48 | 70
+Four seasons in five | 39–56 | 63–78
+Average place | 12th | 3rd
+1 season in 10 | 8th or better | 1st
+1 season in 100 | 4th or better | 1st
+Champion | under 1% | 12%
+Top 4 | 1% | 78%
+Relegated | 4% | 0%
+1 | 1st: 12% with your changes, under 1% as things stand | was 0%, now 42.3%
+2 | 2nd: 29% with your changes, under 1% as things stand | was 0.3%, now 100%
+3 | 3rd: 22% with your changes, under 1% as things stand | was 1%, now 76.1%
+4 | 4th: 15% with your changes, under 1% as things stand | was 2.2%, now 54.2%
+5 | 5th: 10% with your changes, 1% as things stand | was 4.2%, now 33.9%
+6 | 6th: 6% with your changes, 2% as things stand | was 8%, now 20%
+7 | 7th: 3% with your changes, 4% as things stand | was 12.3%, now 11%
+8 | 8th: 2% with your changes, 5% as things stand | was 17.8%, now 6.2%
+9 | 9th: under 1% with your changes, 6% as things stand | was 22.6%, now 3.3%
+10 | 10th: under 1% with your changes, 9% as things stand | was 30.1%, now 1.6%
+11 | 11th: under 1% with your changes, 11% as things stand | was 38.2%, now 1%
+12 | 12th: under 1% with your changes, 12% as things stand | was 43.4%, now 0.5%
+13 | 13th: under 1% with your changes, 12% as things stand | was 43%, now 0.2%
+14 | 14th: under 1% with your changes, 11% as things stand | was 40.2%, now 0%
+15 | 15th: under 1% with your changes, 9% as things stand | was 32%, now 0.1%
+16 | 16th: 0% with your changes, 7% as things stand | was 25.2%, now 0%
+17 | 17th: 0% with your changes, 4% as things stand | was 15.4%, now 0%
+18 | 18th: 0% with your changes, 2% as things stand | was 8.6%, now 0%
+19 | 19th: 0% with your changes, 1% as things stand | was 4.2%, now 0%
+20 | 20th: 0% with your changes, under 1% as things stand | was 1.7%, now 0%
