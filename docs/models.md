@@ -98,6 +98,10 @@ a second game each week against the league's average score.
 ### Managers
 Long-run skill is points a week above the league over all seasons, pulled towards zero. "What stands out" lists only what passes
 a set bar [55 to 57]; with so many checks, one or two will still be luck.
+**For everybody:** a player picked up gives 1.8 points a week more than free agents like him, and a lineup swap gains 1.0. No
+manager is clearly better at either, so neither is told of one [57a].
+**Tried and left out** (2026-12-27): who is rising or fading. Of those in the two finished seasons, 3 of 7 went on in one and 5 of
+6 in the other.
 
 ## 5. The auction
 

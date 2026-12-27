@@ -60,6 +60,8 @@ def test_claims_are_scored_before_and_after():
     ]
     h = science.hot_hand(claims, [M1, M2])
     assert (h["hot"], h["scored"], h["before"], h["after"], h["earlier"]) == (2, 4, 13.0, 5.0, 4.5)
+    assert h["lasted"] == pytest.approx(0.5 / 8.5) and science._lasted(9.0, 7.0, None) is None
+    assert science._lasted(9.0, 12.0, 5.0) == 1.0 and science._lasted(4.0, 7.0, 5.0) is None
     assert [(r["manager"], r["chase"], r["claims"], r["sample"]) for r in h["managers"]] == [
         (M1, 5.33, 3, True),
         (M2, -3.0, 1, False),

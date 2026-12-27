@@ -7,6 +7,7 @@ computes."""
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from kbp.analytics import auction_ladder, links
 from kbp.analytics.season import Season
 from kbp.records import Row
 from kbp.render.jinja_env import ENV
@@ -37,8 +38,27 @@ def together(boards: Mapping[str, Any]) -> list[Row]:
     return [{"manager": m, **{key: rows.get(m) for key, rows in parts.items()}} for m in names]
 
 
+def _colours(levels: Mapping[str, str]) -> dict[str, str]:
+    """The colours a buy can have from the best down; whoever had no record comes last. (A board is kept with its keys
+    in the order of the alphabet.)"""
+    return {k: levels[k] for k in [*auction_ladder.LEVELS, *sorted(set(levels) - set(auction_ladder.LEVELS))]}
+
+
+WIRE = {"paid_share": "Share of claims that are paid bids", "big": "Big bids", "claims": "Number of claims"}
+
+
+def _habits(boards: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    """(the habits that come back every season, those that do not), at the auction, after it and on waivers."""
+    habits, kept, back = boards["auction_habits"], boards["auction_kept"], boards["behaviour"]["traits"]["comes_back"]
+    told = [(h["habit"], h["comes_back"]) for h in (habits["stability"] if habits else [])]
+    told += [("Keeping the players they bought", kept["comes_back"])] if kept else []
+    told += [(name, key in back) for key, name in WIRE.items()]
+    return [name for name, yes in told if yes], [name for name, yes in told if not yes]
+
+
 def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     prices, sim = boards.get("auction_prices"), boards.get("auction_sim")
+    comes_back, goes = _habits(boards)
     return ENV.get_template("behaviour.html.j2").render(
         b=boards["behaviour"],
         report=boards["manager_report"],
@@ -47,5 +67,9 @@ def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
         rows=together(boards),
         edge=boards["edge_lab"],
         curves=prices["curves"] if prices else None,
+        colours=_colours(prices["curves"]["levels"]) if prices else {},
+        sure=links.SURE,
+        comes_back=comes_back,
+        goes=goes,
         sim=sim,
     )

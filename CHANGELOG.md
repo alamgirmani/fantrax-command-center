@@ -20,8 +20,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
   not only this one (League Tables).
 - **What each player lives off** (Players) sets everybody against the average at his own position, and says among how many he is
   ranked. The forecast's method is folded away.
+- **Managers opens with your own case**: your long-run skill, what the fixtures gave or took, and your moves. Habits over seasons
+  starts with which of them come back, the tables folded under it.
 
 ### Fixed
+- **What everybody does is no longer told as one manager's strength** (Managers): pickups that beat similar free agents and lineup
+  swaps that pay are told once, for the league.
+- Three sentences on Managers follow their numbers: how much of a hot fortnight lasts, whether keeping players pays, and whether
+  the same managers keep them. The colours go from Steal to At your risk, and the moves that can be scored are called so.
 - **The wire board promised points for a gameweek he could not play in** (Players): a player whose claim clears after his lineup locks
   now counts from the gameweek after, and nobody is suggested for next week only when he would come too late.
 - What a player had from goals, assists and clean sheets "may cool": over seven past weeks it did not (Players).
@@ -32,6 +38,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - A player whose two slots give the same is no longer listed as gaining +0.0 (Edge Lab).
 
 ### Removed
+- Rising and fading managers (Managers): it told nothing of the weeks to come.
 - The label **Underrated** (Players). Such players fell short of their forecast by more than others with as good a one.
 - The advice on where to spend, under which line decides matches (Edge Lab).
 - What Next Opponent said of a manager without grounds: a lineup blind spot, which it said of all ten, and that a quiet manager
