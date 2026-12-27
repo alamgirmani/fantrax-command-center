@@ -55,8 +55,8 @@ def test_the_moment_is_learned_from_the_other_drafts():
         [50, 160],
     ]
 
-    def stands(purses, price=1.0, rank=10**9):
-        return {"purses": purses, "anew": {"price": price, "rank": rank}}
+    def stands(purses, price=1.0, rank=10**9, gone=0.0):
+        return {"purses": purses, "gone": gone, "anew": {"price": price, "rank": rank}}
 
     full = {**go.learn(_sales([-0.3, -2.0, 0.3, 0.0])), "crowd": 0.5}
     everybody, one = (
@@ -80,6 +80,17 @@ def test_the_moment_is_learned_from_the_other_drafts():
     )  # one place and $200 kept for a newcomer
     few, many = (go.price(full, 100, 0.2, 2, stands([500.0] * 3, p, 1)) for p in (20.0, 400.0))
     assert few < everybody < many  # a room that has overspent pays less for a star, one that has saved pays more
+    # until so much of the money is gone: after that the room chooses, and nothing starts again
+    before, after = (
+        go.price(full, 100, 0.2, 2, stands([500.0] * 3, 400.0, 1, x)) for x in (go.RESTART - 0.01, go.RESTART)
+    )
+    assert before == many and after == pytest.approx(everybody)
+    held = {"purses": [500.0], "gone": 0.0, "anew": {"price": 400.0, "rank": 1}}
+    quick = {**full, "spent": [[0.0, 0.1], [0.0, 0.9]]}  # most of the money goes at once
+    assert go.named(quick, 100, 0, 0.01, held) > go.named(quick, 100, 0, 0.2, held)
+    assert go._spent(_sales([0.0] * 4)) == [[0.0, 1.0], [0.0, 1.0]]
+    sold = [{"stage": k / 10, "room": {"gone": g}} for k, g in ((1, 0.0), (5, 0.6), (10, 0.9))]
+    assert go._spent(sold) == [[0.1, 0.1, 0.5, 1.0], [0.0, 0.0, 0.6, 0.9]]
 
     # the model finds what the moment did
     model = go.learn(_sales([-0.3, -2.0, 0.3, 0.0], noise=0.1))

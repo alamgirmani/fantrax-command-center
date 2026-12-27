@@ -6,6 +6,21 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+### Added
+- **What the room is doing** (Draft Room): splurging until 55% of its money is gone, choosing until 80%, and then hunting for
+  bargains, with what a dollar gave back in each. The simulator says it all through the auction.
+
+### Changed
+- **Every sale starts the auction again for the best three left until 55% of the room's money is gone**, no longer for a third of the
+  picks. The Auction tab turns at the same point, by how the money went in past auctions.
+- **An epic player keeps the label on his points a game**, as Fantrax has them, no longer with missed weeks counted as a free
+  player's. The same five are epic.
+- **What a player is worth reads every older season**, without cut-offs by games or seasons.
+- **The price list** (Auction) shows the players worth most or going for most, no longer by the old price model, which left
+  bargains out.
+
 ## [0.9.1] - 2026-12-27
 
 ### Changed

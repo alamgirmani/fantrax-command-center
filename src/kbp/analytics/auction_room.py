@@ -259,6 +259,7 @@ def _asked(rng: np.random.Generator, going: Row, player: Row, left: Collection[R
     ahead = auction_going.better(((p["pos"], p["rung"]) for p in left), player["pos"], rung)
     room = {
         "purses": table.most(),
+        "gone": 1 - table.money() / (table.budget * len(table.managers)),
         "anew": auction_going.anew(rung, [rung, *(p["rung"] for p in left)], table.money(), table.places()),
     }
     price = auction_going.price(going, rung, stage, ahead, room)

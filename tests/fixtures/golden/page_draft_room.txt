@@ -6,11 +6,11 @@ Do the colours hold? Every past buy, coloured at the price paid by what could be
 | Colour at the price paid | Bought | Paid | Back for
 a dollar | No better than
 a free player
-| Steal | 205 | $8 | $5.22 | 48%
-| Right price | 110 | $46 | $1.35 | 36%
+| Steal | 208 | $8 | $5.07 | 49%
+| Right price | 107 | $47 | $1.36 | 36%
 ... 2 more rows
-| At your risk | 33 | $268 | $0.52 | 12%
+| At your risk | 35 | $262 | $0.52 | 11%
 Steal well under what he should be worth; Right price up to what he should be worth; Small doubt a little more than that; Warning a good deal more; At your risk far too much for him, or not worth a place at any price.
-The price moves with every sale: he costs less the later he is named and the fewer better ones are left, and never more than the richest rival can pay. Past the point where anybody as dear as him has been named, it stops falling: nobody knows. For the best three left, the first third of an auction counts every sale as the start of a new one with the money, places and players that remain. What to know is for you to weigh and does not change the colour. The choice is always yours.
+The price moves with every sale: he costs less the later he is named and the fewer rivals can still pay, and never more than the richest rival can pay. Past the point where anybody as dear as him has been named, it stops falling: nobody knows. Until 55% of the room's money is gone it splurges: every sale counts as the start of a new auction for the best three left, with the money, places and players that remain. Then it chooses, until 80%, and after that it hunts for bargains. In past auctions a dollar gave back $0.57 while the room was splurging, $0.66 while the room was choosing, $3.12 while the room was hunting for bargains. What to know is for you to weigh and does not change the colour. The choice is always yours.
 Where a colour changes is a choice, not a finding. Right holds to his worth. A steal is under it, and doubt and warning past it, by half, a half and one and a half times the middle worth of players in his tier: dollars by tier, so $20 too much counts for more on a cheap player. An Epic player is never yellow or red. A player who gave under 6 points a game in each of his last 3 seasons is At your risk at any price: that is what he did, not a guess.
 Career, the word after his seasons, is read from his points a game in the seasons he played in full: rising or falling when two steps running go the same way by more than 1.8, the usual change from one season to the next, holding when he stays within it. Among everybody ever bought: 6 rising (3 if the seasons came in a random order), 28 holding, 5 falling (3 if the seasons came in a random order), 92 up and down. It is there to weigh and moves no price. Ages are not in the data, so say what you know under next_season in config/overrides.yaml: career (rising, holding or falling) stands over what is read here, and points (a game) and plays (the share of the season) do move his price.

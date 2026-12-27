@@ -27,6 +27,7 @@ from kbp.analytics import (
     auction_patterns,
     auction_phase,
     auction_sales,
+    auction_stages,
     auction_worth,
 )
 from kbp.analytics.auction_given import Given
@@ -34,18 +35,16 @@ from kbp.records import Row
 
 KEEPERS_SHOWN: Final = 10
 SHOWN: Final = 150  # rows in the price list
+MOMENT: Final = ("beta", "crowd", "chase", "phases", "top", "caps", "named_at", "still", "spent")  # for the simulator
 
 
-def _shown(rows: Sequence[Row]) -> list[Row]:
-    """The outfield price list, best edge first: the SHOWN players with the highest walk-away bid or expected price."""
-    outfield = [r for r in rows if r["pos"] != "G"]
-    dear = sorted(outfield, key=lambda r: -max(r["fair"], r["exp_price"]))[:SHOWN]
-    return sorted(dear, key=lambda r: -r["edge"])
-
-
-def _keepers(rows: Sequence[Row]) -> list[Row]:
-    """The KEEPERS_SHOWN best projected keepers."""
-    return sorted((r for r in rows if r["pos"] == "G"), key=lambda r: -r["points"])[:KEEPERS_SHOWN]
+def _shown(rows: Sequence[Row], costs: Mapping[str, float], values: Mapping[str, Row]) -> tuple[list[Row], list[Row]]:
+    """(the outfield players, the keepers) of the price list: SHOWN and KEEPERS_SHOWN of those who are worth most or
+    should go for most, so that neither a bargain nor a dear one is left out."""
+    most = {r["pid"]: max(values[r["pid"]]["price"], costs[r["pid"]]) for r in rows if r["pid"] in values}
+    known = sorted((r for r in rows if r["pid"] in most), key=lambda r: (-most[r["pid"]], r["pid"]))
+    outfield, keepers = ([r for r in known if (r["pos"] == "G") is keeper] for keeper in (False, True))
+    return outfield[:SHOWN], keepers[:KEEPERS_SHOWN]
 
 
 def going(
@@ -78,7 +77,7 @@ def _at_the_start(rows: Sequence[Row], learned: Row, sold: int, spends: Row) -> 
     def anew(r: Row) -> Row:
         return auction_going.anew(r["rung"], rungs, spends["purse"] * spends["teams"], sold, learned["fresh"])
 
-    return {r["pid"]: {"purses": purses, "anew": anew(r)} for r in rows}
+    return {r["pid"]: {"purses": purses, "gone": 0.0, "anew": anew(r)} for r in rows}
 
 
 def _goes(rows: Sequence[Row], learned: Row | None, sold: int, spends: Row) -> dict[str, float]:
@@ -121,7 +120,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
     """What the simulator's live coach needs: the auction's size, every player's prices, how prices move as it goes, and
     the `facts` of past auctions it tells."""
     model = learned and {
-        **{k: learned["model"][k] for k in ("beta", "crowd", "chase", "phases", "top", "caps", "named_at", "still")},
+        **{k: learned["model"][k] for k in MOMENT},
         "parts": auction_going.middles(),
         "fresh": learned["fresh"],
         "anew": auction_going.ANEW,
@@ -226,8 +225,10 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "unknown": auction_facts.unknown_buys(drafts, base.histories),
         "newcomer": auction_base.newcomers(base, drafts),
         "values": base.values[upcoming],
+        "stages": auction_stages.board(drafts, base.days, budget),
         "phases": auction_phase.phases({r["pid"]: r["rung"] for r in rows}, auction_base.epics(base, drafts, upcoming)),
     }
+    listed, keepers = _shown(rows, costs, base.values[upcoming])
     return {
         "curves": auction_curves.board(drafts, base.weekly, names),
         "coach": coach(rows, teams, size, budget, learned, facts),
@@ -247,7 +248,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "money": round(base.money),
         "replacement": {p: round(v) for p, v in base.repl.items()},
         "market": {k: base.fit[k] for k in ("examples", "typical_miss", "rank_corr")},
-        "players": _by_room(_shown(rows), ladders, costs, facts),
-        "keepers": _by_room(_keepers(rows), ladders, costs, facts),
+        "players": _by_room(listed, ladders, costs, facts),
+        "keepers": _by_room(keepers, ladders, costs, facts),
         "model": base.model,
     }

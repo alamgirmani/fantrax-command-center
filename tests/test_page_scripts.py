@@ -579,4 +579,4 @@ def test_only_who_is_worth_it_and_gets_cheaper_is_worth_waiting_for(page, simula
       return out; }""")
     left = page.evaluate(judged)
     assert set(lists[2]) == {p for p, r in left.items() if waits(r)} and 0 < len(lists[2]) < 6
-    assert set(lists[0]) >= set(kept[4:])  # good at any price: name them now
+    assert not set(lists[2]) & set(kept[4:])  # good at any price: nothing to wait for
