@@ -442,6 +442,12 @@ table.data-table .num {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+table.data-table tr.me {
+  font-weight: 700;
+}
+[data-for][hidden] {
+  display: none !important;
+}
 table.data-table tr.eu-row {
   background: var(--pos-band);
 }
@@ -633,7 +639,7 @@ footer.src {
   background: var(--s-down);
   border-radius: 4px 0 0 4px;
 }
-.ch.pick .ch-row:not(.me) .ch-bar {
+:root[data-viewer] .ch.pick .ch-row:not(.me) .ch-bar {
   opacity: 0.42;
 }
 .ch-zero {
@@ -791,6 +797,10 @@ footer.src {
   stroke: var(--gray-mark);
   stroke-width: 1.5;
 }
+.me > .ch-line.ch-rest {
+  stroke: var(--s1);
+  stroke-width: 2;
+}
 .ch-point {
   fill: var(--s1);
   stroke: var(--surface-1);
@@ -809,12 +819,16 @@ footer.src {
 .ch-point.ch-rest:hover {
   fill: var(--text-secondary);
 }
+.me > .ch-point.ch-rest {
+  fill: var(--s1);
+  stroke: var(--surface-1);
+}
 .ch-spot {
   fill: var(--s1);
   stroke: var(--surface-1);
   stroke-width: 2;
 }
-.ch.pick .ch-spot:not(.me) {
+:root[data-viewer] .ch.pick .ch-spot:not(.me) {
   fill: var(--text-muted);
 }
 .ch svg text.ch-who,

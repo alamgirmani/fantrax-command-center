@@ -4,7 +4,7 @@ const onOffer = () =>
     .filter(p => priced(p.id))
     .map(p => ({ p, v: priced(p.id), now: goingPrice(p) }))
     .map(x => ({ ...x, week: gives(x.p, x.now) }));
-const goodNow = () => onOffer().filter(x => limit(x.v) >= x.now);
+const goodNow = () => onOffer().filter(x => goodTo(x.v) >= x.now);
 
 function starsLeft() {
   const picked = Object.values(PLAN.last_big);
@@ -21,7 +21,7 @@ function keepers() {
     .sort((a, b) => b.week - a.week)
     .slice(0, 3);
   if (!good.length || !missing(USER).includes('G')) return null;
-  const names = good.map(x => `${text(brief(x.p.player))} ${usd(x.now)} (up to ${usd(limit(x.v))})`).join(', ');
+  const names = good.map(x => `${text(brief(x.p.player))} ${usd(x.now)} (up to ${usd(goodTo(x.v))})`).join(', ');
   const counts = K.counts.map(c => `${c.squads} bought ${c.keepers || 'none'}`).join(', ');
   return `<b>Keepers:</b> ${names}. Of ${K.squads} past squads, ${counts}.`;
 }
@@ -37,7 +37,7 @@ function whoCanOutbid(all) {
 function readings() {
   const all = rivals().filter(r => places(r.m) > 0);
   if (!all.length) return ['Every rival is full: whoever is named is yours for $1.'];
-  const [dear] = others
+  const [dear] = others()
     .map(m => ({ m, ...paying(squad(m)) }))
     .filter(r => Math.round(r.over) > 0)
     .sort((a, b) => b.over - a.over);
@@ -72,10 +72,10 @@ function drawTips() {
 // Ideas for whom to name, not rules. For you: good for at least what he goes for, and no cheaper if you wait. Against
 // them: going for more than he is good for, with two rivals or more who can pay it.
 const ideas = () => (innerHeight > 700 ? 5 : innerHeight > 600 ? 3 : 2); // as many as the window holds
-const canPay = x => others.filter(m => most(m) >= x.now).length;
+const canPay = x => others().filter(m => most(m) >= x.now).length;
 const later = x => goingPrice(x.p, 30);
 const cheaperLater = x => Math.round(later(x)) < Math.round(x.now);
-const spare = x => limit(x.v) - x.now;
+const spare = x => goodTo(x.v) - x.now;
 
 function ideaList(name, title, rows, more) {
   const idea = x => {
@@ -100,21 +100,21 @@ function drawIdeas() {
       'Good for at least what he goes for, and no cheaper by waiting. Ideas, not rules: buy whoever you want, past ' +
         'his limit too.',
       forYou,
-      x => `up to ${usd(limit(x.v))}, ${many(canPay(x), 'rival')} can pay${only(wants(x), ', you need one')}`,
+      x => `up to ${usd(goodTo(x.v))}, ${many(canPay(x), 'rival')} can pay${only(wants(x), ', you need one')}`,
     ),
     ideaList(
       'Name against them',
       'Rivals would pay more than he is good for, and the money leaves their purses. Whoever is named is always ' +
         'sold: if nobody raises, he can end up yours.',
       against.sort((a, b) => spare(a) - spare(b)),
-      x => `${usd(-spare(x))} over, likeliest ${text(bidders(x.p)[0].m)}`,
+      x => `${goodTo(x.v) ? `${usd(-spare(x))} over` : 'no good price'}, likeliest ${text(bidders(x.p)[0].m)}`,
     ),
     ideaList(
       'Likely cheaper if you wait',
       'Going for less than they are good for, and likely to get cheaper later. If you cannot do without one, there ' +
         'is no need to wait.',
       waiting.sort((a, b) => spare(b) - spare(a)),
-      x => `up to ${usd(limit(x.v))}, in 30 picks ${usd(later(x))}`,
+      x => `up to ${usd(goodTo(x.v))}, in 30 picks ${usd(later(x))}`,
     ),
   ].join('');
 }

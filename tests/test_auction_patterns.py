@@ -83,4 +83,5 @@ def test_what_the_manager_says_of_next_season_stands_over_the_record():
 
     last = Played("2030-31", {"a": {"pts": 380.0, "gp": 38.0, "pos": "M"}}, 38)
     rows = [{"pid": "a"}, {"pid": "a", "told": [12.0, 0.5]}, {"pid": "never"}]
-    assert [r["record"] for r in auction_base._recorded(rows, last, 6.0)] == [10.0, 9.0, 6.0]
+    told = auction_base._recorded(rows, last, 6.0, {"a": 1.5})
+    assert [(r["record"], r["luck"]) for r in told] == [(10.0, 1.5), (9.0, 0.0), (6.0, 0.0)]

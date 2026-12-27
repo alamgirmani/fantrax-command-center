@@ -33,8 +33,8 @@ def test_the_frozen_season_is_read_week_by_week(state, lg):
     # the frozen season reads eligibility week by week
     """The GW9 state predates per-week eligibility (posEligible), so its players count at their one position."""
     pw = science.player_weeks(state)
-    edge = science.slot_edge(state, pw, lg.managers, list(pw.elig))
-    assert edge["dm"]["n"] == edge["mf"]["n"] == 0 and edge["yours"] == []
+    edge = science.slot_edge(state, pw, lg.managers, {lg.managers[0]: list(pw.elig)})
+    assert edge["dm"]["n"] == edge["mf"]["n"] == 0 and edge["duals"] == {lg.managers[0]: []}
 
     # claims need two weeks before and two after
     pw = science.player_weeks(state)
@@ -124,16 +124,13 @@ def test_the_bid_market_and_lost_bids(lg):
     assert behaviour_board.most_lost_to([{}]) is None
 
     # bid loss lists every manager once and is none without misses
-    assert behaviour_board.bid_loss({}, lg.managers, lg.user_team) is None
+    assert behaviour_board.bid_loss({}, lg.managers) is None
     misses = {M1: {"numMisses": 2, "totalBidOnMisses": 9.0, "misses": [{"wonBy": "X"}, {"wonBy": "X"}]}}
-    rows = behaviour_board.bid_loss(misses, [M1, M2], M2)
-    assert [(r["manager"], r["tell"]["kind"], r["is_user"]) for r in rows] == [
-        (M1, "rival", False),
-        (M2, "no_record", True),
-    ]
-    quiet = behaviour_board.bid_loss({M1: {"numMisses": 1, "totalBidOnMisses": 1.0, "misses": [{}]}}, [M1], M2)
+    rows = behaviour_board.bid_loss(misses, [M1, M2])
+    assert [(r["manager"], r["tell"]["kind"]) for r in rows] == [(M1, "rival"), (M2, "no_record")]
+    quiet = behaviour_board.bid_loss({M1: {"numMisses": 1, "totalBidOnMisses": 1.0, "misses": [{}]}}, [M1])
     assert quiet[0]["tell"]["kind"] == "no_repeat"
-    none = behaviour_board.bid_loss({M1: {"numMisses": 0, "totalBidOnMisses": 0.0, "misses": []}}, [M1], M2)
+    none = behaviour_board.bid_loss({M1: {"numMisses": 0, "totalBidOnMisses": 0.0, "misses": []}}, [M1])
     assert none[0]["tell"]["kind"] == "none"
 
 
@@ -144,21 +141,23 @@ def test_slots_positions_and_rotation():
     # rotation compares after a played week with after a missed one
     gp = {Pid("r"): {1: 1, 2: 0, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 0}, Pid("fringe"): {1: 1}}
     pw = _pw(gp, {}, weeks=range(1, 9))
-    ro = science.rotation(pw, [Pid("r"), Pid("fringe"), Pid("unknown")])
+    ro = science.rotation(pw, {M1: [Pid("r"), Pid("fringe"), Pid("unknown")], M2: []})
     assert (ro["after_played"], ro["after_missed"], ro["pairs"], ro["last_week"]) == (0.67, 1.0, 7, 8)
-    assert [r["name"] for r in ro["absent"]] == ["r", "fringe"]  # both missed week 8; most appearances first
-    empty = science.rotation(_pw({}, {}, weeks=()), [])
-    assert empty["after_played"] is None and empty["last_week"] is None and empty["absent"] == []
+    assert [r["name"] for r in ro["absent"][M1]] == ["r", "fringe"] and ro["absent"][
+        M2
+    ] == []  # both missed week 8; most appearances first
+    empty = science.rotation(_pw({}, {}, weeks=()), {M1: []})
+    assert empty["after_played"] is None and empty["last_week"] is None and empty["absent"] == {M1: []}
 
     # dual position players and the points a wrong slot cost
     pw = _dual()
     state = {"lineup_slots": {"GW2": {M1: {"dm": "M", "mf": "F"}}, "GW3": {M1: {"dm": "D"}, M2: {"dm": "M"}}}}
-    edge = science.slot_edge(state, pw, [M1, M2], [Pid("mf")])  # type: ignore[arg-type]
+    edge = science.slot_edge(state, pw, [M1, M2], {M1: [Pid("mf")], M2: []})  # type: ignore[arg-type]
     assert edge["dm"] == {"n": 1, "gap": 3.0, "better": 1.0}
     assert edge["mf"] == {"n": 1, "gap": -1.0, "better": 0.0}  # week 1 does not count: not F-eligible yet
     assert edge["misslots"] == [{"manager": M1, "starts": 1, "cost": 3.0}, {"manager": M2, "starts": 1, "cost": 3.0}]
-    assert [(r["name"], r["slots"]) for r in edge["yours"]] == [("mf", "M/F")]
-    thin = science.slot_edge({}, _dual(range(1, 4)), [M1], [])  # type: ignore[arg-type]
+    assert [(r["name"], r["slots"]) for r in edge["duals"][M1]] == [("mf", "M/F")] and edge["duals"][M2] == []
+    thin = science.slot_edge({}, _dual(range(1, 4)), [M1], {})  # type: ignore[arg-type]
     assert thin["dm"] == {"n": 0, "gap": None, "better": None} and thin["misslots"] == []
 
     # positions profile regulars only
@@ -228,6 +227,6 @@ def test_the_gw9_boards(board_data, golden):
     golden("player_science_gw9", board_data["player_science"])
 
 
-def test_the_science_boards_name_the_user(season):
+def test_the_science_boards_cover_every_manager(season):
     sci = science_board.players(season)
     assert sci["through_gw"] == 9 and sci["rotation"]["last_week"] == 9

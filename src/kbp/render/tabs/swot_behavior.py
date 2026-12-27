@@ -8,16 +8,13 @@ templates/swot_behavior.html.j2. Nothing here computes."""
 from collections.abc import Mapping
 from typing import Any
 
-from kbp.analytics import edge_lab
 from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 
 
-def build_page(season: Season, boards: Mapping[str, Any]) -> str:
+def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     return ENV.get_template("swot_behavior.html.j2").render(
         edge=boards["edge_lab"],
         form=boards["edge_form"],
         sci=boards["player_science"],
-        negative_result_note=edge_lab.NEGATIVE_RESULT_NOTE,
-        user=season.league.user_team,
     )

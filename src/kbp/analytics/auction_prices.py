@@ -144,6 +144,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
                 "rung": r["rung"],
                 "week": r["points"] / projection.PAST_WEEKS,
                 "record": r["record"],
+                "luck": r["luck"],
                 "pos": r["pos"],
                 "games": r["games"],
             }
@@ -159,21 +160,22 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
 
 def _by_room(rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float]) -> list[Row]:
     """The price list's players with their ladder, what they should go for and the colour they have there, those with
-    the most room under the price they are good for first."""
+    the most room under the price they are good for first and those with no good price last, the dearest first."""
     told = []
     for r in (r for r in rows if r["pid"] in ladders):
         ladder, goes = ladders[r["pid"]], costs[r["pid"]]
+        good = auction_ladder.good_to(ladder)
         told.append(
             {
                 **r,
                 "bands": ladder,
                 "goes": goes,
                 "level": auction_ladder.level(ladder, goes),
-                "good": auction_ladder.good_to(ladder),
-                "room": auction_ladder.good_to(ladder) - goes,
+                "good": good,
+                "room": good - goes if good else None,
             }
         )
-    return sorted(told, key=lambda r: -r["room"])
+    return sorted(told, key=lambda r: (not r["good"], -r["room"] if r["good"] else -r["goes"]))
 
 
 def _careers(given: Given) -> Row:

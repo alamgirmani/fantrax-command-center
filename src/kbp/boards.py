@@ -34,9 +34,9 @@ from kbp.analytics import (
     manager_report,
     matchup_backtest,
     next_opponent,
+    outlook,
     pickups,
     player_forecast,
-    player_form,
     player_history,
     player_labels,
     premier_past,
@@ -47,6 +47,8 @@ from kbp.analytics import (
     table_board,
 )
 from kbp.analytics.auction_given import Given, Played
+from kbp.analytics.form_data import weekly_rows
+from kbp.analytics.player_rates import Weeks
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
 from kbp.paths import CODE, SEASON
@@ -67,39 +69,37 @@ def to_json(board: Any) -> str:
     return json.dumps(board, indent=2, sort_keys=True, default=_native)
 
 
-def _past_newest_first() -> list[str]:
-    """The codes of the finished seasons on file, last season's first."""
-    return list(loaders.past_seasons().values())[::-1]
-
-
-def _past_lines() -> list[dict[str, Row]]:
-    """Every finished season's points and games by player, last season's first."""
-    return [loaders.load_season_lines(code) for code in _past_newest_first()]
-
-
 def _projection(s: Season) -> Row | None:
-    preseason = loaders.load_projections().set_index("PlayerID")["proj_Points"].dropna()
     return projection.board(
         s.state,
-        _past_lines(),
-        {str(pid): float(v) for pid, v in preseason.items()},
+        loaders.past_lines(),
         s.league.season_gws,
         s.league.departed,
         s.league.next_season,
     )
 
 
+def _before_this_season() -> tuple[dict[str, float], Row | None]:
+    """What the finished seasons say of a player's points: {pid: what he usually gives a game}, and how the stat
+    categories of a season told the next one's points."""
+    played = player_history.careers({s: loaders.load_season_people(c) for s, c in loaders.stat_seasons().items()})
+    levels = {p: player_history.level(list(mine.values())) for p, mine in played.items()}
+    lines = [loaders.load_season_categories(code) for code in loaders.past_seasons().values()]
+    model = stat_signals.fit(lines[-2], lines[-1]) if len(lines) >= 2 else None
+    return {p: usual for p, usual in levels.items() if usual is not None}, model
+
+
 def _player_forecast(s: Season) -> Row | None:
-    """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster
-    pull and who has been lucky, is underrated or is steady (kbp.analytics.player_labels)."""
-    rules = loaders.load_scoring_rules()
-    held = player_form.owners(loaders.load_wire_snapshot(), s.league)
-    forecast = player_forecast.board(s.state, _past_lines(), held, rules, s.league.season_gws, s.league.departed)
-    return player_labels.board(
+    """Every player's season played out (kbp.analytics.player_forecast), with who holds him in the newest roster pull
+    and what to expect of him (kbp.analytics.player_labels)."""
+    rules, past = loaders.load_scoring_rules(), loaders.past_lines()
+    forecast = player_forecast.board(s.state, past, s.held, rules, s.league.season_gws, s.league.departed)
+    return forecast and player_labels.board(
         forecast,
+        Weeks(weekly_rows(s.state)),
         [stat_signals.snapshot(w["stats"]) for w in s.state["player_weeks"]],
-        [(season, loaders.load_season_categories(code)) for season, code in loaders.stat_seasons().items()],
-        SEASON,
+        past,
+        _before_this_season(),
         {d["pid"]: d["bid"] for d in loaders.load_drafts(s.league) if d["season"] == SEASON},
         rules,
     )
@@ -125,43 +125,7 @@ def _player_history(s: Season) -> Row | None:
 
     half = len(weeks) // 2
     past = {season: loaders.load_season_people(code) for season, code in loaders.stat_seasons().items()}
-    held = player_form.owners(loaders.load_wire_snapshot(), s.league)
-    return player_history.board(past, SEASON, lines(weeks[-1]), (half, len(weeks), lines(weeks[half - 1])), held)
-
-
-def _stat_signals(weeks: Sequence[PlayerWeek]) -> Row | None:
-    """What this season's stat categories say (kbp.analytics.stat_signals), and the two seasons the reading is fitted
-    on."""
-    middle, last = weeks[len(weeks) // 2 - 1], weeks[-1]
-    names = {
-        pid: {"name": st.get("name"), "team": st.get("team"), "owner": player_form.owner(st)}
-        for pid, st in last["stats"].items()
-    }
-    past, snap = loaders.past_seasons(), stat_signals.snapshot
-    lines = [loaders.load_season_categories(code) for code in past.values()]
-    told = stat_signals.board(lines, snap(middle["stats"]), snap(last["stats"]), middle["label"], names)
-    return told and {**told, "fitted_on": list(past)[-2:]}
-
-
-def _player_form(s: Season) -> Row | None:
-    """Form against the season rate, with what the stat categories say (kbp.analytics.stat_signals)."""
-    weeks = s.state["player_weeks"]
-    form = player_form.board(
-        [w["stats"] for w in weeks], loaders.load_season_lines(_past_newest_first()[0]), [w["label"] for w in weeks]
-    )
-    if form is None or not weeks:
-        return form
-    form["stats"] = _stat_signals(weeks)
-    wire = loaders.load_wire_snapshot()
-    held = player_form.owners(wire, s.league)
-    for rows in (
-        form["hot_now"],
-        form["cold_now"],
-        *((form["stats"]["up"], form["stats"]["down"]) if form["stats"] else ()),
-    ):
-        player_form.reown(rows, held)
-    form["owners_from"] = wire["rosters_file"] if wire else None
-    return form
+    return player_history.board(past, SEASON, lines(weeks[-1]), (half, len(weeks), lines(weeks[half - 1])), s.held)
 
 
 def auction_inputs(s: Season) -> Given:
@@ -183,7 +147,23 @@ def auction_inputs(s: Season) -> Given:
         teams=len(s.league.managers),
         clubs=clubs,
         prelude=_before_the_first(drafts),
+        luck=_lucky(s, drafts),
     )
+
+
+def _lucky(s: Season, drafts: Sequence[Row]) -> dict[str, dict[str, float]]:
+    """{season: {pid: the points a week he had from goals and assists beyond his chances}}, from the season before the
+    first auction to this one."""
+    first = season_name.before(min((d["season"] for d in drafts), default=SEASON))
+    codes = {first: season_name.code(first), **loaders.past_seasons()}
+    played = {k: (loaders.load_season_categories(code), projection.PAST_WEEKS) for k, code in codes.items()}
+    if weeks := s.state["player_weeks"]:
+        played[history_science.CURRENT] = (stat_signals.snapshot(weeks[-1]["stats"]), len(weeks))
+    rules = loaders.load_scoring_rules()
+    return {
+        k: {p: had * lines[p]["gp"] / n for p, had in outlook.luck(lines, rules, outlook.MIN_GP).items()}
+        for k, (lines, n) in played.items()
+    }
 
 
 def _before_the_first(drafts: Sequence[Row]) -> Played | None:
@@ -308,7 +288,6 @@ class Board:
 PULLS = (f"data/raw/{SEASON}/api/*", f"data/raw/{SEASON}/players/*")
 LINEUP_LOGS = f"data/raw/{SEASON}/gw*/lineup_log_cumulative*.csv"
 PAST_STATS = f"data/reference/stats_{CODE}/*.csv"
-PROJECTIONS = f"data/reference/projections_{CODE}_v2.csv"
 
 BOARDS = {
     b.name: b
@@ -321,7 +300,7 @@ BOARDS = {
         Board(
             "wire_board",
             "kbp.analytics.pickups",
-            lambda s: pickups.board(s.state, s.league, s.expectations, _past_lines()),
+            lambda s: pickups.board(s.state, s.league, s.expectations, loaders.past_lines()),
             (PAST_STATS, *PULLS),
         ),
         Board(
@@ -345,7 +324,7 @@ BOARDS = {
         Board(
             "forecast_record",
             "kbp.analytics.forecasts",
-            lambda s: forecasts.score(s.forecast_log, s.state["matchups"], s.league.user_team),
+            lambda s: forecasts.score(s.forecast_log, s.state["matchups"]),
             ("data/forecasts/*",),
         ),
         Board(
@@ -408,7 +387,7 @@ BOARDS = {
             "auction_why",
             "kbp.analytics.auction_why",
             _auction_why,
-            ("data/reference/drafts_*.csv", "data/reference/players_*.csv", PAST_STATS, PROJECTIONS),
+            ("data/reference/drafts_*.csv", "data/reference/players_*.csv", PAST_STATS),
         ),
         Board(
             "auction_kept",
@@ -420,7 +399,7 @@ BOARDS = {
             "projection",
             "kbp.analytics.projection",
             _projection,
-            (PAST_STATS, PROJECTIONS),
+            (PAST_STATS,),
         ),
         Board(
             "player_forecast",
@@ -435,12 +414,6 @@ BOARDS = {
             (PAST_STATS, "data/reference/players_*.csv", *PULLS),
         ),
         Board(
-            "player_form",
-            "kbp.analytics.player_form",
-            _player_form,
-            (PAST_STATS, *PULLS),
-        ),
-        Board(
             "auction_prices",
             "kbp.analytics.auction_prices",
             _auction_prices,
@@ -448,7 +421,6 @@ BOARDS = {
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",
                 PAST_STATS,
-                PROJECTIONS,
             ),
         ),
         Board(
@@ -459,7 +431,6 @@ BOARDS = {
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",
                 PAST_STATS,
-                PROJECTIONS,
             ),
         ),
         Board(
@@ -472,7 +443,6 @@ BOARDS = {
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",
                 PAST_STATS,
-                PROJECTIONS,
             ),
         ),
     ]

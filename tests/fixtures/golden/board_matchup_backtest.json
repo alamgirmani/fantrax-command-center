@@ -3,15 +3,15 @@
     {
       "bands": [
         {
-          "forecast": 0.517,
-          "games": 9,
+          "forecast": 0.514,
+          "games": 8,
           "hi": 0.55,
           "lo": 0.5,
-          "won": 0.333
+          "won": 0.125
         },
         {
-          "forecast": 0.558,
-          "games": 1,
+          "forecast": 0.559,
+          "games": 2,
           "hi": 0.65,
           "lo": 0.55,
           "won": 0.0
@@ -43,20 +43,20 @@
   "games": 10,
   "methods": [
     {
-      "brier": 0.2705,
+      "brier": 0.274,
       "called": 10,
-      "gap": 0.0205,
-      "gap_hi": 0.0329,
-      "gap_lo": 0.0092,
+      "gap": 0.024,
+      "gap_hi": 0.0386,
+      "gap_lo": 0.011,
       "method": "players",
-      "right": 3
+      "right": 1
     },
     {
-      "brier": 0.3438,
+      "brier": 0.3534,
       "called": 10,
-      "gap": 0.0938,
-      "gap_hi": 0.1348,
-      "gap_lo": 0.0494,
+      "gap": 0.1034,
+      "gap_hi": 0.1536,
+      "gap_lo": 0.0489,
       "method": "players_raw",
       "right": 2
     },

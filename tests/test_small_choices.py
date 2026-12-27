@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
-from kbp import boards
 from kbp.analytics import (
     auction_going,
     auction_paid,
@@ -15,7 +14,6 @@ from kbp.analytics import (
     edge_core,
     edge_lines,
     flips,
-    form_model,
     luck_tables,
     manager_report,
     science,
@@ -23,7 +21,7 @@ from kbp.analytics import (
     wire_board,
 )
 from kbp.domain import standings
-from kbp.ingest import lineup_log, loaders
+from kbp.ingest import lineup_log
 from kbp.render import auction_charts, charts
 
 
@@ -76,29 +74,6 @@ def test_enough_is_enough(state, monkeypatch):
     assert wire_board._gk_mean(keepers) == 7.0  # five games count, four do not
 
 
-def test_two_weeks_are_enough_to_test_the_form_model(monkeypatch):
-    seen = []
-    monkeypatch.setattr(form_model, "build_eval_frame", lambda _df, origins: [(None, None)] * len(list(origins)))
-    monkeypatch.setattr(form_model, "tune", lambda train: seen.append(len(train)) or 1 / 0)
-    assert form_model.nested_cv(None, [3]).empty
-    with pytest.raises(ZeroDivisionError):  # it goes on to learn from the other week
-        form_model.nested_cv(None, [3, 4])
-    assert seen == [1]
-
-
-def test_only_a_defender_is_told_by_clean_sheets():
-    week = {"FPts": 10.0, "GP": 2.0}
-    raw = {"CS": 1, "GAD": 3}
-    rules = loaders.load_scoring_rules()
-    monkey = {"name": "x", "team": "T", "elig": []}
-
-    def net(pos):
-        cum = {1: (0.0, 0.0, {}), 2: (week["FPts"], week["GP"], raw)}
-        return wire_board._player_row("p", {**monkey, "pos": pos, "c": cum}, 2, 1, rules)["net"]
-
-    assert net("D") == (7 * 1 - 2 * 3) / 2 and net("M") is None and net("F") is None
-
-
 def test_a_starter_nobody_could_replace_is_counted_once(state):
     """Uncovered: he started, did not play, and no substitute came on for him."""
     ctx = flips._FlipContext(state, {})
@@ -117,21 +92,6 @@ def test_drafts_that_cannot_differ_are_put_down_to_luck():
     picks = [{"pid": str(n), "manager": "only", "bid": 10.0 * n} for n in range(1, 9)]
     told = manager_report.draft_value(picks, {str(n): float(n * n) for n in range(1, 9)})
     assert told["chance"] == 1.0
-
-
-def test_the_stats_are_read_at_the_middle_of_the_weeks_played(monkeypatch):
-    monkeypatch.setattr(boards.stat_signals, "board", lambda _lines, _then, _now, middle, _names: {"middle": middle})
-    weeks = [{"label": f"GW{n}", "stats": {}} for n in range(1, 17)]
-    assert boards._stat_signals(weeks)["middle"] == "GW8" and boards._stat_signals(weeks[:9])["middle"] == "GW4"
-
-
-def test_a_blank_in_last_seasons_summary_is_no_number(tmp_path):
-    path = tmp_path / "txn.csv"
-    path.write_text(",waiver_moves,trades\nA,3,\nB,,2\n", encoding="utf-8")
-    assert loaders.load_mgr_txn(path) == {
-        "A": {"waiverMoves": 3.0, "trades": None},
-        "B": {"waiverMoves": None, "trades": 2.0},
-    }
 
 
 def test_the_axes_the_shades_and_the_labels_of_a_chart():

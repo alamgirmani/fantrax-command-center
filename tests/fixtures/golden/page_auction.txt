@@ -1,26 +1,26 @@
 Auction · every draft on file priced against the points they bought · this season through GW16
 What a dollar buys at the auction, and who bids on what
 Next season's prices — what they will cost and what they are good for
-Priced for the 2027-28 auction. Likeliest price is what he should go for at the moment he would usually be named, in the colour he has at it. Good up to is the most he is worth before the odds turn against you, and his ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Room is what lies between the two: a plus is a player going for less than he is good for. Plays is the share of the weeks he should play next season, and Starter the chance he beats a stand-in: on 852 past players, each point projected came in as 0.58.
+Priced for the 2027-28 auction. Likeliest price is what he should go for at the moment he would usually be named, in the colour he has at it. Good up to is the most he is worth before the odds turn against you. A player who is a poor bet even at $1 has no good price, and the best colour he has is told instead. His ladder is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out and how they have held. Room is what lies between the two: a plus is a player going for less than he is good for. Plays is the share of the weeks he should play next season, and Starter the chance he beats a stand-in: on 852 past players, each point projected came in as 0.58.
 Check before bidding: the stats cannot see a move abroad, an expiring contract, a ban or a fresh injury. Add what you know under next_season in config/overrides.yaml and every price here follows; the player's note then shows beside his name.
 The twenty dearest: what they should go for against what they are good for
 likeliest pricegood up to
 Bruno Fernandes+$62
 Erling Haaland+$46
 Florian Wirtz+$32
-Bukayo Saka-$211
-Joao Pedro-$106
+Bukayo Saka-$167
+Joao Pedro-$215
 Cole Palmer+$51
 Jeremy Doku+$10
 Morgan Gibbs-White+$91
 Dominik Szoboszlai+$5
-Bryan Mbeumo+$22
+Bryan Mbeumo+$44
 Morgan Rogers-$33
-Rayan Cherki-$41
+Rayan Cherki-$64
 Pascal Gross+$196
 Cody Gakpo-$47
-Antoine Semenyo-$116
-Matheus Cunha-$30
+Antoine Semenyo-$156
+Matheus Cunha-$70
 Pedro Neto-$31
 Martin Odegaard+$4
 Declan Rice-$7
@@ -32,16 +32,16 @@ up to | Room | His ladder | Last paid | Last owner
 | Pascal Gross | M | BHA | 358 | 75% | 97% | $188 | $384 | +196 | $384$419$506$507+ | $39 | Goal Digger's XI
 | Luka Vuskovic | D | BHA | 328 | 73% | 95% | $92 | $276 | +184 | $276$311$398$399+ | $3 | Feviquick 11
 ... 147 more rows
-| Bukayo Saka | M | ARS | 278 | 66% | 93% | $344 | $133 | -211 | $133$254$392$393+ | $400 | Pontifex ⚜️
+| Brenden Aaronson | M | LEE | 114 | 62% | 51% | $2 | No good price, warning up to $11 | — | $11$12+ | $5 | Grey Wardens
 Keepers, most room first
 Of 30 squads in past auctions, 2 bought no keepers, 26 bought 1 keeper, 2 bought 2 keepers. The second one cost $2–3. A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
 | Player | Pos | Club | Proj | Plays | Starter | Likeliest
 price | Good
 up to | Room | His ladder | Last paid | Last owner
 | Konstantinos Tzolakis | G | HUL | 321 | 72% | 94% | $2 | $47 | +45 | $47$65$139$140+ | — |
-| James Trafford | G | LEE | 249 | 70% | 82% | $6 | $47 | +41 | $44$47$65$139$140+ | $10 | TrustTheProcessFC
+| James Trafford | G | LEE | 249 | 70% | 82% | $6 | $47 | +41 | $47$65$139$140+ | $10 | TrustTheProcessFC
 ... 7 more rows
-| Mark Travers | G | EVE | 205 | 58% | 64% | $1 | $2 | +1 | $2$15$54$55+ | — |
+| Mark Travers | G | EVE | 205 | 58% | 64% | $1 | $1 | -0 | $1$15$54$55+ | — |
 How the price falls — what the money bought in points
 You spend money to buy points, so every return here is in points a week: a player's season points over the gameweeks played, which sets 2026-27 (so far) beside a full season. 10 or more is a great return: eleven players on 10 make 110 points a week. Under 6 is a poor one: a player left free does about as well. Point at a dot to see the player.
 10+ points a week6 to 10under 6average of the stars, $200 or moreaverage of everybody else. Both are the real prices of the 15 picks around each one.

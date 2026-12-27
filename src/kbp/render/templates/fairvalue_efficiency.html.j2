@@ -11,8 +11,7 @@
   <h1 style="font-size:19px;margin:0 0 10px;">Where every player is heading, and who to add this week</h1>
 {% with pf = boards.player_forecast %}{% include "player_forecast.html.j2" %}{% endwith %}
 {% with board = boards.wire_board, pf = boards.player_forecast %}{% include "wire_board.html.j2" %}{% endwith %}
-{% with h = boards.player_history, pf = boards.player_forecast %}{% include "player_history.html.j2" %}{% endwith %}
-{% with f = boards.player_form %}{% include "player_form.html.j2" %}{% endwith %}
+{% with h = boards.player_history %}{% include "player_history.html.j2" %}{% endwith %}
 {% with board = boards.efficiency %}{% include "efficiency.html.j2" %}{% endwith %}
 <script>
 {% include "player_forecast.js" %}

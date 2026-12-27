@@ -2,10 +2,7 @@
 {% macro names(players) %}{% for p in players %}<b>{{ p.name }}</b> ({{ p.pos }},
   {{ p.exp | f1 }}){{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
 {% macro attack(names) %}{% if names %} Play {{ names | join(' and ') }} in attack.{% endif %}{% endmacro %}
-<style>
-{% include "before_lock.css" %}
-</style>
-  <div class="card" id="before-lock">
+  <div class="card before-lock">
     <h2>Do this before lock</h2>
     <p class="card-sub">{{ lock.gw }}, from rosters and waivers as of {{ lock.asof }}. Times are league time (CET).
       The number after a name is his expected points this week.</p>
@@ -49,6 +46,3 @@
       {{ b.left | money }} left.</p>
 {% endif %}
   </div>
-<script>
-{% include "before_lock.js" %}
-</script>

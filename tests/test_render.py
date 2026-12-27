@@ -93,3 +93,41 @@ def test_a_field_no_board_has_stops_the_page_instead_of_printing_nothing():
 def test_a_row_is_found_by_what_it_says_or_is_none():
     rows = [{"m": "a", "n": 1}, {"m": "b", "n": 2}, {"m": "b", "n": 3}]
     assert jinja_env.row_with(rows, "m", "b") == rows[1] and jinja_env.row_with(rows, "m", "c") is None
+
+
+def test_the_shell_remembers_the_team_and_opens_where_it_belongs(lg):
+    """No team opens on the league's tab, a team on its next opponent; the choice, none included, outlives a reload.
+    Served as from a site: Chromium now and then forgets what a page opened from a file has kept."""
+    import dataclasses
+
+    from playwright.sync_api import sync_playwright
+
+    from kbp.render import command_center as cc
+
+    page_of = cc._head("", cc._nav_html()) + "<main></main>" + cc._tail()
+    first, chosen, served = lg.managers[0], lg.managers[4], {"team": None}
+    now = "[document.documentElement.dataset.viewer || '', document.querySelector('.main-tab-btn.active').dataset.tab]"
+
+    def answer(route):
+        html = cc._named(page_of, dataclasses.replace(lg, user_team=served["team"]))
+        route.fulfill(body=html, content_type="text/html; charset=utf-8")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.route("**/*", answer)
+
+        def opened(team):
+            served["team"] = team
+            page.goto("http://kbp.test/")
+            return page.evaluate(now)
+
+        assert opened(None) == ["", cc.NEUTRAL_TAB] and opened(first) == [first, cc.DEFAULT_TAB]
+        page.select_option("#ccViewer", chosen)
+        assert page.evaluate(now) == [chosen, cc.DEFAULT_TAB]  # the tab that is open stays open
+        assert opened(None) == [chosen, cc.DEFAULT_TAB] and opened(first) == [chosen, cc.DEFAULT_TAB]
+        page.select_option("#ccViewer", "")
+        assert opened(first) == ["", cc.NEUTRAL_TAB]
+        page.evaluate("key => localStorage.setItem(key, 'left the league')", f"kbp-viewer-{lg.league_id}")
+        assert opened(first) == [first, cc.DEFAULT_TAB]
+        browser.close()

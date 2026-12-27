@@ -17,7 +17,8 @@ NOW = """d => {
   STATE.pool[d.pid] ||= {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false};
   const p = STATE.pool[d.pid], v = priced(p.id);
   const told = v && {going: goingPrice(p), rival: rivals()[0].most, anew: anew(v.rung).price,
-    better: betters(p), level: level(v, d.bid), good: limit(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
+    better: betters(p), level: level(v, d.bid), good: goodTo(v), limit: limit(v),
+    worth: worth(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
   const room = Object.fromEntries(MANAGERS.map(m => [m, {most: most(m), missing: missing(m)}]));
   const guide = drawGuide;
   drawGuide = () => {};  // the long list, drawn only when the page is read
@@ -36,7 +37,7 @@ IDEAS = """() => { draw(); const lists = [];
   for (const x of el('ideas').children) {
     if (x.tagName === 'H3') lists.push([]);
     const b = x.querySelector('.put-up');
-    if (b) lists.at(-1).push({now: goingPrice(STATE.pool[b.dataset.id]), good: limit(priced(b.dataset.id))});
+    if (b) lists.at(-1).push({now: goingPrice(STATE.pool[b.dataset.id]), good: goodTo(priced(b.dataset.id))});
   }
   return lists; }"""
 
@@ -48,7 +49,7 @@ def played(page_boards, lg):
     tab = importlib.import_module("kbp.render.tabs.draft_room")
     coach = tab.coach_for(page_boards["auction_prices"], page_boards["auction_sim"])
     listed = page_boards["projection"]["players"]
-    html = tab.simulator({**coach, "kept": None}, tab.pool(listed), lg.managers, lg.user_team)
+    html = tab.simulator({**coach, "kept": None}, tab.pool(listed), lg.managers)
     picks = sorted((d for d in loaders.load_drafts(lg) if d["season"] == PLAYED), key=lambda d: d["pick"])
     with sync_api.sync_playwright() as p:
         page = p.chromium.launch().new_page(viewport={"width": 1400, "height": 900})
@@ -119,6 +120,7 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
             continue
         bands, season = [tuple(b) for b in player["bands"]], player
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
+        assert (t["limit"], t["worth"]) == (auction_ladder.limit(bands), auction_ladder.worth(bands)), d["name"]
         assert t["week"] == pytest.approx(auction_ladder.expected(season, coach["expects"], d["bid"]))
         assert t["miss"] == pytest.approx(auction_ladder.miss(player, coach["expects"]))
 
@@ -135,7 +137,7 @@ def test_what_a_manager_can_pay_and_lacks_follows_the_rules(played):
         assert d["bid"] <= t["room"][d["manager"]]["most"]  # the real sale was a legal one
         assert t["recorded"] == [d["pid"], d["manager"], d["bid"]]
         money[d["manager"]] = money.get(d["manager"], 0) + d["bid"]
-        buy = {"new": not t["known"], "going": t.get("going"), "good": t.get("good"), "bid": d["bid"]}
+        buy = {"new": not t["known"], "going": t.get("going"), "limit": t.get("limit"), "bid": d["bid"]}
         squads.setdefault(d["manager"], []).append({"pid": d["pid"], "pos": d["pos"], "week": t["week"], **buy})
     for manager, told in played["squads"].items():
         cost = auction_report._money(squads[manager], coach["budget"])
@@ -178,6 +180,39 @@ def test_the_coach_names_players_for_what_they_are_good_for(played):
     assert all(i["good"] >= i["now"] for i in ours)  # for you: worth at least what he goes for
     assert all(i["good"] < i["now"] for i in theirs)  # against them: they would pay too much
     assert all(i["good"] > i["now"] for i in later)  # cheaper by waiting, and worth having
+
+
+def test_the_simulator_follows_the_team_chosen_in_the_command_center(played, lg):
+    """The coach and the room turn to the new team; what has been sold, and who could have paid more for it, stands."""
+    from playwright.sync_api import sync_playwright
+
+    tab = importlib.import_module("kbp.render.tabs.draft_room")
+    page_of = tab.simulator({**played["coach"], "kept": None}, tab.pool(played["listed"]), lg.managers)
+    me, other = lg.managers[0], lg.managers[3]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1400, "height": 900})
+        page.set_content("<html><body><iframe style='width:1300px;height:800px'></iframe></body></html>")
+        page.evaluate("html => { document.querySelector('iframe').srcdoc = html; }", page_of)
+        page.wait_for_function("document.querySelector('iframe').contentDocument.querySelector('#where b')")
+        room = page.frames[1]
+        dear = played["picks"][0]
+        room.evaluate("""([id, m]) => { putUp(id); el('winner').value = m; el('price').value = 300; sell(); }""",
+                      [dear["pid"], other])  # fmt: skip
+        first = "document.querySelector('#squads th:nth-child(2)').title"
+        assert room.evaluate(first) == me and "$1000" in room.inner_text("#where")
+        assert f"to {other}" in room.inner_text("#feed")
+        page.evaluate("m => { document.documentElement.dataset.viewer = m; }", other)
+        room.wait_for_function(f"{first} === {other!r}")
+        assert "$700" in room.inner_text("#where") and "to you" in room.inner_text("#feed")
+        assert room.evaluate("STATE.log[0].could.length") == len(lg.managers) and room.evaluate("picks()") == 1
+        page.evaluate("() => { document.documentElement.dataset.viewer = 'nobody of the league'; }")
+        room.evaluate("() => { STATE.log[0].good = 400; openReport(); }")
+        assert room.evaluate("USER") == other and "Could have been yours\n\nNobody." in room.inner_text("#report")
+        page.evaluate("m => { document.documentElement.dataset.viewer = m; }", me)
+        room.wait_for_function(f"USER === {me!r}")  # the open report is written again for the new team
+        assert f"to {other}" in room.inner_text("#report .pair") and f"{me} (you)" in room.inner_text("#report")
+        browser.close()
 
 
 def test_no_price_is_over_the_dearest_on_file(played):

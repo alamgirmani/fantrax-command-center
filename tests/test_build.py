@@ -26,8 +26,7 @@ def test_the_targets_are_listed_in_dependency_order_with_their_inputs():
     tab = next(t for t in build.targets() if t.name == "tab:swot_behavior")
     assert tab.after == ["data:edge_lab", "data:edge_form", "data:player_science"]
     names = {p.name for p in build.module_closure(tab.module)}
-    assert "swot_behavior.py" in names and "edge_lab.py" in names  # imported for its wording note
-    assert "behaviour_board.py" not in names
+    assert "swot_behavior.py" in names and not {"edge_lab.py", "behaviour_board.py"} & names
 
     # every tab target declares state as input
     for t in build.targets():
@@ -213,6 +212,16 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     lines: list[str] = []
     assert verify.verify(page, log=lines.append)
     assert f"PASS: {verify.MIN_TABS} tabs" in lines[-1]
+
+    # what only goes wrong for one manager is found too
+    page = tmp_path / "one.html"
+    choose = '<select id="ccViewer"><option value="">Choose</option><option>A</option><option>B</option></select>'
+    only_b = "<script>ccViewer.onchange = () => { if (ccViewer.value === 'B') throw new Error('not for B'); }</script>"
+    page.write_text(
+        f"<html><body>{choose}{'<button role=tab>t</button>' * verify.MIN_TABS}{only_b}</body></html>", encoding="utf-8"
+    )
+    assert not verify.verify(page, log=lines.append)
+    assert any("not for B" in line for line in lines)
 
     page = tmp_path / "broken.html"
     page.write_text(

@@ -33,20 +33,14 @@ def test_rates_and_availability_lean_on_the_latest_season():
         out["a"]["ppg"] * out["a"]["avail"] * 38, abs=0.5
     )  # the stored ppg and avail are rounded
 
-    # movers need a pre season projection and run both ways
-    projected = {p: {"points": v} for p, v in {"up": 300.0, "down": 50.0, "new": 200.0, "flat": 100.0}.items()}
-    m = pj.movers(projected, {"up": 100.0, "down": 250.0, "new": 0.0, "flat": 100.0}, n=1)
-    assert [r["pid"] for r in m["up"]] == ["up"] and m["up"][0]["change"] == 200.0
-    assert [r["pid"] for r in m["down"]] == ["down"] and m["down"][0]["change"] == -200.0
-
 
 def test_the_board_projects_the_live_universe_less_the_departed(state, lg):
     some = next(iter(state["player_weeks"][-1]["stats"].values()))["name"]
-    b = pj.board(state, [loaders.load_season_lines("2526")], {}, lg.season_gws, departed={some})
+    b = pj.board(state, [loaders.load_season_lines("2526")], lg.season_gws, departed={some})
     assert b["through_gw"] == state["meta"]["elapsed_gw"] and b["season_gws"] == lg.season_gws
     assert b["players"] and some not in {p["name"] for p in b["players"].values()}
     assert all(0 <= p["avail"] <= 1 and p["points"] >= 0 for p in b["players"].values())
-    assert pj.board({**state, "player_weeks": []}, [], {}, 38) is None
+    assert pj.board({**state, "player_weeks": []}, [], 38) is None
 
 
 def test_past_season_lines_come_from_both_exports_and_are_empty_without_them(tmp_path):
