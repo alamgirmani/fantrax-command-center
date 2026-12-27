@@ -550,18 +550,31 @@ def test_the_share_of_better_players_still_to_come_is_read_between_the_stages_as
     )
 
 
-def test_the_coach_tells_how_long_stars_have_lasted(page, simulator):
+def test_the_coach_says_who_can_outbid_you_and_who_is_low_on_cash_and_no_more(page, simulator):
     page.set_content(simulator.html)
-    early, late = page.evaluate("[Math.min, Math.max].map(end => end(...Object.values(PLAN.last_big)))")
-    sales = """n => { fresh(); STATE.log = Array.from({length: n}, (_, i) => ({n: i, id: 'x' + i, price: 1})); }"""
-    told = []
-    for sold in (late - 1, late):
-        page.evaluate(sales, sold)
-        told.append(page.evaluate("starsLeft()"))
-    assert "Stars go early" in told[0] and f"between pick {early} and {late}. You have none yet" in told[0]
-    assert told[1].startswith("No past auction sold a player at") and early < late - 1
-    page.evaluate("squad(USER).push({price: PLAN.big})")
-    assert page.evaluate("starsLeft()") is None
+    assert page.evaluate("tips()") == [page.evaluate("whoCanOutbid(rivals())")]  # everybody still has it all
+    spend = (
+        "([m, n, left]) => { STATE.managers[m] = {money: left, squad: Array.from({length: n}, () => ({pos: 'M'}))}; }"
+    )
+    you, one, two = page.evaluate("[USER, ...others().slice(0, 2)]")
+    usual = page.evaluate("sum(MANAGERS.map(money)) / seatsLeft()")
+    assert usual > 50
+    page.evaluate(spend, [one, 8, 100])
+    page.evaluate(spend, [two, 8, 500])
+    [outbid, low] = page.evaluate("tips()")
+    assert "outbid you" in outbid and low == f"<b>Running low on cash:</b> {one} ($100 for 10 places)."
+    page.evaluate(spend, [you, 17, 5])
+    assert page.evaluate("tips()")[1].startswith("<b>Running low on cash:</b> you ($5 for 1 place), ")
+    page.evaluate(spend, [you, 18, 5])
+    assert page.evaluate("tips()")[0] == "<b>Your squad is full.</b>"
+
+
+def test_a_keeper_is_an_idea_like_any_other_once_he_is_what_you_need(page, simulator):
+    page.set_content(simulator.html)
+    page.evaluate("""() => { squad(USER).push(...[...'DDDMMMF'].map(pos => ({pos, price: 1, id: pos, player: pos})));
+                             draw(); }""")
+    first = page.evaluate("document.querySelector('#ideas button').dataset.id")
+    assert page.evaluate("id => STATE.pool[id].pos[0]", first) == "G"
 
 
 def test_his_own_record_is_what_the_files_say_and_no_more(page, simulator):
@@ -656,3 +669,30 @@ def test_the_price_list_is_narrowed_by_position_type_and_name(page, page_boards,
     page.click('.players-pick [data-label=""]')
     page.fill(".players-pick input", page_boards["auction_prices"]["players"][0]["name"])
     assert len(page.evaluate(shown)) == 1
+
+
+def test_the_block_asks_why_nobody_has_bought_a_player_of_a_large_worth(page, simulator):
+    page.set_content(simulator.html)
+    find = """bought => Object.keys(PLAN.players).find(id => STATE.pool[id] && !anyPrice(PLAN.players[id]) &&
+      goodTo(PLAN.players[id]) >= PLAN.held.big && Boolean(PLAN.bought[id]) === bought)"""
+    for bought in (False, True):
+        page.evaluate("id => putUp(id)", page.evaluate(find, bought))
+        told = page.inner_text("#block")
+        assert ("Ask why nobody has bought him" in told) is not bought
+        assert "if the room buys him; in past auctions it was" in told
+
+
+def test_a_range_under_the_price_is_told_as_one(page, simulator):
+    page.set_content(simulator.html)
+    said = """n => { STATE.log = Array.from({length: n}, (_, i) => ({n: i, id: 'x' + i, price: 1}));
+                     return landsUnder(); }"""
+    assert page.evaluate(said, 0) is False and page.evaluate(said, 175) is True
+
+
+def test_worth_stands_beside_the_price_now_in_the_guide(page, simulator):
+    page.set_content(simulator.html)
+    assert page.evaluate("[...document.querySelectorAll('#browseList th')].slice(0, 5).map(h => h.dataset.head)") == [
+        "", "Player", "#Cost now", "#Worth", "Ladder",
+    ]  # fmt: skip
+    cells = page.evaluate("unknownCells({p: {id: 'nobody'}}, columns().map(([head]) => head))")
+    assert len(cells) == page.evaluate("columns().length") and "Unknown" in cells[3]

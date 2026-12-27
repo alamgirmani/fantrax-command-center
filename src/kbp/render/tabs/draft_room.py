@@ -1,5 +1,5 @@
 """Draft Room tab: the draft-day simulator, a page of its own in a frame (templates/simulator.html.j2 and simulator.js),
-and how its colours, prices and careers are worked out (templates/draft_room.html.j2). Nothing here computes: the
+and how its colours and prices are worked out (templates/draft_room.html.j2). Nothing here computes: the
 boards' numbers are copied in."""
 
 from collections.abc import Mapping, Sequence
@@ -10,6 +10,7 @@ from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
 
+LOW_CASH = 0.5  # a manager is low on cash with less than this of the money the room has for each open place
 LATE = 120  # the pick the guide gives prices for beside the turns of the auction (auction_stages)
 GRADES = {  # the colour of each grade and what it says
     "steady": ("right", f"{auction_grades.STEADY:.0f} points a week or more in every full season"),
@@ -44,7 +45,6 @@ def coach_for(
             **{k: g[k] for k in ("grade", "avoid", "weak", "check", "out", "bands", "career")},
             "steady": pid in steady,
             "seasons": _told(g["seasons"], seasons),
-            "paid": [b["bid"] for b in told["bought"].get(pid, [])],
         }
         for pid, p in told["players"].items()
         if (g := grades["players"].get(pid))
@@ -56,6 +56,8 @@ def coach_for(
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
         "late": LATE,
+        "low_cash": LOW_CASH,
+        "held": prices["held"],
         "types": auction_type.TYPES,
         "type_says": auction_type.says(),
         "grades": GRADES,

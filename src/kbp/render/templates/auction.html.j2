@@ -115,7 +115,7 @@
     <h3 style="font-size:14px;margin:14px 0 4px;">Outfield players, the largest edge first</h3>
     <div style="overflow:auto;max-height:520px;">{{ price_list(ap.players) }}</div>
     <h3 style="font-size:14px;margin:14px 0 4px;">Keepers, the largest edge first</h3>
-{% set tells = ap.coach.keepers.tells %}
+{% set tells = ap.keepers_told %}
 {% if tells is not none %}
     <p class="card-sub">A keeper's price and the points he went on to give go together by {{ tells | f2 }} (1 is always,
       0 not at all).</p>

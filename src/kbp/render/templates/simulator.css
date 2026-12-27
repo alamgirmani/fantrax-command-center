@@ -160,10 +160,10 @@ th[aria-sort="ascending"]::after {
 }
 #squads th,
 #squads td {
-  padding: 0 4px;
+  padding: 0 2px;
   text-align: left;
   vertical-align: top;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -171,7 +171,7 @@ th[aria-sort="ascending"]::after {
   font-variant-numeric: tabular-nums;
 }
 #squads tr > :first-child {
-  width: 88px;
+  width: 84px;
   color: var(--text-muted);
   font-weight: 400;
 }
@@ -188,12 +188,12 @@ th[aria-sort="ascending"]::after {
 .got {
   display: flex;
   justify-content: space-between;
-  gap: 3px;
+  gap: 2px;
   border-radius: 3px;
   margin-bottom: 1px;
-  padding: 0 4px;
-  font-size: 10px;
-  line-height: 11px;
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 13px;
 }
 .got span {
   overflow: hidden;
@@ -204,15 +204,27 @@ th[aria-sort="ascending"]::after {
   font-weight: 400;
   opacity: 0.75;
 }
-@media (min-height: 780px) {
+/* The squads are written as large as the window allows with eighteen players in one. */
+@media (min-height: 740px) {
   .got {
-    font-size: 11px;
-    line-height: 14px;
+    font-size: 12px;
+    line-height: 15px;
   }
   #squads th,
   #squads td {
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 16px;
+  }
+}
+@media (min-height: 900px) {
+  .got {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  #squads th,
+  #squads td {
+    font-size: 13px;
+    line-height: 18px;
   }
 }
 #toast {
@@ -341,8 +353,8 @@ body {
   min-width: 1100px;
   overflow-y: hidden;
   grid-template:
-    "bar bar bar" auto "block guide coach" minmax(0, 1fr) "squads squads coach" auto / 320px minmax(0, 1fr)
-    340px;
+    "bar bar bar" auto "block guide coach" minmax(190px, 1fr) "squads squads coach" minmax(45vh, auto) / 320px minmax(0, 1fr)
+    310px;
 }
 #bar {
   grid-area: bar;
@@ -360,6 +372,7 @@ body {
 }
 #squads {
   grid-area: squads;
+  overflow: auto;
 }
 .own {
   margin: 4px 0;

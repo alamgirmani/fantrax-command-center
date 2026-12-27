@@ -25,8 +25,8 @@ Building Contrect
 Sold
 ×
 Epic: over 11 points a game in 2 seasons or more, over $200 in 2 auctions or more, and 10 a game in one of the last 2 seasons: never yellow or red.
-Expect 10.0 points a week. His seasons, the latest first: 13.9, 13.0, 11.6 holding.
-His own record: played 100%, 92%, 82% of games, the latest season first. 3% chance that he gives no more than a free player.
+Expect 10.0 points a week. His seasons, the latest first: 13.9, 13.0, 11.6.
+His own record: played 100%, 92%, 82% of games, the latest season first. 3% chance that he gives no more than a free player, if the room buys him; in past auctions it was 34% on average and 40% came.
 Player guide
 All
 G
@@ -40,18 +40,15 @@ Small doubt 18
 Warning 14
 At your risk 81
 Unknown 182
-| | Player | Type | Cost | Cost now
-splurging | Went for | Splurge ends
+| | Player | Cost now
+splurging | Worth | Ladder | Type | Cost | Went for | Splurge ends
 pick 28 | Bargains start
-pick 64 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
-| + | Florian Wirtz M LIV | Star | $405 splurging | $417 | $304, $310 | $229 | — | — | $134 | $91$134$177$262$263+ | 9.6 | 5% | steady | 15.5, 8.5 |
+pick 64 | Pick 120 | Points a week | Flop risk | Grade | Seasons | To know
+| + | Florian Wirtz M LIV | $417 | $134 | $91$134$177$262$263+ | Star | $405 splurging | $304, $310 | $229 | — | — | 9.6 | 5% | steady | 15.5, 8.5 |
 ... 723 more rows
-| + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
+| + | Younes Ibrahim M BHA | — | — | — | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
-Stars go early: the last player at $200 or more was sold between pick 20 and 32. You have none yet.
-Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 Nobody can outbid you. Feviquick 11 comes closest, with $983.
-TrustTheProcessFC has gone furthest over cost: $26 in 1 buy.
 Name for you
 E. Haaland $407
 F good at any price, worth $148, 9 rivals can pay, you need one
@@ -121,7 +118,7 @@ Sold
 ×
 Filler: under 5.5 a game last season, or hardly played, and nothing better before to go by.
 Expect 5.0 points a week. His seasons, the latest first: 4.1, 6.1.
-His own record: played 63%, 66% of games, the latest season first. 62% chance that he gives no more than a free player.
+His own record: played 63%, 66% of games, the latest season first. 62% chance that he gives no more than a free player, if the room buys him; in past auctions it was 34% on average and 40% came.
 Be careful: Has not given a starter's points over his seasons.
 Player guide
 All
@@ -136,17 +133,16 @@ Small doubt 1
 Warning 0
 At your risk 73
 Unknown 182
-| | Player | Type | Cost | Cost now
-choosing | Went for | Bargains start
-pick 59 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
-| + | Pascal Gross M BHA | Star | $97 choosing | $117 | $39 | $87 | — | $117 | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
-| + | Pedro Neto F CHE | Star | $83 choosing | $101 | $62, $130, $86 | $82 | $23 | $88 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
+| | Player | Cost now
+choosing | Worth | Ladder | Type | Cost | Went for | Bargains start
+pick 59 | Pick 120 | Points a week | Flop risk | Grade | Seasons | To know
+| + | Pascal Gross M BHA | $117 | $117 | $75$117$160$245$246+ | Star | $97 choosing | $39 | $87 | — | 9.1 | 8% | steady | 14.7, 8.2 |
+| + | Pedro Neto F CHE | $101 | $88 | $45$88$130$215$216+ | Star | $83 choosing | $62, $130, $86 | $82 | $23 | 8.1 | 16% | steady | 11.9, 8.2, 7.2 |
 ... 680 more rows
-| + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
+| + | Younes Ibrahim M BHA | — | — | — | Unknown | if bought $2–44 | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
-Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 4 rivals can outbid you on anybody: Red Pichu1117 ($599), Goal Digger's XI ($485), Building Contrect ($305) and others.
-Red Pichu1117 has gone furthest over cost: $108 in 2 buys.
+Running low on cash: TrustTheProcessFC ($97 for 15 places), Feviquick 11 ($103 for 11 places).
 Name for you
 M. De Cuyper $99
 D worth $120, later $80, 7 rivals can pay, you need one
@@ -218,8 +214,8 @@ Building Contrect
 Sold
 ×
 Filler: under 5.5 a game last season, or hardly played, and nothing better before to go by.
-Expect 5.0 points a week. His seasons, the latest first: 4.0, 5.2, 6.2 up and down.
-His own record: played 81%, 84%, 74% of games, the latest season first. 62% chance that he gives no more than a free player.
+Expect 5.0 points a week. His seasons, the latest first: 4.0, 5.2, 6.2.
+His own record: played 81%, 84%, 74% of games, the latest season first. 62% chance that he gives no more than a free player, if the room buys him; in past auctions it was 34% on average and 40% came.
 Player guide
 All
 G
@@ -233,17 +229,16 @@ Small doubt 0
 Warning 0
 At your risk 68
 Unknown 182
-| | Player | Type | Cost | Cost now
-bargains | Went for | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
-| + | Nicolas Jackson F AVL | Star | $19 bargains | $20 | $50, $20 | $20 | $100 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
-| + | Diego Gomez M BHA | Star | $15 bargains | $18 | $4 | $18 | $104 | $61$104$146$231$232+ | 8.6 | 11% | fair | 14.4, 6.6, 5.1 rising |
-| + | Harvey Barnes M NEW | Star | $14 bargains | $17 | $7, $32, $2 | $17 | $84 | $42$84$127$212$213+ | 8.0 | 17% | fair | 12.8, 5.1, 7.5 up and down |
+| | Player | Cost now
+bargains | Worth | Ladder | Type | Cost | Went for | Pick 120 | Points a week | Flop risk | Grade | Seasons | To know
+| + | Nicolas Jackson F AVL | $20 | $100 | $58$100$143$228$229+ | Star | $19 bargains | $50, $20 | $20 | 8.5 | 12% | steady | 11.9, –, 7.5 |
+| + | Diego Gomez M BHA | $18 | $104 | $61$104$146$231$232+ | Star | $15 bargains | $4 | $18 | 8.6 | 11% | fair | 14.4, 6.6, 5.1 |
+| + | Harvey Barnes M NEW | $17 | $84 | $42$84$127$212$213+ | Star | $14 bargains | $7, $32, $2 | $17 | 8.0 | 17% | fair | 12.8, 5.1, 7.5 |
 ... 605 more rows
-| + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
+| + | Younes Ibrahim M BHA | — | — | — | Unknown | if bought $2–44 | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
-You have a full side, so you can ask the commissioner to stop here: $9 would go to your waiver money.
 8 rivals can outbid you on anybody: Goal Digger's XI ($157), Building Contrect ($157), Red Pichu1117 ($132) and others.
-Red Pichu1117 has gone furthest over cost: $300 in 11 buys.
+Running low on cash: Feviquick 11 ($13 for 6 places), TrustTheProcessFC ($16 for 7 places), Sutta_Vada_London ($28 for 6 places), Masters xi ($37 for 10 places).
 Name for you
 J. Justin $9
 D worth $65, later $9, 8 rivals can pay

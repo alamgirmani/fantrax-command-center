@@ -77,6 +77,7 @@ SETTINGS = {  # row: the numbers of its Value column
     "15": [auction_grades.IDLE],
     "16": [auction_market.FLOP],
     "16a": [auction_grades.LOW],
+    "18a": [draft_room.LOW_CASH],
     "18": [100 * auction_going.RESTART, 100 * auction_stages.CHOOSY, draft_room.LATE],
     "19": [auction_going.REACH],
     "20": [auction_going.HOLD],
@@ -165,6 +166,6 @@ def test_every_place_a_setting_is_kept_twice_agrees():
 
 def test_a_new_setting_is_checked_too():
     """Rows without a number of their own in the code: a rule, a shared constant or a table in config/league.yaml."""
-    by_rule = {"20c", "24", "26", "57", "60", "61", "N1", "N2", "N3"}
+    by_rule = {"20c", "24", "57", "60", "61", "N1", "N2", "N3"}
     rows = {row for row in _approved() if re.fullmatch(r"N?\d+[a-z]?", row)}
     assert rows - set(SETTINGS) == by_rule
