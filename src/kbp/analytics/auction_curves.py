@@ -2,16 +2,13 @@
 what it gave is points a week: his season's points over the gameweeks played, so a season still going compares with a
 finished one.
 
-A draft opens at its dearest and falls away: the best players are named first, while everybody still has money. Each
-draft gets its own curve through its own bids,
+Lined up from the dearest down, every draft's prices fall along nearly the same curve, which kbp.analytics.auction_going
+prices the next one by:
 
-  price at pick n = 1 + start * exp(-(n / pace) ** shape)
+  price of the k-th dearest = 1 + start * exp(-(k / pace) ** shape)
 
 `pace` is how slowly it falls and `shape` how: below 1 it drops at once and then trails off, above 1 it holds and then
-drops. Where the dearest players were not named first the price rises before it falls, and the curve is
-1 + start * (n / OPENING) ** rise * exp(-n / pace) if that tells bids it has not seen better. The years differ in the
-order players were named, not in what the room pays: lined up from the dearest down, every draft falls along the same
-curve (kbp.analytics.auction_going).
+drops.
 
 Every buy falls in one group, by the colour the player had at the price paid as it could be known that day
 (kbp.analytics.auction_base.coloured), or Unknown without a record. What he gave is a great return from STAR a week (the
@@ -28,77 +25,33 @@ from kbp.records import Row
 
 STARTER: Final = 6  # points a week; under this a free player does as well
 STAR: Final = 10  # points a week of a star: the league manager's own line (2026-12-25)
-MIN_PICKS: Final = 20  # bids a curve needs
-OPENING: Final = 10  # the pick a rise is measured from
-FOLDS: Final = 10
+MIN_PICKS: Final = 20  # sales a draft needs to be drawn, or a curve fitted
 RUN: Final = 15  # picks averaged together where the points are drawn by pick
 BIG: Final = 200  # a price only stars fetch
 FEWEST: Final = 3  # sales an average is drawn from
 UNKNOWN: Final = "note"  # the group of the players without a record
 
 
-def _fall(n: np.ndarray, start: float, pace: float, shape: float, rise: float = 0.0) -> np.ndarray:
-    return 1 + start * (n / OPENING) ** rise * np.exp(-((n / pace) ** shape))
+def _fall(n: np.ndarray, start: float, pace: float, shape: float) -> np.ndarray:
+    return 1 + start * np.exp(-((n / pace) ** shape))
 
 
-def _rise(n: np.ndarray, start: float, pace: float, rise: float) -> np.ndarray:
-    return _fall(n, start, pace, 1.0, rise)
-
-
-def _solve(n: np.ndarray, bid: np.ndarray, rises: bool) -> list[float]:
-    """[start, pace, shape, rise] of one of the two shapes through the bids."""
-    start, long = [bid.max(), n.max() / 5], 20000
-    if rises:
-        a, pace, rise = curve_fit(
-            _rise, n, bid, p0=[*start, 0.3], bounds=([1, 0.5, -0.5], [9000, 500, 4]), maxfev=long
-        )[0]
-        return [float(a), float(pace), 1.0, float(rise)]
-    found = curve_fit(_fall, n, bid, p0=[*start, 1.0], bounds=([1, 0.5, 0.2], [5000, 500, 4]), maxfev=long)[0]
-    return [*found.tolist(), 0.0]
-
-
-def _unseen(n: np.ndarray, bid: np.ndarray, rises: bool) -> float:
-    """How far a shape is from bids it was not fitted on: the squared error over FOLDS turns at leaving some out."""
-    turn = np.arange(len(n)) % FOLDS
-    return sum(
-        float(((bid[turn == k] - _fall(n[turn == k], *_solve(n[turn != k], bid[turn != k], rises))) ** 2).sum())
-        for k in range(FOLDS)
-    )
-
-
-def fit(picks: Sequence[Row], may_rise: bool = True) -> Row | None:
-    """One draft's curve: its numbers, how closely the bids follow it, its `peak` price and the pick it comes at, and
-    the picks where the price has fallen to a half and a tenth of that. The shape that only falls is kept unless the
-    one that rises first tells unseen bids better. None with too few bids or no fall to fit."""
-    if len(picks) < MIN_PICKS:
+def fit(bids: Sequence[float]) -> Row | None:
+    """The curve through one draft's prices, the dearest first. None with too few bids or no fall to fit."""
+    if len(bids) < MIN_PICKS:
         return None
-    n, bid = (np.array([d[k] for d in picks], float) for k in ("pick", "bid"))
+    n, bid = np.arange(1.0, len(bids) + 1), np.array(bids, float)
+    begin, bounds = [bid.max(), n.max() / 5, 1.0], ([1, 0.5, 0.2], [5000, 500, 4])
     try:
-        rises = may_rise and _unseen(n, bid, rises=True) < _unseen(n, bid, rises=False)
-        found = _solve(n, bid, rises)
+        found = curve_fit(_fall, n, bid, p0=begin, bounds=bounds, maxfev=20000)[0]
     except RuntimeError:
         return None
-    off, line = bid - _fall(n, *found), _fall(np.arange(1.0, 1000.0), *found)
-    top = int(line.argmax())
-
-    def when(price: float) -> int:
-        return top + 1 + int((line[top:] <= price).argmax())
-
-    return {
-        **dict(zip(("start", "pace", "shape", "rise"), found, strict=True)),
-        "last": int(n.max()),
-        "follows": 1 - float((off**2).sum() / ((bid - bid.mean()) ** 2).sum()),
-        "miss": float(np.median(np.abs(off))),
-        "peak": float(line[top]),
-        "peak_at": top + 1,
-        "half": when(line[top] / 2),
-        "tenth": when(line[top] / 10),
-    }
+    return dict(zip(("start", "pace", "shape"), found.tolist(), strict=True))
 
 
-def price_at(curve: Mapping[str, Any], picks: Sequence[int]) -> list[float]:
-    """The curve's price at each of `picks`."""
-    return _fall(np.array(picks, float), *(curve[k] for k in ("start", "pace", "shape", "rise"))).tolist()
+def price_at(curve: Mapping[str, Any], places: Sequence[int]) -> list[float]:
+    """The curve's price at each of `places`."""
+    return _fall(np.array(places, float), *(curve[k] for k in ("start", "pace", "shape"))).tolist()
 
 
 def returned(points: float) -> str:
@@ -188,10 +141,10 @@ def _split(mine: Sequence[Row], last: int) -> Row:
     }
 
 
-def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
+def _drawn(season: str, mine: Sequence[Row]) -> Row:
     """What the card shows of one draft: its prices as it went, and how its picks did in runs."""
-    mine = [b for b in buys if b["season"] == curve["season"]]
-    return {**curve, "split": _split(mine, curve["last"]), "runs": _spans(mine, RUN)}
+    last = max(b["pick"] for b in mine)
+    return {"season": season, "last": last, "split": _split(mine, last), "runs": _spans(mine, RUN)}
 
 
 def board(
@@ -205,11 +158,12 @@ def board(
     name of anyone still in the league, `levels` the name of each colour."""
     seasons, buys = sorted(weekly), _buys(drafts, weekly, names, colours)
     levels = {**levels, UNKNOWN: "Unknown"}
-    curves = [{"season": s, **c} for s in seasons if (c := fit([b for b in buys if b["season"] == s]))]
+    drafted = {s: [b for b in buys if b["season"] == s] for s in seasons}
+    curves = [_drawn(s, mine) for s, mine in drafted.items() if len(mine) >= MIN_PICKS]
     if not curves:
         return None
     return {
-        "curves": [_drawn(c, buys) for c in curves],
+        "curves": curves,
         "big": BIG,
         "run": RUN,
         "buys": buys,

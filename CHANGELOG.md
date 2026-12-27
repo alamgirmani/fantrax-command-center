@@ -6,6 +6,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Removed
+- **What no new week can change** (Auction): the prices lined up from the dearest down, the detail by position and club of finished
+  seasons (each keeps its row in the table, and what came back in every auction is one line), and how many keepers past squads bought,
+  which the coach tells. The test of the simulated odds is one sentence; `docs/research/scripts/auction_odds.py` tells it chance
+  by chance.
+
 ## [0.13.0] - 2026-12-27
 
 ### Changed

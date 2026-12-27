@@ -5,19 +5,17 @@ import pytest
 
 from kbp.analytics import (
     auction_curves,
-    auction_facts,
 )
 from kbp.analytics import auction_going as go
-from tests.test_auction_prices import DRAFTS, SEASONS, SIZE, TEAMS
 
-LADDER = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
+LADDER = {"start": 500.0, "pace": 12.0, "shape": 0.7}
 
 
 def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
     # the ladder does not care who was named when
     bids = auction_curves.price_at(LADDER, range(1, 100))
     c = go.ladder(np.random.default_rng(0).permutation(bids).tolist())
-    assert (c["start"], c["pace"], c["shape"]) == pytest.approx((500, 12, 0.7), rel=0.01) and c["follows"] > 0.999
+    assert (c["start"], c["pace"], c["shape"]) == pytest.approx((500, 12, 0.7), rel=0.01)
     assert go.ladder([5.0, 4.0]) is None
 
     # every player takes the rung of his place
@@ -28,11 +26,6 @@ def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
     # the rooms view counts for more than ours
     place = go.blended({"star": 10.0, "ours": 90.0, "mid": 50.0}, {"star": 300.0, "ours": 5.0, "mid": 50.0}, 0.75)
     assert place["star"] < place["ours"]
-
-    # the board says when the dearest came up
-    ladders = auction_facts.ladders(DRAFTS)
-    assert [r["season"] for r in ladders] == list(SEASONS) and all(len(r["bids"]) == TEAMS * SIZE for r in ladders)
-    assert all(1 <= r["named"] <= TEAMS * SIZE for r in ladders)
 
 
 def test_the_moment_is_learned_from_the_other_drafts():

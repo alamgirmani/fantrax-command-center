@@ -221,8 +221,6 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "coloured": coloured,
         "careers": {k: careers[k] for k in ("counts", "swing")},
         "going": learned,
-        "ladders": auction_facts.ladders(drafts),
-        "dearest": auction_facts.DEAREST,
         "weights": base.weights,
         "season": upcoming,
         "season_now": given.season,
