@@ -20,13 +20,13 @@ NOW = """d => {
     better: betters(p), level: level(v, d.bid), good: goodTo(v), worth: worth(v),
     past: pastLimit(v, d.bid), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
   const room = Object.fromEntries(MANAGERS.map(m => [m, {most: most(m), missing: missing(m)}]));
-  const guide = drawGuide;
-  drawGuide = () => {};  // the long list, drawn only when the page is read
+  const whole = [drawSquads, drawTips, drawIdeas, drawGuide];
+  drawSquads = drawTips = drawIdeas = drawGuide = () => {};  // drawn only when the page is read
   putUp(p.id);  // and sold by the page's own button
   el('winner').value = d.manager;
   el('price').value = d.bid;
   sell();
-  drawGuide = guide;
+  [drawSquads, drawTips, drawIdeas, drawGuide] = whole;
   const sale = STATE.log[0];
   return {...told, room, doing: whereWeAre(), recorded: [sale.id, sale.winner, sale.price], known: !!v,
     week: gives({id: d.pid}), miss: misses({id: d.pid})};

@@ -7,7 +7,7 @@
 {% for p in side.players %}
 <tr{% if p.in_xi %} style="font-weight:700;"{% endif %}><td>{{ p.name }}</td><td>{{ p.pos }}</td><td>{{ p.club }}</td>
   <td>{% if p.fixture %}{{ '@' if p.fixture.venue == 'A' }}{{ p.fixture.club }}
-  <span style="color:var(--text-muted);font-size:11px;">{{ p.fixture.day }}</span>{% else %}&mdash;{% endif %}</td>
+  <span class="fine">{{ p.fixture.day }}</span>{% else %}&mdash;{% endif %}</td>
   <td class="num">{{ p.gp | fmt0 }}</td><td class="num">{{ p.fpg | f1 }}</td><td class="num">{{ p.last3 | f1 }}</td>
   <td class="num">{{ p.app3 }}/3</td><td class="num">{{ p.p_play | pct0 }}</td><td class="num">{{ p.exp | f1 }}</td><td>
   {% if p.in_xi %}<span class="no-pill">XI</span>{% endif %}{% if p.risky %} <span class="no-risk">rotation
@@ -153,9 +153,9 @@
 <tr{{ s.manager | team }}><td>{{ s.manager }}</td><td class="num">{{ s.scoreboard.average | f1 }}</td>
   <td class="num">{{ s.scoreboard.spread | f1 }}</td><td class="num">{{ s.scoreboard.recent | f1 }}</td>
   <td class="num">{{ s.scoreboard.last3 | f1 }}</td><td class="num">{{ s.scoreboard.best.pts | f1 }}
-  <span style="color:var(--text-muted);font-size:11px;">{{ s.scoreboard.best.gw }}</span></td>
+  <span class="fine">{{ s.scoreboard.best.gw }}</span></td>
   <td class="num">{{ s.scoreboard.worst.pts | f1 }}
-  <span style="color:var(--text-muted);font-size:11px;">{{ s.scoreboard.worst.gw }}</span></td>
+  <span class="fine">{{ s.scoreboard.worst.gw }}</span></td>
   <td class="num">#{{ s.scoreboard.place_by_average }}</td></tr>
 {% endfor %}
 </tbody></table></div>

@@ -1,5 +1,5 @@
-"""The league across every season: an all-time table, each manager's luck season by season, every head-to-head
-record and the league's records, from the weekly scores of every season saved (past seasons from Fantrax's saved
+"""The league across every season: an all-time table, each manager's luck season by season, and every head-to-head
+record, from the weekly scores of every season saved (past seasons from Fantrax's saved
 getMatchupScores responses, kbp.ingest.loaders.load_past_matchups, and the live season from the state).
 
 A team renamed between seasons is the same manager (config/league.yaml `renames`, e.g. BlackMamba is
@@ -17,7 +17,6 @@ from kbp.analytics import luck_tables
 from kbp.records import GwLabel, Manager, Matchup, Row
 
 type Weeks = Mapping[GwLabel, Sequence[Matchup]]
-TOP: Final = 5  # rows in each list of records
 SEASON_WEEKS: Final = luck_tables.SEASON_WEEKS
 
 
@@ -135,100 +134,6 @@ def pair(games: Sequence[Row]) -> Row:
     }
 
 
-def _streaks(season: str, weeks: Weeks) -> list[Row]:
-    """Every manager's longest run of real wins and of real losses in one season."""
-    out = []
-    for mgr, games in luck_tables.game_results(weeks, luck_tables.week_scores(weeks), "h2h").items():
-        for kind in ("w", "l"):
-            best: tuple[int, str, str] = (0, "", "")
-            run, start = 0, ""
-            for gw, rs in games.items():
-                run, start = (run + 1, start or gw) if rs[0] == kind else (0, "")
-                if run > best[0]:
-                    best = (run, start, gw)
-            if best[0]:
-                out.append(
-                    {"kind": kind, "manager": mgr, "season": season, "length": best[0], "from": best[1], "to": best[2]}
-                )
-    return out
-
-
-def _top(rows: Sequence[Row], key: str, highest: bool = True) -> list[Row]:
-    return sorted(rows, key=lambda r: float(r[key]), reverse=highest)[:TOP]
-
-
-def _weekly(seasons: Mapping[str, Weeks]) -> list[Row]:
-    return [
-        {"manager": m, "season": s, "gw": gw, "score": v}
-        for s, w in seasons.items()
-        for gw, sc in luck_tables.week_scores(w).items()
-        for m, v in sc.items()
-    ]
-
-
-def _decided(season: str, gw: GwLabel, r: Matchup) -> Row:
-    away_won = r["awayFPts"] > r["homeFPts"]
-    return {
-        "winner": r["away"] if away_won else r["home"],
-        "loser": r["home"] if away_won else r["away"],
-        "season": season,
-        "gw": gw,
-        "high": max(r["awayFPts"], r["homeFPts"]),
-        "low": min(r["awayFPts"], r["homeFPts"]),
-        "margin": round(abs(r["awayFPts"] - r["homeFPts"]), 2),
-    }
-
-
-def _races(complete: set[str], table: Mapping[str, list[Row]]) -> list[Row]:
-    out = []
-    for s in sorted(complete):
-        first, second = sorted(table[s], key=lambda r: int(r["rank"]))[:2]
-        out.append(
-            {
-                "season": s,
-                "champion": first["manager"],
-                "runner_up": second["manager"],
-                "gap": first["pts"] - second["pts"],
-            }
-        )
-    return out
-
-
-def _runs(seasons: Mapping[str, Weeks], kind: str) -> list[Row]:
-    return [x for s, w in seasons.items() for x in _streaks(s, w) if x["kind"] == kind]
-
-
-def _finished(complete: set[str], table: Mapping[str, list[Row]]) -> list[Row]:
-    return [dict(r, avg=round(r["pf"] / r["weeks"], 1)) for s in sorted(complete) for r in table[s]]
-
-
-def _games(seasons: Mapping[str, Weeks]) -> list[Row]:
-    """Every game that had a winner."""
-    return [
-        _decided(s, gw, r)
-        for s, w in seasons.items()
-        for gw, rows in w.items()
-        for r in rows
-        if r["awayFPts"] != r["homeFPts"]
-    ]
-
-
-def records(seasons: Mapping[str, Weeks], complete: set[str], table: Mapping[str, list[Row]]) -> Row:
-    """The league's records: highest and lowest weekly scores, biggest wins, longest runs, best and worst finished
-    seasons by average score, and how close each finished title race was."""
-    weeks, finished = _weekly(seasons), _finished(complete, table)
-    return {
-        "high": _top(weeks, "score"),
-        "low": _top(weeks, "score", highest=False),
-        "margins": _top(_games(seasons), "margin"),
-        "wins": _top(_runs(seasons, "w"), "length"),
-        "losses": _top(_runs(seasons, "l"), "length"),
-        "best_season": _top(finished, "avg"),
-        "worst_season": _top(finished, "avg", highest=False),
-        "races": _races(complete, table),
-    }
-
-
 def _ledger(by_mgr: Mapping[Manager, Sequence[Row]]) -> list[Row]:
     return [
         {
@@ -277,6 +182,5 @@ def board(current_season: str, current: Weeks, past: Mapping[str, Weeks], rename
         "table": sorted((_total(m, rows, complete) for m, rows in by_mgr.items()), key=lambda r: -r["pts"]),
         "ledger": _ledger(by_mgr),
         "h2h": {m: {o: pair(g) for o, g in opponents.items()} for m, opponents in _meetings(seasons).items()},
-        "records": records(seasons, complete, table),
         **_names(renames, by_mgr, table[current_season]),
     }

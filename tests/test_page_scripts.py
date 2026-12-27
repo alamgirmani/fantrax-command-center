@@ -322,12 +322,14 @@ def simulator(page_boards, lg):
     )
 
 
-REPLAY = """picks => { const guide = drawGuide; drawGuide = () => {};
+# what is drawn after every sale is left out until the page is read
+REPLAY = """picks => { const whole = [drawSquads, drawTips, drawIdeas, drawGuide];
+  drawSquads = drawTips = drawIdeas = drawGuide = () => {};
   for (const d of picks) {
     STATE.pool[d.pid] ||= {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false};
     putUp(d.pid); el('winner').value = d.manager; el('price').value = d.bid; sell();
   }
-  drawGuide = guide; }"""
+  [drawSquads, drawTips, drawIdeas, drawGuide] = whole; draw(); }"""
 READ = """out => { const c = document.body.cloneNode(true); c.querySelectorAll(out).forEach(x => x.remove());
   c.querySelectorAll('[title]').forEach(x => x.append(' {' + x.title + '}')); return c.innerHTML; }"""
 

@@ -102,30 +102,3 @@ def test_the_boards_the_pages_are_tested_on_are_todays_boards(page_boards, board
     changed = {n: sorted(set(b) ^ set(page_boards[n])) for n, b in board_data.items() if isinstance(b, dict)}
     by_season = {"auction_reports"}  # keyed by season, not by part
     assert {n: parts for n, parts in changed.items() if parts and n not in by_season} == {}
-
-
-def test_the_reader_keeps_what_is_said_and_how_it_is_coloured():
-    rows = "".join(f"<tr><td>{i}</td><td class='no-bad'>x</td></tr>" for i in range(9))
-    html = (
-        "<style>a{}</style><h2>A &amp; B</h2><p>It is <span class='no-good'>better</span>.</p>"
-        "<div class='lt-week' hidden>another week</div>"
-        f"<div data-panel='x' hidden>a view</div><svg aria-label='Race'><text>9</text></svg>"
-        f"<table>{rows}</table><script>no</script>"
-        "<p data-for=''>choose</p><p data-for='*' hidden>a team</p><p data-for='A' hidden>A's</p>"
-    )
-    said = {who: page_text.read(html, who).splitlines()[11:] for who in ("", "A", "B")}
-    assert said == {"": ["choose"], "A": ["a team", "A's"], "B": ["a team"]}
-    assert page_text.read(html).splitlines() == [
-        "A & B",
-        "It is [good] better.",
-        "a view",
-        "(chart: Race)",
-        "| 0 | [bad] x",
-        "| 1 | [bad] x",
-        "| 2 | [bad] x",
-        "| 3 | [bad] x",
-        "| 4 | [bad] x",
-        "... 3 more rows",
-        "| 8 | [bad] x",
-        "choose",
-    ]

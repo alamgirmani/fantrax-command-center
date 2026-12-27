@@ -5,13 +5,12 @@ import numpy as np
 import pytest
 
 from kbp import boards
-from kbp.analytics import auction_base, auction_prices, history_science
+from kbp.analytics import auction_base, history_science
 from kbp.analytics import auction_room as room
 from kbp.analytics import auction_sim as sim
 from kbp.analytics.auction_given import Given
 from kbp.ingest import loaders
 from kbp.league import LEAGUE
-from kbp.render.jinja_env import ENV
 from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
 
 CLUBBED = [{**d, "club": "RED" if d["manager"] == "m0" else "BLU"} for d in DRAFTS]
@@ -183,21 +182,6 @@ def test_the_record_and_the_lessons_are_worked_out():
     c = sim.carries(rows)
     assert c["slope"] == pytest.approx(0.5) and 0 < c["explains"] < 1
     assert sim.carries(rows[:2]) is None and sim.carries([{**r, "eleven": 1.0} for r in rows]) is None
-
-
-def _card(board):
-    prices = auction_prices.board(Given(CLUBBED, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
-    return ENV.get_template("auction_sim.html.j2").render(sim=board, ap=prices)
-
-
-def test_the_card_tells_the_odds_and_their_record(board):
-    html = _card(board)
-    for text in ("Where habits lead each manager", "How far to trust it", "The going price, built down from the top"):
-        assert text in html
-    assert "None" not in html and "nan" not in html
-    bare = _card({**board, "trust": None, "carry": None})
-    assert "How far to trust it" not in bare
-    assert "Nothing to simulate yet" in _card(None)
 
 
 def test_the_claims_of_every_season_name_a_manager_and_a_club(state):

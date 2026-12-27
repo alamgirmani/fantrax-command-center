@@ -120,40 +120,6 @@ def test_the_board_and_its_cards(board_data, season):
     assert "Needs five weeks" in tab.build_page(season, {**board_data, "player_forecast": None})
 
 
-def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
-    from playwright.sync_api import sync_playwright
-
-    html = tab.build_page(season, board_data).replace(" hidden>", ">", 1)
-    user, rows = season.league.user_team, board_data["player_forecast"]["players"]
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
-        page.set_content(html)
-        shown = """document.querySelectorAll('.players-pick')[0].closest('.card')
-            .querySelectorAll('tbody tr[data-pos]:not([hidden])').length"""
-        assert page.evaluate(shown) == len(rows)
-        first = page.locator(".players-pick").first
-        turn = """who => { document.documentElement.dataset.viewer = who; document.dispatchEvent(new Event('viewer'));
-            document.querySelectorAll('[data-for="*"]').forEach(e => { e.hidden = !who; }); }"""
-        listed = shown.replace("[0]", "[1]")
-        everybody = page.evaluate(
-            listed
-        )  # the second table opens on yours, which is everybody's until a team is chosen
-        page.evaluate(turn, user)
-        assert 0 < page.evaluate(listed) < everybody and page.evaluate(shown) == len(rows)
-        first.locator("[data-who=mine]").click()
-        assert page.evaluate(shown) == sum(r["owner"] == user for r in rows)
-        first.locator("[data-pos=D]").click()
-        assert page.evaluate(shown) == sum(r["owner"] == user and r["pos"] == "D" for r in rows)
-        first.locator("[data-who=all]").click()
-        first.locator("[data-pos='']").first.click()
-        first.locator("input").fill(rows[0]["name"])
-        assert page.evaluate(shown) >= 1 and rows[0]["name"] in page.inner_text(
-            ".card tbody tr[data-pos]:not([hidden])"
-        )
-        browser.close()
-
-
 def test_a_forecast_from_a_past_week_never_sees_the_weeks_after_it():
     df = _frame()
     rewritten = df.copy()

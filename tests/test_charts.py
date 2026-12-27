@@ -79,7 +79,7 @@ def test_nothing_to_draw_draws_nothing():
         charts.shares([], "n", [("a", "a")], "T"),
         charts.scatter([], "n", "x", "y", "x", "y", "T"),
     ]
-    assert set(calls) == {""} and charts.wash(0) == charts.wash(None) == "" and "s-down" in charts.wash(-1)
+    assert set(calls) == {""} and charts.wash(0) == charts.wash(None) == "" and "--dn:55%" in charts.wash(-1)
 
 
 def test_the_managers_fall_into_four_kinds_at_the_leagues_middle():

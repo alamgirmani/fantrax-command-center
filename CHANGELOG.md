@@ -6,6 +6,19 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Changed
+- **The page is lighter**: shaded cells name only how deep the shade is, indentation is left out and 200 lines of styles nothing used
+  are gone. The heading and the footer say only what changes: the season and the build.
+
+### Removed
+- **What no new week can change.** The records of finished seasons (League Tables, Players), the test on finished seasons of how much
+  skill to trust (its result is in `docs/models.md`), what a new club or a second season did to past players, and players who have left
+  the league in the table of every season.
+
+### Tests
+- Fewer and faster: lists of cases are one test each, what two tests checked is checked once, and an auction played
+  again in the browser draws the page only when it is read.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added
