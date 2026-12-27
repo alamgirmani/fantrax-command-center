@@ -352,9 +352,12 @@ body {
   height: 100vh;
   min-width: 1100px;
   overflow-y: hidden;
-  grid-template:
-    "bar bar bar" auto "block guide coach" minmax(190px, 1fr) "squads squads coach" minmax(45vh, auto) / 320px minmax(0, 1fr)
-    310px;
+  grid-template-columns: 320px minmax(0, 1fr) 310px;
+  grid-template-rows: auto minmax(190px, 1fr) minmax(45vh, auto);
+  grid-template-areas:
+    "bar bar bar"
+    "block guide coach"
+    "squads squads coach";
 }
 #bar {
   grid-area: bar;

@@ -36,8 +36,7 @@ function drawChips(all) {
 
 // [heading, the cell of a player, a note under the heading]; a heading with # is a column of numbers.
 function columns() {
-  const toKnow = x =>
-    [outNow(x.v), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
+  const toKnow = x => [outNow(x.v), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
     ['#Cost now', x => pill(x.v, goingPrice(x.p)), phaseAt(gone()).tag],
     ['#Worth', x => `<b>${usd(worthOf(x.v))}</b>`],
