@@ -22,8 +22,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
   ranked. The forecast's method is folded away.
 - **Managers opens with your own case**: your long-run skill, what the fixtures gave or took, and your moves. Habits over seasons
   starts with which of them come back, the tables folded under it.
+- **The next round shows the clean sheets of your own keeper and defenders** (Premier League), and how such calls, picks and scores
+  have held over five past seasons: 26% said and 25% came. The method is folded away.
+- Names on the scatter charts keep clear of each other and of the dots (Players, Managers, Premier League).
 
 ### Fixed
+- What repeats from week to week is told by one number (Premier League): finishing was 0.3 in the table and 0.07 under the what if,
+  each from one way to split the weeks. It is now the average of a hundred, and the least steady measures are named by it.
+- "The likeliest total" of the forecast table is the average, and is called so (Premier League).
 - **What everybody does is no longer told as one manager's strength** (Managers): pickups that beat similar free agents and lineup
   swaps that pay are told once, for the league.
 - Three sentences on Managers follow their numbers: how much of a hot fortnight lasts, whether keeping players pays, and whether

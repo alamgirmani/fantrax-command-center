@@ -27,18 +27,22 @@
       {{ c[0].champion | pct0 }} of seasons played out from here, <b>{{ c[1].name }}</b> in {{ c[1].champion | pct0 }}.
       Most often relegated: {% for r in (t | sort(attribute="down", reverse=true))[:pl.bottom] %}{{ r.name }}
       ({{ r.down | pct0 }}){{ ", " if not loop.last }}{% endfor %}.</p>
+    <p class="card-sub">It knows nothing of injuries, transfers or a change of manager. The small numbers in the
+      table are
+      how far GW{{ pl.through }} moved each forecast.</p>
+    <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How it is worked
+      out</summary>
     <p class="card-sub">Every goal, own goal and goal conceded in the Fantrax stats gives the real
       scorelines{% if pl.filled %} (the export for GW{{ pl.filled | join(", GW") }} did not name its fixtures; only one
       set of pairings fits its scores){% endif %}{% if pl.missing %}; GW{{ pl.missing | join(", GW") }} could not be
       rebuilt and is left out{% endif %}. Each club gets an attack and a defence from all its results, counting who it
       played{% if pl.past %}, on top of what it was last season{% endif %}. The rest of the season is then played {{
-        "{:,}".format(pl.sims) }} times. It knows nothing of injuries,
-      transfers or a change of manager. The small numbers in the table are how far GW{{ pl.through }} moved each
-      forecast.</p>
+        "{:,}".format(pl.sims) }} times.</p>
+    </details>
     {{ ranges(t, "name", "low", "expected", "high",
-      "Final points: the likeliest total; the dark band holds half the time, the pale one four times in five",
+      "Average final points; the dark band holds half the time, the pale one four times in five",
       now="pts", likely=("likely_low", "likely_high")) }}
-    <p class="ch-key"><span><i></i>expected final points</span><span><b>|</b> points now</span></p>
+    <p class="ch-key"><span><i></i>average final points</span><span><b>|</b> points now</span></p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Club</th>
       <th class="num" data-sort="asc">Now</th><th class="num">Points</th><th class="num">W-D-L</th>
       <th class="num">Goals</th><th class="num">+/&minus;</th><th>Last five</th><th class="num">Final<br>points</th>
@@ -110,9 +114,10 @@
       | length), corners=["Strong all round", "Open: scores and concedes", "Tight: few goals either end",
       "Struggling at both ends"]) }}
     <p class="card-sub">Each cell is a club&rsquo;s place from 1 (best) to {{ t | length }}, blue where it is well above
-      average and red where it is well below. Under each heading is how well a club&rsquo;s odd weeks tell its even
-      weeks (1 = perfectly, 0 = not at all): trust the steady ones more. Finishing and stopping swing with luck,
-      so a club living on those alone may not keep it up.</p>
+      average and red where it is well below. Under each heading is how well half of a club&rsquo;s
+      weeks tell the other half (1 = perfectly, 0 = not at all): trust the steady ones more. Least steady now:
+      {{ (pl.measures | sort(attribute="repeats"))[:3] | map(attribute="name") | join(", ") | lower }}. A club living on
+      those alone may not keep it up.</p>
     <div style="overflow-x:auto;"><table class="data-table pl-heads"><thead><tr><th>Club</th>
       {% for m in pl.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span
       style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th style="min-width:200px;">In short</th>
@@ -159,11 +164,11 @@
         stand</th><th class="num">With your changes</th></tr></thead><tbody id="plCase"></tbody></table></div>
     </div>
     <p class="card-sub" style="margin-top:10px;"><b>Could it happen?</b> {% if wi.carries < 0.3 %}Quite possibly:
-      how well clubs finished in the first half of the weeks told almost nothing about the second half (correlation
+      how well clubs finished in half of the weeks told little about the other half (correlation
       {{ wi.carries | f2 }}, where 1 is perfect), so much of it is luck.{% elif wi.carries < 0.6 %}Perhaps: how well
-      clubs finished in the first half of the weeks told a little about the second half (correlation
-      {{ wi.carries | f2 }}, where 1 is perfect).{% else %}Less easily: clubs that finished well in the first half of
-      the weeks mostly did so in the second half too (correlation {{ wi.carries | f2 }}, where 1 is
+      clubs finished in half of the weeks told something about the other half (correlation
+      {{ wi.carries | f2 }}, where 1 is perfect).{% else %}Less easily: clubs that finished well in half of the
+      weeks mostly did so in the other half too (correlation {{ wi.carries | f2 }}, where 1 is
       perfect).{% endif %} It is a question, not a forecast: the forecast above works from goals, because shots on
       target did not predict later goals better.</p>
     {{ pairs(wi.even, "name", "now", "even", ("the forecast", "everybody finishing alike"),
@@ -178,9 +183,26 @@ const PREMIER = { cases: {{ wi | tojson }}, top: {{ pl.top | tojson }} };
 {% if pl.next %}
   <div class="card">
     <h2>The next round, game by game</h2>
+{% for m, his in backs.items() %}
+    <p data-for="{{ m }}" hidden style="font-size:15px;line-height:1.5;margin:4px 0 10px;"><b>Your clean sheets,
+      likeliest
+      first:</b> {% for p in his %}{{ p.name }} <b>{{ p.chance | pct0 }}</b> <span class="muted">({{ "against" if p.home
+      else "at" }} {{ names[p.against] }})</span>{{ ", " if not loop.last }}{% endfor %}.</p>
+{% endfor %}
     <p class="card-sub">GW{{ pl.through + 1 }}, from the same ratings. <b>Pick</b> is the likeliest result, not a sure
       one. <b>Clean sheet</b> is the chance the other side does not score: it is what your keeper and defenders are
       playing for.</p>
+{% if pl.past and pl.past.called %}{% set q = pl.past.called %}
+    <p class="card-sub"><b>How such calls have held</b> over {{ q.seasons }} past seasons,
+      {{ "{:,}".format(q.games) }} games: clean sheets were given {{ q.sheets.said | pct0 }} on average and
+      {{ q.sheets.came | pct0 }} came; picks were given {{ q.picks.said | pct0 }} and {{ q.picks.came | pct0 }} were
+      right;
+      the likeliest score came {{ q.score | pct0 }} of the time. {{ q.draws.came | pct0 }} of the games were drawn,
+      yet a
+      draw was the pick in
+      {{ "none" if not q.draws.picked else ("under 1%" if q.draws.picked < 0.01 else q.draws.picked |
+      pct0) }} of them: it is seldom the likeliest of the three, so an even game may well end in one.</p>
+{% endif %}
 {% set games = [] %}{% for g in pl.next %}{% set _ = games.append(dict(g, name=names[g.home] ~ " v " ~
   names[g.away])) %}{% endfor %}
     {{ shares(games, "name", [("win", "home win"), ("draw", "draw"), ("loss", "away win")], "Chance of each result") }}

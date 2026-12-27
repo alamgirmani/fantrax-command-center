@@ -278,7 +278,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
             "auction_sim",
         ],
     ),
-    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier"]),
+    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier", "player_forecast"]),
     (
         "auction",
         "tab_auction.html",

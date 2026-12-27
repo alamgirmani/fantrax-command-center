@@ -200,9 +200,12 @@ Each squad's points a week are played out 2,000 times. It gives the range and th
 80% of last season's strength [62a]. The rest is played 10,000 times.
 **Held:** misses a club's points to come by 3.7; today's pace misses by 5.4. It forecasts single games better than counting how
 often home sides win.
+**Held, game by game,** over five past seasons (1,650 games): clean sheets were given 26% and 25% came; picks were given 53% and 52%
+were right; the likeliest score came 10% of the time. A draw was never the pick, though 24% of the games were drawn.
 
 ### What if
-The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing has not lasted.
+The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing in half of
+the weeks told little about the other half (0.22, averaged over a hundred ways to split them).
 
 ## What no model knows
 Injuries, transfers, bans, a new manager at a club, minutes played, and players' ages. What you know goes under `next_season` in

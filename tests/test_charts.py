@@ -36,17 +36,18 @@ def test_bars_ranges_and_pairs_draw_what_the_rows_say():
     assert ">95%<" in split and ">5%<" not in split and "loss 5%" in split  # too thin for its number: pointing tells it
 
 
-def test_labels_are_moved_apart_whatever_the_rounding():
-    """Ten heights that round a hair under CLOSE once moved: a label was then moved to the same place for ever."""
-    rng = random.Random(0)
-    for _ in range(300):
+def test_names_keep_clear_of_each_other_and_of_every_dot():
+    """Fourteen players anywhere on the plot: hardly ever is there no free place near a dot, and all stay inside."""
+    rng, over = random.Random(0), 0
+    for _ in range(200):
         spots = [
-            (round(rng.uniform(46, 400), 1) + 8, round(rng.uniform(14, 268), 1) + 4, f"Player {i}") for i in range(14)
+            (round(rng.uniform(46, 700), 1) + 8, round(rng.uniform(14, 268), 1) + 4, f"Player {i}") for i in range(14)
         ]
-        heights = charts._apart(spots)
-        for (x, _, one), (z, _, other) in itertools.combinations(spots, 2):
-            wide = 7 * len(one) + 12
-            assert abs(x - z) >= wide - 7 or abs(heights[one] - heights[other]) > charts.CLOSE - 1e-5
+        names = [box for box, _end in charts._beside(spots)]
+        over += sum(charts._over(a, b) for a, b in itertools.combinations(names, 2))
+        over += sum(charts._over(name, charts._dot(x, y)) for name in names for x, y, _who in spots)
+        assert all(charts.PLOT[0] <= a and b <= charts.PLOT[1] + 6 for a, _y, b in names)
+    assert over <= 4
 
 
 def test_one_point_is_drawn():
@@ -65,8 +66,8 @@ def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():
     assert charts.lines(told, "week", "points", "T").count("<polyline") == 3
     dots = [{"n": f"club {k}", "x": 1 + k / 1000, "y": 1.0} for k in range(4)] + [{"n": "far", "x": 9, "y": 9}]
     html = charts.scatter(dots, "n", "x", "y", "x", "y", "T", middle=(5, 5), corners=["p", "q", "r", "s"])
-    heights = [float(y) for y in re.findall(r'class="ch-who" x="[\d.]+"[^>]* y="([\d.]+)"', html)][:4]
-    assert len(set(heights)) == 4 and html.count("ch-corner") == 4
+    places = re.findall(r'class="ch-who" x="([\d.]+)"[^>]* y="([\d.]+)"', html)[:4]
+    assert len(set(places)) == 4 and html.count("ch-corner") == 4
     assert all(charts.PLOT[0] <= float(x) <= charts.PLOT[1] for x in re.findall(r'ch-spot" cx="([\d.]+)"', html))
 
 

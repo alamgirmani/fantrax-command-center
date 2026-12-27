@@ -4,7 +4,8 @@ A club does not start a season as an average one. Its attack and defence begin a
 before, and a club that has come up at what such clubs have usually been: well under the average. The results then move
 them. Both numbers were picked by forecasting each past season with what did best in the others, and came out the same
 every time. `tested` does the comparison again on every build: the rest of each season from several points in it,
-starting level and starting from last season.
+starting level and starting from last season. `called` asks how often its chances of a clean sheet, its picks and its
+likeliest scores came true, game by game, always from the games before.
 
 The results are the real ones (data/reference/premier_results.csv), checked against the goals in Fantrax's exports.
 Points are those won on the pitch: what a club was docked is not in them."""
@@ -20,6 +21,7 @@ from kbp.records import Row, SeasonState
 
 CARRY: Final = 0.8  # how much of what a club was above or below the average it still is a season later
 SURE: Final = 0.18  # how far it may still be from that
+FIRST: Final = 5  # rounds played before the games of a past season are called
 ROUNDS: Final = (0, 5, 10, 16, 22, 30)  # rounds played when a past season is forecast
 
 type Rated = Mapping[str, tuple[float, float]]  # {club: (attack, defence)}
@@ -97,6 +99,46 @@ def tested(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
     return {"rows": rows, "seasons": len(seasons), "better": sum(v > 0 for v in better.values())}
 
 
+def called(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
+    """Every game from FIRST rounds on in the past seasons that have one before them, called from the games before its
+    round: {seasons, games, sheets: {said, came}, picks: {said, came}, score, draws: {picked, came}}, shares all."""
+    seasons = [s for s in results if season_name.before(s) in strengths]
+    told: list[tuple[float, ...]] = []
+    for s in seasons:
+        games, clubs = results[s], _clubs(results[s])
+        begin, one = start(strengths, s, clubs), len(clubs) // 2
+        for k in range(FIRST * one, len(games), one):
+            came = {(g["home"], g["away"]): g for g in games[k : k + one]}
+            now = premier.fit(games[:k], clubs, begin)[0]
+            told += [_came(r, came[r["home"], r["away"]]) for r in premier.called(games[k : k + one], clubs, now)]
+    if not told:
+        return None
+    sheet, clean, chance, right, score, picked, draw = np.mean(told, axis=0).tolist()
+    return {
+        "seasons": len(seasons),
+        "games": len(told),
+        "sheets": {"said": sheet, "came": clean},
+        "picks": {"said": chance, "came": right},
+        "score": score,
+        "draws": {"picked": picked, "came": draw},
+    }
+
+
+def _came(said: Row, g: Row) -> tuple[float, ...]:
+    """What a call said of a game and what came: the two chances of a clean sheet and the share kept, the pick's chance
+    and whether it came, whether the score did, whether a draw was picked and whether one came."""
+    draw = g["hg"] == g["ag"]
+    return (
+        (said["home_sheet"] + said["away_sheet"]) / 2,
+        ((g["ag"] == 0) + (g["hg"] == 0)) / 2,
+        max(said["win"], said["draw"], said["loss"]),
+        float(said["pick"] == premier.how(g)),
+        float(said["score"] == [g["hg"], g["ag"]]),
+        float(said["pick"] == 1),
+        float(draw),
+    )
+
+
 def finishes(results: Results) -> list[Row]:
     """Each season's champion and the points of the places that matter, the latest first."""
     out = []
@@ -132,9 +174,16 @@ def board(state: SeasonState, results: Results, season: str) -> Row | None:
     strengths = rated(earlier)
     begin = start(strengths, season, clubs)
     played = premier.seasons(games, clubs, premier.SIMS, start=begin)
-    past = {"tested": tested(earlier, strengths), "finishes": finishes(earlier), "carry": CARRY} if earlier else None
+    past = {
+        "tested": tested(earlier, strengths),
+        "called": called(earlier, strengths),
+        "finishes": finishes(earlier),
+        "carry": CARRY,
+    }
+    told = premier.board(df, fx, games, clubs, played, begin)
+    [carries] = [m["repeats"] for m in told["measures"] if m["key"] == "finishing"]
     return {
-        **premier.board(df, fx, games, clubs, played, begin),
-        "what_if": premier_what_if.cases(df, games, clubs, played),
-        "past": past,
+        **told,
+        "what_if": {**premier_what_if.cases(df, games, clubs, played), "carries": carries},
+        "past": past if earlier else None,
     }

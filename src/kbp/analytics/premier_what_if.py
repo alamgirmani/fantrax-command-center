@@ -5,8 +5,8 @@ as the forecast has it. Scoring at a rate `k` times as high turns its goals in a
 1 more are drawn on top, below 1 each goal stands with chance k. The number of shots stays the same, and so does
 everything else; the other clubs' tables move only through their games against it.
 
-These are questions, not forecasts. `carries` says how much a club's finishing in the first half of the weeks told
-about the second: near zero, it is mostly luck and may well change."""
+These are questions, not forecasts: the board adds how well finishing in half of the weeks told the other half
+(`carries`, kbp.analytics.premier). Near zero, it is mostly luck and may well change."""
 
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Final
@@ -78,16 +78,6 @@ def _case(
     return points, 1 + (merits > merits[:, i : i + 1]).sum(axis=1)
 
 
-def _halves(df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str]) -> float:
-    """How well the clubs' finishing in the first half of the weeks tells the second (correlation)."""
-    middle = max(g["gw"] for g in games) / 2
-    one, two = (
-        premier.measures(df, [g for g in games if (g["gw"] <= middle) is first], clubs)["finishing"]
-        for first in (True, False)
-    )
-    return float(np.corrcoef([one[c] for c in clubs], [two[c] for c in clubs])[0, 1])
-
-
 def _everybody(
     s: premier.Seasons, clubs: Sequence[str], finish: Mapping[str, Mapping[str, float]], rng: np.random.Generator
 ) -> np.ndarray:
@@ -137,7 +127,6 @@ def cases(df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str], s: premi
     return {
         "clubs": sorted(out, key=lambda r: r["name"]),
         "usual": usual,
-        "carries": _halves(df, games, clubs),
         "best": {k: _first(ranked[k]) for k in ranked},
         "even": sorted(even, key=lambda r: r["now"] - r["even"]),
     }

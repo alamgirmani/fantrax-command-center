@@ -202,42 +202,42 @@
     {
       "key": "goals",
       "name": "Goals scored",
-      "repeats": 0.3731092911620265
+      "repeats": 0.27778043831122357
     },
     {
       "key": "conceded",
       "name": "Goals conceded",
-      "repeats": 0.24156017400513619
+      "repeats": 0.14611132788400766
     },
     {
       "key": "created",
       "name": "Chances created",
-      "repeats": 0.5295239072379108
+      "repeats": 0.34997281845069056
     },
     {
       "key": "shots",
       "name": "Shots on target",
-      "repeats": 0.25559900796796237
+      "repeats": 0.1991872500433673
     },
     {
       "key": "faced",
       "name": "Shots on target faced",
-      "repeats": 0.19582868966834524
+      "repeats": 0.2945065254070278
     },
     {
       "key": "finishing",
       "name": "Goals per shot on target",
-      "repeats": 0.3406418048777818
+      "repeats": 0.13677888105618252
     },
     {
       "key": "stopping",
       "name": "Conceded per shot faced",
-      "repeats": 0.0944829234942517
+      "repeats": 0.03353247056114738
     },
     {
       "key": "aerials",
       "name": "Aerials won",
-      "repeats": 0.6305380419118937
+      "repeats": 0.49576110716611554
     }
   ],
   "missing": [],
@@ -703,7 +703,7 @@
         "rate": 0.20512820512820512
       }
     },
-    "carries": -0.12763602124138262,
+    "carries": 0.13677888105618252,
     "clubs": {
       "entries": 20,
       "kept": {

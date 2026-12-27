@@ -82,9 +82,11 @@ def test_the_axes_the_shades_and_the_labels_of_a_chart():
     assert charts._ticks(0, 95) == [0, 20, 40, 60, 80, 100] and charts._ticks(0, 45) == [0, 10, 20, 30, 40, 50]
     assert "--up:28%" in charts.wash(0.5) and "--dn:55%" in charts.wash(-2.0) and charts.wash(0) == ""
 
-    wide = 7 * len("ab") + 12  # labels that only touch, on either side, stay where they are
-    assert charts._apart([(0.0, 10.0, "ab"), (float(wide), 10.0, "cd")]) == {"ab": 10.0, "cd": 10.0}
-    assert charts._apart([(float(wide), 10.0, "cd"), (0.0, 11.0, "ab")]) == {"ab": 11.0, "cd": 10.0}
+    wide = 7 * len("ab") + 14  # a name that only touches the next dot stays where it is
+    one, two = charts._beside([(60.0, 100.0, "ab"), (60.0 + wide, 100.0, "cd")])
+    assert one == ((60.0, 100.0, 74.0), "start") and two == ((60.0 + wide, 100.0, 74.0 + wide), "start")
+    [near, other] = charts._beside([(60.0, 100.0, "ab"), (75.0, 100.0, "cd")])  # a dot where the name would go
+    assert near[0][1] == 100.0 + charts.CLOSE and other[0][:2] == (75.0, 100.0)
 
 
 def test_the_curve_through_a_draft_is_as_long_as_the_draft():
