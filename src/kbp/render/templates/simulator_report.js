@@ -41,7 +41,7 @@ function judgedSquad(m) {
 }
 // Every squad, the best first, with its chances and its lines against the league's.
 function judged() {
-  const all = MANAGERS.map(judgedSquad);
+  const all = inRoom().map(judgedSquad);
   chances(all.map(r => r.mine)).forEach((c, i) => {
     all[i].chance = c;
   });
@@ -164,8 +164,9 @@ function howClose(all) {
   ].join('');
 }
 function couldHaveBeenYours() {
+  const could = s => Array.isArray(s.could) && s.could.includes(USER); // a sale kept by an older page says only true
   const rows = STATE.log
-    .filter(s => s.winner !== USER && s.could && bargain(s) > 0)
+    .filter(s => s.winner !== USER && could(s) && bargain(s) > 0)
     .sort((a, b) => bargain(b) - bargain(a))
     .slice(0, 10);
   if (!rows.length) return '<p class="meta">Nobody.</p>';

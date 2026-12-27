@@ -1,0 +1,5 @@
+{# What depends on whose team the page is seen from. An element with data-for is shown to the manager it names, with
+   data-for="*" to anybody who has chosen a team and with data-for="" to whoever has not (page.js; ADR 0020). A block
+   that holds whole cards ends in <!--/for-->, which kbp.guards reads. #}
+{% macro choose(what) %}<p class="card-sub" data-for=""><b>Choose your team</b> at the top of the page {{ what }}.</p>
+{% endmacro %}

@@ -324,7 +324,7 @@ BOARDS = {
         Board(
             "forecast_record",
             "kbp.analytics.forecasts",
-            lambda s: forecasts.score(s.forecast_log, s.state["matchups"], s.league.user_team),
+            lambda s: forecasts.score(s.forecast_log, s.state["matchups"]),
             ("data/forecasts/*",),
         ),
         Board(

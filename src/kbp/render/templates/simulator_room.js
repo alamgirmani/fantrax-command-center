@@ -5,8 +5,7 @@ const TOO_LIGHT = ['doubt', 'warning']; // the colours white words cannot be rea
 function boughtCard(s) {
   const v = priced(s.id);
   const key = v ? level(v, s.price) : 'note';
-  const known =
-    v && `${PLAN.levels[key]}: ${usd(s.price)}, going for about ${usd(s.going)} then, ${worth(v)}`;
+  const known = v && `${PLAN.levels[key]}: ${usd(s.price)}, going for about ${usd(s.going)} then, ${worth(v)}`;
   const about = `#${s.n} ${text(s.player)}, ${s.pos[0]}. ${known || NO_RECORD}`;
   const style = `background:var(--lv);color:${TOO_LIGHT.includes(key) ? '#2c2a00' : '#fff'};`;
   const name = `<span><i>${s.pos[0]}</i> ${text(last(s.player))}</span>`;
@@ -60,7 +59,7 @@ function drawSquads() {
   const up = block();
   const odds = up ? Object.fromEntries(bidders(up).map(r => [r.m, r])) : {};
   const buyer = STATE.log[0] && STATE.log[0].winner;
-  const all = MANAGERS.map(m => ({ m, pay: paying(squad(m)), need: missing(m), xi: eleven(squad(m)) }));
+  const all = inRoom().map(m => ({ m, pay: paying(squad(m)), need: missing(m), xi: eleven(squad(m)) }));
   const look = r => (r.m === USER ? 'you' : only(r.m === buyer, 'last'));
   const line = ([name, title, cell]) =>
     `<tr><td title="${title}">${name}</td>${html(all, r => `<td class="${look(r)}">${cell(r)}</td>`)}</tr>`;

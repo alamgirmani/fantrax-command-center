@@ -277,16 +277,16 @@ def _missed_last(pw: PlayerWeeks, roster: Sequence[Pid]) -> list[Row]:
     return sorted(out, key=lambda r: -r["apps"])
 
 
-def rotation(pw: PlayerWeeks, roster: Sequence[Pid]) -> Row:
+def rotation(pw: PlayerWeeks, rosters: Mapping[Manager, Sequence[Pid]]) -> Row:
     """P(plays | played last week) against P(plays | missed last week), for players with ROTATION_APPS+
-    appearances; and the players on `roster` who missed the last loaded week."""
+    appearances; and, by manager, the players on each of the `rosters` who missed the last loaded week."""
     pairs = _transitions(pw)
     played, missed = pairs[(True, True)] + pairs[(True, False)], pairs[(False, True)] + pairs[(False, False)]
     return {
         "after_played": _r(pairs[(True, True)] / played) if played else None,
         "after_missed": _r(pairs[(False, True)] / missed) if missed else None,
         "pairs": played + missed,
-        "absent": _missed_last(pw, roster) if pw.weeks else [],
+        "absent": {m: _missed_last(pw, roster) if pw.weeks else [] for m, roster in rosters.items()},
         "last_week": pw.weeks[-1] if pw.weeks else None,
     }
 
@@ -320,12 +320,18 @@ def _misslots(state: SeasonState, pw: PlayerWeeks) -> dict[Manager, Row]:
     return out
 
 
-def slot_edge(state: SeasonState, pw: PlayerWeeks, managers: Sequence[Manager], roster: Sequence[Pid]) -> Row:
+def _dual_on(roster: Sequence[Pid], dm: Sequence[Row], mf: Sequence[Row]) -> list[Row]:
+    """The dual-position players on a roster, each with the two slots compared."""
+    return [{**r, "slots": slots} for rows, slots in ((dm, "D/M"), (mf, "M/F")) for r in rows if r["pid"] in roster]
+
+
+def slot_edge(
+    state: SeasonState, pw: PlayerWeeks, managers: Sequence[Manager], rosters: Mapping[Manager, Sequence[Pid]]
+) -> Row:
     """D/M players at D against M, and M/F players at M against F; who started D/M players at M, at what cost;
-    and the dual-position players on `roster`."""
+    and, by manager, the dual-position players on each of the `rosters`."""
     dm, mf = _slot_gaps(pw, "D", "M"), _slot_gaps(pw, "M", "F")
     mis = _misslots(state, pw)
-    mine = set(roster)
     return {
         "dm": {"n": len(dm), "gap": _r(_mean([r["gap"] for r in dm])), "better": _r(_share(dm))},
         "mf": {"n": len(mf), "gap": _r(_mean([r["gap"] for r in mf])), "better": _r(_share(mf))},
@@ -337,8 +343,7 @@ def slot_edge(state: SeasonState, pw: PlayerWeeks, managers: Sequence[Manager], 
             ],
             key=lambda r: -r["cost"],
         ),
-        "yours": [{**r, "slots": "D/M"} for r in dm if r["pid"] in mine]
-        + [{**r, "slots": "M/F"} for r in mf if r["pid"] in mine],
+        "duals": {m: _dual_on(roster, dm, mf) for m, roster in rosters.items()},
     }
 
 

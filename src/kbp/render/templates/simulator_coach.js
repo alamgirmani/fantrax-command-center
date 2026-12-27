@@ -37,7 +37,7 @@ function whoCanOutbid(all) {
 function readings() {
   const all = rivals().filter(r => places(r.m) > 0);
   if (!all.length) return ['Every rival is full: whoever is named is yours for $1.'];
-  const [dear] = others
+  const [dear] = others()
     .map(m => ({ m, ...paying(squad(m)) }))
     .filter(r => Math.round(r.over) > 0)
     .sort((a, b) => b.over - a.over);
@@ -72,7 +72,7 @@ function drawTips() {
 // Ideas for whom to name, not rules. For you: good for at least what he goes for, and no cheaper if you wait. Against
 // them: going for more than he is good for, with two rivals or more who can pay it.
 const ideas = () => (innerHeight > 700 ? 5 : innerHeight > 600 ? 3 : 2); // as many as the window holds
-const canPay = x => others.filter(m => most(m) >= x.now).length;
+const canPay = x => others().filter(m => most(m) >= x.now).length;
 const later = x => goingPrice(x.p, 30);
 const cheaperLater = x => Math.round(later(x)) < Math.round(x.now);
 const spare = x => goodTo(x.v) - x.now;

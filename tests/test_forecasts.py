@@ -36,20 +36,19 @@ def test_the_record_scores_what_is_settled():
         _week("GW2", {"a": A, "b": C, "players": 0.6, "history": 0.4}),
     ]
     matchups = {GwLabel("GW1"): [_match(A, 90.0, B, 80.0), _match(C, 60.0, D, 70.0)]}
-    rec = forecasts.score(log, matchups, A)
+    rec = forecasts.score(log, matchups)
     assert rec["logged_weeks"] == ["GW1", "GW2"] and rec["pending_weeks"] == ["GW2"]
     assert rec["settled_games"] == 2
     players, history = rec["methods"]
     assert players == {"method": "players", "brier": round((0.2**2 + 0.3**2) / 2, 4), "called": 2, "right": 2}
     assert history == {"method": "history", "brier": round((0.5**2 + 0.6**2) / 2, 4), "called": 1, "right": 0}
-    assert [g["gw"] for g in rec["mine"]] == ["GW1"]
 
     # a side told 45% is not the favourite, however close: its win is a call gone wrong
     close = forecasts.method_score([{"players": 0.45, "outcome": 1.0}, {"players": 0.45, "outcome": 0.0}], "players")
     assert (close["called"], close["right"]) == (2, 1)
 
     # an empty log scores nothing
-    rec = forecasts.score([], {}, A)
+    rec = forecasts.score([], {})
     assert rec["settled_games"] == 0 and rec["methods"] == [] and rec["logged_weeks"] == []
 
 

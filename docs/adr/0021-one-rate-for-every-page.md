@@ -1,4 +1,4 @@
-# 0020. One rate and one chance to play for every page
+# 0021. One rate and one chance to play for every page
 
 **Status:** Accepted
 **Date:** 2026-12-27

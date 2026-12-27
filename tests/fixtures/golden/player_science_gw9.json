@@ -34,13 +34,132 @@
     }
   ],
   "rotation": {
-    "absent": [
-      {
-        "apps": 4,
-        "name": "Benjamin Sesko",
-        "pos": "F"
-      }
-    ],
+    "absent": {
+      "Building Contrect": [
+        {
+          "apps": 7,
+          "name": "Nordi Mukiele",
+          "pos": "D"
+        },
+        {
+          "apps": 6,
+          "name": "Jorrel Hato",
+          "pos": "D"
+        }
+      ],
+      "Emperors United": [
+        {
+          "apps": 4,
+          "name": "Benjamin Sesko",
+          "pos": "F"
+        }
+      ],
+      "Feviquick 11": [],
+      "Goal Digger's XI": [
+        {
+          "apps": 6,
+          "name": "James Maddison",
+          "pos": "M"
+        },
+        {
+          "apps": 6,
+          "name": "Jack Grealish",
+          "pos": "M"
+        },
+        {
+          "apps": 4,
+          "name": "Savio",
+          "pos": "M"
+        }
+      ],
+      "Grey Wardens": [
+        {
+          "apps": 4,
+          "name": "Jordan Henderson",
+          "pos": "M"
+        }
+      ],
+      "Masters xi": [
+        {
+          "apps": 7,
+          "name": "Sven Botman",
+          "pos": "D"
+        },
+        {
+          "apps": 7,
+          "name": "Ferdi Kadioglu",
+          "pos": "D"
+        },
+        {
+          "apps": 6,
+          "name": "Joao Pedro",
+          "pos": "F"
+        }
+      ],
+      "Pontifex \u269c\ufe0f": [
+        {
+          "apps": 7,
+          "name": "Bukayo Saka",
+          "pos": "M"
+        }
+      ],
+      "Red Pichu1117": [
+        {
+          "apps": 6,
+          "name": "Emiliano Martinez",
+          "pos": "G"
+        },
+        {
+          "apps": 1,
+          "name": "Mykhailo Mudryk",
+          "pos": "M"
+        }
+      ],
+      "Sutta_Vada_London": [
+        {
+          "apps": 8,
+          "name": "Marc Guehi",
+          "pos": "D"
+        },
+        {
+          "apps": 6,
+          "name": "Eberechi Eze",
+          "pos": "M"
+        },
+        {
+          "apps": 6,
+          "name": "Marcus Rashford",
+          "pos": "F"
+        },
+        {
+          "apps": 5,
+          "name": "Alex Scott",
+          "pos": "M"
+        },
+        {
+          "apps": 2,
+          "name": "Ismaila Sarr",
+          "pos": "M"
+        }
+      ],
+      "TrustTheProcessFC": [
+        {
+          "apps": 7,
+          "name": "Ben White",
+          "pos": "D"
+        },
+        {
+          "apps": 7,
+          "name": "Antoine Semenyo",
+          "pos": "M"
+        },
+        {
+          "apps": 5,
+          "name": "Luke Shaw",
+          "pos": "D"
+        }
+      ]
+    },
     "after_missed": 0.68,
     "after_played": 0.92,
     "last_week": 9,
@@ -57,13 +176,24 @@
       "gap": null,
       "n": 0
     },
+    "duals": {
+      "Building Contrect": [],
+      "Emperors United": [],
+      "Feviquick 11": [],
+      "Goal Digger's XI": [],
+      "Grey Wardens": [],
+      "Masters xi": [],
+      "Pontifex \u269c\ufe0f": [],
+      "Red Pichu1117": [],
+      "Sutta_Vada_London": [],
+      "TrustTheProcessFC": []
+    },
     "mf": {
       "better": null,
       "gap": null,
       "n": 0
     },
-    "misslots": [],
-    "yours": []
+    "misslots": []
   },
   "through_gw": 9
 }

@@ -23,7 +23,7 @@
     <div class="flex-row players-pick" data-first="all" style="margin-bottom:10px;">
       <div class="chip-row" role="group" aria-label="Whose players">{% for key, label in [("all", "Everybody"),
         ("mine", "Yours"), ("wire", "Free"), ("left", "Left the league")] %}<button type="button" class="chip-btn"
-        data-who="{{ key }}">{{ label }}</button>{% endfor %}</div>
+        data-who="{{ key }}"{{ ' data-for="*" hidden' | safe if key == "mine" }}>{{ label }}</button>{% endfor %}</div>
       <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
         ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
         data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
@@ -37,8 +37,8 @@
       {% for s in h.seasons | reverse %}<th class="num">{{ s[2:] }}</th>{% endfor %}</tr></thead><tbody>
 {% for r in h.players %}
 <tr data-pos="{{ r.pos }}" data-owner="{{ r.owner or "" }}" data-labels=""
-  data-who="{{ "mine" if r.owner == user else ("wire" if r.owner == "wire" else ("" if r.owner else "left")) }}"
-  {{- (r.owner or "") | user_row(user) }}><td>{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }}
+  data-who="{{ "wire" if r.owner == "wire" else ("" if r.owner else "left") }}"
+  {{- (r.owner or "") | team }}><td>{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }}
   {{ r.team }}</span></td><td>{{ owned(r) }}</td><td class="num">{{ r.seasons }}</td>
   <td class="num">{{ r.games | fmt0 }}</td><td class="num"><b>{{ r.points | fmt0 }}</b></td>
   <td class="num">{{ r.a_game | f1 }}</td><td class="num">{{ r.level | f1 }}</td>

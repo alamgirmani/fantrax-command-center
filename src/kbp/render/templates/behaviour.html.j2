@@ -33,7 +33,7 @@
       bid against on the wire, and who leaves it to you. With two or three managers in a group, the averages are a
       description, not proof that one way is better.</p>
     {{ scatter(k.managers, "manager", "moves", "paid", "moves this season", "share paid for",
-      "Moves made, and how many were paid for", fmt=("0", "%"), user=user, middle=k.middle, corners=[k.names[2],
+      "Moves made, and how many were paid for", fmt=("0", "%"), pick=true, middle=k.middle, corners=[k.names[2],
       k.names[0], k.names[3], k.names[1]]) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Kind</th><th>Managers</th>
       <th class="num">Average score</th></tr></thead><tbody>
@@ -65,12 +65,12 @@
       {{ report.draft_chance | pct0 }}){% else %}the managers&rsquo; drafts differ by more than
       luck{% endif %}.{% endif %}</p>
     {{ bars(rows | selectattr("report.lasting") | sort(attribute="report.lasting.skill", reverse=true), "manager",
-      "report.lasting.skill", "Long-run skill, points a week above the league", fmt="+1", user=user) }}
+      "report.lasting.skill", "Long-run skill, points a week above the league", fmt="+1", pick=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">W-D-L</th>
       <th class="num">Average</th><th class="num">Expected wins</th>
       <th class="num">Long-run skill</th></tr></thead><tbody>
 {% for r in report.managers %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.record | join("-") }}</td>
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td><td class="num">{{ r.record | join("-") }}</td>
   <td class="num">{{ r.average | f1 }}</td><td class="num">{{ r.fixtures.expected | f1 }}</td>
   <td class="num">{{ (r.lasting.skill if r.lasting else none) |
   signed1 }}</td></tr>
@@ -98,12 +98,12 @@
       usually buys, whoever holds them now. <b>$ per point</b> counts drafted players still on the roster. <b>Not
       drafted</b>: points a week from players the manager did not draft.</p>
     {{ bars(drafted | sort(attribute="report.draft.over", reverse=true), "manager", "report.draft.over",
-      "This season's draft, points above what the prices usually buy", fmt="+0", user=user) }}
+      "This season's draft, points above what the prices usually buy", fmt="+0", pick=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Draft vs
       price</th><th class="num">Auction spend</th><th class="num">Points from it</th><th class="num">$ per point</th>
       <th class="num">Not drafted</th></tr></thead><tbody>
 {% for r in rows %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td>
   <td class="num">{{ (r.report.draft.over if r.report and r.report.draft else none) | signed0 }}</td>
   <td class="num">{{ (r.money.auction_spend if r.money else none) | money }}</td>
   <td class="num">{{ (r.money.auction_pts if r.money else none) | fmt0 }}</td>
@@ -120,7 +120,7 @@
       {% for g in curves.groups %}<th class="num">{{ g.label.split(", ")[0] }},<br>{{ g.label.split(", ")[1] }}</th>
       {% endfor %}</tr></thead><tbody>
 {% for m in curves.managers %}
-<tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}{% if m.drafts < curves.seasons | length %} <span
+<tr{{ m.manager | team }}><td>{{ m.manager }}{% if m.drafts < curves.seasons | length %} <span
   class="muted">{{ m.drafts }} draft{{ "s" if m.drafts > 1 }}</span>{% endif %}</td><td class="num">
   <b>{{ m.points | f1 }}</b></td>
   {% for g in curves.groups %}<td class="num">{{ m.counts[g.key] }}</td>{% endfor %}</tr>
@@ -138,7 +138,7 @@
       {% for s in years %}<th class="num">{{ s }}{% if s == sim.last %} (so far){% endif %}<br>drafted</th>
       <th class="num">Average</th><th class="num">Added</th>{% endfor %}</tr></thead><tbody>
 {% for m, rows in sim.seasons | groupby('manager') %}
-<tr{{ m | user_row(user) }}><td>{{ m }}</td>{% for s in years %}{% set r = rows | row_with("season", s) %}{% if r %}<td
+<tr{{ m | team }}><td>{{ m }}</td>{% for s in years %}{% set r = rows | row_with("season", s) %}{% if r %}<td
   class="num">{{ r.eleven | f1 }}</td><td class="num">{{ r.average | f1 }}</td><td class="num">
   <b>{{ r.added | signed1 }}</b></td>{% else %}<td class="num">&mdash;</td><td class="num">&mdash;</td>
   <td class="num">&mdash;</td>{% endif %}{% endfor %}</tr>
@@ -168,7 +168,7 @@
       bid / winner</b>: the median share of the winning bid a manager's losing bids reached (low means they bid timidly
       when it was contested).</p>
     {{ bars(mv.managers | selectattr("net", "ne", none) | sort(attribute="net", reverse=true), "manager", "net",
-      "Points a week gained per move (the player added, less the one dropped)", fmt="+1", user=user) }}
+      "Points a week gained per move (the player added, less the one dropped)", fmt="+1", pick=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Moves</th>
       <th class="num">Net per<br>move</th><th class="num">Moves<br>that gained</th><th class="num">Chase<br>index</th>
       <th class="num">Vs similar<br>free agents</th><th class="num">Contested<br>wins</th><th class="num">Paid
@@ -176,7 +176,7 @@
       <th>Loses to</th><th class="num">$ per<br>point</th><th class="num">Money<br>left</th></tr></thead><tbody>
 {% for r in rows %}
 {% set few = r.moves.moves < b.min_claims %}
-<tr{{ r.manager | user_row(user) }}>
+<tr{{ r.manager | team }}>
   <td>{{ r.manager }}{% if few %} <span class="muted"
   title="fewer than {{ b.min_claims }} moves">*</span>{% endif %}</td><td class="num">{{ r.moves.moves }}</td>
   {% set net = r.moves.net or 0 %}
@@ -210,13 +210,13 @@
       have had only a few autosubs, so read those as what happened, not as skill.</p>
 {% set benched = rows | selectattr("report") | selectattr("report.bench") | list %}
     {{ bars(benched | sort(attribute="report.bench.mean"), "manager", "report.bench.mean",
-      "Points a week left on the bench (less is better)", user=user) }}
+      "Points a week left on the bench (less is better)", pick=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Left
       on<br>bench</th><th class="num">Per swap</th><th class="num">Autosubs</th><th class="num">Autosub points<br>a
       week</th><th class="num">No cover</th><th class="num">D/M slots,<br>points lost</th><th>Keeper and defenders<br>of
       one club{% if edge.stacks %}, {{ edge.stacks.gw }}{% endif %}</th></tr></thead><tbody>
 {% for r in rows %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td>
   <td class="num">{{ (r.report.bench.mean if r.report and r.report.bench else none) | f1 }}</td>
   <td class="num">{{ (r.report.swaps.mean if r.report and r.report.swaps else none) | signed1 }}</td>
   <td class="num">{{ none_or(r.rescue.subs if r.rescue else none) }}</td>
@@ -255,7 +255,7 @@
       {% endfor %}<th style="min-width:150px;">Clubs they go back to (players)</th><th class="num">Bought back</th></tr>
       </thead><tbody>
 {% for r in habits.managers | sort(attribute="path") %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td><b>{{ says[r.path] }}</b></td>
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td><td><b>{{ says[r.path] }}</b></td>
   {% for s in habits.seasons %}{% set d = r.drafts.get(s) %}<td>{% if d %}<b>{{ d.top | pct0 }}</b>
   <span class="muted" style="font-size:11px;">of ${{ d.spent | fmt0 }}, {{ d.n }}
   players</span><br><span style="font-size:12px;font-weight:400;">{% for p in d.stars %}{{ p.name }}
@@ -281,7 +281,7 @@
       {% endfor %}{% for s in kept.seasons %}<th class="num">Stayed, let go,<br>later {{ s }}</th>
       {% endfor %}{% for s in kept.seasons %}<th class="num">Claims<br>{{ s }}</th>{% endfor %}</tr></thead><tbody>
 {% for r in kept.managers %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td>
   {% for s in kept.seasons %}{% set d = r.by.get(s) %}<td class="num">{% if d %}<b>{{ d.kept }} of {{ d.bought }}</b>
   <span class="muted" style="font-size:11px;">{{ d.money | pct0 }} of the money</span>{% else %}&mdash;{% endif %}</td>
   {% endfor %}{% for s in kept.seasons %}{% set d = r.by.get(s) %}<td class="num">{% if d %}{{ d.stayed | f1 }} &middot;
@@ -322,7 +322,7 @@
       {% endfor %}{% for s in t.seasons %}<th class="num">${{ t.big_bid | fmt0 }}+ bids<br>{{ s }}</th>
       {% endfor %}<th class="num">Early money<br>last season</th></tr></thead><tbody>
 {% for r in t.managers %}
-<tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>{% for s in t.seasons %}<td class="num">{{ r.paid_share[s] |
+<tr{{ r.manager | team }}><td>{{ r.manager }}</td>{% for s in t.seasons %}<td class="num">{{ r.paid_share[s] |
   pct0 }}</td>{% endfor %}{% for s in t.seasons %}<td class="num">{{ none_or(r.big[s]) }}</td>
   {% endfor %}<td class="num">{{ r.early_money_last | pct0 }}</td></tr>
 {% endfor %}

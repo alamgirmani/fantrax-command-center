@@ -1,4 +1,5 @@
-// The command center around the tabs: which one shows, by mouse and by keyboard, and light or dark.
+// The command center around the tabs: which one shows, by mouse and by keyboard, light or dark, and
+// whose team they are seen from.
 (function () {
   const nav = document.getElementById('mainTabNav');
   const TABS = Array.from(nav.querySelectorAll('.main-tab-btn'), function (btn) {
@@ -58,6 +59,35 @@
   if (media && media.addEventListener) media.addEventListener('change', syncToggle);
   syncToggle();
 
-  // default landing tab
-  activate(nav.dataset.first, false);
+  // The team is remembered in this browser, "" for none; a browser never asked opens on the build's own choice.
+  const team = document.getElementById('ccViewer');
+  const KEY = 'kbp-viewer-' + team.dataset.league;
+  function remembered() {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null; // this browser keeps nothing: the choice lasts as long as the page
+    }
+  }
+  function see(who) {
+    team.value = who;
+    if (team.value) root.dataset.viewer = team.value;
+    else delete root.dataset.viewer;
+  }
+  team.addEventListener('change', function () {
+    see(team.value);
+    try {
+      localStorage.setItem(KEY, team.value);
+    } catch {
+      /* not kept */
+    }
+  });
+  const was = remembered();
+  const known = Array.from(team.options, function (o) {
+    return o.value;
+  }).includes(was);
+  see(known ? was : team.dataset.default);
+
+  // default landing tab: the manager's own, or the league's while no team is chosen
+  activate(team.value ? nav.dataset.first : nav.dataset.neutral, false);
 })();

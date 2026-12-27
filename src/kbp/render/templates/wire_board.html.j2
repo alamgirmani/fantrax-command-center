@@ -1,4 +1,5 @@
 {% from "waiting.html.j2" import waiting %}
+{% from "viewer.html.j2" import choose %}
 {% if board %}
 <style>
 {% include "wire_board.css" %}
@@ -10,10 +11,13 @@
   {% macro labels(pid) %}{% for k in tags.get(pid, []) %} <span class="player-label label-{{ k }}"
     title="{{ pf.labels[k].says }}">{{ pf.labels[k].name }}</span>{% endfor %}{% endmacro %}
   {% set looks = {"pick up": "right", "one to keep": "doubt", "next week only": "warning"} %}
-  {% macro verdict(pid) %}{% set p = board.picks | row_with("pid", pid) %}{% if p %} <span
+  {% macro verdict(pid, picks) %}{% set p = picks | row_with("pid", pid) %}{% if p %} <span
     class="lv lv-{{ looks[p.verdict] }}">{{ p.verdict | capitalize }}</span>{% endif %}{% endmacro %}
-  {% if board.picks %}
-  {% set top = board.picks[0] %}
+{# The pick for one manager and the tables, with what each player would add to that manager's eleven. #}
+  {% macro listed(manager, picks) %}
+  {% if manager %}
+  {% if picks %}
+  {% set top = picks[0] %}
   <div class="wire-pick">
     <div class="wire-line"><span class="lv lv-{{ looks[top.verdict] }}">{{ top.verdict | capitalize }}</span>
       <b class="wire-name">{{ top.name }}</b> <span class="muted">{{ top.pos }}
@@ -26,9 +30,9 @@
     <div class="wire-gains"><div><b>{{ top.gain.next | signed1 }}</b>points next week</div><div>
       <b>{{ top.gain.later | signed1 }}</b>a week, rest of season</div></div>
   </div>
-  {% if board.picks | length > 1 %}
+  {% if picks | length > 1 %}
   <p style="font-size:14px;line-height:1.9;margin:8px 0 10px;">
-    <b>Or instead:</b>{% for p in board.picks[1:] %} <span class="lv lv-{{ looks[p.verdict] }}">{{ p.verdict |
+    <b>Or instead:</b>{% for p in picks[1:] %} <span class="lv lv-{{ looks[p.verdict] }}">{{ p.verdict |
     capitalize }}</span> <b>{{ p.name }}</b> <span class="muted">{{ p.pos }} {{ p.team }}</span>{{ labels(p.pid) }}
     {{ p.gain.next | signed1 }} next week, {{ p.gain.later | signed1 }} a week after,
     by {{ p.by | when }}{{ ";" if not loop.last else "." }}{% endfor %}</p>
@@ -37,28 +41,36 @@
   <p style="font-size:15px;margin:4px 0 10px;"><span class="lv lv-note">Stand pat</span> Nobody free would lift your
     best eleven by a tenth of a point a week, next week or over the rest of the season.</p>
   {% endif %}
+  {% else %}
+  {{ choose("to see whom to pick up, whom to drop for him and what each player would add to your eleven") }}
+  {% endif %}
   {% for pos, title in [('D', 'Defenders'), ('M', 'Midfielders'), ('F', 'Forwards')] %}
   <h3 style="font-size:13px;margin:12px 0 4px;">{{ title }}</h3>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Club</th><th>Wire</th>
     <th class="num">GP</th><th class="num">FP/G</th><th class="num">Last 3 FP/G</th>
     <th class="num">Played last 3</th><th class="num">Expected if he plays</th><th class="num">Plays next GW</th>
-    <th class="num">Expected points</th><th class="num">A week, rest of season</th><th class="num">Lifts your XI
-    /wk</th></tr></thead><tbody>
+    <th class="num">Expected points</th><th class="num">A week, rest of season</th>{% if manager %}<th
+    class="num">Lifts your XI /wk</th>{% endif %}</tr></thead><tbody>
   {% for r in board.tables[pos] %}
-  <tr><td>{{ r.name }}{{ labels(r.pid) }}{{ verdict(r.pid) }}</td><td>{{ r.team }}</td>
+  <tr><td>{{ r.name }}{{ labels(r.pid) }}{{ verdict(r.pid, picks) }}</td><td>{{ r.team }}</td>
     <td>{{ ('Waivers' ~ (' (' ~ r.clears ~ ')' if r.clears else '')) if r.pool == 'WW' else 'Free agent' }}</td>
     <td class="num">{{ r.gp | fmt0 }}</td><td class="num">{{ r.fpg | f1 }}</td>
     <td class="num">{{ r.last3_fpg | f1 }}</td>
     <td class="num">{{ r.appearances_last3 }}/3</td><td class="num">{{ r.expected_if_plays | f1 }}</td>
     <td class="num">{{ r.p_plays | pct0 }}</td><td class="num"><b>{{ r.expected | f1 }}</b></td><td class="num">
     {% if r.later is not none %}<b>{{ r.later | f1 }}</b>{% else %}&ndash;{% endif %}</td>
-    <td class="num">{{ r.lift | signed1 }}</td></tr>
+    {% if manager %}<td class="num">{{ r.lift[manager] | signed1 }}</td>{% endif %}</tr>
   {% endfor %}
   </tbody></table></div>
   {% endfor %}
+  {% endmacro %}
+  <div data-for="">{{ listed("", []) }}</div>
+  {% for manager, picks in board.picks.items() %}
+  <div data-for="{{ manager }}" hidden>{{ listed(manager, picks) }}</div>
+  {% endfor %}
   <details style="margin-top:12px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How the pick is
     made, and how such picks have done</summary>
-  <p class="card-sub">Each free player is added to {{ board.team }} on his own, and the best eleven is made again:
+  <p class="card-sub">Each free player is added to your team on his own, and the best eleven is made again:
     for next week, and for a week over the rest of the season (his rate times how often he should play, as in the player
     forecast). <b>Pick up</b> gains by both, <b>one to keep</b> only over the season, <b>next week only</b> only now.
     They are ranked by {{ "the rest of the season" if board.picked_by == "later" else "next week" }}, which has picked
