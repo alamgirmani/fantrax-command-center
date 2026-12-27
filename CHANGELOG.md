@@ -9,7 +9,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ### Removed
 - **What no new week can change** (Auction): the prices lined up from the dearest down, the detail by position and club of finished
   seasons (each keeps its row in the table), and how many keepers past squads bought, which the coach tells. The test of the simulated
-  odds on a finished auction is in `docs/models.md`, so a build plays 300 auctions fewer.
+  odds on a finished auction is in `docs/models.md`, and `docs/research/scripts/auction_odds.py` runs it again, so a build
+  plays 300 auctions fewer.
 
 ## [0.12.0] - 2026-12-27
 

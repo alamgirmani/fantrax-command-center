@@ -160,7 +160,7 @@ Each with the other two held still: 0 adds nothing. Something that moves the pri
 The next auction, simulated — who ends up with whom
 The 2027-28 auction played 400 times from what each manager has done before: the clubs and positions they lean towards, the players they buy back, and the money and places they have left. New signings are not known yet.
 Where habits lead each manager
-The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him.
+The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him. A lean, not a forecast.
 | Manager | Leans towards | Likely core
 | Building Contrect | ARS, MUN | Florian Wirtz 19%; Bukayo Saka 11%; Dominik Szoboszlai 18%; Konstantinos Tzolakis 15%; Caoimhin Kelleher 5%; Elliot Stroud 1%
 | Emperors United | MUN, LIV | Jeremy Doku 18%; Cody Gakpo 20%; Virgil van Dijk 12%; Enzo Fernandez 16%; Phil Foden 12%; Benjamin Sesko 14%

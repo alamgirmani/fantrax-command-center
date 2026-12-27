@@ -179,7 +179,8 @@ about why he missed a game. It changes no cost, worth or colour.
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
 is played 400 times.
 **Held:** the 2026-27 auction, played from what was known before it: 22 of the 180 players named for a manager went to him, and 16
-would by chance. Players given 1%, 7% and 12% went that way 2%, 6% and 11% of the time. A lean, not a forecast.
+would by chance. Players given 1%, 7% and 12% went that way 2%, 6% and 11% of the time
+(`docs/research/scripts/auction_odds.py`). A lean, not a forecast.
 
 ### Report on an auction
 Each squad's points a week are played out 2,000 times. It gives the range and the chance of a top-three squad, never a place.
