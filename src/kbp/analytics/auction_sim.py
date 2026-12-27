@@ -21,6 +21,7 @@ SIMS: Final = 400  # auctions played on habit
 CHECKS: Final = 300  # auctions played to check the odds on the last draft
 SEED: Final = 2027
 CORE: Final = 6  # players shown of each likely squad
+LIKELY: Final = 0.05  # and the least chance that makes one worth showing
 PULL: Final = 0.25  # a lean, in logs, worth naming: about 1.3 times the league's share
 
 type Weekly = Mapping[str, Mapping[str, float]]
@@ -211,8 +212,10 @@ def _likely(odds: Mapping[str, Row], rows: Mapping[str, Row], table: auction_roo
     out = []
     for m, pids in squads(odds, table.managers, table.size, table.budget).items():
         core = [
-            {"name": rows[p]["name"], "pos": rows[p]["pos"], "odds": odds[p]["by"].get(m, 0.0)} for p in pids[:CORE]
-        ]
+            {"name": rows[p]["name"], "pos": rows[p]["pos"], "odds": chance}
+            for p in pids
+            if (chance := odds[p]["by"].get(m, 0.0)) >= LIKELY
+        ][:CORE]
         out.append({"manager": m, "core": core, "pulls": _pulls(table.pulls[m], clubs)})
     return out
 

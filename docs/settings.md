@@ -63,7 +63,9 @@ held; each manager's leans; the form model's four weights.
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |
 | 24 | A lean worth naming | about 1.3 times the league's share | picked |
-| 24a | Where the money goes beyond the points, or short of them, in every auction: told from a gap of | 5 points of a hundred | picked |
+| 24a | Where the money goes beyond the points, or short of them, in every auction: told from a gap of | 5 points of a hundred | you, 2026-12-27 |
+| 24b | How the price list has held: a worth or an edge that looks like a find; an edge that makes nothing of a buy; dear | $40; under $20; $60 over his worth | picked |
+| 24c | Least chance that makes a player one of a manager's likely core | 5% | picked |
 | 25 | A manager's spending has changed when it moves by | 12% of the money | picked |
 | 26 | A career step counts when bigger than | the middle change from season to season | picked rule, learned size |
 

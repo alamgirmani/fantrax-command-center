@@ -1207,6 +1207,7 @@
       "sum_of_sizes": 96532.21574281073
     }
   },
+  "held": null,
   "keepers": {
     "entries": 35,
     "kept": {
@@ -1498,6 +1499,10 @@
     },
     "sum": 51207.564378396055,
     "sum_of_sizes": 51379.988922877346
+  },
+  "low": {
+    "points": 6.0,
+    "seasons": 3
   },
   "market": {
     "examples": 335,

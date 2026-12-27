@@ -6,6 +6,16 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Added
+- **How the price list has held** (Auction): what buys with a large edge gave against others at such prices, how flop risk came out,
+  and how many players of a large worth nobody bought and how they did.
+- Buttons and a search on the price list (Auction): yours of last time, position, type, player or manager.
+
+### Changed
+- **The Auction tab opens with the largest edges and where your own habits lead**; what the columns mean is folded away. "At your
+  risk" says why, and a likely core names nobody with a chance under 5%.
+- The room is not told that it asks too little or overpays (Auction): it has reasons the stats do not hold.
+
 ### Removed
 - **What no new week can change** (Auction): the prices lined up from the dearest down, the detail by position and club of finished
   seasons (each keeps its row in the table, and what came back in every auction is one line), and how many keepers past squads bought,

@@ -638,3 +638,21 @@ def test_nobody_is_good_to_name_now_and_good_later_too(page, simulator):
     assert waiting == {p for p, r in left.items() if later(r)}
     page.evaluate("MANAGERS.forEach(m => { STATE.managers[m].money *= 0.15; }); draw()")  # the bargains have started
     assert "Too dear now" not in page.inner_text("#ideas") and "Name for you" in page.inner_text("#ideas")
+
+
+def test_the_price_list_is_narrowed_by_position_type_and_name(page, page_boards, lg):
+    page.set_content(tab("auction", page_boards, lg))
+    shown = "() => [...document.querySelectorAll('.prices tbody tr:not([hidden])')].map(r => r.dataset.pos)"
+    everybody = page.evaluate(shown)
+    assert len(everybody) == len(page_boards["auction_prices"]["players"]) + len(
+        page_boards["auction_prices"]["keepers"]
+    )
+    page.click('.players-pick [data-pos="G"]')
+    assert set(page.evaluate(shown)) == {"G"} and "keepers" not in page.inner_text(".players-pick span")
+    page.click('.players-pick [data-pos=""]')
+    page.click('.players-pick [data-label="star"]')
+    stars = sum(r["type"] == "star" for r in page_boards["auction_prices"]["players"])
+    assert len(page.evaluate(shown)) == stars and page.inner_text(".players-pick span").startswith(f"{stars} player")
+    page.click('.players-pick [data-label=""]')
+    page.fill(".players-pick input", page_boards["auction_prices"]["players"][0]["name"])
+    assert len(page.evaluate(shown)) == 1

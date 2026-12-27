@@ -185,6 +185,14 @@ The share of the games he played in his latest three seasons on file, whether he
 game, and the chance that he gives no more than a free player. The files have no minutes, starts or injuries, so it says nothing
 about why he missed a game. It changes no cost, worth or colour.
 
+### How the price list has held
+Each of the three auctions told from what was known before it, epic players apart.
+**Edge:** the 72 buys that cost $40 or more under their worth went for $8 on average and gave 37 points a season above a free player;
+the 101 others of up to $40, with an edge under $20, went for $16 and gave nothing. It held in each of the three.
+**Dear buys:** the 54 at $60 or more over their worth gave the most, 134, and 7% flopped.
+**Flop risk** is learned from the players bought: 34% said and 40% came. Over everybody listed it was 51% and 68%.
+**To confirm:** 58 players worth $40 or more were never bought and 67% flopped, with 32% said. What the room knew is not on file.
+
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
 is played 400 times.
