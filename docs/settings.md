@@ -39,10 +39,8 @@ held; each manager's leans; the form model's four weights.
 | 4b | How firmly each thing known of a player is held back | 2 | tested: 0.5 to 200 hardly differ |
 | 5 | A steady starter | 7 points a week | picked |
 | 6 | A fair starter | 6.5 points a week | picked |
-| 7 | Proven grade: over his price by, on average, and never short of it | 1 point a week | picked |
-| 8 | Overpaid grade: short of his price by, on average | 1 point a week | picked |
 | 9 | A full season | a third of the weeks or more | picked |
-| 10 | Seasons or buys that prove a player | 2 | picked |
+| 10 | Full seasons that prove a player | 2 | picked |
 | 11 | About what a free player gives | 6 points a week | picked |
 | 12 | Low cost, high cost | $25 or less, over $75 | picked |
 | 13 | A big buy | $200 | picked |

@@ -24,10 +24,10 @@ def test_kinds_of_buys_are_counted_against_what_their_price_brings():
     assert told["absent"]["n"] == 1 and told["absent"]["by"][1]["over"] is None and told["present"]["n"] == 10
 
 
-def test_a_poor_kind_of_buy_is_a_warning_but_not_for_one_who_beats_his_price_every_time():
+def test_a_poor_kind_of_buy_is_a_warning():
     told = ap.groups([*[_buy(pos="F", over=-1.0) for _ in range(9)], *[_buy(share=0.4, over=-1.0) for _ in range(3)]])
-    player = {"pos": "F", "bid": 200.0, "share": 0.3, "proven": False}
-    said = ap.warnings(told, {"a": player, "b": {**player, "proven": True}, "c": {**player, "bid": 20.0}})
+    player = {"pos": "F", "bid": 200.0, "share": 0.3}
+    said = ap.warnings(told, {"a": player, "c": {**player, "bid": 20.0}})
     # three buys are too few to speak of
     assert said == {"a": ["forwards who cannot play in midfield, $60 or more: 0% of 9 past buys beat their price"]}
 

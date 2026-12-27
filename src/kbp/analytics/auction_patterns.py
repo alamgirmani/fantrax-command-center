@@ -2,8 +2,7 @@
 
 Each buy is set against what its price usually brings, a week, above a free player of his position (auction_base.came).
 `GROUPS` are kinds of buys that could be told apart on the day. One that has beaten its price in fewer than POOR of the
-cases, FEW of them at least, is a warning beside such a player in the next auction (`warnings`), never a ban, and not
-beside one who has beaten his own price every time.
+cases, FEW of them at least, is a warning beside such a player in the next auction (`warnings`), never a ban.
 
 `moves` asks what goes with a price and what goes with the points that follow, of what was known on the day: last
 season, the one before, and what he cost last time. Each is counted with the other two held still, so 0 says it
@@ -133,7 +132,7 @@ def moves(bought: Sequence[Row]) -> list[Row]:
 
 
 def warnings(told: Sequence[Row], players: Mapping[str, Row]) -> dict[str, list[str]]:
-    """{pid: what kinds of buys like him have done}, for `players` {pid: {pos, bid, share, proven}} at the price they
+    """{pid: what kinds of buys like him have done}, for `players` {pid: {pos, bid, share}} at the price they
     should start from."""
     poor = [g for g in told if g["n"] >= FEW and g["beat"] < POOR]
     out = {}
@@ -141,7 +140,7 @@ def warnings(told: Sequence[Row], players: Mapping[str, Row]) -> dict[str, list[
         said = [
             f"{g['name'][0].lower()}{g['name'][1:]}: {g['beat']:.0%} of {g['n']} past buys beat their price"
             for g in poor
-            if not p["proven"] and GROUPS[g["key"]][1](p)
+            if GROUPS[g["key"]][1](p)
         ]
         if said:
             out[pid] = said

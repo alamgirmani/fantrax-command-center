@@ -62,8 +62,6 @@ SETTINGS = {  # row: the numbers of its Value column
     "4b": [auction_value.HOLD],
     "5": [auction_grades.STEADY],
     "6": [auction_grades.FAIR],
-    "7": [auction_grades.PROVES],
-    "8": [auction_curves.SHORT],
     "9": [auction_grades.FULL],
     "10": [auction_grades.SEASONS],
     "11": [auction_curves.STARTER],

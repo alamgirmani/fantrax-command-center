@@ -190,7 +190,6 @@ def _warned(grades: Mapping[str, Row], base: auction_base.Base, given: Given) ->
             "pos": r["pos"],
             "bid": r["rung"],
             "share": given.current.get(r["pid"], {"gp": 0.0})["gp"] / weeks,
-            "proven": grades[r["pid"]]["grade"] == "proven",
         }
         for r in base.rows
     }

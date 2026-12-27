@@ -35,7 +35,6 @@ MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from
 FOLDS: Final = 10
 JUMP: Final = 50  # a price up by this much on the draft before has followed last year's season
-SHORT: Final = 1.0  # points a week under what his price usually buys, on average, that make a player overpaid for
 SHOWN: Final = 10  # players in each list
 EXAMPLES: Final = 3
 RUN: Final = 15  # picks averaged together where the points are drawn by pick

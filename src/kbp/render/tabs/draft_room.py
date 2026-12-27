@@ -12,11 +12,9 @@ from kbp.render.shared_css import extract_shared_css
 
 PICKS = (10, 60, 120)  # the later picks the guide gives prices for
 GRADES = {  # the colour of each grade and what it says
-    "proven": ("steal", "beat his price every time he was bought, by a lot"),
     "steady": ("right", f"{auction_grades.STEADY:.0f} points a week or more in every full season"),
     "fair": ("doubt", f"{auction_grades.FAIR} points a week or more on average"),
     "below": ("warning", f"under {auction_grades.FAIR} points a week on average"),
-    "overpaid": ("risk", "mostly gave less than his price buys"),
     "unproven": ("note", f"fewer than {auction_grades.SEASONS} full seasons in the league"),
 }
 

@@ -2,23 +2,19 @@
 
 from kbp.analytics import auction_grades as ag
 
-FLAT = {"free": 5.0, "gain": 2.0, "bend": 1.0}  # a price of $100 usually buys 7 points a week
-
 
 def _season(filled, bid=None, share=1.0, season="s"):
     return {"season": season, "points": filled, "share": share, "filled": filled, "bid": bid}
 
 
-def test_a_grade_says_what_the_seasons_prove():
+def test_a_grade_says_what_the_seasons_gave_whatever_he_cost():
     cases = {
-        "proven": [_season(9, 100), _season(8, 50)],
-        "overpaid": [_season(7, 300), _season(8, 300)],
-        "steady": [_season(7.5), _season(8)],
+        "steady": [_season(7.5, 400), _season(8, 1)],
         "fair": [_season(9), _season(5)],
         "below": [_season(5), _season(6)],
         "unproven": [_season(12, 5), _season(12, share=0.2)],  # one full season is not proof, however good
     }
-    assert {name: ag.grade(rows, FLAT) for name, rows in cases.items()} == {name: name for name in ag.GRADES}
+    assert {name: ag.grade(rows) for name, rows in cases.items()} == {name: name for name in ag.GRADES}
 
 
 def test_a_season_broken_by_injury_does_not_undo_a_player():
@@ -32,12 +28,9 @@ def _priced(price, fair, last=None, flop=False):
 
 
 def test_the_warnings_name_what_is_wrong():
-    assert "2 full seasons" in ag._avoid(_priced(60, 60), "unproven", None, False)[0]
-    assert ag._avoid(_priced(10, 5), "unproven", None, False) == []  # a cheap unknown is a fair gamble
-    assert "1.5 points a week less" in ag._avoid(_priced(10, 60), "overpaid", -1.5, False)[0]
-    assert (
-        ag._avoid(_priced(100, 50), "steady", None, False) == ag._avoid(_priced(100, 50), "proven", None, False) == []
-    )
+    assert "2 full seasons" in ag._avoid(_priced(60, 60), "unproven", False)[0]
+    assert ag._avoid(_priced(10, 5), "unproven", False) == []  # a cheap unknown is a fair gamble
+    assert ag._avoid(_priced(100, 50), "steady", False) == []
     assert len(ag._check(_priced(90, 90, last=10, flop=True), "fair", ag.IDLE)) == 3
     assert ag._check(_priced(90, 90, last=80), "steady", 0) == []
 
