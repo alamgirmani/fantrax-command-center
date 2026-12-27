@@ -47,7 +47,7 @@ const goodTo = v =>
 const anyPrice = v => v.bands.at(-1)[0] === 'right';
 function worth(v) {
   if (!v) return 'no record of him';
-  if (anyPrice(v)) return 'good at any price';
+  if (anyPrice(v)) return `good at any price, worth ${usd(v.price)}`;
   return goodTo(v) ? `good up to ${usd(goodTo(v))}` : 'at your risk at any price';
 }
 // How far a price is past that: nothing for an epic player, or for one without a record.

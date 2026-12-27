@@ -79,10 +79,10 @@ def past(ladder: Bands, price: float) -> float:
     return 0.0 if any_price(ladder) else max(price - max(good_to(ladder), 1), 0.0)
 
 
-def worth(ladder: Bands) -> str:
-    """What he is good for, in words."""
+def worth(ladder: Bands, price: float) -> str:
+    """What he is good for, in words, with his rational `price`."""
     if any_price(ladder):
-        return "good at any price"
+        return f"good at any price, worth ${price:.0f}"
     good = good_to(ladder)
     return f"good up to ${good}" if good else "at your risk at any price"
 

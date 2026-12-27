@@ -38,7 +38,7 @@
   <td>{{ r.team }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.flop | pct0 }}</td>
   <td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max | fmt0 }}</span></td>
   <td class="num">{% if r.good and r.phase != "epic" %}<b>${{ r.good }}</b>{% else %}<span class="muted">
-  {{- r.bands | worth | capitalize }}</span>{% endif %}</td>
+  {{- r.bands | worth(r.rational) | capitalize }}</span>{% endif %}</td>
   <td class="num">{% if r.good and r.phase != "epic" %}{{ r.room | signed0 }}{% else %}&mdash;{% endif %}</td>
   <td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
   {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td>

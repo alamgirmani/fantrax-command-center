@@ -72,7 +72,7 @@ def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
                 "new": False,
                 "going": going[d["pid"]],
                 "good": auction_ladder.good_to(ladder),
-                "worth": auction_ladder.worth(ladder),
+                "worth": auction_ladder.worth(ladder, says["price"]),
                 "past": auction_ladder.past(ladder, d["bid"]),
                 "level": auction_ladder.level(ladder, d["bid"]),
                 "grade": r["grade"],

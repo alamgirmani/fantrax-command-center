@@ -139,7 +139,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
                 "rung": r["rung"],
                 "pos": r["pos"],
                 "phase": facts["phases"][r["pid"]],
-                **{k: v for k, v in facts["values"].get(r["pid"], {}).items() if k != "price"},
+                **facts["values"].get(r["pid"], {}),
             }
             for r in rows
         },
@@ -166,6 +166,7 @@ def _by_room(
                 "phase": facts["phases"][r["pid"]],
                 "flop": facts["values"][r["pid"]]["flop"],
                 "bands": ladder,
+                "rational": facts["values"][r["pid"]]["price"],
                 "goes": goes,
                 "level": auction_ladder.level(ladder, goes),
                 "good": good,

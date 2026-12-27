@@ -134,7 +134,10 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
             continue
         bands = [tuple(b) for b in player["bands"]]
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
-        assert (t["worth"], t["past"]) == (auction_ladder.worth(bands), auction_ladder.past(bands, d["bid"])), d["name"]
+        assert (t["worth"], t["past"]) == (
+            auction_ladder.worth(bands, player["price"]),
+            auction_ladder.past(bands, d["bid"]),
+        ), d["name"]
         assert (t["week"], t["miss"]) == pytest.approx((player["week"], player["miss"]))
 
 
