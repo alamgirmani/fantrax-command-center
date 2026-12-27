@@ -42,11 +42,6 @@ function anew(rung) {
     rank: 1 + board.all.filter(r => r > rung).length,
   };
 }
-// Whoever missed out on a star of his position still wants one, so the next is chased (auction_going._chase).
-function chased(p) {
-  const gone = STATE.log.find(s => s.pos[0] === p.pos[0]);
-  return gone && gone.price >= PLAN.going.star ? PLAN.going.chase : 1;
-}
 // A value between the points it is known at, and the nearest one's beyond them.
 function along(at, known, x) {
   const k = at.findIndex(a => a >= x);
@@ -71,7 +66,7 @@ function goingPrice(p, later = 0, better = null) {
   if (better === null) better = betters(p);
   const stage = Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung));
   const moved = v.rung ** (1 + lead) * Math.exp(base + late * stage + ahead * Math.log1p(better));
-  const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]) * (later ? 1 : chased(p));
+  const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]);
   // Whoever can no longer pay is one bidder fewer, and the price falls with each, as auction_going.price has it.
   const said = Math.max(1, now);
   const still = MANAGERS.filter(m => most(m) >= said).length;

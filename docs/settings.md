@@ -58,7 +58,7 @@ held; each manager's leans; the form model's four weights.
 | 20 | How firmly the nomination effects are held back | 0.003 | tested: the best of 0.003, 0.02 and 0.1 on both auctions |
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
 | 20b | How much "as if an auction started now" counts, for the 3 best left and fading below | 30% | tested: 30, 50, 70% and 3, 5, 8 players; the one that helped in both auctions |
-| 20c | The first auction (2024-25) is judged by the seasons before it, and counts like the others | all four; in full | you, 2026-12-27; tested: each auction unseen, a sale is missed by $18.61 on average, from $19.10 with hindsight at a quarter |
+| 20c | The first auction (2024-25) is judged by the seasons before it, and counts like the others | all four; in full | you, 2026-12-27; tested: each auction unseen, a sale is missed by $18.33 on average, from $19.10 with hindsight at a quarter and dearer players after a star |
 | 20d | The room splurges, and every sale counts as the start of a new auction, until so much of its money is gone | 55% | you, 2026-12-27: the last $200 player went with 55 to 58% gone in all three auctions, after 32, 23 and 20 picks |
 | 20e | It chooses until so much is gone, and hunts for bargains after | 80% | you, 2026-12-27: a dollar gave back $0.61 from 75 to 80% and $1.89 from 80 to 85% |
 | 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |

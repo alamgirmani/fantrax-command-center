@@ -25,7 +25,7 @@ from kbp.render import auction_charts, charts
 
 
 def test_a_sale_is_priced_by_a_model_that_has_not_seen_it(monkeypatch):
-    """What the crowd and the chase do is learned from `_unseen`: a model asked about its own sales has already made up
+    """What the crowd does is learned from `_unseen`: a model asked about its own sales has already made up
     for whatever else moved them."""
     sales = [{"id": n, "rung": 1.0, "stage": 0.5, "better": 0} for n in range(40)]
     monkeypatch.setattr(auction_going, "_moment", lambda learned: {s["id"] for s in learned})

@@ -103,7 +103,7 @@ def test_every_going_price_is_the_one_python_gives(played):
         assert m["pid"] == d["pid"] and t["better"] == m["better"], d["name"]
         assert t["anew"] == pytest.approx(m["room"]["anew"]["price"]), d["name"]
         assert t["gone"] == pytest.approx(m["room"]["gone"]), d["name"]
-        said = auction_going.price(model, m["rung"], m["stage"], m["better"], m["room"], m["chased"])
+        said = auction_going.price(model, m["rung"], m["stage"], m["better"], m["room"])
         assert t["going"] == pytest.approx(max(1, min(said, going["top"], t["rival"]))), (d["name"], d["pick"])
 
 

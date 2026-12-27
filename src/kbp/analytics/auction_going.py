@@ -171,11 +171,10 @@ def moments(
     fresh: tuple[float, float] = (0.0, 0.0),
 ) -> list[Row]:
     """Every sale of a past draft as it stood when he was named: how far in (`stage`, 0 to 1), how many `better`
-    players of his kind were still to come and how many of its stars had `gone`, whether the last one of his position
-    was a star (`chased`), his place and rung, and the price; with the `purse` everybody started with, also how the
-    `room` stood (`_Room.now`), `fresh` as in `anew`."""
+    players of his kind were still to come and how many of its stars had `gone`, his place and rung, and the price;
+    with the `purse` everybody started with, also how the `room` stood (`_Room.now`), `fresh` as in `anew`."""
     at = {**pos, **{d["pid"]: d["pos"] for d in picks}}
-    left, out, gone, went = dict(rung), [], dict.fromkeys("GDMF", 0), dict.fromkeys("GDMF", 0.0)
+    left, out, gone = dict(rung), [], dict.fromkeys("GDMF", 0)
     over = above((p, at[p], r) for p, r in rung.items())
     room = _Room(picks, purse, fresh) if purse else None
     for n, d in enumerate(sorted(picks, key=lambda d: d["pick"]), 1):
@@ -195,11 +194,9 @@ def moments(
                     "rung": own,
                     "bid": d["bid"],
                     "room": stands,
-                    "chased": went[d["pos"]] >= STAR,
                 }
             )
         gone[d["pos"]] += d["bid"] >= STAR
-        went[d["pos"]] = d["bid"]
         if room:
             room.sell(d, own is not None)
     return out
@@ -311,21 +308,6 @@ def _crowd(sales: Sequence[Row]) -> float:
     return float(optimize.minimize_scalar(off, bounds=(0, 4), method="bounded").x)
 
 
-def _chase(told: Sequence[tuple[Row, float]]) -> float:
-    """What the next player of a position fetches after a star of it has gone, as a share of what is said: whoever
-    missed out still wants one. Small (5 to 12%), and mostly the opening's frenzy at first sight, but there in all three
-    auctions."""
-    paid, said = (np.array(x, float) for x in zip(*((s["bid"], p) for s, p in told), strict=True))
-    after = np.array([bool(s.get("chased")) for s, _ in told])
-    if after.sum() < NEAR or not (~after).any():
-        return 1.0
-
-    def ratio(k: np.ndarray) -> float:
-        return float(paid[k].sum() / said[k].sum())
-
-    return ratio(after) / ratio(~after)
-
-
 def _phases(told: Sequence[tuple[Row, float]]) -> list[list[float]]:
     """How far prices land from what is said, by the part of the auction (WHEN): [its end, the share of the price a
     quarter of the sales came under, the share a quarter came over]. The opening is a frenzy, but a predictable one; in
@@ -358,23 +340,21 @@ def learn(sales: Sequence[Row]) -> Row:
     return {
         **_moment(sales),
         "crowd": _crowd(sales),
-        "chase": _chase(told),
         "phases": _phases(told),
         "spent": _spent(sales),
     }
 
 
-def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None, chased: bool = False) -> float:
+def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come,
     and, knowing how the `room` stands (`_Room.now`), with as many managers in it as can still pay. For the best STARS
     left the price of an auction started anew counts for ANEW of it, and for less the further down he is, until
-    RESTART of the money is gone: nobody saves before that. `chased` is whether the last one of his position was
-    a star (`_chase`)."""
+    RESTART of the money is gone: nobody saves before that."""
     *moment, lead = model["beta"]
     moved = rung ** (1 + lead) * float(
         np.exp(_effects(min(stage, latest(model["named_at"], rung)), ahead) @ np.array(moment))
     )
-    said = max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]) * (model["chase"] if chased else 1.0))
+    said = max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]))
     if room is None:
         return said
     seen, started = max(1.0, said * _still_in(room["purses"], said) ** model["crowd"]), room["anew"]
@@ -420,9 +400,7 @@ def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:
 
 
 def _said(model: Row, sales: Sequence[Row]) -> np.ndarray:
-    return np.array(
-        [price(model, s["rung"], s["stage"], s["better"], s.get("room"), bool(s.get("chased"))) for s in sales]
-    )
+    return np.array([price(model, s["rung"], s["stage"], s["better"], s.get("room")) for s in sales])
 
 
 def _groups(sales: Sequence[Row], key: str, edges: Sequence[float], model: Row) -> list[Row]:

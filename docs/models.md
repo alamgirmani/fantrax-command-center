@@ -109,7 +109,7 @@ it, as nobody could know more on its day (ADR 0019) [20c].
 
 **The room's stages:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
 dollar gave back $0.57, $0.66 and $3.12 in them.
-**Held:** misses by $14 to $21 a sale; the price set before the auction missed by $30.
+**Held:** each auction priced unseen, it misses by $17 to $20 a sale; the price set before the auction missed by $30.
 **To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
 
 ### What he is worth

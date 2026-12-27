@@ -35,6 +35,8 @@ quarter. The league manager decided on 2026-12-27 that it is judged by the seaso
   (`auction_base.Base.first`), which itself was placed with the help of both, as the later auctions always were. A first study let some of that through and showed smaller misses.
 - **What it changed**, each auction priced unseen: $20.67, $18.86 and $16.32 a sale, from $22.22, $20.77 and $14.55. The last one is
   told worse and the other two better: $18.61 on average, from $19.10.
+- **The rule that a star makes the next of his position dearer is gone** with it (the league manager, 2026-12-27). It rested on the
+  first auction: without it a sale is missed by $19.62, $18.91 and $16.52, $18.33 on average.
 
 ## What was tried and left out
 - **The player forecast** reads no season it did not before. On this season's weeks the older ones changed nothing (24.01

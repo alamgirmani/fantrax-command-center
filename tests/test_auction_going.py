@@ -135,24 +135,6 @@ def test_the_moment_is_learned_from_the_other_drafts():
         "d": 2,
     }
 
-    # whoever missed out on a star pays more for the next of his position
-    dear = [
-        {**p, "bid": b}
-        for p, b in zip([pid("a", "F", 0, 1), pid("b", "F", 0, 2), pid("d", "D", 0, 3)], (200, 90, 30), strict=True)
-    ]
-    assert [s["chased"] for s in go.moments(dear, dict.fromkeys(rung, 1), rung, {**pos, "b": "F"})] == [
-        False,
-        True,
-        False,
-    ]
-    after = [
-        {**s, "chased": k % 4 == 0, "bid": s["bid"] * (1.2 if k % 4 == 0 else 1)}
-        for k, s in enumerate(_sales([-0.3, -2.0, 0.3, 0.0]))
-    ]
-    model = go.learn(after)
-    assert model["chase"] == pytest.approx(1.2, abs=0.05) and go.learn(after[:20])["chase"] == 1.0
-    assert go.price(model, 30, 0.3, 2, None, True) == pytest.approx(go.price(model, 30, 0.3, 2) * model["chase"])
-
     # the list costs what the room spends: the dearest come first, the rest later than their place
     place, cost = {f"p{k}": k / 50 for k in range(1, 61)}, lambda at: sum(100 * (1.2 - a) for a in at.values())
     at = go.coming(place, cost, 3000.0)

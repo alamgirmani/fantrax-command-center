@@ -35,7 +35,7 @@ from kbp.records import Row
 
 KEEPERS_SHOWN: Final = 10
 SHOWN: Final = 150  # rows in the price list
-MOMENT: Final = ("beta", "crowd", "chase", "phases", "top", "caps", "named_at", "still", "spent")  # for the simulator
+MOMENT: Final = ("beta", "crowd", "phases", "top", "caps", "named_at", "still", "spent")  # for the simulator
 
 
 def _shown(rows: Sequence[Row], costs: Mapping[str, float], values: Mapping[str, Row]) -> tuple[list[Row], list[Row]]:
@@ -124,7 +124,6 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "restart": auction_going.RESTART,
         "stars": auction_going.STARS,
         "late": auction_going.LATE,
-        "star": auction_going.STAR,
         "unspent": learned["unspent"],
     }
     return {

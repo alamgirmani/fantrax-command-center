@@ -293,18 +293,18 @@ How far to trust it. The 2026-27 draft, played the same way from what was known 
 The going price, built down from the top
 Every player starts at what the managers have paid for players like him: his place in the last draft's prices, what they spend on his club, the most anybody ever paid for him, his points and his position. His price then moves with the auction. The tables show what it did in past drafts.
 | Named | Players | Rung | Paid | Model
-| Picks 1–15 | 35 | $222 | $263 | $277
-| Picks 16–30 | 25 | $200 | $208 | $206
-| Picks 31–45 | 27 | $113 | $109 | $116
+| Picks 1–15 | 35 | $222 | $263 | $260
+| Picks 16–30 | 25 | $200 | $208 | $195
+| Picks 31–45 | 27 | $113 | $109 | $114
 | Picks 46–60 | 20 | $77 | $75 | $73
 ... 1 more rows
 | Picks 91–180 | 20 | $65 | $16 | $16
 | Stars of his position already sold | Players | Rung | Paid | Model
-| 0–1 | 13 | $332 | $330 | $360
-| 2–4 | 21 | $186 | $223 | $234
-| 5–7 | 39 | $124 | $123 | $115
-| 8 or more | 53 | $104 | $85 | $87
-From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. Does it work? Priced sale by sale, learning from the other drafts only: in 2024-25 it missed by $21 on average against $38 for the expected price set before the auction, and put the $150+ players at $270 when they cost $250 (expected price: $108); in 2025-26 it missed by $19 on average against $30 for the expected price set before the auction, and put the $150+ players at $235 when they cost $265 (expected price: $222); in 2026-27 it missed by $16 on average against $30 for the expected price set before the auction, and put the $150+ players at $269 when they cost $283 (expected price: $210). The price also falls with every manager who can no longer pay it, and for the best few left it leans on what the room still has. How far prices had already run ahead was tried too and told nothing more. What each player should go for is in the price list above.
+| 0–1 | 13 | $332 | $330 | $344
+| 2–4 | 21 | $186 | $223 | $217
+| 5–7 | 39 | $124 | $123 | $109
+| 8 or more | 53 | $104 | $85 | $85
+From past drafts, players on a rung of $40 or more; on the right, midfielders and forwards only. Does it work? Priced sale by sale, learning from the other drafts only: in 2024-25 it missed by $20 on average against $38 for the expected price set before the auction, and put the $150+ players at $263 when they cost $250 (expected price: $108); in 2025-26 it missed by $19 on average against $30 for the expected price set before the auction, and put the $150+ players at $230 when they cost $265 (expected price: $222); in 2026-27 it missed by $17 on average against $30 for the expected price set before the auction, and put the $150+ players at $254 when they cost $283 (expected price: $210). The price also falls with every manager who can no longer pay it, and for the best few left it leans on what the room still has. How far prices had already run ahead was tried too and told nothing more. What each player should go for is in the price list above.
 Where habits lead each manager
 The dearest players of each likely squad, no player on two of them. The percentage is the chance that this manager gets him.
 | Manager | Leans towards | Likely core
