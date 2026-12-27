@@ -5,6 +5,10 @@ All notable changes to the repo. Format follows [Keep a Changelog](https://keepa
 state (a change to the state's shape is a minor version and ships with a migration).
 
 ## [Unreleased]
+### Tests
+- Tests that use the page's scripts in a browser as a person would (`tests/test_page_scripts.py`): keys, menus, sorting, tooltips,
+  the coach through a whole auction, sales refused and taken back. Of random one-character bugs in the scripts 54 of 56 were
+  caught, from 17 of 28. The newest boards are tested where they draw a line: from how many buys, games or points on.
 
 ## [0.9.0] - 2026-12-27
 
@@ -28,9 +32,6 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [0.8.0] - 2026-12-27
 
 ### Added
-- Tests that use the page's scripts in a browser as a person would (`tests/test_page_scripts.py`): keys, menus, sorting, tooltips,
-  the coach through a whole auction, sales refused and taken back. Of random one-character bugs in the scripts 54 of 56 were
-  caught, from 17 of 28. The newest boards are tested where they draw a line: from how many buys, games or points on.
 - **How every model works, in plain words** (`docs/models.md`): the rule, how it has held, and what is a judgement.
 - **Expect less** (Players): one label in place of four signs that could contradict each other. It takes two of three: luck with
   goals and assists, points far above a player's own level, and stats that say less. Those players fell further short of their
