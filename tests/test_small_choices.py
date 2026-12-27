@@ -160,3 +160,39 @@ def test_the_first_auction_counts_for_less_when_the_chase_is_learned():
     first = [({"bid": 200.0, "chased": True, "opening": True}, 100.0)] * 20
     assert auction_going._chase(calm + chased) == pytest.approx(1.1)
     assert auction_going._chase(calm + chased + first) == pytest.approx((110 + auction_paid.OPENING * 200) / 125)
+
+
+def _swinging(players, weeks=16, swing=lambda i: 1 + i):
+    """Everybody the same points on average, one week over and one under, by the more the higher his number."""
+    import pandas as pd
+
+    from kbp.analytics.player_rates import Weeks
+
+    return Weeks(pd.DataFrame([
+        {"pid": f"p{i:02}", "gw": gw, "pos": "M", "played": 1, "fp": 9 + swing(i) * (-1) ** gw + i * gw / 1000}
+        for i in range(players)
+        for gw in range(1, weeks + 1)
+    ]))  # fmt: skip
+
+
+def test_steadiness_is_tested_on_four_players_with_four_games_in_each_half():
+    from kbp.analytics import player_labels as pl
+
+    assert pl.still_steady(_swinging(20)) == 1.0 and pl.still_steady(_swinging(15)) is None  # a fifth of twenty is four
+    assert pl.still_steady(_swinging(20, weeks=2 * pl.HALF_GP)) == 1.0
+    assert pl.still_steady(_swinging(20, weeks=2 * pl.HALF_GP - 1)) is None
+
+
+def test_the_steadiest_fifth_is_called_so_when_it_gives_a_free_players_points():
+    from kbp.analytics import player_labels as pl
+
+    w = _swinging(10, weeks=8, swing=lambda i: 3 * i**0.5)
+    row = {"pid": "p00", "pos": "M", "ppg": 9.0, "plays": 1.0, "week": 6.0, "owner": "Ann"}
+
+    def labels(bar, **other):
+        [told] = pl.labelled({"players": [{**row, **other}], "free": bar}, w, {}, {})
+        return told["labels"]
+
+    assert labels({"M": {"week": 6.0}}) == ["steady"] and labels({"M": {"week": 6.1}}) == []
+    assert labels({}) == ["steady"]  # nobody is free at his position: any points will do
+    assert labels({}, pid="p04") == []

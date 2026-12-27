@@ -30,6 +30,7 @@ class League:
     skipped_gameweeks: tuple[int, ...] = ()  # played, but never exported (see ADR 0009)
     fantrax_id: str = ""  # Fantrax's leagueId, for the public fxea endpoints
     status_codes: dict[str, Manager] = field(default_factory=dict)  # an owner's short name in a past players file
+    other_scoring: dict[str, str] = field(default_factory=dict)  # past season -> what its rules scored otherwise
 
     @property
     def season_budget(self) -> float:
@@ -115,6 +116,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         skipped_gameweeks=_skipped(cfg),
         fantrax_id=str(cfg.get("fantrax_league_id") or ""),
         status_codes=_named(cfg.get("status_codes") or {}),
+        other_scoring=dict(cfg.get("other_scoring") or {}),
     )
 
 
