@@ -1,8 +1,6 @@
 """The simulated auction: the room (kbp.analytics.auction_room), the board
 and its card (kbp.analytics.auction_sim)."""
 
-from dataclasses import replace
-
 import numpy as np
 import pytest
 
@@ -137,7 +135,6 @@ def test_an_auction_keeps_the_real_rules(world):
     # no prices or no past draft means no board
     assert sim.board(None, world["before"], CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
     assert sim.board(_priced(), {}, CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
-    assert sim._checked(replace(_priced(), before={"2026-27": []}), CLUBBED, CLAIMS, 1000) is None
 
 
 # ---- the board and its card -------------------------------------------------------------------------------------
@@ -146,8 +143,7 @@ def test_an_auction_keeps_the_real_rules(world):
 @pytest.fixture(scope="module")
 def board(world):
     with pytest.MonkeyPatch.context() as m:
-        for name, times in (("SIMS", 20), ("CHECKS", 20)):
-            m.setattr(sim, name, times)
+        m.setattr(sim, "SIMS", 20)
         return sim.board(_priced(), world["before"], CLUBBED, CLAIMS, AVERAGES, "2027-28", 1000)
 
 
@@ -157,7 +153,6 @@ def test_the_board_is_whole_and_repeatable(board, world):
     core = [c["name"] for m in board["likely"] for c in m["core"]]
     assert len(core) == len(set(core)) == 2 * sim.CORE  # no player on two squads
     assert all(0 <= c["odds"] <= 1 for m in board["likely"] for c in m["core"])
-    assert board["trust"]["season"] == "2026-27" and board["trust"]["named"] == 2 * SIZE
     assert len(board["seasons"]) == 6 and all(r["added"] == r["average"] - r["eleven"] for r in board["seasons"])
     assert boards.to_json(board)
 
@@ -168,14 +163,7 @@ def test_the_board_is_whole_and_repeatable(board, world):
     assert again == twice
 
 
-def test_the_record_and_the_lessons_are_worked_out():
-    # the odds are set against what happened
-    odds = {"p": {"by": {"a": 0.9, "b": 0.1}}, "q": {"by": {"a": 0.02, "b": 0.6}}, "r": {"by": {"a": 0.5}}}
-    t = sim.trust(odds, [{"pid": "p", "manager": "a"}, {"pid": "q", "manager": "b"}], 1)
-    assert (t["named"], t["right"], t["blind"]) == (2, 2, 1.0)
-    assert [(b["n"], b["was"]) for b in t["bands"]] == [(1, 0.0), (1, 0.0), (3, pytest.approx(2 / 3))]
-
-    # a better eleven is worth what past seasons say
+def test_a_better_eleven_is_worth_what_past_seasons_say():
     rows = [
         {"season": s, "eleven": 70.0 + x, "average": 90 + x / 2 + e}
         for s in ("a", "b")

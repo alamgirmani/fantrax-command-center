@@ -3,7 +3,6 @@ A sweep of random one-character bugs (2026-12-26) got past the suite here."""
 
 from datetime import datetime, timedelta
 
-import numpy as np
 import pytest
 
 from kbp.analytics import (
@@ -19,7 +18,7 @@ from kbp.analytics import (
 )
 from kbp.domain import standings
 from kbp.ingest import lineup_log
-from kbp.render import auction_charts, charts
+from kbp.render import charts
 
 
 def test_a_sale_is_priced_by_a_model_that_has_not_seen_it(monkeypatch):
@@ -85,12 +84,6 @@ def test_the_axes_the_shades_and_the_labels_of_a_chart():
     wide = 7 * len("ab") + 12  # labels that only touch, on either side, stay where they are
     assert charts._apart([(0.0, 10.0, "ab"), (float(wide), 10.0, "cd")]) == {"ab": 10.0, "cd": 10.0}
     assert charts._apart([(float(wide), 10.0, "cd"), (0.0, 11.0, "ab")]) == {"ab": 11.0, "cd": 10.0}
-
-
-def test_the_curve_through_a_draft_is_as_long_as_the_draft():
-    curve = {"start": 300.0, "pace": 5.0, "shape": 0.8, "rise": 0.0}
-    [drawn] = auction_charts.ladder([{"season": "s", "bids": np.linspace(300, 1, 12).tolist(), "curve": curve}])["each"]
-    assert len(drawn["dots"]) == 12 == drawn["line"].count(",")
 
 
 def test_a_bar_an_axis_and_a_scale_start_where_the_values_do():

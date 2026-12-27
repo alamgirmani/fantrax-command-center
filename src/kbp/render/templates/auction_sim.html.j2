@@ -8,14 +8,6 @@
     <p class="card-sub">The {{ sim.season }} auction played {{ sim.sims }} times from what each manager has done before:
       the clubs and positions they lean towards, the players they buy back, and the money and places they have left.
       New signings are not known yet.</p>
-{% set t = sim.trust %}
-{% if t %}
-    <p class="card-sub"><b>How far to trust it.</b> The {{ t.season }} draft, played the same way from what was known
-      before it: of each manager's likeliest squad, <b>{{ t.right }} of {{ t.named }}</b> players did go to them,
-      against {{ t.blind | f1 }} if the same players had been handed out blindly. Of the odds
-      themselves:{% for b in t.bands %} players given {{ (100 * b.said) | f1 }}% went that way {{ (100 * b.was) | f1 }}%
-      of the time{{ ';' if not loop.last else '.' }}{% endfor %}</p>
-{% endif %}
     <h3 style="font-size:14px;margin:14px 0 4px;">Where habits lead each manager</h3>
     <p class="card-sub">The dearest players of each likely squad, no player on two of them. The percentage is the chance
       that this manager gets him.</p>

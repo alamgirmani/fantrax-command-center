@@ -61,7 +61,7 @@ SPENT: Final = 20  # parts of an auction that `_spent` follows the money over
 
 def ladder(bids: Sequence[float]) -> Row | None:
     """The curve of one draft's prices from the dearest down, or None with too few."""
-    return fit([{"pick": k, "bid": b} for k, b in enumerate(sorted(bids, reverse=True), 1)], may_rise=False)
+    return fit(sorted(bids, reverse=True))
 
 
 def places(score: Mapping[str, float]) -> dict[str, int]:

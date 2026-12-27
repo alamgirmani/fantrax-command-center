@@ -4,7 +4,7 @@ Who wins is a choice among the managers who can still pay. Each has a pull towar
 showed: his club (drafts, with waiver claims at a lower weight), his position, and having bought him last time; and
 from where they stand in this one: the money they could still bid and the places they have left. The weights of those
 pulls are fitted on every past sale with a draft before it. Past habits are weak evidence, so each is pulled towards
-the league's own share, and `auction_sim` checks on the last draft how far the odds can be trusted.
+the league's own share. How far the odds held on the last draft is in docs/models.md.
 
 Which players are sold is drawn from how many past drafts sold of those expected at about the same price; the highest
 on the ladder are named first, about as strictly as in past drafts. Each is then priced as he comes up

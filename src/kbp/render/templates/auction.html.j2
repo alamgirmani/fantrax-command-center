@@ -60,12 +60,11 @@
     <h3 style="font-size:14px;margin:14px 0 4px;">Outfield players, the largest edge first</h3>
     <div style="overflow:auto;max-height:520px;">{{ price_list(ap.players) }}</div>
     <h3 style="font-size:14px;margin:14px 0 4px;">Keepers, the largest edge first</h3>
-{% set k = ap.coach.keepers %}
-    <p class="card-sub">Of {{ k.squads }} squads in past auctions,{% for c in k.counts %} {{ c.squads }} bought
-      {{ c.keepers or "no" }} keeper{{ "s" if c.keepers != 1 }}{{ "," if not loop.last else "." }}{% endfor %}{% if
-      k.later %} The second one cost ${{ k.later | min | fmt0 }}{% if k.later | max > k.later | min %}&ndash;{{ k.later
-      | max | fmt0 }}{% endif %}.{% endif %}{% if k.tells is not none %} A keeper's price and the points he went on to
-      give go together by {{ k.tells | f2 }} (1 is always, 0 not at all).{% endif %}</p>
+{% set tells = ap.coach.keepers.tells %}
+{% if tells is not none %}
+    <p class="card-sub">A keeper's price and the points he went on to give go together by {{ tells | f2 }} (1 is always,
+      0 not at all).</p>
+{% endif %}
     <div style="overflow-x:auto;">{{ price_list(ap.keepers) }}</div>
 {% endif %}
   </div>
