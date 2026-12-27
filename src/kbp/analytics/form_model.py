@@ -1,193 +1,69 @@
-"""Expected FP/G if the player plays (and P(plays)) for the coming gameweek,
-from the pre-season model plus the live gameweeks. Empirical-Bayes, tuned and
-tested out of sample (leave-one-origin-out) on gameweeks 4-9.
+"""The points to expect of every player next gameweek: what he should give if he plays, times the chance that he plays.
 
-  base   = position average of repeatable (rep) and event (evt) FP/G
-  rep    = per-game points from tackles, key passes, clearances, aerials,
-           interceptions, shots on target, dribbles, minus dispossessed/yellows
-  evt    = everything else (goals, assists, clean sheets, goals against, cards)
-  w      = n / (n + K)               how much the player's own games count
-  exp    = base_rep + w*(rep_obs - base_rep)            repeatable part
-         + base_evt + kappa*w*(evt - base_evt)           event part, trusted less
-         + (1-w)*rho*(prior - base)                      pre-season prior fades with games
-Keepers: nothing predicts a keeper's next week better than the keeper average
-(tested), so keepers get the league keeper mean plus a small own-record weight.
-"""
+  points if he plays   the rate of the player forecast (kbp.analytics.player_rates): this season, a quarter of each
+                       season back and four games of his position's average
+  chance he plays      half how often players with as many appearances in the last three gameweeks played the next one,
+                       half the share of the weeks the player forecast gives him
+  expected             the one times the other
 
-import itertools
-from collections.abc import Iterable, Mapping, Sequence
+Until 0.8.0 the points came from a model of their own, tuned on this season (repeatable points and events apart, with
+the pre-season projection for a prior). The forecast's rate, which has nothing to tune, told the next week better in 12
+of the 13 weeks it could be tried on (a typical miss of 6.44 points against 6.48, position averages 6.83), and one rate
+for every page ends their disagreeing. Half of each chance told who would play better than either in 10 of 13 weeks.
+Keepers get the average keeper: their own record has not told their next week clearly better.
+
+`as_it_stood` gives every number as it was after a past gameweek, so the tests on past weeks ask the same model."""
+
+from collections.abc import Iterable, Mapping
 from typing import Any, Final
 
 import numpy as np
 import pandas as pd
 
+from kbp.analytics import player_rates
 from kbp.analytics.form_data import Fixtures, club_results, weekly_rows
-from kbp.domain.rules import stat_weight
+from kbp.analytics.player_rates import Past, Weeks
 from kbp.ingest import loaders
-from kbp.records import Row, SeasonState
+from kbp.records import SeasonState
 
-STAB = ["TkW", "KP", "CoS", "Int", "AER", "CLR", "SOT", "ACNC", "DIS", "YC"]
+FIRST: Final = 3  # the first gameweek a forecast is tested from: enough games to have a form
+LATELY: Final = 3  # gameweeks whose appearances tell who plays the next one
+AVERAGED: Final = 3  # games before a player counts towards his position's average
 
-
-def prior_table() -> tuple[pd.Series, pd.DataFrame]:
-    return loaders.load_projections().set_index("PlayerID")["proj_FPG"], loaders.load_prior_season_stats()
-
-
-def prepared(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
-    scoring = loaders.load_scoring_rules()
-    df["rep"] = 0.0
-    for k in STAB:
-        df["rep"] += df.pos.map(lambda p, k=k: stat_weight(scoring, p, k) if p != "G" else 0) * df[k]
-    pj, prev = prior_table()
-
-    def pr(pid: str) -> float:
-        if pid in pj.index:
-            return pj[pid]
-        if pid in prev.index and prev.loc[pid, "GP"] >= 8:
-            return prev.loc[pid, "FP/G"]
-        return np.nan
-
-    df["prior"] = df.pid.map(pr)
-    return df
+type Expectations = tuple[pd.DataFrame, int]  # (the players, the last gameweek they were told from)
 
 
 def features(df: pd.DataFrame, t: int) -> pd.DataFrame:
-    """one row per player with >=1 appearance through gameweek t (data through t only)."""
-    P = df[(df.gw <= t) & (df.played == 1)].sort_values("gw")
-    g = P.groupby("pid")
+    """One row per player with an appearance through gameweek t, from the weeks to t only: his games `n`, his average
+    over them, the last three and the last one, and his appearances in the last three gameweeks (`app3`)."""
+    known = df[df.gw <= t].sort_values("gw")
+    games = known[known.played == 1].groupby("pid")
+    lately = known[known.played == 1].groupby("pid").tail(LATELY).groupby("pid")
     f = pd.DataFrame(
         {
-            "name": g.name.first(),
-            "pos": g.pos.first(),
-            "n": g.size(),
-            "fp_s": g.fp.mean(),
-            "rep_s": g.rep.mean(),
-            "rep_l3": g.apply(lambda x: x.rep.tail(3).mean()),
-            "fp_l3": g.apply(lambda x: x.fp.tail(3).mean()),
-            "fp_l1": g.apply(lambda x: x.fp.iloc[-1]),
-            "n3": g.apply(lambda x: min(3, len(x))),
+            "name": games.name.first(),
+            "pos": games.pos.first(),
+            "n": games.size(),
+            "fp_s": games.fp.mean(),
+            "fp_l3": lately.fp.mean(),
+            "fp_l1": games.fp.last(),
         }
     )
     # his club at gameweek t, even when he has not played for it yet: transfers happen mid-season
-    f["team"] = df[df.gw <= t].sort_values("gw").groupby("pid").team.last().reindex(f.index)
-    f["evt_s"] = f.fp_s - f.rep_s
-    f["prior"] = df.drop_duplicates("pid").set_index("pid").prior.reindex(f.index)
-    allp = df[df.gw <= t].groupby("pid").agg(g_all=("played", "size"), app3=("played", lambda x: x.tail(3).sum()))
-    f = f.join(allp)
+    f["team"] = known.groupby("pid").team.last().reindex(f.index)
+    f["app3"] = known.groupby("pid").tail(LATELY).groupby("pid").played.sum().reindex(f.index)
     return f
 
 
-def base_levels(f: pd.DataFrame) -> dict[str, dict[str, float]]:
-    return {
-        p: {"rep": x.rep_s.mean(), "evt": x.evt_s.mean(), "tot": x.fp_s.mean()} for p, x in f[f.n >= 3].groupby("pos")
-    }
-
-
-def _arrays(x: pd.DataFrame, b: Mapping[str, float]) -> dict[str, np.ndarray]:
-    """The columns `_predict_array` needs, as plain numpy arrays (one position's rows, its base levels)."""
-    return {
-        "n": x.n.to_numpy(float),
-        "n3": x.n3.to_numpy(float),
-        "rep_s": x.rep_s.to_numpy(float),
-        "rep_l3": x.rep_l3.to_numpy(float),
-        "evt_s": x.evt_s.to_numpy(float),
-        "prior": x.prior.fillna(b["tot"]).to_numpy(float),
-    }
-
-
-def _predict_array(a: Mapping[str, np.ndarray], b: Mapping[str, float], pp: Mapping[str, float]) -> np.ndarray:
-    """Expected FP/G for one position's players: shrink repeatable and event parts toward the position average
-    by n/(n+K), and lean on the pre-season prior while few games are in."""
-    w = a["n"] / (a["n"] + pp["K"])
-    rep_obs = np.where(a["n3"] >= 2, (1 - pp["lam"]) * a["rep_s"] + pp["lam"] * a["rep_l3"], a["rep_s"])
-    rep_hat = b["rep"] + w * (rep_obs - b["rep"])
-    evt_hat = b["evt"] + pp["kappa"] * w * (a["evt_s"] - b["evt"])
-    return rep_hat + evt_hat + (1 - w) * pp["rho"] * (a["prior"] - b["tot"])
-
-
-def predict(
-    f: pd.DataFrame, base: Mapping[str, Mapping[str, float]], prm: Mapping[str, Mapping[str, float]]
-) -> pd.Series:
-    out = pd.Series(index=f.index, dtype=float)
-    for p, x in f.groupby("pos"):
-        if p not in base:
-            continue
-        out[x.index] = _predict_array(_arrays(x, base[p]), base[p], prm.get(p) or prm["M"])
-    return out
-
-
-GRID = [
-    {"K": K, "lam": lam, "kappa": kappa, "rho": rho}
-    for K, lam, kappa, rho in itertools.product(
-        [1, 2, 3, 5, 8], [0, 0.3, 0.5], [0.25, 0.4, 0.6, 1.0], [0, 0.4, 0.7, 1.0]
-    )
-]
-
-
-def build_eval_frame(df: pd.DataFrame, origins: Iterable[int]) -> pd.DataFrame:
-    rows = []
-    for t in origins:
-        f = features(df, t)
-        base = base_levels(f)
-        nxt = df[(df.gw == t + 1) & (df.played == 1)].set_index("pid").fp
-        f = f[f.index.isin(nxt.index)].copy()
-        f["y"] = nxt.reindex(f.index)
-        f["t"] = t
-        f["base_tot"] = f.pos.map(lambda p, base=base: base.get(p, {}).get("tot", np.nan))
-        rows.append((f, base))
-    return rows
-
-
-def _tuning_data(rows: pd.DataFrame, positions: Iterable[str]) -> Any:
-    """Per position, one (arrays, base, y) triple per origin: built once, scanned by every grid point."""
-    data: dict[str, list[Any]] = {p: [] for p in positions}
-    for f, base in rows:
-        for p in positions:
-            x = f[f.pos == p]
-            if not x.empty:
-                data[p].append((_arrays(x, base[p]), base[p], x.y.to_numpy(float)))
-    return data
-
-
-def tune(rows: pd.DataFrame, positions: Iterable[str] = ("D", "M", "F")) -> dict[str, dict[str, float]]:
-    """for each position pick the grid point with the lowest pooled error over `rows`."""
-    best = {}
-    for p, parts in _tuning_data(rows, positions).items():
-        n = sum(len(y) for _, _, y in parts)
-
-        def rmse(prm: Mapping[str, float], parts: Any = parts, n: int = n) -> float:
-            return np.sqrt(sum(((y - _predict_array(a, b, prm)) ** 2).sum() for a, b, y in parts) / n)
-
-        best[p] = min(GRID, key=rmse)
-    return best
-
-
-type Expectations = tuple[pd.DataFrame, dict[str, dict[str, float]], int]  # the players, the tuning, the last week
+def base_levels(f: pd.DataFrame) -> dict[str, float]:
+    """{position: the average points a game of its players}."""
+    return {str(p): float(x.fp_s.mean()) for p, x in f[f.n >= AVERAGED].groupby("pos")}
 
 
 def origins_for(df: pd.DataFrame) -> range:
-    """The forecast origins to score: from GW3 (enough games to have a form) to the last gameweek with a next week
-    to score against, so the test window grows with the season."""
-    return range(3, int(df.gw.max()))
-
-
-def nested_cv(df: pd.DataFrame, origins: Iterable[int] | None = None) -> pd.DataFrame:
-    """Every origin's next week, predicted by the model tuned on the other origins; empty with fewer than two."""
-    rows = build_eval_frame(df, origins_for(df) if origins is None else origins)
-    if len(rows) < 2:
-        return pd.DataFrame()
-    out = []
-    for i, (f, base) in enumerate(rows):
-        train = [r for j, r in enumerate(rows) if j != i]
-        prm = tune(train)
-        x = f.copy()
-        x["pred"] = predict(x, base, prm)
-        # keepers: league keeper mean
-        gm = x.pos == "G"
-        x.loc[gm, "pred"] = base.get("G", {}).get("tot", np.nan)
-        out.append(x)
-    return pd.concat(out)
+    """The gameweeks to forecast from: FIRST to the last one with a next week to score against, so the test window
+    grows with the season."""
+    return range(FIRST, int(df.gw.max()))
 
 
 def p_play_table(df: pd.DataFrame, origins: Iterable[int] | None = None) -> dict[int, float]:
@@ -196,60 +72,48 @@ def p_play_table(df: pd.DataFrame, origins: Iterable[int] | None = None) -> dict
     ahead of one week, four to six, or the season's share of weeks played."""
     rec = []
     for t in origins_for(df) if origins is None else origins:
-        a = df[df.gw <= t].groupby("pid").agg(app3=("played", lambda x: x.tail(3).sum()), n=("played", "size"))
+        a = df[df.gw <= t].groupby("pid").agg(app3=("played", lambda x: x.tail(LATELY).sum()), n=("played", "size"))
         nx = df[df.gw == t + 1].set_index("pid").played
-        a = a[a.index.isin(nx.index) & (a.n >= 3)]
+        a = a[a.index.isin(nx.index) & (a.n >= LATELY)]
         a["y"] = nx.reindex(a.index)
         rec.append(a)
-    A = pd.concat(rec)
-    return A.groupby("app3").y.mean().to_dict()
+    return pd.concat(rec).groupby("app3").y.mean().to_dict()
 
 
-def holdout_gains(df: pd.DataFrame, origins: Sequence[int] | None = None) -> Row | None:
-    """How much better the current model's single-week miss (RMSE, points) is than two simpler predictors,
-    each origin scored only on the next gameweek and tuned without it. None until there is data."""
-    origins = origins or origins_for(df)
-    cv = nested_cv(df, origins)
-    if cv.empty:
-        return None
-
-    def rmse(pred: Any) -> float:
-        return float(np.sqrt(((cv.y - pred) ** 2).mean()))
-
-    old_blend = (cv.n * cv.fp_s + 4 * cv.prior.fillna(cv.base_tot)) / (cv.n + 4)
-    return {
-        "vs_position_average": rmse(cv.base_tot) - rmse(cv.pred),
-        "vs_old_blend": rmse(old_blend) - rmse(cv.pred),
-        "first_gw": origins[0] + 1,
-        "last_gw": origins[-1] + 1,
-        "player_weeks": len(cv),
-    }
-
-
-def current_expectations(state: SeasonState, origins: Sequence[int] | None = None) -> Expectations | None:
-    """Expected FP/G if he plays, P(plays), and expected points for the next gameweek, for every player. None before
-    GW4: the model is tuned on weeks that have a week after them, from GW3 on."""
-    df = prepared(weekly_rows(state))
-    last = int(df.gw.max())
-    origins = origins or origins_for(df)
-    if not origins:
-        return None
-    rows = build_eval_frame(df, origins)
-    prm = tune(rows)
-    f = features(df, last)
-    base = base_levels(f)
-    f["exp_play"] = predict(f, base, prm)
-    gm = f.pos == "G"
-    f.loc[gm, "exp_play"] = base.get("G", {}).get("tot", np.nan)
-    pp = p_play_table(df, origins)
-    f["p_play"] = f.app3.map(lambda a: pp.get(int(a), 0.0))
+def as_it_stood(df: pd.DataFrame, w: Weeks, t: int, past: Past, chance: Mapping[int, float]) -> pd.DataFrame:
+    """Every player with an appearance through gameweek `t`, with `exp_play`, `p_play` and `exp_week` for the next one,
+    from the weeks to `t` only. `chance` is `p_play_table` of weeks before it."""
+    f = features(df, t)
+    f["exp_play"] = pd.Series(player_rates.rate(w, t, past), index=w.pids).reindex(f.index)
+    keepers = f.pos == "G"
+    f.loc[keepers, "exp_play"] = base_levels(f).get("G", np.nan)
+    share = pd.Series(player_rates.share(w, t, past), index=w.pids).reindex(f.index)
+    f["p_play"] = (f.app3.map(lambda a: chance.get(int(a), 0.0)) + share) / 2
     f["exp_week"] = f.exp_play * f.p_play
-    first4 = df[df.gw <= 4].groupby("pid").played.sum()
-    late5 = df[df.gw >= 5].groupby("pid").played.sum()
-    f["app_first4"] = first4.reindex(f.index).fillna(0)
-    f["app_last5"] = late5.reindex(f.index).fillna(0)
-    f["vs_prior"] = f.exp_play - f.prior
-    return f, prm, last
+    return f
+
+
+def current_expectations(state: SeasonState, past: Past | None = None) -> Expectations | None:
+    """Points if he plays, the chance he plays and expected points for the next gameweek, for every player. None before
+    GW4: who plays is learned from weeks that have a week after them, from GW3 on. `past` is the finished seasons."""
+    df = weekly_rows(state)
+    if not origins_for(df):
+        return None
+    w = Weeks(df)
+    return as_it_stood(df, w, w.last, loaders.past_lines() if past is None else past, p_play_table(df)), w.last
+
+
+def tested(df: pd.DataFrame, past: Past) -> pd.DataFrame:
+    """Every player-week from GW4 on: what each way of reading his games said the week before (`base_tot` his position's
+    average, `exp_play` this model), and `y`, what he gave. Empty before there is one."""
+    w, out = Weeks(df), []
+    for t in origins_for(df):
+        f = as_it_stood(df, w, t, past, {})
+        f["base_tot"] = f.pos.map(base_levels(f))
+        after = df[(df.gw == t + 1) & (df.played == 1)].set_index("pid").fp
+        f["y"] = after.reindex(f.index)
+        out.append(f[f.y.notna() & f.base_tot.notna()].assign(t=t))
+    return pd.concat(out) if out else pd.DataFrame()
 
 
 # ---------------------------------------------------------------- club tests
@@ -304,10 +168,7 @@ def _club_feature_records(df: pd.DataFrame, fx: Fixtures, cr: pd.DataFrame) -> p
         f = f[f.index.isin(nxt.index)].copy()
         f["y"] = nxt.reindex(f.index)
         f["pred"] = f.apply(
-            lambda r, base=base: (
-                base.get(r.pos, {}).get("tot", np.nan)
-                + r.n / (r.n + 6) * (r.fp_s - base.get(r.pos, {}).get("tot", np.nan))
-            ),
+            lambda r, base=base: base.get(r.pos, np.nan) + r.n / (r.n + 6) * (r.fp_s - base.get(r.pos, np.nan)),
             axis=1,
         )
         for _, r in f.iterrows():

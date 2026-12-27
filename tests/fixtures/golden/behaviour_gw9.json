@@ -1,7 +1,6 @@
 {
   "bid_loss": [
     {
-      "is_user": false,
       "manager": "Goal Digger's XI",
       "misses": 1,
       "tell": {
@@ -10,7 +9,6 @@
       "total_bid": 510.0
     },
     {
-      "is_user": false,
       "manager": "Building Contrect",
       "misses": 1,
       "tell": {
@@ -19,7 +17,6 @@
       "total_bid": 488.0
     },
     {
-      "is_user": true,
       "manager": "Emperors United",
       "misses": 4,
       "tell": {
@@ -28,7 +25,6 @@
       "total_bid": 414.0
     },
     {
-      "is_user": false,
       "manager": "Masters xi",
       "misses": 6,
       "tell": {
@@ -40,7 +36,6 @@
       "total_bid": 340.0
     },
     {
-      "is_user": false,
       "manager": "TrustTheProcessFC",
       "misses": 6,
       "tell": {
@@ -49,7 +44,6 @@
       "total_bid": 268.0
     },
     {
-      "is_user": false,
       "manager": "Red Pichu1117",
       "misses": 4,
       "tell": {
@@ -61,7 +55,6 @@
       "total_bid": 41.0
     },
     {
-      "is_user": false,
       "manager": "Grey Wardens",
       "misses": 5,
       "tell": {
@@ -73,7 +66,6 @@
       "total_bid": 31.0
     },
     {
-      "is_user": false,
       "manager": "Pontifex \u269c\ufe0f",
       "misses": 1,
       "tell": {
@@ -82,7 +74,6 @@
       "total_bid": 9.0
     },
     {
-      "is_user": false,
       "manager": "Feviquick 11",
       "misses": 0,
       "tell": {
@@ -91,7 +82,6 @@
       "total_bid": 0
     },
     {
-      "is_user": false,
       "manager": "Sutta_Vada_London",
       "misses": 0,
       "tell": {
@@ -187,6 +177,7 @@
     "before": 13.42,
     "earlier": 4.27,
     "hot": 39,
+    "lasted": 0.1420765027322405,
     "managers": [
       {
         "chase": 5.11,
@@ -599,6 +590,7 @@
   "through_gw": 9,
   "traits": {
     "big_bid": 50.0,
+    "comes_back": [],
     "early_gw": 5,
     "managers": [
       {
@@ -800,12 +792,14 @@
     "stability": {
       "big": [
         {
+          "chance": 0.17878638445655728,
           "from": "2024-25",
           "n": 8,
           "rho": 0.53,
           "to": "2025-26"
         },
         {
+          "chance": 0.4026124558460677,
           "from": "2025-26",
           "n": 10,
           "rho": 0.3,
@@ -814,12 +808,14 @@
       ],
       "claims": [
         {
+          "chance": 0.7653197718059587,
           "from": "2024-25",
           "n": 8,
           "rho": 0.13,
           "to": "2025-26"
         },
         {
+          "chance": 0.08094679993434435,
           "from": "2025-26",
           "n": 10,
           "rho": 0.58,
@@ -828,12 +824,14 @@
       ],
       "paid_share": [
         {
+          "chance": 0.13313858556272357,
           "from": "2024-25",
           "n": 8,
           "rho": 0.58,
           "to": "2025-26"
         },
         {
+          "chance": 0.20036741000520836,
           "from": "2025-26",
           "n": 10,
           "rho": 0.44,

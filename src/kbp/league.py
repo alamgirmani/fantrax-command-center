@@ -17,7 +17,7 @@ class League:
     league_id: str
     season: str
     season_gws: int
-    user_team: Manager
+    user_team: Manager | None  # the team the page opens on; None: whoever opens it chooses
     managers: tuple[Manager, ...]
     budgets: dict[str, float]
     renames: dict[str, Manager]  # as spelled in an export -> canonical manager
@@ -30,6 +30,7 @@ class League:
     skipped_gameweeks: tuple[int, ...] = ()  # played, but never exported (see ADR 0009)
     fantrax_id: str = ""  # Fantrax's leagueId, for the public fxea endpoints
     status_codes: dict[str, Manager] = field(default_factory=dict)  # an owner's short name in a past players file
+    other_scoring: dict[str, str] = field(default_factory=dict)  # past season -> what its rules scored otherwise
 
     @property
     def season_budget(self) -> float:
@@ -69,8 +70,23 @@ def _known(entry: Mapping[str, Any]) -> dict[str, Any]:
     if not 0 <= plays <= 1:
         raise ValueError(f"overrides.yaml next_season: plays for {who} must be 0 to 1, not {plays}")
     if career is not None and career not in CAREERS:
-        raise ValueError(f"overrides.yaml next_season: career for {who} must be one of {', '.join(CAREERS)}, not {career}")  # fmt: skip
-    return {"plays": plays, "career": career, "points": None if points is None else float(points), "note": entry.get("note", "")}  # fmt: skip
+        raise ValueError(
+            f"overrides.yaml next_season: career for {who} must be one of {', '.join(CAREERS)}, not {career}"
+        )
+    return {
+        "plays": plays,
+        "career": career,
+        "points": None if points is None else float(points),
+        "note": entry.get("note", ""),
+    }
+
+
+def _opens_on(cfg: Mapping[str, Any]) -> Manager | None:
+    """The team the page opens on (`user_team:`), or None when league.yaml leaves it to whoever opens the page."""
+    team = cfg.get("user_team")
+    if team is not None and team not in cfg["managers"]:
+        raise ValueError(f"league.yaml user_team: {team} is not one of the managers")
+    return None if team is None else Manager(team)
 
 
 def _skipped(cfg: Mapping[str, Any]) -> tuple[int, ...]:
@@ -87,7 +103,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         league_id=cfg["league_id"],
         season=str(cfg["season"]),
         season_gws=int(cfg["season_gws"]),
-        user_team=Manager(cfg["user_team"]),
+        user_team=_opens_on(cfg),
         managers=tuple(Manager(m) for m in cfg["managers"]),
         budgets=dict(cfg["budgets"]),
         renames=_named(cfg["renames"]),
@@ -100,6 +116,7 @@ def load_league(league_path: str | Path | None = None, overrides_path: str | Pat
         skipped_gameweeks=_skipped(cfg),
         fantrax_id=str(cfg.get("fantrax_league_id") or ""),
         status_codes=_named(cfg.get("status_codes") or {}),
+        other_scoring=dict(cfg.get("other_scoring") or {}),
     )
 
 

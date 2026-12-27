@@ -1,4 +1,5 @@
-"""Player-level tests: do a manager's waiver adds beat matched free agents, and do clean sheets and goals against persist."""
+"""Player-level tests: do a manager's waiver adds beat matched free agents, and do clean sheets and goals against
+persist."""
 
 import collections
 from collections.abc import Mapping, Sequence
@@ -7,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from kbp import gameweek
+from kbp.analytics import links
 from kbp.analytics.edge_core import player_week_table
 from kbp.domain import rules
 from kbp.records import ClaimPair, Pid, Row, SeasonState
@@ -26,7 +28,7 @@ class _PointsTable:
 
     def pre_rate(self, pid: Pid, g: int) -> tuple[float, float]:
         """(games, points per game) before the claim's gameweek."""
-        pre = [self.week(pid, i) for i in range(0, g - 1)]
+        pre = [self.week(pid, i) for i in range(g - 1)]
         gp = sum(a for a, _ in pre)
         return gp, (sum(b for _, b in pre) / gp if gp else 0.0)
 
@@ -126,6 +128,7 @@ def _alpha_summary(out: Sequence[Row]) -> Row:
         "alpha": float(np.mean(allv)),
         "lo": lo,
         "hi": hi,
+        "apart": links.apart(by.values()),
         "paid": float(np.mean([r["alpha"] for r in out if r["pool"] == "paid_bid"] or [np.nan])),
         "free": float(np.mean([r["alpha"] for r in out if r["pool"] == "free_pickup"] or [np.nan])),
     }

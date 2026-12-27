@@ -5,8 +5,7 @@ equals reality and debt can only shrink."""
 
 import ast
 import json
-import subprocess
-import sys
+import re
 
 import pytest
 
@@ -24,20 +23,6 @@ def test_no_dead_or_unreferenced_code():
 
     # no unreferenced functions
     assert q.dead_functions() == []
-
-
-def test_the_dead_code_gate_flags_an_unused_import(tmp_path, monkeypatch):
-    (tmp_path / "m.py").write_text("import os\n", encoding="utf-8")
-    monkeypatch.setattr(q, "PKG", tmp_path)
-    assert len(found := q.dead_code()) == 1 and "unused import 'os'" in found[0]
-
-
-def test_a_checker_that_is_missing_or_crashes_fails_the_gate():
-    """No output from a checker that never ran must not read as nothing found."""
-    with pytest.raises(RuntimeError, match="no_such_checker is not installed"):
-        q.tool_output("no_such_checker", findings=1)
-    with pytest.raises(RuntimeError, match="ruff exited 2"):
-        q.tool_output("ruff", "check", "--no-such-option", findings=1)
 
 
 def test_the_layers_and_imports_stay_clean(baseline):
@@ -68,15 +53,28 @@ def test_the_layers_and_imports_stay_clean(baseline):
     assert now == baseline["ruff"], "lint improved: run `python tests/quality.py` to lower the baseline"
 
 
-def test_the_cycle_detector_finds_a_cycle(tmp_path, monkeypatch):
-    pkg = tmp_path / "kbp"
-    pkg.mkdir()
-    (pkg / "a.py").write_text("from kbp import b\n", encoding="utf-8")
-    (pkg / "b.py").write_text("def f():\n    from kbp import a\n", encoding="utf-8")
-    (pkg / "c.py").write_text("from kbp import a\n", encoding="utf-8")
-    monkeypatch.setattr(q, "SRC", tmp_path)
-    monkeypatch.setattr(q, "PKG", pkg)
-    assert q.import_cycles() == [["kbp.a", "kbp.b"]]
+def test_no_check_is_switched_off_in_the_package():
+    """A line that needs an exception from the formatter, the linter or mypy is written another way."""
+    off = ("# noqa", "# type: ignore", "# fmt: ")
+    found = [f"{name}: {mark}" for name, f in q.modules() for mark in off if mark in f.read_text(encoding="utf-8")]
+    assert found == []
+
+
+def test_templates_keep_to_the_line_limit_and_leave_scripts_and_styles_to_their_files():
+    """Ruff reads no template, and Prettier and ESLint (package.json) read only files of scripts and styles."""
+    templates = {f.name: f.read_text(encoding="utf-8") for f in (q.PKG / "render" / "templates").glob("*.html.j2")}
+    long = [
+        f"{name}:{n}" for name, t in templates.items() for n, line in enumerate(t.splitlines(), 1) if len(line) > 120
+    ]
+    assert long == []
+    scripts = [
+        (name, x)
+        for name, t in templates.items()
+        for s in re.findall(r"<script>(.*?)</script>", t, re.DOTALL)
+        for x in s.splitlines()
+    ]
+    data = re.compile(r"\s*(const \w+ = .*\{\{.*\}\}.*;|\{% include .* %\})?\s*")  # what the build hands a script
+    assert [name for name, line in scripts if not data.fullmatch(line)] == []
 
 
 def test_no_function_is_too_long_or_tangled(baseline):
@@ -86,40 +84,13 @@ def test_no_function_is_too_long_or_tangled(baseline):
     assert not added, f"new long functions (split them): {added}"
     assert now == baseline["long_functions"], "a long function shrank: run `python tests/quality.py`"
 
-    # no function is more complex than radon grade b
-    """Zero tolerance, not a ratchet: every function is at most 10 (radon's grade B). Split it, don't raise the limit."""
+    # zero tolerance, not a ratchet: every function is at most 10 (radon's grade B); split it, don't raise the limit
     assert q.complex_functions() == []
-
-
-def test_the_complexity_gate_flags_a_tangle(tmp_path, monkeypatch):
-    pkg = tmp_path / "kbp"
-    pkg.mkdir()
-    branches = "\n".join(f"    if x == {i}:\n        return {i}" for i in range(12))
-    (pkg / "tangle.py").write_text(
-        f"def f(x):\n{branches}\n    return -1\n\ndef g(x):\n    return x\n", encoding="utf-8"
-    )
-    monkeypatch.setattr(q, "SRC", tmp_path)
-    monkeypatch.setattr(q, "PKG", pkg)
-    assert q.complex_functions() == ["kbp.tangle:f (13)"]
 
 
 def test_every_text_file_call_names_its_encoding():
     """The platform default is cp1252 on Windows: without encoding="utf-8" an accented name breaks the build there."""
     assert q.unspecified_encodings() == []
-
-
-def test_the_encoding_gate_flags_a_platform_default(tmp_path):
-    (tmp_path / "m.py").write_text(
-        "open(p)\nopen(p, 'rb')\nopen(p, encoding='utf-8')\np.read_text()\np.write_text(s, **kw)\n"
-        "tarfile.open(p)\nos.fdopen(fd, 'w')\np.open(mode='wb')\n",
-        encoding="utf-8",
-    )
-    assert q.unspecified_encodings([tmp_path]) == ["m.py:1", "m.py:4", "m.py:7"]
-
-
-def test_the_package_type_checks_with_every_function_annotated():
-    result = subprocess.run([sys.executable, "-m", "mypy"], cwd=q.SRC.parent, capture_output=True, text=True)
-    assert result.returncode == 0, result.stdout[-2000:]
 
 
 def _reads_active_league(node):

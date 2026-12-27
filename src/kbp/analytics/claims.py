@@ -132,8 +132,8 @@ def _find_winner(
     candidates = by_player.get(player_name)
     if not candidates:
         return None, None
-    nearest = (lambda p: abs(_dt_diff_seconds(p.get("dt"), miss_dt))) if miss_dt else (lambda p: 0.0)
-    best = min(candidates, key=nearest)  # no date to go by: min of equal keys is the first, the earliest
+    # with no date to go by, the first: the earliest
+    best = min(candidates, key=lambda p: abs(_dt_diff_seconds(p.get("dt"), miss_dt))) if miss_dt else candidates[0]
     return best.get("manager"), best.get("bid")
 
 

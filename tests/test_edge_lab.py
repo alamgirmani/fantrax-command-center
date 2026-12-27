@@ -6,21 +6,20 @@ import numpy as np
 import pytest
 
 from kbp import boards
-from kbp.analytics import edge_core, edge_form, edge_lab, form_model
-from kbp.analytics.form_data import weekly_rows
+from kbp.analytics import edge_core, edge_form, edge_lab
 
 
 def test_small_helpers():
     # dna view sums shares by verdict
     dna = [
-        {"cat": "G", "share": 0.1, "r": 0.05, "verdict": "noise"},
-        {"cat": "TkW", "share": 0.3, "r": 0.6, "verdict": "repeats"},
-        {"cat": "YC", "share": 0.05, "r": 0.2, "verdict": "partly"},
+        {"cat": "G", "share": 0.1, "r": 0.05, "verdict": "noise", "costs": False},
+        {"cat": "TkW", "share": 0.3, "r": 0.6, "verdict": "repeats", "costs": False},
+        {"cat": "YC", "share": 0.05, "r": 0.2, "verdict": "partly", "costs": True},
+        {"cat": "GAD", "share": 0.2, "r": 0.7, "verdict": "repeats", "costs": True},
     ]
     v = edge_lab._dna_view(dna)
-    assert v["luck_share"] == pytest.approx(0.1) and v["repeat_share"] == pytest.approx(0.3)
-    assert (v["goals_r"], v["yellow_r"]) == (0.05, 0.2)
-    assert [r["read"] for r in v["rows"]] == ["mostly luck", "repeats", "partly repeats"]
+    assert v["luck_share"] == pytest.approx(0.25) and v["repeat_share"] == pytest.approx(0.75)  # of what earns points
+    assert [r["read"] for r in v["rows"]] == ["mostly luck", "repeats", "partly repeats", "repeats"]
 
     # corr needs eight points and some spread
     xs = list(range(10))
@@ -41,29 +40,31 @@ def test_the_edge_boards_match_their_goldens(state, golden, board_data):
     golden("edge_form_gw9", board_data["edge_form"])
 
 
-def test_tuned_form_parameters_match_golden(state, golden):
-    """Vectorising tune() must not change which parameters win; this pins them."""
-    df = form_model.prepared(weekly_rows(state))
-    golden("form_tuned_gw9", form_model.tune(form_model.build_eval_frame(df, range(3, 9))))
+def test_the_rate_every_page_uses_beats_what_it_is_compared_with(board_data):
+    told = board_data["edge_form"]["windows"]
+    misses = {r["label"]: r["all"] for r in told["rows"]}
+    used = misses.pop("The player forecast's rate, which every page uses")
+    average = misses["Position average (ignore the player)"]
+    assert used < min(misses.values()) and told["vsBase"][0] == pytest.approx(average - used, abs=0.1)
 
 
-def test_predict_returns_the_position_average_for_a_player_with_no_games_and_no_prior(state):
-    df = form_model.prepared(weekly_rows(state))
-    f = form_model.features(df, 8)
-    base = form_model.base_levels(f)
-    one = f[f.pos == "M"].head(1).copy()
-    one["n"], one["n3"], one["prior"] = 0, 0, np.nan
-    pred = form_model.predict(one, base, {"M": {"K": 3, "lam": 0.0, "kappa": 0.25, "rho": 0.7}})
-    assert pred.iloc[0] == pytest.approx(base["M"]["tot"])
+def test_what_is_said_of_a_way_to_tell_the_next_game_follows_its_miss(board_data):
+    """The page once said for good that a season average is worse than ignoring the player, after it no longer was."""
+    base = 6.8
+    assert [edge_form._against(m, base) for m in (6.5, 6.75, 6.85, 7.1)] == [
+        "better than",
+        "about as well as",
+        "about as well as",
+        "worse than",
+    ]
+    told = board_data["edge_form"]["windows"]
+    misses = {r["label"]: r for r in told["rows"]}
+    average, raw = misses["Position average (ignore the player)"], misses["Season average, raw"]
+    assert told["raw"] == {"miss": raw["all"], "read": edge_form._against(raw["all"], average["all"])}
+    assert told["used"] == min(r["all"] for r in told["rows"]) and told["last3"] == misses["Last 3 games, raw"]["all"]
 
 
-def test_holdout_gains_are_consistent_with_the_form_windows_table(state):
-    """The Wire page quotes these gains; the Edge Lab table shows the same comparison per predictor."""
-    df = form_model.prepared(weekly_rows(state))
-    g = form_model.holdout_gains(df)
-    windows = edge_form.form_windows(state)
-    rows = {r["label"]: r["all"] for r in windows["rows"]}
-    base = rows["Position average (ignore the player)"]
-    current = rows["Current model (pre-season + games, repeatable vs event split)"]
-    assert g["vs_position_average"] == pytest.approx(base - current)
-    assert g["player_weeks"] == windows["n"]
+def test_what_takes_points_away_is_marked(state):
+    """That goals against repeat is no reason to want them."""
+    costs = {r["cat"]: r["costs"] for r in edge_lab.board(state)["dna"]["rows"]}
+    assert costs["GAD"] and costs["DIS"] and not costs["KP"] and not costs["G"]

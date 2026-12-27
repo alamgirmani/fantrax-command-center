@@ -11,8 +11,8 @@ towards the average club because a few games are mostly luck:
   goals of home side ~ Poisson(exp(level + home edge / 2 + attack(home) - defence(away)))
 
 The rest of the season is then played many times over, each time with strengths drawn from what the results allow. The
-method is tested on the weeks already played (`tested`), always from the weeks before them only. Shots on target and
-last season's goals were tried in the ratings and did not forecast better."""
+method is tested on the weeks already played (`tested`), always from the weeks before them only. Shots on target were
+tried in the ratings and did not forecast better; what a club was last season did (kbp.analytics.premier_past)."""
 
 import math
 from collections.abc import Mapping, Sequence
@@ -30,7 +30,9 @@ from kbp.records import Row, SeasonState
 PULL: Final = 0.25  # how far a club's attack or defence is thought to lie from the average, before any game
 HOME: Final = (0.25, 0.1)  # the home edge before any game, and how sure of it
 SIMS: Final = 10000
+SPLITS: Final = 100  # ways to halve the weeks that what repeats is averaged over
 SHARES: Final = (0.8, 0.5)  # how often a club's range, and the likely range inside it, should hold
+GOALS: Final = 1.4  # goals a side scores in a game, before any is played
 FIRST: Final = 5  # weeks of results before a forecast is worth testing
 LEFT: Final = 4  # weeks after a test's start that its points are counted over, at least
 MOST_GOALS: Final = 10
@@ -38,21 +40,60 @@ FORM: Final = 5  # games in a club's recent form
 TOP, BOTTOM = 4, 3  # places that reach the Champions League, and that go down
 STANDS_OUT: Final = 1.0  # spreads from the average that make a measure a strength or a weakness
 NAMES: Final = {
-    "ARS": "Arsenal", "AVL": "Aston Villa", "BHA": "Brighton", "BOU": "Bournemouth", "BRF": "Brentford", "BUR": "Burnley",
-    "CHE": "Chelsea", "COV": "Coventry", "CRY": "Crystal Palace", "EVE": "Everton", "FUL": "Fulham", "HUL": "Hull",
-    "IPS": "Ipswich", "LEE": "Leeds", "LEI": "Leicester", "LIV": "Liverpool", "MCI": "Man City", "MUN": "Man United",
-    "NEW": "Newcastle", "NOT": "Nottm Forest", "SOU": "Southampton", "SUN": "Sunderland", "TOT": "Tottenham",
-    "WHU": "West Ham", "WOL": "Wolves",
-}  # fmt: skip
+    "ARS": "Arsenal",
+    "AVL": "Aston Villa",
+    "BHA": "Brighton",
+    "BOU": "Bournemouth",
+    "BRF": "Brentford",
+    "BUR": "Burnley",
+    "CHE": "Chelsea",
+    "COV": "Coventry",
+    "CRY": "Crystal Palace",
+    "EVE": "Everton",
+    "FUL": "Fulham",
+    "HUL": "Hull",
+    "IPS": "Ipswich",
+    "LEE": "Leeds",
+    "LEI": "Leicester",
+    "LIV": "Liverpool",
+    "MCI": "Man City",
+    "MUN": "Man United",
+    "NEW": "Newcastle",
+    "NOT": "Nottm Forest",
+    "SOU": "Southampton",
+    "SUN": "Sunderland",
+    "TOT": "Tottenham",
+    "WHU": "West Ham",
+    "WOL": "Wolves",
+}
 MEASURES: Final = (  # key, name, whether more is better
-    ("goals", "Goals scored", True), ("conceded", "Goals conceded", False),
-    ("created", "Chances created", True), ("shots", "Shots on target", True), ("faced", "Shots on target faced", False),
-    ("finishing", "Goals per shot on target", True), ("stopping", "Conceded per shot faced", False),
+    ("goals", "Goals scored", True),
+    ("conceded", "Goals conceded", False),
+    ("created", "Chances created", True),
+    ("shots", "Shots on target", True),
+    ("faced", "Shots on target faced", False),
+    ("finishing", "Goals per shot on target", True),
+    ("stopping", "Conceded per shot faced", False),
     ("aerials", "Aerials won", True),
-)  # fmt: skip
+)
 
 
-def _pair(goals: Mapping[str, int], own: Mapping[str, int], let_in: Mapping[str, int], met: set[frozenset[str]]) -> list[tuple[str, str]] | None:  # fmt: skip
+@dataclass(frozen=True)
+class Start:
+    """What is thought of each club before a game is played: its `attack` and `defence` (0 for an average club, and for
+    any not named), and how far off that may be (`pull`)."""
+
+    attack: Mapping[str, float]
+    defence: Mapping[str, float]
+    pull: float
+
+
+LEVEL: Final = Start({}, {}, PULL)  # nothing known: every club is average
+
+
+def _pair(
+    goals: Mapping[str, int], own: Mapping[str, int], let_in: Mapping[str, int], met: set[frozenset[str]]
+) -> list[tuple[str, str]] | None:
     """The one set of pairings of a round that fits its scorelines and repeats no earlier meeting, or None."""
     found: list[list[tuple[str, str]]] = []
 
@@ -90,7 +131,8 @@ def matches(df: pd.DataFrame, fx: Fixtures) -> list[Row]:
 
 
 def _design(games: Sequence[Row], clubs: Sequence[str]) -> tuple[np.ndarray, np.ndarray]:
-    """One row per side per game (home sides first): [level, home edge, attacks..., defences...], and the goals scored."""
+    """One row per side per game (home sides first): [level, home edge, attacks..., defences...], and the goals
+    scored."""
     at, n = {c: i for i, c in enumerate(clubs)}, len(clubs)
     x = np.zeros((2 * len(games), 2 + 2 * n))
     for k, g in enumerate(games):
@@ -100,12 +142,13 @@ def _design(games: Sequence[Row], clubs: Sequence[str]) -> tuple[np.ndarray, np.
     return x, np.array([g.get("hg", 0) for g in games] + [g.get("ag", 0) for g in games], float)
 
 
-def fit(games: Sequence[Row], clubs: Sequence[str]) -> tuple[np.ndarray, np.ndarray]:
-    """The most likely [level, home edge, attacks, defences] given the results, and how uncertain they are (covariance)."""
+def fit(games: Sequence[Row], clubs: Sequence[str], start: Start = LEVEL) -> tuple[np.ndarray, np.ndarray]:
+    """The most likely [level, home edge, attacks, defences] given the results and what was thought at the `start`, and
+    how uncertain they are (covariance)."""
     x, goals = _design(games, clubs)
-    middle = np.zeros(x.shape[1])
-    middle[:2] = np.log(max(goals.mean(), 0.1)), HOME[0]
-    tight = np.diag([1.0, HOME[1] ** -2, *[PULL**-2] * (2 * len(clubs))])
+    said = [side.get(c, 0.0) for side in (start.attack, start.defence) for c in clubs]
+    middle = np.array([np.log(max(goals.mean(), 0.1) if len(goals) else GOALS), HOME[0], *said])
+    tight = np.diag([1.0, HOME[1] ** -2, *[start.pull**-2] * (2 * len(clubs))])
     now = middle.copy()
     for _ in range(50):
         rate = np.exp(x @ now)
@@ -151,7 +194,7 @@ def gained(hg: np.ndarray, ag: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.where(hg > ag, 3, hg == ag), np.where(ag > hg, 3, hg == ag)
 
 
-def _tally(games: Sequence[Row], clubs: Sequence[str]) -> dict[str, Row]:
+def tally(games: Sequence[Row], clubs: Sequence[str]) -> dict[str, Row]:
     """The table as it stands: each club's record, and its results in order."""
     out: dict[str, Row] = {
         c: {"played": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "pts": 0, "run": []} for c in clubs
@@ -192,17 +235,30 @@ def placed(merits: np.ndarray) -> np.ndarray:
     return places
 
 
-def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0, left: Sequence[Row] | None = None) -> Seasons:  # fmt: skip
-    """The games still to come (or `left`), played `sims` times from the ratings, each time with ratings the results allow."""
-    rng, (middle, spread) = np.random.default_rng(seed), fit(games, clubs)
-    left, now = to_come(games, clubs) if left is None else left, _tally(games, clubs)
+def _so_far(now: Mapping[str, Row], clubs: Sequence[str], sims: int) -> list[np.ndarray]:
+    """[points, goal difference, goals scored] of every club as they stand, once for each season to be played."""
+    each = [(now[c]["pts"], now[c]["gf"] - now[c]["ga"], now[c]["gf"]) for c in clubs]
+    return [np.tile(np.array(column, float), (sims, 1)) for column in zip(*each, strict=True)]
+
+
+def seasons(
+    games: Sequence[Row],
+    clubs: Sequence[str],
+    sims: int,
+    seed: int = 0,
+    left: Sequence[Row] | None = None,
+    start: Start = LEVEL,
+) -> Seasons:
+    """The games still to come (or `left`), played `sims` times from the ratings, each time with ratings the results
+    allow."""
+    rng, (middle, spread) = np.random.default_rng(seed), fit(games, clubs, start)
+    left, now = to_come(games, clubs) if left is None else left, tally(games, clubs)
     # Cholesky, not the default SVD: its factor is unique, so the same seed draws the same seasons on every machine
     drawn = rng.multivariate_normal(middle, spread, sims, method="cholesky")
     rates = np.exp(drawn @ _design(left, clubs)[0].T)
     goals = rng.poisson(rates)
     hg, ag = goals[:, : len(left)], goals[:, len(left) :]
-    points, diff, scored = (np.tile([float(f(now[c])) for c in clubs], (sims, 1))
-                            for f in (lambda r: r["pts"], lambda r: r["gf"] - r["ga"], lambda r: r["gf"]))  # fmt: skip
+    points, diff, scored = _so_far(now, clubs, sims)
     ph, pa = gained(hg, ag)
     for i, club in enumerate(clubs):
         home, away = ([g[k] == club for g in left] for k in ("home", "away"))
@@ -210,15 +266,20 @@ def seasons(games: Sequence[Row], clubs: Sequence[str], sims: int, seed: int = 0
         diff[:, i] += (hg - ag)[:, home].sum(1) + (ag - hg)[:, away].sum(1)
         scored[:, i] += hg[:, home].sum(1) + ag[:, away].sum(1)
     return Seasons(
-        sides=[(clubs.index(g["home"]), clubs.index(g["away"])) for g in left], home=hg, away=ag,
-        home_rate=rates[:, : len(left)], away_rate=rates[:, len(left) :], now=np.array([float(now[c]["pts"]) for c in clubs]),
-        points=points, merits=merit(points, diff, scored) + rng.random(points.shape) / 2,
-    )  # fmt: skip
+        sides=[(clubs.index(g["home"]), clubs.index(g["away"])) for g in left],
+        home=hg,
+        away=ag,
+        home_rate=rates[:, : len(left)],
+        away_rate=rates[:, len(left) :],
+        now=np.array([float(now[c]["pts"]) for c in clubs]),
+        points=points,
+        merits=merit(points, diff, scored) + rng.random(points.shape) / 2,
+    )
 
 
 def narrowest(points: np.ndarray, share: float) -> tuple[float, float]:
-    """The narrowest range that holds at least `share` of the seasons. Points are whole, so the usual percentiles take in
-    more seasons than they say; of several as narrow, the middle one."""
+    """The narrowest range that holds at least `share` of the seasons. Points are whole, so the usual percentiles take
+    in more seasons than they say; of several as narrow, the middle one."""
     told = np.sort(points)
     held = math.ceil(share * len(told))
     wide = told[held - 1 :] - told[: len(told) - held + 1]
@@ -238,14 +299,22 @@ def _faced(games: Sequence[Row], shots: Mapping[tuple[str, int], float]) -> dict
 
 def measures(df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str]) -> dict[str, dict[str, float]]:
     """{measure: {club: a game's average}} over `games`."""
-    tally = _tally(games, clubs)
+    record = tally(games, clubs)
     sums = df[df.gw.isin({g["gw"] for g in games})].groupby(["team", "gw"])[["KP", "SOT", "AER"]].sum()
     faced, own = _faced(games, sums.SOT.to_dict()), sums.groupby("team").sum()
     out: dict[str, dict[str, float]] = {key: {} for key, _, _ in MEASURES}
-    for c, r in tally.items():
+    for c, r in record.items():
         n, m = max(r["played"], 1), own.loc[c]
-        values = (r["gf"] / n, r["ga"] / n, m.KP / n, m.SOT / n, faced.get(c, 0.0) / n, r["gf"] / max(m.SOT, 1),
-                  r["ga"] / max(faced.get(c, 0.0), 1), m.AER / n)  # fmt: skip
+        values = (
+            r["gf"] / n,
+            r["ga"] / n,
+            m.KP / n,
+            m.SOT / n,
+            faced.get(c, 0.0) / n,
+            r["gf"] / max(m.SOT, 1),
+            r["ga"] / max(faced.get(c, 0.0), 1),
+            m.AER / n,
+        )
         for key, v in zip(out, values, strict=True):
             out[key][c] = float(v)
     return out
@@ -258,16 +327,26 @@ def _scores(values: Mapping[str, float], better: bool) -> dict[str, float]:
     return {c: (x - float(v.mean())) / spread * (1 if better else -1) for c, x in values.items()}
 
 
+def _alike(one: Mapping[str, float], two: Mapping[str, float], clubs: Sequence[str]) -> float:
+    """The correlation of two halves, 0 where either has nothing to tell the clubs apart."""
+    a, b = (np.array([half[c] for c in clubs]) for half in (one, two))
+    return float(np.corrcoef(a, b)[0, 1]) if a.std() and b.std() else 0.0
+
+
 def _profile(
     df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str]
 ) -> tuple[list[Row], dict[str, dict[str, float]]]:
-    """Each measure with how well its odd weeks tell its even ones, and {measure: {club: score}}."""
-    whole = measures(df, games, clubs)
-    halves = [measures(df, [g for g in games if g["gw"] % 2 == k], clubs) for k in (1, 0)]
+    """Each measure with how well half of the weeks tells the other half, on average over SPLITS ways to halve them (one
+    way alone can say almost anything), and {measure: {club: score}}."""
+    whole, weeks = measures(df, games, clubs), sorted({g["gw"] for g in games})
+    rng, halves = np.random.default_rng(1), []
+    for _ in range(SPLITS):
+        first = set(rng.permutation(weeks)[: len(weeks) // 2].tolist())
+        halves.append([measures(df, [g for g in games if (g["gw"] in first) is k], clubs) for k in (True, False)])
     listed, scores = [], {}
     for key, name, better in MEASURES:
-        one, two = (np.array([h[key][c] for c in whole[key]]) for h in halves)
-        listed.append({"key": key, "name": name, "repeats": float(np.corrcoef(one, two)[0, 1])})
+        alike = [_alike(one[key], two[key], clubs) for one, two in halves]
+        listed.append({"key": key, "name": name, "repeats": float(np.mean(alike))})
         scores[key] = _scores(whole[key], better)
     return listed, scores
 
@@ -278,97 +357,138 @@ def _off(chance: Sequence[float], how: int) -> float:
     return float(((np.cumsum(chance) - came) ** 2).sum() / 2)
 
 
-def _how(g: Row) -> int:
+def how(g: Row) -> int:
+    """How a game ended: 0 a home win, 1 a draw, 2 an away win."""
     return 0 if g["hg"] > g["ag"] else 1 if g["hg"] == g["ag"] else 2
 
 
 def _base(before: Sequence[Row]) -> np.ndarray:
     """How often home wins, draws and away wins have come so far, starting from ten games' worth of the usual."""
-    seen = np.bincount([_how(g) for g in before], minlength=3) + np.array([4.4, 2.4, 3.2])
+    seen = np.bincount([how(g) for g in before], minlength=3) + np.array([4.4, 2.4, 3.2])
     return seen / seen.sum()
 
 
-def _points_test(games: Sequence[Row], clubs: Sequence[str], start: int, last: int) -> list[list[float]]:
-    """Squared misses, club by club, on the points won after `start`: ours, today's pace kept up, and everybody level."""
-    before, after = [g for g in games if g["gw"] <= start], [g for g in games if g["gw"] > start]
+def _points_test(games: Sequence[Row], clubs: Sequence[str], since: int, last: int, start: Start) -> list[list[float]]:
+    """Squared misses, club by club, on the points won after week `since`: ours, today's pace kept up, and everybody
+    level."""
+    before, after = [g for g in games if g["gw"] <= since], [g for g in games if g["gw"] > since]
     said = dict.fromkeys(clubs, 0.0)
-    for g, (h, a) in zip(after, expected(after, clubs, fit(before, clubs)[0]), strict=True):
+    for g, (h, a) in zip(after, expected(after, clubs, fit(before, clubs, start)[0]), strict=True):
         win, draw, loss = chances(h, a)
         said[g["home"]] += 3 * win + draw
         said[g["away"]] += 3 * loss + draw
-    won, now = _tally(after, clubs), _tally(before, clubs)
+    won, now = tally(after, clubs), tally(before, clubs)
     level = float(np.mean([r["pts"] for r in won.values()]))
-    pace = {c: now[c]["pts"] / start * (last - start) for c in clubs}
+    pace = {c: now[c]["pts"] / since * (last - since) for c in clubs}
     return [[(v - won[c]["pts"]) ** 2 for v in (said[c], pace[c], level)] for c in clubs]
 
 
-def _ranges_test(games: Sequence[Row], clubs: Sequence[str], start: int) -> list[list[bool]]:
-    """Club by club, whether the points won since `start` fell in each range of SHARES told then."""
-    before, after = [g for g in games if g["gw"] <= start], [g for g in games if g["gw"] > start]
-    played, now = seasons(before, clubs, SIMS // 5, left=after), _tally(games, clubs)
+def _ranges_test(games: Sequence[Row], clubs: Sequence[str], since: int, start: Start) -> list[list[bool]]:
+    """Club by club, whether the points won after week `since` fell in each range of SHARES told then."""
+    before, after = [g for g in games if g["gw"] <= since], [g for g in games if g["gw"] > since]
+    played, now = seasons(before, clubs, SIMS // 5, left=after, start=start), tally(games, clubs)
     told = [[narrowest(played.points[:, i], share) for share in SHARES] for i in range(len(clubs))]
     return [[low <= now[c]["pts"] <= high for low, high in told[i]] for i, c in enumerate(clubs)]
 
 
-def _week_test(games: Sequence[Row], clubs: Sequence[str], gw: int) -> list[Row]:
+def _week_test(games: Sequence[Row], clubs: Sequence[str], gw: int, start: Start) -> list[Row]:
     """One week's games forecast from the weeks before it: how far off we were, and how far the base rates."""
     before, week = [g for g in games if g["gw"] < gw], [g for g in games if g["gw"] == gw]
     base, rows = _base(before).tolist(), []
-    for g, (h, a) in zip(week, expected(week, clubs, fit(before, clubs)[0]), strict=True):
-        said, how = chances(h, a), _how(g)
-        rows.append({"ours": _off(said, how), "base": _off(base, how), "said": max(said), "right": int(np.argmax(said)) == how})  # fmt: skip
+    for g, (h, a) in zip(week, expected(week, clubs, fit(before, clubs, start)[0]), strict=True):
+        said, end = chances(h, a), how(g)
+        rows.append(
+            {"ours": _off(said, end), "base": _off(base, end), "said": max(said), "right": int(np.argmax(said)) == end}
+        )
     return rows
 
 
-def tested(games: Sequence[Row], clubs: Sequence[str]) -> Row | None:
+def tested(games: Sequence[Row], clubs: Sequence[str], start: Start = LEVEL) -> Row | None:
     """Every week from FIRST on, forecast from the weeks before it only. None before there is enough to test."""
     last = max(g["gw"] for g in games)
-    rows = [r for gw in range(FIRST, last + 1) for r in _week_test(games, clubs, gw)]
+    rows = [r for gw in range(FIRST, last + 1) for r in _week_test(games, clubs, gw, start)]
     if last < FIRST + LEFT:
         return None
-    misses = np.concatenate([_points_test(games, clubs, gw, last) for gw in range(FIRST, last - LEFT + 1)])
-    held = np.concatenate([_ranges_test(games, clubs, gw) for gw in range(FIRST, last - LEFT + 1)]).mean(axis=0)
+    misses = np.concatenate([_points_test(games, clubs, gw, last, start) for gw in range(FIRST, last - LEFT + 1)])
+    held = np.concatenate([_ranges_test(games, clubs, gw, start) for gw in range(FIRST, last - LEFT + 1)]).mean(axis=0)
     average = {k: float(np.mean([r[k] for r in rows])) for k in ("ours", "base", "said", "right")}
     gain = np.array([r["base"] - r["ours"] for r in rows])
     points = dict(zip(("ours", "pace", "level"), np.sqrt(np.mean(misses, axis=0)).tolist(), strict=True))
-    return {"games": len(rows), "from": FIRST, **average, "gain": float(gain.mean()),
-            "unsure": float(gain.std() / len(gain) ** 0.5), "points": points, "inside": float(held[0]), "half": float(held[1])}  # fmt: skip
+    return {
+        "games": len(rows),
+        "from": FIRST,
+        **average,
+        "gain": float(gain.mean()),
+        "unsure": float(gain.std() / len(gain) ** 0.5),
+        "points": points,
+        "inside": float(held[0]),
+        "half": float(held[1]),
+    }
 
 
-def _called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
-    """Each game with the chance of every result, the likeliest one (`pick`: 0 home, 1 draw, 2 away), the likeliest score
-    if that comes true, and the chance of each side keeping a clean sheet. The surest first."""
+def called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
+    """Each game with the chance of every result, the likeliest one (`pick`: 0 home, 1 draw, 2 away), the likeliest
+    score if that comes true, and the chance of each side keeping a clean sheet. The surest first."""
     out = []
     for g, (h, a) in zip(games, expected(games, clubs, strengths) if games else [], strict=True):
         said = chances(h, a)
         pick = int(np.argmax(said))
-        out.append({"home": g["home"], "away": g["away"], **dict(zip(("win", "draw", "loss"), said, strict=True)), "pick": pick, "score": likeliest(h, a, pick),
-                    "home_goals": float(h), "away_goals": float(a), "home_sheet": float(np.exp(-a)), "away_sheet": float(np.exp(-h))})  # fmt: skip
+        out.append(
+            {
+                "home": g["home"],
+                "away": g["away"],
+                **dict(zip(("win", "draw", "loss"), said, strict=True)),
+                "pick": pick,
+                "score": likeliest(h, a, pick),
+                "home_goals": float(h),
+                "away_goals": float(a),
+                "home_sheet": float(np.exp(-a)),
+                "away_sheet": float(np.exp(-h)),
+            }
+        )
     return sorted(out, key=lambda r: -max(r["win"], r["draw"], r["loss"]))
 
 
 def _coming(week: Mapping[str, tuple[str, str]], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
-    """The next round's games as `_called`."""
-    return _called([{"home": c, "away": opp, "neutral": False} for c, (opp, where) in week.items() if where == "H"], clubs, strengths)  # fmt: skip
+    """The next round's games as `called`."""
+    return called(
+        [{"home": c, "away": opp, "neutral": False} for c, (opp, where) in week.items() if where == "H"],
+        clubs,
+        strengths,
+    )
 
 
-def _last_round(games: Sequence[Row], clubs: Sequence[str], sims: int) -> Row:
+def _last_round(games: Sequence[Row], clubs: Sequence[str], sims: int, start: Start) -> Row:
     """The latest round as it was called from the weeks before it, with what came (`hg`, `ag`, `right`), and how the
     seasons played out from there: {club: expected points and the chances of `_ends`}."""
     last = max(g["gw"] for g in games)
     before, week = [g for g in games if g["gw"] < last], [g for g in games if g["gw"] == last]
     came = {(g["home"], g["away"]): g for g in week}
-    rows = [{**r, "hg": g["hg"], "ag": g["ag"], "right": _how(g) == r["pick"]}
-            for r in _called(week, clubs, fit(before, clubs)[0]) for g in [came[r["home"], r["away"]]]]  # fmt: skip
-    return {"gw": last, "games": rows, "right": sum(r["right"] for r in rows), "ends": _ends(seasons(before, clubs, sims), clubs)}  # fmt: skip
+    rows = [
+        {**r, "hg": g["hg"], "ag": g["ag"], "right": how(g) == r["pick"]}
+        for r in called(week, clubs, fit(before, clubs, start)[0])
+        for g in [came[r["home"], r["away"]]]
+    ]
+    return {
+        "gw": last,
+        "games": rows,
+        "right": sum(r["right"] for r in rows),
+        "ends": _ends(seasons(before, clubs, sims, start=start), clubs),
+    }
 
 
 def _ends(played: Seasons, clubs: Sequence[str]) -> dict[str, dict[str, float]]:
     """{club: its average final points, and its chances of the title, of a place at the top and of going down}."""
     places = placed(played.merits)
-    return {c: {"expected": float(played.points[:, i].mean()), "champion": float((places[:, i] == 1).mean()),
-                "top": float((places[:, i] <= TOP).mean()), "down": float((places[:, i] > len(clubs) - BOTTOM).mean())}
-            for i, c in enumerate(clubs)}  # fmt: skip
+    return {
+        c: {
+            "expected": float(played.points[:, i].mean()),
+            "champion": float((places[:, i] == 1).mean()),
+            "top": float((places[:, i] <= TOP).mean()),
+            "down": float((places[:, i] > len(clubs) - BOTTOM).mean()),
+        }
+        for i, c in enumerate(clubs)
+    }
 
 
 def _stand_outs(scores: Mapping[str, Mapping[str, float]], club: str, sign: int) -> list[str]:
@@ -377,25 +497,44 @@ def _stand_outs(scores: Mapping[str, Mapping[str, float]], club: str, sign: int)
     return [name for name in sorted(mine, key=lambda k: -mine[k]) if mine[name] >= STANDS_OUT]
 
 
-def _table(games: Sequence[Row], clubs: Sequence[str], scores: Mapping[str, Mapping[str, float]], played: Seasons,
-           earlier: Mapping[str, Mapping[str, float]]) -> list[Row]:  # fmt: skip
-    """A row per club, in the order they are likely to finish, with how far its forecast has `moved` since the `earlier` one."""
-    now, (strengths, _) = _tally(games, clubs), fit(games, clubs)
+def _table(
+    games: Sequence[Row],
+    clubs: Sequence[str],
+    scores: Mapping[str, Mapping[str, float]],
+    played: Seasons,
+    earlier: Mapping[str, Mapping[str, float]],
+    start: Start,
+) -> list[Row]:
+    """A row per club, in the order they are likely to finish, with how far its forecast has `moved` since the `earlier`
+    one."""
+    now, (strengths, _) = tally(games, clubs), fit(games, clubs, start)
     order = sorted(clubs, key=lambda c: (-now[c]["pts"], now[c]["ga"] - now[c]["gf"], -now[c]["gf"]))
     points, ends = played.points, _ends(played, clubs)
     attack, defence = strengths[2 : 2 + len(clubs)], strengths[2 + len(clubs) :]
     rows = []
     for i, c in enumerate(clubs):
         (low, high), (likely_low, likely_high) = (narrowest(points[:, i], share) for share in SHARES)
-        rows.append({
-            "club": c, "name": NAMES.get(c, c), **{k: v for k, v in now[c].items() if k != "run"},
-            "gd": now[c]["gf"] - now[c]["ga"], "place": order.index(c) + 1, "form": now[c]["run"][-FORM:],
-            "attack": float(np.exp(strengths[0] + attack[i] - defence.mean())),
-            "defence": float(np.exp(strengths[0] + attack.mean() - defence[i])),
-            **ends[c], "low": low, "high": high, "likely_low": likely_low, "likely_high": likely_high, "moved": {k: v - earlier[c][k] for k, v in ends[c].items()},
-            "good": _stand_outs(scores, c, 1), "bad": _stand_outs(scores, c, -1),
-            "scores": {key: scores[key][c] for key, _, _ in MEASURES},
-        })  # fmt: skip
+        rows.append(
+            {
+                "club": c,
+                "name": NAMES.get(c, c),
+                **{k: v for k, v in now[c].items() if k != "run"},
+                "gd": now[c]["gf"] - now[c]["ga"],
+                "place": order.index(c) + 1,
+                "form": now[c]["run"][-FORM:],
+                "attack": float(np.exp(strengths[0] + attack[i] - defence.mean())),
+                "defence": float(np.exp(strengths[0] + attack.mean() - defence[i])),
+                **ends[c],
+                "low": low,
+                "high": high,
+                "likely_low": likely_low,
+                "likely_high": likely_high,
+                "moved": {k: v - earlier[c][k] for k, v in ends[c].items()},
+                "good": _stand_outs(scores, c, 1),
+                "bad": _stand_outs(scores, c, -1),
+                "scores": {key: scores[key][c] for key, _, _ in MEASURES},
+            }
+        )
     return sorted(rows, key=lambda r: -r["expected"])
 
 
@@ -407,15 +546,32 @@ def rebuilt(state: SeasonState) -> tuple[pd.DataFrame, Fixtures, list[Row], list
     return (df, fx, games, sorted({c for g in games for c in (g["home"], g["away"])})) if enough else None
 
 
-def board(df: pd.DataFrame, fx: Fixtures, games: Sequence[Row], clubs: Sequence[str], played: Seasons) -> Row:
-    """The table, the forecast from the seasons `played`, and its test."""
+def board(
+    df: pd.DataFrame,
+    fx: Fixtures,
+    games: Sequence[Row],
+    clubs: Sequence[str],
+    played: Seasons,
+    start: Start = LEVEL,
+) -> Row:
+    """The table, the forecast from the seasons `played` (from the same `start`), and its test."""
     last = int(df.gw.max())
     listed, scores = _profile(df, games, clubs)
-    before = _last_round(games, clubs, len(played.points))
-    record: dict[str, Any] = {"through": last, "sims": len(played.points), "games": len(games), "top": TOP, "bottom": BOTTOM}  # fmt: skip
+    before = _last_round(games, clubs, len(played.points), start)
+    record: dict[str, Any] = {
+        "through": last,
+        "sims": len(played.points),
+        "games": len(games),
+        "top": TOP,
+        "bottom": BOTTOM,
+    }
     return {
-        **record, "missing": sorted(set(range(1, last + 1)) - {g["gw"] for g in games}),
-        "filled": sorted({g["gw"] for g in games if g["neutral"]}), "table": _table(games, clubs, scores, played, before.pop("ends")),
-        "measures": listed, "next": _coming(fx.get(last + 1, {}), clubs, fit(games, clubs)[0]), "tested": tested(games, clubs),
+        **record,
+        "missing": sorted(set(range(1, last + 1)) - {g["gw"] for g in games}),
+        "filled": sorted({g["gw"] for g in games if g["neutral"]}),
+        "table": _table(games, clubs, scores, played, before.pop("ends"), start),
+        "measures": listed,
+        "next": _coming(fx.get(last + 1, {}), clubs, fit(games, clubs, start)[0]),
+        "tested": tested(games, clubs, start),
         "called": before,
-    }  # fmt: skip
+    }

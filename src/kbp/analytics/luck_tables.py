@@ -117,9 +117,18 @@ def _table_rows(results: Results, scores: Scores, allplay: Results) -> list[Row]
             pts[mgr] - share[mgr] * WIN_POINTS * played
         )  # table points minus what all-play predicts for this many games
         rows.append(
-            {"manager": mgr, "played": played, "w": w, "d": d, "l": lost, "pts": int(pts[mgr]), "pf": round(pf[mgr], 2),
-             "rank": rank[mgr], "luckPts": round(luck, 2)}
-        )  # fmt: skip
+            {
+                "manager": mgr,
+                "played": played,
+                "w": w,
+                "d": d,
+                "l": lost,
+                "pts": int(pts[mgr]),
+                "pf": round(pf[mgr], 2),
+                "rank": rank[mgr],
+                "luckPts": round(luck, 2),
+            }
+        )
     return sorted(rows, key=lambda r: r["rank"])
 
 

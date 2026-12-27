@@ -1,19 +1,114 @@
 {% from "waiting.html.j2" import waiting %}
+{% from "viewer.html.j2" import choose %}
 {% if board %}
+<style>
+{% include "wire_board.css" %}
+</style>
 <div class="card">
   <h2>Wire board &mdash; best unowned players by expected points</h2>
-  <p class="card-sub">{% if board.best_add %}Best single add for {{ board.team }}: <b>{{ board.best_add.name }}</b> ({{ board.best_add.pos }}, {{ 'waivers' if board.best_add.pool == 'WW' else 'free agent' }}), worth <b>{{ board.best_add.lift | signed1 }} expected points a week</b> on top of your best XI. Holds, not drops: injured or returning players are valued at what they score when fit, since the bench holds 7. Drop room is only healthy bench players (2+ of the last 3 games) with the lowest fit value: {% for p in board.drop_room %}{{ p.name }} ({{ p.expected_if_plays | f1 }} when fit){{ ', ' if not loop.last }}{% endfor %}.{% else %}Nobody unowned would lift your best XI by a tenth of a point a week or more.{% endif %}</p>
-  <p class="card-sub">Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points = expected FP/G if he plays &times; chance he plays. The first blends the pre-season model with the games so far: a player&rsquo;s own record counts n/(n+K) (K 2&ndash;3), repeatable points (tackles, key passes, clearances, aerials, interceptions, shots on target) at full weight, goals/assists/clean sheets at 25&ndash;60%, and the pre-season prior fades as games accumulate (trusted least for defenders, whose pre-season numbers barely matched results). Chance he plays = how often players with that many appearances in the last three weeks played the next one ({% for c in board.play_chance %}{{ c.appearances }}: {{ c.p | pct0 }}{{ ', ' if not loop.last }}{% endfor %}). Keepers are not ranked: nothing predicted a keeper&rsquo;s next week better than the keeper average. {% if board.holdout %}Out-of-sample on GW{{ board.holdout.first_gw }}&ndash;{{ board.holdout.last_gw }} this beats the position average by {{ board.holdout.vs_position_average | f2 }} RMSE and the old pre-season blend by {{ board.holdout.vs_old_blend | f2 }}.{% endif %} Lift assumes at most {{ board.max_per_position.D }} D, {{ board.max_per_position.M }} M, {{ board.max_per_position.F }} F. Wire status as of {{ board.wire_date }}, lineup {{ board.lineup_gw }} lock.</p>
-  {{ bars((board.tables.D + board.tables.M + board.tables.F) | sort(attribute="expected", reverse=true) | batch(12) | first | default([]), "name", "expected", "The best twelve on the wire, expected points next gameweek") }}
+  {% set tags = {} %}{% if pf %}{% for p in pf.less %}{% set _ = tags.update({p: ["less"]}) %}{% endfor %}{% for r in
+    pf.players %}{% set _ = tags.update({r.pid: r.labels}) %}{% endfor %}{% endif %}
+  {% macro labels(pid) %}{% for k in tags.get(pid, []) %} <span class="player-label label-{{ k }}"
+    title="{{ pf.labels[k].says }}">{{ pf.labels[k].name }}</span>{% endfor %}{% endmacro %}
+  {% set looks = {"pick up": "right", "one to keep": "doubt", "next week only": "warning"} %}
+  {% macro due(iso) %}<span class="bl-due" data-deadline="{{ iso }}">{{ iso | when }}</span>{% endmacro %}
+  {% macro gains(p) %}{% if p.gain.next is not none %}{{ p.gain.next | signed1 }} in {{ board.lineup_gw }},
+    {{ p.gain.later | signed1 }} a week after{% else %}{{ p.gain.later | signed1 }} a week from
+    {{ board.after_gw }}{% endif %}{% endmacro %}
+  {% set ways = {"waivers": "waiver claim", "bid": "free agent, by bid", "free": "free, until his lineup locks"} %}
+  {% macro verdict(pid, picks) %}{% set p = picks | row_with("pid", pid) %}{% if p %} <span
+    class="lv lv-{{ looks[p.verdict] }}">{{ p.verdict | capitalize }}</span>{% endif %}{% endmacro %}
+{# The pick for one manager and the tables, with what each player would add to that manager's eleven. #}
+  {% macro listed(manager, picks) %}
+  {% if manager %}
+  {% if picks %}
+  {% set top = picks[0] %}
+  <div class="wire-pick">
+    <div class="wire-line"><span class="lv lv-{{ looks[top.verdict] }}">{{ top.verdict | capitalize }}</span>
+      <b class="wire-name">{{ top.name }}</b> <span class="muted">{{ top.pos }}
+      {{ top.team }}</span>{{ labels(top.pid) }}</div>
+    {% if top.drop %}<div class="wire-line"><span class="lv lv-risk">Drop</span> <b>{{ top.drop.name }}</b>
+      <span class="muted">{{ top.drop.pos }}, {{ top.drop.later | f1 }} a week from here against
+      {{ top.later | f1 }}</span></div>{% endif %}
+    <div class="wire-line"><span class="lv lv-note">By</span> <b>{{ due(top.by) }}</b>
+      <span class="muted">{{ ways[top.how] }}{% if top.gain.next is none %}: too late for
+      {{ board.lineup_gw }}, he counts from {{ board.after_gw }}{% endif %}</span></div>
+    <div class="wire-gains">{% if top.gain.next is not none %}<div><b>{{ top.gain.next | signed1 }}</b>points in
+      {{ board.lineup_gw }}</div>{% endif %}<div><b>{{ top.gain.later | signed1 }}</b>a week, rest of season</div></div>
+  </div>
+  {% if picks | length > 1 %}
+  <p style="font-size:14px;line-height:1.9;margin:8px 0 10px;">
+    <b>Or instead:</b>{% for p in picks[1:] %} <span class="lv lv-{{ looks[p.verdict] }}">{{ p.verdict |
+    capitalize }}</span> <b>{{ p.name }}</b> <span class="muted">{{ p.pos }} {{ p.team }}</span>{{ labels(p.pid) }}
+    {{ gains(p) }}, by {{ due(p.by) }}{{ ";" if not loop.last else "." }}{% endfor %}</p>
+  {% endif %}
+  {% else %}
+  <p style="font-size:15px;margin:4px 0 10px;"><span class="lv lv-note">Stand pat</span> Nobody free would lift your
+    best eleven by a tenth of a point a week, in time for {{ board.lineup_gw }} or over the rest of the season.</p>
+  {% endif %}
+  {% else %}
+  {{ choose("to see whom to pick up, whom to drop for him and what each player would add to your eleven") }}
+  {% endif %}
   {% for pos, title in [('D', 'Defenders'), ('M', 'Midfielders'), ('F', 'Forwards')] %}
   <h3 style="font-size:13px;margin:12px 0 4px;">{{ title }}</h3>
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Club</th><th>Wire</th><th class="num">GP</th><th class="num">FP/G</th><th class="num">Repeatable FP/G</th><th class="num">Last 3 FP/G</th><th class="num">Played last 3</th><th class="num">Expected if he plays</th><th class="num">Plays next GW</th><th class="num">Expected points</th><th class="num">Lifts your XI /wk</th></tr></thead><tbody>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Club</th><th>Wire</th>
+    <th class="num">GP</th><th class="num">FP/G</th><th class="num">Last 3 FP/G</th>
+    <th class="num">Played last 3</th><th class="num">Expected if he plays</th><th class="num">Plays next GW</th>
+    <th class="num">Expected points</th><th class="num">A week, rest of season</th>{% if manager %}
+    <th class="num">Lifts your XI in {{ board.lineup_gw }}</th>
+    <th class="num">Lifts it a week after</th>{% endif %}</tr></thead><tbody>
   {% for r in board.tables[pos] %}
-  <tr><td>{{ r.name }}</td><td>{{ r.team }}</td><td>{{ ('Waivers (' ~ (r.clears or 'Thu') ~ ')') if r.pool == 'WW' else 'Free agent' }}</td><td class="num">{{ r.gp | fmt0 }}</td><td class="num">{{ r.fpg | f1 }}</td><td class="num">{{ r.repeatable_fpg | f1 }}</td><td class="num">{{ r.last3_fpg | f1 }}</td><td class="num">{{ r.appearances_last3 }}/3</td><td class="num">{{ r.expected_if_plays | f1 }}</td><td class="num">{{ r.p_plays | pct0 }}</td><td class="num"><b>{{ r.expected | f1 }}</b></td><td class="num">{{ r.lift | signed1 }}</td></tr>
+  <tr><td>{{ r.name }}{{ labels(r.pid) }}{{ verdict(r.pid, picks) }}</td><td>{{ r.team }}</td>
+    <td>{{ ('Waivers' ~ (' (' ~ r.clears ~ ')' if r.clears else '')) if r.pool == 'WW' else 'Free agent' }}</td>
+    <td class="num">{{ r.gp | fmt0 }}</td><td class="num">{{ r.fpg | f1 }}</td>
+    <td class="num">{{ r.last3_fpg | f1 }}</td>
+    <td class="num">{{ r.appearances_last3 }}/3</td><td class="num">{{ r.expected_if_plays | f1 }}</td>
+    <td class="num">{{ r.p_plays | pct0 }}</td><td class="num"><b>{{ r.expected | f1 }}</b></td><td class="num">
+    {% if r.later is not none %}<b>{{ r.later | f1 }}</b>{% else %}&ndash;{% endif %}</td>
+    {% if manager %}<td class="num">{% if r.in_time %}{{ r.lift[manager] | signed1 }}{% else
+    %}<span class="muted" title="He cannot be had before his lineup locks">too late</span>{% endif %}</td>
+    <td class="num">{{ r.lift_later[manager] | signed1 }}</td>{% endif %}</tr>
   {% endfor %}
   </tbody></table></div>
   {% endfor %}
+  {% endmacro %}
+  <div data-for="">{{ listed("", []) }}</div>
+  {% for manager, picks in board.picks.items() %}
+  <div data-for="{{ manager }}" hidden>{{ listed(manager, picks) }}</div>
+  {% endfor %}
+  <details style="margin-top:12px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How the pick is
+    made, and how such picks have done</summary>
+  <p class="card-sub">Each free player is added to your team on his own, and the best eleven is made again:
+    for {{ board.lineup_gw }}, and for a week over the rest of the season (his rate times how often he should play,
+    as in the player forecast). <b>Pick up</b> gains by both, <b>one to keep</b> only over the season,
+    <b>next week only</b>
+    only now. Whoever cannot be had before his lineup locks counts from {{ board.after_gw }}: only the season is told,
+    and he is a pick up if he gains there.
+    They are ranked by {{ "the rest of the season" if board.picked_by == "later" else "next week" }}, which has picked
+    {{ "better" if board.rankings else "no worse" }} so far. The one to drop should give least from here among those
+    neither eleven needs; players who have hardly played of late are left alone, as they may be injured. The choice is
+    yours.{% if board.rankings %}{% set q = board.rankings %} <b>Which number to trust?</b> After each of
+    {{ q.weeks | length }} past gameweek{{ 's' if q.weeks | length != 1 }}
+    ({{ q.weeks[0].gw }}{% if q.weeks | length > 1 %}&ndash;{{ q.weeks[-1].gw }}{% endif %}), the {{ q.top }} best free
+    players by each went on to give, a week over the next {{ q.ahead }}: <b>{{ q.later | f1 }}</b> picked by the rest of
+    the season, <b>{{ q.next | f1 }}</b> picked by next week, {{ q.free | f1 }} for the average free player. The rest of
+    the season did better {{ q.later_won }} time{{ 's' if q.later_won != 1 }}, next week {{ q.next_won }}. Those weeks
+    overlap, so it is a lead, not proof; it is counted again on every build.{% endif %}</p>
+  <p class="card-sub">Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points
+    are his rate in the player forecast (this season, a little of the last two, and his position&rsquo;s average while
+    games are few) times the chance he plays: half how often players with as many appearances in the last three
+    gameweeks played the next one ({% for c in board.play_chance %}{{ c.appearances }}: {{ c.p | pct0 }}{{ ', ' if not
+    loop.last }}{% endfor %}), half the share of the weeks the forecast gives him. Edge Lab tests both on every build.
+    Keepers are not ranked: a keeper&rsquo;s own record has not told his next week clearly better than the keeper
+    average. Lift assumes at most {{ board.max_per_position.D }} D,
+    {{ board.max_per_position.M }} M, {{ board.max_per_position.F }} F. Wire status as of {{ board.wire_date }}, lineup
+    {{ board.lineup_gw }} lock.</p>
+  </details>
 </div>
+<script>
+{% include "before_lock.js" %}
+</script>
 {% else %}
-{{ waiting("Needs four gameweeks of stats, a roster pull and a waiver pull.", ["Wire board — best unowned players by expected points"]) }}
+{{ waiting("Needs four gameweeks of stats, a roster pull and a waiver pull.",
+  ["Wire board — best unowned players by expected points"]) }}
 {% endif %}

@@ -7,9 +7,20 @@ import numpy as np
 import pytest
 
 from kbp import boards
+from kbp.analytics import (
+    auction_cases,
+    auction_facts,
+    auction_market,
+    auction_plays,
+    auction_prices,
+    auction_rungs,
+    auction_type,
+    auction_worth,
+)
 from kbp.analytics import auction_fair as af
-from kbp.analytics import auction_prices as ap
 from kbp.analytics import projection as pj
+from kbp.analytics.auction_given import Given, Played
+from kbp.analytics.auction_rungs import Known
 from kbp.ingest import loaders
 from kbp.league import load_league
 from kbp.render.jinja_env import ENV
@@ -75,26 +86,28 @@ PAST = [(s, _lines(s)) for s in ("2024-25", "2025-26")]
 
 @pytest.fixture(scope="module")
 def b():
-    return ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    return auction_prices.board(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
 
 
 def test_worth_shares_the_money_among_starters_within_the_caps():
-    w, repl = ap.worth(SEASONS["2024-25"], TEAMS, 900.0)
+    w, repl = auction_worth.worth(SEASONS["2024-25"], TEAMS, 900.0)
     assert sum(w.values()) == pytest.approx(900.0)
     starters = set(w)
     assert sum(1 for p in starters if p[0] == "G") == TEAMS and sum(1 for p in starters if p[0] != "G") == 10 * TEAMS
-    assert all(sum(1 for p in starters if p[0] == pos) <= cap * TEAMS for pos, cap in ap.CAPS.items())
-    best_bench = {pos: max(pts for p, (q, pts) in SEASONS["2024-25"].items() if q == pos and p not in starters)
-                  for pos in ap.POS}  # fmt: skip
+    assert all(sum(1 for p in starters if p[0] == pos) <= cap * TEAMS for pos, cap in auction_worth.CAPS.items())
+    best_bench = {
+        pos: max(pts for p, (q, pts) in SEASONS["2024-25"].items() if q == pos and p not in starters)
+        for pos in auction_worth.POS
+    }
     assert repl == best_bench and min(w.values()) >= 0
 
 
 def test_the_fits_recover_the_rules_they_were_made_from():
     # the market fit recovers a plain pricing rule
     ex = [{"prev_worth": float(w), "last_price": 0.0, "pos": "M", "bid": 2 * w + 50} for w in range(0, 200, 5)]
-    fit = ap.fit_market(ex)
+    fit = auction_market.fit_market(ex)
     assert fit["examples"] == 40 and fit["rank_corr"] == 1.0
-    got = ap.expected(fit, np.array([100.0, 0.0]), np.array([0.0, 0.0]), ["M", "M"])
+    got = auction_market.expected(fit, np.array([100.0, 0.0]), np.array([0.0, 0.0]), ["M", "M"])
     assert got[0] == pytest.approx(250, abs=1) and got[1] >= 1
 
     # the fit recovers how projections came out and needs enough players
@@ -112,11 +125,11 @@ def test_the_fits_recover_the_rules_they_were_made_from():
 
 
 def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
-    assert ap.board(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS, 1000, {}) is None
+    assert auction_prices.board(Given(DRAFTS, SEASONS, None, CURRENT, PAST, "2026-27", TEAMS), 1000, {}) is None
     one = {"2026-27": SEASONS["2026-27"]}
-    assert ap.board(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS, 1000, {}) is None
+    assert auction_prices.board(Given(DRAFTS, one, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), 1000, {}) is None
     assert (
-        ap.board(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS, 1000, {}) is None
+        auction_prices.board(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, [], "2026-27", TEAMS), 1000, {}) is None
     )  # nothing to learn from
 
 
@@ -126,25 +139,32 @@ def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
     ladder = sorted((d["bid"] for d in DRAFTS if d["season"] == "2026-27"), reverse=True)
     assert b["ladders"][-1]["bids"] == ladder and len(b["ladders"]) == 3
     rows = b["players"]
-    assert [r["room"] for r in rows] == sorted((r["room"] for r in rows), reverse=True)
-    assert all(r["room"] == pytest.approx(r["good"] - r["goes"]) and r["level"] in dict(r["bands"]) for r in rows)
+    edges = [r["edge"] for r in rows if r["good"]]
+    assert edges == sorted(edges, reverse=True) and all(r["edge"] is None for r in rows[len(edges) :])
+    assert all(r["edge"] == pytest.approx(r["good"] - r["goes"]) for r in rows[: len(edges)])
+    assert all(r["level"] in dict(r["bands"]) for r in rows)
     assert all(r["walk_away"] >= 1 and r["exp_price"] >= 1 for r in rows)
-    assert all(r["edge"] == pytest.approx(r["fair"] - r["exp_price"], abs=0.1) for r in rows)
     bought = {d["pid"]: d for d in DRAFTS if d["season"] == "2026-27"}
     assert all(r["last_price"] == bought[r["pid"]]["bid"] for r in rows if r["pid"] in bought)
 
 
 def test_next_seasons_weeks_are_read_from_what_players_like_him_went_on_to_play():
-    line = lambda gp, a_game: {"gp": gp, "pts": gp * a_game, "pos": "M"}  # noqa: E731
+    def line(gp, a_game):
+        return {"gp": gp, "pts": gp * a_game, "pos": "M"}
+
     first = {**{f"star{i}": line(16 + i, 14.0) for i in range(9)}, **{f"dud{i}": line(16 + i, 3.0) for i in range(9)}}
     then = {p: line(32 if "star" in p else 8, 5.0) for p in first}
     lines, bought = [("a", first, 38), ("b", then, 38)], [{"season": "a", "pid": p} for p in first]
-    plays = ap._plays_next(lines, bought)
+    plays = auction_plays.plays_next(lines, bought)
     assert plays(0.5, 14.0) == pytest.approx(32 / 38, abs=0.05) and plays(0.5, 3.0) == pytest.approx(8 / 38, abs=0.05)
-    out = ap._rested({"hurt": {"avail": 0.5, "ppg": 14.0, "points": 190.0}, "idle": {"avail": 0.0, "ppg": 4.0, "points": 0.0}}, plays)  # fmt: skip
+    out = auction_plays.rested(
+        {"hurt": {"avail": 0.5, "ppg": 14.0, "points": 190.0}, "idle": {"avail": 0.0, "ppg": 4.0, "points": 0.0}}, plays
+    )
     assert out["hurt"]["points"] == pytest.approx(380 * out["hurt"]["avail"]) and out["idle"]["points"] == 0
     assert (
-        ap._plays_next(lines[:1], bought) is None and ap._plays_next(lines, []) is None and ap._rested(out, None) == out
+        auction_plays.plays_next(lines[:1], bought) is None
+        and auction_plays.plays_next(lines, []) is None
+        and auction_plays.rested(out, None) == out
     )
 
 
@@ -155,10 +175,12 @@ def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     # a fair price weighs what a player gives and what the league has paid for him
     rows = [{"pid": p, "exp_price": 10.0, "pos": "M"} for p in ("known", "fresh", "third")]
     curve = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
-    known, fresh, third = ap._climbed(
-        rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, 2, {}, EVEN
+    known, fresh, third = auction_rungs._climbed(
+        Known(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, {}, 2), EVEN
     )
-    capped = ap._climbed(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {}, curve, 2, {"M": 35.0}, EVEN)
+    capped = auction_rungs._climbed(
+        Known(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {}, curve, {"M": 35.0}, 2), EVEN
+    )
     assert max(max(r["rung"], r["fair"]) for r in capped) == 35.0  # nobody costs more than his position ever has
     assert third["exp_price"] == 1.0  # a draft of two sells nobody in the third place
     assert known["fair"] > fresh["fair"] > third["fair"]  # level on value, the reputation decides
@@ -166,10 +188,10 @@ def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     drafts = [
         {"season": s, "pid": "x", "bid": b} for s, b in (("2024-25", 100.0), ("2025-26", 400.0), ("2026-27", 9.0))
     ]
-    assert ap._paid_before(drafts, "2025-26") == {"x": 250.0}
+    assert auction_rungs.paid_before(drafts, "2025-26") == {"x": 250.0}
 
     # a missed week is played by a stand in
-    half, all_year = (ap._spells({"x": ("M", share, 12.0)}, {"M": 228.0})["x"] for share in (0.5, 1.0))
+    half, all_year = (auction_worth.spells({"x": ("M", share, 12.0)}, {"M": 228.0})["x"] for share in (0.5, 1.0))
     assert all_year == 38 * 6 and half == all_year / 2  # not all_year less half his points
 
 
@@ -198,19 +220,23 @@ def _shapes(ap_board) -> dict:
 
 def _card(ap_board):
     return ENV.get_template("auction.html.j2").render(
-        a=None, p=None, ap=ap_board, simulator=None, user="m0", **_shapes(ap_board)
+        **dict.fromkeys(("a", "p", "sim", "split", "why", "simulator")),
+        ap=ap_board,
+        types=auction_type.TYPES,
+        type_says=auction_type.says(),
+        **_shapes(ap_board),
     )
 
 
 def test_the_card_shows_the_prices_its_record_and_an_empty_state(b):
     # the card shows the prices and the list
     html = _card(json.loads(boards.to_json(b)))  # as the build stores it
-    assert "2027-28 auction" in html and "Outfield players, most room first" in html and "(so far)" in html
+    assert "2027-28 auction" in html and "Outfield players, the largest edge first" in html and "(so far)" in html
     assert all(r["name"] in html for r in b["players"][:20])
 
     # the card has an empty state
     html = _card(None)
-    assert "what they will cost and what they are good for" in html and "Nothing to price yet" in html
+    assert "what players will cost and what they are worth" in html and "Nothing to price yet" in html
 
 
 # ---- fair prices: what the projection's misses do to a bid (kbp.analytics.auction_fair) ------------------------
@@ -220,29 +246,57 @@ def _cases(slope: float, n: int = 200, noise: float = 60.0) -> list[dict]:
     rng = np.random.default_rng(4)
     margin = np.linspace(-90, 200, n)
     finish = slope * margin - 20 + rng.normal(0, noise, n)
-    return [{"pid": f"p{i}", "margin": float(m), "finish": float(f), "worth": max(float(f), 0.0), "weekly": float(f) / 38 + 6, "bid": 0.0}
-            for i, (m, f) in enumerate(zip(margin, finish, strict=True))]  # fmt: skip
+    return [
+        {
+            "pid": f"p{i}",
+            "margin": float(m),
+            "finish": float(f),
+            "worth": max(float(f), 0.0),
+            "weekly": float(f) / 38 + 6,
+            "bid": 0.0,
+        }
+        for i, (m, f) in enumerate(zip(margin, finish, strict=True))
+    ]
 
 
-def test_what_past_buys_gave_is_told_by_price(b):
-    seasons = {"a": [{"bid": 30.0, "filled": 10.5}, {"bid": None, "filled": 12.0}], "b": [{"bid": 59.0, "filled": 5.0}, {"bid": 400.0, "filled": 11.0}]}  # fmt: skip
-    told = ap.zones(seasons)
-    assert [(z["from"], z["to"], z["n"], z["star"], z["poor"]) for z in told] == [(25, 60, 2, 0.5, 0.5), (320, None, 1, 1.0, 0.0)]  # fmt: skip
-    drafts = [{"season": "s", "pick": n, "bid": bid} for n, bid in ((1, 250.0), (9, 200.0), (12, 199.0))]
-    assert ap.last_big(drafts) == {"s": 9} and ap.last_big([]) == {} and b["coach"]["zones"]
+def test_every_time_a_player_was_bought_is_told_with_its_colour_and_what_came(b):
+    drafts = [{"season": s, "pick": n, "pid": "x", "bid": bid} for s, n, bid in (("a", 9, 200.0), ("b", 12, 40.0))]
+    told = auction_facts.bought(drafts, {"b": {"x": "steal"}}, {"x": [{"season": "b", "filled": 9.5}]})
+    assert told == {
+        "x": [
+            {"season": "b", "bid": 40.0, "level": "steal", "gave": 9.5, "phase": None},
+            {"season": "a", "bid": 200.0, "level": None, "gave": None, "phase": None},
+        ]
+    }
+    assert auction_facts.last_big(drafts) == {"a": 9} and auction_facts.last_big([]) == {}
+    paid = [x for mine in b["coach"]["bought"].values() for x in mine]
+    assert len(paid) == len(DRAFTS) and all(x["gave"] is not None for x in paid)
+
+
+def test_the_share_of_games_is_told_for_a_players_last_three_seasons():
+    played = [Played(s, {"x": {"gp": n}, "y": {"gp": 0}}, w) for s, n, w in (("a", 38, 38), ("b", 0, 38), ("c", 19, 38),
+              ("d", 9, 38), ("e", 17, 16))]  # fmt: skip
+    told = auction_facts.games(played)
+    assert told == {
+        "x": [{"season": "e", "share": 1.0}, {"season": "d", "share": 9 / 38}, {"season": "c", "share": 0.5}]
+    }
 
 
 def test_what_managers_did_about_keepers_is_counted_not_assumed():
-    buy = lambda m, n, pos, bid: {"season": "s", "manager": m, "pick": n, "pos": pos, "bid": bid, "pid": f"{m}{n}"}  # noqa: E731
+    def buy(m, n, pos, bid):
+        return {"season": "s", "manager": m, "pick": n, "pos": pos, "bid": bid, "pid": f"{m}{n}"}
+
     drafts = [buy("a", 1, "G", 9.0), buy("a", 8, "G", 2.0), buy("b", 2, "M", 50.0), buy("c", 3, "G", 5.0)]
     gave = {"a1": 4.0, "a8": 7.0, "c3": 6.0}
-    told = ap.keepers_bought(drafts, {p: [{"season": "s", "filled": v}] for p, v in gave.items()})
+    told = auction_facts.keepers_bought(drafts, {p: [{"season": "s", "filled": v}] for p, v in gave.items()})
     assert told["counts"] == [{"keepers": k, "squads": 1} for k in (0, 1, 2)] and told["later"] == [2.0]
-    assert told["tells"] == pytest.approx(-1.0) and ap.keepers_bought(drafts[2:3], {})["tells"] is None
+    assert told["tells"] == pytest.approx(-1.0) and auction_facts.keepers_bought(drafts[2:3], {})["tells"] is None
 
 
 def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():
-    season = lambda s, filled, bid, share=1.0: {"season": s, "filled": filled, "bid": bid, "share": share}  # noqa: E731
+    def season(s, filled, bid, share=1.0):
+        return {"season": s, "filled": filled, "bid": bid, "share": share}
+
     known = {f"k{i}": [season("a", 6.0, i + 1), season("b", 6.0, i + 1)] for i in range(12)}
     new = {
         "n1": [season("b", 12.0, 5)],
@@ -250,39 +304,41 @@ def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():
     }  # n2 sat out season a
     histories = {**known, **new}
     drafts = [{"season": s["season"], "pid": p, "bid": s["bid"]} for p, v in histories.items() for s in v if s["bid"]]
-    told = ap.unknown_buys(drafts, histories)
-    assert (told["n"], told["beat"], told["star"], told["most"]) == (2, 1, 1, 60)
-    assert (told["cheap"]["n"], told["cheap"]["beat"], told["dear"]["n"], told["dear"]["beat"]) == (1, 1, 1, 0)
-    assert ap.unknown_buys([d for d in drafts if d["pid"] in known], histories) is None
+    told = auction_facts.unknown_buys(drafts, histories)
+    assert (told["n"], told["star"], told["steady"], told["most"]) == (2, 1, 1, 60)
+    assert auction_facts.unknown_buys([d for d in drafts if d["pid"] in known], histories) is None
 
 
 def test_a_season_still_going_is_judged_as_the_bidders_will_see_it():
     current = {"hurt": {"pos": "F", "pts": 40.0, "gp": 8}, "gone": {"pos": "M", "pts": 10.0, "gp": 2}}
-    done = ap._finished(current, {"hurt": {"avail": 0.5, "ppg": 6.0}}, 22)
+    done = auction_plays.finished(current, {"hurt": {"avail": 0.5, "ppg": 6.0}}, 22)
     assert (done["hurt"]["pts"], done["hurt"]["gp"]) == (106.0, 19.0) and done["gone"]["pts"] == 10.0
 
 
 def test_past_cases_set_each_projection_against_the_season_that_followed():
     lines = [(s, v, 38) for s, v in PAST] + [("2026-27", CURRENT, 13)]
-    out = ap.past_cases(DRAFTS, lines, TEAMS)
+    out = auction_cases.past_cases(DRAFTS, lines, TEAMS)
     assert list(out) == ["2025-26", "2026-27"] and all(d["picks"] == TEAMS * SIZE for d in out.values())
     final = {pid: (v["pos"], v["pts"]) for pid, v in _lines("2025-26").items()}
-    repl = ap.worth(final, TEAMS, 1.0)[1]
+    repl = auction_worth.worth(final, TEAMS, 1.0)[1]
     case = next(c for c in out["2025-26"]["cases"] if c["pid"] == "M0")
     assert case["finish"] == pytest.approx(final["M0"][1] - repl["M"]) and case["bid"] > 0
-    full = ap.past_cases(DRAFTS, [*lines[:2], ("2026-27", _lines("2026-27"), 38)], TEAMS)
+    full = auction_cases.past_cases(DRAFTS, [*lines[:2], ("2026-27", _lines("2026-27"), 38)], TEAMS)
     assert [c["finish"] for c in out["2026-27"]["cases"]] == pytest.approx(
         [c["finish"] for c in full["2026-27"]["cases"]]
     )
-    assert list(ap.past_cases(DRAFTS, [*lines[:2], ("2026-27", CURRENT, ap.MIN_WEEKS - 1)], TEAMS)) == ["2025-26"]
+    assert list(
+        auction_cases.past_cases(DRAFTS, [*lines[:2], ("2026-27", CURRENT, auction_cases.MIN_WEEKS - 1)], TEAMS)
+    ) == ["2025-26"]
 
 
-def test_the_list_keeps_the_dear_players_and_sets_keepers_apart(b, monkeypatch):
+def test_the_list_has_everybody_with_a_record_and_sets_keepers_apart(b):
     assert all(r["pos"] != "G" for r in b["players"]) and all(r["pos"] == "G" for r in b["keepers"])
-    assert [r["room"] for r in b["keepers"]] == sorted((r["room"] for r in b["keepers"]), reverse=True)
-    monkeypatch.setattr(ap, "SHOWN", 2)
-    rows = [{"pos": "M", "fair": w, "exp_price": e, "edge": w - e} for w, e in ((10, 1), (150, 400), (90, 80), (5, 1))]
-    assert [r["exp_price"] for r in ap._shown(rows)] == [80, 400]  # the star stays, however bad his edge
+    assert (
+        {r["pid"] for r in (*b["players"], *b["keepers"])} == set(b["coach"]["players"]) == set(b["grades"]["players"])
+    )
+    edges = [r["edge"] for r in b["keepers"] if r["good"]]
+    assert edges == sorted(edges, reverse=True)
 
 
 def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the_card():
@@ -293,7 +349,7 @@ def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the
         **PROJECTION,
         "players": pj.with_known(PROJECTION["players"], {"M0": {"plays": 0.9, "note": "late start"}}),
     }
-    board = ap.board(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS, 1000, {})
+    board = auction_prices.board(Given(DRAFTS, SEASONS, known, CURRENT, PAST, "2026-27", TEAMS), 1000, {})
     assert "late start" in _card(board) and "Check before bidding" in _card(board)
 
 
@@ -315,9 +371,12 @@ def test_a_past_auction_is_judged_without_its_own_prices():
     turned[0] = {**turned[0], "bid": turned[0]["bid"] + 900}  # and a price nobody had ever seen
     turned[-1] = {**turned[-1], "bid": turned[-1]["bid"] - 900}  # for the same money in all
     lines = [(s, p, 38) for s, p in PAST] + [("2026-27", CURRENT, 13)]
-    tests, ex = ap.past_cases(DRAFTS, lines, TEAMS), ap.examples(DRAFTS, SEASONS, TEAMS)
+    tests, ex = auction_cases.past_cases(DRAFTS, lines, TEAMS), auction_market.examples(DRAFTS, SEASONS, TEAMS)
     rest = [d for d in DRAFTS if d["season"] != "2026-27"]
-    honest, changed = (ap._seen_before(d, SEASONS, tests, ex, "2026-27", TEAMS) for d in (DRAFTS, rest + turned))
+    honest, changed = (
+        auction_rungs._seen_before(Given(d, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS), tests, ex, "2026-27")
+        for d in (DRAFTS, rest + turned)
+    )
     assert honest is not None and changed == honest
 
 

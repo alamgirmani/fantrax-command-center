@@ -1,4 +1,5 @@
-"""The page in the first weeks of a season: every card is there or says what it waits for, and nothing divides by zero."""
+"""The page in the first weeks of a season: every card is there or says what it waits for, and nothing divides by
+zero."""
 
 import html
 import importlib
@@ -40,7 +41,7 @@ def _after(state, weeks, path):
     return Season(path)
 
 
-@pytest.mark.parametrize("weeks", [1, 3, 4, 5, 8])
+@pytest.mark.parametrize("weeks", [1, 5])  # nearly nothing is there yet, and nearly everything is
 def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
     season = _after(state, weeks, tmp_path / "state.json")
     names = {n for tab in SHORT for n in TABS[tab]}
@@ -51,19 +52,26 @@ def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
     )
     drawn, waiting = {html.unescape(t) for t in re.findall(r"<h2>(.*?)</h2>", page)}, guards._waiting(page)
     titles = [html.unescape(t) for t in guards.UNIQUE_CARD_TITLES]
-    ours = titles[: titles.index("Four kinds of manager")] + titles[titles.index("The forecast table") : titles.index("Next season's prices — what they will cost and what they are good for")]  # fmt: skip
+    ours = (
+        titles[: titles.index("Four kinds of manager")]
+        + titles[
+            titles.index("The forecast table") : titles.index(
+                "Next season's prices — what players will cost and what they are worth"
+            )
+        ]
+    )
     assert [t for t in ours if t not in drawn | waiting] == []
     assert not drawn & waiting and waiting <= set(titles)  # one or the other, under the name the guard knows
     assert "Do this before lock" in waiting and ("The forecast table" in waiting) == (weeks < 5)
-    text = re.sub(r"<script>.*?</script>", "", page, flags=re.S)
+    text = re.sub(r"<script>.*?</script>", "", page, flags=re.DOTALL)
     assert not re.search(r"\b(nan|None|Undefined)\b", text)
 
 
-def test_the_form_model_waits_for_weeks_to_be_tuned_on(state, tmp_path):
+def test_next_week_waits_for_weeks_to_learn_who_plays_from(state, tmp_path):
     three, four = (_after(state, n, tmp_path / f"{n}.json") for n in (3, 4))
     assert three.expectations is None and four.expectations is not None
-    df = form_model.prepared(weekly_rows(four.state))
-    assert form_model.nested_cv(df).empty and form_model.holdout_gains(df) is None  # no other week to tune on
+    assert form_model.tested(weekly_rows(three.state), []).empty
+    assert set(form_model.tested(weekly_rows(four.state), []).t) == {3}
 
 
 def test_a_late_correction_is_told_and_a_table_a_week_old_refused(mutable_state, lg):

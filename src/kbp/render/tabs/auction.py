@@ -1,12 +1,14 @@
-"""Auction tab: next season's prices, what the money bought in past drafts (the `auction_prices` board) and the next auction
-simulated (`auction_sim`), and where the points are against where the money goes (`auction_split`). The markup is templates/auction.html.j2; kbp.render.auction_charts lays out the charts.
+"""Auction tab: next season's prices, what the money bought in past drafts (the `auction_prices` board) and the next
+auction simulated (`auction_sim`), where the points are against where the money goes (`auction_split`), and what past
+prices went by (`auction_why`). The markup is templates/auction.html.j2; kbp.render.auction_charts lays out the charts.
 Nothing here computes."""
 
 from collections.abc import Mapping
 from typing import Any
 
+from kbp.analytics import auction_type
 from kbp.analytics.season import Season
-from kbp.render.auction_charts import falls, ladder, value_map
+from kbp.render.auction_charts import falls, ladder
 from kbp.render.jinja_env import ENV
 
 
@@ -15,16 +17,18 @@ def _charts(prices: Mapping[str, Any] | None) -> dict[str, Any]:
     if not prices:
         return {}
     curves = prices["curves"]
-    drawn = {"falls": falls(curves), "map": value_map(curves)} if curves else {}
+    drawn = {"falls": falls(curves, prices["coach"]["stages"])} if curves else {}
     return {**drawn, "ladder": ladder(prices["ladders"])}
 
 
-def build_page(season: Season, boards: Mapping[str, Any]) -> str:
+def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     prices = boards.get("auction_prices")
     return ENV.get_template("auction.html.j2").render(
         ap=prices,
         sim=boards.get("auction_sim"),
         split=boards.get("auction_split"),
+        why=boards.get("auction_why"),
+        types=auction_type.TYPES,
+        type_says=auction_type.says(),
         **_charts(prices),
-        user=season.league.user_team,
     )

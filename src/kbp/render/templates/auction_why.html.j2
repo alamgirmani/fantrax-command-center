@@ -1,0 +1,33 @@
+{# Why players cost what they did, auction by auction (`why`, the board of kbp.analytics.auction_why). #}
+{% if why %}
+{% set n = why.auctions | length %}
+<div class="card">
+  <h2>Why players cost what they did</h2>
+  <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% if why.better == n %}In {{ "all " ~ n ~ " auctions" if
+    n > 1 else "the auction on file" }}, <b>last season&rsquo;s points told better than the price</b> what a player
+    would go on to give.{% else %}Last season&rsquo;s points told better than the price what a player would go on to
+    give in {{ why.better }} of {{ n }} auctions.{% endif %} Neither tells much by itself, so weigh both: a price far
+    beyond what a player has done is a bet on hope.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Auction</th><th class="num">Price followed
+    last<br>season&rsquo;s points a game</th><th class="num">Price told what<br>he then gave</th><th class="num">Last
+    season&rsquo;s points<br>told what he then gave</th><th class="num">New to the<br>league</th></tr></thead><tbody>
+{% for a in why.auctions %}
+<tr><td>{{ a.season }} <span class="muted">after {{ a.by }}</span></td><td class="num">{{ a.follows | f2 }}</td>
+  <td class="num">{{ a.price_told | f2 }}</td><td class="num"><b>{{ a.points_told | f2 }}</b></td>
+  <td class="num">{{ a.new
+  }} for ${{ a.new_money | fmt0 }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+  <p class="card-sub" style="margin-top:8px;">1 is the same order, 0 no link.</p>
+{% if why.moves %}
+  <div style="overflow-x:auto;"><h3 style="font-size:13px;margin:8px 0 4px;">What moves the price, and what moves the
+    points</h3><table class="data-table"><thead><tr><th>Known on the day</th><th class="num">Price</th>
+  <th class="num">Points he then gave</th></tr></thead><tbody>
+{% for m in why.moves %}
+<tr><td>{{ m.name }}</td><td class="num">{{ m.price | f2 }}</td><td class="num"><b>{{ m.points | f2 }}</b></td></tr>
+{% endfor %}
+</tbody></table><p class="card-sub">Each with the other two held still: 0 adds nothing. Something that moves the price
+  and not the points is what the room overpays for.</p></div>
+{% endif %}
+</div>
+{% endif %}

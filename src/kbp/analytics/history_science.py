@@ -8,12 +8,14 @@ Goal Digger's XI)."""
 
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
+from itertools import pairwise
 
 import numpy as np
 
 from kbp import gameweek
+from kbp.analytics import links
 from kbp.ingest import loaders
-from kbp.ingest.csv_parsers import canon_mgr
+from kbp.ingest.csv_parsers import canon_mgr, to_float
 from kbp.league import League
 from kbp.paths import SEASON
 from kbp.records import Manager, Row, SeasonState
@@ -54,7 +56,7 @@ def past_claims(code: str, lg: League) -> list[Row]:
     for r in loaders.load_historical_claims(f"claims_{code}.csv"):
         gw = gameweek.number(r.get("Gameweek"))
         if r.get("Type") == "Claim" and gw:
-            out.append({"manager": canon_mgr(r.get("Team"), lg), "gw": gw, "bid": loaders.to_float(r.get("Bid"), 0.0)})
+            out.append({"manager": canon_mgr(r.get("Team"), lg), "gw": gw, "bid": to_float(r.get("Bid"), 0.0)})
     return out
 
 
@@ -68,7 +70,11 @@ def current_claims(state: SeasonState) -> list[Row]:
 def _wired(code: str, lg: League) -> list[Row]:
     """A past season's executed claims as {manager, club}."""
     clubs = loaders.load_season_clubs(code)
-    done = [r for r in loaders.load_historical_claims(f"claims_{code}.csv") if r.get("Type") == "Claim" and r.get("Gameweek")]  # fmt: skip
+    done = [
+        r
+        for r in loaders.load_historical_claims(f"claims_{code}.csv")
+        if r.get("Type") == "Claim" and r.get("Gameweek")
+    ]
     return [{"manager": canon_mgr(r["Team"], lg), "club": clubs.get(r["Player"], "")} for r in done]
 
 
@@ -108,11 +114,18 @@ def early_money(claims: Iterable[Row]) -> dict[Manager, float]:
 def _stability(seasons: Mapping[str, Mapping[Manager, Row]], key: str) -> list[Row]:
     names = list(seasons)
     out = []
-    for a, b in zip(names, names[1:], strict=False):
+    for a, b in pairwise(names):
         both = sorted(set(seasons[a]) & set(seasons[b]))
-        rho = rank_corr([seasons[a][m][key] for m in both], [seasons[b][m][key] for m in both])
-        out.append({"from": a, "to": b, "rho": rho, "n": len(both)})
+        one, two = ([seasons[s][m][key] for m in both] for s in (a, b))
+        out.append({"from": a, "to": b, "rho": rank_corr(one, two), "chance": links.chance(one, two), "n": len(both)})
     return out
+
+
+def _repeats(seasons: Mapping[str, Mapping[Manager, Row]]) -> Row:
+    """Each habit's `stability` from season to season, and which of them one can say `comes_back`."""
+    told = {k: _stability(seasons, k) for k in ("paid_share", "big", "claims")}
+    back = [k for k, v in told.items() if links.comes_back([(p["rho"], p["chance"]) for p in v])]
+    return {"stability": told, "comes_back": back}
 
 
 def traits(state: SeasonState, lg: League) -> Row:
@@ -135,7 +148,7 @@ def traits(state: SeasonState, lg: League) -> Row:
     return {
         "through_gw": upto,
         "seasons": list(seasons),
-        "stability": {k: _stability(seasons, k) for k in ("paid_share", "big", "claims")},
+        **_repeats(seasons),
         "managers": rows,
         "early_gw": EARLY_GW,
         "big_bid": BIG_BID,
@@ -143,14 +156,3 @@ def traits(state: SeasonState, lg: League) -> Row:
 
 
 # ---- the auction -------------------------------------------------------------------------------
-
-
-def season_points(state: SeasonState) -> dict[str, dict[str, float]]:
-    """{season: {pid: season points}}: the past seasons' final totals and this season's total so far."""
-    out = {}
-    for s, code in loaders.past_seasons().items():
-        if (past := loaders.load_season_fpts(code)) is not None:
-            out[s] = past
-    latest = state["player_weeks"][-1]["stats"] if state["player_weeks"] else {}
-    out[CURRENT] = {pid: float(st["FPts"]) for pid, st in latest.items()}
-    return out

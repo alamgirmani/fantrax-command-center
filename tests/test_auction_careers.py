@@ -14,7 +14,9 @@ def test_a_stage_is_read_from_two_steps_bigger_than_the_usual():
 
 
 def test_what_the_manager_says_stands_over_what_is_read():
-    line = lambda a_game, gp=38: {"gp": gp, "pts": gp * a_game}  # noqa: E731
+    def line(a_game, gp=38):
+        return {"gp": gp, "pts": gp * a_game}
+
     lines = [(s, {"up": line(4 + 3 * k), "same": line(8), "hurt": line(20, 3)}, 38) for k, s in enumerate("abc")]
     b = ac.board(lines, [{"pid": "up"}, {"pid": "same"}], {"same": "falling"})
     assert b["players"]["up"] == {"stage": "rising", "a_game": [4, 7, 10], "said": False}

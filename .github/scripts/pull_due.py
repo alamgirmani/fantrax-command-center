@@ -1,10 +1,10 @@
 """Whether a scheduled run of the `pulls` workflow should pull: `python3 .github/scripts/pull_due.py` prints due=true or
 due=false, for $GITHUB_OUTPUT.
 
-GitHub starts scheduled runs hours late and drops some, so no single time can be relied on. The workflow is asked for every
-hour of the pull days instead, and the first run to start after the day's clear pulls. Once that has worked the later
-ones stop here. One that failed is tried once more and then left, as most failures need a file from the league's manager. Plain
-Python, so that a run with nothing to do installs nothing."""
+GitHub starts scheduled runs hours late and drops some, so no single time can be relied on. The workflow is asked for
+every hour of the pull days instead, and the first run to start after the day's clear pulls. Once that has worked the
+later ones stop here. One that failed is tried once more and then left, as most failures need a file from the league's
+manager. Plain Python, so that a run with nothing to do installs nothing."""
 
 import json
 import os
@@ -28,8 +28,8 @@ def last_clear(now: datetime) -> datetime:
 
 
 def due(now: datetime, pulls: Iterable[tuple[datetime, str]]) -> bool:
-    """Whether to pull, given when each earlier pull started and how it ended: only after a pull day's clear, so a run that
-    starts after midnight still counts for the evening before."""
+    """Whether to pull, given when each earlier pull started and how it ended: only after a pull day's clear, so a run
+    that starts after midnight still counts for the evening before."""
     clear = last_clear(now)
     since = [ended for started, ended in pulls if started >= clear]
     return clear.weekday() in PULL_DAYS and "success" not in since and since.count("failure") < TRIES
@@ -40,11 +40,16 @@ def _ask(path: str) -> dict:
 
 
 def earlier(repo: str, now: datetime) -> list[tuple[datetime, str]]:
-    """The pulls that ran since the last clear. A run that stopped at this check has its `pull` job skipped, and is no pull."""
+    """The pulls that ran since the last clear. A run that stopped at this check has its `pull` job skipped, and is no
+    pull."""
     runs = _ask(f"repos/{repo}/actions/workflows/pulls.yml/runs?status=completed&per_page=50")["workflow_runs"]
     recent = [r["id"] for r in runs if datetime.fromisoformat(r["updated_at"]) >= last_clear(now)]
     jobs = [j for run in recent for j in _ask(f"repos/{repo}/actions/runs/{run}/jobs")["jobs"]]
-    return [(datetime.fromisoformat(j["started_at"]), j["conclusion"]) for j in jobs if j["name"] == "pull" and j["conclusion"] in ("success", "failure")]  # fmt: skip
+    return [
+        (datetime.fromisoformat(j["started_at"]), j["conclusion"])
+        for j in jobs
+        if j["name"] == "pull" and j["conclusion"] in ("success", "failure")
+    ]
 
 
 if __name__ == "__main__":

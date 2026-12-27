@@ -43,7 +43,7 @@ def most_lost_to(misses: Sequence[Row]) -> tuple[str, int, int] | None:
     return (rival, count, len(winners)) if count >= 2 else None
 
 
-def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager], user: Manager) -> list[Row] | None:
+def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager]) -> list[Row] | None:
     """None when nothing failed yet; otherwise a row per manager, the costliest losers first."""
     if not misses_summary:
         return None
@@ -57,14 +57,13 @@ def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager],
         rows.append(
             {
                 "manager": m,
-                "is_user": m == user,
                 "misses": d["numMisses"],
                 "total_bid": d["totalBidOnMisses"],
                 "tell": tell,
             }
         )
     rows += [
-        {"manager": m, "is_user": m == user, "misses": 0, "total_bid": 0, "tell": {"kind": "no_record"}}
+        {"manager": m, "misses": 0, "total_bid": 0, "tell": {"kind": "no_record"}}
         for m in managers
         if m not in misses_summary
     ]
@@ -72,9 +71,11 @@ def bid_loss(misses_summary: Mapping[Manager, Row], managers: Sequence[Manager],
 
 
 KINDS = (  # moves more than half the league, pays for more of them than half the league does
-    (True, True, "Busy, and pays"), (True, False, "Busy, on free players"),
-    (False, True, "Few moves, paid for"), (False, False, "Few moves, mostly free"),
-)  # fmt: skip
+    (True, True, "Busy, and pays"),
+    (True, False, "Busy, on free players"),
+    (False, True, "Few moves, paid for"),
+    (False, False, "Few moves, mostly free"),
+)
 
 
 def _habits(traits: Row, averages: Mapping[str, float]) -> list[Row]:
@@ -82,10 +83,14 @@ def _habits(traits: Row, averages: Mapping[str, float]) -> list[Row]:
     now = traits["seasons"][-1]
     known = [r for r in traits["managers"] if r["manager"] in averages]
     return [
-        {"manager": r["manager"], "moves": r["claims"][now] or 0, "paid": r["paid_share"][now] or 0.0,
-         "average": averages[r["manager"]]}
+        {
+            "manager": r["manager"],
+            "moves": r["claims"][now] or 0,
+            "paid": r["paid_share"][now] or 0.0,
+            "average": averages[r["manager"]],
+        }
         for r in known
-    ]  # fmt: skip
+    ]
 
 
 def kinds(rows: Sequence[Row]) -> Row:
@@ -120,9 +125,7 @@ def board(season: Season) -> Row:
             )
         ),
         "low_budget": LOW_BUDGET,
-        "bid_loss": bid_loss(
-            claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"], lg), managers, lg.user_team
-        ),
+        "bid_loss": bid_loss(claims.failed_bid_summary(state.get("failed_bids"), state["claim_pairs"], lg), managers),
         "hot_hand": science.hot_hand(history, managers),
         "moves": science.add_vs_drop(history, managers),
         "market": science.bid_market(state, managers),

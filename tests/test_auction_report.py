@@ -1,27 +1,34 @@
 """The report on a finished auction (kbp.analytics.auction_report, kbp.post_auction)."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
 from kbp import boards, cli, post_auction
-from kbp.analytics import auction_ladder
-from kbp.analytics import auction_prices as ap
+from kbp.analytics import auction_base
 from kbp.analytics import auction_report as ar
+from kbp.analytics.auction_given import Given, Played
 from kbp.ingest import roster_pull
-from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
+from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, TEAMS
 
 LAST = [d for d in DRAFTS if d["season"] == "2026-27"]
 DRAFT = {
-    "draftType": "auction", "draftState": "completed", "startDate": "2026-08-16T15:40:14.0-0400",
-    "draftPicks": [{"pick": d["pick"], "teamId": d["manager"], "playerId": d["pid"], "bid": 2 + d["bid"] // 10} for d in LAST],
-}  # fmt: skip
+    "draftType": "auction",
+    "draftState": "completed",
+    "startDate": "2026-08-16T15:40:14.0-0400",
+    "draftPicks": [
+        {"pick": d["pick"], "teamId": d["manager"], "playerId": d["pid"], "bid": 2 + d["bid"] // 10} for d in LAST
+    ],
+}
 
 
 @pytest.fixture
 def told(season, monkeypatch):
     """The report on the last auction of a made-up league of two, one draft of which is enough to learn from."""
-    monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
-    given = {"drafts": DRAFTS, "seasons": SEASONS, "ahead": PROJECTION, "current": CURRENT, "past": PAST, "season": "2026-27", "teams": TEAMS}  # fmt: skip
+    given = Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
+    before = Played("2023-24", PAST[0][1], 38)
+    given = replace(given, records=[before, *given.lines])  # two seasons before an auction are enough to learn from
     monkeypatch.setattr(boards, "auction_inputs", lambda _: given)
     return post_auction.report(DRAFT, {}, season)
 
@@ -37,7 +44,9 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
         )  # two squads, both in the top three
     for s in squads:
         assert s["spent"] + s["left"] == 1000 and set(s["eleven_pids"]) <= {b["pid"] for b in s["squad"]}
-        assert all(b["good"] > b["bid"] for b in s["best"]) and all(b["good"] < b["bid"] for b in s["dearest"])
+        assert all(b["good"] > b["bid"] for b in s["best"]) and all(
+            b["good"] < b["bid"] and b["past"] for b in s["dearest"]
+        )
     assert told["left"] and not {p["pid"] for p in told["left"]} & set(bids)
     assert told["held"] and all(
         0 <= h[k]["inside"] <= h["squads"] == TEAMS for h in told["held"] for k in ("eleven", "all")
@@ -45,15 +54,21 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
 
 
 def test_the_next_auction_can_be_reported_on_and_one_further_off_cannot(monkeypatch):
-    monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
-    base = ap.priced(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
-    assert len(ap.on_the_day(base, DRAFTS, "2027-28")["rows"]) == len(base["rows"])
-    assert ap.on_the_day(base, DRAFTS, "2028-29") is None and ar.board(None, LAST, "2028-29", 1000, {}) is None
+    base = auction_base.priced(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS))
+    assert len(auction_base.on_the_day(base, DRAFTS, "2027-28").rows) == len(base.rows)
+    assert (
+        auction_base.on_the_day(base, DRAFTS, "2028-29") is None and ar.board(None, LAST, "2028-29", 1000, {}) is None
+    )
 
 
 def test_the_best_eleven_is_a_side_that_may_be_fielded():
-    squad = [{"pos": "G", "week": 5}, {"pos": "G", "week": 9}, *({"pos": "F", "week": 20 - i} for i in range(5)),
-             *({"pos": "M", "week": 10 - i} for i in range(6)), *({"pos": "D", "week": 1 + i} for i in range(4))]  # fmt: skip
+    squad = [
+        {"pos": "G", "week": 5},
+        {"pos": "G", "week": 9},
+        *({"pos": "F", "week": 20 - i} for i in range(5)),
+        *({"pos": "M", "week": 10 - i} for i in range(6)),
+        *({"pos": "D", "week": 1 + i} for i in range(4)),
+    ]
     chosen = ar.side(squad)
     assert {q: sum(b["pos"] == q for b in chosen) for q in ar.LINES} == {"G": 1, "D": 3, "M": 4, "F": 3}
     assert {"pos": "G", "week": 9} in chosen
@@ -114,12 +129,7 @@ def test_the_page_and_the_table_are_written(told, tmp_path):
 def test_a_finished_auction_is_also_told_by_what_came_of_it(told, season, tmp_path):
     back = told["back"]
     assert len(back) == TEAMS and [s["all"] for s in back] == sorted((s["all"] for s in back), reverse=True)
-    for s in back:
-        assert (
-            all(b["over"] > 0 for b in s["best"])  # so nobody is among the best and the worst
-            and all(b["over"] < 0 and b["bid"] > told["cheap"] for b in s["worst"])
-            and s["spent"] + s["left"] == 1000
-        )
+    assert all(s["spent"] + s["left"] == 1000 and s["eleven"] < s["all"] for s in back)
     assert "2026-27" not in [h["season"] for h in told["held"]]  # a season does not vouch for its own report
     first = post_auction.on_file("2024-25", season)  # no season before it: only what came of it
     assert first["back"] and not first["squads"]
@@ -159,10 +169,19 @@ def test_the_command_says_why_there_is_no_report(monkeypatch, capsys):
 
 
 def test_a_safe_squad_has_a_narrow_range_and_the_better_one_the_better_chance():
-    man = lambda pos, week, miss: {"pos": pos, "week": week, "miss": miss}  # noqa: E731
+    def man(pos, week, miss):
+        return {"pos": pos, "week": week, "miss": miss}
+
     lines = ["G", *"DDDD", *"MMMM", *"FF"]
-    squad = lambda week, miss: {"squad": [man(q, week, miss) for q in lines], "lines": dict.fromkeys(ar.LINES, week)}  # noqa: E731
+
+    def squad(week, miss):
+        return {"squad": [man(q, week, miss) for q in lines], "lines": dict.fromkeys(ar.LINES, week)}
+
     good, safe, wild = ar.chances([squad(6.0, 0.1), squad(7.0, 0.5), squad(6.0, 3.0)])
     assert good["chances"]["all"]["said"] == pytest.approx(77, abs=1) and good["chances"]["all"]["best"] > 0.5
-    width = lambda s: s["chances"]["all"]["high"] - s["chances"]["all"]["low"]  # noqa: E731
-    assert sorted([width(safe), width(wild)])[0] < 2 < 10 < sorted([width(safe), width(wild)])[1]
+
+    def width(s):
+        return s["chances"]["all"]["high"] - s["chances"]["all"]["low"]
+
+    narrow, broad = sorted([width(safe), width(wild)])
+    assert narrow < 2 < 10 < broad

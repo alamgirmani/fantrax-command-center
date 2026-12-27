@@ -1,0 +1,133 @@
+Players · 423 forecast through GW16
+Where every player is heading, and who to add this week
+The player forecast
+Bruno Fernandes is heading for 573 points, Florian Wirtz for 514.
+The forecast cannot see injury news, transfers or a new manager: check those before you act on it.
+How the forecast is made, what the labels mean, and how they have held
+Points still to come are a player’s rate (this season, a little of the last two, and his position’s average while games are few) times the share of the 22 gameweeks left he should play (mostly his recent weeks). Each season is played out 4,000 times for the ranges, which are then stretched or tightened to what past forecasts of players like him needed.
+Expect less two of three signs say his points will drop; Steady his weeks lie close together for the points he gives. The three signs: his goals and assists went beyond what his shots on target and key passes usually bring (the luckiest fifth); he is 2 points a game or more over what he gave in his full seasons before; and his stats, category by category, say fewer points than he has (the fifth furthest under). One sign alone is weak. A hot month is no sign at all: it does not last, and the forecast knows. Steady goes to a fifth at most, and only to somebody who gives at least what a free player does.
+| As he stood after each of 7 past weeks | Players
+a week | Points a
+game then | The forecast
+said | He then
+gave
+... 1 more rows
+| Everybody else | 180 | 5.7 | 5.9 | 6.3
+Those to expect less from fell further short of their forecast than the rest in 7 of 7 weeks. The forecast already takes off most of what they will lose, so this is the last bit. The weeks after overlap, so it is not 7 separate proofs.
+Steady is a weaker sign: of the steadiest fifth in the first half of this season so far, 64% were steadier than the middle player in the second. It would be 50% if it meant nothing.
+The twenty heading highest: final points; the dark band holds half the time, the pale one four times in five (the mark is today)
+Bruno Fernandes573
+Florian Wirtz514
+Maxim De Cuyper499
+Erling Haaland498
+Pascal Gross492
+Diego Gomez464
+Morgan Gibbs-White461
+Luka Vuskovic437
+Konstantinos Tzolakis424
+Harvey Barnes410
+Morgan Rogers408
+Marcus Tavernier406
+Pedro Neto403
+Cole Palmer398
+James Hill392
+Jack Rudoni382
+Nicolas Jackson379
+Jan-Paul van Hecke376
+Ethan Ampadu375
+Tarik Muharemovic375
+Each squad's best eleven from here, points a gameweek
+TrustTheProcessFC89.8
+Masters xi89.0
+Goal Digger's XI86.8
+Building Contrect86.5
+Sutta_Vada_London86.2
+Feviquick 1185.9
+Pontifex ⚜️85.1
+Emperors United80.2
+Grey Wardens78.2
+Red Pichu111775.2
+Everybody
+Free
+All positions
+GK
+DEF
+MID
+FWD
+Any label
+Expect less
+Steady
+| Player | Owner | Points
+now | A game | Signs of less | Last 4
+weeks | Rate
+from here | Plays | Final
+points | Half the
+... 237 more rows
+| Benjamin Sesko F MUN | Emperors United | 14 | 3.5 | — | — | 5.8 | 18% | 37 | 14–33 | 14–80 | 0% | 97%
+Everybody on a team, and the best 60 free players. A free player is the average of the best three nobody owns at his position: keepers 6.0 a gameweek (Gianluigi Donnarumma, Lukas Hornicek, Djordje Petrovic); defenders 5.9 a gameweek (Nico Elvedi, Reinildo, David Affengruber); midfielders 6.2 a gameweek (Mikkel Damsgaard, Dario Osorio, Adam Wharton); forwards 4.6 a gameweek (Brandon Thomas-Asante, Noah Okafor, Dominic Solanke).
+Does it work? From each of 8 past weeks, about 412 players were forecast from the weeks before it only. The typical miss on the points they went on to score was 24.6, against 28.9 for keeping up the pace they were on. The wide range held what really happened 80% of the time (it should hold 80%) and the narrow one 50% (50%); for the 20 best players of each week, 77% and 45%. The past forecasts looked fewer weeks ahead than the 22 now left, so trust the ranges less the longer the wait. At naming the final top 20 it is no better than the pace: 12.6 right on average against 13.0.
+What each player lives off, and where he struggles
+Points from tackles, key passes, shots and the like repeat more from week to week than those from goals, assists and clean sheets, less what goals conceded cost. Each player is set against the average at his own position, which is where the dashed lines cross: to the right he does more than his position usually does, above it he has had more from the moments.
+Choose your team at the top of the page to see your outfield players drawn.
+In the table each number is a player’s place among the players ranked at his own position, 1 the best, blue where he is well above it and red where he is well below. Under each heading is how well his odd weeks tell his even weeks (1 = perfectly, 0 = not at all). Outfield players with 6+ games.
+Everybody
+Free
+All positions
+GK
+DEF
+MID
+FWD
+Any label
+Expect less
+Steady
+| Player | Ranked
+among | Chances created
+0.6 | Shots on target
+0.3 | Goals
+0.1 | Assists
+... 218 more rows
+| Brian Madjo F AVL Expect less | 52 forwards | 43 | 35 | 13 | 29 | 23 | 50 | 47 | 30 | 47 | 1 | Good: losing the ball. Struggles: dribbles won, clearances, tackles and interceptions.
+Wire board — best unowned players by expected points
+Choose your team at the top of the page to see whom to pick up, whom to drop for him and what each player would add to your eleven.
+Defenders
+| Player | Club | Wire | GP | FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | A week, rest of season
+| Nico Elvedi | LEE | Waivers | 14 | 7.9 | 12.6 | 3/3 | 7.4 | 92% | 6.8 | 6.9
+| Timothy Castagne | FUL | Waivers | 13 | 7.3 | 3.0 | 3/3 | 6.3 | 85% | 5.3 | 5.1
+| Reinildo | SUN | Waivers | 15 | 6.2 | 8.5 | 3/3 | 5.8 | 91% | 5.3 | 5.4
+| David Affengruber | FUL | Waivers | 13 | 5.7 | 5.0 | 3/3 | 5.7 | 91% | 5.2 | 5.3
+... 1 more rows
+| Micky van de Ven | TOT | Waivers | 14 | 6.3 | 6.0 | 3/3 | 5.5 | 91% | 5.0 | 5.0
+Midfielders
+| Player | Club | Wire | GP | FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | A week, rest of season
+| Dario Osorio Expect less | CRY | Waivers | 9 | 9.3 | 18.7 | 3/3 | 8.4 | 81% | 6.8 | 6.1
+| Mikkel Damsgaard | BRF | Waivers | 14 | 6.2 | 6.3 | 3/3 | 6.9 | 90% | 6.2 | 6.3
+| Tatsuhiro Sakamoto | COV | Free agent | 12 | 7.2 | 9.8 | 3/3 | 6.9 | 84% | 5.8 | 5.4
+| Adam Wharton | CRY | Free agent | 16 | 5.9 | 4.0 | 3/3 | 6.2 | 94% | 5.8 | 6.1
+| Vitaly Janelt Expect less | BRF | Waivers | 15 | 6.8 | 2.5 | 3/3 | 6.2 | 91% | 5.6 | 5.7
+Forwards
+| Player | Club | Wire | GP | FP/G | Last 3 FP/G | Played last 3 | Expected if he plays | Plays next GW | Expected points | A week, rest of season
+| Brandon Thomas-Asante | COV | Free agent | 16 | 5.6 | 2.5 | 3/3 | 5.6 | 87% | 4.9 | 4.8
+| Dominic Solanke | TOT | Waivers | 15 | 4.6 | 5.0 | 3/3 | 5.2 | 86% | 4.5 | 4.3
+| Emmanuel Emegha Expect less | CHE | Free agent | 6 | 8.2 | 4.5 | 2/3 | 7.2 | 57% | 4.1 | 3.5
+| Rio Ngumoha | LIV | Free agent | 14 | 3.9 | 1.3 | 3/3 | 4.5 | 89% | 4.0 | 4.0
+How the pick is made, and how such picks have done
+Each free player is added to your team on his own, and the best eleven is made again: for GW17, and for a week over the rest of the season (his rate times how often he should play, as in the player forecast). Pick up gains by both, one to keep only over the season, next week only only now. Whoever cannot be had before his lineup locks counts from GW18: only the season is told, and he is a pick up if he gains there. They are ranked by the rest of the season, which has picked better so far. The one to drop should give least from here among those neither eleven needs; players who have hardly played of late are left alone, as they may be injured. The choice is yours. Which number to trust? After each of 8 past gameweeks (GW5–GW12), the 3 best free players by each went on to give, a week over the next 4: 8.1 picked by the rest of the season, 7.3 picked by next week, 3.5 for the average free player. The rest of the season did better 5 times, next week 0. Those weeks overlap, so it is a lead, not proof; it is counted again on every build.
+Unowned, 4+ games and 2+ appearances in the last three gameweeks. Expected points are his rate in the player forecast (this season, a little of the last two, and his position’s average while games are few) times the chance he plays: half how often players with as many appearances in the last three gameweeks played the next one (0: 5%, 1: 45%, 2: 65%, 3: 90%), half the share of the weeks the forecast gives him. Edge Lab tests both on every build. Keepers are not ranked: a keeper’s own record has not told his next week clearly better than the keeper average. Lift assumes at most 5 D, 5 M, 3 F. Wire status as of 2026-12-26, lineup GW17 lock.
+Every player across every season
+Players come back to their own level. From GW1-8 to GW9-16, 80% of those far above what they usually give came down (10.2 points a game, then 7.6) and 76% of those far below it came up (3.1, then 5.1). The player forecast marks those of now.
+Every season on file, 2020-21 to 2026-27 so far. His level is the average of his points a game in the seasons before this one, those with 12 games or more, two at least. Far is 2.0 points a game.
+Everybody
+Free
+All positions
+GK
+DEF
+MID
+FWD
+| Player | Owner | Seasons | Games | Points | A game | His
+level | 26-27 | 25-26 | 24-25 | 23-24 | 22-23 | 21-22 | 20-21
+| Bruno Fernandes M MUN | TrustTheProcessFC | 7 | 231 | 3,482 | 15.1 | 15.0 | 16.6 | 17.8 | 13.6 | 15.2 | 14.8 | 11.7 | 16.7
+| Bukayo Saka M ARS | Pontifex ⚜️ | 7 | 206 | 2,578 | 12.5 | 12.5 | 11.9 | 12.6 | 13.0 | 15.9 | 13.2 | 11.5 | 8.8
+| Erling Haaland F MCI | Sutta_Vada_London | 5 | 148 | 2,101 | 14.2 | 14.2 | 13.9 | 13.6 | 13.0 | 14.6 | 15.7 | — | —
+... 217 more rows
+| Macauley Zepa F FUL | Grey Wardens | 1 | 2 | 6 | 3.0 | — | 3.0 | — | — | — | — | — | —
+Everybody on a team, and whoever is free and far from his level. Each season shows points a game; hover for the points and the games.

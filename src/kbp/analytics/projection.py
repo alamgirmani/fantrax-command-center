@@ -26,7 +26,6 @@ SHRINK_GAMES = 4.0  # games of the position mean added to every player's record
 AVAIL_DECAY = 0.1  # the same for availability: the most recent season dominates
 LONG_DECAY = 0.5  # the same for the rate over a longer run, which every season has a say in
 PAST_WEEKS = 38
-TOP_MOVERS = 10
 
 
 def _num(x: Any) -> float:
@@ -74,7 +73,7 @@ def position_means(seasons: Sequence[Mapping[str, Row]]) -> dict[str, float]:
     return {pos: pts / gp for pos, (pts, gp) in tot.items() if gp}
 
 
-def _ppg(pid: str, pos: str, sources: Sequence[tuple[Mapping[str, Row], float]], mean: float) -> float:
+def _ppg(pid: str, sources: Sequence[tuple[Mapping[str, Row], float]], mean: float) -> float:
     num, den = SHRINK_GAMES * mean, SHRINK_GAMES
     for season, w in sources:
         if (v := season.get(pid)) is not None:
@@ -104,7 +103,7 @@ def project(
     means = position_means(ladder)
     out: dict[str, Row] = {}
     for pid, now in current.items():
-        ppg = _ppg(pid, now["pos"], rate_src, means.get(now["pos"], 0.0))
+        ppg = _ppg(pid, rate_src, means.get(now["pos"], 0.0))
         avail = _availability(pid, avail_src)
         out[pid] = {
             "name": now["name"],
@@ -112,7 +111,7 @@ def project(
             "pos": now["pos"],
             "ppg": round(ppg, 2),
             "avail": round(avail, 3),
-            "rate": round(_ppg(pid, now["pos"], long_src, means.get(now["pos"], 0.0)), 2),
+            "rate": round(_ppg(pid, long_src, means.get(now["pos"], 0.0)), 2),
             "points": round(ppg * avail * season_gws, 1),
         }
     return out
@@ -128,31 +127,26 @@ def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[s
             told = k.get("points")
             better = {} if told is None else {"ppg": told, "rate": told}
             by = told / p["ppg"] if told is not None and p["ppg"] else 1.0
-            out[pid] = {**p, **better, "points": round(p["points"] * k["plays"] * by, 1), "plays": k["plays"],
-                        "career": k.get("career"), "note": k["note"]}  # fmt: skip
+            out[pid] = {
+                **p,
+                **better,
+                "points": round(p["points"] * k["plays"] * by, 1),
+                "plays": k["plays"],
+                "told": told is not None or k["plays"] < 1,
+                "career": k.get("career"),
+                "note": k["note"],
+            }
     return out
-
-
-def movers(projected: Mapping[str, Row], preseason: Mapping[str, float], n: int = TOP_MOVERS) -> Row:
-    """The players whose projection moved most from the pre-season one, both ways."""
-    rows = [
-        {**p, "pid": pid, "pre": round(preseason[pid], 1), "change": round(p["points"] - preseason[pid], 1)}
-        for pid, p in projected.items()
-        if preseason.get(pid, 0.0) > 0  # no pre-season projection: nothing to have moved from
-    ]
-    rows.sort(key=lambda r: r["change"])
-    return {"up": rows[::-1][:n], "down": rows[:n]}
 
 
 def board(
     state: SeasonState,
     past: Sequence[Mapping[str, Row]],
-    preseason: Mapping[str, float],
     season_gws: int,
     departed: Collection[str] = (),
     known: Mapping[str, Row] | None = None,
 ) -> Row | None:
-    """The projection board: every player's next-season points, and the biggest movers since the pre-season."""
+    """The projection board: every player's next-season points."""
     current = current_lines(state, departed)
     weeks = int(state["meta"].get("elapsed_gw") or 0)
     if not current or not weeks:
@@ -164,5 +158,4 @@ def board(
         "seasons_back": len(past),
         "model": {"decay": DECAY, "shrink_games": SHRINK_GAMES, "avail_decay": AVAIL_DECAY},
         "players": projected,
-        "movers": movers(projected, preseason),
     }

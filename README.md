@@ -3,7 +3,7 @@
 Code, inputs and outputs live in separate places. Nothing in `build/` is ever edited by hand.
 
 ```
-config/            league.yaml (league, user team, team ids, budgets, renames, model), overrides.yaml (injured /
+config/            league.yaml (league, managers, team ids, budgets, renames, model), overrides.yaml (injured /
                    departed), scoring_rules.json
 src/kbp/
   records.py       the shapes of the data (TypedDicts for the state, rows, manifest); no logic
@@ -25,9 +25,6 @@ data/state/        running season-state JSON (validated on every load and save)
 build/             generated HTML, JSON, manifest (gitignored)
 tests/             unit, golden-file, invariant, build and quality-ratchet tests on a frozen GW9 fixture
 docs/              architecture notes; docs/adr/ holds the decision records (read these first)
-auction-legacy/    pre-season auction builders, reports and data, kept for provenance and for lifting into the
-                   auction project (not run, not linted, not tested; src/ reads only the simulator page, whose
-                   player pool the Auction tab re-projects from the live `projection` board)
 ```
 
 Layering: `records/paths/league/gameweek -> ingest -> domain -> analytics -> render`, with the orchestrators (build,
@@ -37,7 +34,8 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 ## Quality gates (enforced by `pytest`, so by `kbp build` and CI)
 
 - Branch coverage floor at 97% (`fail_under`; measured 97.5%); the floor only rises.
-- `mypy` is clean over the whole package with every function annotated; `ruff` findings are zero.
+- `mypy` is clean in strict mode, `ruff` findings are zero, the formatter lays out every line, and nothing in `src` switches
+  a check off (ADR 0015).
 - No function above radon grade B (cyclomatic complexity 10) and none over 60 lines of code. A hard limit, not a
   ratchet: split the function.
 - Layering, an acyclic import graph, no dead code, and analytics modules never open a file themselves.
@@ -54,12 +52,18 @@ cli, weekly, replay, guards, verify, invariants, boards) on top. Nothing imports
 A new season: `docs/new-season.md`. How the pieces fit, and why: `docs/repo-architecture.md` and the decision records in `docs/adr/`. How to contribute:
 `CONTRIBUTING.md`. What changed: `CHANGELOG.md`.
 
+## Whose page it is
+
+Everybody's. "Viewing as" at the top of the page chooses a team: Next Opponent, the pickups, the highlights and the Draft Room
+turn to it, and the browser remembers it. With no team chosen the page is the league's. `user_team` in `config/league.yaml`
+can name the team it opens on. The choice is not a sign-in: everybody can read everybody's advice (ADR 0020).
+
 ## Weekly cycle
 
 ```
 # drop the week's exports into data/raw/2026-27/gwNN/ (outfield.csv, goalkeepers.csv, claims_cumulative.csv,
 # standings_detailed.csv, standings.csv, trades_cumulative.csv, lineup_log_cumulative.csv) and API pulls into
-# data/raw/2026-27/api/ (the `pulls` GitHub workflow saves those daily; merge its PR into dev first)
+# data/raw/2026-27/api/ (the `pulls` GitHub workflow saves those on Tuesday, Thursday and Friday and merges them into dev)
 kbp pull-rosters     # the same pulls by hand (needs FANTRAX_API_KEY): today's lineups, the finished week's final lineups and scores, the waiver wire
 kbp ingest GW10      # fold the week into data/state (validated, atomic, previous copy kept as .prev)
 kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played

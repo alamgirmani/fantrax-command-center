@@ -4,15 +4,14 @@ expected   the wins a manager's scores would have brought against an average opp
            fixtures would have been as kind (or as cruel) as the real ones: an exact count over independent weeks
 lasting    points a week above the league over every season saved, pulled toward zero by how little managers' averages
            have carried from one season to the next (`carry`)
-draft      points this season's draft picks have scored, for whoever holds them now, above what their price bought
-           across the league (a curve in the log of the bid); `chance` is how often shuffling the picks between
-           managers spreads them at least as far
 added      points a week from players the manager did not draft, over the lineups that reproduce the real score
 bench      points a week the best lineup would have added, in hindsight (kbp.analytics.flips.lineup_leaks)
 swaps      points gained per lineup swap (edge_edits.swap_quality), claims per pickup (edge_players.claim_alpha)
-form       points a week against the league in the second half of the weeks played, less the first half
 
-`tells` holds what cleared its bar; with ten managers and several checks, a few of those will still be chance."""
+`tells` holds what cleared its bar; with ten managers and several checks, a few of those will still be chance. What goes
+for everybody is no news about one of them, so the gains from pickups and from swaps are told for the league
+(`everybody`) with how often luck would set managers as far apart. A rise or a fade within the season is not told: of
+those in the two finished seasons, 3 of 7 went on in one and 5 of 6 in the other."""
 
 import statistics
 from collections import defaultdict
@@ -32,10 +31,6 @@ RARE: Final = 0.2  # fixtures this unlikely, one way, are called luck
 LUCK_WINS: Final = 1.0  # and only when they moved a win or more
 LASTING: Final = 3.0  # points a week, after the pull toward zero, that count as a strong or weak record
 SURE: Final = 0.01  # p-value for the bench: ten managers are tested at once, so stricter than one test needs
-FORM_SURE: Final = 0.1
-DRAFT_Z: Final = 1.645
-SHUFFLES: Final = 2000
-SEED: Final = 11
 
 type Series = dict[Manager, list[float]]
 
@@ -109,32 +104,6 @@ def _pulled(played: Sequence[Sequence[float]], lasts: float, passing: float) -> 
     return {"seasons": len(played), "raw": raw, "skill": raw * lasts / total if total else 0.0}
 
 
-def _above_price(picks: Sequence[Row], points: Mapping[str, float]) -> tuple[np.ndarray, float] | None:
-    """(each pick's points above what its price usually bought, the share of the points that price explains), or None
-    without picks at several prices."""
-    bids = np.log([max(p["bid"], 1.0) for p in picks]) if picks else np.array([])
-    if len(set(bids)) < 4:
-        return None
-    pts = np.array([points.get(p["pid"], 0.0) for p in picks])
-    over = pts - np.polyval(np.polyfit(bids, pts, 2), bids)
-    return over, 1 - float(over.var() / pts.var()) if pts.var() else 0.0
-
-
-def draft_value(picks: Sequence[Row], points: Mapping[str, float]) -> Row | None:
-    """{managers: {manager: {over, z}}, chance, fit}, or None when the picks cannot price a player."""
-    priced = _above_price(picks, points)
-    if priced is None:
-        return None
-    over, fit = priced
-    names, who, n = np.unique([p["manager"] or "" for p in picks], return_inverse=True, return_counts=True)
-    totals = np.bincount(who, over)
-    rng = np.random.default_rng(SEED)
-    wider = [np.bincount(who, rng.permutation(over)).std() >= totals.std() for _ in range(SHUFFLES)]
-    z = totals / np.maximum(over.std() * np.sqrt(n), 1e-9)
-    rows = {str(m): {"over": float(t), "z": float(v)} for m, t, v in zip(names, totals, z, strict=True)}
-    return {"managers": rows, "chance": float(np.mean(wider)), "fit": fit}
-
-
 def sources(
     fielded: Mapping[Manager, Sequence[Mapping[Pid, float]]], drafted: Collection[tuple[Manager, Pid]]
 ) -> dict[Manager, Row]:
@@ -161,57 +130,34 @@ def against_rest(series: Mapping[Manager, Sequence[float]]) -> dict[Manager, Row
     return out
 
 
-def form(above: Sequence[float]) -> Row:
-    """The second half of the weeks against the first, in points a week against the league."""
-    half = len(above) // 2
-    first, second = above[:half], above[half:]
-    p = float(stats.ttest_ind(first, second, equal_var=False).pvalue)
-    return {"change": statistics.fmean(second) - statistics.fmean(first), "p": p}
-
-
 def _side(kind: str, value: float | None, good: bool, clear: bool) -> list[Row]:
     return [{"kind": kind, "good": good, "value": value}] if clear else []
 
 
 def _from_scores(r: Row) -> list[Row]:
     """The tells that rest on this season's scores and the seasons before it."""
-    fx, trend, last = r["fixtures"], r["form"], r["lasting"] or {"skill": 0.0}
+    fx, last = r["fixtures"], r["lasting"] or {"skill": 0.0}
     return [
         *_side("fixtures", fx["luck"], fx["luck"] > 0, fx["chance"] <= RARE and abs(fx["luck"]) >= LUCK_WINS),
         *_side("record", last["skill"], last["skill"] > 0, abs(last["skill"]) >= LASTING),
-        *_side("form", trend["change"], trend["change"] > 0, trend["p"] <= FORM_SURE),
     ]
 
 
 def _from_squad(r: Row) -> list[Row]:
-    """The tells about the draft and the bench."""
-    draft, bench = r["draft"] or {"over": 0.0, "z": 0.0}, r["bench"] or {"mean": 0.0, "above": False, "p": 1.0}
-    return [
-        *_side("draft", draft["over"], draft["over"] > 0, abs(draft["z"]) >= DRAFT_Z),
-        *_side("bench", bench["mean"], not bench["above"], bench["p"] <= SURE),
-    ]
-
-
-def _from_moves(r: Row) -> list[Row]:
-    """The tells about lineup swaps and pickups, already read from their intervals."""
-    good = {"gains": True, "beats": True, "loses": False, "trails": False}
-    moves = [(kind, r[kind]) for kind in ("swaps", "claims") if r[kind]]
-    return [{"kind": k, "good": good[x["read"]], "value": x["mean"]} for k, x in moves if x["read"] in good]
+    """The tell about the bench."""
+    bench = r["bench"] or {"mean": 0.0, "above": False, "p": 1.0}
+    return _side("bench", bench["mean"], not bench["above"], bench["p"] <= SURE)
 
 
 def tells(r: Row) -> list[Row]:
     """What about this manager cleared its bar, as {kind, good, value} for the page to word."""
-    return [*_from_scores(r), *_from_squad(r), *_from_moves(r)]
+    return [*_from_scores(r), *_from_squad(r)]
 
 
-def _claim_reads(alpha: Row | None) -> dict[Manager, Row]:
-    """Points a week each manager's pickups made over similar free agents, read from the 95% interval."""
-    out: dict[Manager, Row] = {}
-    for r in alpha["managers"] if alpha else []:
-        few = r["n"] < edge_edits.MIN_MANAGER_SWAPS
-        read = "few" if few else "beats" if r["lo"] > 0 else "trails" if r["hi"] < 0 else "unclear"
-        out[r["mgr"]] = {"mean": r["alpha"], "n": r["n"], "read": read}
-    return out
+def _everybody(alpha: Row | None, swaps: Row | None) -> dict[str, Row | None]:
+    """What pickups and lineup swaps gave the league: {claims, swaps: {mean, lo, apart}}, None with too few."""
+    told = {"claims": alpha and {**alpha, "mean": alpha["alpha"]}, "swaps": swaps and swaps["league"]}
+    return {k: {x: r[x] for x in ("mean", "lo", "apart")} if r else None for k, r in told.items()}
 
 
 def _money(season: Season) -> dict[Manager, float]:
@@ -228,22 +174,25 @@ def _records(season: Season) -> dict[Manager, tuple[int, int, int]]:
     return {m: (f.count("w"), f.count("d"), f.count("l")) for m, f in flat.items()}
 
 
-def _habits(season: Season, picks: Sequence[Row]) -> dict[str, dict[Manager, Row]]:
+def _habits(
+    season: Season, picks: Sequence[Row], alpha: Row | None, swaps: Row | None
+) -> dict[str, dict[Manager, Row]]:
     """The per-manager measures of how a team is run, by name."""
     state = season.state
-    swaps = edge_edits.swap_quality(state, season.lineup_swaps)
     return {
         "added": sources(flips.fielded_points(state), {(p["manager"], p["pid"]) for p in picks}),
         "bench": against_rest(flips.lineup_leaks(state, season.players)),
         "swaps": {r["manager"]: r for r in swaps["managers"]} if swaps else {},
-        "claims": _claim_reads(edge_players.claim_alpha(state)),
+        "claims": {r["mgr"]: {"mean": r["alpha"], "n": r["n"]} for r in alpha["managers"]} if alpha else {},
     }
 
 
-def _rows(season: Season, scores: Scores, record: Mapping[Manager, Row], picks: Sequence[Row], draft: Row) -> list[Row]:
+def _rows(
+    season: Season, scores: Scores, record: Mapping[Manager, Row], habits: Mapping[str, Mapping[Manager, Row]]
+) -> list[Row]:
     """One row per manager, best scorers first."""
     above, chances, records = above_league(scores), beat_shares(scores), _records(season)
-    habits, money = _habits(season, picks), _money(season)
+    money = _money(season)
     rows: list[Row] = []
     for m in sorted(above, key=lambda m: -statistics.fmean(above[m])):
         r: Row = {
@@ -252,8 +201,6 @@ def _rows(season: Season, scores: Scores, record: Mapping[Manager, Row], picks: 
             "average": statistics.fmean(w[m] for w in scores.values()),
             "fixtures": fixtures(chances[m], records[m][0]),
             "lasting": record.get(m),
-            "form": form(above[m]),
-            "draft": draft["managers"].get(m),
             "money": money.get(m),
             **{k: by.get(m) for k, by in habits.items()},
         }
@@ -270,13 +217,11 @@ def board(season: Season, past: Mapping[str, all_time.Weeks], drafts: Sequence[R
     old = {s: luck_tables.week_scores(all_time.renamed(w, season.league.renames)) for s, w in past.items()}
     record = lasting({**old, history_science.CURRENT: scores})
     picks = [d for d in drafts if d["season"] == history_science.CURRENT]
-    points = history_science.season_points(state)[history_science.CURRENT]
-    draft = draft_value(picks, points) or {"managers": {}, "chance": None, "fit": None}
+    alpha, swaps = edge_players.claim_alpha(state), edge_edits.swap_quality(state, season.lineup_swaps)
     return {
         "through_gw": state["meta"]["elapsed_gw"],
         "seasons": len(old) + 1,
         "gap_chance": skill.gap_chance(scores),
-        "draft_chance": draft["chance"],
-        "draft_fit": draft["fit"],
-        "managers": _rows(season, scores, record, picks, draft),
+        "everybody": _everybody(alpha, swaps),
+        "managers": _rows(season, scores, record, _habits(season, picks, alpha, swaps)),
     }

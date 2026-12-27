@@ -1,8 +1,8 @@
 name: release guard
 
-# The private repo's plan has no branch protection, so the release rules are checked here instead (CONTRIBUTING.md,
-# Branches): a pull request into main comes from dev, and lands as a merge commit, never a squash. A squashed release
-# cuts main off from dev's history and the next release conflicts. This cannot stop the click; it fails loudly after.
+# A release is dev merged into main with a merge commit (CONTRIBUTING.md, Branches). GitHub's rules for main ask for a
+# merge commit, green CI and this check; that the pull request comes from dev is what only this check knows. A squashed
+# release would cut main off from dev's history, and the next one would conflict.
 
 on:
   pull_request:
@@ -29,10 +29,12 @@ jobs:
             exit 1
           fi
           echo "::notice::Merge this release with 'Create a merge commit', not 'Squash and merge'."
-      - uses: actions/checkout@v7
-        if: github.event_name == 'push'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
+      - name: What it brings has a version
+        if: github.event_name == 'pull_request'
+        run: python3 .github/scripts/release.py check
       - name: What landed on main is a merge commit
         if: github.event_name == 'push'
         run: |

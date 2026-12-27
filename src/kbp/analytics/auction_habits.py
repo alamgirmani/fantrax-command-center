@@ -9,11 +9,12 @@ Nothing here says why: what the drafts cannot show is the managers' to tell."""
 
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from itertools import combinations
+from itertools import combinations, pairwise
 from typing import Final
 
 import numpy as np
 
+from kbp.analytics import auction_stages, links
 from kbp.analytics.auction_room import club
 from kbp.records import Row
 
@@ -29,8 +30,15 @@ MIN_SHARED: Final = 5  # managers two drafts must share to be compared
 def _squad(picks: Sequence[Row], names: Mapping[str, str]) -> Row:
     dear = sorted(picks, key=lambda p: -p["bid"])
     bids = [p["bid"] for p in dear]
-    return {"n": len(bids), "top": sum(bids[:TOP]) / sum(bids), "spent": sum(bids), "small": sum(b <= SMALL for b in bids),
-            "stars": [{"name": names.get(p["pid"], p["name"]), "bid": p["bid"]} for p in dear[:TOP]]}  # fmt: skip
+    return {
+        "n": len(bids),
+        "top": sum(bids[:TOP]) / sum(bids),
+        "spent": sum(bids),
+        "small": sum(b <= SMALL for b in bids),
+        "stars": [
+            {"name": names.get(p["pid"], p["name"]), "bid": p["bid"], "phase": p.get("phase")} for p in dear[:TOP]
+        ],
+    }
 
 
 def path(shares: Sequence[float]) -> str:
@@ -76,17 +84,24 @@ def _measures(drafts: Sequence[Row]) -> dict[str, Callable[[Sequence[Row]], list
 
 
 def stability(squads: Mapping[str, Mapping[str, Sequence[Row]]], drafts: Sequence[Row]) -> list[Row]:
-    """Each habit with how alike every two drafts were in it, the drafts next to each other first."""
+    """Each habit with how alike every two drafts were in it, the drafts next to each other first, and whether it
+    `comes_back` from every one to the next."""
     seasons = sorted(squads)
     pairs = sorted(combinations(seasons, 2), key=lambda p: (seasons.index(p[1]) - seasons.index(p[0]), p))
     shared = {p: sorted(set(squads[p[0]]) & set(squads[p[1]])) for p in pairs}
     out = []
     for name, of in _measures(drafts).items():
-        table = lambda s, who, of=of: np.array([of(squads[s][m]) for m in who])  # noqa: E731
-        out.append({"habit": name, "pairs": [
+
+        def table(s: str, who: Sequence[str], of: Callable[[Sequence[Row]], list[float]] = of) -> np.ndarray:
+            return np.array([of(squads[s][m]) for m in who])
+
+        told = [
             {"from": a, "to": b, "managers": len(who), **alike(table(a, who), table(b, who))}
-            for (a, b), who in shared.items() if len(who) >= MIN_SHARED
-        ]})  # fmt: skip
+            for (a, b), who in shared.items()
+            if len(who) >= MIN_SHARED
+        ]
+        next_to = [(p["match"], p["chance"]) for p in told if (p["from"], p["to"]) in pairwise(seasons)]
+        out.append({"habit": name, "pairs": told, "comes_back": links.comes_back(next_to)})
     return out
 
 
@@ -99,10 +114,12 @@ def _favourites(by_season: Mapping[str, Sequence[Row]]) -> list[Row]:
     return [{"club": c, "drafts": seen[c], "players": players[c]} for c in best]
 
 
-def _bought_back(by_season: Mapping[str, Sequence[Row]], squads: Mapping[str, Mapping[str, Sequence[Row]]], m: str) -> Row:  # fmt: skip
+def _bought_back(
+    by_season: Mapping[str, Sequence[Row]], squads: Mapping[str, Mapping[str, Sequence[Row]]], m: str
+) -> Row:
     """How many of his players of the draft before a manager bought again, of those who were sold again."""
     seasons, again, sold = sorted(squads), 0, 0
-    for before, now in zip(seasons, seasons[1:], strict=False):
+    for before, now in pairwise(seasons):
         had = {p["pid"] for p in by_season.get(before, [])}
         up = {p["pid"] for picks in squads[now].values() for p in picks}
         again += len(had & {p["pid"] for p in by_season.get(now, [])})
@@ -111,10 +128,13 @@ def _bought_back(by_season: Mapping[str, Sequence[Row]], squads: Mapping[str, Ma
 
 
 def _season(picks: Sequence[Row]) -> Row:
-    """What an auction looked like as a whole."""
-    bids = [p["bid"] for p in sorted(picks, key=lambda p: p["pick"])]
-    third = sum(bids[: len(bids) // 3]) / sum(bids)
-    return {"sold": len(bids), "early": third, "least": sum(b <= 1 for b in bids) / len(bids)}
+    """What an auction looked like as a whole: how many players it sold, in each phase, and the share for $1."""
+    bids, sold = [p["bid"] for p in picks], Counter(p.get("phase") for p in picks)
+    return {
+        "sold": len(bids),
+        "phases": {key: sold[key] for key in auction_stages.TAGS},
+        "least": sum(b <= 1 for b in bids) / len(bids),
+    }
 
 
 def _manager(m: str, squads: Mapping[str, Mapping[str, Sequence[Row]]], names: Mapping[str, str]) -> Row:
@@ -130,7 +150,8 @@ def _manager(m: str, squads: Mapping[str, Mapping[str, Sequence[Row]]], names: M
 
 
 def board(drafts: Sequence[Row], names: Mapping[str, str]) -> Row | None:
-    """The auction habits of everybody in the last draft, or None before there are two drafts to compare. `names` are the players' short names."""
+    """The auction habits of everybody in the last draft, or None before there are two drafts to compare. `names` are
+    the players' short names."""
     seasons = sorted({d["season"] for d in drafts})
     if len(seasons) < 2:
         return None
@@ -138,5 +159,11 @@ def board(drafts: Sequence[Row], names: Mapping[str, str]) -> Row | None:
     for d in drafts:
         squads[d["season"]].setdefault(d["manager"], []).append(d)
     rows = [_manager(m, squads, names) for m in sorted(squads[seasons[-1]])]
-    return {"seasons": seasons, "top": TOP, "small": SMALL, "managers": rows, "stability": stability(squads, drafts),
-            "auctions": {s: _season([d for d in drafts if d["season"] == s]) for s in seasons}}  # fmt: skip
+    return {
+        "seasons": seasons,
+        "top": TOP,
+        "small": SMALL,
+        "managers": rows,
+        "stability": stability(squads, drafts),
+        "auctions": {s: _season([d for d in drafts if d["season"] == s]) for s in seasons},
+    }

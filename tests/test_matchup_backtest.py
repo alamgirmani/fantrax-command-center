@@ -40,8 +40,11 @@ def test_teammates_move_together_and_nobody_else():
 
     # the link is measured on teammates deviations and kept in bounds
     # two keeper/defender pairs whose weeks move exactly together, and one lone midfielder
-    rows = [(p, t, "D", gw, base + swing, 1) for p, t, base in (("a", "X", 5), ("b", "X", 8), ("c", "Y", 4),
-            ("d", "Y", 6)) for gw, swing in enumerate((3, -3, 3, -3, 1, -1), 1)]  # fmt: skip
+    rows = [
+        (p, t, "D", gw, base + swing, 1)
+        for p, t, base in (("a", "X", 5), ("b", "X", 8), ("c", "Y", 4), ("d", "Y", 6))
+        for gw, swing in enumerate((3, -3, 3, -3, 1, -1), 1)
+    ]
     rows += [("m", "X", "M", gw, 5 + gw % 2, 1) for gw in range(1, 7)]
     link = ms.club_link(_weekly(rows))
     assert link["D+G"] == ms.MAX_LINK  # a perfect correlation is a thin sample, capped

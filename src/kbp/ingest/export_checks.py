@@ -2,8 +2,8 @@
 
 The exports are cumulative and saved by hand, so the usual mistakes are last week's file again, the other export under
 this one's name, a download cut short, and a sign-in page instead of a file. The parsers read each of those without a
-word: a column that is not there counts as zero. What tells them apart is the week before. In sixteen gameweeks no player
-who had played ever left an export, and hundreds of players had a game more every week."""
+word: a column that is not there counts as zero. What tells them apart is the week before. In sixteen gameweeks no
+player who had played ever left an export, and hundreds of players had a game more every week."""
 
 from collections.abc import Collection, Mapping
 from typing import Any

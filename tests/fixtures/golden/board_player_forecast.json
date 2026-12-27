@@ -35,8 +35,18 @@
       "week": 5.840217213756468
     }
   },
-  "half_life": 3.0,
+  "labels": {
+    "less": {
+      "name": "Expect less",
+      "says": "two of three signs say his points will drop"
+    },
+    "steady": {
+      "name": "Steady",
+      "says": "his weeks lie close together for the points he gives"
+    }
+  },
   "left": 29,
+  "less": [],
   "measures": [
     {
       "key": "created",
@@ -90,19 +100,19 @@
     }
   ],
   "min_rated": 6,
+  "outlook_tested": null,
   "players": {
     "entries": 235,
     "kept": {
       "0": {
+        "among": 40,
         "bad": [],
         "eligible": [
           "F"
         ],
         "events": 8.333333333333334,
+        "events_over": 6.2728174603174605,
         "final": 479.4027894736842,
-        "flags": [
-          "hot finisher"
-        ],
         "form": 14.375,
         "good": [
           "Goals",
@@ -110,7 +120,9 @@
           "Clearances"
         ],
         "gp": 9,
-        "luck": 3.230769230769231,
+        "labels": [
+          "steady"
+        ],
         "name": "Erling Haaland",
         "owner": "Sutta_Vada_London",
         "pid": "061vq",
@@ -144,8 +156,12 @@
           "won": -0.7337874988330361
         },
         "steady": 5.833333333333333,
+        "steady_over": 2.3006448412698406,
         "team": "MCI",
-        "week": 12.134578947368421
+        "week": 12.134578947368421,
+        "why": [
+          "lucky with goals and assists"
+        ]
       },
       "117": {
         "bad": [],
@@ -153,10 +169,10 @@
           "G"
         ],
         "final": 214.753,
-        "flags": [],
         "form": 6.75,
         "good": [],
         "gp": 9,
+        "labels": [],
         "name": "Lukas Hornicek",
         "owner": "wire",
         "pid": "0788g",
@@ -168,7 +184,8 @@
         "rate": 6.42,
         "scores": null,
         "team": "NEW",
-        "week": 5.457
+        "week": 5.457,
+        "why": []
       },
       "175": {
         "bad": [],
@@ -177,11 +194,10 @@
         ],
         "events": 3.25,
         "final": 158.73845854488445,
-        "flags": [],
         "form": 6.75,
         "good": [],
         "gp": 4,
-        "luck": 0.2549019607843137,
+        "labels": [],
         "name": "Stephen Mfuni",
         "owner": "TrustTheProcessFC",
         "pid": "06nbu",
@@ -194,7 +210,8 @@
         "scores": null,
         "steady": 5.5,
         "team": "COV",
-        "week": 4.266843398099464
+        "week": 4.266843398099464,
+        "why": []
       },
       "234": {
         "bad": [],
@@ -203,11 +220,10 @@
         ],
         "events": 0.0,
         "final": 57.88999999999999,
-        "flags": [],
         "form": 0.8333333333333334,
         "good": [],
         "gp": 3,
-        "luck": 0.0,
+        "labels": [],
         "name": "Leon Goretzka",
         "owner": "Masters xi",
         "pid": "0792z",
@@ -220,26 +236,28 @@
         "scores": null,
         "steady": 0.8333333333333334,
         "team": "AVL",
-        "week": 1.9099999999999997
+        "week": 1.9099999999999997,
+        "why": []
       },
       "58": {
+        "among": 120,
         "bad": [],
         "eligible": [
           "M",
           "F"
         ],
         "events": 3.2857142857142856,
+        "events_over": 1.5627810846560846,
         "final": 286.62635081123074,
-        "flags": [
-          "creating without assists"
-        ],
         "form": 5.25,
         "good": [
           "Shots on target",
           "Goals"
         ],
         "gp": 7,
-        "luck": 0.012658227848101333,
+        "labels": [
+          "steady"
+        ],
         "name": "Bukayo Saka",
         "owner": "Pontifex \u269c\ufe0f",
         "pid": "04y92",
@@ -273,12 +291,14 @@
           "won": 0.5112866819311115
         },
         "steady": 8.571428571428571,
+        "steady_over": 4.023561507936508,
         "team": "ARS",
-        "week": 7.0215983038355425
+        "week": 7.0215983038355425,
+        "why": []
       }
     },
-    "sum": 159037.87769647062,
-    "sum_of_sizes": 160557.01445235877
+    "sum": 178566.58839561723,
+    "sum_of_sizes": 180388.87955006954
   },
   "sims": 4000,
   "squads": [
@@ -323,9 +343,10 @@
       "week": 71.30753190581368
     }
   ],
+  "steady_tested": 0.4827586206896552,
   "tested": {
     "from": 5,
-    "ours": 14.452105667196642,
+    "ours": 14.46091695522836,
     "pace": 17.414690346756604,
     "players": 316,
     "top": 12.0,

@@ -7,6 +7,7 @@ from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from kbp import gameweek
 from kbp.domain.rules import SlotScore, autosub, slot_points, week_points, week_span
 from kbp.ingest import loaders
+from kbp.ingest.csv_parsers import to_float
 from kbp.records import GwLabel, Manager, Matchup, Pid, PlayerIndex, PlayerStat, Row, SeasonState
 
 VERIFY_TOL = 3.0  # a stored lineup this far from the real score is unverified
@@ -22,10 +23,7 @@ def _sides(m: Matchup) -> tuple[tuple[Manager, float, Manager, float], tuple[Man
 
 def _raw_gp(row: PlayerStat) -> float | None:
     """The GP column of a stats row as exported, or None when it is missing or not a number."""
-    try:
-        return float((row.get("raw") or {}).get("GP"))  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return None
+    return to_float((row.get("raw") or {}).get("GP"), None)
 
 
 class _FlipContext:

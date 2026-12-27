@@ -1,0 +1,142 @@
+{
+  "apart": 2.0,
+  "current": "2026-27",
+  "full": 12,
+  "players": {
+    "entries": 180,
+    "kept": {
+      "0": {
+        "a_game": 16.75581395348837,
+        "by": {
+          "2025-26": {
+            "a_game": 17.84285714285714,
+            "games": 35.0,
+            "points": 624.5
+          },
+          "2026-27": {
+            "a_game": 12.0,
+            "games": 8.0,
+            "points": 96.0
+          }
+        },
+        "games": 43.0,
+        "gap": null,
+        "level": null,
+        "name": "Bruno Fernandes",
+        "now": 12.0,
+        "owner": "TrustTheProcessFC",
+        "pid": "05gcr",
+        "points": 720.5,
+        "pos": "M",
+        "seasons": 2,
+        "team": "MUN"
+      },
+      "134": {
+        "a_game": 5.104166666666667,
+        "by": {
+          "2025-26": {
+            "a_game": 6.1,
+            "games": 15.0,
+            "points": 91.5
+          },
+          "2026-27": {
+            "a_game": 3.4444444444444446,
+            "games": 9.0,
+            "points": 31.0
+          }
+        },
+        "games": 24.0,
+        "gap": null,
+        "level": null,
+        "name": "Dominic Solanke",
+        "now": 3.4444444444444446,
+        "owner": "Feviquick 11",
+        "pid": "03fgo",
+        "points": 122.5,
+        "pos": "F",
+        "seasons": 2,
+        "team": "TOT"
+      },
+      "179": {
+        "a_game": 0.0,
+        "by": {
+          "2026-27": {
+            "a_game": 0.0,
+            "games": 1.0,
+            "points": 0.0
+          }
+        },
+        "games": 1.0,
+        "gap": null,
+        "level": null,
+        "name": "Mykhailo Mudryk",
+        "now": null,
+        "owner": "Red Pichu1117",
+        "pid": "068a1",
+        "points": 0.0,
+        "pos": "M",
+        "seasons": 1,
+        "team": "TOT"
+      },
+      "44": {
+        "a_game": 7.906976744186046,
+        "by": {
+          "2025-26": {
+            "a_game": 8.777777777777779,
+            "games": 36.0,
+            "points": 316.0
+          },
+          "2026-27": {
+            "a_game": 3.4285714285714284,
+            "games": 7.0,
+            "points": 24.0
+          }
+        },
+        "games": 43.0,
+        "gap": null,
+        "level": null,
+        "name": "Harry Wilson",
+        "now": 3.4285714285714284,
+        "owner": "Red Pichu1117",
+        "pid": "03rxs",
+        "points": 340.0,
+        "pos": "M",
+        "seasons": 2,
+        "team": "LEE"
+      },
+      "89": {
+        "a_game": 5.511904761904762,
+        "by": {
+          "2025-26": {
+            "a_game": 5.875,
+            "games": 36.0,
+            "points": 211.5
+          },
+          "2026-27": {
+            "a_game": 3.3333333333333335,
+            "games": 6.0,
+            "points": 20.0
+          }
+        },
+        "games": 42.0,
+        "gap": null,
+        "level": null,
+        "name": "Viktor Gyokeres",
+        "now": 3.3333333333333335,
+        "owner": "Red Pichu1117",
+        "pid": "04tsb",
+        "points": 231.5,
+        "pos": "F",
+        "seasons": 2,
+        "team": "ARS"
+      }
+    },
+    "sum": 102069.72502626917,
+    "sum_of_sizes": 102069.72502626917
+  },
+  "seasons": [
+    "2025-26",
+    "2026-27"
+  ],
+  "tested": null
+}

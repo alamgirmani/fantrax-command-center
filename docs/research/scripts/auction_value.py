@@ -1,6 +1,6 @@
 """Where does the auction over- and under-pay, and does a pre-season worth say which buys will disappoint?
 
-For each draft, every bought player's worth on the points he went on to score (kbp.analytics.auction_prices.worth:
+For each draft, every bought player's worth on the points he went on to score (kbp.analytics.auction_worth.worth:
 points above replacement under the lineup caps, the draft's money beyond $1 a pick shared among the starters) plus
 the $1 any pick is worth, against what he cost: the draft's average return, and each price band's and position's
 return relative to it. Then the market price fit's out-of-sample miss, and a backtest of this season's draft: each
@@ -47,7 +47,10 @@ def main():
     now = ap.worth(seasons[history_science.CURRENT], teams, money)[0]
     edge = np.array([pre_worth.get(d["pid"], 0.0) - d["bid"] for d in picks])
     worst = [d for d, e in zip(picks, edge, strict=True) if e <= np.quantile(edge, 0.25)]
-    ret = lambda group: sum(now.get(d["pid"], 0.0) + 1 for d in group) / sum(d["bid"] for d in group)  # noqa: E731
+
+    def ret(group):
+        return sum(now.get(d["pid"], 0.0) + 1 for d in group) / sum(d["bid"] for d in group)
+
     print(f"this season's worst-edge quarter returned {ret(worst):.2f} against the league's {ret(picks):.2f}")
 
 

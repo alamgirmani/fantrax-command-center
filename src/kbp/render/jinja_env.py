@@ -1,13 +1,15 @@
 """Jinja environment. Autoescape is on, so values are escaped by default; the number filters
 return Markup because they emit entities (&mdash;) on purpose."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 
+from kbp.analytics import auction_ladder, auction_stages
 from kbp.render import charts
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -17,11 +19,6 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 def money(n: float | None) -> str:
     return Markup("&mdash;") if n is None else f"${round(n)}"
-
-
-def dpp(n: float | None) -> str:
-    """Keeps cents: $/pt is routinely under $1 and would round to $0 under money()."""
-    return Markup("&mdash;") if n is None else f"${n:.2f}"
 
 
 def fmt0(n: float | None) -> str:
@@ -48,16 +45,26 @@ def pct0(p: float | None) -> str:
     return Markup("&mdash;") if p is None else f"{p * 100:.0f}%"
 
 
-def user_row(name: str, user: str) -> str:
-    """Bold the row of the user's own team; `user` is the league's user team, passed in by the page."""
-    return Markup(" style='font-weight:700;'") if name == user else Markup("")
-
-
 def signed_money(n: float | None) -> str:
     """Whole-dollar delta with its sign; zero shows as a dash."""
     if not n:
         return Markup("&mdash;")
     return f"+${round(n)}" if n > 0 else f"-${round(abs(n))}"
+
+
+def row_with(rows: Iterable[Mapping[str, Any]], key: str, value: Any) -> Mapping[str, Any] | None:
+    """The first of some rows with this `value`, or None: a card then says what it says without one."""
+    return next((r for r in rows if r[key] == value), None)
+
+
+def having(rows: Iterable[Mapping[str, Any]], key: str, value: Any) -> list[Mapping[str, Any]]:
+    """The rows whose list under `key` holds `value`."""
+    return [r for r in rows if value in r[key]]
+
+
+def nth(n: int) -> str:
+    """A place as it is said: 1st, 2nd, 3rd, 11th."""
+    return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def when(iso: str) -> str:
@@ -73,6 +80,11 @@ def pos_badge(pos: str, eligible: Sequence[str] | None = None) -> str:
     return Markup.escape(pos) if not others else Markup("/").join([Markup.escape(pos), *map(Markup.escape, others)])
 
 
+def phase(key: str | None) -> Markup:
+    """The phase the room was in, or should be in, as a small word beside a price; nothing where it is not known."""
+    return Markup(' <span class="room-phase">{}</span>').format(auction_stages.TAGS[key]) if key else Markup("")
+
+
 def make_env() -> Environment:
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES)),
@@ -80,22 +92,40 @@ def make_env() -> Environment:
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=False,
+        undefined=StrictUndefined,  # a field no board has stops the build; it does not print as nothing
     )
     env.filters.update(
         money=money,
-        dpp=dpp,
         fmt0=fmt0,
         f1=f1,
         f2=f2,
         signed0=signed0,
         signed1=signed1,
         pct0=pct0,
-        user_row=user_row,
+        team=charts.team,
         signed_money=signed_money,
         pos_badge=pos_badge,
         when=when,
+        nth=nth,
+        row_with=row_with,
+        having=having,
+        worth=auction_ladder.worth,
+        phase=phase,
     )
-    env.globals.update({f.__name__: f for f in (charts.bars, charts.ranges, charts.pairs, charts.shares, charts.lines, charts.scatter, charts.wash)})  # fmt: skip
+    env.globals.update(
+        {
+            f.__name__: f
+            for f in (
+                charts.bars,
+                charts.ranges,
+                charts.pairs,
+                charts.shares,
+                charts.lines,
+                charts.scatter,
+                charts.wash,
+            )
+        }
+    )
     return env
 
 

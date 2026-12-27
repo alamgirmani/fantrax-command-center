@@ -7,13 +7,24 @@ import pytest
 from kbp.analytics import before_lock as bl
 from kbp.analytics import wire_board as wb
 from kbp.ingest import loaders
+from tests.page_text import flowing
 
 WEDNESDAY = date(2026, 12, 23)
 
 
 def _p(pid, pos, exp, slots=None, app3=3, owner="FA"):
-    return {"pid": pid, "name": pid, "team": "ABC", "pos": pos, "exp": exp, "exp_play": exp, "app3": app3,
-            "slots": slots or (pos,), "owner": owner, "clears": None}  # fmt: skip
+    return {
+        "pid": pid,
+        "name": pid,
+        "team": "ABC",
+        "pos": pos,
+        "exp": exp,
+        "exp_play": exp,
+        "app3": app3,
+        "slots": slots or (pos,),
+        "owner": owner,
+        "clears": None,
+    }
 
 
 def _squad():
@@ -46,10 +57,10 @@ def test_a_pickup_is_judged_by_when_he_clears_and_plays():
 
     # a player who clears after his kickoff is free or out of reach
     lock, friday = _at(26, 15, 55), date(2026, 12, 25)
-    assert bl._claim(_p("a", "D", 5.0), friday, lock) == {"how": "free", "deadline": lock.isoformat()}
-    assert bl._claim(_p("a", "D", 5.0, owner="WW"), friday, lock) is None
-    assert bl._claim(_p("a", "D", 5.0, owner="WW"), WEDNESDAY, lock)["how"] == "waivers"
-    assert bl._claim(_p("a", "D", 5.0), WEDNESDAY, None)["how"] == "bid"  # kickoff unknown
+    assert bl.claim(_p("a", "D", 5.0), friday, lock) == {"how": "free", "deadline": lock.isoformat()}
+    assert bl.claim(_p("a", "D", 5.0, owner="WW"), friday, lock) is None
+    assert bl.claim(_p("a", "D", 5.0, owner="WW"), WEDNESDAY, lock)["how"] == "waivers"
+    assert bl.claim(_p("a", "D", 5.0), WEDNESDAY, None)["how"] == "bid"  # kickoff unknown
 
 
 def test_each_move_is_measured_on_top_of_the_last_and_never_drops_the_injured():
@@ -82,6 +93,8 @@ def test_the_bid_beats_every_rival_in_nine_of_ten_claims():
     assert bl.bid_advice(rivals, {"me": 3.0, "you": 100.0}, "me")["bid"] == 3  # all he has
     assert bl.bid_advice(rivals, {"me": 100.0, "you": 1.0}, "me")["bid"] == 2  # enough for the richest rival
     assert bl.bid_advice([], {"me": 1.0}, "me") is None
+    low = bl.LADDER[0]  # a bid that only equals a rival's has not won
+    assert bl.bid_advice([low, low - 1.0], {"me": 100.0, "you": 100.0}, "me")["ladder"][0] == {"bid": low, "won": 0.5}
 
 
 def test_players_fill_the_slots_they_are_eligible_for():
@@ -105,8 +118,8 @@ def test_bids_need_the_file_only_this_computer_has(tmp_path, season):
     assert not loaders.show_bids(tmp_path / "show_bids")
     (tmp_path / "show_bids").touch()
     assert loaders.show_bids(tmp_path / "show_bids")
-    assert bl.board(season)["bids"] is None
-    assert bl.board(season, show_bids=True)["bids"]["bid"] >= 1
+    assert all(card["bids"] is None for card in bl.board(season).values())
+    assert all(card["bids"]["bid"] >= 1 for card in bl.board(season, show_bids=True).values())
 
 
 def test_the_start_of_a_gameweek_comes_from_the_newest_league_info(tmp_path):
@@ -125,19 +138,26 @@ def test_no_card_when_the_rosters_are_for_another_gameweek(season, monkeypatch):
 
 def test_no_swaps_from_a_lineup_older_than_the_ownership(season):
     real = wb.compute(season.state, season.league, season.expectations)
-    assert bl._lineup({**real, "wire_file": "players_2027-01-01.csv"}, {}) is None
+    assert bl._lineup({**real, "wire_file": "players_2027-01-01.csv"}, season.league.managers[0], {}) is None
 
 
 def _html(**lock):
     from kbp.render.jinja_env import ENV
 
     base = {"gw": "GW17", "asof": "2026-12-22", "lineup": None, "moves": [], "bids": None}
-    return ENV.get_template("before_lock.html.j2").render(lock={**base, **lock})
+    return flowing(ENV.get_template("before_lock.html.j2").render(lock={**base, **lock}))
 
 
 def test_the_page_prints_a_move_its_deadline_and_a_bid_only_when_there_is_one(season):
-    move = {"add": _p("Ann", "D", 6.0), "drop": _p("Bob", "M", 2.0), "over": ["Cat"], "attack": ["Dan"], "gain": 1.0, "how": "bid",
-            "deadline": "2026-12-24T18:30:00+01:00"}  # fmt: skip
+    move = {
+        "add": _p("Ann", "D", 6.0),
+        "drop": _p("Bob", "M", 2.0),
+        "over": ["Cat"],
+        "attack": ["Dan"],
+        "gain": 1.0,
+        "how": "bid",
+        "deadline": "2026-12-24T18:30:00+01:00",
+    }
     public = _html(moves=[move])
     assert (
         "Thu 24 Dec, 18:30" in public and "starting over Cat. Play Dan in attack." in public and "bid <b>" not in public
@@ -152,6 +172,6 @@ def test_the_card_leads_the_page_and_the_public_one_has_no_bids(season, board_da
     from kbp.render.tabs import next_opponent
 
     html = next_opponent.build_page(season, board_data)
-    assert board_data["before_lock"]["bids"] is None
+    assert all(card["bids"] is None for card in board_data["before_lock"].values())
     assert "Suggested bid" not in html and "About the bid" not in html
     assert html.index("Do this before lock") < html.index(">Win chance<")

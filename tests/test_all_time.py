@@ -1,4 +1,4 @@
-"""The league across every season: renames followed, luck, head-to-head, records, and the two places it shows."""
+"""The league across every season: renames followed, luck, head-to-head, and the two places it shows."""
 
 import importlib
 import json
@@ -6,6 +6,7 @@ import json
 import pytest
 
 from kbp.analytics import all_time, skill_history
+from tests.page_text import flowing
 
 ROUND = [[(0, 1), (2, 3)], [(0, 2), (1, 3)], [(0, 3), (1, 2)]]
 
@@ -58,24 +59,13 @@ def test_the_table_follows_each_manager_through_renames_and_titles(b):
             assert p["games"] == p["w"] + p["d"] + p["l"]
     assert "Gone" not in b["h2h"]["D"]  # never met
 
-    # records are the extremes of every season
-    r = b["records"]
-    every = [
-        x for w in (*PAST.values(), NOW) for rows in w.values() for g in rows for x in (g["awayFPts"], g["homeFPts"])
-    ]
-    assert r["high"][0]["score"] == max(every) and r["low"][0]["score"] == min(every)
-    assert [x["margin"] for x in r["margins"]] == sorted((x["margin"] for x in r["margins"]), reverse=True)
-    assert len(r["high"]) == all_time.TOP and all(x["length"] >= 1 for x in r["wins"] + r["losses"])
-    assert [x["season"] for x in r["races"]] == ["2024-25", "2025-26"]  # the live season is not a finished race
-    assert {x["season"] for x in r["best_season"]} <= {"2024-25", "2025-26"}
 
-
-def test_runs_luck_and_missing_wins_are_counted_right():
+def test_luck_and_missing_wins_are_counted_right():
     # luck is real points against the all play expectation and cancels out each season
     rows = all_time.season_rows("x", PAST["2025-26"])
     assert sum(r["luck"] for r in rows) == pytest.approx(0, abs=1e-9)  # one manager's gift is another's loss
     week = {"a": 10.0, "b": 5.0, "c": 5.0}
-    assert all_time._expected(week, "a") == 3 and all_time._expected(week, "b") == 0.5  # noqa: SLF001
+    assert all_time._expected(week, "a") == 3 and all_time._expected(week, "b") == 0.5
 
     # a record without a win has no biggest win
     lost = [
@@ -84,15 +74,6 @@ def test_runs_luck_and_missing_wins_are_counted_right():
     ]
     p = all_time.pair(lost)
     assert p["best"] is None and p["worst"]["gw"] == "GW1" and p["last"]["gw"] == "GW2" and (p["w"], p["l"]) == (0, 2)
-
-    # runs count consecutive real results
-    weeks = {
-        f"GW{n}": [{"away": "x", "home": "y", "awayFPts": s, "homeFPts": 50.0}]
-        for n, s in enumerate([60, 70, 40, 80, 90, 95, 10], 1)
-    }
-    runs = {r["kind"]: r for r in all_time._streaks("s", weeks) if r["manager"] == "x"}  # noqa: SLF001
-    assert (runs["w"]["length"], runs["w"]["from"], runs["w"]["to"]) == (3, "GW4", "GW6")
-    assert runs["l"]["length"] == 1
 
     # nothing without a past season
     assert all_time.board("2026-27", NOW, {}, RENAMES) is None and all_time.board("2026-27", {}, PAST, {}) is None
@@ -108,20 +89,18 @@ def test_the_card_shows_every_view_and_marks_renamed_and_departed_teams(season, 
     tab = importlib.import_module("kbp.render.tabs.league_tables")
     bare = tab.build_page(season, board_data)
     assert "The league across every season" in bare and "Nothing to add up yet" in bare and "lta-table" not in bare
-    html = tab.build_page(season, {**board_data, "all_time": json.loads(json.dumps(b))})
-    assert "The league across every season" in html and all(
-        f'id="lta-{v}"' in html for v in ("table", "luck", "h2h", "records")
-    )
+    html = flowing(tab.build_page(season, {**board_data, "all_time": json.loads(json.dumps(b))}))
+    assert "The league across every season" in html and all(f'id="lta-{v}"' in html for v in ("table", "luck", "h2h"))
     assert "(was Old A)" in html and "Gone <span" in html and "(left)" in html
-    assert "Title races" in html and "2026-27 (through GW9)" in html
+    assert "2026-27 (through GW9)" in html
 
 
 def test_next_opponent_shows_the_all_time_record_against_him(season, board_data, state, lg):
-    report = board_data["next_opponent"]
+    report = board_data["next_opponent"][lg.user_team]
     me, opp = report["me"]["manager"], report["opponent"]["manager"]
     b = all_time.board("2026-27", state["matchups"], {"2025-26": state["matchups"]}, lg.renames)
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
-    html = page(season, {**board_data, "all_time": json.loads(json.dumps(b))})
+    html = flowing(page(season, {**board_data, "all_time": json.loads(json.dumps(b))}))
     rec = b["h2h"][me][opp]
     assert f"you are {rec['w']}-{rec['d']}-{rec['l']} against him in {rec['games']} meetings" in html
     assert "All-time (2025-26 on)" in html and "All-time" not in page(season, board_data)

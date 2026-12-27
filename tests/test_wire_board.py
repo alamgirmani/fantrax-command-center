@@ -41,7 +41,9 @@ def test_the_best_xi_and_the_drops_follow_the_rules():
     assert not names & {p["name"] for p in xi}
 
     # candidates need games recent appearances and an expectation
-    row = lambda **k: {"owner": "FA", "gp": 5, "app3": 3, "exp": 4.0, "pos": "M", **k}  # noqa: E731
+    def row(**k):
+        return {"owner": "FA", "gp": 5, "app3": 3, "exp": 4.0, "pos": "M", **k}
+
     rows = {
         "ok": row(),
         "owned": row(owner="Rival"),
@@ -58,23 +60,18 @@ def test_the_page_prints_the_boards_own_numbers(state, lg, board_data):
     b = wb.board(state, lg)
     assert set(b["tables"]) == {"D", "M", "F"}
     assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
-    assert b["best_add"] is None or b["best_add"]["lift"] >= wb.MIN_GAIN
 
     # the prose numbers come from the board not the template
     b = wb.board(state, lg)
     assert [c["appearances"] for c in b["play_chance"]] == [0, 1, 2, 3]
     assert all(0 <= c["p"] <= 1 for c in b["play_chance"])
     assert b["max_per_position"] == wb.MAXPOS
-    assert b["holdout"]["first_gw"] < b["holdout"]["last_gw"]
-    assert b["holdout"]["vs_position_average"] > 0  # the model beats ignoring the player, or the page would say so
 
     # the page prints the board numbers
     from kbp.render.jinja_env import ENV
 
-    html = ENV.get_template("wire_board.html.j2").render(board=board_data["wire_board"])
-    h = board_data["wire_board"]["holdout"]
-    assert f"{h['vs_position_average']:.2f} RMSE" in html
-    assert f"GW{h['first_gw']}&ndash;{h['last_gw']}" in html
+    html = ENV.get_template("wire_board.html.j2").render(board=board_data["wire_board"], pf=None)
+    assert f"3: {board_data['wire_board']['play_chance'][3]['p'] * 100:.0f}%" in html
 
 
 def test_a_transferred_player_shows_his_new_club(state):
@@ -92,8 +89,8 @@ def test_a_transferred_player_shows_his_new_club(state):
     assert wb._cum(moved)[pid]["team"] == "NEWCLUB"
     df = weekly_rows(moved)
     last = int(df.gw.max())
-    assert form_model.features(form_model.prepared(df), last).loc[pid, "team"] == "NEWCLUB"
-    assert form_model.features(form_model.prepared(df), last - 1).loc[pid, "team"] == old  # no peeking ahead
+    assert form_model.features(df, last).loc[pid, "team"] == "NEWCLUB"
+    assert form_model.features(df, last - 1).loc[pid, "team"] == old  # no peeking ahead
 
 
 def test_expectations_follow_the_data_not_a_cached_count(state):
@@ -103,16 +100,28 @@ def test_expectations_follow_the_data_not_a_cached_count(state):
 
     from kbp.analytics import form_model
 
-    first, _, _ = form_model.current_expectations(state)
+    first, _ = form_model.current_expectations(state)
     changed = copy.deepcopy(state)
     pid = max(changed["player_weeks"][-1]["stats"], key=lambda p: changed["player_weeks"][-1]["stats"][p]["FPts"])
     changed["player_weeks"][-1]["stats"][pid]["FPts"] += 40
-    second, _, _ = form_model.current_expectations(changed)
+    second, _ = form_model.current_expectations(changed)
     assert first.loc[pid, "exp_play"] != second.loc[pid, "exp_play"]
 
 
 def test_a_lineup_lock_older_than_the_wire_status_is_not_scored():
-    d = lambda rosters, wire: {"rosters_file": rosters, "wire_file": wire}  # noqa: E731
+    def d(rosters, wire):
+        return {"rosters_file": rosters, "wire_file": wire}
+
     assert wb.lock_is_current(d("rosters_gw10_2026-11-03.json", "wire_status_2026-11-03.json"))
     assert not wb.lock_is_current(d("rosters_gw10_2026-11-03.json", "players_2026-12-01.csv"))
     assert not wb.lock_is_current(d("rosters_gw7.json", "wire_status_2026-11-03.json"))  # an undated lock
+
+
+def test_owners_come_from_the_newest_roster_pull(lg):
+    from kbp.analytics.season import owners
+
+    snapshot = {"rosters": {"t1": {"teamName": "Emperors United", "rosterItems": [{"id": "a", "status": "ACTIVE"}]}}}
+    assert owners(snapshot, lg) == {"a": "Emperors United"} and owners(None, lg) is None
+    team_id = next(k for k, m in lg.team_ids.items() if m == "Goal Digger's XI")  # Fantrax spells it with a curly one
+    curly = {"teamName": "Goal Digger\u2019s XI", "rosterItems": [{"id": "a", "status": "RESERVE"}]}
+    assert owners({"rosters": {team_id: curly}}, lg) == {"a": "Goal Digger's XI"}

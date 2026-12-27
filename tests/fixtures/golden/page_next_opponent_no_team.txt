@@ -1,0 +1,24 @@
+Next Opponent
+Choose your team at the top of the page to see what to do before the lineup locks and the report on whoever you play next.
+How far to trust these odds
+Treat every game as a coin flip. The side this tab favoured won 26 of 58 games from GW5 to GW16, each forecast from the weeks before it only.
+| Method | Off by
+(a coin flip: 0.25) | Against a coin flip | Favourite won
+| From the players, adjusted for skill | 0.254 | [bad] worse | 26 of 58
+| From the players, whole gap | 0.279 | [bad] worse | 20 of 60
+| From the score history, adjusted for skill | 0.254 | too close to tell | 6 of 10
+| From the score history, whole gap | 0.273 | too close to tell | 33 of 60
+How this is measured, and what was logged before each game
+Off by is the Brier score, the mean squared gap between forecast and result: lower is better. Better and worse are said only when 90% of resamples of these 60 games agree. Adjusted for skill: the odds keep the share of each gap that the scores up to that week showed to be skill, 0% before GW5 and 0% before GW16. Whole gap: the odds without that.
+| Method | Favourite given | Games | Forecast | Favourite won
+| From the players, adjusted for skill | 50-55% | 58 | 50% | 47%
+| | 55-65% | 2 | 56% | 0%
+| From the score history, adjusted for skill | 50-55% | 57 | 50% | 58%
+| | 55-65% | 1 | 55% | 100%
+| | 65-100% | 2 | 65% | 0%
+Logged before each game
+Every game of each coming gameweek is forecast before it is played (kbp ingest logs it for the next week, kbp forecast on demand) and scored once the result is in. Brier score: the mean squared gap between forecast and result (win 1, draw 0.5, loss 0); calling every game a coin flip scores 0.25, lower is better.
+| Method | Brier score | Favourite won
+| From the players | 0.238 | 7 of 14
+| From the score history | 0.254 | 3 of 5
+15 games scored; still to be played: GW17. A few weeks of games cannot separate a good method from a lucky one; read this as it grows.

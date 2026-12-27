@@ -259,7 +259,7 @@ def build_empty_state() -> SeasonState:
         "starting_xi_unmatched": {},  # {gwLabel: {manager: [nameNotFound, ...]}}
         "team_rosters": {},  # {gwLabel: {manager: [pid, ...]}} full roster (Act+Res) from Team Roster exports
         "lineup_slots": {},  # {gwLabel: {manager: {pid: slot}}} where each played (G/D/M/F), from API lineups
-        "bench_watch": {},  # {manager: {pid: {name, pos, weeksFlagged, gws}}} — multi-week bench-outscored-starter tracker
+        "bench_watch": {},  # {manager: {pid: {name, pos, weeksFlagged, gws}}}: benched players who outscored a starter
         "matchups": {},  # {gwLabel: [Matchup, ...]}
         "provenance": provenance.empty(),  # where each lineup and matchup score came from
     }
@@ -273,8 +273,8 @@ def load_state_or_empty(json_path: str | Path) -> SeasonState:
     state = load_state(json_path=json_path)
     if state["meta"]["season"] != SEASON:
         raise StateError(
-            f"the stored state is of {state['meta']['season']} and config/league.yaml says {SEASON}: `kbp build` starts "
-            f"the new season from data/raw/{SEASON}"
+            f"the stored state is of {state['meta']['season']} and config/league.yaml says {SEASON}: `kbp build` "
+            f"starts the new season from data/raw/{SEASON}"
         )
     return state
 

@@ -3,7 +3,9 @@
 league_id: kbp
 season: 2026-27
 season_gws: 38
-user_team: Emperors United
+# The team the page opens on for somebody who has not chosen one in the "Viewing as" menu. Leave it out, and the page opens
+# with no team chosen; a copy for one manager can name theirs.
+# user_team: Emperors United
 # The league's id on Fantrax (the leagueId of its public fxea endpoints; `kbp pull-rosters` reads it).
 fantrax_league_id: jazf6k59ms4ko7x1
 
@@ -54,6 +56,11 @@ status_codes:
   BlaMa: TrustTheProcessFC
   BuCo: Building Contrect
   nasheeli: nasheelimuniya
+
+# Past seasons Fantrax scored by other rules, and what was worth something else. Their points stay as they were given
+# (docs/adr/0019), and the page says so.
+other_scoring:
+  2020-21: "defenders' clean sheets, cards, missed penalties and a few smaller things"
 
 # Confirmed 2026-08-27: $1,500 season purse = $1,000 live-auction purse plus a
 # separate $500 waiver base. Unspent auction money also funds waivers, so the

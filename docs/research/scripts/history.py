@@ -1,7 +1,6 @@
 from base import ROOT, S, np, pd
 
 REF = ROOT / "data/reference"
-LEG = ROOT / "auction-legacy/data"
 ALIAS = {"BlackMamba": "TrustTheProcessFC", "LiverBird": "Goal Digger's XI", "Goal Digger’s XI": "Goal Digger's XI"}
 
 
@@ -93,7 +92,7 @@ m = m[(m.gp >= 6) & (m.FPts >= 50)]
 for pos, q in m.groupby("pos"):
     print(f"  25/26 -> 26/27 {pos}: r={corr(q['FP/G'], q.fpg):.2f} n={len(q)}")
 # ---- auction pricing: $ per point by position, three drafts
-dr = pd.read_csv(LEG / "combined.csv")
+dr = pd.read_csv(REF / "drafts_2024_2027.csv")
 dr["mgr"] = dr["Fantasy Team"].map(canon)
 pts = {"2024-25": p24.set_index("PlayerID").FPts, "2025-26": p25.set_index("PlayerID").FPts}
 print("\n== auction: price vs season points (past drafts)")

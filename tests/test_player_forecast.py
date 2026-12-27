@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from kbp.analytics import player_forecast as pf
+from kbp.analytics import player_rates
 from kbp.render.tabs import fairvalue_efficiency as tab
 
 RULES = {"OF": {"default": {"G": 9, "KP": 2, "SOT": 2}}, "GK": {"default": {}}}
@@ -18,17 +19,29 @@ def _frame(weeks=12, players=40, seed=0, swing=3.0, levels=10):
         for gw in range(1, weeks + 1):
             on = int(not (i == 0 and gw > 6))
             made = rng.poisson(1 + i % 5)
-            rows.append({"pid": f"p{i:02}", "gw": gw, "team": "X", "pos": "DMF"[i % 3], "played": on,
-                         "fp": on * (3 + i % levels + rng.normal(0, swing)), **dict.fromkeys(pf.STAB, 0), "G": 0, "AT": 0,
-                         "KP": on * made, "SOT": on * (i % 4)})  # fmt: skip
+            rows.append(
+                {
+                    "pid": f"p{i:02}",
+                    "gw": gw,
+                    "team": "X",
+                    "pos": "DMF"[i % 3],
+                    "played": on,
+                    "fp": on * (3 + i % levels + rng.normal(0, swing)),
+                    **dict.fromkeys(pf.STAB, 0),
+                    "G": 0,
+                    "AT": 0,
+                    "KP": on * made,
+                    "SOT": on * (i % 4),
+                }
+            )
     return pd.DataFrame(rows)
 
 
 def test_a_player_who_stopped_playing_is_expected_to_play_less():
     played = np.array([[1, 1, 1, 1, 1, 1], [1, 1, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]], float)
-    on, stopped, back = pf.plays(played, np.array([np.nan, np.nan, np.nan]))
+    on, stopped, back = player_rates.plays(played, np.array([np.nan, np.nan, np.nan]))
     assert on == pytest.approx(1) and stopped < 0.5 < back  # the same three games, but the recent ones count for more
-    assert pf.plays(played[1:2], np.array([1.0]))[0] > stopped  # a regular last season gets some credit
+    assert player_rates.plays(played[1:2], np.array([1.0]))[0] > stopped  # a regular last season gets some credit
 
 
 def test_a_season_played_out_keeps_its_average_and_widens_with_the_weeks_left():
@@ -73,11 +86,21 @@ def test_the_profile_finds_who_leads_and_what_repeats():
         2 * df[df.pid == "p04"].KP.mean(), abs=0.01
     )  # no shots, so key passes only
     assert pf.profile(df[df.gw < 3], pos) == ([], {})
+    against = pf._against_position(rated, lives, pos)
+    for p in "DMF":  # each position is set against its own average, whatever the others give
+        here = [q for q in rated if pos[q] == p]
+        assert {against[q]["among"] for q in here} == {len(here)}
+        assert sum(against[q]["steady_over"] for q in here) == pytest.approx(0, abs=1e-9)
+        assert sum(against[q]["events_over"] for q in here) == pytest.approx(0, abs=1e-9)
 
 
 def test_squads_and_stand_ins_come_from_who_holds_whom():
-    rows = [{"name": f"{o}{p}{k}", "owner": o, "pos": p, "eligible": [p], "week": w + k / 10}
-            for o, w in (("A", 8.0), ("B", 5.0), ("wire", 3.0)) for p in "GDMF" for k in range(6)]  # fmt: skip
+    rows = [
+        {"name": f"{o}{p}{k}", "owner": o, "pos": p, "eligible": [p], "week": w + k / 10}
+        for o, w in (("A", 8.0), ("B", 5.0), ("wire", 3.0))
+        for p in "GDMF"
+        for k in range(6)
+    ]
     first, second = pf.squads(rows)
     assert (first["manager"], second["manager"]) == ("A", "B") and first["week"] > second["week"] > 50
     free = pf._stand_ins(rows)
@@ -101,29 +124,6 @@ def test_the_board_and_its_cards(board_data, season):
     assert {s["manager"] for s in b["squads"]} <= {r["owner"] for r in rows}
     assert all((r["scores"] is None) == (r["pos"] == "G" or r["gp"] < b["min_rated"]) for r in rows)
     assert "Needs five weeks" in tab.build_page(season, {**board_data, "player_forecast": None})
-
-
-def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
-    from playwright.sync_api import sync_playwright
-
-    html = tab.build_page(season, board_data).replace(" hidden>", ">", 1)
-    user, rows = season.league.user_team, board_data["player_forecast"]["players"]
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
-        page.set_content(html)
-        shown = "document.querySelectorAll('.players-pick')[0].closest('.card').querySelectorAll('tbody tr[data-pos]:not([hidden])').length"  # fmt: skip
-        assert page.evaluate(shown) == len(rows)
-        first = page.locator(".players-pick").first
-        first.locator("[data-who=mine]").click()
-        assert page.evaluate(shown) == sum(r["owner"] == user for r in rows)
-        first.locator("[data-pos=D]").click()
-        assert page.evaluate(shown) == sum(r["owner"] == user and r["pos"] == "D" for r in rows)
-        first.locator("[data-who=all]").click()
-        first.locator("[data-pos='']").first.click()
-        first.locator("input").fill(rows[0]["name"])
-        assert page.evaluate(shown) >= 1 and rows[0]["name"] in page.inner_text(".card tbody tr:not([hidden])")
-        browser.close()
 
 
 def test_a_forecast_from_a_past_week_never_sees_the_weeks_after_it():

@@ -29,7 +29,7 @@ def weekly_rows(state: SeasonState) -> pd.DataFrame:
         for pid, d in wk["stats"].items():
             raw = d.get("raw") or {}
             cur = {"fp": float(d["FPts"]), "gp": float(d["GP"])}
-            for c in CATS + ["GA", "Sv", "HCS"]:
+            for c in (*CATS, "GA", "Sv", "HCS"):
                 cur[c] = float(raw.get(c, 0) or 0)
             p = prev.get(pid, dict.fromkeys(cur, 0.0))
             r: dict[str, Any] = {

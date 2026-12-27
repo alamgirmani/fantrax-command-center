@@ -4,7 +4,7 @@
 {{ r.sold }} players for ${{ r.spent | fmt0 }}. The full page is attached to this run as `auction-report`.
 
 {% if r.squads %}
-| Manager | All they bought, points a week | Top {{ r.top }} squad | Best eleven, points a week | Top {{ r.top }} eleven | Spent | Against the going price | Past limits | Best buy | Furthest past his limit |
+| Manager | All they bought, points a week | Top {{ r.top }} squad | Best eleven, points a week | Top {{ r.top }} eleven | Spent | Against cost | Past worth | Best buy | Furthest past his worth |
 |---|---|---|---|---|---|---|---|---|---|
 {% for s in r.squads %}| {{ s.manager }} | {{ s.chances["all"].low | fmt0 }} to {{ s.chances["all"].high | fmt0 }} | {{ s.chances["all"].top | pct0 }} | {{ s.chances.eleven.low | fmt0 }} to {{ s.chances.eleven.high | fmt0 }} | {{ s.chances.eleven.top | pct0 }} | {{ s.spent | money }} | {{ s.over | signed_money }} | {{ s.past | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }}{% endif %} | {% if s.dearest %}{{ s.dearest[0].name }} {{ s.dearest[0].bid | money }}{% endif %} |
 {% endfor %}
@@ -15,9 +15,9 @@ These are chances, not places: one squad's luck is larger than the gaps between 
 {% if r.back %}
 ### What came of it{{ ", " ~ r.weeks ~ " weeks in" if r.weeks }}
 
-| Manager | All gave, points a week | Best eleven gave | Spent | Best buy | Worst buy |
-|---|---|---|---|---|---|
-{% for s in r.back %}| {{ s.manager }} | {{ s["all"] | fmt0 }} | {{ s.eleven | fmt0 }} | {{ s.spent | money }} | {% if s.best %}{{ s.best[0].name }} {{ s.best[0].bid | money }} ({{ s.best[0].gave | f1 }}){% endif %} | {% if s.worst %}{{ s.worst[0].name }} {{ s.worst[0].bid | money }} ({{ s.worst[0].gave | f1 }}){% endif %} |
+| Manager | All gave, points a week | Best eleven gave | Spent |
+|---|---|---|---|
+{% for s in r.back %}| {{ s.manager }} | {{ s["all"] | fmt0 }} | {{ s.eleven | fmt0 }} | {{ s.spent | money }} |
 {% endfor %}
 {% endif %}
 {% endautoescape %}

@@ -1,10 +1,10 @@
 """Freeze the boards the pages are tested on: `kbp build`, then `python tests/make_page_boards.py`.
 
 Writes tests/fixtures/page_boards.json.gz from build/data. The frozen inputs (make_fixture.py) stop at GW9 and lack a
-season of stats, so several boards are empty on them, and what is computed can differ in a last digit from one computer to
-another. These are the boards of a real build, all of them full, and the same everywhere: a page rendered from them says the
-same words on every computer. Freeze them again when a board gains or loses something a page reads (tests/test_page_text.py
-says so), and approve the pages' new text with KBP_UPDATE_GOLDEN=1."""
+season of stats, so several boards are empty on them, and what is computed can differ in a last digit from one computer
+to another. These are the boards of a real build, all of them full, and the same everywhere: a page rendered from them
+says the same words on every computer. Freeze them again when a board gains or loses something a page reads
+(tests/test_page_text.py says so), and approve the pages' new text with KBP_UPDATE_GOLDEN=1."""
 
 import gzip
 import json

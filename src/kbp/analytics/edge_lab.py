@@ -13,11 +13,6 @@ Tests (each was run out-of-sample or against a null before being adopted):
   line_decider    -- which line of the XI (keeper, defence, midfield, attack) carries the winning margin?
   club_stacks     -- who fields a same-club keeper-defender pair, the one pairing that moves together?
   bench_rescue    -- what does each bench give back, through autosubs, when a starter does not play?
-
-Also a tested NEGATIVE result kept in the page footer: decomposing player scores
-into stable/noise components did not beat plain shrinkage out-of-sample
-(RMSE 6.21 -> 6.15, bootstrap interval includes zero), so the page does NOT
-publish buy/sell lists built from component "luck".
 """
 
 from collections.abc import Sequence
@@ -37,13 +32,12 @@ from kbp.records import Row, SeasonState
 def _dna_view(dna: Sequence[Row]) -> Row:
     label = {"repeats": "repeats", "partly": "partly repeats", "noise": "mostly luck"}
     rows = [{**d, "name": CAT_NAMES.get(d["cat"], d["cat"]), "read": label[d["verdict"]]} for d in dna]
-    by_cat = {d["cat"]: d for d in dna}
+    earned = [d for d in dna if not d["costs"]]  # what takes points away is no part of the points a player makes
+    total = sum(d["share"] for d in earned) or 1.0
     return {
         "rows": rows,
-        "luck_share": sum(d["share"] for d in dna if d["verdict"] == "noise"),
-        "repeat_share": sum(d["share"] for d in dna if d["verdict"] == "repeats"),
-        "goals_r": by_cat["G"]["r"] if "G" in by_cat else None,
-        "yellow_r": by_cat["YC"]["r"] if "YC" in by_cat else None,
+        "luck_share": sum(d["share"] for d in earned if d["verdict"] == "noise") / total,
+        "repeat_share": sum(d["share"] for d in earned if d["verdict"] == "repeats") / total,
     }
 
 
@@ -59,10 +53,3 @@ def board(state: SeasonState) -> Row:
         "stacks": club_stacks(state),
         "rescue": bench_rescue(state),
     }
-
-
-NEGATIVE_RESULT_NOTE = (
-    "Tested at GW9 and not adopted: splitting every player score into stable and luck components and predicting next week from the "
-    "stable part. Out of sample (origins GW4-GW8) it improved RMSE only from 6.21 to 6.15 (interval includes zero), so no "
-    "buy/sell list is built on it. A single player-week is about 98% unexplained by anything in these exports."
-)

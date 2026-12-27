@@ -1,0 +1,10 @@
+#tab-fairvalue .muted {
+  color: var(--text-muted);
+}
+#tab-fairvalue .heads th.num {
+  white-space: normal;
+  min-width: 74px;
+}
+#tab-fairvalue td.who {
+  min-width: 150px;
+}

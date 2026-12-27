@@ -1,4 +1,5 @@
-"""A hand-saved export that is not the file it should be is refused with a message that says so (kbp.ingest.export_checks)."""
+"""A hand-saved export that is not the file it should be is refused with a message that says so
+(kbp.ingest.export_checks)."""
 
 import shutil
 
@@ -72,5 +73,5 @@ def test_ingest_says_what_is_wrong_and_stores_nothing(monkeypatch, capsys):
         raise ec.ExportError("GW9's outfield.csv has no column FPts")
 
     monkeypatch.setattr(weekly, "run_weekly_update", refuse)
-    with pytest.raises(SystemExit, match="nothing ingested: GW9's outfield.csv has no column FPts"):
+    with pytest.raises(SystemExit, match=r"nothing ingested: GW9's outfield\.csv has no column FPts"):
         cli.main(["ingest", "GW9"])

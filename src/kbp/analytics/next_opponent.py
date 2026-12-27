@@ -1,11 +1,11 @@
-"""Scouting report on the next gameweek's opponent, for the user's team.
+"""Scouting report on the next gameweek's opponent, for every manager's team.
 
 The opponent comes from the league's fixed fixture cycle (kbp.domain.schedule), so it is known before the week is
 played and moves on by itself as weeks load. The report has five parts:
 
   scoreboard   how each side has actually scored (level, spread, recent form, best and worst week, record);
   squads       both 18-man squads from the Players export and the form model: expected points, chance of playing,
-               this week's fixture, rotation and hot-hand flags, and the XI each would pick on expected points;
+               this week's fixture, rotation flags, and the XI each would pick on expected points;
   odds         the projected score of each XI and the chance of winning, two ways: from the players (a simulation,
                matchup_sim) and from the two teams' score history (a normal approximation); they should roughly
                agree and the gap is itself information;
@@ -18,14 +18,15 @@ scored what it expected of them, so nothing is added to a player. Teams do score
 points add up to, so a team's projected score adds what the league's teams have scored beyond that this season, the
 same for every team. Differences between squads, which is what decides a game, are untouched. Tested on GW5-13 (each
 week from the season before it), the whole season's level misses each team's next score as narrowly as the last three
-or six weeks' (the league's weekly average swings on luck), and so needs no window to be chosen. Nothing is typed in; the opponent's real lineup is unknown, so the opponent is assumed to field
-his best XI by expected points, which is the strongest assumption for him and so the conservative one for the user."""
+or six weeks' (the league's weekly average swings on luck), and so needs no window to be chosen. Nothing is typed in;
+the opponent's real lineup is unknown, so the opponent is assumed to field his best XI by expected points, which is the
+strongest assumption for him and so the conservative one for the manager reading it."""
 
 import math
 import re
 import statistics
 from collections.abc import Mapping, Sequence
-from typing import Any, Final
+from typing import Any, Final, NamedTuple
 
 from kbp.analytics import flips, luck_tables, matchup_sim, skill, wire_board
 from kbp.analytics.form_data import weekly_rows
@@ -37,7 +38,6 @@ from kbp.records import GwLabel, Manager, Matchup, Pid, Row, SeasonState
 
 RECENT: Final = 6  # weeks that define a side's "recent" form on its scoreboard
 RISKY_P_PLAY: Final = 0.75  # below this chance of playing a starter is a rotation or injury risk
-HOT_GAP: Final = 4.0  # points a game above his season rate over the last three: likely to cool
 _FIXTURE = re.compile(r"^(@?)([A-Z]{3}) (Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b")
 LINES: Final = ("G", "D", "M", "F")
 Spread = tuple[Mapping[Pid, float], Mapping[str, float], Mapping[str, float]]  # own sd, position sd, club link
@@ -114,7 +114,6 @@ def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], spread: Spread) -> Row
     sd, by_pos, link = spread
     exp_play = row["exp_play"]
     risky = row["p_play"] is not None and row["p_play"] < RISKY_P_PLAY
-    hot = row["l3"] is not None and row["l3g"] >= 2 and row["l3"] - row["fpg"] >= HOT_GAP
     return {
         "pid": pid,
         "name": row["name"],
@@ -132,7 +131,6 @@ def _player(pid: Pid, row: Row, stats: Mapping[Pid, Any], spread: Spread) -> Row
         "rho": link.get(matchup_sim.LINE_GROUP.get(row["pos"], ""), 0.0),
         "fixture": _fixture((stats.get(pid) or {}).get("raw")),
         "risky": risky,
-        "hot": hot,
     }
 
 
@@ -190,22 +188,14 @@ def _bids(claims: Sequence[Mapping[str, Any]]) -> Row:
     }
 
 
-def _lineup_habits(flags: Mapping[Pid, Any], squad: Sequence[Pid]) -> Row:
-    owned = set(squad)
-    return {
-        "bench_flags": sum(f["weeksFlagged"] for f in flags.values()),
-        "repeat_benched": [f["name"] for pid, f in flags.items() if f["weeksFlagged"] >= 2 and pid in owned],
-    }
-
-
-def behaviour(state: SeasonState, mgr: Manager, squad: Sequence[Pid]) -> Row:
-    """How a manager runs a team: waiver and trade volume, bid habits, lineup habits (bench players who outscored
-    a starter, repeatedly), and when he last made a move."""
+def behaviour(state: SeasonState, mgr: Manager) -> Row:
+    """How a manager runs a team: waiver and trade volume, bid habits, how often a bench player outscored a starter, and
+    when he last made a move."""
     return {
         **_bids([c for c in state["claim_pairs"] if c["manager"] == mgr]),
         "failed_bids": sum(1 for f in state["failed_bids"] if f["manager"] == mgr),
         "trades": sum(1 for t in state["trade_events"] if mgr in t["teams"]),
-        **_lineup_habits(state["bench_watch"].get(mgr, {}), squad),
+        "bench_flags": sum(f["weeksFlagged"] for f in state["bench_watch"].get(mgr, {}).values()),
     }
 
 
@@ -215,10 +205,10 @@ def _league_behaviour(state: SeasonState, managers: Sequence[Manager]) -> Row:
     return {"median_moves": statistics.median(moves), "median_bench_flags": statistics.median(flags)}
 
 
-# ---- the reads ----------------------------------------------------------------------------------------------
+# ---- who he rides on ----------------------------------------------------------------------------------------------
 
 
-def _concentration(opponent: Row) -> Row:
+def rides_on(opponent: Row) -> Row:
     """How much of the opposing XI's expected points sit in its two best players."""
     by_pid = {p["pid"]: p for p in opponent["players"]}
     top = sorted((by_pid[pid]["exp"] for pid in opponent["xi"]["players"]), reverse=True)[:2]
@@ -228,26 +218,6 @@ def _concentration(opponent: Row) -> Row:
             by_pid[pid]["name"] for pid in sorted(opponent["xi"]["players"], key=lambda q: -by_pid[q]["exp"])[:2]
         ],
     }
-
-
-def reads(opp: Row, behave: Row) -> list[Row]:
-    """What no other card says about the opponent, as plain data (the template words it): how reactive he is, who he
-    keeps benching and how much of his XI rides on two players."""
-    out: list[Row] = []
-    opponent, league = behave["opponent"], behave["league"]
-    if opponent["moves"] * 4 <= league["median_moves"]:
-        out.append(
-            {
-                "kind": "passive",
-                "moves": opponent["moves"],
-                "median": league["median_moves"],
-                "last": opponent["last_move"],
-            }
-        )
-    if opponent["repeat_benched"]:
-        out.append({"kind": "bench_blind", "names": opponent["repeat_benched"]})
-    out.append({"kind": "concentration", **_concentration(opp)})
-    return out
 
 
 # ---- assembly -----------------------------------------------------------------------------------------------
@@ -274,7 +244,7 @@ def _side(
 
 
 def _lineup_view(me: Sequence[Row], expected: Row, choice: Row) -> Row:
-    """The two lineups for the user's team and what separates them."""
+    """The two lineups for the team the report is for and what separates them."""
     win, base = set(choice["win_xi"]), set(choice["expected_xi"])
     return {
         "expected": expected,
@@ -333,53 +303,82 @@ def _pick(players: Sequence[Row], xi: Sequence[int]) -> list[Row]:
     return [players[i] for i in xi]
 
 
-def board(season: Season) -> Row | None:
-    """The scouting report for the user's team's next gameweek, or None until the fixture cycle, the squads and the
-    form model are all available."""
+class _Week(NamedTuple):
+    """What every manager's report on the coming gameweek reads, worked out once."""
+
+    gw: int
+    cycle: schedule.Cycle
+    wire: Row
+    scores: Mapping[GwLabel, Mapping[Manager, float]]
+    squads: Mapping[Manager, Sequence[Pid]]
+    players: Mapping[Manager, Sequence[Row]]
+    unprojected: Mapping[Manager, int]
+    extra: float
+    skill: Row | None
+    league: Row
+
+    @property
+    def weight(self) -> float:
+        return float(self.skill["weight"]) if self.skill else 0.0
+
+
+def _week(season: Season) -> _Week | None:
+    """The coming gameweek, or None until the fixture cycle, the squads and the form model are all available."""
     state, lg = season.state, season.league
     cycle = schedule.fixture_cycle(state.get("matchups") or {})
-    wire = wire_board.compute(state, season.league, season.expectations)
-    next_gw = state["meta"]["elapsed_gw"] + 1
-    if cycle is None or wire is None or next_gw > lg.season_gws:
+    wire = wire_board.compute(state, lg, season.expectations)
+    gw = state["meta"]["elapsed_gw"] + 1
+    if cycle is None or wire is None or gw > lg.season_gws:
         return None
-    me, opp = lg.user_team, schedule.opponent(cycle, next_gw, lg.user_team)
     scores = luck_tables.week_scores(state["matchups"])
-    squads, players, unprojected, extra = projected_squads(state, wire, scores, lg)
+    squads = projected_squads(state, wire, scores, lg)
+    return _Week(gw, cycle, wire, scores, *squads, skill.measure(scores), _league_behaviour(state, lg.managers))
+
+
+def _report(season: Season, week: _Week, me: Manager) -> Row | None:
+    """One manager's scouting report, or None while either side cannot fill an eleven."""
+    state, players, opp = season.state, week.players, schedule.opponent(week.cycle, week.gw, me)
     xi_me, xi_opp = (matchup_sim.best_xi_indices(players[m]) for m in (me, opp))
     if xi_me is None or xi_opp is None:
         return None
-    their_xi = _pick(players[opp], xi_opp)
-    measured = skill.measure(scores)
-    weight = float(measured["weight"]) if measured else 0.0
+    their_xi, weight = _pick(players[opp], xi_opp), week.weight
     choice = matchup_sim.lineup_choice(players[me], their_xi, weight)
     if choice is None:
         return None
-    own, theirs = scoreboard(scores, me), scoreboard(scores, opp)
-    sides = (
-        _side(me, squads[me], players[me], unprojected[me], xi_me, own),
-        _side(opp, squads[opp], players[opp], unprojected[opp], xi_opp, theirs),
-    )
-    met = meetings(state["matchups"], me, opp)
+    own, theirs = scoreboard(week.scores, me), scoreboard(week.scores, opp)
+    sides = [
+        _side(m, week.squads[m], players[m], week.unprojected[m], xi, scored)
+        for m, xi, scored in ((me, xi_me, own), (opp, xi_opp, theirs))
+    ]
     behave = {
-        "me": behaviour(state, me, squads[me]),
-        "opponent": behaviour(state, opp, squads[opp]),
-        "league": _league_behaviour(state, lg.managers),
+        "me": behaviour(state, me),
+        "opponent": behaviour(state, opp),
+        "league": week.league,
     }
     return {
-        "gw": f"GW{next_gw}",
+        "gw": f"GW{week.gw}",
         "me": sides[0],
         "opponent": sides[1],
-        "meetings": met,
-        "reads": reads(sides[1], behave),
+        "meetings": meetings(state["matchups"], me, opp),
+        "rides_on": rides_on(sides[1]),
         "odds": {
             "player_model": choice["p_expected"],
             "history": history_odds(own, theirs, weight),
-            "skill": measured,
-            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp, weight, extra),
-            "extra": round(extra, 1),
+            "skill": week.skill,
+            "habits": habit_odds(season, players[me], choice["expected_xi"], their_xi, opp, weight, week.extra),
+            "extra": round(week.extra, 1),
         },
         "lineup": _lineup_view(players[me], sides[0]["xi"], choice),
         "behaviour": behave,
-        "wire_file": wire["wire_file"],
-        "rosters_file": wire["rosters_file"],
+        "asof": wire_board.file_date(week.wire["wire_file"]),
+        "locked": wire_board.file_date(week.wire["rosters_file"]),
     }
+
+
+def board(season: Season) -> Row | None:
+    """{manager: the scouting report on whoever they play next}, or None while there is none for anybody."""
+    week = _week(season)
+    if week is None:
+        return None
+    told = {m: _report(season, week, m) for m in season.league.managers}
+    return {m: r for m, r in told.items() if r} or None

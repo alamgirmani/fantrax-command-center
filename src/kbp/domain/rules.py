@@ -151,7 +151,7 @@ def _trade_asset(
     r: Row, names: PlayerNameIndex, players_index: Mapping[Pid, Mapping[str, Any]], season_fpts_fn: SeasonFptsFn
 ) -> TradeAsset:
     """One row of a trade as a budget transfer (its "player" cell reads "Budget Amount: $N") or a player."""
-    budget = re.search(r"Budget Amount:?\s*\$?([\d.]+)", r["player"] or "", re.I)
+    budget = re.search(r"Budget Amount:?\s*\$?([\d.]+)", r["player"] or "", re.IGNORECASE)
     if budget:
         return {"type": "budget", "amount": float(budget.group(1)), "from": r["from"], "to": r["to"]}
     pid = names.find(r["player"], r["playerTeam"])

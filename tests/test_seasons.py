@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from kbp import build, cli, paths, season_name
+from kbp import build, cli, league, paths, season_name
 from kbp.analytics import wire_board
 from kbp.ingest import loaders, state_io
 from kbp.ingest.schema import StateError
@@ -30,9 +30,16 @@ def test_a_season_has_a_name_a_code_and_a_next_one():
 
 def _names_written_out(tree, team):
     """Every string of a module, docstrings aside, that spells out a season, its code or the user's team."""
-    docs = {id(n.body[0].value) for n in ast.walk(tree)
-            if isinstance(n, ast.Module | ast.ClassDef | ast.FunctionDef) and n.body and isinstance(n.body[0], ast.Expr)}  # fmt: skip
-    strings = (n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs)  # fmt: skip
+    docs = {
+        id(n.body[0].value)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Module | ast.ClassDef | ast.FunctionDef) and n.body and isinstance(n.body[0], ast.Expr)
+    }
+    strings = (
+        n.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+    )
     return [s for s in strings if re.search(r"\b20\d\d-\d\d\b(?!-)|(?<!\d)2[4-9]2[5-9](?!\d)", s) or team in s]
 
 
@@ -60,14 +67,19 @@ def test_no_code_spells_out_a_season_or_the_users_team(lg):
 def test_every_path_follows_the_season_in_the_config(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "league.yaml").write_text("season: 2027-28\n", encoding="utf-8")
-    show = ("import json; from kbp import paths as p; print(json.dumps([x.relative_to(p.ROOT).as_posix() for x in "
-            "(p.API_DIR, p.START_PLAYERS, p.FREE_AGENT_POOL, p.PROJECTIONS, p.PAST_STATS, p.FORECAST_PATH)]))")  # fmt: skip
+    show = (
+        "import json; from kbp import paths as p; print(json.dumps([x.relative_to(p.ROOT).as_posix() for x in "
+        "(p.API_DIR, p.START_PLAYERS, p.FREE_AGENT_POOL, p.PAST_STATS, p.FORECAST_PATH)]))"
+    )
     env = {**os.environ, "KBP_ROOT": str(tmp_path)}
     out = subprocess.run([sys.executable, "-c", show], env=env, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [
-        "data/raw/2027-28/api", "data/raw/2027-28/players_2728_live.csv", "data/raw/2027-28/free_agent_pool_2728.csv",
-        "data/reference/projections_2728_v2.csv", "data/reference/stats_2728", "data/forecasts/2027-28.json",
-    ]  # fmt: skip
+        "data/raw/2027-28/api",
+        "data/raw/2027-28/players_2728_live.csv",
+        "data/raw/2027-28/free_agent_pool_2728.csv",
+        "data/reference/stats_2728",
+        "data/forecasts/2027-28.json",
+    ]
 
 
 def test_the_past_seasons_are_those_on_file_before_this_one(tmp_path):
@@ -106,13 +118,19 @@ def test_check_says_in_words_that_the_state_is_last_seasons(monkeypatch, tmp_pat
 
 def test_a_finished_seasons_daily_pulls_are_its_matchups(tmp_path):
     def week(score):
-        side = lambda team, s: {"teamId": team, "teamName": team, "score": s}  # noqa: E731
+        def side(team, s):
+            return {"teamId": team, "teamName": team, "score": s}
+
         return json.dumps({"matchups": [{"away": side("A’s XI", score), "home": side("B", 50)}]})
 
     api = tmp_path / "2026-27" / "api"
     api.mkdir(parents=True)
-    files = {"matchups_gw1.json": 1, "final_matchups_gw1_2026-09-01.json": 2, "final_matchups_gw1_2026-09-02.json": 3,
-             "final_matchups_gw2_2026-09-09.json": 4}  # fmt: skip
+    files = {
+        "matchups_gw1.json": 1,
+        "final_matchups_gw1_2026-09-01.json": 2,
+        "final_matchups_gw1_2026-09-02.json": 3,
+        "final_matchups_gw2_2026-09-09.json": 4,
+    }
     for name, score in files.items():
         (api / name).write_text(week(score), encoding="utf-8")
     nameless = {"matchups": [{"away": {"teamId": "x", "score": 1}, "home": {"teamId": "y", "score": 2}}]}
@@ -125,23 +143,38 @@ def test_a_finished_seasons_daily_pulls_are_its_matchups(tmp_path):
 def test_a_season_that_is_not_set_up_is_refused_by_the_names_of_its_files(monkeypatch):
     lines: list[str] = []
     assert build._season_ready(lines.append) and lines == []
-    monkeypatch.setattr(paths, "PROJECTIONS", paths.REFERENCE / "projections_2728_v2.csv")
     monkeypatch.setattr(
         build, "rebuild_state", lambda *a, **k: pytest.fail("must not fold a season that is not set up")
     )
+    monkeypatch.setattr(paths, "START_ROSTERS", paths.RAW_SEASON / "none.csv")
     assert build.run(tests=False, verify_browser=False, log=lines.append) is False
-    assert "    data/reference/projections_2728_v2.csv" in lines and any("docs/new-season.md" in line for line in lines)
+    assert any(line.endswith("/none.csv") for line in lines) and any("docs/new-season.md" in line for line in lines)
     monkeypatch.setattr(paths, "SEASON", "2027-28")
     assert {"data/reference/players_2627.csv", "data/reference/claims_2627.csv"} <= set(build.missing_for_season())
 
 
-def test_another_managers_team_can_be_the_users(state, lg, season, tmp_path):
+def test_the_page_offers_every_team_and_opens_on_the_one_the_config_names(state, lg, season):
     other = "Goal Digger's XI"  # the one Fantrax spells differently
-    theirs = dataclasses.replace(lg, user_team=other)
-    b = wire_board.compute(state, theirs, season.expectations)
-    assert b is not None and len(b["me"]) >= 11 and {b["owned"][r["pid"]][0] for r in b["me"]} == {other}
-    assert wire_board.board(state, theirs, season.expectations)["team"] == other
-    page = command_center._named(
-        command_center._head("", command_center._nav_html()), dataclasses.replace(theirs, season="2030-31")
-    )
-    assert "Goal Digger&#39;s XI</div>" in page and page.count("Live 2030-31") == 3 and "__" not in page
+    b = wire_board.compute(state, lg, season.expectations)
+    assert b is not None and list(b["squads"]) == list(lg.managers)
+    assert all(len(rows) >= 11 for rows in b["squads"].values())
+    assert {b["owned"][r["pid"]][0] for r in b["squads"][other]} == {other}
+
+    def page(team):
+        head = command_center._head("", command_center._nav_html())
+        return command_center._named(head, dataclasses.replace(lg, user_team=team, season="2030-31"))
+
+    assert page(other).count("2030-31") == 1 and "__" not in page(other)
+    assert 'data-default="Goal Digger&#39;s XI"' in page(other) and 'data-default=""' in page(None)
+    assert page(None).count("<option") == 1 + len(lg.managers)
+
+
+def test_the_team_the_page_opens_on_is_optional_and_must_be_in_the_league(tmp_path):
+    text = (paths.CONFIG / "league.yaml").read_text(encoding="utf-8")
+    line = next(x for x in text.splitlines() if x.startswith("user_team:"))
+    config = tmp_path / "league.yaml"
+    config.write_text(text.replace(line, ""), encoding="utf-8")
+    assert league.load_league(config).user_team is None
+    config.write_text(text.replace(line, "user_team: Nobody FC"), encoding="utf-8")
+    with pytest.raises(ValueError, match="Nobody FC is not one of the managers"):
+        league.load_league(config)

@@ -1,5 +1,8 @@
 import json
+import os
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -26,8 +29,7 @@ def test_the_targets_are_listed_in_dependency_order_with_their_inputs():
     tab = next(t for t in build.targets() if t.name == "tab:swot_behavior")
     assert tab.after == ["data:edge_lab", "data:edge_form", "data:player_science"]
     names = {p.name for p in build.module_closure(tab.module)}
-    assert "swot_behavior.py" in names and "edge_lab.py" in names  # imported for its wording note
-    assert "behaviour_board.py" not in names
+    assert "swot_behavior.py" in names and not {"edge_lab.py", "behaviour_board.py"} & names
 
     # every tab target declares state as input
     for t in build.targets():
@@ -51,6 +53,29 @@ def test_a_changed_file_changes_the_hash(tmp_path, monkeypatch):
     assert build.hash_inputs([f]) != before
 
 
+def test_a_file_is_read_again_once_it_has_changed(tmp_path):
+    """Its digest and its imports are kept for each version; one just written is not yet trusted to be the last."""
+    f, old = tmp_path / "m.py", 1_700_000_000
+    told = []
+    for text, at in (
+        ("import kbp.cli", old),
+        ("import kbp.cli", old),
+        ("import kbp.dem", old + 1),
+        ("import kbp.sim", None),
+    ):
+        f.write_text(text, encoding="utf-8")
+        if at:
+            os.utime(f, (at, at))
+        told.append((build.sha256_file(f), build._imports_of(f)))
+    assert told[0] == told[1] and [names for _, names in told[1:]] == [("kbp.cli",), ("kbp.dem",), ("kbp.sim",)]
+    assert [digest for digest, _ in told] == [build.hashlib.sha256(f"import kbp.{m}".encode()).hexdigest()
+                                              for m in ("cli", "cli", "dem", "sim")]  # fmt: skip
+    for text in ("import kbp.one", "import kbp.two"):  # as long as each other, one right after the other
+        f.write_text(text, encoding="utf-8")
+        assert build._imports_of(f) == (text.removeprefix("import "),)
+        assert build.sha256_file(f) == build.hashlib.sha256(text.encode()).hexdigest()
+
+
 def test_write_atomic_leaves_no_temp_file(tmp_path):
     build.write_atomic(tmp_path / "a" / "x.json", "{}")
     assert [p.name for p in (tmp_path / "a").iterdir()] == ["x.json"]
@@ -61,6 +86,56 @@ def test_write_atomic_leaves_no_temp_file(tmp_path):
 
 def _quiet(*_):
     return None
+
+
+def _code_run(work):
+    """The kbp files whose functions run while `work` does."""
+    seen, watch = set(), sys.monitoring
+    tool = next(i for i in range(6) if watch.get_tool(i) is None)
+
+    def started(code, _offset):
+        if code.co_name != "<module>":
+            seen.add(Path(code.co_filename))
+        return watch.DISABLE  # once is enough
+
+    watch.use_tool_id(tool, "kbp-code-run")
+    watch.register_callback(tool, watch.events.PY_START, started)
+    watch.set_events(tool, watch.events.PY_START)
+    watch.restart_events()  # what an earlier card switched off counts again
+    try:
+        work()
+    finally:
+        watch.set_events(tool, 0)
+        watch.free_tool_id(tool)
+    return {p for p in seen if p.suffix == ".py" and build.SRC in p.parents}
+
+
+def test_no_card_runs_code_it_does_not_watch(monkeypatch):
+    """What it runs and does not watch could change without the card being rebuilt. Builds every card, for the tests
+    below too."""
+    real, unwatched = build._build_one, {}
+    around = {build.SRC / "kbp" / name for name in ("build.py", "read_guard.py")}  # they run the cards
+
+    def recorded(t, consumed):
+        ran = _code_run(lambda: real(t, consumed))
+        assert ran > around, t.name
+        if missed := ran - around - set(build.code_files(t)):
+            unwatched[t.name] = sorted(p.name for p in missed)
+
+    monkeypatch.setattr(build, "_build_one", recorded)
+    assert "built" in build.build_targets(log=_quiet, force=True).values() and unwatched == {}
+
+
+def test_a_board_watches_what_its_function_uses_and_no_more(monkeypatch):
+    changed, boards = build.SRC / "kbp" / "analytics" / "auction_base.py", build.targets()[: len(build.BOARDS)]
+    watching = {t.name.removeprefix("data:") for t in boards if changed in build.code_files(t)}
+    assert watching == {"auction_why", "auction_prices", "auction_reports", "auction_sim"}
+    # which is through a helper of kbp.boards alone for auction_why: a change there has it built again
+    why, real = next(t for t in boards if t.name == "data:auction_why"), build.sha256_file
+    assert changed not in build.module_closure(why.module)
+    before = build.target_hash(why, {})
+    monkeypatch.setattr(build, "sha256_file", lambda p: "changed" if p == changed else real(p))
+    assert build.target_hash(why, {}) != before
 
 
 def test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one(monkeypatch):
@@ -185,6 +260,7 @@ def test_the_state_is_folded_from_checkpoints_and_force_drops_them(monkeypatch, 
 
     replayed = copy.deepcopy(state)
     replayed["meta"]["last_updated"] = "replayed"  # mark it, to see that the replay is what gets saved
+    frozen = build.STATE_PATH.read_bytes()
     asked = []
 
     def fake(lg, **kw):
@@ -200,7 +276,7 @@ def test_the_state_is_folded_from_checkpoints_and_force_drops_them(monkeypatch, 
     build.CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     build.rebuild_state(log=_quiet, force=True)
     assert not build.CHECKPOINTS.exists()
-    build.write_atomic(build.STATE_PATH, json.dumps(state))  # leave the frozen state as it was
+    build.STATE_PATH.write_bytes(frozen)  # to the byte: every card watches it, and the tests below reuse the cards
 
 
 def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
@@ -213,6 +289,16 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     lines: list[str] = []
     assert verify.verify(page, log=lines.append)
     assert f"PASS: {verify.MIN_TABS} tabs" in lines[-1]
+
+    # what only goes wrong for one manager is found too
+    page = tmp_path / "one.html"
+    choose = '<select id="ccViewer"><option value="">Choose</option><option>A</option><option>B</option></select>'
+    only_b = "<script>ccViewer.onchange = () => { if (ccViewer.value === 'B') throw new Error('not for B'); }</script>"
+    page.write_text(
+        f"<html><body>{choose}{'<button role=tab>t</button>' * verify.MIN_TABS}{only_b}</body></html>", encoding="utf-8"
+    )
+    assert not verify.verify(page, log=lines.append)
+    assert any("not for B" in line for line in lines)
 
     page = tmp_path / "broken.html"
     page.write_text(
@@ -233,6 +319,14 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     assert not verify.verify(page, log=lines.append)
     assert any("boom" in line for line in lines)
 
+    # and what goes wrong a little after the last click
+    late = "<script>onclick = () => setTimeout(() => { throw new Error('too late'); }, 150)</script>"
+    page.write_text(
+        f"<html><body>{'<button role=tab>t</button>' * verify.MIN_TABS}{late}</body></html>", encoding="utf-8"
+    )
+    assert not verify.verify(page, log=lines.append)
+    assert any("too late" in line for line in lines)
+
 
 def _fast_run(log=print):
     build.build_targets(log=log)
@@ -249,7 +343,7 @@ def test_release_is_refused_while_anything_is_uncommitted(monkeypatch):
 
 
 def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
-    monkeypatch.setattr(build, "working_tree_changes", lambda: [])
+    monkeypatch.setattr(build, "working_tree_changes", list)
     monkeypatch.setattr(build, "run", _fast_run)
     assert build.release(log=lambda *_: None) is True
     html = build.RELEASE_PATH.read_text(encoding="utf-8")
@@ -258,7 +352,7 @@ def test_release_from_a_clean_tree_writes_the_publishable_fragment(monkeypatch):
 
 
 def test_release_refuses_when_the_manifest_reports_a_dirty_tree(monkeypatch):
-    monkeypatch.setattr(build, "working_tree_changes", lambda: [])
+    monkeypatch.setattr(build, "working_tree_changes", list)
 
     def dirty_run(log=print):
         build.build_targets(log=log)

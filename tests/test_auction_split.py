@@ -17,7 +17,10 @@ SCORED = {
     "c": _man("LEE", "D", 40.0),
     "d": _man("ARS", "G", -20.0),
 }
-DRAFTS = [{"season": "2025-26", "manager": "m0", "pid": "a", "bid": 90.0}, {"season": "2025-26", "manager": "m1", "pid": "c", "bid": 10.0}]  # fmt: skip
+DRAFTS = [
+    {"season": "2025-26", "manager": "m0", "pid": "a", "bid": 90.0},
+    {"season": "2025-26", "manager": "m1", "pid": "c", "bid": 10.0},
+]
 
 
 def test_every_point_and_dollar_is_counted_once():

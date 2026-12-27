@@ -1,4 +1,4 @@
-"""What to do before the lineup locks: the swaps, the pickups and the deadline for each, for the user's team.
+"""What to do before the lineup locks: the swaps, the pickups and the deadline for each, for each manager's team.
 
 lineup    the best XI by expected points against the lineup now set on Fantrax: who to start, who to bench
 moves     up to MAX_MOVES pickups, best first, each with the player to drop. Every one is measured on top of the ones
@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 from kbp.analytics import science, waivers, wire_board
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
-from kbp.records import Pid, Row
+from kbp.records import Manager, Pid, Row, SeasonState
 
 LEAGUE_TZ: Final = ZoneInfo("Europe/Berlin")  # the exports' "Date (CET)"
 CLEAR_TIME: Final = time(18, 30)
@@ -68,7 +68,7 @@ def _iso(t: datetime | None) -> str | None:
     return t.isoformat() if t else None
 
 
-def _claim(r: Row, today: date, lock: datetime | None) -> Row | None:
+def claim(r: Row, today: date, lock: datetime | None) -> Row | None:
     """How and by when to get an unowned player: {how, deadline}, or None when he cannot be had before he locks."""
     clear = next_clear(r["owner"], r["clears"], today)
     if lock is None or clear < lock:
@@ -138,7 +138,7 @@ def pickups(squad: Sequence[Row], pool: Sequence[Row]) -> list[Move]:
 
 
 def bid_advice(rivals: Sequence[float], budgets: Mapping[str, float], me: str) -> Row | None:
-    """The bid that would have won SAFE of the season's paid claims, never more than the user has or than it takes to
+    """The bid that would have won SAFE of the season's paid claims, never more than `me` has or than it takes to
     outbid the richest rival; with the share of claims other bids would have won."""
     if not rivals:
         return None
@@ -154,12 +154,14 @@ def bid_advice(rivals: Sequence[float], budgets: Mapping[str, float], me: str) -
     }
 
 
-def _bids(season: Season) -> Row | None:
+def _bids(season: Season) -> dict[Manager, Row | None]:
+    """Each manager's bid advice."""
     state, lg = season.state, season.league
     left = waivers.waiver_budget_remaining(
         state["claim_pairs"], lg, season.auction_spend, trade_events=state.get("trade_events")
     )
-    return bid_advice(science.rival_bids(state), {r["manager"]: r["budgetRemaining"] for r in left}, lg.user_team)
+    rivals, budgets = science.rival_bids(state), {r["manager"]: r["budgetRemaining"] for r in left}
+    return {m: bid_advice(rivals, budgets, m) for m in lg.managers}
 
 
 # ---- assembly -----------------------------------------------------------------------------------------------
@@ -169,28 +171,28 @@ def _player(r: Row, lock: datetime | None) -> Row:
     return {**{k: r[k] for k in ("name", "pos", "team", "exp", "exp_play")}, "lock": _iso(lock)}
 
 
-def _locks(season: Season, gw: int) -> dict[Pid, datetime]:
+def locks_of(state: SeasonState, gw: int) -> dict[Pid, datetime]:
     """{player: when his slot locks} in gameweek `gw`, for everyone whose kickoff the stats export gives."""
     start = loaders.load_gameweek_start(gw)
-    latest: Mapping[Pid, Any] = season.state["player_weeks"][-1]["stats"]
+    latest: Mapping[Pid, Any] = state["player_weeks"][-1]["stats"]
     starts = {pid: kickoff(str((st.get("raw") or {}).get("Opponent") or ""), start) for pid, st in latest.items()}
     return {pid: k - timedelta(minutes=LOCK_MINUTES) for pid, k in starts.items() if k}
 
 
-def _lineup(d: Row, locks: Mapping[Pid, datetime]) -> Row | None:
+def _lineup(d: Row, me: Manager, locks: Mapping[Pid, datetime]) -> Row | None:
     """The swaps, or None when the ownership data is newer than the lineup (it could name a player who left)."""
     if not wire_board.lock_is_current(d):
         return None
-    active = [p for p, (team, status) in d["owned"].items() if team == d["user"] and status == "ACTIVE"]
-    swaps = lineup_swaps(d["me"], active)
+    active = [p for p, (team, status) in d["owned"].items() if team == me and status == "ACTIVE"]
+    swaps = lineup_swaps(d["squads"][me], active)
     changed = [locks[r["pid"]] for r in (*swaps["start"], *swaps["bench"]) if r["pid"] in locks]
     sides = {side: [_player(r, locks.get(r["pid"])) for r in swaps[side]] for side in ("start", "bench")}
     return {**swaps, **sides, "deadline": _iso(min(changed, default=None))}
 
 
-def _moves(d: Row, locks: Mapping[Pid, datetime], today: date) -> list[Row]:
+def _moves(d: Row, me: Manager, locks: Mapping[Pid, datetime], today: date) -> list[Row]:
     pool = wire_board.candidates(d["rows"])
-    claims = {r["pid"]: c for r in pool if (c := _claim(r, today, locks.get(r["pid"]))) is not None}
+    claims = {r["pid"]: c for r in pool if (c := claim(r, today, locks.get(r["pid"]))) is not None}
     return [
         {
             "add": _player(m.add, locks.get(m.add["pid"])),
@@ -200,23 +202,26 @@ def _moves(d: Row, locks: Mapping[Pid, datetime], today: date) -> list[Row]:
             "gain": m.gain,
             **claims[m.add["pid"]],
         }
-        for m in pickups(d["me"], [r for r in pool if r["pid"] in claims])
+        for m in pickups(d["squads"][me], [r for r in pool if r["pid"] in claims])
     ]
 
 
 def board(season: Season, show_bids: bool = False) -> Row | None:
-    """The card, or None until there is ownership data for the gameweek after the last one loaded."""
+    """{manager: their card}, or None until there is ownership data for the gameweek after the last one loaded."""
     state = season.state
     d = wire_board.compute(state, season.league, season.expectations)
     if d is None or loaders.gameweek_of(d["rosters_file"]) != state["meta"]["elapsed_gw"] + 1:
         return None
     gw = state["meta"]["elapsed_gw"] + 1
     asof = wire_board.file_date(d["wire_file"])
-    locks = _locks(season, gw)
+    locks, bids = locks_of(state, gw), _bids(season) if show_bids else {}
     return {
-        "gw": f"GW{gw}",
-        "asof": asof,
-        "lineup": _lineup(d, locks),
-        "moves": _moves(d, locks, date.fromisoformat(asof)),
-        "bids": _bids(season) if show_bids else None,
+        m: {
+            "gw": f"GW{gw}",
+            "asof": asof,
+            "lineup": _lineup(d, m, locks),
+            "moves": _moves(d, m, locks, date.fromisoformat(asof)),
+            "bids": bids.get(m),
+        }
+        for m in season.league.managers
     }

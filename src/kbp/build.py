@@ -6,9 +6,10 @@ that cannot have changed:
           newest checkpoint still on the chain. A new week folds one week; a corrected export for week k refolds k
           onward; new ingest code refolds the season.
   cards   Each target (a board's JSON, a tab, the shell) declares its inputs: data files, its code's import
-          closure, the code that feeds it, the library versions, and the targets it consumes. It is rebuilt when their hash differs from its stamp, and skipped
-          otherwise. While a target or a fold runs, every file it reads is checked against what it declared
-          (read_guard.py), and a read it did not declare fails the build: a skip can never hide a stale input.
+          closure, the code that feeds it, the library versions, and the targets it consumes. It is rebuilt when their
+          hash differs from its stamp, and skipped otherwise. While a target or a fold runs, every file it reads is
+          checked against what it declared (read_guard.py), and a read it did not declare fails the build: a skip can
+          never hide a stale input.
   outputs Anything in build/ no current target produces is deleted.
 
 Before any card is built the inputs are checked for freshness: a gameweek Fantrax has finished whose stat exports
@@ -30,9 +31,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 
 from kbp import paths, read_guard, season_name
@@ -57,7 +60,28 @@ RELEASE_PATH = BUILD / "release" / "command_center.html"
 # ---- hashing and file helpers ----------------------------------------------------------
 
 
+type Version = tuple[int, int, int]  # when a file was last written, its size and which file it is on the disk
+SETTLED = 2_000_000_000  # nanoseconds after which a further write is sure to show in the time a disk keeps
+
+
+def _version(p: str | Path) -> Version | None:
+    """What tells one version of a file from the next, None just after a write: another could then look the same."""
+    st = os.stat(p)
+    return (st.st_mtime_ns, st.st_size, st.st_ino) if abs(time.time_ns() - st.st_mtime_ns) > SETTLED else None
+
+
 def sha256_file(p: str | Path) -> str:
+    """The digest of a file, read once for each version of it: many cards watch the same files."""
+    seen = _version(p)
+    return _digest(p) if seen is None else _known_digest(str(p), seen)
+
+
+@cache
+def _known_digest(p: str, _seen: Version) -> str:
+    return _digest(p)
+
+
+def _digest(p: str | Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -113,10 +137,25 @@ def _kbp_imports(tree: ast.AST) -> list[str]:
     return found
 
 
-def module_closure(module: str) -> list[Path]:
-    """Source files of `module` and every kbp module it imports, directly or transitively."""
+def _imports_of(f: Path) -> Sequence[str]:
+    """The kbp modules a source file imports, parsed once for each version of it."""
+    seen = _version(f)
+    return _parsed_imports(f) if seen is None else _known_imports(f, seen)
+
+
+@cache
+def _known_imports(f: Path, _seen: Version) -> Sequence[str]:
+    return _parsed_imports(f)
+
+
+def _parsed_imports(f: Path) -> Sequence[str]:
+    return tuple(_kbp_imports(ast.parse(f.read_text(encoding="utf-8"))))
+
+
+def module_closure(*modules: str) -> list[Path]:
+    """Source files of the `modules` and every kbp module they import, directly or transitively."""
     seen: set[str] = set()
-    todo = [module]
+    todo = [*modules]
     files: set[Path] = set()
     while todo:
         m = todo.pop()
@@ -125,8 +164,43 @@ def module_closure(module: str) -> list[Path]:
         seen.add(m)
         if (f := _module_file(m)) is not None:
             files.add(f)
-            todo += _kbp_imports(ast.parse(f.read_text(encoding="utf-8")))
+            todo += _imports_of(f)
     return sorted(files)
+
+
+def _named_modules(tree: ast.Module) -> dict[str, str]:
+    """{a name a file imports from kbp: the module it is, or comes from}."""
+    out = {}
+    for n in tree.body:
+        if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("kbp"):
+            for a in n.names:
+                full = f"{n.module}.{a.name}"
+                out[a.asname or a.name] = full if _module_file(full) else n.module
+    return out
+
+
+@cache
+def board_modules() -> dict[str, frozenset[str]]:
+    """{board: the kbp modules its function in kbp.boards uses}, through the helpers there that it calls. Read from the
+    code, so a board that calls another module watches it from then on without anybody listing it."""
+    tree = ast.parse((SRC / "kbp" / "boards.py").read_text(encoding="utf-8"))
+    modules = _named_modules(tree)
+    helpers = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+
+    def uses(start: ast.AST) -> frozenset[str]:
+        todo, seen, found = [start], {start}, set[str]()
+        while todo:
+            node = todo.pop()
+            found.update(_kbp_imports(node))
+            names = {x.id for x in ast.walk(node) if isinstance(x, ast.Name)}
+            found |= {modules[n] for n in names & modules.keys()}
+            new = {helpers[n] for n in names & helpers.keys()} - seen
+            seen |= new
+            todo += new
+        return frozenset(found)
+
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    return {ast.literal_eval(n.args[0]): uses(n.args[2]) for n in calls if ast.unparse(n.func) == "Board"}
 
 
 def hash_inputs(files: Iterable[Path], extra: str = "") -> str:
@@ -180,13 +254,13 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "league_tables",
         "tab_league_tables.html",
         ["@code/kbp/render/templates/*"],
-        ["luck_tables", "past_tables", "all_time", "skill_history"],
+        ["luck_tables", "all_time", "skill_history", "table_history"],
     ),
     (
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
         ["@code/kbp/render/templates/*"],
-        ["player_forecast", "wire_board", "player_form", "efficiency"],
+        ["player_forecast", "wire_board", "player_history"],
     ),
     (
         "behaviour",
@@ -204,18 +278,18 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
             "auction_sim",
         ],
     ),
-    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier"]),
+    ("premier", "tab_premier.html", ["@code/kbp/render/templates/*"], ["premier", "player_forecast"]),
     (
         "auction",
         "tab_auction.html",
         ["@code/kbp/render/templates/*"],
-        ["auction_prices", "auction_sim", "auction_split"],
+        ["auction_prices", "auction_sim", "auction_split", "auction_why"],
     ),
     (
         "draft_room",
         "tab_draft_room.html",
         ["@code/kbp/render/templates/*", "@code/kbp/render/design_system.css"],
-        ["projection", "auction_prices", "auction_sim", "auction_kept", "auction_reports"],
+        ["projection", "player_forecast", "auction_prices", "auction_sim", "auction_kept", "auction_reports"],
     ),
 ]
 
@@ -264,7 +338,12 @@ def targets() -> list[Target]:
             CORE,
             "kbp.render.command_center",
             _shell_fn,
-            data=["@code/kbp/render/design_system.css", "@code/kbp/render/templates/page.js", "config/league.yaml"],
+            data=[
+                "@code/kbp/render/design_system.css",
+                "@code/kbp/render/templates/page.js",
+                "@code/kbp/render/templates/shell.js",
+                "config/league.yaml",
+            ],
             after=[t.name for t in ts if t.name.startswith("tab:")],
         )
     )
@@ -273,12 +352,13 @@ def targets() -> list[Target]:
 
 def code_files(t: Target) -> list[Path]:
     """The code a target's output depends on: its module and what that imports and, for a board, kbp.boards, which
-    picks its inputs, with the WIRING it picks them through. (kbp.boards imports every board, so it counts as one file:
-    its closure would rebuild every board for a change to any.)"""
+    picks its inputs, with the WIRING it picks them through and every module its function there uses (board_modules).
+    (kbp.boards imports every board, so it counts as one file: its closure would rebuild every board for a change to
+    any.)"""
     if not t.name.startswith("data:"):
         return module_closure(t.module)
-    wiring = [f for m in WIRING for f in module_closure(m)]
-    return sorted({*module_closure(t.module), *wiring, SRC / "kbp" / "boards.py"})
+    used = {t.module, *WIRING, *board_modules()[t.name.removeprefix("data:")]}
+    return sorted({SRC / "kbp" / "boards.py", *module_closure(*used)})
 
 
 def target_hash(t: Target, hashes: Mapping[str, str]) -> str:
@@ -376,13 +456,16 @@ def fold_seed() -> str:
     return hash_inputs([*module_closure("kbp.replay"), *replay.fold_files()])
 
 
-CORRECTION = 10.0  # points a team's season total may be off by late stat corrections; a table a week old is off by a week's score, 44 or more so far
+# Points a team's season total may be off by late stat corrections. A table a week old is off by a week's score, 44 or
+# more so far.
+CORRECTION = 10.0
 
 
 def broken_checks(state: SeasonState) -> list[str]:
-    """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape and
-    still be wrong, and only setting the files against each other shows it. The league table may be a few points off: a
-    stat corrected after the standings were exported (GW3 of 2026-27, 3.25 points) is right again in the next export."""
+    """Every reconciliation of `kbp check` the state fails, with its first problems. An export can be the right shape
+    and still be wrong, and only setting the files against each other shows it. The league table may be a few points
+    off: a stat corrected after the standings were exported (GW3 of 2026-27, 3.25 points) is right again in the next
+    export."""
     from kbp import invariants, league
 
     found = invariants.run_all(state, league.LEAGUE, points_off=CORRECTION)
@@ -423,8 +506,8 @@ class StaleInputs(Exception):
 
 
 def freshness_problems(through_gw: int) -> list[str]:
-    """Every input that would make a card describe an older week than the one Fantrax is on. After the last gameweek there
-    is no coming lineup to ask for."""
+    """Every input that would make a card describe an older week than the one Fantrax is on. After the last gameweek
+    there is no coming lineup to ask for."""
     found = [
         missing_week_problem(through_gw, finished_gw()),
         None if through_gw >= _season_gws() else stale_lock_warning(loaders.roster_lock_gw(), through_gw),
@@ -508,7 +591,7 @@ def run_tests(log: Log = print, force: bool = False) -> bool:
         return True
     log("  pytest")
     cmd = [sys.executable, "-m", "pytest", "-q", "-x", "--cov=kbp", str(tests)]
-    ok = subprocess.run(cmd, cwd=ROOT).returncode == 0
+    ok = subprocess.run(cmd, cwd=ROOT, check=False).returncode == 0
     if ok:
         write_atomic(stamp, h)
     return ok
@@ -566,7 +649,6 @@ def missing_for_season() -> list[str]:
     wanted = [
         *(paths.REFERENCE / f"{kind}_{last}.csv" for kind in ("players", "claims")),
         *(paths.PAST_STATS / f"{kind}_{last}.csv" for kind in ("outfield", "gk")),
-        paths.PROJECTIONS,
         paths.START_ROSTERS,
         paths.FREE_AGENT_POOL,
         paths.START_PLAYERS,
@@ -594,7 +676,8 @@ def _season_ready(log: Log) -> bool:
 
 def _fresh_state(log: Log, force: bool = False) -> bool:
     """Replay the state, check the inputs reach the gameweek Fantrax is on and that they add up. False (with the reasons
-    logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to mislead."""
+    logged) when a card would be built on stale or broken data; the earlier outputs are deleted too, so none is left to
+    mislead."""
     try:
         through = rebuild_state(log, force=force)
         if problems := freshness_problems(through):

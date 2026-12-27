@@ -17,6 +17,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from statistics import mean, median
+from typing import Any
 
 from kbp import gameweek
 from kbp.domain import rules
@@ -32,6 +33,7 @@ MIN_CLAIMS = 3  # claims a manager needs before a per-manager number is shown as
 REGULAR_APPS = 8  # appearances that make a player a regular, for the position profile
 ROTATION_APPS = 6  # appearances that make a player a rotation candidate rather than a fringe player
 DUAL_APPS = 5  # appearances a dual-position player needs before his slot gap is shown
+EVEN = 0.05  # points an appearance between two slots: less would show as 0.0
 
 
 @dataclass
@@ -66,7 +68,7 @@ class PlayerWeeks:
         return sum(self.pts.get(pid, {}).get(w, 0.0) for w in ws) / len(ws)
 
 
-def _eligible(stat: Mapping) -> list[str]:
+def _eligible(stat: Mapping[str, Any]) -> list[str]:
     return ["G"] if stat.get("pos") == "G" else [s for s in (stat.get("posEligible") or [stat.get("pos", "")]) if s]
 
 
@@ -74,7 +76,7 @@ def player_weeks(state: SeasonState) -> PlayerWeeks:
     """The weekly table every function here reads, from the cumulative snapshots."""
     scoring = loaders.load_scoring_rules()
     out = PlayerWeeks()
-    prev: dict[Pid, Mapping] = {}
+    prev: dict[Pid, Mapping[str, Any]] = {}
     for week in rules.consecutive_weeks(state["player_weeks"]):
         n = gameweek.number(week["label"]) or 0
         out.weeks.append(n)
@@ -154,13 +156,24 @@ def hot_hand(claims: Sequence[Row], managers: Sequence[Manager]) -> Row:
     }
 
 
+def _lasted(before: float | None, after: float | None, earlier: float | None) -> float | None:
+    """The share of a jump over what the players gave earlier in the season that was still there after the claim."""
+    if before is None or after is None or earlier is None or before <= earlier:
+        return None
+    return min(max((after - earlier) / (before - earlier), 0.0), 1.0)
+
+
 def _hot_summary(hot: Sequence[Row]) -> Row:
-    """The hot claims: how many, the rate before and after, the earlier-season rate, and the latest few."""
+    """The hot claims: how many, the rate before and after, the earlier-season rate, how much of the jump `lasted`, and
+    the latest few."""
+    before, after = (_r(_mean([c[k] for c in hot])) for k in ("before", "after"))
+    earlier = _r(_mean([c["earlier"] for c in hot if c["earlier"] is not None]))
     return {
         "hot": len(hot),
-        "before": _r(_mean([c["before"] for c in hot])),
-        "after": _r(_mean([c["after"] for c in hot])),
-        "earlier": _r(_mean([c["earlier"] for c in hot if c["earlier"] is not None])),
+        "before": before,
+        "after": after,
+        "earlier": earlier,
+        "lasted": _lasted(before, after, earlier),
         "recent": [
             {k: c[k] for k in ("manager", "gw", "player", "bid", "before", "after")}
             for c in sorted(hot, key=lambda c: -c["gw"])[:8]
@@ -276,16 +289,16 @@ def _missed_last(pw: PlayerWeeks, roster: Sequence[Pid]) -> list[Row]:
     return sorted(out, key=lambda r: -r["apps"])
 
 
-def rotation(pw: PlayerWeeks, roster: Sequence[Pid]) -> Row:
+def rotation(pw: PlayerWeeks, rosters: Mapping[Manager, Sequence[Pid]]) -> Row:
     """P(plays | played last week) against P(plays | missed last week), for players with ROTATION_APPS+
-    appearances; and the players on `roster` who missed the last loaded week."""
+    appearances; and, by manager, the players on each of the `rosters` who missed the last loaded week."""
     pairs = _transitions(pw)
     played, missed = pairs[(True, True)] + pairs[(True, False)], pairs[(False, True)] + pairs[(False, False)]
     return {
         "after_played": _r(pairs[(True, True)] / played) if played else None,
         "after_missed": _r(pairs[(False, True)] / missed) if missed else None,
         "pairs": played + missed,
-        "absent": _missed_last(pw, roster) if pw.weeks else [],
+        "absent": {m: _missed_last(pw, roster) if pw.weeks else [] for m, roster in rosters.items()},
         "last_week": pw.weeks[-1] if pw.weeks else None,
     }
 
@@ -319,12 +332,19 @@ def _misslots(state: SeasonState, pw: PlayerWeeks) -> dict[Manager, Row]:
     return out
 
 
-def slot_edge(state: SeasonState, pw: PlayerWeeks, managers: Sequence[Manager], roster: Sequence[Pid]) -> Row:
+def _dual_on(roster: Sequence[Pid], dm: Sequence[Row], mf: Sequence[Row]) -> list[Row]:
+    """The dual-position players on a roster, each with the two slots compared, but for slots that come out even."""
+    told = ((r, slots) for rows, slots in ((dm, "D/M"), (mf, "M/F")) for r in rows if r["pid"] in roster)
+    return [{**r, "slots": slots} for r, slots in told if abs(r["gap"]) >= EVEN]
+
+
+def slot_edge(
+    state: SeasonState, pw: PlayerWeeks, managers: Sequence[Manager], rosters: Mapping[Manager, Sequence[Pid]]
+) -> Row:
     """D/M players at D against M, and M/F players at M against F; who started D/M players at M, at what cost;
-    and the dual-position players on `roster`."""
+    and, by manager, the dual-position players on each of the `rosters`."""
     dm, mf = _slot_gaps(pw, "D", "M"), _slot_gaps(pw, "M", "F")
     mis = _misslots(state, pw)
-    mine = set(roster)
     return {
         "dm": {"n": len(dm), "gap": _r(_mean([r["gap"] for r in dm])), "better": _r(_share(dm))},
         "mf": {"n": len(mf), "gap": _r(_mean([r["gap"] for r in mf])), "better": _r(_share(mf))},
@@ -336,8 +356,7 @@ def slot_edge(state: SeasonState, pw: PlayerWeeks, managers: Sequence[Manager], 
             ],
             key=lambda r: -r["cost"],
         ),
-        "yours": [{**r, "slots": "D/M"} for r in dm if r["pid"] in mine]
-        + [{**r, "slots": "M/F"} for r in mf if r["pid"] in mine],
+        "duals": {m: _dual_on(roster, dm, mf) for m, roster in rosters.items()},
     }
 
 

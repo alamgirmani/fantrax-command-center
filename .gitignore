@@ -38,3 +38,6 @@ build/
 mutants/
 .hypothesis/
 .mutmut-cache/
+
+# the checks of the page's scripts (package.json)
+node_modules/

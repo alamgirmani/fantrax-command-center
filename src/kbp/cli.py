@@ -61,7 +61,7 @@ def record_forecast() -> bool:
     return True
 
 
-def cmd_forecast(args: argparse.Namespace) -> int:
+def cmd_forecast(_args: argparse.Namespace) -> int:
     """Log the coming gameweek's forecast for every game, to be scored once it is played."""
     record_forecast()
     return 0
@@ -94,7 +94,8 @@ def cmd_replay(args: argparse.Namespace) -> int:
 
 
 def cmd_lineups(args: argparse.Namespace) -> int:
-    """Replace stored lineups that miss the official scores with ones rebuilt from the lineup log (dry run unless --apply)."""
+    """Replace stored lineups that miss the official scores with ones rebuilt from the lineup log (dry run unless
+    --apply)."""
     from kbp import replay
     from kbp.ingest.state_io import load_state_or_empty, save_state
 
@@ -102,9 +103,8 @@ def cmd_lineups(args: argparse.Namespace) -> int:
     fix = replay.improve_lineups(state, league.LEAGUE)
     print("mean gap between each lineup's points and the official score (before -> after):")
     for label, before in fix.before.items():
-        print(
-            f"  {label}: {before:5.2f} -> {fix.after.get(label, before):5.2f}  ({len(fix.adopted.get(label, []))} manager(s) changed)"
-        )
+        after, changed = fix.after.get(label, before), len(fix.adopted.get(label, []))
+        print(f"  {label}: {before:5.2f} -> {after:5.2f}  ({changed} manager(s) changed)")
     if fix.missing:
         print(f"weeks still missing a manager's lineup: {', '.join(fix.missing)}")
     if args.apply and fix.adopted:
@@ -115,7 +115,7 @@ def cmd_lineups(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_migrate(args: argparse.Namespace) -> int:
+def cmd_migrate(_args: argparse.Namespace) -> int:
     """Upgrade the stored state file to the current schema version (the previous copy is kept as .prev)."""
     import json
 
@@ -137,7 +137,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     return 0 if build.run(force=args.force, verify_browser=not args.no_verify, tests=not args.no_tests) else 1
 
 
-def cmd_release(args: argparse.Namespace) -> int:
+def cmd_release(_args: argparse.Namespace) -> int:
     from kbp import build
 
     return 0 if build.release() else 1
@@ -215,7 +215,7 @@ def cmd_auction_report(args: argparse.Namespace) -> int:
     return _wrote([*written, post_auction.print_pdf(written[0])])
 
 
-def cmd_check(args: argparse.Namespace) -> int:
+def cmd_check(_args: argparse.Namespace) -> int:
     from kbp.ingest.state_io import load_state_or_empty
 
     state = load_state_or_empty(STATE_PATH)
@@ -265,8 +265,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.set_defaults(fn=cmd_forecast)
     p = sub.add_parser(
         "pull-rosters",
-        help="save today's lineups, the finished gameweek's final record and the waiver wire from Fantrax's public API, "
-        "then rebuild everything",
+        help="save today's lineups, the finished gameweek's final record and the waiver wire from Fantrax's public "
+        "API, then rebuild everything",
     )
     p.add_argument("--final", type=int, metavar="N", help="only pull gameweek N's final lineups and scores")
     p.add_argument("--no-build", action="store_true", help="pull only; skip the forecast and the full build")

@@ -4,8 +4,8 @@ The projection (kbp.analytics.season_projection) plays out the rest of the seaso
 level. The end of the season cannot be checked yet, but every week already played can. For each gameweek t from
 FIRST_ORIGIN on, the season is rewound to t, the weeks after it up to the latest one loaded are simulated on the
 real fixture cycle (fixed before the season, so knowing it leaks no result, and the test can start before the
-projection itself has seen a full round), and each manager's expected league points gained over those weeks is set against what he
-actually gained, in every table (the real head-to-head and the mean and median ghosts).
+projection itself has seen a full round), and each manager's expected league points gained over those weeks is set
+against what he actually gained, in every table (the real head-to-head and the mean and median ghosts).
 
 Four ways of setting a manager's level are compared, each from the season as it stood at t:
 
@@ -16,7 +16,10 @@ Four ways of setting a manager's level are compared, each from the season as it 
   even      everyone at the league's level.
 
 The error is the root mean square of (expected - actual) points gained, pooled over the managers and origins. The
-windows overlap (every origin runs to the same latest week), so the origins are not independent tests."""
+windows overlap (every origin runs to the same latest week), so the origins are not independent tests.
+
+The finished seasons are tested the same way (`history`), to their real end: what the projection missed the final table
+by from each gameweek is how far to trust it at that stage of this one."""
 
 from collections.abc import Mapping, Sequence
 from typing import Final
@@ -54,7 +57,7 @@ def gained(
 
 def origin_errors(
     matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], origin: int, last: int, cycle: schedule.Cycle
-) -> tuple[dict[str, list], dict[str, float]]:
+) -> tuple[dict[str, list[float]], dict[str, float]]:
     """({variant: [expected - actual points gained, for every manager and table]}, {variant: share kept}) projecting
     from `origin` to `last`; both empty when the season as it stood then cannot be projected."""
     known = {g: rows for g, rows in matchups_by_gw.items() if (gameweek.number(g) or 0) <= origin}
@@ -70,40 +73,70 @@ def origin_errors(
     out = {}
     for variant, keep in kept.items():
         rest, _scored = season_projection.simulate_rest(
-            season_projection.shrink(matrix, keep), noise, weeks, cycle, managers
+            season_projection.shrink(matrix, keep), noise, weeks, cycle, managers, allplay=False
         )
         out[variant] = _misses(rest, actual, managers)
     return out, kept
 
 
-def _misses(rest: Mapping[str, np.ndarray], actual: Mapping[str, Mapping[Manager, int]], managers: list) -> list:
+def _misses(
+    rest: Mapping[str, np.ndarray], actual: Mapping[str, Mapping[Manager, int]], managers: list[Manager]
+) -> list[float]:
     """Expected minus actual points gained, for every table and manager."""
     return [float(rest[t][:, i].mean()) - actual[t][m] for t in luck_tables.TABLES for i, m in enumerate(managers)]
 
 
-def _pooled(errors: Mapping[str, list]) -> list[Row]:
-    """Each variant's root mean square error and mean error over everything pooled."""
-    return [
-        {"variant": v, "rmse": round(float(np.sqrt(np.mean(np.square(e)))), 2), "bias": round(float(np.mean(e)), 2)}
-        for v, e in errors.items()
-    ]
+def _rmse(errors: Sequence[float]) -> float:
+    return float(np.sqrt(np.mean(np.square(errors))))
+
+
+def _pooled(found: Sequence[Mapping[str, list[float]]]) -> list[Row]:
+    """Each variant's root mean square error and mean error over the misses of every origin."""
+    pooled = {v: [e for origin in found for e in origin[v]] for v in VARIANTS}
+    return [{"variant": v, "rmse": round(_rmse(e), 2), "bias": round(float(np.mean(e)), 2)} for v, e in pooled.items()]
+
+
+def _every_origin(
+    matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]], last: int
+) -> dict[GwLabel, tuple[dict[str, list[float]], dict[str, float]]]:
+    """{origin: its `origin_errors`} for every one that can be projected; none without a fixture cycle."""
+    cycle = schedule.fixture_cycle(matchups_by_gw)
+    if cycle is None:
+        return {}
+    every = {gameweek.label(o): origin_errors(matchups_by_gw, o, last, cycle) for o in range(FIRST_ORIGIN, last)}
+    return {gw: told for gw, told in every.items() if told[0]}
+
+
+def _tested(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> tuple[Row, dict[GwLabel, float]] | None:
+    """(the season's `board`, {origin: the projection's typical miss in the real table from that week on})."""
+    last = max((gameweek.number(g) or 0 for g in matchups_by_gw), default=0)
+    told = _every_origin(matchups_by_gw, last)
+    if not told:
+        return None
+    row = {
+        "origins": list(told),
+        "through": gameweek.label(last),
+        "variants": _pooled([found for found, _kept in told.values()]),
+        "weights": [{"gw": gw, "weight": round(kept["measured"], 4)} for gw, (_found, kept) in told.items()],
+    }
+    managers = len(next(iter(told.values()))[0]["measured"]) // len(luck_tables.TABLES)  # the real table comes first
+    real = {gw: round(_rmse(found["measured"][:managers]), 1) for gw, (found, _kept) in told.items()}
+    return row, real
 
 
 def board(matchups_by_gw: Mapping[GwLabel, Sequence[Matchup]]) -> Row | None:
     """Each variant's error over every origin from FIRST_ORIGIN to the week before the latest, and the weight the
     measured variant used at each; None until there is an origin with a week after it."""
-    last = max((gameweek.number(g) or 0 for g in matchups_by_gw), default=0)
-    cycle = schedule.fixture_cycle(matchups_by_gw)
-    if cycle is None:
-        return None
-    errors: dict[str, list] = {v: [] for v in VARIANTS}
-    weights = []
-    for origin in range(FIRST_ORIGIN, last):
-        found, keeps = origin_errors(matchups_by_gw, origin, last, cycle)
-        weights += [{"gw": gameweek.label(origin), "weight": round(keeps["measured"], 4)}] if found else []
-        for v, e in found.items():
-            errors[v] += e
-    if not weights:
-        return None
-    origins = [w["gw"] for w in weights]
-    return {"origins": origins, "through": gameweek.label(last), "variants": _pooled(errors), "weights": weights}
+    tested = _tested(matchups_by_gw)
+    return tested and tested[0]
+
+
+def history(past: Mapping[str, Mapping[GwLabel, Sequence[Matchup]]]) -> Row | None:
+    """{seasons: [{season, variants, missed: {gameweek: the typical miss of a manager's final points in the real table,
+    projected from there}}]} for every finished season, the oldest first; None without one."""
+    seasons = [
+        {"season": season, "variants": tested[0]["variants"], "missed": tested[1]}
+        for season, weeks in sorted(past.items())
+        if (tested := _tested(weeks)) is not None
+    ]
+    return {"seasons": seasons} if seasons else None
