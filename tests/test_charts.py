@@ -70,6 +70,17 @@ def test_lines_and_scatters_keep_every_mark_inside_and_labels_apart():
     assert all(charts.PLOT[0] <= float(x) <= charts.PLOT[1] for x in re.findall(r'ch-spot" cx="([\d.]+)"', html))
 
 
+def test_the_name_of_a_quarter_makes_way_for_a_name_in_its_corner():
+    def corners(low):
+        dots = [{"n": "Somebody", "x": low, "y": low}, {"n": "a", "x": 0, "y": 9}, {"n": "b", "x": 9, "y": 0}]
+        html = charts.scatter(dots, "n", "x", "y", "x", "y", "T", middle=(5, 5), corners=["p", "q", "little", "s"])
+        name = float(re.findall(r'class="ch-who" [^>]*y="([\d.]+)"[^>]*>Somebody', html)[0])
+        return name, float(re.findall(r'y="([\d.]+)"[^>]*class="ch-corner">little', html)[0])
+
+    (name, corner), (_, alone) = corners(0.0), corners(4.0)
+    assert alone == charts.PLOT[3] - 6 and corner < alone and abs(name - corner) >= charts.CLOSE
+
+
 def test_nothing_to_draw_draws_nothing():
     calls = [
         charts.bars([], "n", "v", "T"),

@@ -95,7 +95,6 @@ SETTINGS = {  # row: the numbers of its Value column
     "34a": [player_forecast.NEAR],
     "34b": [outlook.FIFTH],
     "34c": [outlook.MIN_GP, player_labels.HALF_GP],
-    "34d": [player_labels.CHEAP],
     "34e": [player_history.APART],
     "34f": [player_history.SEASONS, player_history.FULL],
     "34g": [player_history.NOW, player_history.HALF],

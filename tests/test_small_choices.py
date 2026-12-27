@@ -164,7 +164,7 @@ def test_the_steadiest_fifth_is_called_so_when_it_gives_a_free_players_points():
     row = {"pid": "p00", "pos": "M", "ppg": 9.0, "plays": 1.0, "week": 6.0, "owner": "Ann"}
 
     def labels(bar, **other):
-        [told] = pl.labelled({"players": [{**row, **other}], "free": bar}, w, {}, {})
+        [told] = pl.labelled({"players": [{**row, **other}], "free": bar}, w, {})
         return told["labels"]
 
     assert labels({"M": {"week": 6.0}}) == ["steady"] and labels({"M": {"week": 6.1}}) == []

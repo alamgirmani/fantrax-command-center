@@ -90,9 +90,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
 | 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
-| 34b | Lucky, unlucky, steady, and stats that say less: the share of outfielders at the end | a fifth | picked |
+| 34b | Lucky, steady, and stats that say less: the share of outfielders at the end | a fifth | picked |
 | 34c | Games before a label; and in each half of this season, for the test of Steady | 6; 4 | picked |
-| 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
 | 34e | Far from his own level, points a game | 2.0 | picked; 75% to 80% came down from there in 5 of 5 tests |
 | 34f | His own level: full seasons it needs, and the games of a full one | 2; 12 | picked, as setting 34c |
 | 34g | Games this season before he is set against it, and in each half for the test | 6; 4 | picked, as setting 34c |

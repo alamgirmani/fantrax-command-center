@@ -1,5 +1,4 @@
 {
-  "cheap": 25,
   "forecast": 390,
   "form_weeks": 4,
   "free": {
@@ -44,10 +43,6 @@
     "steady": {
       "name": "Steady",
       "says": "his weeks lie close together for the points he gives"
-    },
-    "underrated": {
-      "name": "Underrated",
-      "says": "fewer goals and assists than his chances usually bring, and free or bought cheaply"
     }
   },
   "left": 29,
@@ -110,11 +105,13 @@
     "entries": 235,
     "kept": {
       "0": {
+        "among": 40,
         "bad": [],
         "eligible": [
           "F"
         ],
         "events": 8.333333333333334,
+        "events_over": 6.2728174603174605,
         "final": 479.4027894736842,
         "form": 14.375,
         "good": [
@@ -159,6 +156,7 @@
           "won": -0.7337874988330361
         },
         "steady": 5.833333333333333,
+        "steady_over": 2.3006448412698406,
         "team": "MCI",
         "week": 12.134578947368421,
         "why": [
@@ -242,12 +240,14 @@
         "why": []
       },
       "58": {
+        "among": 120,
         "bad": [],
         "eligible": [
           "M",
           "F"
         ],
         "events": 3.2857142857142856,
+        "events_over": 1.5627810846560846,
         "final": 286.62635081123074,
         "form": 5.25,
         "good": [
@@ -291,13 +291,14 @@
           "won": 0.5112866819311115
         },
         "steady": 8.571428571428571,
+        "steady_over": 4.023561507936508,
         "team": "ARS",
         "week": 7.0215983038355425,
         "why": []
       }
     },
-    "sum": 159023.64473575633,
-    "sum_of_sizes": 160435.48183021546
+    "sum": 178566.58839561723,
+    "sum_of_sizes": 180388.87955006954
   },
   "sims": 4000,
   "squads": [

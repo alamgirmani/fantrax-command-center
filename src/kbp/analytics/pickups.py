@@ -9,10 +9,12 @@ weeks up to it only and among the players nobody owned then, and what they went 
 after. Those stretches overlap, so neighbouring weeks are not separate proof.
 
 `picks` is the answer in short, for each manager: the free players who would lift their best eleven most, by
-whichever number has picked better so far, each with whom to drop for him and by when to ask."""
+whichever number has picked better so far, each with whom to drop for him and by when to ask. Whoever cannot be had
+before his own lock (kbp.analytics.before_lock.claim) adds nothing to the coming gameweek: he counts from the one
+after."""
 
 from collections.abc import Collection, Mapping, Sequence
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Final
 
 import numpy as np
@@ -23,7 +25,7 @@ from kbp.analytics import before_lock, form_model, player_rates, wire_board
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.player_rates import Past, Weeks
 from kbp.league import League
-from kbp.records import Row, SeasonState
+from kbp.records import Pid, Row, SeasonState
 
 FIRST: Final = 5  # the first gameweek replayed: who plays is learned from the weeks before it
 AHEAD: Final = 4  # gameweeks a pickup is judged over
@@ -109,35 +111,68 @@ def _to_drop(me: Sequence[Row], needed: set[str], later: Mapping[str, float]) ->
     }
 
 
-def picks(me: Sequence[Row], d: Row, later: Mapping[str, float], by: str) -> list[Row]:
+def _way(r: Row, today: date, lock: datetime | None) -> Row:
+    """How and by when to ask for a free player, and whether he can be had before his slot locks (`in_time`)."""
+    if claim := before_lock.claim(r, today, lock):
+        return {"how": claim["how"], "by": claim["deadline"], "in_time": True}
+    clear = before_lock.next_clear(r["owner"], r["clears"], today)
+    return {"how": "waivers" if r["owner"] == "WW" else "bid", "by": clear.isoformat(), "in_time": False}
+
+
+def _verdict(soon: float | None, lasting: float) -> str | None:
+    """What a pickup is good for, by what he adds to the coming gameweek (None: he comes too late) and to the weeks
+    after; None when he helps in neither."""
+    keeps = lasting >= wire_board.MIN_GAIN
+    return VERDICTS.get((keeps if soon is None else soon >= wire_board.MIN_GAIN, keeps))
+
+
+def _best(rows: Sequence[Row], by: str) -> list[Row]:
+    """The SHOWN pickups that gain most `by` one of the two numbers, the other one breaking ties."""
+    other = "next" if by == "later" else "later"
+    return sorted(rows, key=lambda p: (-(p["gain"][by] or 0), -(p["gain"][other] or 0)))[:SHOWN]
+
+
+def picks(
+    me: Sequence[Row], d: Row, later: Mapping[str, float], by: str, locks: Mapping[Pid, datetime] | None = None
+) -> list[Row]:
     """The SHOWN free players who lift the best eleven of the squad `me` most, each on his own, the best first `by`
-    one of the two numbers ("next" or "later"). Nobody who adds less than MIN_GAIN by both."""
-    pool = wire_board.candidates(d["rows"])
+    one of the two numbers ("next" or "later"). Nobody who adds less than MIN_GAIN by both. `locks` is when each
+    player's slot locks: for whoever comes too late, `gain` has no "next" and only the weeks after count."""
     ahead = _over_the_season(me, later)
-    now, then = wire_board.best_xi(me)[0], wire_board.best_xi(ahead)[0]
+    (now, playing), then = wire_board.best_xi(me), wire_board.best_xi(ahead)[0]
     today = date.fromisoformat(wire_board.file_date(d["wire_file"]))
     out = []
-    for r in pool:
-        total, xi = wire_board.best_xi([*me, r])
+    for r in wire_board.candidates(d["rows"]):
+        way = _way(r, today, (locks or {}).get(r["pid"]))
+        total, xi = wire_board.best_xi([*me, r]) if way["in_time"] else (now, playing)
         season, eleven = wire_board.best_xi([*ahead, *_over_the_season([r], later)])
-        gain = {"next": total - now, "later": season - then}
-        verdict = VERDICTS.get((gain["next"] >= wire_board.MIN_GAIN, gain["later"] >= wire_board.MIN_GAIN))
-        if verdict is None:
-            continue
-        out.append(
-            {
-                **{k: r[k] for k in ("pid", "name", "pos", "team")},
-                "pool": r["owner"],
-                "by": before_lock.next_clear(r["owner"], r["clears"], today).isoformat(),
-                "verdict": verdict,
-                "gain": gain,
-                "expected": r["exp"],
-                "later": later[r["pid"]],
-                "drop": _to_drop(me, {x["pid"] for x in (*xi, *eleven)}, later),
-            }
-        )
-    other = "next" if by == "later" else "later"
-    return sorted(out, key=lambda p: (-p["gain"][by], -p["gain"][other]))[:SHOWN]
+        gain = {"next": total - now if way["in_time"] else None, "later": season - then}
+        if verdict := _verdict(gain["next"], season - then):
+            out.append(
+                {
+                    **{k: r[k] for k in ("pid", "name", "pos", "team")},
+                    "how": way["how"],
+                    "by": way["by"],
+                    "verdict": verdict,
+                    "gain": gain,
+                    "expected": r["exp"],
+                    "later": later[r["pid"]],
+                    "drop": _to_drop(me, {x["pid"] for x in (*xi, *eleven)}, later),
+                }
+            )
+    return _best(out, by)
+
+
+def _listed(d: Row, row: Row, later: Mapping[str, float], locks: Mapping[Pid, datetime]) -> Row:
+    """A player of the tables with whether he can still be had for the coming gameweek (`in_time`), and what he would
+    add to each manager's best eleven over the rest of the season (`lift_later`)."""
+    him, today = d["rows"][row["pid"]], date.fromisoformat(wire_board.file_date(d["wire_file"]))
+    ahead = {m: _over_the_season(me, later) for m, me in d["squads"].items()}
+    added = {
+        m: wire_board.best_xi([*me, *_over_the_season([him], later)])[0] - wire_board.best_xi(me)[0]
+        for m, me in ahead.items()
+    }
+    return {**row, "in_time": _way(him, today, locks.get(him["pid"]))["in_time"], "lift_later": added}
 
 
 def board(state: SeasonState, lg: League, expectations: Any, past: Past) -> Row | None:
@@ -151,10 +186,13 @@ def board(state: SeasonState, lg: League, expectations: Any, past: Past) -> Row 
     if told is None or d is None:
         return None
     rankings = tested(state, w, df, past)
+    locks = before_lock.locks_of(state, w.last + 1)
     by = "next" if rankings and rankings["next"] > rankings["later"] else "later"
     return {
         **told,
+        "tables": {p: [_listed(d, r, later, locks) for r in rows] for p, rows in told["tables"].items()},
+        "after_gw": gameweek.label(w.last + 2),
         "rankings": rankings,
-        "picks": {m: picks(me, d, later, by) for m, me in d["squads"].items()},
+        "picks": {m: picks(me, d, later, by, locks) for m, me in d["squads"].items()},
         "picked_by": by,
     }

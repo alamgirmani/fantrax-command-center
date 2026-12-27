@@ -5,7 +5,6 @@
   stats   his stat categories say fewer points a game than his points do (the fifth furthest under, stat_signals.say)
 
   less     AGREE of the three say so
-  unlucky  the fifth with the least luck, when he is not one to expect less from: his points so far undersell him
 
 Each sign alone is weak and the three overlap, so on cards of their own they contradicted each other. A hot month is
 no sign: once the forecast has counted a player's season, those on a run gave no less than others. And nothing on file
@@ -65,18 +64,18 @@ def ends(values: Mapping[str, float]) -> tuple[set[str], set[str]]:
 
 
 def signs(players: Lines, levels: Mapping[str, float], model: Row | None, rules: Mapping[str, Any]) -> dict[str, Row]:
-    """{pid: {less: [the signs of SIGNS he shows], word: "less", "unlucky" or None, luck}} for outfielders with MIN_GP
+    """{pid: {less: [the signs of SIGNS he shows], word: "less" or None}} for outfielders with MIN_GP
     games. `levels` is what each usually gives, `model` the fit of stat_signals (None before two finished seasons)."""
     had = luck(players, rules, MIN_GP)
     told = {p: stat_signals.say(model, players[p]) for p in had} if model else {}
-    (unlucky, lucky), (under, _) = ends(had), ends({p: stats - points for p, (points, stats) in told.items()})
+    (_, lucky), (under, _) = ends(had), ends({p: stats - points for p, (points, stats) in told.items()})
     out = {}
     for p in had:
         a_game = players[p]["pts"] / players[p]["gp"]
         shown = {"luck": p in lucky, "level": a_game - levels.get(p, a_game) >= APART, "stats": p in under}
         less = [k for k in SIGNS if shown[k]]
-        word = "less" if len(less) >= AGREE else "unlucky" if p in unlucky else None
-        out[p] = {"less": less, "word": word, "luck": had[p]}
+        word = "less" if len(less) >= AGREE else None
+        out[p] = {"less": less, "word": word}
     return out
 
 
@@ -104,7 +103,7 @@ def tested(
     now, forecast, after}}, held: the weeks in which those to expect less from fell further short of their forecast than
     the rest}. None before there is one. The weeks after overlap, so they are not separate proof."""
     weeks = [_week(w, t, signs(weekly[t - 1], levels, model, rules), past) for t in range(MIN_GP, w.last - AHEAD + 1)]
-    weeks = [k for k in weeks if {"less", "unlucky", "rest"} <= set(k)]
+    weeks = [k for k in weeks if {"less", "rest"} <= set(k)]
     if not weeks:
         return None
 
@@ -112,7 +111,7 @@ def tested(
         return float(np.mean([after - said for _now, said, after in rows]))
 
     words = {}
-    for word in ("less", "unlucky", "rest"):
+    for word in ("less", "rest"):
         rows = np.array([x for k in weeks for x in k[word]])
         now, forecast, after = rows.mean(axis=0).tolist()
         words[word] = {"n": len(rows) / len(weeks), "now": now, "forecast": forecast, "after": after}

@@ -1,6 +1,6 @@
 // Marks the deadlines that have passed since the page was built, and says so when none is left.
 (function () {
-  document.querySelectorAll('.before-lock .bl-due').forEach(function (el) {
+  document.querySelectorAll('.bl-due:not(.passed)').forEach(function (el) {
     if (new Date(el.dataset.deadline) < new Date()) {
       el.classList.add('passed');
       el.textContent += ' (passed)';

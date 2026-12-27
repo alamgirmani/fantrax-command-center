@@ -263,18 +263,35 @@ def _apart(spots: list[tuple[float, float, str]]) -> dict[str, float]:
     return out
 
 
-def _quarters(axes: _Axes, middle: tuple[float, float], corners: Sequence[str]) -> str:
-    """The two lines that split a scatter, and the name of each quarter in its corner."""
+type _Box = tuple[float, float, float]  # what a word or a dot takes up: its left edge, height and right edge
+
+
+def _clear(y: float, step: float, left: float, right: float, taken: Sequence[_Box]) -> float:
+    """The height nearest to `y`, a `step` at a time, where nothing `taken` lies between `left` and `right`."""
+    near = [h for a, h, b in taken if a < right and left < b]
+    return next((at for at in (y + k * step for k in range(5)) if all(abs(h - at) >= CLOSE for h in near)), y)
+
+
+def _quarters(axes: _Axes, middle: tuple[float, float], corners: Sequence[str], taken: Sequence[_Box]) -> str:
+    """The two lines that split a scatter, and the name of each quarter in its corner, moved in where a name or a dot
+    is in the way."""
     mx, my, (left, right, top, bottom) = axes.x(middle[0]), axes.y(middle[1]), PLOT
     out = "".join(
         f'<line x1="{a}" x2="{b}" y1="{c}" y2="{d}" class="ch-half"/>'
         for a, b, c, d in ((mx, mx, top, bottom), (left, right, my, my))
     )
-    at = [(x, y, end) for y in (top + 12, bottom - 6) for x, end in ((left + 6, "start"), (right, "end"))]
-    return out + "".join(
-        f'<text x="{x}" y="{y}" text-anchor="{end}" class="ch-corner">{escape(words)}</text>'
-        for (x, y, end), words in zip(at, corners, strict=False)
-    )
+    at = [(x, y, step) for y, step in ((top + 12, CLOSE), (bottom - 6, -CLOSE)) for x in (left + 6, right)]
+    for (x, y, step), words in zip(at, corners, strict=False):
+        end, start = ("end", x - 7 * len(words)) if x == right else ("start", x)
+        height = _clear(y, step, start, start + 7 * len(words), taken)
+        out += f'<text x="{x}" y="{height}" text-anchor="{end}" class="ch-corner">{escape(words)}</text>'
+    return out
+
+
+def _taken(spots: Sequence[tuple[float, float, str]], heights: Mapping[str, float]) -> list[_Box]:
+    """What the dots and the names beside them take up."""
+    flipped = [(x - 16 - 7 * len(who) if x + 7 * len(who) > PLOT[1] else x, who) for x, _y, who in spots]
+    return [*((x - 13, y, x - 3) for x, y, _who in spots), *((a, heights[n], a + 7 * len(n)) for a, n in flipped)]
 
 
 def _spot(at: tuple[float, float, str], height: float, tip: str, mine: str) -> tuple[str, str]:
@@ -306,9 +323,10 @@ def scatter(
     if not kept:
         return Markup("")
     axes = _Axes([float(field(r, x)) for r in kept], [float(field(r, y)) for r in kept])
-    out = axes.grid(*fmt, xname, yname) + (_quarters(axes, middle, corners) if middle else "")
+    out = axes.grid(*fmt, xname, yname)
     spots = [(axes.x(float(field(r, x))) + 8, axes.y(float(field(r, y))) + 4, str(field(r, name))) for r in kept]
     heights, drawn = _apart(spots), []
+    out += _quarters(axes, middle, corners, _taken(spots, heights)) if middle else ""
     for r, at in zip(kept, spots, strict=True):
         tip = f"{at[2]}: {xname} {FORMATS[fmt[0]](field(r, x))}, {yname} {FORMATS[fmt[1]](field(r, y))}"
         drawn.append(_spot(at, heights[at[2]], tip, team(at[2]) if pick else ""))

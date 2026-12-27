@@ -103,7 +103,6 @@ def _player_forecast(s: Season) -> Row | None:
         [stat_signals.snapshot(w["stats"]) for w in s.state["player_weeks"]],
         past,
         _before_this_season(),
-        {d["pid"]: d["bid"] for d in loaders.load_drafts(s.league) if d["season"] == SEASON},
         rules,
     )
 
@@ -423,7 +422,7 @@ BOARDS = {
             "player_forecast",
             "kbp.analytics.player_labels",
             _player_forecast,
-            (PAST_STATS, "data/reference/drafts_*.csv", *PULLS),
+            (PAST_STATS, *PULLS),
         ),
         Board(
             "player_history",

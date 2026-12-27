@@ -18,8 +18,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
   took. How skill is told from luck is folded under its headline, and the introductions are shorter.
 - **Where each table finishes** says how far it missed from this gameweek in past seasons, and its test runs on every season,
   not only this one (League Tables).
+- **What each player lives off** (Players) sets everybody against the average at his own position, and says among how many he is
+  ranked. The forecast's method is folded away.
 
 ### Fixed
+- **The wire board promised points for a gameweek he could not play in** (Players): a player whose claim clears after his lineup locks
+  now counts from the gameweek after, and nobody is suggested for next week only when he would come too late.
+- What a player had from goals, assists and clean sheets "may cool": over seven past weeks it did not (Players).
 - The table of all seasons is in the order of points a week, as the text and the chart above it are (League Tables).
 - How well one season tells the next follows the numbers; the page always called it a weak guide (League Tables).
 - The advice on bids names its bid, and shows only where a suggested move needs one (Next Opponent).
@@ -27,6 +32,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - A player whose two slots give the same is no longer listed as gaining +0.0 (Edge Lab).
 
 ### Removed
+- The label **Underrated** (Players). Such players fell short of their forecast by more than others with as good a one.
 - The advice on where to spend, under which line decides matches (Edge Lab).
 - What Next Opponent said of a manager without grounds: a lineup blind spot, which it said of all ten, and that a quiet manager
   loses points by it. The "running hot" flag, since a hot spell is no sign of what comes.

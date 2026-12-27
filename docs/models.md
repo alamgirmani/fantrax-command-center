@@ -45,12 +45,12 @@ The average of the best three nobody owns at a position [36]. It is the bar for 
 | Word | Rule | Held |
 |---|---|---|
 | **Expect less** | Two of three signs agree [34h]: lucky (top fifth for goals and assists beyond his shots on target and key passes), 2+ points a game over his own level [34e], stats that say less than his points (bottom fifth) | Fell further short of the forecast than everybody else in 7 of 7 past weeks: 9.7 a game so far, 8.0 forecast, 7.4 given |
-| **Underrated** | Unluckiest fifth, beats a free player without the bad luck, and is free or cost $25 or less [34d] | They rose from 5.6 to 6.2 a game; the forecast expected 6.0 |
 | **Steady** | The fifth whose weeks vary least for the points they give | Weak: 64% stayed steadier than average, against 50% by chance |
 
 **His own level** is his average over the full seasons (12+ games) before this one, two at least [34f].
-**To confirm:** nothing on file finds players who will beat their forecast. "Underrated" says his points so far undersell him,
-not that the forecast does. A hot month is not a sign in either direction.
+**Tried and left out:** nothing on file finds players who will beat their forecast. "Underrated", the unluckiest fifth who were
+free or cost $25 or less, fell 0.3 points a game short of it over seven past weeks, while others with as good a forecast beat it by
+0.65; the label went on 2026-12-27. A hot month is not a sign in either direction.
 
 ## 3. The coming gameweek
 
@@ -61,7 +61,8 @@ not that the forecast does. A hot month is not a sign in either direction.
 
 ### Wire board
 **Rule:** each free player is added to your squad and the best eleven made again, for next week and for the rest of the season.
-"Pick up" gains in both, "One to keep" only later, "Next week only" only now. Ranked by whichever has picked better so far.
+"Pick up" gains in both, "One to keep" only later, "Next week only" only now.
+Whoever cannot be had before his lineup locks counts from the gameweek after, and only the season is told for him. Ranked by whichever has picked better so far.
 **Held:** the best three by the rest of the season gave 8.1 a week over the next four; the average free player gave 3.5.
 
 ### Win chance
