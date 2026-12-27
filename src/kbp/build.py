@@ -34,6 +34,7 @@ import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 
 from kbp import paths, read_guard, season_name
@@ -114,10 +115,10 @@ def _kbp_imports(tree: ast.AST) -> list[str]:
     return found
 
 
-def module_closure(module: str) -> list[Path]:
-    """Source files of `module` and every kbp module it imports, directly or transitively."""
+def module_closure(*modules: str) -> list[Path]:
+    """Source files of the `modules` and every kbp module they import, directly or transitively."""
     seen: set[str] = set()
-    todo = [module]
+    todo = [*modules]
     files: set[Path] = set()
     while todo:
         m = todo.pop()
@@ -128,6 +129,41 @@ def module_closure(module: str) -> list[Path]:
             files.add(f)
             todo += _kbp_imports(ast.parse(f.read_text(encoding="utf-8")))
     return sorted(files)
+
+
+def _named_modules(tree: ast.Module) -> dict[str, str]:
+    """{a name a file imports from kbp: the module it is, or comes from}."""
+    out = {}
+    for n in tree.body:
+        if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("kbp"):
+            for a in n.names:
+                full = f"{n.module}.{a.name}"
+                out[a.asname or a.name] = full if _module_file(full) else n.module
+    return out
+
+
+@cache
+def board_modules() -> dict[str, frozenset[str]]:
+    """{board: the kbp modules its function in kbp.boards uses}, through the helpers there that it calls. Read from the
+    code, so a board that calls another module watches it from then on without anybody listing it."""
+    tree = ast.parse((SRC / "kbp" / "boards.py").read_text(encoding="utf-8"))
+    modules = _named_modules(tree)
+    helpers = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+
+    def uses(start: ast.AST) -> frozenset[str]:
+        todo, seen, found = [start], {start}, set[str]()
+        while todo:
+            node = todo.pop()
+            found.update(_kbp_imports(node))
+            names = {x.id for x in ast.walk(node) if isinstance(x, ast.Name)}
+            found |= {modules[n] for n in names & modules.keys()}
+            new = {helpers[n] for n in names & helpers.keys()} - seen
+            seen |= new
+            todo += new
+        return frozenset(found)
+
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    return {ast.literal_eval(n.args[0]): uses(n.args[2]) for n in calls if ast.unparse(n.func) == "Board"}
 
 
 def hash_inputs(files: Iterable[Path], extra: str = "") -> str:
@@ -279,12 +315,13 @@ def targets() -> list[Target]:
 
 def code_files(t: Target) -> list[Path]:
     """The code a target's output depends on: its module and what that imports and, for a board, kbp.boards, which
-    picks its inputs, with the WIRING it picks them through. (kbp.boards imports every board, so it counts as one file:
-    its closure would rebuild every board for a change to any.)"""
+    picks its inputs, with the WIRING it picks them through and every module its function there uses (board_modules).
+    (kbp.boards imports every board, so it counts as one file: its closure would rebuild every board for a change to
+    any.)"""
     if not t.name.startswith("data:"):
         return module_closure(t.module)
-    wiring = [f for m in WIRING for f in module_closure(m)]
-    return sorted({*module_closure(t.module), *wiring, SRC / "kbp" / "boards.py"})
+    used = {t.module, *WIRING, *board_modules()[t.name.removeprefix("data:")]}
+    return sorted({SRC / "kbp" / "boards.py", *module_closure(*used)})
 
 
 def target_hash(t: Target, hashes: Mapping[str, str]) -> str:
