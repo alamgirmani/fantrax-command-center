@@ -21,11 +21,6 @@ def money(n: float | None) -> str:
     return Markup("&mdash;") if n is None else f"${round(n)}"
 
 
-def dpp(n: float | None) -> str:
-    """Keeps cents: $/pt is routinely under $1 and would round to $0 under money()."""
-    return Markup("&mdash;") if n is None else f"${n:.2f}"
-
-
 def fmt0(n: float | None) -> str:
     return Markup("&mdash;") if n is None else f"{round(n):,}"
 
@@ -91,7 +86,6 @@ def make_env() -> Environment:
     )
     env.filters.update(
         money=money,
-        dpp=dpp,
         fmt0=fmt0,
         f1=f1,
         f2=f2,

@@ -12,7 +12,6 @@
 {% with pf = boards.player_forecast %}{% include "player_forecast.html.j2" %}{% endwith %}
 {% with board = boards.wire_board, pf = boards.player_forecast %}{% include "wire_board.html.j2" %}{% endwith %}
 {% with h = boards.player_history %}{% include "player_history.html.j2" %}{% endwith %}
-{% with board = boards.efficiency %}{% include "efficiency.html.j2" %}{% endwith %}
 <script>
 {% include "player_forecast.js" %}
 </script>

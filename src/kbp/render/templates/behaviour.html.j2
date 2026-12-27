@@ -90,13 +90,12 @@
     <p class="card-sub"><b>Points from it</b> counts drafted players still on the roster. <b>Not drafted</b>: points a
       week from players the manager did not draft.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction
-      spend</th><th class="num">Points from it</th><th class="num">$ per point</th>
+      spend</th><th class="num">Points from it</th>
       <th class="num">Not drafted</th></tr></thead><tbody>
 {% for r in rows %}
 <tr{{ r.manager | team }}><td>{{ r.manager }}</td>
   <td class="num">{{ (r.money.auction_spend if r.money else none) | money }}</td>
   <td class="num">{{ (r.money.auction_pts if r.money else none) | fmt0 }}</td>
-  <td class="num">{{ (r.money.auction_dpp if r.money else none) | dpp }}</td>
   <td class="num">{{ (r.report.added.added if r.report and r.report.added else none) | f1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
@@ -163,7 +162,7 @@
       <th class="num">Net per<br>move</th><th class="num">Moves<br>that gained</th><th class="num">Chase<br>index</th>
       <th class="num">Vs similar<br>free agents</th><th class="num">Contested<br>wins</th><th class="num">Paid
       above<br>2nd bid</th><th class="num">Contested<br>losses</th><th class="num">Losing bid<br>/ winner</th>
-      <th>Loses to</th><th class="num">$ per<br>point</th><th class="num">Money<br>left</th></tr></thead><tbody>
+      <th>Loses to</th><th class="num">Money<br>left</th></tr></thead><tbody>
 {% for r in rows %}
 {% set few = r.moves.moves < b.min_claims %}
 <tr{{ r.manager | team }}>
@@ -177,13 +176,12 @@
   <td class="num">{{ r.market.lost }}</td><td class="num">{{ r.market.loss_ratio | pct0 }}</td>
   <td style="font-size:12px;">{% if r.lost and r.lost.tell.kind == "rival" %}<b>{{ r.lost.tell.rival }}</b>,
   {{ r.lost.tell.count }} of {{ r.lost.tell.total }}{% else %}&mdash;{% endif %}</td>
-  <td class="num">{{ (r.money.waiver_dpp if r.money else none) | dpp }}</td><td class="num">
+  <td class="num">
   {% if r.money %}{% if r.money.waiver_remaining < 0 %}<span class="bad">{{ r.money.waiver_remaining |
   money }}</span>{% else %}{{ r.money.waiver_remaining | money }}{% endif %}{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
-    <p class="card-sub" style="margin-top:8px;"><b>$ per point</b> counts only points scored since each pickup. * fewer
-      than {{ b.min_claims }} moves.</p>
+    <p class="card-sub" style="margin-top:8px;">* fewer than {{ b.min_claims }} moves.</p>
 {% if h.recent %}
     <p class="card-sub" style="margin-top:8px;">Latest hot claims: {% for c in h.recent %}{{ c.player }}
       ({{ c.manager }}, GW{{ c.gw }}, {{ c.bid | money }}: {{ c.before | f1 }} &rarr;

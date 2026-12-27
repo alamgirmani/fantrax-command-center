@@ -21,7 +21,6 @@ from kbp.analytics import (
     before_lock,
     behaviour_board,
     edge_edits,
-    efficiency,
     history_science,
     luck_tables,
     manager_report,
@@ -146,7 +145,7 @@ def test_the_code_has_the_approved_numbers():
 
 
 def test_every_place_a_setting_is_kept_twice_agrees():
-    assert manager_report.MIN_WEEKS == luck_tables.MIN_WEEKS and efficiency.BIG_BID == history_science.BIG_BID
+    assert manager_report.MIN_WEEKS == luck_tables.MIN_WEEKS
 
 
 def test_a_new_setting_is_checked_too():

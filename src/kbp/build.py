@@ -223,7 +223,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
         ["@code/kbp/render/templates/*"],
-        ["player_forecast", "wire_board", "player_history", "efficiency"],
+        ["player_forecast", "wire_board", "player_history"],
     ),
     (
         "behaviour",
