@@ -22,6 +22,7 @@ from kbp.analytics import (
     auction_report,
     auction_sim,
     auction_split,
+    auction_stages,
     auction_why,
     before_lock,
     behaviour_board,
@@ -128,9 +129,14 @@ def _player_history(s: Season) -> Row | None:
     return player_history.board(past, SEASON, lines(weeks[-1]), (half, len(weeks), lines(weeks[half - 1])), s.held)
 
 
+def _drafts(s: Season) -> list[Row]:
+    """Every sale of every auction, with the phase the room was in."""
+    return auction_stages.with_phase(loaders.load_drafts(s.league), s.league.auction_budget)
+
+
 def auction_inputs(s: Season) -> Given:
     """What the auction boards price next season from: the drafts, each season's points and the live projection."""
-    current, drafts = projection.current_lines(s.state, s.league.departed), loaders.load_drafts(s.league)
+    current, drafts = projection.current_lines(s.state, s.league.departed), _drafts(s)
     past = loaders.past_seasons().items()
     seasons = {season: pts for season, code in past if (pts := loaders.load_season_players(code))}
     seasons[history_science.CURRENT] = {pid: (r["pos"], r["pts"]) for pid, r in current.items()}
@@ -174,7 +180,7 @@ def _auction_habits(s: Season) -> Row | None:
     """What each manager does from auction to auction (kbp.analytics.auction_habits)."""
     names = {pid: n for code in loaders.past_seasons().values() for pid, n in loaders.load_season_names(code).items()}
     now = {pid: r["name"] for pid, r in projection.current_lines(s.state).items()}
-    return auction_habits.board(loaders.load_drafts(s.league), {**names, **now})
+    return auction_habits.board(_drafts(s), {**names, **now})
 
 
 def _kept_owners(s: Season) -> dict[str, dict[str, str]]:

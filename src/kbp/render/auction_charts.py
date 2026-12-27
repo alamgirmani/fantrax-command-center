@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
 from kbp.analytics.auction_curves import price_at
+from kbp.analytics.auction_stages import TAGS
 
 type Box = tuple[float, float, float, float]  # left, right, top, bottom of the plot inside its drawing
 
@@ -25,8 +26,9 @@ def _up(v: float, high: float, box: Box) -> float:
 
 
 def _dot(b: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:
+    doing = f" ({TAGS[b['phase']]})" if b.get("phase") else ""
     tip = (
-        f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}, {b['manager']} paid ${b['bid']:.0f} for "
+        f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}{doing}, {b['manager']} paid ${b['bid']:.0f} for "
         f"{b['points']:.1f} points a week"
     )
     return {"x": x, "y": y, "level": b["gave"], "tip": tip}

@@ -27,10 +27,11 @@ def test_each_stage_tells_what_a_dollar_gave_back_in_it():
 
 def test_every_sale_has_the_phase_the_room_was_in_when_he_was_named():
     drafts = [_buy(1, 120, "x"), _buy(2, 40, "y"), _buy(3, 20, "y"), _buy(1, 5, "x", "2032-33")]
-    assert auction_stages.sold_in(drafts, 100) == {
-        "2031-32": {"p1": "splurge", "p2": "choosy", "p3": "bargains"},
-        "2032-33": {"p1": "splurge"},
-    }
-    assert [auction_stages.phase(g) for g in (0, 0.549, 0.55, 0.8, 1.0)] == ["splurge"] * 2 + ["choosy"] + [
-        "bargains"
-    ] * 2
+    told = auction_stages.with_phase(drafts, 100)
+    assert [(d["season"], d["pid"], d["phase"]) for d in told] == [
+        ("2031-32", "p1", "splurge"),
+        ("2031-32", "p2", "choosy"),
+        ("2031-32", "p3", "bargains"),
+        ("2032-33", "p1", "splurge"),
+    ]
+    assert [auction_stages.phase(g) for g in (0.549, 0.55, 0.8, 1.0)] == ["splurge", "choosy", "bargains", "bargains"]

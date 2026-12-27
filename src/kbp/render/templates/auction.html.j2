@@ -38,12 +38,12 @@
   <td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td>
   <td>{{ type(r.type, types[r.type]) }}</td><td>{{ r.pos }}</td>
   <td>{{ r.team }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.flop | pct0 }}</td>
-  <td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max | fmt0 }}</span></td>
+  <td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max | fmt0 }}</span>{{ r.phase | phase }}</td>
   <td class="num"><b>${{ r.worth }}</b>{% if r.type == "epic" %} <span class="muted">good at any price</span>{% elif not
   r.good %} <span class="muted">at your risk</span>{% endif %}</td>
   <td class="num">{% if r.good and r.type != "epic" %}{{ r.edge | signed0 }}{% else %}&mdash;{% endif %}</td>
   <td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
-  {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td>
+  {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{{ r.last_phase | phase }}{% endif %}</td>
   <td>{{ r.last_owner or '' }}</td></tr>
 {% endfor %}
 </tbody></table>

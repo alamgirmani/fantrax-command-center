@@ -30,7 +30,8 @@
   and not the points is what the room overpays for.</p></div>
 {% endif %}
   <p class="card-sub">Below, points a game before the auction and after it.</p>
-{% macro who(rows) %}{% for r in rows %}<b>{{ r.name }}</b> ${{ r.bid | fmt0 }} ({{ r.was | f1 }}, then {% if r.gave is
+{% macro who(rows) %}{% for r in rows %}<b>{{ r.name }}</b> ${{ r.bid | fmt0 }}{{ r.phase | phase }} ({{ r.was | f1
+      }}, then {% if r.gave is
   none %}no games{% else %}{{ r.gave | f1 }}{% endif %}){{ ", " if not loop.last }}{% endfor %}{% endmacro %}
 {% for a in why.auctions %}
   <details{{ " open" if loop.first }} style="margin-top:6px;font-size:13px;"><summary

@@ -15,12 +15,17 @@ function rungs(pos) {
 }
 
 // How far into an auction players as dear as this have been named, as auction_going.latest has it.
+const asked = new Map(); // it is asked for every player at every sale, and never changes
 const latest = rung => {
+  if (!asked.has(rung)) asked.set(rung, latestNamed(rung));
+  return asked.get(rung);
+};
+function latestNamed(rung) {
   if (!PLAN.going) return 1;
   const all = PLAN.going.named_at;
   const dear = all.filter(([r]) => r >= rung);
   return all.length ? Math.max(...(dear.length ? dear : all.slice(0, 1)).map(([, stage]) => stage)) : 1;
-};
+}
 const tier = value => PLAN.tiers.filter(t => value > t).length;
 
 // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
@@ -89,11 +94,16 @@ const between = price => {
 
 // The share of a player's betters still to come at a stage of the auction, as past ones ran.
 const still = stage => along(PLAN.going.parts, PLAN.going.still, stage);
+// How far in he comes up when `turn` others are named first, but never later than anybody as dear has been.
+const turnStage = (p, turn) =>
+  Math.min((picks() + 1 + turn) / PLAN.total, Math.max((picks() + 1) / PLAN.total, latest(priced(p.id).rung)));
+// The phase the room should be in then.
+const comesUp = (p, turn) => (PLAN.going ? phaseAt(goneBy(turnStage(p, turn))).key : null);
 // What he should go for when he is likely to be named: the highest on the ladder come first, `turn` of them before him.
 function likelyPrice(p, turn) {
   if (!PLAN.going) return goingPrice(p);
   const now = (picks() + 1) / PLAN.total;
-  const then = Math.min((picks() + 1 + turn) / PLAN.total, Math.max(now, latest(priced(p.id).rung)));
+  const then = turnStage(p, turn);
   return goingPrice(p, turn, betters(p) * Math.min(1, still(then) / still(now)));
 }
 
@@ -141,6 +151,13 @@ function pickAt(share) {
   }
   return null;
 }
+// The phase the room is in with so much of its money gone, as auction_stages.phase has it, and as a small word beside a
+// price.
+const phaseAt = share => PLAN.stages.find(s => share < s.until) || PLAN.stages.at(-1);
+const doing = key => {
+  const s = PLAN.stages.find(s => s.key === key);
+  return s ? ` <span class="room-phase">${s.tag}</span>` : '';
+};
 const bargainsStart = () => pickAt(PLAN.stages[1].until);
 // The moments still to come that later prices are told for: [what happens, the pick to expect it at].
 const ahead = () =>

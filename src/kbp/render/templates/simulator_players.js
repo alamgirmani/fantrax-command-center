@@ -62,8 +62,11 @@ const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels
 function went(id) {
   const buys = PLAN.bought[id];
   if (!buys) return '';
-  const seasons = buys.map(x => `${x.season} ${usd(x.bid)}`).join(', ');
-  return `<span class="went" title="${seasons}">${buys.map(x => usd(x.bid)).join(', ')}</span>`;
+  const when = x => {
+    const s = PLAN.stages.find(s => s.key === x.phase);
+    return x.season + only(s, `, the room ${s && s.name}`);
+  };
+  return `<span class="went">${buys.map(x => `<span title="${when(x)}">${usd(x.bid)}</span>`).join(', ')}</span>`;
 }
 // What he gave a week in each season, the latest first, and where that puts him in his career.
 function seasonsOf(v) {

@@ -9,7 +9,7 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 
-from kbp.analytics import auction_ladder
+from kbp.analytics import auction_ladder, auction_stages
 from kbp.render import charts
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -75,6 +75,11 @@ def pos_badge(pos: str, eligible: Sequence[str] | None = None) -> str:
     return Markup.escape(pos) if not others else Markup("/").join([Markup.escape(pos), *map(Markup.escape, others)])
 
 
+def phase(key: str | None) -> Markup:
+    """The phase the room was in, or should be in, as a small word beside a price; nothing where it is not known."""
+    return Markup(' <span class="room-phase">{}</span>').format(auction_stages.TAGS[key]) if key else Markup("")
+
+
 def make_env() -> Environment:
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES)),
@@ -99,6 +104,7 @@ def make_env() -> Environment:
         row_with=row_with,
         having=having,
         worth=auction_ladder.worth,
+        phase=phase,
     )
     env.globals.update(
         {

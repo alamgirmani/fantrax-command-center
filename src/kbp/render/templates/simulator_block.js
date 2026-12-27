@@ -19,10 +19,10 @@ function everyTime(v, price) {
 function ownBuys(id) {
   const buys = PLAN.bought[id];
   if (!buys) return '<span class="meta">Not bought before.</span>';
-  const one = ({ season, bid, level: key, gave }) => {
+  const one = ({ season, bid, level: key, gave, phase }) => {
     const title = PLAN.levels[key] || 'No record then';
     const price = `<span class="lv lv-${key || 'note'}" title="${title}">${usd(bid)}</span>`;
-    return `${season} ${price}${only(gave !== null, ` gave ${gave && gave.toFixed(1)}`)}`;
+    return `${season} ${price}${doing(phase)}${only(gave !== null, ` gave ${gave && gave.toFixed(1)}`)}`;
   };
   return `<span class="meta">Past buys, points a week:</span> ${buys.map(one).join(', ')}`;
 }

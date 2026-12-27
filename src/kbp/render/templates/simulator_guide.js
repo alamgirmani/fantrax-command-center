@@ -13,7 +13,7 @@ function found() {
   const told = p => {
     const v = priced(p.id);
     const now = v ? likelyPrice(p, turns[p.id]) : 0;
-    return { p, v, now, key: v ? level(v, now) : 'new' };
+    return { p, v, now, key: v ? level(v, now) : 'new', phase: v && comesUp(p, turns[p.id]) };
   };
   const week = x => (x.v ? gives(x.p) : 0);
   return free()
@@ -39,8 +39,8 @@ function columns() {
   const toKnow = x => [everyTime(x.v, x.now), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
     ['Type', x => typeOf(x.v)],
-    ['#Cost', x => pill(x.v, x.now)],
-    ['#Cost now', x => pill(x.v, goingPrice(x.p))],
+    ['#Cost', x => pill(x.v, x.now) + doing(x.phase)],
+    ['#Cost now', x => pill(x.v, goingPrice(x.p)), phaseAt(gone()).tag],
     ['#Went for', x => went(x.p.id) || DASH],
     ...ahead().map(([name, n]) => [`#${name}`, x => pill(x.v, namedAt(x.p, n)), n === PLAN.late ? '' : `pick ${n}`]),
     ['#Worth', x => `<b>${usd(worthOf(x.v))}</b>`],

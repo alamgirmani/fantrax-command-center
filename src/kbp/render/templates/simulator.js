@@ -1,7 +1,6 @@
 // Draws the page after every sale and listens to it: the last part of the simulator, which starts it.
 function roomNow() {
-  const at = PLAN.stages.findIndex(s => gone() < s.until);
-  const now = PLAN.stages.at(at);
+  const now = phaseAt(gone());
   const says = s => `${s.name} until ${share(s.until)}: $${s.back.toFixed(2)} back for a dollar`;
   const past = PLAN.stages.filter(s => s.n).map(says);
   const title = `By the share of its money that is gone. In past auctions: ${past.join('; ')}.`;
@@ -21,7 +20,7 @@ function whereWeAre() {
 function lastSale(s) {
   const then = `<span class="meta">(cost ${usd(s.going)}, ${worth(priced(s.id))})</span>`;
   const sale = `#${s.n} ${text(short(s.player))} to ${s.winner === USER ? 'you' : text(s.winner)}`;
-  return `<li>${sale}, <b>${usd(s.price)}</b>${only('going' in s, ` ${then}`)}</li>`;
+  return `<li>${sale}, <b>${usd(s.price)}</b>${doing(s.phase)}${only('going' in s, ` ${then}`)}</li>`;
 }
 function draw() {
   board.at = -1;
@@ -86,6 +85,7 @@ function sell() {
     pos: p.pos,
     winner,
     price,
+    phase: phaseAt(gone()).key,
     could: MANAGERS.filter(m => places(m) > 0 && most(m) > price), // everybody who could have paid more
     ...(v ? { going: goingPrice(p), good: goodTo(v) } : {}),
   };

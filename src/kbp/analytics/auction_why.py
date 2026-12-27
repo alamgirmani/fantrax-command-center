@@ -33,6 +33,7 @@ def _known(picks: Sequence[Row], before: Played, after: Played, names: Mapping[s
         {
             "name": names.get(d["pid"], d["name"]),
             "bid": d["bid"],
+            "phase": d.get("phase"),
             "was": was,
             "before": before.players[d["pid"]]["pts"],
             "gave": _game(after.players.get(d["pid"])),

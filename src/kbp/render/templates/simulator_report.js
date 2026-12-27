@@ -70,7 +70,7 @@ function after(m) {
 function boughtChip(s, xi) {
   const v = priced(s.id);
   const then = v && `Cost ${usd(s.going)} then, ${worth(v)}`;
-  const about = `#${s.n}. ${then || 'No record of him'}. ${gives(s).toFixed(1)} points a week`;
+  const about = `#${s.n}${saleIn(s)}. ${then || 'No record of him'}. ${gives(s).toFixed(1)} points a week`;
   const look = `lv lv-${v ? level(v, s.price) : 'note'}${only(xi.includes(s), ' at')}`;
   return `<span class="${look}" title="${about}">${text(brief(s.player))} ${usd(s.price)}</span>`;
 }

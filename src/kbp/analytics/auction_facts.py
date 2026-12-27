@@ -117,12 +117,14 @@ def bought(
     histories: Mapping[str, Sequence[Row]] | None = None,
 ) -> dict[str, list[Row]]:
     """{pid: every time he was bought}, the latest auction first, whether or not he then had a game: what he went for,
-    the colour he had at that price as it could be known that day (`level`, None without a record) and the points a week
-    he `gave`, missed weeks filled."""
+    the colour he had at that price as it could be known that day (`level`, None without a record) the points a week he
+    `gave`, missed weeks filled."""
     came = {(p, s["season"]): s["filled"] for p, mine in (histories or {}).items() for s in mine}
     out: dict[str, list[Row]] = {}
     for d in sorted(drafts, key=lambda d: d["season"], reverse=True):
         season, pid = d["season"], d["pid"]
         level, gave = (colours or {}).get(season, {}).get(pid), came.get((pid, season))
-        out.setdefault(pid, []).append({"season": season, "bid": d["bid"], "level": level, "gave": gave})
+        out.setdefault(pid, []).append(
+            {"season": season, "bid": d["bid"], "level": level, "gave": gave, "phase": d.get("phase")}
+        )
     return out

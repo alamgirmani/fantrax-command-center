@@ -247,7 +247,8 @@
   {% for s in habits.seasons %}{% set d = r.drafts.get(s) %}<td>{% if d %}<b>{{ d.top | pct0 }}</b>
   <span class="muted" style="font-size:11px;">of ${{ d.spent | fmt0 }}, {{ d.n }}
   players</span><br><span style="font-size:12px;font-weight:400;">{% for p in d.stars %}{{ p.name }}
-  ${{ p.bid | fmt0 }}{{ ", " if not loop.last }}{% endfor %}</span>{% else %}&mdash;{% endif %}</td>{% endfor %}<td>
+  ${{ p.bid | fmt0 }}{{ p.phase | phase }}{{ ", " if not loop.last }}{% endfor %}</span>{% else %}&mdash;{% endif
+      %}</td>{% endfor %}<td>
   {% for c in r.clubs %}{{ c.club }} {{ c.players }}{% if c.drafts == habits.seasons | length %} <span class="muted"
   title="bought from in every auction">every time</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}</td>
   <td class="num">{% if r.back.sold %}{{ r.back.again }} of {{ r.back.sold }}{% else %}&mdash;{% endif %}</td></tr>
@@ -255,8 +256,11 @@
 </tbody></table></div>
     <p class="card-sub" style="margin-top:8px;"><b>Bought back</b>: their own players of the auction before that they
       bought again, of those who were sold again. The room as a whole:{% for s in habits.seasons %} {{ s }}
-      spent {{ habits.auctions[s].early | pct0 }} of its money in the first third of the sales and sold
-      {{ habits.auctions[s].least | pct0 }} of its players for $1{{ ";" if not loop.last else "." }}{% endfor %}</p>
+      sold {{ habits.auctions[s].phases.splurge }} of {{ habits.auctions[s].sold }} players while splurging,
+      {{ habits.auctions[s].phases.choosy }} while choosing and {{ habits.auctions[s].phases.bargains }} while
+      hunting for
+      bargains, {{ habits.auctions[s].least | pct0 }} of them all for $1{{ ";" if not loop.last else "." }}{% endfor
+      %}</p>
 {% endif %}
 {% if kept %}
     <h3 style="font-size:14px;margin:16px 0 4px;">After the auction: who kept what they bought</h3>

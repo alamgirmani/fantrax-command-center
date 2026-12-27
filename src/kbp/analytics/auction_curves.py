@@ -159,6 +159,7 @@ def _buys(
         kept = {k: d[k] for k in ("season", "pick", "pid", "pos", "manager", "bid")}
         colour = colours.get(d["season"], {}).get(d["pid"], UNKNOWN)
         name = names.get(d["pid"], d["name"])
+        kept["phase"] = d.get("phase")
         out.append({**kept, "name": name, "points": points, "gave": returned(points), "group": colour})
     return out
 

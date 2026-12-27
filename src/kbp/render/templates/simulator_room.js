@@ -2,11 +2,14 @@
 const NO_RECORD = 'Unknown: no games in the league on file, or next to none';
 const TOO_LIGHT = ['doubt', 'warning']; // the colours white words cannot be read on
 
+// The phase a sale was made in, for a tooltip; a sale kept by an older page has none.
+const saleIn = s => only(s.phase, ` (${(PLAN.stages.find(x => x.key === s.phase) || {}).tag})`);
+
 function boughtCard(s) {
   const v = priced(s.id);
   const key = v ? level(v, s.price) : 'note';
   const known = v && `${PLAN.levels[key]}: ${usd(s.price)}, cost ${usd(s.going)} then, ${worth(v)}`;
-  const about = `#${s.n} ${text(s.player)}, ${s.pos[0]}. ${known || NO_RECORD}`;
+  const about = `#${s.n}${saleIn(s)} ${text(s.player)}, ${s.pos[0]}. ${known || NO_RECORD}`;
   const style = `background:var(--lv);color:${TOO_LIGHT.includes(key) ? '#2c2a00' : '#fff'};`;
   const name = `<span><i>${s.pos[0]}</i> ${text(last(s.player))}</span>`;
   return `<div class="got lv-${key}" style="${style}" title="${about}">${name}<b>${Math.round(s.price)}</b></div>`;

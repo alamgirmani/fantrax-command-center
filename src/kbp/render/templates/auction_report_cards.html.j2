@@ -6,7 +6,9 @@
 {% set then = "" if b.new else "cost " ~ (b.going | money) ~ " then, " ~ b.worth ~ ", "
   ~ b.grade %}
 <span class="lv lv-{{ b.level or "note" }}{{ " xi" if b.pid in eleven }}"
-  title="Pick {{ b.pick }}{{ ". No record of him" if b.new else ": " ~ then }}. Expected {{ b.week | f1 }} a week">
+  title="Pick {{ b.pick }}{{ " (" ~ (b.phase | phase | striptags | trim) ~ ")" if b.phase is defined and b.phase
+  }}{{ ". No record of him"
+  if b.new else ": " ~ then }}. Expected {{ b.week | f1 }} a week">
   {{- b.name }} {{ b.bid | money }}</span>
 {%- endmacro %}
 {% macro cards(r, kept, lines) %}

@@ -15,6 +15,8 @@ GW1-13, against the league's 0.77."""
 from collections.abc import Mapping, Sequence
 from typing import Final
 
+import numpy as np
+
 from kbp import season_name
 from kbp.analytics import (
     auction_base,
@@ -63,12 +65,13 @@ def _at_the_start(rows: Sequence[Row], learned: Row, sold: int, spends: Row) -> 
     return {r["pid"]: {"purses": purses, "gone": 0.0, "anew": anew(r)} for r in rows}
 
 
-def _goes(rows: Sequence[Row], learned: Row | None, sold: int, spends: Row) -> dict[str, float]:
-    """{pid: what he should go for at his likeliest moment}, the highest placed being named first, so that those who are
-    sold cost what the room `spends` ({money, purse, teams}) less what players without a record take of it
-    (auction_going.coming). His rung alone without a past draft to learn the moments from."""
+def _goes(rows: Sequence[Row], learned: Row | None, sold: int, spends: Row) -> tuple[dict[str, float], dict[str, str]]:
+    """({pid: what he should go for at his likeliest moment}, {pid: the phase the room should be in then}), the highest
+    placed being named first, so that those who are sold cost what the room `spends` ({money, purse, teams}) less what
+    players without a record take of it (auction_going.coming). His rung alone without a past draft to learn the moments
+    from."""
     if learned is None:
-        return {r["pid"]: r["rung"] for r in rows}
+        return {r["pid"]: r["rung"] for r in rows}, {}
     model, over = learned["model"], auction_going.above((r["pid"], r["pos"], r["rung"]) for r in rows)
     stands, (new, each) = _at_the_start(rows, learned, sold, spends), learned["fresh"]
     latest = {r["pid"]: auction_going.latest(model["named_at"], r["rung"]) for r in rows}
@@ -83,9 +86,9 @@ def _goes(rows: Sequence[Row], learned: Row | None, sold: int, spends: Row) -> d
     def total(at: Mapping[str, float]) -> float:
         return sum(sorted(prices(at).values(), reverse=True)[: max(auction_going.whole(sold - new), 1)])
 
-    return prices(
-        auction_going.coming({r["pid"]: r["place"] / sold for r in rows}, total, spends["money"] - new * each)
-    )
+    at = auction_going.coming({r["pid"]: r["place"] / sold for r in rows}, total, spends["money"] - new * each)
+    gone = {p: float(np.interp(min(x, latest[p]), *model["spent"])) for p, x in at.items()}
+    return prices(at), {p: auction_stages.phase(x) for p, x in gone.items()}
 
 
 def _told(
@@ -143,24 +146,24 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
 def _by_edge(
     rows: Sequence[Row],
     ladders: Mapping[str, auction_ladder.Bands],
-    costs: Mapping[str, float],
     facts: Row,
     keepers: bool,
 ) -> list[Row]:
-    """The `keepers`, or everybody else, with a record: their ladder, what they should go for and the colour they have there, those with
-    the largest edge, worth over cost, first and those with no good price last, the dearest first."""
+    """The `keepers`, or everybody else, with a record: their ladder, their cost with the phase they should come up in,
+    and the colour they have there. The largest edge, worth over cost, comes first; those with no good price come last,
+    the dearest first."""
     told = []
     for r in (r for r in rows if r["pid"] in ladders and (r["pos"] == "G") is keepers):
-        ladder, goes = ladders[r["pid"]], costs[r["pid"]]
+        ladder, goes = ladders[r["pid"]], r["goes"]
         good = auction_ladder.good_to(ladder)
         told.append(
             {
                 **r,
                 "type": facts["types"][r["pid"]],
+                "last_phase": next((b["phase"] for b in facts["bought"].get(r["pid"], [])), None),
                 "flop": facts["values"][r["pid"]]["flop"],
                 "bands": ladder,
                 "worth": int(facts["values"][r["pid"]]["price"]),
-                "goes": goes,
                 "level": auction_ladder.level(ladder, goes),
                 "good": good,
                 "edge": good - goes if good else None,
@@ -204,9 +207,10 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     upcoming = season_name.after(given.season)
     usual = auction_base.usual_spent(drafts)
     learned = learned and {**learned, "unspent": teams * budget - usual}
-    costs = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
+    costs, comes = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
     careers, colours = _careers(given), auction_base.coloured(base, drafts)
     facts = _facts(base, drafts, budget, upcoming, colours)
+    listed = [{**r, "goes": costs[r["pid"]], "phase": comes.get(r["pid"])} for r in rows]
     return {
         "curves": auction_curves.board(drafts, base.weekly, names, colours, auction_ladder.LEVELS),
         "coach": coach(rows, teams, size, budget, learned, facts),
@@ -225,7 +229,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "money": round(base.money),
         "replacement": {p: round(v) for p, v in base.repl.items()},
         "market": {k: base.fit[k] for k in ("examples", "typical_miss", "rank_corr")},
-        "players": _by_edge(rows, ladders, costs, facts, keepers=False),
-        "keepers": _by_edge(rows, ladders, costs, facts, keepers=True),
+        "players": _by_edge(listed, ladders, facts, keepers=False),
+        "keepers": _by_edge(listed, ladders, facts, keepers=True),
         "model": base.model,
     }

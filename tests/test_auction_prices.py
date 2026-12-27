@@ -264,8 +264,8 @@ def test_every_time_a_player_was_bought_is_told_with_its_colour_and_what_came(b)
     told = auction_facts.bought(drafts, {"b": {"x": "steal"}}, {"x": [{"season": "b", "filled": 9.5}]})
     assert told == {
         "x": [
-            {"season": "b", "bid": 40.0, "level": "steal", "gave": 9.5},
-            {"season": "a", "bid": 200.0, "level": None, "gave": None},
+            {"season": "b", "bid": 40.0, "level": "steal", "gave": 9.5, "phase": None},
+            {"season": "a", "bid": 200.0, "level": None, "gave": None, "phase": None},
         ]
     }
     assert auction_facts.last_big(drafts) == {"a": 9} and auction_facts.last_big([]) == {}

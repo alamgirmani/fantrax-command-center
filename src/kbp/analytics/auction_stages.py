@@ -1,7 +1,7 @@
 """What the room is doing as an auction goes, its phase, by how much of its money is gone: it splurges, then it chooses,
 then it hunts for bargains. By money and not by picks: in all three auctions the last $200 player went with 55 to 58% of
 it gone, after 32, 23 and 20 picks, and from 80 to 85% a dollar gave back more than it cost. Every page takes the phase
-of a sale from here (`sold_in`), and the simulator reads the same STAGES. A player's own label is his type
+of a sale from here (`with_phase`), and the simulator reads the same STAGES. A player's own label is his type
 (kbp.analytics.auction_phase)."""
 
 from collections.abc import Mapping, Sequence
@@ -19,12 +19,15 @@ STAGES: Final = (  # the phases: (key, what the room is doing, the share of its 
 )
 
 
+TAGS: Final = {"splurge": "splurging", "choosy": "choosing", "bargains": "bargains"}  # the short names, beside a price
+
+
 def phase(gone: float) -> str:
     """The key of the phase the room is in with so much of its money `gone`."""
     return next((key for key, _, until in STAGES if gone < until), STAGES[-1][0])
 
 
-def _sales(picks: Sequence[Row], purse: float) -> list[Row]:
+def phased(picks: Sequence[Row], purse: float) -> list[Row]:
     """One auction's sales in order, each with the phase the room was in when he was named."""
     money, out, spent = purse * len({d["manager"] for d in picks}), [], 0.0
     for d in sorted(picks, key=lambda d: d["pick"]):
@@ -33,10 +36,10 @@ def _sales(picks: Sequence[Row], purse: float) -> list[Row]:
     return out
 
 
-def sold_in(drafts: Sequence[Row], purse: float) -> dict[str, dict[str, str]]:
-    """{season: {pid: the phase he was sold in}} for every auction."""
-    seasons = {d["season"] for d in drafts}
-    return {s: {d["pid"]: d["phase"] for d in _sales(auction_worth.drafted(drafts, s), purse)} for s in seasons}
+def with_phase(drafts: Sequence[Row], purse: float) -> list[Row]:
+    """The sales of every auction, each with the `phase` the room was in: what every page that tells a price reads."""
+    seasons = sorted({d["season"] for d in drafts})
+    return [d for s in seasons for d in phased(auction_worth.drafted(drafts, s), purse)]
 
 
 def _came(buys: Sequence[Row], dollar: float) -> Row:
@@ -58,7 +61,7 @@ def _known(sales: Sequence[Row], gave: Mapping[str, float]) -> tuple[list[Row], 
 def _auction(picks: Sequence[Row], gave: Mapping[str, float], purse: float) -> dict[str, Row]:
     """{phase: how its buys came out (`_came`), the pick it `ended` at and the `money` of the buys} of one auction.
     `gave` is the points above a free player of everybody whose season is known."""
-    sales = _sales(picks, purse)
+    sales = phased(picks, purse)
     known, dollar = _known(sales, gave)
     out = {}
     for key, _, _ in STAGES:
@@ -76,7 +79,7 @@ def _together(each: Sequence[Row]) -> Row:
 
 
 def board(drafts: Sequence[Row], days: Mapping[str, Sequence[Row]], purse: float) -> list[Row]:
-    """Each phase {key, name, until} with how the buys in it came out over the auctions `days`, and `by` season."""
+    """Each phase {key, name, tag, until} with how the buys in it came out over the auctions `days`, and `by` season."""
     each = {
         s: _auction(auction_worth.drafted(drafts, s), {r["pid"]: r["finish"] for r in rows if r["bid"]}, purse)
         for s, rows in sorted(days.items())
@@ -85,6 +88,7 @@ def board(drafts: Sequence[Row], days: Mapping[str, Sequence[Row]], purse: float
         {
             "key": key,
             "name": name,
+            "tag": TAGS[key],
             "until": until,
             **_together([told[key] for told in each.values()]),
             "by": {s: {k: told[key][k] for k in ("n", "paid", "back", "ended")} for s, told in each.items()},
