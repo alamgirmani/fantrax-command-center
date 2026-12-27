@@ -6,6 +6,10 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Changed
+- The player history says that 2020-21 counts as it was scored then, under slightly other rules. ADR 0019, which said that season
+  is never set against today's, has the decision and what it costs: 2 players would be marked differently.
+
 ## [0.9.0] - 2026-12-27
 
 ### Added
@@ -34,8 +38,6 @@ state (a change to the state's shape is a minor version and ships with a migrati
   forecast than the rest in 7 of 7 past weeks. It replaces Lucky; Underrated and Steady stay.
 
 ### Changed
-- The player history says that 2020-21 counts as it was scored then, under slightly other rules. ADR 0019, which said that season
-  is never set against today's, has the decision and what it costs: 2 players would be marked differently.
 - **No good price is no longer told as $0** (Auction, Draft Room, auction reports): a player whose odds are under 45% at any price
   shows the best colour he has, such as "no good price, small doubt up to $47", and "past his limit" counts from there. The odds
   and the colours are the same.
