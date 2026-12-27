@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -50,6 +51,29 @@ def test_a_changed_file_changes_the_hash(tmp_path, monkeypatch):
     assert build.hash_inputs([f]) == before  # stable
     monkeypatch.setattr(build, "sha256_file", lambda p: "different")
     assert build.hash_inputs([f]) != before
+
+
+def test_a_file_is_read_again_once_it_has_changed(tmp_path):
+    """Its digest and its imports are kept for each version; one just written is not yet trusted to be the last."""
+    f, old = tmp_path / "m.py", 1_700_000_000
+    told = []
+    for text, at in (
+        ("import kbp.cli", old),
+        ("import kbp.cli", old),
+        ("import kbp.dem", old + 1),
+        ("import kbp.sim", None),
+    ):
+        f.write_text(text, encoding="utf-8")
+        if at:
+            os.utime(f, (at, at))
+        told.append((build.sha256_file(f), build._imports_of(f)))
+    assert told[0] == told[1] and [names for _, names in told[1:]] == [("kbp.cli",), ("kbp.dem",), ("kbp.sim",)]
+    assert [digest for digest, _ in told] == [build.hashlib.sha256(f"import kbp.{m}".encode()).hexdigest()
+                                              for m in ("cli", "cli", "dem", "sim")]  # fmt: skip
+    for text in ("import kbp.one", "import kbp.two"):  # as long as each other, one right after the other
+        f.write_text(text, encoding="utf-8")
+        assert build._imports_of(f) == (text.removeprefix("import "),)
+        assert build.sha256_file(f) == build.hashlib.sha256(text.encode()).hexdigest()
 
 
 def test_write_atomic_leaves_no_temp_file(tmp_path):
@@ -236,6 +260,7 @@ def test_the_state_is_folded_from_checkpoints_and_force_drops_them(monkeypatch, 
 
     replayed = copy.deepcopy(state)
     replayed["meta"]["last_updated"] = "replayed"  # mark it, to see that the replay is what gets saved
+    frozen = build.STATE_PATH.read_bytes()
     asked = []
 
     def fake(lg, **kw):
@@ -251,7 +276,7 @@ def test_the_state_is_folded_from_checkpoints_and_force_drops_them(monkeypatch, 
     build.CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     build.rebuild_state(log=_quiet, force=True)
     assert not build.CHECKPOINTS.exists()
-    build.write_atomic(build.STATE_PATH, json.dumps(state))  # leave the frozen state as it was
+    build.STATE_PATH.write_bytes(frozen)  # to the byte: every card watches it, and the tests below reuse the cards
 
 
 def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
@@ -293,6 +318,14 @@ def test_verify_passes_the_built_shell_and_reports_each_failure(tmp_path):
     lines.clear()
     assert not verify.verify(page, log=lines.append)
     assert any("boom" in line for line in lines)
+
+    # and what goes wrong a little after the last click
+    late = "<script>onclick = () => setTimeout(() => { throw new Error('too late'); }, 150)</script>"
+    page.write_text(
+        f"<html><body>{'<button role=tab>t</button>' * verify.MIN_TABS}{late}</body></html>", encoding="utf-8"
+    )
+    assert not verify.verify(page, log=lines.append)
+    assert any("too late" in line for line in lines)
 
 
 def _fast_run(log=print):
