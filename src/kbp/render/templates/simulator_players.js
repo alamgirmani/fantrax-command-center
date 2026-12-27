@@ -110,10 +110,5 @@ const eleven = rows => sum(side(rows).map(s => gives(s)));
 function paying(sales) {
   const told = sales.filter(s => 'going' in s);
   const past = told.map(s => pastLimit(priced(s.id), s.price)).filter(x => x > 0);
-  return {
-    n: told.length,
-    over: sum(told.map(s => s.price - s.going)),
-    past: past.length,
-    by: sum(past),
-  };
+  return { n: told.length, over: sum(told.map(s => s.price - s.going)), past: past.length, by: sum(past) };
 }
