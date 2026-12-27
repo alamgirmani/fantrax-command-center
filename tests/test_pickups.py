@@ -5,10 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from kbp.analytics import form_model, pickups, player_forecast
+from kbp.analytics import form_model, pickups
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.matchup_backtest import as_of
-from kbp.boards import BOARDS, _past_lines
+from kbp.analytics.player_rates import Weeks
+from kbp.boards import BOARDS
+from kbp.ingest import loaders
 from kbp.render.jinja_env import ENV
 from tests.page_text import flowing
 
@@ -17,16 +19,17 @@ from tests.page_text import flowing
 def replay(state):
     def run(st):
         df = weekly_rows(st)
-        return pickups.tested(st, player_forecast.Weeks(df), form_model.prepared(df), _past_lines())
+        return pickups.tested(st, Weeks(df), df, loaders.past_lines())
 
     return run
 
 
 def test_a_past_week_is_told_as_it_would_have_been_then(state):
     """The replay does the shared work once: it must say what the model said with the later weeks not yet played."""
-    then = pickups.next_week(form_model.prepared(weekly_rows(state)), [5, 7])
+    df = weekly_rows(state)
+    then = pickups.next_week(df, Weeks(df), [5, 7], loaders.past_lines())
     for t, f in then.items():
-        alone, _prm, last = form_model.current_expectations(as_of(state, t))
+        alone, last = form_model.current_expectations(as_of(state, t))
         outfield = alone[alone.pos != "G"].exp_week.dropna()
         assert last == t and f.exp.reindex(outfield.index).to_numpy() == pytest.approx(outfield.to_numpy())
 
@@ -40,16 +43,16 @@ def test_the_picks_do_not_know_what_came_after(state, replay):
     before, after = replay(state), replay(changed)
     assert [w["gw"] for w in before["weeks"]] == [w["gw"] for w in after["weeks"]] == ["GW5"]
     assert before["next"] != after["next"]
-    w = player_forecast.Weeks(weekly_rows(state))
-    assert pickups.weeks_after(w, 5, _past_lines()).equals(
-        pickups.weeks_after(player_forecast.Weeks(weekly_rows(changed)), 5, _past_lines())
+    w = Weeks(weekly_rows(state))
+    assert pickups.weeks_after(w, 5, loaders.past_lines()).equals(
+        pickups.weeks_after(Weeks(weekly_rows(changed)), 5, loaders.past_lines())
     )
 
 
 def test_what_the_picks_gave_is_their_points_over_the_weeks_after(state, replay):
     told = replay(state)
-    w = player_forecast.Weeks(weekly_rows(state))
-    f = pickups.next_week(form_model.prepared(weekly_rows(state)), [5])[5]
+    w = Weeks(weekly_rows(state))
+    f = pickups.next_week(weekly_rows(state), w, [5], loaders.past_lines())[5]
     owned = {p for squad in state["team_rosters"]["GW5"].values() for p in squad}
     free = pickups._free(f, owned)
     assert len(free) > 20 and not owned & set(free.index) and set(free.pos) == {"D", "M", "F"}
@@ -63,7 +66,7 @@ def test_a_week_is_won_only_by_a_clear_margin(state, monkeypatch):
     """Two rankings that come within CLOSE of each other have tied that week."""
     apart = {5: pickups.CLOSE, 6: pickups.CLOSE * 0.9, 7: -pickups.CLOSE, 8: -5.0, 9: 0.0}
     monkeypatch.setattr(pickups, "_held", lambda _state: {t: {"somebody"} for t in apart})
-    monkeypatch.setattr(pickups, "next_week", lambda _df, weeks: dict.fromkeys(weeks))
+    monkeypatch.setattr(pickups, "next_week", lambda _df, _w, weeks, _past: dict.fromkeys(weeks))
     monkeypatch.setattr(pickups, "_free", lambda _f, _owned: None)
     monkeypatch.setattr(pickups, "_gave", lambda _w, t, *_: {"next": 0.0, "later": apart[t], "free": 1.0})
     monkeypatch.setattr(pickups, "FIRST", 5)
@@ -152,10 +155,10 @@ def test_the_card_opens_with_the_pick_and_his_labels(board_data):
         "drop": drop,
     }
     other = {**pick, "pid": two["pid"], "name": two["name"], "verdict": "one to keep", "drop": None}
-    pf = {**pf, "lucky": [one["pid"]], "players": [r for r in pf["players"] if r["pid"] != one["pid"]]}
+    pf = {**pf, "less": [one["pid"]], "players": [r for r in pf["players"] if r["pid"] != one["pid"]]}
     b = {**board_data["wire_board"], "picks": [pick, other], "picked_by": "later"}
     html = flowing(ENV.get_template("wire_board.html.j2").render(board=b, pf=pf))
     top = html.split("Or instead:")[0]
-    for said in ("Pick up", one["name"], ">Lucky<", "Drop", "Old Hand", "Tue 29 Dec, 18:30", "+0.6", "+1.0"):
+    for said in ("Pick up", one["name"], ">Expect less<", "Drop", "Old Hand", "Tue 29 Dec, 18:30", "+0.6", "+1.0"):
         assert said in top
     assert "One to keep" in html.split("Or instead:")[1]

@@ -5,118 +5,120 @@
   "lineup": {
     "attack": [
       "Cody Gakpo",
-      "Kevin Schade"
+      "Justin Kluivert"
     ],
     "bench": [
       {
-        "exp": 4.711275150605307,
-        "exp_play": 7.653916264090176,
+        "exp": 4.15213714571832,
+        "exp_play": 6.07,
         "lock": null,
         "name": "Brian Brobbey",
         "pos": "F",
         "team": "SUN"
       },
       {
-        "exp": 5.351696284794111,
-        "exp_play": 6.009076949620428,
-        "lock": null,
-        "name": "Kai Havertz",
-        "pos": "F",
-        "team": "ARS"
-      },
-      {
-        "exp": 4.940244176355388,
-        "exp_play": 5.547083733055266,
+        "exp": 5.104361277289129,
+        "exp_play": 5.56,
         "lock": null,
         "name": "Micky van de Ven",
         "pos": "D",
         "team": "TOT"
-      }
-    ],
-    "current": 64.36057968919593,
-    "deadline": null,
-    "gain": 2.274904853449911,
-    "start": [
-      {
-        "exp": 5.825196705466727,
-        "exp_play": 6.540740241422656,
-        "lock": null,
-        "name": "Phil Foden",
-        "pos": "M",
-        "team": "MCI"
       },
       {
-        "exp": 5.7564582810576495,
-        "exp_play": 6.463558267766297,
+        "exp": 5.136986474998069,
+        "exp_play": 5.48,
+        "lock": null,
+        "name": "Milos Kerkez",
+        "pos": "D",
+        "team": "LIV"
+      }
+    ],
+    "current": 63.48613113348976,
+    "deadline": null,
+    "gain": 7.04851344890583,
+    "start": [
+      {
+        "exp": 7.918973191514027,
+        "exp_play": 8.43,
         "lock": null,
         "name": "Ethan Ampadu",
         "pos": "D",
         "team": "LEE"
       },
       {
-        "exp": 5.696465478680339,
-        "exp_play": 6.396196192879325,
+        "exp": 7.364739006105572,
+        "exp_play": 7.84,
         "lock": null,
         "name": "Kevin Schade",
         "pos": "M",
         "team": "BRF"
+      },
+      {
+        "exp": 6.158286149291749,
+        "exp_play": 7.29,
+        "lock": null,
+        "name": "Phil Foden",
+        "pos": "M",
+        "team": "MCI"
       }
     ],
-    "total": 66.63548454264584
+    "total": 70.53464458239559
   },
   "moves": [
     {
       "add": {
-        "exp": 6.609855850364197,
-        "exp_play": 7.421783733055265,
+        "exp": 6.513124082232011,
+        "exp_play": 6.89,
         "lock": null,
-        "name": "Milan van Ewijk",
-        "pos": "D",
-        "team": "COV"
+        "name": "James Garner",
+        "pos": "M",
+        "team": "EVE"
       },
       "attack": [
+        "Kevin Schade",
         "Cody Gakpo"
       ],
-      "deadline": "2026-11-04T18:30:00+01:00",
+      "deadline": "2026-11-05T18:30:00+01:00",
       "drop": {
-        "exp": 2.1273353072474324,
-        "exp_play": 3.4560593017417833,
+        "exp": 2.7303339878575894,
+        "exp_play": 4.07,
         "lock": null,
         "name": "Myles Lewis-Skelly",
         "pos": "D",
         "team": "ARS"
       },
-      "gain": 0.9133903716838603,
-      "how": "bid",
+      "gain": 1.360984136005328,
+      "how": "waivers",
       "over": [
-        "Kevin Schade"
+        "Justin Kluivert"
       ]
     },
     {
       "add": {
-        "exp": 6.098156636784286,
-        "exp_play": 6.847229463561581,
+        "exp": 6.28058663729809,
+        "exp_play": 7.43,
         "lock": null,
         "name": "David Affengruber",
         "pos": "D",
         "team": "FUL"
       },
       "attack": [
+        "Kevin Schade",
         "Cody Gakpo"
       ],
       "deadline": "2026-11-04T18:30:00+01:00",
       "drop": {
-        "exp": 4.940244176355388,
-        "exp_play": 5.547083733055266,
+        "exp": 5.136986474998069,
+        "exp_play": 5.48,
         "lock": null,
-        "name": "Micky van de Ven",
+        "name": "Milos Kerkez",
         "pos": "D",
-        "team": "TOT"
+        "team": "LIV"
       },
-      "gain": 0.3416983557266349,
+      "gain": 0.5590811113687408,
       "how": "bid",
       "over": [
-        "Ethan Ampadu"
+        "Kai Havertz"
       ]
     }
   ]

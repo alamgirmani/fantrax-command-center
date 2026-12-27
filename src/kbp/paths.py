@@ -31,7 +31,6 @@ REFERENCE = DATA / "reference"
 START_ROSTERS = RAW_SEASON / "current_rosters_v2.csv"  # who drafted whom, and for how much
 FREE_AGENT_POOL = RAW_SEASON / f"free_agent_pool_{CODE}.csv"
 START_PLAYERS = RAW_SEASON / f"players_{CODE}_live.csv"
-PROJECTIONS = REFERENCE / f"projections_{CODE}_v2.csv"
 PAST_STATS = REFERENCE / f"stats_{CODE}"  # the past seasons' stats under this season's scoring
 
 STATE_DIR = DATA / "state"

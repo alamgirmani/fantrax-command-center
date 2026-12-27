@@ -137,34 +137,18 @@
     <p class="no-read"><b>Play the expected-points XI.</b> No legal lineup beats it by more than the simulation can
       resolve; against this opponent, trading expected points for variance does not help.</p>
 {% endif %}
-    {{ bars(me.players | selectattr("in_xi") | sort(attribute="exp", reverse=true), "name", "exp",
-      "Expected points, your eleven") }}
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Fixture</th>
-      <th class="num">Expected</th><th class="num">Chance plays</th><th>Flags</th></tr></thead><tbody>
-{% for p in me.players if p.in_xi %}
-<tr><td>{{ p.name }}</td><td>{{ p.pos }}</td><td>
-  {% if p.fixture %}{{ '@' if p.fixture.venue == 'A' }}{{ p.fixture.club }}
-  <span style="color:var(--text-muted);font-size:11px;">{{ p.fixture.day }}</span>{% else %}&mdash;{% endif %}</td>
-  <td class="num">{{ p.exp | f1 }}</td><td class="num">{{ p.p_play | pct0 }}</td><td>
-  {% if p.risky %}<span class="no-risk">rotation risk</span> {% endif %}{% if p.hot %}<span class="no-hot">running
-  hot</span>{% endif %}</td></tr>
-{% endfor %}
-</tbody></table></div>
-    <details style="margin-top:8px;font-size:13px;"><summary>Your whole squad, bench included</summary>
 {{ squad_table(me) }}
-    </details>
   </div>
 
   <div class="card">
     <h2>Their squad</h2>
     <p class="card-sub">{{ op.manager }}'s {{ op.owned }} players, the projected XI first (bold). Chance of playing and
-      expected points are the form model's; fixture is this gameweek's, with the day.
+      expected points are the player forecast's; fixture is this gameweek's, with the day.
       {% if op.unprojected %}{{ op.unprojected }} player{{ 's' if op.unprojected != 1 }} without a projection yet (no
       games).{% endif %}</p>
 {{ squad_table(op) }}
   </div>
 
-{% set gws = me.scoreboard.series | map(attribute='gw') | list %}
   <div class="card">
     <h2>How each side has scored</h2>
     <p class="card-sub">Real weekly scores. A wide spread makes a team beatable by a hot week and able to beat anyone by
@@ -186,15 +170,6 @@
   <td class="num">#{{ s.scoreboard.place_by_average }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-    <details style="font-size:13px;"><summary>Every week in numbers</summary>
-    <div style="overflow-x:auto;margin-top:10px;"><table class="data-table no-grid"><thead><tr><th>Manager</th>
-      {% for g in gws %}<th>{{ g | replace('GW', '') }}</th>{% endfor %}</tr></thead><tbody>
-{% for s in [me, op] %}
-<tr{{ s.manager | user_row(user) }}><td>{{ s.manager }}</td>
-  {% for w in s.scoreboard.series %}<td>{{ w.pts | fmt0 }}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-    </details>
   </div>
 
 {% set bh = r.behaviour %}

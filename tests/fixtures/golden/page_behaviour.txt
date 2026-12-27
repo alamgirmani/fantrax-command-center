@@ -16,17 +16,6 @@ Waivers
 Lineups
 Habits over seasons
 Judge skill by the long-run column, not by this season’s averages (why: League Tables, skill). Price explained 15% of what drafted players have scored; the gaps between the managers’ drafts could be luck (chance 81%).
-Wins the fixture list gave or took
-Sutta_Vada_London+2.1
-Red Pichu1117+1.5
-Feviquick 11+0.7
-Grey Wardens+0.3
-Pontifex ⚜️+0.3
-Building Contrect+0.0
-Goal Digger's XI-0.1
-Masters xi-0.8
-TrustTheProcessFC-1.7
-Emperors United-2.4
 Long-run skill, points a week above the league
 Pontifex ⚜️+5.6
 Grey Wardens+5.5
@@ -38,14 +27,14 @@ Sutta_Vada_London-2.7
 Red Pichu1117-4.1
 Emperors United-4.2
 Feviquick 11-6.3
-| Manager | W-D-L | Average | Expected wins | Fixture luck | Long-run skill
-| Building Contrect | 10-0-6 | 102.6 | 10.0 | +0.0 | +2.7
-| Grey Wardens | 10-0-6 | 99.2 | 9.7 | +0.3 | +5.5
-| Goal Digger's XI | 9-0-7 | 98.0 | 9.1 | -0.1 | +0.6
-| Masters xi | 7-0-9 | 95.9 | 7.8 | -0.8 | +4.2
+| Manager | W-D-L | Average | Expected wins | Long-run skill
+| Building Contrect | 10-0-6 | 102.6 | 10.0 | +2.7
+| Grey Wardens | 10-0-6 | 99.2 | 9.7 | +5.5
+| Goal Digger's XI | 9-0-7 | 98.0 | 9.1 | +0.6
+| Masters xi | 7-0-9 | 95.9 | 7.8 | +4.2
 ... 5 more rows
-| Red Pichu1117 | 9-0-7 | 89.5 | 7.5 | +1.5 | -4.1
-Expected wins: against an average opponent every week. Fixture luck: wins the fixture list gave or took. Long-run skill: points a week above the league over 3 seasons, pulled toward zero for luck.
+| Red Pichu1117 | 9-0-7 | 89.5 | 7.5 | -4.1
+Expected wins: against an average opponent every week. What the fixture list gave or took over the seasons is in League Tables. Long-run skill: points a week above the league over 3 seasons, pulled toward zero for luck.
 What stands out so far. Each line cleared a set bar, but with this many checks a few will still be luck, most likely the fixture and form lines.
 Building Contrect: nothing yet
 Grey Wardens: [good] strong record over the seasons (+5.5 a week); [good] rising: +13.0 a week in the second half of the weeks played; [good] lineup swaps pay (+1.9 each); [good] pickups beat similar free agents (+1.8 a week)
@@ -57,7 +46,7 @@ Feviquick 11: [bad] weak record over the seasons (-6.3 a week); [good] pickups b
 Sutta_Vada_London: [good] kind fixtures (+2.1 wins)
 Emperors United: [bad] cruel fixtures (-2.4 wins); [bad] weak record over the seasons (-4.2 a week); [good] lineup swaps pay (+3.1 each); [good] pickups beat similar free agents (+2.2 a week)
 Red Pichu1117: [bad] weak record over the seasons (-4.1 a week); [good] leaves little on the bench (12.3 a week)
-Draft vs price: points this season’s picks have scored above what their price usually buys, whoever holds them now. $ per point counts drafted players still on the roster. Added: points a week from players the manager did not draft.
+Draft vs price: points this season’s picks have scored above what their price usually buys, whoever holds them now. $ per point counts drafted players still on the roster. Not drafted: points a week from players the manager did not draft.
 This season's draft, points above what the prices usually buy
 Sutta_Vada_London+211
 Goal Digger's XI+157
@@ -69,7 +58,7 @@ Feviquick 11-37
 Building Contrect-55
 Grey Wardens-265
 Emperors United-337
-| Manager | Draft vs price | Auction spend | Points from it | $ per point | Added
+| Manager | Draft vs price | Auction spend | Points from it | $ per point | Not drafted
 | Building Contrect | -55 | $885 | 1,134 | $0.78 | 33.5
 | Grey Wardens | -265 | $996 | 690 | $1.44 | 54.9
 | Goal Digger's XI | +157 | $859 | 1,036 | $0.83 | 31.4
@@ -79,12 +68,12 @@ Emperors United-337
 Who buys what, over every draft
 How many of each manager's buys landed in each group, and the points a week their whole drafted squad gave in an average year.
 | Manager | Points a week,
-whole squad | $ per
-point | High cost,
+whole squad | High cost,
 great return | High cost,
 steady return | High cost,
-... 17 more rows
-| Emperors United | 77.7 | $12.2 | 1 | 7 | 5 | 1 | 3 | 9 | 0 | 5 | 23
+poor return | Fair cost,
+... 16 more rows
+| Emperors United | 77.7 | 1 | 7 | 5 | 1 | 3 | 9 | 0 | 5 | 23
 The draft is only the start
 Each manager's best drafted eleven, the points a week they went on to average, and the difference: what waivers, trades and lineups added. The drafted eleven explains 17% of the differences between managers.
 | Manager | 2026-27 (so far)

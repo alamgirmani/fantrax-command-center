@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from kbp.analytics import player_forecast as pf
+from kbp.analytics import player_rates
 from kbp.render.tabs import fairvalue_efficiency as tab
 
 RULES = {"OF": {"default": {"G": 9, "KP": 2, "SOT": 2}}, "GK": {"default": {}}}
@@ -38,9 +39,9 @@ def _frame(weeks=12, players=40, seed=0, swing=3.0, levels=10):
 
 def test_a_player_who_stopped_playing_is_expected_to_play_less():
     played = np.array([[1, 1, 1, 1, 1, 1], [1, 1, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]], float)
-    on, stopped, back = pf.plays(played, np.array([np.nan, np.nan, np.nan]))
+    on, stopped, back = player_rates.plays(played, np.array([np.nan, np.nan, np.nan]))
     assert on == pytest.approx(1) and stopped < 0.5 < back  # the same three games, but the recent ones count for more
-    assert pf.plays(played[1:2], np.array([1.0]))[0] > stopped  # a regular last season gets some credit
+    assert player_rates.plays(played[1:2], np.array([1.0]))[0] > stopped  # a regular last season gets some credit
 
 
 def test_a_season_played_out_keeps_its_average_and_widens_with_the_weeks_left():

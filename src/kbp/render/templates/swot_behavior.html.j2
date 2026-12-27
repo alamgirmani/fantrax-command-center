@@ -38,8 +38,6 @@
     {{ "%.2f" | format(dna.goals_r) }} and yellow cards at r {{ "%.2f" | format(dna.yellow_r) }}.{% endif %} About
     {{ dna.repeat_share | pct0 }} of points sit in categories that repeat and {{ dna.luck_share | pct0 }} in ones that
     do not.</p>
-  {{ bars(dna.rows | sort(attribute="r", reverse=true), "name", "r",
-    "How well a player's odd weeks tell his even weeks (r)", fmt="2") }}
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Category</th><th class="num">Share of
     points</th><th class="num">Repeat r</th><th>Read</th></tr></thead><tbody>
 {% for d in dna.rows %}
@@ -85,12 +83,11 @@
   <h2>What predicts next week &mdash; and who will play</h2>
   <p class="card-sub">Error is the typical miss in points on a player-week ({{ fw.n }} player-weeks, each scored only
     with data from before it). The raw season average is worse than ignoring the player: with a handful of games it is
-    mostly noise. The fix is not a shorter window but shrinkage toward the position average, plus the pre-season model
-    while games are few. The current model beats the position average by {{ "%.2f" | format(fw.vsBase[0]) }} points (95%
-    interval {{ "%.2f" | format(fw.vsBase[1]) }} to {{ "%.2f" | format(fw.vsBase[2]) }}) and the old pre-season blend by
-    {{ "%.2f" | format(fw.vsOld[0]) }} ({{ "%.2f" | format(fw.vsOld[1]) }} to {{ "%.2f" | format(fw.vsOld[2]) }});
-    it explains about {{ fw.r2 | pct0 }} of the variance in single scores. Keepers: nothing beats the keeper
-    average.</p>
+    mostly noise. The fix is not a shorter window but pulling it toward the position average, with a little of the
+    last two seasons. The player forecast's rate, which every page uses, beats the position average by
+    {{ "%.2f" | format(fw.vsBase[0]) }} points (95% interval {{ "%.2f" | format(fw.vsBase[1]) }} to
+    {{ "%.2f" | format(fw.vsBase[2]) }}) and explains about {{ fw.r2 | pct0 }} of the variance in single scores.
+    Keepers: nothing clearly beats the keeper average.</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th>
     <th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th>
     <th class="num">G</th></tr></thead><tbody>
@@ -149,5 +146,4 @@
 {{ waiting("Needs more games whose stored lineups reproduce the official score.", ["Which line decides matches?"]) }}
 {% endif %}
 
-  <p style="font-size:11.5px;color:var(--text-muted);margin-top:14px;">{{ negative_result_note }}</p>
 </section>

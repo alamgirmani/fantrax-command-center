@@ -187,7 +187,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
         ["@code/kbp/render/templates/*"],
-        ["player_forecast", "wire_board", "player_history", "player_form", "efficiency"],
+        ["player_forecast", "wire_board", "player_history", "efficiency"],
     ),
     (
         "behaviour",
@@ -575,7 +575,6 @@ def missing_for_season() -> list[str]:
     wanted = [
         *(paths.REFERENCE / f"{kind}_{last}.csv" for kind in ("players", "claims")),
         *(paths.PAST_STATS / f"{kind}_{last}.csv" for kind in ("outfield", "gk")),
-        paths.PROJECTIONS,
         paths.START_ROSTERS,
         paths.FREE_AGENT_POOL,
         paths.START_PLAYERS,

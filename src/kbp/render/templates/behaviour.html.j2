@@ -64,25 +64,22 @@
       scored; {% if report.draft_chance > 0.05 %}the gaps between the managers&rsquo; drafts could be luck (chance
       {{ report.draft_chance | pct0 }}){% else %}the managers&rsquo; drafts differ by more than
       luck{% endif %}.{% endif %}</p>
-    <div class="ch-two">
-    {{ bars(report.managers | sort(attribute="fixtures.luck", reverse=true), "manager", "fixtures.luck",
-      "Wins the fixture list gave or took", fmt="+1", user=user) }}
     {{ bars(rows | selectattr("report.lasting") | sort(attribute="report.lasting.skill", reverse=true), "manager",
       "report.lasting.skill", "Long-run skill, points a week above the league", fmt="+1", user=user) }}
-    </div>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">W-D-L</th>
-      <th class="num">Average</th><th class="num">Expected wins</th><th class="num">Fixture luck</th>
+      <th class="num">Average</th><th class="num">Expected wins</th>
       <th class="num">Long-run skill</th></tr></thead><tbody>
 {% for r in report.managers %}
 <tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td><td class="num">{{ r.record | join("-") }}</td>
   <td class="num">{{ r.average | f1 }}</td><td class="num">{{ r.fixtures.expected | f1 }}</td>
-  <td class="num">{{ r.fixtures.luck | signed1 }}</td><td class="num">{{ (r.lasting.skill if r.lasting else none) |
+  <td class="num">{{ (r.lasting.skill if r.lasting else none) |
   signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
     <p class="card-sub" style="margin-top:10px;"><b>Expected wins</b>: against an average opponent every week.
-      <b>Fixture luck</b>: wins the fixture list gave or took. <b>Long-run skill</b>: points a week above the league
-      over {{ report.seasons }} season{{ "s" if report.seasons != 1 }}, pulled toward zero for luck.</p>
+      What the fixture list gave or took over the seasons is in League Tables. <b>Long-run skill</b>: points a week
+      above the league over {{ report.seasons }} season{{ "s" if report.seasons != 1 }}, pulled toward zero for
+      luck.</p>
     <p class="card-sub" style="margin-top:12px;"><b>What stands out so far.</b> Each line cleared a set bar, but with
       this many checks a few will still be luck, most likely the fixture and form lines.</p>
     <ul style="margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6;">
@@ -98,13 +95,13 @@
     <div data-panel="draft" hidden>
 {% set drafted = rows | selectattr("report") | selectattr("report.draft") | list %}
     <p class="card-sub"><b>Draft vs price</b>: points this season&rsquo;s picks have scored above what their price
-      usually buys, whoever holds them now. <b>$ per point</b> counts drafted players still on the roster. <b>Added</b>:
-      points a week from players the manager did not draft.</p>
+      usually buys, whoever holds them now. <b>$ per point</b> counts drafted players still on the roster. <b>Not
+      drafted</b>: points a week from players the manager did not draft.</p>
     {{ bars(drafted | sort(attribute="report.draft.over", reverse=true), "manager", "report.draft.over",
       "This season's draft, points above what the prices usually buy", fmt="+0", user=user) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Draft vs
       price</th><th class="num">Auction spend</th><th class="num">Points from it</th><th class="num">$ per point</th>
-      <th class="num">Added</th></tr></thead><tbody>
+      <th class="num">Not drafted</th></tr></thead><tbody>
 {% for r in rows %}
 <tr{{ r.manager | user_row(user) }}><td>{{ r.manager }}</td>
   <td class="num">{{ (r.report.draft.over if r.report and r.report.draft else none) | signed0 }}</td>
@@ -119,14 +116,13 @@
     <p class="card-sub">How many of each manager's buys landed in each group, and the points a week their whole drafted
       squad gave in an average year.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Points a
-      week,<br>whole squad</th><th class="num">$ per<br>point</th>
+      week,<br>whole squad</th>
       {% for g in curves.groups %}<th class="num">{{ g.label.split(", ")[0] }},<br>{{ g.label.split(", ")[1] }}</th>
       {% endfor %}</tr></thead><tbody>
 {% for m in curves.managers %}
 <tr{{ m.manager | user_row(user) }}><td>{{ m.manager }}{% if m.drafts < curves.seasons | length %} <span
   class="muted">{{ m.drafts }} draft{{ "s" if m.drafts > 1 }}</span>{% endif %}</td><td class="num">
-  <b>{{ m.points | f1 }}</b></td><td class="num">
-  {% if m.cost is none %}&mdash;{% else %}${{ m.cost | f1 }}{% endif %}</td>
+  <b>{{ m.points | f1 }}</b></td>
   {% for g in curves.groups %}<td class="num">{{ m.counts[g.key] }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>

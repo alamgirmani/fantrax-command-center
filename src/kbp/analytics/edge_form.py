@@ -1,58 +1,63 @@
-"""Edge Lab out-of-sample form tests. They fit the form model many times, so they are slow and sit on a board
-of their own (`edge_form`) rather than slowing the quick Edge Lab tests."""
+"""Edge Lab out-of-sample form tests: which summary of a player's games tells his next one, and whether his club's form
+adds anything. They forecast every past week again, so they sit on a board of their own (`edge_form`)."""
 
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
+import pandas as pd
 
 from kbp.analytics import form_model as fm
 from kbp.analytics.form_data import fixtures, weekly_rows
+from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
+
+PULLED: Final = 6  # games of his position's average added to a season average, for the comparison
+WAYS: Final = (
+    ("Position average (ignore the player)", "base_tot"),
+    ("Last game only", "fp_l1"),
+    ("Last 3 games, raw", "fp_l3"),
+    ("Season average, raw", "fp_s"),
+    (f"Season average pulled toward the position ({PULLED} phantom games)", "shr"),
+    ("The player forecast's rate, which every page uses", "exp_play"),
+)
+
+
+def _miss(y: Any, said: Any) -> float:
+    return float(np.sqrt(((y - said) ** 2).mean()))
+
+
+def _gain(told: pd.DataFrame) -> tuple[float, float, float]:
+    """How much less the model misses by than position averages, and the range 95% of redrawn players give."""
+    ids, rng, gains = told.index.unique(), np.random.default_rng(1), []
+    for _ in range(300):
+        x = told.loc[rng.choice(ids, len(ids))]
+        gains.append(_miss(x.y, x.base_tot) - _miss(x.y, x.exp_play))
+    return float(np.mean(gains)), float(np.percentile(gains, 2.5)), float(np.percentile(gains, 97.5))
 
 
 def form_windows(state: SeasonState) -> Row | None:
-    """Out-of-sample (origins GW3-GW8, each scored on the next gameweek): which summary of a player's games predicts his
-    next score?"""
-    df = fm.prepared(weekly_rows(state))
-    cv = fm.nested_cv(df)
-    if cv.empty:
+    """Each way of reading a player's games, by its typical miss on his next one, every week told from the weeks before
+    it only."""
+    told = fm.tested(weekly_rows(state), loaders.past_lines())
+    if told.empty or told.t.nunique() < 2:  # one week tells nothing
         return None
-
-    def rm(y: Any, p: Any) -> float:
-        return float(np.sqrt(((y - p) ** 2).mean()))
-
-    cv["k4"] = (cv.n * cv.fp_s + 4 * cv.prior.fillna(cv.base_tot)) / (cv.n + 4)
-    cv["shr"] = cv.base_tot + cv.n / (cv.n + 6) * (cv.fp_s - cv.base_tot)
-    defs = [
-        ("Position average (ignore the player)", "base_tot"),
-        ("Last game only", "fp_l1"),
-        ("Last 3 games, raw", "fp_l3"),
-        ("Season average, raw", "fp_s"),
-        ("Season average pulled toward the position (6 phantom games)", "shr"),
-        ("Old blend: season plus pre-season at 4 phantom games", "k4"),
-        ("Current model (pre-season + games, repeatable vs event split)", "pred"),
+    told["shr"] = told.base_tot + told.n / (told.n + PULLED) * (told.fp_s - told.base_tot)
+    rows = [
+        {
+            "label": label,
+            "all": _miss(told.y, told[col]),
+            "pos": {p: _miss(x.y, x[col]) for p in "DMFG" for x in [told[told.pos == p]]},
+        }
+        for label, col in WAYS
     ]
-    rows: list[Row] = []
-    for lab, col in defs:
-        by_pos = {p: rm(cv[cv.pos == p].y, cv[cv.pos == p][col]) for p in "DMFG"}
-        rows.append({"label": lab, "all": rm(cv.y, cv[col]), "pos": by_pos})
-    ids = cv.index.unique()
-    rng = np.random.default_rng(1)
-    gains: list[tuple[float, float]] = []
-    for _ in range(300):
-        x = cv.loc[rng.choice(ids, len(ids))]
-        gains.append((rm(x.y, x.base_tot) - rm(x.y, x.pred), rm(x.y, x.k4) - rm(x.y, x.pred)))
-    g = np.array(gains)
     return {
         "rows": rows,
-        "n": len(cv),
-        "vsBase": (g[:, 0].mean(), *np.percentile(g[:, 0], [2.5, 97.5])),
-        "vsOld": (g[:, 1].mean(), *np.percentile(g[:, 1], [2.5, 97.5])),
-        "r2": 1 - (rm(cv.y, cv.pred) / rm(cv.y, cv.base_tot)) ** 2,
+        "n": len(told),
+        "vsBase": _gain(told),
+        "r2": 1 - (_miss(told.y, told.exp_play) / _miss(told.y, told.base_tot)) ** 2,
     }
 
 
 def form_board(state: SeasonState) -> Row:
-    """The out-of-sample tests that fit the form model many times: slow, so a board of their own."""
-    df = fm.prepared(weekly_rows(state))
-    return {"windows": form_windows(state), "club_form": fm.club_form_gain(df, fixtures(state))}
+    """The two tests of the board."""
+    return {"windows": form_windows(state), "club_form": fm.club_form_gain(weekly_rows(state), fixtures(state))}

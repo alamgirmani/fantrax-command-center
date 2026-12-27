@@ -17,6 +17,7 @@ def _cases(n=300, heard=0.6, seed=0):
         out.append(
             {
                 "record": 5.0 + margin / 38,
+                "luck": 0.0,
                 "pos": "M",
                 "finish": 0.6 * margin + heard * news + rng.normal(0, 40),
                 "bid": bid,
@@ -35,7 +36,8 @@ def model():
 
 
 def _player(margin, fair, grade="fair", games=38):
-    return {"record": 5.0 + margin / 38, "pos": "M", "fair": fair, "grade": grade, "low": False, "games": games}
+    known = {"record": 5.0 + margin / 38, "luck": 0.0, "pos": "M", "games": games}
+    return {**known, "fair": fair, "grade": grade, "low": False}
 
 
 def test_a_ladder_goes_from_the_best_colour_to_the_worst_as_the_price_rises(model):
@@ -56,6 +58,18 @@ def test_some_are_worth_a_lot_and_some_not_a_dollar(model):
     assert proven[0][0] == "epic" and proven[0][1] == al.good_to(al.bands(_player(100, 100.0), model, LIMITS))
 
 
+def test_no_good_price_is_told_by_the_best_colour_and_never_as_nothing():
+    good = [("epic", 20), ("right", 24), ("doubt", 32), ("risk", None)]
+    doubt, never = [("doubt", 47), ("warning", 136), ("risk", None)], [("risk", None)]
+    assert [al.good_to(x) for x in (good, doubt, never)] == [24, 0, 0]
+    assert [al.limit(x) for x in (good, doubt, never)] == [24, 47, 0]
+    assert [al.worth(x) for x in (good, doubt, never)] == [
+        "good up to $24",
+        "no good price, small doubt up to $47",
+        "no good price, at your risk at any price",
+    ]
+
+
 def test_what_the_room_pays_is_news_about_the_player(model):
     p = _player(60, 100.0)
     assert model["price"] > 0 and al.expected(p, model, 300) > al.expected(p, model, 10)
@@ -68,6 +82,7 @@ def test_the_margin_of_error_grows_with_the_games_on_file_and_everybody_counts()
     never = [
         {
             "record": 5.0 + m / 38,
+            "luck": 0.0,
             "pos": "M",
             "finish": 0.6 * m + rng.normal(0, 4),
             "bid": 0,

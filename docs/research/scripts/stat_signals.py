@@ -1,4 +1,6 @@
-"""Which stat categories carry a player's future?
+"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0020).
+
+Which stat categories carry a player's future?
 
 1. Stability: the rank correlation of each category a game with itself the next season (2024-25 to 2025-26,
    2025-26 to 2026-27 so far) and from GW1-7 to GW8-14 of this season.

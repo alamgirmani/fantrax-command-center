@@ -138,8 +138,10 @@ def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
     ladder = sorted((d["bid"] for d in DRAFTS if d["season"] == "2026-27"), reverse=True)
     assert b["ladders"][-1]["bids"] == ladder and len(b["ladders"]) == 3
     rows = b["players"]
-    assert [r["room"] for r in rows] == sorted((r["room"] for r in rows), reverse=True)
-    assert all(r["room"] == pytest.approx(r["good"] - r["goes"]) and r["level"] in dict(r["bands"]) for r in rows)
+    rooms = [r["room"] for r in rows if r["good"]]
+    assert rooms == sorted(rooms, reverse=True) and all(r["room"] is None for r in rows[len(rooms) :])
+    assert all(r["room"] == pytest.approx(r["good"] - r["goes"]) for r in rows[: len(rooms)])
+    assert all(r["level"] in dict(r["bands"]) for r in rows)
     assert all(r["walk_away"] >= 1 and r["exp_price"] >= 1 for r in rows)
     assert all(r["edge"] == pytest.approx(r["fair"] - r["exp_price"], abs=0.1) for r in rows)
     bought = {d["pid"]: d for d in DRAFTS if d["season"] == "2026-27"}
@@ -320,7 +322,8 @@ def test_past_cases_set_each_projection_against_the_season_that_followed():
 
 def test_the_list_keeps_the_dear_players_and_sets_keepers_apart(b, monkeypatch):
     assert all(r["pos"] != "G" for r in b["players"]) and all(r["pos"] == "G" for r in b["keepers"])
-    assert [r["room"] for r in b["keepers"]] == sorted((r["room"] for r in b["keepers"]), reverse=True)
+    rooms = [r["room"] for r in b["keepers"] if r["good"]]
+    assert rooms == sorted(rooms, reverse=True)
     monkeypatch.setattr(auction_prices, "SHOWN", 2)
     rows = [{"pos": "M", "fair": w, "exp_price": e, "edge": w - e} for w, e in ((10, 1), (150, 400), (90, 80), (5, 1))]
     assert [r["exp_price"] for r in auction_prices._shown(rows)] == [80, 400]  # the star stays, however bad his edge

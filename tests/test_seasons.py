@@ -69,7 +69,7 @@ def test_every_path_follows_the_season_in_the_config(tmp_path):
     (tmp_path / "config" / "league.yaml").write_text("season: 2027-28\n", encoding="utf-8")
     show = (
         "import json; from kbp import paths as p; print(json.dumps([x.relative_to(p.ROOT).as_posix() for x in "
-        "(p.API_DIR, p.START_PLAYERS, p.FREE_AGENT_POOL, p.PROJECTIONS, p.PAST_STATS, p.FORECAST_PATH)]))"
+        "(p.API_DIR, p.START_PLAYERS, p.FREE_AGENT_POOL, p.PAST_STATS, p.FORECAST_PATH)]))"
     )
     env = {**os.environ, "KBP_ROOT": str(tmp_path)}
     out = subprocess.run([sys.executable, "-c", show], env=env, capture_output=True, text=True, check=True).stdout
@@ -77,7 +77,6 @@ def test_every_path_follows_the_season_in_the_config(tmp_path):
         "data/raw/2027-28/api",
         "data/raw/2027-28/players_2728_live.csv",
         "data/raw/2027-28/free_agent_pool_2728.csv",
-        "data/reference/projections_2728_v2.csv",
         "data/reference/stats_2728",
         "data/forecasts/2027-28.json",
     ]
@@ -144,12 +143,12 @@ def test_a_finished_seasons_daily_pulls_are_its_matchups(tmp_path):
 def test_a_season_that_is_not_set_up_is_refused_by_the_names_of_its_files(monkeypatch):
     lines: list[str] = []
     assert build._season_ready(lines.append) and lines == []
-    monkeypatch.setattr(paths, "PROJECTIONS", paths.REFERENCE / "projections_2728_v2.csv")
     monkeypatch.setattr(
         build, "rebuild_state", lambda *a, **k: pytest.fail("must not fold a season that is not set up")
     )
+    monkeypatch.setattr(paths, "START_ROSTERS", paths.RAW_SEASON / "none.csv")
     assert build.run(tests=False, verify_browser=False, log=lines.append) is False
-    assert "    data/reference/projections_2728_v2.csv" in lines and any("docs/new-season.md" in line for line in lines)
+    assert any(line.endswith("/none.csv") for line in lines) and any("docs/new-season.md" in line for line in lines)
     monkeypatch.setattr(paths, "SEASON", "2027-28")
     assert {"data/reference/players_2627.csv", "data/reference/claims_2627.csv"} <= set(build.missing_for_season())
 

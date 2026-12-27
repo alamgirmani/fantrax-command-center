@@ -37,12 +37,14 @@ cycles (ADR 0002).
 
 ## Finding your way in analytics
 
+What each model does, in plain words: [models.md](models.md).
+
 | Question | Modules |
 |---|---|
 | What repeats, and what is luck | `edge_lab` and its `edge_*` parts, `skill`, `science` |
 | Tables, luck and the end of the season | `luck_tables`, `season_projection`, `table_backtest`, `all_time` |
 | Next opponent and the coming week | `next_opponent`, `matchup_sim`, `matchup_backtest`, `before_lock`, `forecasts` |
-| Players: form, forecast, the wire | `form_model`, `player_forecast`, `player_form`, `stat_signals`, `player_labels`, `player_history`, `wire_board`, `pickups` |
+| Players: form, forecast, the wire | `player_rates`, `form_model`, `player_forecast`, `outlook`, `stat_signals`, `player_labels`, `player_history`, `wire_board`, `pickups` |
 | Managers | `behaviour_board`, `manager_report`, `claims`, `flips`, `efficiency` |
 | The Premier League | `premier`, `premier_past`, `premier_what_if` |
 | The auction | below |

@@ -26,7 +26,6 @@ SHRINK_GAMES = 4.0  # games of the position mean added to every player's record
 AVAIL_DECAY = 0.1  # the same for availability: the most recent season dominates
 LONG_DECAY = 0.5  # the same for the rate over a longer run, which every season has a say in
 PAST_WEEKS = 38
-TOP_MOVERS = 10
 
 
 def _num(x: Any) -> float:
@@ -140,26 +139,14 @@ def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[s
     return out
 
 
-def movers(projected: Mapping[str, Row], preseason: Mapping[str, float], n: int = TOP_MOVERS) -> Row:
-    """The players whose projection moved most from the pre-season one, both ways."""
-    rows = [
-        {**p, "pid": pid, "pre": round(preseason[pid], 1), "change": round(p["points"] - preseason[pid], 1)}
-        for pid, p in projected.items()
-        if preseason.get(pid, 0.0) > 0  # no pre-season projection: nothing to have moved from
-    ]
-    rows.sort(key=lambda r: r["change"])
-    return {"up": rows[::-1][:n], "down": rows[:n]}
-
-
 def board(
     state: SeasonState,
     past: Sequence[Mapping[str, Row]],
-    preseason: Mapping[str, float],
     season_gws: int,
     departed: Collection[str] = (),
     known: Mapping[str, Row] | None = None,
 ) -> Row | None:
-    """The projection board: every player's next-season points, and the biggest movers since the pre-season."""
+    """The projection board: every player's next-season points."""
     current = current_lines(state, departed)
     weeks = int(state["meta"].get("elapsed_gw") or 0)
     if not current or not weeks:
@@ -171,5 +158,4 @@ def board(
         "seasons_back": len(past),
         "model": {"decay": DECAY, "shrink_games": SHRINK_GAMES, "avail_decay": AVAIL_DECAY},
         "players": projected,
-        "movers": movers(projected, preseason),
     }

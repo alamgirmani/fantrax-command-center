@@ -23,7 +23,8 @@ class Played(NamedTuple):
 class Given:
     """`ahead` is the projection board, `current` this season's player lines so far, and `past` those of the finished
     seasons, oldest first. `season` is the one being played; the prices are for the auction after it. `prelude` is the
-    season before the first auction, when it is on file: what that auction's players are judged by."""
+    season before the first auction, when it is on file: what that auction's players are judged by. `luck` is the points
+    a week each player had from goals and assists beyond his chances, by season (kbp.analytics.outlook)."""
 
     drafts: Sequence[Row]
     seasons: Mapping[str, Points]
@@ -34,6 +35,7 @@ class Given:
     teams: int
     clubs: Clubs = field(default_factory=dict)
     prelude: Played | None = None
+    luck: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
 
     @property
     def last(self) -> list[Row]:

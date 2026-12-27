@@ -14,7 +14,6 @@ from kbp.ingest import loaders
 from kbp.records import Pid, SeasonState
 
 # Categories that are outcomes of rare events rather than repeatable actions.
-NOISE_CATS = {"G", "AT", "YC", "RC", "PKM", "OG", "PKS", "GA"}
 
 
 SEASON_WEEKS = 38

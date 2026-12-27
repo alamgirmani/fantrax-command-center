@@ -44,8 +44,8 @@ TOP: Final = 3  # places the chance is told for
 
 
 def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
-    """Every sale in order: what he was `going` for then, the most he was `good` for, his colour and his points a
-    `week`."""
+    """Every sale in order: what he was `going` for then, the most he was `good` for, his `limit` and both in words
+    (`worth`), his colour and his points a `week`."""
     known = {r["pid"]: r for r in day.rows}
     place, rung, pos = ({p: r[k] for p, r in known.items()} for k in ("place", "rung", "pos"))
 
@@ -60,6 +60,8 @@ def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
             "new": True,
             "going": None,
             "good": None,
+            "limit": None,
+            "worth": None,
             "level": None,
             "grade": None,
             "week": day.newcomer["average"],
@@ -71,6 +73,8 @@ def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
                 "new": False,
                 "going": going[d["pid"]],
                 "good": auction_ladder.good_to(ladder),
+                "limit": auction_ladder.limit(ladder),
+                "worth": auction_ladder.worth(ladder),
                 "level": auction_ladder.level(ladder, d["bid"]),
                 "grade": r["grade"],
                 "week": auction_ladder.expected(r, day.model, d["bid"]),
@@ -92,12 +96,12 @@ def side(squad: Sequence[Row]) -> list[Row]:
 
 
 def _past(buy: Row) -> float:
-    """The dollars a buy went past the most he was good for, the least bid being free of blame."""
-    return 0.0 if buy["new"] else max(buy["bid"] - max(buy["good"], auction_rungs.LEAST), 0.0)
+    """The dollars a buy went past his limit (auction_ladder.limit), the least bid being free of blame."""
+    return 0.0 if buy["new"] else max(buy["bid"] - max(buy["limit"], auction_rungs.LEAST), 0.0)
 
 
 def _money(squad: Sequence[Row], budget: float) -> Row:
-    """What a squad cost: spent and left, against the going prices, past what its players were good for, on its
+    """What a squad cost: spent and left, against the going prices, past its players' limits, on its
     dearest."""
     spent, past = sum(b["bid"] for b in squad), [_past(b) for b in squad]
     return {

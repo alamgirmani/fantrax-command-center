@@ -1,4 +1,6 @@
-"""Which window of past weeks the Next Opponent projections should read, tested on the weeks already played.
+"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0020).
+
+Which window of past weeks the Next Opponent projections should read, tested on the weeks already played.
 
   1. Chance of playing next week: appearances in the last k weeks (k = 1..6), the whole season's share of weeks
      played, and the last three weeks with the season share. For each origin t the table "feature -> share who

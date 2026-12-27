@@ -32,6 +32,7 @@ held; each manager's leans; the form model's four weights.
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
 | 1 | Chance to beat the price: Right, Small doubt, Warning | 45%, 35%, 25% | picked; Value (55%) went into Right on 2026-12-25: past buys of either beat their price about as often |
+| 1a | His limit, for "past his limit" | the most he is good for; without a good price, the top of his best colour | you, 2026-12-27: a player just under the 45% used to show $0; of 39 past buys at 40 to 45% for $1, 28% beat their price, so the colours stay |
 | 2 | Chance that makes anybody Epic | 80% | picked |
 | 3 | Epic also for a player likelier than this to give a star's season | 50% | picked |
 | 4 | How far over his fair price before the colour drops (share of past overpays) | 25%, 50%, 90% | picked |
@@ -87,14 +88,16 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
 | 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
-| 34b | Lucky, unlucky and steady: the share of outfielders at either end | a fifth | picked; luck did not come again in 3 of 3 tests |
-| 34c | Games before a label; in a finished season, and in each half of this one, for the test | 6; 12 and 4 | picked |
+| 34b | Lucky, unlucky, steady, and stats that say less: the share of outfielders at the end | a fifth | picked |
+| 34c | Games before a label; and in each half of this season, for the test of Steady | 6; 4 | picked |
 | 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
 | 34e | Far from his own level, points a game | 2.0 | picked; 75% to 80% came down from there in 5 of 5 tests |
 | 34f | His own level: full seasons it needs, and the games of a full one | 2; 12 | picked, as setting 34c |
 | 34g | Games this season before he is set against it, and in each half for the test | 6; 4 | picked, as setting 34c |
 | 34h | Records: games for one a game, and full seasons for the best worst one | 20; 4 | picked |
 | 34i | The highest scorers of all seasons listed beside everybody on a team | 150 | picked |
+| 34j | Expect less: signs that must agree (luck, his own level, his stats) | 2 of 3 | tested: such players fell further short of their forecast than the rest in 7 of 7 weeks; one sign alone did not hold |
+| 34k | Weeks after a past week for that test, and games in them | 4 and 3 | picked |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
@@ -105,7 +108,6 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
 | 39 | A run of form | 4 weeks | picked |
-| 40 | Hot or cold: over or under his season rate by | 3 points a game | picked |
 | 41 | A hot claim: points a game in the two weeks before it | 10 | picked |
 | 42 | Weeks after a claim that are compared | 4 | picked |
 | 43 | A regular, a rotation player: appearances | 8 and 6 | picked |
