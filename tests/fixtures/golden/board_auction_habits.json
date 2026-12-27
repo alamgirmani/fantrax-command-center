@@ -1,18 +1,30 @@
 {
   "auctions": {
     "2024-25": {
-      "early": 0.7919177228339913,
       "least": 0.18888888888888888,
+      "phases": {
+        "bargains": 112,
+        "choosy": 36,
+        "splurge": 32
+      },
       "sold": 180
     },
     "2025-26": {
-      "early": 0.8357588357588358,
       "least": 0.14193548387096774,
+      "phases": {
+        "bargains": 105,
+        "choosy": 27,
+        "splurge": 23
+      },
       "sold": 155
     },
     "2026-27": {
-      "early": 0.8272670549084858,
       "least": 0.15555555555555556,
+      "phases": {
+        "bargains": 119,
+        "choosy": 39,
+        "splurge": 22
+      },
       "sold": 180
     }
   },
@@ -47,15 +59,18 @@
           "stars": [
             {
               "bid": 300.0,
-              "name": "Benjamin Sesko"
+              "name": "Benjamin Sesko",
+              "phase": "splurge"
             },
             {
               "bid": 233.0,
-              "name": "Ollie Watkins"
+              "name": "Ollie Watkins",
+              "phase": "splurge"
             },
             {
               "bid": 49.0,
-              "name": "Yankuba Minteh"
+              "name": "Yankuba Minteh",
+              "phase": "bargains"
             }
           ],
           "top": 0.6814988290398126
@@ -67,15 +82,18 @@
           "stars": [
             {
               "bid": 304.0,
-              "name": "Florian Wirtz"
+              "name": "Florian Wirtz",
+              "phase": "splurge"
             },
             {
               "bid": 252.0,
-              "name": "Dominik Szoboszlai"
+              "name": "Dominik Szoboszlai",
+              "phase": "splurge"
             },
             {
               "bid": 105.0,
-              "name": "Youri Tielemans"
+              "name": "Youri Tielemans",
+              "phase": "choosy"
             }
           ],
           "top": 0.7468926553672316
@@ -114,15 +132,18 @@
           "stars": [
             {
               "bid": 140.0,
-              "name": "Gabriel Martinelli"
+              "name": "Gabriel Martinelli",
+              "phase": "choosy"
             },
             {
               "bid": 127.0,
-              "name": "Rasmus Hojlund"
+              "name": "Rasmus Hojlund",
+              "phase": "choosy"
             },
             {
               "bid": 126.0,
-              "name": "Jeremy Doku"
+              "name": "Jeremy Doku",
+              "phase": "choosy"
             }
           ],
           "top": 0.4623529411764706
@@ -134,15 +155,18 @@
           "stars": [
             {
               "bid": 406.0,
-              "name": "Bruno Fernandes"
+              "name": "Bruno Fernandes",
+              "phase": "splurge"
             },
             {
               "bid": 232.0,
-              "name": "Alexander Isak"
+              "name": "Alexander Isak",
+              "phase": "splurge"
             },
             {
               "bid": 117.0,
-              "name": "Jeremie Frimpong"
+              "name": "Jeremie Frimpong",
+              "phase": "choosy"
             }
           ],
           "top": 0.757271815446339
@@ -154,15 +178,18 @@
           "stars": [
             {
               "bid": 241.0,
-              "name": "Jeremy Doku"
+              "name": "Jeremy Doku",
+              "phase": "splurge"
             },
             {
               "bid": 110.0,
-              "name": "Cody Gakpo"
+              "name": "Cody Gakpo",
+              "phase": "choosy"
             },
             {
               "bid": 106.0,
-              "name": "Enzo Fernandez"
+              "name": "Enzo Fernandez",
+              "phase": "choosy"
             }
           ],
           "top": 0.4574574574574575
@@ -201,15 +228,18 @@
           "stars": [
             {
               "bid": 271.0,
-              "name": "Kevin De Bruyne"
+              "name": "Kevin De Bruyne",
+              "phase": "splurge"
             },
             {
               "bid": 97.0,
-              "name": "Bernardo Silva"
+              "name": "Bernardo Silva",
+              "phase": "bargains"
             },
             {
               "bid": 81.0,
-              "name": "Darwin Nunez"
+              "name": "Darwin Nunez",
+              "phase": "choosy"
             }
           ],
           "top": 0.5319905213270142
@@ -221,15 +251,18 @@
           "stars": [
             {
               "bid": 501.0,
-              "name": "Cole Palmer"
+              "name": "Cole Palmer",
+              "phase": "splurge"
             },
             {
               "bid": 201.0,
-              "name": "Eberechi Eze"
+              "name": "Eberechi Eze",
+              "phase": "splurge"
             },
             {
               "bid": 159.0,
-              "name": "Cody Gakpo"
+              "name": "Cody Gakpo",
+              "phase": "choosy"
             }
           ],
           "top": 0.8627254509018036
@@ -241,15 +274,18 @@
           "stars": [
             {
               "bid": 237.0,
-              "name": "Matheus Cunha"
+              "name": "Matheus Cunha",
+              "phase": "splurge"
             },
             {
               "bid": 150.0,
-              "name": "Bruno Guimaraes"
+              "name": "Bruno Guimaraes",
+              "phase": "splurge"
             },
             {
               "bid": 148.0,
-              "name": "Mohammed Kudus"
+              "name": "Mohammed Kudus",
+              "phase": "splurge"
             }
           ],
           "top": 0.535
@@ -288,15 +324,18 @@
           "stars": [
             {
               "bid": 262.0,
-              "name": "Trent Alexander-Arnold"
+              "name": "Trent Alexander-Arnold",
+              "phase": "splurge"
             },
             {
               "bid": 252.0,
-              "name": "Martin Odegaard"
+              "name": "Martin Odegaard",
+              "phase": "splurge"
             },
             {
               "bid": 252.0,
-              "name": "Phil Foden"
+              "name": "Phil Foden",
+              "phase": "splurge"
             }
           ],
           "top": 0.766
@@ -308,15 +347,18 @@
           "stars": [
             {
               "bid": 348.0,
-              "name": "Viktor Gyokeres"
+              "name": "Viktor Gyokeres",
+              "phase": "splurge"
             },
             {
               "bid": 170.0,
-              "name": "Daniel Munoz"
+              "name": "Daniel Munoz",
+              "phase": "splurge"
             },
             {
               "bid": 158.0,
-              "name": "Phil Foden"
+              "name": "Phil Foden",
+              "phase": "splurge"
             }
           ],
           "top": 0.6821392532795156
@@ -328,15 +370,18 @@
           "stars": [
             {
               "bid": 288.0,
-              "name": "Cole Palmer"
+              "name": "Cole Palmer",
+              "phase": "splurge"
             },
             {
               "bid": 180.0,
-              "name": "Martin Odegaard"
+              "name": "Martin Odegaard",
+              "phase": "splurge"
             },
             {
               "bid": 70.0,
-              "name": "Elliot Anderson"
+              "name": "Elliot Anderson",
+              "phase": "choosy"
             }
           ],
           "top": 0.6205305651672434
@@ -375,15 +420,18 @@
           "stars": [
             {
               "bid": 155.0,
-              "name": "Dominic Solanke"
+              "name": "Dominic Solanke",
+              "phase": "splurge"
             },
             {
               "bid": 135.0,
-              "name": "Anthony Gordon"
+              "name": "Anthony Gordon",
+              "phase": "choosy"
             },
             {
               "bid": 110.0,
-              "name": "Morgan Gibbs-White"
+              "name": "Morgan Gibbs-White",
+              "phase": "splurge"
             }
           ],
           "top": 0.4073319755600815
@@ -395,15 +443,18 @@
           "stars": [
             {
               "bid": 455.0,
-              "name": "Mohamed Salah"
+              "name": "Mohamed Salah",
+              "phase": "splurge"
             },
             {
               "bid": 275.0,
-              "name": "Matheus Cunha"
+              "name": "Matheus Cunha",
+              "phase": "splurge"
             },
             {
               "bid": 99.0,
-              "name": "Anthony Elanga"
+              "name": "Anthony Elanga",
+              "phase": "choosy"
             }
           ],
           "top": 0.829
@@ -415,15 +466,18 @@
           "stars": [
             {
               "bid": 273.0,
-              "name": "Rayan Cherki"
+              "name": "Rayan Cherki",
+              "phase": "splurge"
             },
             {
               "bid": 202.0,
-              "name": "Morgan Gibbs-White"
+              "name": "Morgan Gibbs-White",
+              "phase": "splurge"
             },
             {
               "bid": 139.0,
-              "name": "Patrick Dorgu"
+              "name": "Patrick Dorgu",
+              "phase": "splurge"
             }
           ],
           "top": 0.6146146146146146
@@ -462,15 +516,18 @@
           "stars": [
             {
               "bid": 320.0,
-              "name": "Cole Palmer"
+              "name": "Cole Palmer",
+              "phase": "splurge"
             },
             {
               "bid": 220.0,
-              "name": "Kai Havertz"
+              "name": "Kai Havertz",
+              "phase": "splurge"
             },
             {
               "bid": 160.0,
-              "name": "Alexander Isak"
+              "name": "Alexander Isak",
+              "phase": "splurge"
             }
           ],
           "top": 0.7
@@ -482,15 +539,18 @@
           "stars": [
             {
               "bid": 310.0,
-              "name": "Florian Wirtz"
+              "name": "Florian Wirtz",
+              "phase": "splurge"
             },
             {
               "bid": 170.0,
-              "name": "Morgan Gibbs-White"
+              "name": "Morgan Gibbs-White",
+              "phase": "splurge"
             },
             {
               "bid": 169.0,
-              "name": "Joao Pedro"
+              "name": "Joao Pedro",
+              "phase": "choosy"
             }
           ],
           "top": 0.6496496496496497
@@ -502,15 +562,18 @@
           "stars": [
             {
               "bid": 398.0,
-              "name": "Joao Pedro"
+              "name": "Joao Pedro",
+              "phase": "splurge"
             },
             {
               "bid": 220.0,
-              "name": "Morgan Rogers"
+              "name": "Morgan Rogers",
+              "phase": "splurge"
             },
             {
               "bid": 140.0,
-              "name": "Igor Thiago"
+              "name": "Igor Thiago",
+              "phase": "splurge"
             }
           ],
           "top": 0.7641129032258065
@@ -549,15 +612,18 @@
           "stars": [
             {
               "bid": 351.0,
-              "name": "Bukayo Saka"
+              "name": "Bukayo Saka",
+              "phase": "splurge"
             },
             {
               "bid": 144.0,
-              "name": "Marcus Rashford"
+              "name": "Marcus Rashford",
+              "phase": "splurge"
             },
             {
               "bid": 111.0,
-              "name": "Pedro Porro"
+              "name": "Pedro Porro",
+              "phase": "choosy"
             }
           ],
           "top": 0.6146044624746451
@@ -569,15 +635,18 @@
           "stars": [
             {
               "bid": 266.0,
-              "name": "Bryan Mbeumo"
+              "name": "Bryan Mbeumo",
+              "phase": "splurge"
             },
             {
               "bid": 211.0,
-              "name": "Martin Odegaard"
+              "name": "Martin Odegaard",
+              "phase": "splurge"
             },
             {
               "bid": 183.0,
-              "name": "Amad Diallo"
+              "name": "Amad Diallo",
+              "phase": "choosy"
             }
           ],
           "top": 0.66
@@ -589,15 +658,18 @@
           "stars": [
             {
               "bid": 400.0,
-              "name": "Bukayo Saka"
+              "name": "Bukayo Saka",
+              "phase": "splurge"
             },
             {
               "bid": 252.0,
-              "name": "Bryan Mbeumo"
+              "name": "Bryan Mbeumo",
+              "phase": "splurge"
             },
             {
               "bid": 71.0,
-              "name": "Amad Diallo"
+              "name": "Amad Diallo",
+              "phase": "choosy"
             }
           ],
           "top": 0.7523413111342352
@@ -636,15 +708,18 @@
           "stars": [
             {
               "bid": 277.0,
-              "name": "Mohamed Salah"
+              "name": "Mohamed Salah",
+              "phase": "splurge"
             },
             {
               "bid": 201.0,
-              "name": "Eberechi Eze"
+              "name": "Eberechi Eze",
+              "phase": "splurge"
             },
             {
               "bid": 182.0,
-              "name": "Christopher Nkunku"
+              "name": "Christopher Nkunku",
+              "phase": "splurge"
             }
           ],
           "top": 0.6818181818181818
@@ -656,15 +731,18 @@
           "stars": [
             {
               "bid": 187.0,
-              "name": "Hugo Ekitike"
+              "name": "Hugo Ekitike",
+              "phase": "splurge"
             },
             {
               "bid": 132.0,
-              "name": "Omar Marmoush"
+              "name": "Omar Marmoush",
+              "phase": "splurge"
             },
             {
               "bid": 75.0,
-              "name": "Kaoru Mitoma"
+              "name": "Kaoru Mitoma",
+              "phase": "bargains"
             }
           ],
           "top": 0.493116395494368
@@ -676,15 +754,18 @@
           "stars": [
             {
               "bid": 250.0,
-              "name": "Alexander Isak"
+              "name": "Alexander Isak",
+              "phase": "splurge"
             },
             {
               "bid": 168.0,
-              "name": "Christos Tzolis"
+              "name": "Christos Tzolis",
+              "phase": "bargains"
             },
             {
               "bid": 136.0,
-              "name": "Rayan"
+              "name": "Rayan",
+              "phase": "choosy"
             }
           ],
           "top": 0.6008676789587852
@@ -723,15 +804,18 @@
           "stars": [
             {
               "bid": 260.0,
-              "name": "Son Heung-Min"
+              "name": "Son Heung-Min",
+              "phase": "splurge"
             },
             {
               "bid": 235.0,
-              "name": "Ollie Watkins"
+              "name": "Ollie Watkins",
+              "phase": "splurge"
             },
             {
               "bid": 99.0,
-              "name": "Alejandro Garnacho"
+              "name": "Alejandro Garnacho",
+              "phase": "splurge"
             }
           ],
           "top": 0.5957873620862588
@@ -743,15 +827,18 @@
           "stars": [
             {
               "bid": 405.0,
-              "name": "Bukayo Saka"
+              "name": "Bukayo Saka",
+              "phase": "splurge"
             },
             {
               "bid": 315.0,
-              "name": "Erling Haaland"
+              "name": "Erling Haaland",
+              "phase": "splurge"
             },
             {
               "bid": 75.0,
-              "name": "Enzo Fernandez"
+              "name": "Enzo Fernandez",
+              "phase": "bargains"
             }
           ],
           "top": 0.7989949748743719
@@ -763,15 +850,18 @@
           "stars": [
             {
               "bid": 465.0,
-              "name": "Erling Haaland"
+              "name": "Erling Haaland",
+              "phase": "splurge"
             },
             {
               "bid": 200.0,
-              "name": "Gabriel Magalhaes"
+              "name": "Gabriel Magalhaes",
+              "phase": "splurge"
             },
             {
               "bid": 65.0,
-              "name": "Adrien Truffert"
+              "name": "Adrien Truffert",
+              "phase": "choosy"
             }
           ],
           "top": 0.7366296670030272
@@ -810,15 +900,18 @@
           "stars": [
             {
               "bid": 400.0,
-              "name": "Erling Haaland"
+              "name": "Erling Haaland",
+              "phase": "splurge"
             },
             {
               "bid": 150.0,
-              "name": "James Maddison"
+              "name": "James Maddison",
+              "phase": "choosy"
             },
             {
               "bid": 136.0,
-              "name": "Ivan Toney"
+              "name": "Ivan Toney",
+              "phase": "splurge"
             }
           ],
           "top": 0.686
@@ -830,15 +923,18 @@
           "stars": [
             {
               "bid": 147.0,
-              "name": "Mohammed Kudus"
+              "name": "Mohammed Kudus",
+              "phase": "choosy"
             },
             {
               "bid": 130.0,
-              "name": "Pedro Neto"
+              "name": "Pedro Neto",
+              "phase": "splurge"
             },
             {
               "bid": 126.0,
-              "name": "Dominik Szoboszlai"
+              "name": "Dominik Szoboszlai",
+              "phase": "choosy"
             }
           ],
           "top": 0.4083080040526849
@@ -850,15 +946,18 @@
           "stars": [
             {
               "bid": 476.0,
-              "name": "Bruno Fernandes"
+              "name": "Bruno Fernandes",
+              "phase": "splurge"
             },
             {
               "bid": 302.0,
-              "name": "Antoine Semenyo"
+              "name": "Antoine Semenyo",
+              "phase": "splurge"
             },
             {
               "bid": 125.0,
-              "name": "Daniel Munoz"
+              "name": "Daniel Munoz",
+              "phase": "choosy"
             }
           ],
           "top": 0.903

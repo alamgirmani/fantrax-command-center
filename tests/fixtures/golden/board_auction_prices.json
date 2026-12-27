@@ -35,6 +35,7 @@
             "bid": 13.0,
             "gave": null,
             "level": null,
+            "phase": "bargains",
             "season": "2024-25"
           }
         ],
@@ -43,12 +44,14 @@
             "bid": 86.0,
             "gave": 4.187073586744639,
             "level": null,
+            "phase": "choosy",
             "season": "2026-27"
           },
           {
             "bid": 348.0,
             "gave": 5.928660741766698,
             "level": null,
+            "phase": "splurge",
             "season": "2025-26"
           }
         ],
@@ -57,6 +60,7 @@
             "bid": 1.0,
             "gave": null,
             "level": null,
+            "phase": "bargains",
             "season": "2024-25"
           }
         ],
@@ -65,12 +69,14 @@
             "bid": 16.0,
             "gave": 4.809900909681611,
             "level": null,
+            "phase": "bargains",
             "season": "2026-27"
           },
           {
             "bid": 2.0,
             "gave": 7.428660741766698,
             "level": null,
+            "phase": "bargains",
             "season": "2025-26"
           }
         ],
@@ -79,6 +85,7 @@
             "bid": 1.0,
             "gave": 4.6987897985705,
             "level": null,
+            "phase": "bargains",
             "season": "2026-27"
           }
         ]
@@ -125,81 +132,133 @@
         "02lk5": {
           "exp": 1.0,
           "flop": 0.2624067306113238,
+          "games": [
+            {
+              "season": "2026-27",
+              "share": 0.4444444444444444
+            },
+            {
+              "season": "2025-26",
+              "share": 0.8421052631578947
+            }
+          ],
           "miss": 2.5231672148451185,
-          "phase": "value",
           "pos": "M",
           "price": 61.29840230999638,
           "rung": 1.391466414743391,
+          "type": "value",
           "week": 7.499145060146456
         },
         "05gcs": {
           "exp": 1.0,
           "flop": 0.5216875011075792,
+          "games": [
+            {
+              "season": "2026-27",
+              "share": 1.0
+            },
+            {
+              "season": "2025-26",
+              "share": 0.9210526315789473
+            }
+          ],
           "miss": 2.6150010526464262,
-          "phase": "value",
           "pos": "M",
           "price": 30.26958845711695,
           "rung": 1.0440473194885516,
+          "type": "value",
           "week": 5.752325997726043
         },
         "068yt": {
           "exp": 1.0,
           "flop": 0.520744857212497,
+          "games": [
+            {
+              "season": "2026-27",
+              "share": 0.6666666666666666
+            },
+            {
+              "season": "2025-26",
+              "share": 0.6842105263157895
+            }
+          ],
           "miss": 2.5343091389580175,
-          "phase": "value",
           "pos": "M",
           "price": 29.45271717081527,
           "rung": 1.7479372367194757,
+          "type": "value",
           "week": 5.76271147064717
         },
         "06yxe": {
           "exp": 15.0,
           "flop": 0.5705936325991394,
+          "games": [
+            {
+              "season": "2026-27",
+              "share": 0.7777777777777778
+            },
+            {
+              "season": "2025-26",
+              "share": 0.5789473684210527
+            }
+          ],
           "miss": 2.53529610268552,
-          "phase": "value",
           "pos": "M",
           "price": 25.10619117255588,
           "rung": 3.329143260715439,
+          "type": "value",
           "week": 5.443561150074029
         },
         "07959": {
           "exp": 1.0,
           "flop": 0.6257474126672377,
+          "games": [
+            {
+              "season": "2026-27",
+              "share": 0.1111111111111111
+            }
+          ],
           "miss": 1.9974888468011733,
-          "phase": "value",
           "pos": "F",
           "price": 16.550216034301602,
           "rung": 1.7975331138137838,
+          "type": "value",
           "week": 5.254137128670049
         }
       },
-      "sum": 41955.25404834075,
-      "sum_of_sizes": 41955.25404834075
+      "sum": 42499.531826118524,
+      "sum_of_sizes": 42499.531826118524
     },
     "size": 18,
     "stages": [
       {
         "back": null,
+        "by": {},
         "key": "splurge",
         "n": 0,
         "name": "splurging",
         "paid": null,
+        "tag": "splurging",
         "until": 0.55
       },
       {
         "back": null,
+        "by": {},
         "key": "choosy",
         "n": 0,
         "name": "choosing",
         "paid": null,
+        "tag": "choosing",
         "until": 0.8
       },
       {
         "back": null,
+        "by": {},
         "key": "bargains",
         "n": 0,
         "name": "hunting for bargains",
         "paid": null,
+        "tag": "bargains",
         "until": 1.0
       }
     ],
@@ -208,7 +267,6 @@
     "tiers": [],
     "total": 180,
     "unknown": {
-      "beat": 71,
       "high": 66.5,
       "low": 4.0,
       "middle": 19.0,
@@ -231,7 +289,7 @@
           "group": "note",
           "manager": "nasheelimuniya",
           "name": "Bruno Fernandes",
-          "over": 2.8545448090553194,
+          "phase": "splurge",
           "pick": 1,
           "pid": "05gcr",
           "points": 12.907894736842104,
@@ -244,7 +302,7 @@
           "group": "note",
           "manager": "Grey Wardens",
           "name": "Jarrad Branthwaite",
-          "over": 0.3205442655261894,
+          "phase": "bargains",
           "pick": 129,
           "pid": "05l27",
           "points": 4.75,
@@ -257,7 +315,7 @@
           "group": "note",
           "manager": "Masters xi",
           "name": "William Saliba",
-          "over": 1.6952815008171012,
+          "phase": "bargains",
           "pick": 78,
           "pid": "0558w",
           "points": 6.440789473684211,
@@ -270,7 +328,7 @@
           "group": "note",
           "manager": "Feviquick 11",
           "name": "Mathys Tel",
-          "over": 0.060126981954709,
+          "phase": "choosy",
           "pick": 51,
           "pid": "06rm8",
           "points": 5.611111111111111,
@@ -283,7 +341,7 @@
           "group": "note",
           "manager": "Masters xi",
           "name": "Moises Caicedo",
-          "over": -2.047303063108311,
+          "phase": "bargains",
           "pick": 180,
           "pid": "05rb8",
           "points": 2.0555555555555554,
@@ -291,8 +349,8 @@
           "season": "2026-27"
         }
       },
-      "sum": 76262.44881358596,
-      "sum_of_sizes": 77592.75761650079
+      "sum": 76262.44883040935,
+      "sum_of_sizes": 76262.61549707603
     },
     "curves": [
       {
@@ -306,84 +364,72 @@
         "rise": 0.0,
         "runs": [
           {
-            "cost": 31.611633752244167,
             "from": 1,
             "paid": 193.06666666666666,
             "points": 6.107456140350877,
             "to": 15
           },
           {
-            "cost": 19.293797790994052,
             "from": 16,
             "paid": 149.4,
             "points": 7.74342105263158,
             "to": 30
           },
           {
-            "cost": 15.504667764964307,
             "from": 31,
             "paid": 99.06666666666666,
             "points": 6.389473684210526,
             "to": 45
           },
           {
-            "cost": 13.56658336308461,
             "from": 46,
             "paid": 66.66666666666667,
             "points": 4.914035087719298,
             "to": 60
           },
           {
-            "cost": 10.56261612783352,
             "from": 61,
             "paid": 49.86666666666667,
             "points": 4.721052631578948,
             "to": 75
           },
           {
-            "cost": 7.547064676616916,
             "from": 76,
             "paid": 33.266666666666666,
             "points": 4.407894736842106,
             "to": 90
           },
           {
-            "cost": 4.8127019292901325,
             "from": 91,
             "paid": 22.866666666666667,
             "points": 4.751315789473685,
             "to": 105
           },
           {
-            "cost": 3.0979498861047836,
             "from": 106,
             "paid": 11.333333333333334,
             "points": 3.658333333333333,
             "to": 120
           },
           {
-            "cost": 1.300920598388953,
             "from": 121,
             "paid": 7.933333333333334,
             "points": 6.098245614035088,
             "to": 135
           },
           {
-            "cost": 0.9179910998092817,
             "from": 136,
             "paid": 3.8,
             "points": 4.139473684210526,
             "to": 150
           },
           {
-            "cost": 0.7410463153947122,
             "from": 151,
             "paid": 3.466666666666667,
             "points": 4.678070175438596,
             "to": 165
           },
           {
-            "cost": 0.2940038684719536,
             "from": 166,
             "paid": 1.0,
             "points": 3.401315789473684,
@@ -457,50 +503,6 @@
             "paid": 284.38461538461536
           }
         },
-        "stages": [
-          {
-            "cost": 24.725269157694743,
-            "from": 1,
-            "paid": 171.23333333333332,
-            "points": 6.925438596491228,
-            "to": 30
-          },
-          {
-            "cost": 14.662113922085984,
-            "from": 31,
-            "paid": 82.86666666666666,
-            "points": 5.651754385964913,
-            "to": 60
-          },
-          {
-            "cost": 9.106562890362257,
-            "from": 61,
-            "paid": 41.56666666666667,
-            "points": 4.564473684210526,
-            "to": 90
-          },
-          {
-            "cost": 4.066757066861375,
-            "from": 91,
-            "paid": 17.1,
-            "points": 4.204824561403509,
-            "to": 120
-          },
-          {
-            "cost": 1.1460885956644675,
-            "from": 121,
-            "paid": 5.866666666666666,
-            "points": 5.118859649122807,
-            "to": 150
-          },
-          {
-            "cost": 0.552847293849411,
-            "from": 151,
-            "paid": 2.2333333333333334,
-            "points": 4.039692982456141,
-            "to": 180
-          }
-        ],
         "start": 231.56943113609566,
         "tenth": 95
       },
@@ -515,77 +517,66 @@
         "rise": 0.44612519753194496,
         "runs": [
           {
-            "cost": 36.06032482598608,
             "from": 1,
             "paid": 272.6666666666667,
             "points": 7.561403508771929,
             "to": 15
           },
           {
-            "cost": 25.371875679200176,
             "from": 16,
             "paid": 153.6,
             "points": 6.053947368421052,
             "to": 30
           },
           {
-            "cost": 16.58873263739108,
             "from": 31,
             "paid": 84.33333333333333,
             "points": 5.083771929824562,
             "to": 45
           },
           {
-            "cost": 10.935861684327941,
             "from": 46,
             "paid": 51.6,
             "points": 4.718421052631579,
             "to": 60
           },
           {
-            "cost": 4.64618850920015,
             "from": 61,
             "paid": 27.133333333333333,
             "points": 5.839912280701754,
             "to": 75
           },
           {
-            "cost": 4.0,
             "from": 76,
             "paid": 17.933333333333334,
             "points": 4.483333333333333,
             "to": 90
           },
           {
-            "cost": 2.949081961007004,
             "from": 91,
             "paid": 13.666666666666666,
             "points": 4.634210526315789,
             "to": 105
           },
           {
-            "cost": 1.348692403486924,
             "from": 106,
             "paid": 7.6,
             "points": 5.635087719298245,
             "to": 120
           },
           {
-            "cost": 1.9649122807017543,
             "from": 121,
             "paid": 7.466666666666667,
             "points": 3.7999999999999994,
             "to": 135
           },
           {
-            "cost": 1.6715542521994136,
             "from": 136,
             "paid": 5.0,
             "points": 2.9912280701754383,
             "to": 150
           },
           {
-            "cost": 0.20618556701030927,
             "from": 151,
             "paid": 1.0,
             "points": 4.85,
@@ -659,50 +650,6 @@
             "paid": 318.42857142857144
           }
         },
-        "stages": [
-          {
-            "cost": 31.307798859646297,
-            "from": 1,
-            "paid": 213.13333333333333,
-            "points": 6.80767543859649,
-            "to": 30
-          },
-          {
-            "cost": 13.867645084791265,
-            "from": 31,
-            "paid": 67.96666666666667,
-            "points": 4.901096491228071,
-            "to": 60
-          },
-          {
-            "cost": 4.365552109444704,
-            "from": 61,
-            "paid": 22.533333333333335,
-            "points": 5.161622807017543,
-            "to": 90
-          },
-          {
-            "cost": 2.0708977534808235,
-            "from": 91,
-            "paid": 10.633333333333333,
-            "points": 5.134649122807018,
-            "to": 120
-          },
-          {
-            "cost": 1.835701369155257,
-            "from": 121,
-            "paid": 6.233333333333333,
-            "points": 3.3956140350877195,
-            "to": 150
-          },
-          {
-            "cost": 0.20618556701030927,
-            "from": 151,
-            "paid": 1.0,
-            "points": 4.85,
-            "to": 180
-          }
-        ],
         "start": 535.9503165465535,
         "tenth": 58
       },
@@ -717,84 +664,72 @@
         "rise": 0.0,
         "runs": [
           {
-            "cost": 27.427960819234194,
             "from": 1,
             "paid": 285.2,
             "points": 10.398148148148149,
             "to": 15
           },
           {
-            "cost": 20.07355327203894,
             "from": 16,
             "paid": 137.46666666666667,
             "points": 6.848148148148149,
             "to": 30
           },
           {
-            "cost": 12.910251595944423,
             "from": 31,
             "paid": 63.666666666666664,
             "points": 4.931481481481482,
             "to": 45
           },
           {
-            "cost": 8.123076923076923,
             "from": 46,
             "paid": 44.0,
             "points": 5.416666666666667,
             "to": 60
           },
           {
-            "cost": 5.8369259606373,
             "from": 61,
             "paid": 34.6,
             "points": 5.927777777777777,
             "to": 75
           },
           {
-            "cost": 2.3598326359832638,
             "from": 76,
             "paid": 15.666666666666666,
             "points": 6.638888888888888,
             "to": 90
           },
           {
-            "cost": 4.396153846153846,
             "from": 91,
             "paid": 25.4,
             "points": 5.777777777777778,
             "to": 105
           },
           {
-            "cost": 3.011152416356877,
             "from": 106,
             "paid": 15.0,
             "points": 4.981481481481481,
             "to": 120
           },
           {
-            "cost": 2.6209048361934477,
             "from": 121,
             "paid": 9.333333333333334,
             "points": 3.5611111111111113,
             "to": 135
           },
           {
-            "cost": 1.1164487686226816,
             "from": 136,
             "paid": 6.8,
             "points": 6.090740740740742,
             "to": 150
           },
           {
-            "cost": 0.5314213412062421,
             "from": 151,
             "paid": 2.3333333333333335,
             "points": 4.390740740740741,
             "to": 165
           },
           {
-            "cost": 0.4396946564885496,
             "from": 166,
             "paid": 1.6,
             "points": 3.638888888888889,
@@ -868,210 +803,21 @@
             "paid": 297.5
           }
         },
-        "stages": [
-          {
-            "cost": 24.507677440137442,
-            "from": 1,
-            "paid": 211.33333333333334,
-            "points": 8.623148148148148,
-            "to": 30
-          },
-          {
-            "cost": 10.404438081603436,
-            "from": 31,
-            "paid": 53.833333333333336,
-            "points": 5.174074074074074,
-            "to": 60
-          },
-          {
-            "cost": 4.0,
-            "from": 61,
-            "paid": 25.133333333333333,
-            "points": 6.283333333333334,
-            "to": 90
-          },
-          {
-            "cost": 3.7549053356282274,
-            "from": 91,
-            "paid": 20.2,
-            "points": 5.379629629629629,
-            "to": 120
-          },
-          {
-            "cost": 1.671527244819647,
-            "from": 121,
-            "paid": 8.066666666666666,
-            "points": 4.825925925925927,
-            "to": 150
-          },
-          {
-            "cost": 0.48985239852398527,
-            "from": 151,
-            "paid": 1.9666666666666666,
-            "points": 4.014814814814815,
-            "to": 180
-          }
-        ],
         "start": 621.4795143942911,
         "tenth": 51
       }
     ],
-    "groups": [
-      {
-        "by_season": {
-          "2024-25": 0,
-          "2025-26": 0,
-          "2026-27": 0
-        },
-        "key": "steal",
-        "label": "Steal",
-        "least": [],
-        "most": [],
-        "n": 0,
-        "paid": null,
-        "points": null,
-        "poor": 0,
-        "star": 0
-      },
-      {
-        "by_season": {
-          "2024-25": 0,
-          "2025-26": 0,
-          "2026-27": 0
-        },
-        "key": "right",
-        "label": "Right price",
-        "least": [],
-        "most": [],
-        "n": 0,
-        "paid": null,
-        "points": null,
-        "poor": 0,
-        "star": 0
-      },
-      {
-        "by_season": {
-          "2024-25": 0,
-          "2025-26": 0,
-          "2026-27": 0
-        },
-        "key": "doubt",
-        "label": "Small doubt",
-        "least": [],
-        "most": [],
-        "n": 0,
-        "paid": null,
-        "points": null,
-        "poor": 0,
-        "star": 0
-      },
-      {
-        "by_season": {
-          "2024-25": 0,
-          "2025-26": 0,
-          "2026-27": 0
-        },
-        "key": "warning",
-        "label": "Warning",
-        "least": [],
-        "most": [],
-        "n": 0,
-        "paid": null,
-        "points": null,
-        "poor": 0,
-        "star": 0
-      },
-      {
-        "by_season": {
-          "2024-25": 0,
-          "2025-26": 0,
-          "2026-27": 0
-        },
-        "key": "risk",
-        "label": "At your risk",
-        "least": [],
-        "most": [],
-        "n": 0,
-        "paid": null,
-        "points": null,
-        "poor": 0,
-        "star": 0
-      },
-      {
-        "by_season": {
-          "2024-25": 180,
-          "2025-26": 155,
-          "2026-27": 180
-        },
-        "key": "note",
-        "label": "Unknown",
-        "least": [
-          {
-            "bid": 1.0,
-            "gave": "poor",
-            "group": "note",
-            "manager": "TrustTheProcessFC",
-            "name": "Oscar Mingueza",
-            "over": -4.186191951997199,
-            "pick": 161,
-            "pid": "0784o",
-            "points": -0.08333333333333333,
-            "pos": "D",
-            "season": "2026-27"
-          },
-          {
-            "bid": 1.0,
-            "gave": "poor",
-            "group": "note",
-            "manager": "Masters xi",
-            "name": "Haji Wright",
-            "over": -4.102858618663866,
-            "pick": 178,
-            "pid": "076da",
-            "points": 0.0,
-            "pos": "F",
-            "season": "2026-27"
-          }
-        ],
-        "most": [
-          {
-            "bid": 277.0,
-            "gave": "star",
-            "group": "note",
-            "manager": "Red Pichu1117",
-            "name": "Mohamed Salah Ghaly",
-            "over": 9.970830667321495,
-            "pick": 28,
-            "pid": "03aqp",
-            "points": 18.723684210526315,
-            "pos": "F",
-            "season": "2024-25"
-          },
-          {
-            "bid": 14.0,
-            "gave": "star",
-            "group": "note",
-            "manager": "Building Contrect",
-            "name": "Maxim De Cuyper",
-            "over": 12.454849342994056,
-            "pick": 85,
-            "pid": "06y9m",
-            "points": 17.083333333333332,
-            "pos": "D",
-            "season": "2026-27"
-          }
-        ],
-        "n": 515,
-        "paid": 56.04271844660194,
-        "points": 5.301842389144381,
-        "poor": 308,
-        "star": 49
-      }
-    ],
+    "levels": {
+      "doubt": "Small doubt",
+      "note": "Unknown",
+      "right": "Right price",
+      "risk": "At your risk",
+      "steal": "Steal",
+      "warning": "Warning"
+    },
     "managers": [
       {
         "buys": 18,
-        "cost": 9.191211185763574,
         "counts": {
           "doubt": 0,
           "note": 18,
@@ -1086,7 +832,6 @@
       },
       {
         "buys": 54,
-        "cost": 9.210069289762798,
         "counts": {
           "doubt": 0,
           "note": 54,
@@ -1101,7 +846,6 @@
       },
       {
         "buys": 47,
-        "cost": 9.642407515925974,
         "counts": {
           "doubt": 0,
           "note": 47,
@@ -1116,7 +860,6 @@
       },
       {
         "buys": 53,
-        "cost": 10.468825237626168,
         "counts": {
           "doubt": 0,
           "note": 53,
@@ -1131,7 +874,6 @@
       },
       {
         "buys": 54,
-        "cost": 9.553365380869646,
         "counts": {
           "doubt": 0,
           "note": 54,
@@ -1146,7 +888,6 @@
       },
       {
         "buys": 54,
-        "cost": 11.05242999956723,
         "counts": {
           "doubt": 0,
           "note": 54,
@@ -1161,7 +902,6 @@
       },
       {
         "buys": 36,
-        "cost": 9.775122448308734,
         "counts": {
           "doubt": 0,
           "note": 36,
@@ -1176,7 +916,6 @@
       },
       {
         "buys": 49,
-        "cost": 10.900428796859579,
         "counts": {
           "doubt": 0,
           "note": 49,
@@ -1191,7 +930,6 @@
       },
       {
         "buys": 49,
-        "cost": 11.461704461032298,
         "counts": {
           "doubt": 0,
           "note": 49,
@@ -1206,7 +944,6 @@
       },
       {
         "buys": 54,
-        "cost": 11.996191614773823,
         "counts": {
           "doubt": 0,
           "note": 54,
@@ -1221,7 +958,6 @@
       },
       {
         "buys": 47,
-        "cost": 12.978069714820366,
         "counts": {
           "doubt": 0,
           "note": 47,
@@ -1235,12 +971,6 @@
         "points": 76.56505847953217
       }
     ],
-    "rate": {
-      "bend": 0.6763496042173388,
-      "explains": 0.16755633335758224,
-      "free": 3.9968672827078517,
-      "gain": 2.3876440059256803
-    },
     "run": 15,
     "seasons": [
       "2024-25",
@@ -1290,6 +1020,7 @@
           },
           "check": [],
           "grade": "below",
+          "out": null,
           "seasons": [
             {
               "bid": null,
@@ -1342,6 +1073,7 @@
           },
           "check": [],
           "grade": "below",
+          "out": null,
           "seasons": [
             {
               "bid": null,
@@ -1394,6 +1126,7 @@
           },
           "check": [],
           "grade": "below",
+          "out": null,
           "seasons": [
             {
               "bid": null,
@@ -1446,6 +1179,7 @@
           },
           "check": [],
           "grade": "below",
+          "out": null,
           "seasons": [
             {
               "bid": 1.0,
@@ -1491,6 +1225,7 @@
           "career": null,
           "check": [],
           "grade": "unproven",
+          "out": null,
           "seasons": [
             {
               "bid": null,
@@ -1503,572 +1238,302 @@
           "weak": "fewer than 2 full seasons in the league"
         }
       },
-      "sum": 95637.33094748908,
-      "sum_of_sizes": 95659.21574281073
+      "sum": 96510.33094748908,
+      "sum_of_sizes": 96532.21574281073
     }
   },
-  "keepers": [
-    {
-      "avail": 0.7307716718906048,
-      "bands": [
-        [
-          "steal",
-          48
+  "keepers": {
+    "entries": 35,
+    "kept": {
+      "0": {
+        "avail": 0.7307716718906048,
+        "bands": [
+          [
+            "steal",
+            48
+          ],
+          [
+            "right",
+            49
+          ],
+          [
+            "doubt",
+            49
+          ],
+          [
+            "warning",
+            50
+          ],
+          [
+            "risk",
+            null
+          ]
         ],
-        [
-          "right",
-          49
+        "club": 249.0,
+        "edge": 47.99141784343641,
+        "exp_price": 1.0,
+        "fair": 1.5225941571274282,
+        "flop": 0.3514438717429599,
+        "goes": 1.008582156563592,
+        "good": 49,
+        "last_owner": null,
+        "last_phase": "bargains",
+        "last_price": null,
+        "level": "steal",
+        "margin": 2.327362159899189,
+        "most": 35.0,
+        "name": "Matz Sels",
+        "note": null,
+        "odds": 0.42,
+        "phase": null,
+        "pid": "04f6h",
+        "place": 451,
+        "points": 141.2825232321836,
+        "pos": "G",
+        "ppg": 4.500116032794502,
+        "pts": 3.5755054338887415,
+        "rung": 1.008582156563592,
+        "step": 1.008582156563592,
+        "team": "NOT",
+        "told": null,
+        "top": 8.0,
+        "type": "value",
+        "value": 25.928116794904508,
+        "walk_away": 2,
+        "worth": 49
+      },
+      "17": {
+        "avail": 0.6904392784458755,
+        "bands": [
+          [
+            "steal",
+            43
+          ],
+          [
+            "right",
+            43
+          ],
+          [
+            "doubt",
+            44
+          ],
+          [
+            "warning",
+            45
+          ],
+          [
+            "risk",
+            null
+          ]
         ],
-        [
-          "doubt",
-          49
+        "club": 1027.0,
+        "edge": 39.44226561633688,
+        "exp_price": 4.0,
+        "fair": 8.38981534665474,
+        "flop": 0.3900287870271103,
+        "goes": 3.557734383663115,
+        "good": 43,
+        "last_owner": null,
+        "last_phase": "bargains",
+        "last_price": null,
+        "level": "steal",
+        "margin": 72.77561456623111,
+        "most": 35.0,
+        "name": "Emiliano Martinez",
+        "note": null,
+        "odds": 0.65,
+        "phase": null,
+        "pid": "02lz0",
+        "place": 157,
+        "points": 216.92661057152057,
+        "pos": "G",
+        "ppg": 8.611240019908387,
+        "pts": 5.8970540039387975,
+        "rung": 3.557734383663115,
+        "step": 3.557734383663115,
+        "team": "CHE",
+        "told": null,
+        "top": 3.0,
+        "type": "value",
+        "value": 52.671416651297505,
+        "walk_away": 8,
+        "worth": 43
+      },
+      "25": {
+        "avail": 0.7049633037755197,
+        "bands": [
+          [
+            "steal",
+            28
+          ],
+          [
+            "right",
+            28
+          ],
+          [
+            "doubt",
+            29
+          ],
+          [
+            "warning",
+            30
+          ],
+          [
+            "risk",
+            null
+          ]
         ],
-        [
-          "warning",
-          50
+        "club": 91.0,
+        "edge": 26.996299601605614,
+        "exp_price": 1.0,
+        "fair": 1.0090258211160408,
+        "flop": 0.4933368082684668,
+        "goes": 1.0037003983943849,
+        "good": 28,
+        "last_owner": null,
+        "last_phase": null,
+        "last_price": null,
+        "level": "steal",
+        "margin": -21.864577339041418,
+        "most": 35.0,
+        "name": "Lucas Perri",
+        "note": null,
+        "odds": 0.34,
+        "phase": null,
+        "pid": "04ym7",
+        "place": 502,
+        "points": 137.04486625396103,
+        "pos": "G",
+        "ppg": 5.12,
+        "pts": 2.754551351173399,
+        "rung": 1.0037003983943849,
+        "step": 1.0037003983943849,
+        "team": "LEE",
+        "told": null,
+        "top": 0.0,
+        "type": "value",
+        "value": 19.397845064820668,
+        "walk_away": 1,
+        "worth": 28
+      },
+      "34": {
+        "avail": 0.7092718973498339,
+        "bands": [
+          [
+            "steal",
+            44
+          ],
+          [
+            "right",
+            45
+          ],
+          [
+            "doubt",
+            45
+          ],
+          [
+            "warning",
+            46
+          ],
+          [
+            "risk",
+            null
+          ]
         ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 249.0,
-      "edge": 0.5,
-      "exp_price": 1.0,
-      "fair": 1.5225941571274282,
-      "flop": 0.3514438717429599,
-      "goes": 1.008582156563592,
-      "good": 49,
-      "last_owner": null,
-      "last_price": null,
-      "level": "steal",
-      "margin": 2.327362159899189,
-      "most": 35.0,
-      "name": "Matz Sels",
-      "note": null,
-      "odds": 0.42,
-      "phase": "value",
-      "pid": "04f6h",
-      "place": 451,
-      "points": 141.2825232321836,
-      "pos": "G",
-      "ppg": 4.500116032794502,
-      "pts": 3.5755054338887415,
-      "rational": 49.36641143798986,
-      "room": 47.99141784343641,
-      "rung": 1.008582156563592,
-      "step": 1.008582156563592,
-      "team": "NOT",
-      "told": null,
-      "top": 8.0,
-      "value": 25.928116794904508,
-      "walk_away": 2
+        "club": 6.0,
+        "edge": 10.0,
+        "exp_price": 45.0,
+        "fair": 10.622914749475035,
+        "flop": 0.36435065125447563,
+        "goes": 35.0,
+        "good": 45,
+        "last_owner": null,
+        "last_phase": null,
+        "last_price": null,
+        "level": "steal",
+        "margin": 119.23201097301092,
+        "most": 35.0,
+        "name": "Konstantinos Tzolakis",
+        "note": null,
+        "odds": 0.78,
+        "phase": null,
+        "pid": "078az",
+        "place": 53,
+        "points": 264.7410325243192,
+        "pos": "G",
+        "ppg": 10.238345162163446,
+        "pts": 7.966748708612781,
+        "rung": 35.0,
+        "step": 35.0,
+        "team": "HUL",
+        "told": null,
+        "top": 0.0,
+        "type": "middle",
+        "value": 76.26312892357512,
+        "walk_away": 11,
+        "worth": 45
+      },
+      "8": {
+        "avail": 0.7664132220548069,
+        "bands": [
+          [
+            "steal",
+            47
+          ],
+          [
+            "right",
+            47
+          ],
+          [
+            "doubt",
+            48
+          ],
+          [
+            "warning",
+            49
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 164.33333333333331,
+        "edge": 45.267852379392565,
+        "exp_price": 1.0,
+        "fair": 6.434733639002932,
+        "flop": 0.3646578935798812,
+        "goes": 1.732147620607436,
+        "good": 47,
+        "last_owner": "Masters xi",
+        "last_phase": "bargains",
+        "last_price": 1.0,
+        "level": "steal",
+        "margin": 36.51560524772,
+        "most": 35.0,
+        "name": "Jordan Pickford",
+        "note": null,
+        "odds": 0.54,
+        "phase": null,
+        "pid": "032f9",
+        "place": 213,
+        "points": 202.17980797805808,
+        "pos": "G",
+        "ppg": 7.269533256171333,
+        "pts": 5.973640133440801,
+        "rung": 1.732147620607436,
+        "step": 1.732147620607436,
+        "team": "EVE",
+        "told": null,
+        "top": 24.0,
+        "type": "value",
+        "value": 37.46329009255525,
+        "walk_away": 6,
+        "worth": 47
+      }
     },
-    {
-      "avail": 0.7498772286492633,
-      "bands": [
-        [
-          "steal",
-          48
-        ],
-        [
-          "right",
-          49
-        ],
-        [
-          "doubt",
-          49
-        ],
-        [
-          "warning",
-          50
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 63.999999999999986,
-      "edge": 2.0,
-      "exp_price": 1.0,
-      "fair": 2.9806545147249697,
-      "flop": 0.3531490273169299,
-      "goes": 1.2367120063514943,
-      "good": 49,
-      "last_owner": "Masters xi",
-      "last_price": 2.0,
-      "level": "steal",
-      "margin": 40.28700468709657,
-      "most": 35.0,
-      "name": "Robin Roefs",
-      "note": null,
-      "odds": 0.55,
-      "phase": "value",
-      "pid": "06znb",
-      "place": 268,
-      "points": 174.4596663991582,
-      "pos": "G",
-      "ppg": 5.368285789144919,
-      "pts": 4.343570393078409,
-      "rational": 49.373159855138304,
-      "room": 47.763287993648504,
-      "rung": 1.2367120063514943,
-      "step": 1.2367120063514943,
-      "team": "SUN",
-      "told": null,
-      "top": 2.0,
-      "value": 38.90397075998385,
-      "walk_away": 3
-    },
-    {
-      "avail": 0.7365819200019423,
-      "bands": [
-        [
-          "steal",
-          48
-        ],
-        [
-          "right",
-          48
-        ],
-        [
-          "doubt",
-          49
-        ],
-        [
-          "warning",
-          50
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 1337.0000000000002,
-      "edge": 0.6,
-      "exp_price": 1.0,
-      "fair": 1.6445964312333867,
-      "flop": 0.3551212564527995,
-      "goes": 1.013562194618844,
-      "good": 48,
-      "last_owner": "Building Contrect",
-      "last_price": 7.0,
-      "level": "steal",
-      "margin": 6.544383586382819,
-      "most": 35.0,
-      "name": "Senne Lammens",
-      "note": null,
-      "odds": 0.44,
-      "phase": "value",
-      "pid": "070hl",
-      "place": 424,
-      "points": 154.0406890413296,
-      "pos": "G",
-      "ppg": 5.22003442556884,
-      "pts": 4.17065305895552,
-      "rational": 48.92663771766776,
-      "room": 46.98643780538116,
-      "rung": 1.013562194618844,
-      "step": 1.013562194618844,
-      "team": "MUN",
-      "told": null,
-      "top": 7.0,
-      "value": 27.20296040025498,
-      "walk_away": 2
-    },
-    {
-      "avail": 0.756233298136185,
-      "bands": [
-        [
-          "steal",
-          48
-        ],
-        [
-          "right",
-          48
-        ],
-        [
-          "doubt",
-          49
-        ],
-        [
-          "warning",
-          50
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 107.0,
-      "edge": 0.1,
-      "exp_price": 1.0,
-      "fair": 1.1270089377873187,
-      "flop": 0.3597405143132649,
-      "goes": 1.0262437747775925,
-      "good": 48,
-      "last_owner": null,
-      "last_price": null,
-      "level": "steal",
-      "margin": 17.35162233712614,
-      "most": 35.0,
-      "name": "Bernd Leno",
-      "note": null,
-      "odds": 0.47,
-      "phase": "value",
-      "pid": "04qor",
-      "place": 386,
-      "points": 174.68989186945873,
-      "pos": "G",
-      "ppg": 6.072887340633005,
-      "pts": 4.943133029667688,
-      "rational": 48.646780886313515,
-      "room": 46.97375622522241,
-      "rung": 1.0262437747775925,
-      "step": 1.0262437747775925,
-      "team": "FUL",
-      "told": null,
-      "top": 0.0,
-      "value": 30.65934131493583,
-      "walk_away": 1
-    },
-    {
-      "avail": 0.7571843703514806,
-      "bands": [
-        [
-          "steal",
-          48
-        ],
-        [
-          "right",
-          48
-        ],
-        [
-          "doubt",
-          49
-        ],
-        [
-          "warning",
-          50
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 115.66666666666669,
-      "edge": 1.4,
-      "exp_price": 1.0,
-      "fair": 2.4094394711364897,
-      "flop": 0.3578604883292085,
-      "goes": 1.0903243239096447,
-      "good": 48,
-      "last_owner": "Feviquick 11",
-      "last_price": 5.0,
-      "level": "steal",
-      "margin": 27.443996625268163,
-      "most": 35.0,
-      "name": "Djordje Petrovic",
-      "note": null,
-      "odds": 0.51,
-      "phase": "value",
-      "pid": "06fuw",
-      "place": 318,
-      "points": 177.48401641038706,
-      "pos": "G",
-      "ppg": 5.9106192240370925,
-      "pts": 4.815342089131327,
-      "rational": 48.90126786866196,
-      "room": 46.90967567609036,
-      "rung": 1.0903243239096447,
-      "step": 1.0903243239096447,
-      "team": "BOU",
-      "told": null,
-      "top": 5.0,
-      "value": 34.1347396761931,
-      "walk_away": 2
-    },
-    {
-      "avail": 0.6502734192570724,
-      "bands": [
-        [
-          "steal",
-          46
-        ],
-        [
-          "right",
-          47
-        ],
-        [
-          "doubt",
-          47
-        ],
-        [
-          "warning",
-          48
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 10.333333333333336,
-      "edge": 0.0,
-      "exp_price": 1.0,
-      "fair": 1.0253348868020262,
-      "flop": 0.34718227314410527,
-      "goes": 1.0056616657067519,
-      "good": 47,
-      "last_owner": null,
-      "last_price": null,
-      "level": "steal",
-      "margin": -5.095021814703502,
-      "most": 35.0,
-      "name": "Carl Rushworth",
-      "note": null,
-      "odds": 0.4,
-      "phase": "value",
-      "pid": "062ct",
-      "place": 476,
-      "points": 128.2046883485494,
-      "pos": "G",
-      "ppg": 4.967083215170887,
-      "pts": 3.6413855876942622,
-      "rational": 47.3892701970531,
-      "room": 45.994338334293246,
-      "rung": 1.0056616657067519,
-      "step": 1.0056616657067519,
-      "team": "COV",
-      "told": null,
-      "top": 0.0,
-      "value": 23.783880270202303,
-      "walk_away": 1
-    },
-    {
-      "avail": 0.7299366911128858,
-      "bands": [
-        [
-          "steal",
-          47
-        ],
-        [
-          "right",
-          47
-        ],
-        [
-          "doubt",
-          48
-        ],
-        [
-          "warning",
-          49
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 1372.9999999999998,
-      "edge": 7.8,
-      "exp_price": 1.0,
-      "fair": 8.785792582007742,
-      "flop": 0.359531956437422,
-      "goes": 1.0658318213945484,
-      "good": 47,
-      "last_owner": "Emperors United",
-      "last_price": 1.0,
-      "level": "steal",
-      "margin": 24.51477832233387,
-      "most": 35.0,
-      "name": "Alisson Becker",
-      "note": null,
-      "odds": 0.5,
-      "phase": "value",
-      "pid": "04sjt",
-      "place": 335,
-      "points": 178.93922637546572,
-      "pos": "G",
-      "ppg": 6.556072082991724,
-      "pts": 5.2048594229648755,
-      "rational": 47.9580562090326,
-      "room": 45.934168178605454,
-      "rung": 1.0658318213945484,
-      "step": 1.0658318213945484,
-      "team": "LIV",
-      "told": null,
-      "top": 35.0,
-      "value": 33.101331414819555,
-      "walk_away": 9
-    },
-    {
-      "avail": 0.7589705427232276,
-      "bands": [
-        [
-          "steal",
-          47
-        ],
-        [
-          "right",
-          48
-        ],
-        [
-          "doubt",
-          48
-        ],
-        [
-          "warning",
-          49
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 1365.9999999999998,
-      "edge": -0.9,
-      "exp_price": 5.0,
-      "fair": 4.09158268296882,
-      "flop": 0.3607900837900018,
-      "goes": 2.5419102690257183,
-      "good": 48,
-      "last_owner": "Pontifex \u269c\ufe0f",
-      "last_price": 2.0,
-      "level": "steal",
-      "margin": 54.04234626056978,
-      "most": 35.0,
-      "name": "Gianluigi Donnarumma",
-      "note": null,
-      "odds": 0.59,
-      "phase": "value",
-      "pid": "070hs",
-      "place": 179,
-      "points": 205.05519926206503,
-      "pos": "G",
-      "ppg": 7.0055180660138605,
-      "pts": 5.7168983211605875,
-      "rational": 48.280300797994066,
-      "room": 45.45808973097428,
-      "rung": 2.5419102690257183,
-      "step": 2.5419102690257183,
-      "team": "MCI",
-      "told": null,
-      "top": 2.0,
-      "value": 44.43923690306789,
-      "walk_away": 4
-    },
-    {
-      "avail": 0.7664132220548069,
-      "bands": [
-        [
-          "steal",
-          47
-        ],
-        [
-          "right",
-          47
-        ],
-        [
-          "doubt",
-          48
-        ],
-        [
-          "warning",
-          49
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 164.33333333333331,
-      "edge": 5.4,
-      "exp_price": 1.0,
-      "fair": 6.434733639002932,
-      "flop": 0.3646578935798812,
-      "goes": 1.732147620607436,
-      "good": 47,
-      "last_owner": "Masters xi",
-      "last_price": 1.0,
-      "level": "steal",
-      "margin": 36.51560524772,
-      "most": 35.0,
-      "name": "Jordan Pickford",
-      "note": null,
-      "odds": 0.54,
-      "phase": "value",
-      "pid": "032f9",
-      "place": 213,
-      "points": 202.17980797805808,
-      "pos": "G",
-      "ppg": 7.269533256171333,
-      "pts": 5.973640133440801,
-      "rational": 47.98681212247812,
-      "room": 45.267852379392565,
-      "rung": 1.732147620607436,
-      "step": 1.732147620607436,
-      "team": "EVE",
-      "told": null,
-      "top": 24.0,
-      "value": 37.46329009255525,
-      "walk_away": 6
-    },
-    {
-      "avail": 0.7711543704336217,
-      "bands": [
-        [
-          "steal",
-          47
-        ],
-        [
-          "right",
-          48
-        ],
-        [
-          "doubt",
-          48
-        ],
-        [
-          "warning",
-          49
-        ],
-        [
-          "risk",
-          null
-        ]
-      ],
-      "club": 218.00000000000003,
-      "edge": -0.7,
-      "exp_price": 5.0,
-      "fair": 4.322111888693274,
-      "flop": 0.3634260422283564,
-      "goes": 3.1225500834494304,
-      "good": 48,
-      "last_owner": "Grey Wardens",
-      "last_price": 1.0,
-      "level": "steal",
-      "margin": 61.35674382173882,
-      "most": 35.0,
-      "name": "Caoimhin Kelleher",
-      "note": null,
-      "odds": 0.62,
-      "phase": "value",
-      "pid": "045ob",
-      "place": 165,
-      "points": 218.51965073476921,
-      "pos": "G",
-      "ppg": 7.511333594588844,
-      "pts": 6.199514118410782,
-      "rational": 48.09667068607006,
-      "room": 44.87744991655057,
-      "rung": 3.1225500834494304,
-      "step": 3.1225500834494304,
-      "team": "BRF",
-      "told": null,
-      "top": 1.0,
-      "value": 47.5597466663882,
-      "walk_away": 4
-    }
-  ],
+    "sum": 51207.564378396055,
+    "sum_of_sizes": 51379.988922877346
+  },
   "ladders": [
     {
       "bids": {
@@ -2171,7 +1636,7 @@
   },
   "money": 9449,
   "players": {
-    "entries": 150,
+    "entries": 481,
     "kept": {
       "0": {
         "avail": 0.6929140496315486,
@@ -2198,13 +1663,14 @@
           ]
         ],
         "club": 249.0,
-        "edge": -9.9,
+        "edge": 60.25484412152619,
         "exp_price": 11.0,
         "fair": 1.0937816637364148,
         "flop": 0.24851579867513557,
         "goes": 3.7451558784738084,
         "good": 64,
         "last_owner": null,
+        "last_phase": null,
         "last_price": null,
         "level": "steal",
         "margin": 13.567567325259871,
@@ -2212,41 +1678,155 @@
         "name": "James Mcatee",
         "note": null,
         "odds": 0.46,
-        "phase": "value",
+        "phase": null,
         "pid": "05uhs",
         "place": 154,
         "points": 159.31903086971687,
         "pos": "M",
         "ppg": 6.584465140282373,
         "pts": 5.041362368627769,
-        "rational": 64.08989432279861,
-        "room": 60.25484412152619,
         "rung": 3.7451558784738084,
         "step": 3.7451558784738084,
         "team": "NOT",
         "told": null,
         "top": 0.0,
+        "type": "value",
         "value": 29.418015663210713,
-        "walk_away": 1
+        "walk_away": 1,
+        "worth": 64
       },
-      "111": {
-        "avail": 0.8040118990314709,
+      "120": {
+        "avail": 0.7661737600359992,
         "bands": [
           [
             "steal",
-            121
+            65
           ],
           [
             "right",
-            122
+            66
           ],
           [
             "doubt",
-            122
+            66
           ],
           [
             "warning",
-            123
+            67
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 115.66666666666669,
+        "edge": 25.672248583436378,
+        "exp_price": 48.0,
+        "fair": 20.931229989409704,
+        "flop": 0.24411326059547078,
+        "goes": 40.32775141656362,
+        "good": 66,
+        "last_owner": "Pontifex \u269c\ufe0f",
+        "last_phase": "bargains",
+        "last_price": 12.0,
+        "level": "steal",
+        "margin": 113.19667394144523,
+        "most": 262.0,
+        "name": "James Hill",
+        "note": null,
+        "odds": 0.77,
+        "phase": null,
+        "pid": "061vb",
+        "place": 56,
+        "points": 247.15282581806426,
+        "pos": "D",
+        "ppg": 8.701089136707127,
+        "pts": 7.148411617327985,
+        "rung": 40.32775141656362,
+        "step": 40.32775141656362,
+        "team": "BOU",
+        "told": null,
+        "top": 12.0,
+        "type": "middle",
+        "value": 72.9640764535371,
+        "walk_away": 21,
+        "worth": 66
+      },
+      "240": {
+        "avail": 0.679739795213278,
+        "bands": [
+          [
+            "steal",
+            19
+          ],
+          [
+            "right",
+            19
+          ],
+          [
+            "doubt",
+            20
+          ],
+          [
+            "warning",
+            21
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 570.9999999999999,
+        "edge": 17.052155163855772,
+        "exp_price": 1.0,
+        "fair": 1.0807346877690889,
+        "flop": 0.5958545866479501,
+        "goes": 1.9478448361442293,
+        "good": 19,
+        "last_owner": null,
+        "last_phase": null,
+        "last_price": null,
+        "level": "steal",
+        "margin": 10.67231085134032,
+        "most": 465.0,
+        "name": "Mikey Moore",
+        "note": null,
+        "odds": 0.45,
+        "phase": null,
+        "pid": "06lox",
+        "place": 201,
+        "points": 125.4904237316821,
+        "pos": "F",
+        "ppg": 4.785653310460678,
+        "pts": 2.7344283593719925,
+        "rung": 1.9478448361442293,
+        "step": 1.9478448361442293,
+        "team": "TOT",
+        "told": null,
+        "top": 0.0,
+        "type": "value",
+        "value": 28.490916903399114,
+        "walk_away": 1,
+        "worth": 19
+      },
+      "360": {
+        "avail": 0.6140651784939342,
+        "bands": [
+          [
+            "steal",
+            14
+          ],
+          [
+            "right",
+            14
+          ],
+          [
+            "doubt",
+            15
+          ],
+          [
+            "warning",
+            16
           ],
           [
             "risk",
@@ -2254,38 +1834,39 @@
           ]
         ],
         "club": 148.33333333333334,
-        "edge": -37.9,
-        "exp_price": 131.0,
-        "fair": 93.08517364948706,
-        "flop": 0.06345387840331258,
-        "goes": 140.17774130482636,
-        "good": 122,
-        "last_owner": "Building Contrect",
-        "last_price": 14.0,
-        "level": "risk",
-        "margin": 149.9504886065913,
-        "most": 262.0,
-        "name": "Maxim De Cuyper",
+        "edge": 12.85190844103814,
+        "exp_price": 1.0,
+        "fair": 1.0124517303384202,
+        "flop": 0.6823112305234451,
+        "goes": 1.1480915589618608,
+        "good": 14,
+        "last_owner": null,
+        "last_phase": null,
+        "last_price": null,
+        "level": "steal",
+        "margin": -16.493432894726197,
+        "most": 465.0,
+        "name": "Ibrahim Osman",
         "note": null,
-        "odds": 0.85,
-        "phase": "middle",
-        "pid": "06y9m",
-        "place": 22,
-        "points": 333.26207499300205,
-        "pos": "D",
-        "ppg": 12.62925382887093,
-        "pts": 10.740298019330712,
-        "rational": 122.3990460458484,
-        "room": -18.177741304826355,
-        "rung": 140.17774130482636,
-        "step": 140.17774130482636,
+        "odds": 0.36,
+        "phase": null,
+        "pid": "06mn1",
+        "place": 292,
+        "points": 86.86135644508214,
+        "pos": "F",
+        "ppg": 3.4479877992416483,
+        "pts": 1.8880355646296214,
+        "rung": 1.1480915589618608,
+        "step": 1.1480915589618608,
         "team": "BHA",
         "told": null,
-        "top": 34.0,
-        "value": 93.97923960441395,
-        "walk_away": 93
+        "top": 0.0,
+        "type": "value",
+        "value": 20.734557227789825,
+        "walk_away": 1,
+        "worth": 14
       },
-      "149": {
+      "480": {
         "avail": 0.8219918024386728,
         "bands": [
           [
@@ -2310,13 +1891,14 @@
           ]
         ],
         "club": 1337.0000000000002,
-        "edge": 77.7,
+        "edge": -406.70186964946504,
         "exp_price": 408.0,
         "fair": 485.70186964946504,
         "flop": 0.18325722961328517,
         "goes": 485.70186964946504,
         "good": 79,
         "last_owner": "TrustTheProcessFC",
+        "last_phase": "splurge",
         "last_price": 476.0,
         "level": "risk",
         "margin": 309.7104393473806,
@@ -2324,138 +1906,26 @@
         "name": "Bruno Fernandes",
         "note": null,
         "odds": 0.99,
-        "phase": "middle",
+        "phase": null,
         "pid": "05gcr",
         "place": 1,
         "points": 416.2134438406064,
         "pos": "M",
         "ppg": 12.988318397813053,
         "pts": 10.882078774895012,
-        "rational": 79.42559643836533,
-        "room": -406.70186964946504,
         "rung": 485.70186964946504,
         "step": 485.70186964946504,
         "team": "MUN",
         "told": null,
         "top": 476.0,
+        "type": "middle",
         "value": 200.3261949383389,
-        "walk_away": 486
-      },
-      "37": {
-        "avail": 0.6895626073691219,
-        "bands": [
-          [
-            "steal",
-            40
-          ],
-          [
-            "right",
-            40
-          ],
-          [
-            "doubt",
-            41
-          ],
-          [
-            "warning",
-            42
-          ],
-          [
-            "risk",
-            null
-          ]
-        ],
-        "club": 164.33333333333331,
-        "edge": 0.0,
-        "exp_price": 1.0,
-        "fair": 1.0336431378898738,
-        "flop": 0.41317416267276263,
-        "goes": 1.0611561209612468,
-        "good": 40,
-        "last_owner": null,
-        "last_price": null,
-        "level": "steal",
-        "margin": -0.12381253636966391,
-        "most": 501.0,
-        "name": "Tyrique George",
-        "note": null,
-        "odds": 0.41,
-        "phase": "value",
-        "pid": "06l4i",
-        "place": 339,
-        "points": 142.0330785178594,
-        "pos": "M",
-        "ppg": 5.806932368136079,
-        "pts": 4.431196069112595,
-        "rational": 40.59251319354412,
-        "room": 38.93884387903876,
-        "rung": 1.0611561209612468,
-        "step": 1.0611561209612468,
-        "team": "EVE",
-        "told": null,
-        "top": 0.0,
-        "value": 25.206006110249152,
-        "walk_away": 1
-      },
-      "74": {
-        "avail": 0.6547247975074307,
-        "bands": [
-          [
-            "steal",
-            34
-          ],
-          [
-            "right",
-            34
-          ],
-          [
-            "doubt",
-            35
-          ],
-          [
-            "warning",
-            36
-          ],
-          [
-            "risk",
-            null
-          ]
-        ],
-        "club": 10.333333333333336,
-        "edge": -6.7,
-        "exp_price": 8.0,
-        "fair": 1.2614425753650282,
-        "flop": 0.4551655648273259,
-        "goes": 3.27552680230356,
-        "good": 34,
-        "last_owner": null,
-        "last_price": null,
-        "level": "steal",
-        "margin": 27.695240425475266,
-        "most": 465.0,
-        "name": "Brandon Thomas-Asante",
-        "note": null,
-        "odds": 0.51,
-        "phase": "value",
-        "pid": "076db",
-        "place": 162,
-        "points": 137.92993244786697,
-        "pos": "F",
-        "ppg": 5.598598595031363,
-        "pts": 4.123370683356416,
-        "rational": 34.93320585831888,
-        "room": 30.72447319769644,
-        "rung": 3.27552680230356,
-        "step": 3.27552680230356,
-        "team": "COV",
-        "told": null,
-        "top": 0.0,
-        "value": 34.224318005567156,
-        "walk_away": 1
+        "walk_away": 486,
+        "worth": 79
       }
     },
-    "sum": 335966.53010691795,
-    "sum_of_sizes": 349192.61804896215
+    "sum": 829580.088407738,
+    "sum_of_sizes": 847431.2289672951
   },
   "replacement": {
     "D": 179,

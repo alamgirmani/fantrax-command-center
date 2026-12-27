@@ -32,9 +32,9 @@ held; each manager's leans; the form model's four weights.
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
 | 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.29, $1.30, $0.75 and $0.56 for a dollar, and $0.52 past them |
-| 2 | Epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
+| 2 | Type, epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
 | 3 | Epic is lost under so many Fantrax points a game in each of the last seasons | 10 in 2 | you, 2026-12-27: a missed week counts for nothing, so an injury alone does not cost it |
-| 4 | Middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |
+| 4 | Type, middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |
 | 4a | What a player is worth: games of a free player added to each season on file | 6 | you, 2026-12-27; tested: 3 and 10 did about the same, and without any it ranked bought players worse. Every older season counts: cut-offs by games, seasons or points told nothing more |
 | 4b | How firmly each thing known of a player is held back | 2 | tested: 0.5 to 200 hardly differ |
 | 5 | A steady starter | 7 points a week | picked |
@@ -52,8 +52,8 @@ held; each manager's leans; the form model's four weights.
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
 | 20b | How much "as if an auction started now" counts, for the 3 best left and fading below | 30% | tested: 30, 50, 70% and 3, 5, 8 players; the one that helped in both auctions |
 | 20c | The first auction (2024-25) is judged by the seasons before it, and counts like the others | all four; in full | you, 2026-12-27; tested: each auction unseen, a sale is missed by $18.33 on average, from $19.10 with hindsight at a quarter and dearer players after a star. The gain is all in 2024-25: the two later auctions together are missed by $17.62, from $17.36, and the latest, 2026-27, is told less well, by $16.52 from about $14.50 |
-| 20d | The room splurges, and every sale counts as the start of a new auction, until so much of its money is gone | 55% | you, 2026-12-27: the last $200 player went with 55 to 58% gone in all three auctions, after 32, 23 and 20 picks |
-| 20e | It chooses until so much is gone, and hunts for bargains after | 80% | you, 2026-12-27: a dollar gave back $0.61 from 75 to 80% and $1.89 from 80 to 85% |
+| 20d | Phase: the room splurges, and every sale counts as the start of a new auction, until so much of its money is gone | 55% | you, 2026-12-27: the last $200 player went with 55 to 58% gone in all three auctions, after 32, 23 and 20 picks |
+| 20e | Phase: it chooses until so much is gone, and hunts for bargains after | 80% | you, 2026-12-27: a dollar gave back $0.61 from 75 to 80% and $1.89 from 80 to 85% |
 | 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |

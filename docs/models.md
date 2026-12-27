@@ -107,10 +107,12 @@ it, as nobody could know more on its day (ADR 0019) [20c].
    starts the auction again for the three best left: 30% of their price is what they
    would cost if an auction began now with the money, places and players that remain [20b, 20d].
 
-**The room's phases:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
+**The room's phase:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
 dollar gave back $0.57, $0.66 and $3.12 in them.
 **Held:** each auction priced unseen, it misses by $17 to $20 a sale; the price set before the auction missed by $30.
 **To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
+**On the page:** no auction price stands without the phase it was paid in, or should be paid in: a small word beside it, or in its
+tooltip.
 
 ### What he is worth (worth)
 **Rule:** what a player should give next season above a free player of his position, learned from every pair of seasons since
@@ -156,6 +158,11 @@ changes no colour. That his record is thin or poor is noted where he costs more 
 
 Later prices are told for when the splurge ends, when the bargains start and for pick 120 [18]. They follow the room's money as it
 goes. A dash means that nobody as dear has been named so late.
+
+### His own record
+The share of the games he played in his latest three seasons on file, whether he is steady (section 2), how long he has gone without a
+game, and the chance that he gives no more than a free player. The files have no minutes, starts or injuries, so it says nothing
+about why he missed a game. It changes no cost, worth or colour.
 
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
