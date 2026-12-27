@@ -1,5 +1,5 @@
-"""Facts of past auctions the pages tell: the prices of each draft, what buys at each price gave, players new to the
-league, keepers, and what each player has gone for."""
+"""Facts of past auctions the pages tell: the prices of each draft, players new to the league, keepers, and every
+time each player was bought."""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -14,11 +14,11 @@ from kbp.analytics import (
     auction_grades,
     auction_worth,
 )
+from kbp.analytics.auction_given import Played
 from kbp.records import Row
 
+SEASONS: Final = 3  # a player's latest seasons whose games are told
 DEAREST: Final = 15  # players whose place in the running order is shown
-FIRST: Final = 30  # and the opening picks the cheap ones are counted in
-ZONES: Final = (1, 25, 60, 200, 260, 320)  # the prices, each up to the next, whose past buys are told together
 
 
 def ladders(drafts: Sequence[Row]) -> list[Row]:
@@ -34,30 +34,9 @@ def ladders(drafts: Sequence[Row]) -> list[Row]:
                 "bids": bids,
                 "curve": auction_going.ladder(bids),
                 "named": float(np.mean([d["pick"] for d in dear])),  # when the dearest came up, on average
-                "cheap": sum(d["bid"] <= auction_curves.DEAR for d in picks if d["pick"] <= FIRST),
             }
         )
     return [r for r in out if r["curve"]]
-
-
-def _gave(came: Sequence[float], low: int, high: float) -> Row:
-    return {
-        "from": low,
-        "to": None if high == float("inf") else high,
-        "n": len(came),
-        "star": float(np.mean([p >= auction_curves.STAR for p in came])),
-        "poor": float(np.mean([p < auction_grades.STEADY for p in came])),
-    }
-
-
-def zones(histories: Mapping[str, Sequence[Row]]) -> list[Row]:
-    """What past buys in each of ZONES gave: how many there were, and the shares that gave a star's season and less than
-    a steady starter's, missed weeks filled."""
-    buys = [(s["bid"], s["filled"]) for mine in histories.values() for s in mine if s["bid"] is not None]
-    held = [
-        ([p for bid, p in buys if a <= bid < b], a, b) for a, b in zip(ZONES, (*ZONES[1:], float("inf")), strict=True)
-    ]
-    return [_gave(*zone) for zone in held if zone[0]]
 
 
 def unknown(d: Row, histories: Mapping[str, Sequence[Row]]) -> bool:
@@ -68,28 +47,27 @@ def unknown(d: Row, histories: Mapping[str, Sequence[Row]]) -> bool:
 def _came_good(buys: Sequence[Row]) -> Row:
     return {
         "n": len(buys),
-        "beat": sum(b["over"] >= 0 for b in buys),
         "star": sum(b["filled"] >= auction_curves.STAR for b in buys),
         "steady": sum(b["filled"] >= auction_grades.STEADY for b in buys),
     }
 
 
 def _new_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
-    """Every buy of a player without a game in the league before: {bid, filled, over}, `over` against what his price
-    usually buys. The first draft is left out: nobody has a season before it."""
-    first, model = min(d["season"] for d in drafts), auction_grades.usual_buys(histories)
+    """Every buy of a player without a game in the league before: {bid, filled}. The first draft is left out: nobody has
+    a season before it."""
+    first = min(d["season"] for d in drafts)
     came = {(p, s["season"]): s["filled"] for p, mine in histories.items() for s in mine}
     new = [
         (d["bid"], came[key])
         for d in drafts
         if d["season"] > first and unknown(d, histories) and (key := (d["pid"], d["season"])) in came
     ]
-    return [{"bid": bid, "filled": gave, "over": gave - auction_curves.usually(model, bid)} for bid, gave in new]
+    return [{"bid": bid, "filled": gave} for bid, gave in new]
 
 
 def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> Row | None:
     """What players without a game in the league before went for in past drafts (the `middle` price, and the `low` and
-    `high` that half of them were between) and what they gave: in all, for up to CHEAP and for more. None without any.
+    `high` that half of them were between) and what they gave. None without any.
     They get no colour: no way of giving them one from so few buys held in both drafts it could be tried on."""
     buys = _new_buys(drafts, histories)
     if not buys:
@@ -101,8 +79,6 @@ def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
         "high": high,
         "most": max(b["bid"] for b in buys),
         **_came_good(buys),
-        "cheap": _came_good([b for b in buys if b["bid"] <= auction_curves.CHEAP]),
-        "dear": _came_good([b for b in buys if b["bid"] > auction_curves.CHEAP]),
     }
 
 
@@ -137,9 +113,31 @@ def keepers_bought(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]
     }
 
 
-def bought(drafts: Sequence[Row]) -> dict[str, list[Row]]:
-    """{pid: every price he has gone for}, the latest auction first, whether or not he then had a game."""
+def bought(
+    drafts: Sequence[Row],
+    colours: Mapping[str, Mapping[str, str]] | None = None,
+    histories: Mapping[str, Sequence[Row]] | None = None,
+) -> dict[str, list[Row]]:
+    """{pid: every time he was bought}, the latest auction first, whether or not he then had a game: what he went for,
+    the colour he had at that price as it could be known that day (`level`, None without a record) the points a week he
+    `gave`, missed weeks filled."""
+    came = {(p, s["season"]): s["filled"] for p, mine in (histories or {}).items() for s in mine}
     out: dict[str, list[Row]] = {}
     for d in sorted(drafts, key=lambda d: d["season"], reverse=True):
-        out.setdefault(d["pid"], []).append({"season": d["season"], "bid": d["bid"]})
+        season, pid = d["season"], d["pid"]
+        level, gave = (colours or {}).get(season, {}).get(pid), came.get((pid, season))
+        out.setdefault(pid, []).append(
+            {"season": season, "bid": d["bid"], "level": level, "gave": gave, "phase": d.get("phase")}
+        )
+    return out
+
+
+def games(played: Sequence[Played]) -> dict[str, list[Row]]:
+    """{pid: the share of the games he played in each season on file for him}, the latest first, SEASONS of them. The
+    files say how many games he had and not why he missed the others."""
+    out: dict[str, list[Row]] = {}
+    for season, players, weeks in reversed(played):
+        for pid, r in players.items():
+            if r["gp"] and len(mine := out.setdefault(pid, [])) < SEASONS:
+                mine.append({"season": season, "share": min(r["gp"] / weeks, 1.0)})
     return out

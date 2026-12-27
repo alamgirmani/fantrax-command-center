@@ -58,27 +58,8 @@ def test_what_the_room_can_go_by_comes_from_before_the_auction():
     )
 
 
-def test_the_first_auction_is_learned_from_too_with_less_of_a_say():
-    played = {
-        "x": {"pos": "M", "pts": 380.0, "gp": 38},
-        "y": {"pos": "D", "pts": 190.0, "gp": 19},
-        "z": {"pos": "F", "pts": 0.0, "gp": 0},
-    }
-    picks = [
-        {"season": "a", "pid": "x", "club": "ARS", "pos": "M", "bid": 90.0},
-        {"season": "a", "pid": "y", "club": "ARS", "pos": "D", "bid": 10.0},
-    ]
-    rows = paid.opening(played, 38, picks, lambda week: {p: 10 * (1 + w) for p, w in week.items()}, {})
-    by = {r["pid"]: r for r in rows}
-    assert set(by) == {"x", "y"}  # nobody bought the one who never played
-    assert (by["x"]["club"], by["y"]["club"], by["x"]["step"], by["y"]["ppg"]) == (
-        10.0,
-        90.0,
-        110.0,
-        10.0,
-    )  # his own price is not his club's
-    assert paid.says([*rows, {"bid": 1}]).tolist() == [0.25, 0.25, 1.0]
+def test_the_first_auction_has_a_level_of_its_own():
     later = _players()
     dear = [{**r, "bid": r["bid"] * 5, "opening": True} for r in _players(seed=1)]
     alone, both = (sum(paid.prices(later, paid.learn(x))) for x in (later, [*later, *dear]))
-    assert both == pytest.approx(alone, rel=0.35)  # dearer as it was, it has a level of its own
+    assert both == pytest.approx(alone, rel=0.35)

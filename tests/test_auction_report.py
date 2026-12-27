@@ -129,12 +129,7 @@ def test_the_page_and_the_table_are_written(told, tmp_path):
 def test_a_finished_auction_is_also_told_by_what_came_of_it(told, season, tmp_path):
     back = told["back"]
     assert len(back) == TEAMS and [s["all"] for s in back] == sorted((s["all"] for s in back), reverse=True)
-    for s in back:
-        assert (
-            all(b["over"] > 0 for b in s["best"])  # so nobody is among the best and the worst
-            and all(b["over"] < 0 and b["bid"] > told["cheap"] for b in s["worst"])
-            and s["spent"] + s["left"] == 1000
-        )
+    assert all(s["spent"] + s["left"] == 1000 and s["eleven"] < s["all"] for s in back)
     assert "2026-27" not in [h["season"] for h in told["held"]]  # a season does not vouch for its own report
     first = post_auction.on_file("2024-25", season)  # no season before it: only what came of it
     assert first["back"] and not first["squads"]

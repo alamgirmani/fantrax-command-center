@@ -1,35 +1,12 @@
-"""What the room has paid for that did not come back in points (kbp.analytics.auction_patterns)."""
+"""What moves a price and what moves the points (kbp.analytics.auction_patterns)."""
 
 import numpy as np
-import pytest
 
 from kbp.analytics import auction_patterns as ap
 
 
-def _buy(season="2030-31", pos="M", bid=100.0, share=0.9, over=0.0, **more):
-    return {"season": season, "pos": pos, "bid": bid, "share": share, "over": over, **more}
-
-
-def test_kinds_of_buys_are_counted_against_what_their_price_brings():
-    bought = [
-        *[_buy(pos="F", over=-1.0) for _ in range(9)],
-        _buy("2029-30", pos="F", over=2.0),
-        _buy(pos="F", bid=59.0, over=-9.0),  # not a dear one
-        _buy(share=0.4, over=-2.0),
-    ]
-    told = {g["key"]: g for g in ap.groups(bought)}
-    assert (told["forward"]["n"], told["forward"]["beat"]) == (10, 0.1)
-    assert told["forward"]["over"] == pytest.approx(-0.7)
-    assert told["forward"]["by"] == [{"season": "2030-31", "over": -1.0}, {"season": "2029-30", "over": 2.0}]
-    assert told["absent"]["n"] == 1 and told["absent"]["by"][1]["over"] is None and told["present"]["n"] == 10
-
-
-def test_a_poor_kind_of_buy_is_a_warning_but_not_for_one_who_beats_his_price_every_time():
-    told = ap.groups([*[_buy(pos="F", over=-1.0) for _ in range(9)], *[_buy(share=0.4, over=-1.0) for _ in range(3)]])
-    player = {"pos": "F", "bid": 200.0, "share": 0.3, "proven": False}
-    said = ap.warnings(told, {"a": player, "b": {**player, "proven": True}, "c": {**player, "bid": 20.0}})
-    # three buys are too few to speak of
-    assert said == {"a": ["forwards who cannot play in midfield, $60 or more: 0% of 9 past buys beat their price"]}
+def _buy(season="2030-31", bid=100.0, **more):
+    return {"season": season, "bid": bid, **more}
 
 
 def test_what_moves_the_price_and_not_the_points_is_told_apart():
@@ -45,18 +22,6 @@ def test_what_moves_the_price_and_not_the_points_is_told_apart():
     assert ap.moves([{**b, "older": None} for b in bought]) == []
 
 
-def test_a_kind_of_buy_is_poor_from_eight_buys_under_a_third():
-    def kind(n, beat):
-        return [{"key": "forward", "name": "Forwards", "n": n, "beat": beat}]
-
-    him = {"a": {"pos": "F", "bid": float(ap.DEAR), "share": 0.9, "proven": False}}
-    assert ap.warnings(kind(ap.FEW, 0.32), him) and not ap.warnings(kind(ap.FEW - 1, 0.32), him)
-    assert not ap.warnings(kind(ap.FEW, ap.POOR), him)
-    # what a price usually brings is enough to beat it, and half a season is not under half
-    [told] = [g for g in ap.groups([_buy(over=0.0, share=0.5), _buy(over=-0.1, share=0.5)]) if g["key"] == "present"]
-    assert (told["n"], told["beat"]) == (2, 0.5)
-
-
 def test_every_auction_is_levelled_by_its_own_average():
     seasons = np.array(["a", "a", "b", "b", "c"])
     assert ap._levelled([1.0, 3.0, 100.0, 300.0, 7.0], seasons).tolist() == [-1.0, 1.0, -1.0, 1.0, 0.0]
@@ -69,39 +34,5 @@ def test_a_week_missed_counts_as_a_free_players():
     from kbp.analytics.auction_given import Played
 
     played = Played("2030-31", {"a": {"pts": 200.0, "gp": 20.0, "pos": "M"}, "b": {"pts": 0.0, "gp": 0.0}}, 40)
-    assert ap._week(played, "a", 6.0) == (8.0, 0.5)  # ten a game in half of the weeks, six in the others
+    assert ap._week(played, "a", 6.0) == 8.0  # ten a game in half of the weeks, six in the others
     assert ap._week(played, "b", 6.0) is ap._week(played, "c", 6.0) is ap._week(None, "a", 6.0) is None
-
-
-def test_every_kind_of_dear_buy_starts_at_the_same_price():
-    for key, buy in (
-        ("forward", _buy(pos="F", bid=60.0)), ("midfielder", _buy(bid=60.0)),
-        ("absent", _buy(bid=60.0, share=0.49)), ("present", _buy(bid=60.0, share=0.5)),
-    ):  # fmt: skip
-        assert ap.GROUPS[key][1](buy) and not ap.GROUPS[key][1]({**buy, "bid": 59.0}), key
-
-
-def test_the_first_auction_is_judged_by_the_season_before_it():
-    from dataclasses import replace
-
-    from kbp.analytics import auction_base
-    from kbp.analytics.auction_given import Given, Played
-    from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, TEAMS
-
-    given = Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
-    first, lines = PAST[0]
-    without = auction_base.priced(given)
-    assert first not in without.days and auction_base.on_the_day(without, DRAFTS, first) is None
-    # the season before it: everybody who then played had given a point a game more
-    before = {p: {**v, "pts": v["pts"] + v["gp"]} for p, v in lines.items()}
-    base = auction_base.priced(replace(given, prelude=Played("2023-24", before, 38)))
-    day = auction_base.on_the_day(base, DRAFTS, first, 1000)
-    assert set(base.days) == {first, *without.before} and day is None  # one season before it teaches nothing
-    more = [Played("2022-23", before, 38), Played("2023-24", before, 38), *base.lines]
-    told = auction_base.priced(replace(given, prelude=Played("2023-24", before, 38), records=more))
-    day = auction_base.on_the_day(told, DRAFTS, first, 1000)
-    assert day.purse == 1000 and day.ladders and {r["grade"] for r in day.rows} == {"unproven"}
-    assert [r["rung"] for r in told.rows] == [r["rung"] for r in base.rows]  # the room does not know the older one
-    assert [r["rung"] for r in base.rows] == [r["rung"] for r in without.rows]  # no price moves for it
-    bought = ap.buys(base, replace(given, prelude=Played("2023-24", before, 38)))
-    assert {b["season"] for b in bought} == {d["season"] for d in DRAFTS} and ap.board(None, given)["groups"] == []

@@ -32,29 +32,12 @@ def as_paid(rows: Sequence[Row], model: Row | None) -> list[Row]:
     return [{**r, "rung": rung[r["pid"]], "place": place[r["pid"]]} for r in rows]
 
 
-def opening(lines: Sequence[Played], drafts: Sequence[Row], clubs: Clubs) -> list[Row]:
-    """The players of the first auction on file (auction_paid.opening); none without one."""
-    season, played, weeks = lines[0]
-    picks = auction_worth.drafted(drafts, season)
-    curve = auction_going.ladder([d["bid"] for d in picks])
-    if curve is None:
-        return []
-    return auction_paid.opening(
-        played, weeks, picks, lambda week: auction_going.rungs(auction_going.places(week), curve), clubs.get(season, {})
-    )
-
-
-def opening_sales(drafts: Sequence[Row], season: str, rows: Sequence[Row], model: Row | None) -> list[Row]:
-    """Its sales, to learn what the moment does from beside those of the later auctions."""
-    if not rows or model is None:
-        return []
-    return [{**m, "opening": True} for m in moments(drafts, season, as_paid(rows, model))]
-
-
-def by_others(stepped: Mapping[str, Sequence[Row]], opening: Sequence[Row]) -> dict[str, list[Row]]:
-    """Each past draft's players with the prices the managers would pay, learned from the other drafts only."""
+def by_others(stepped: Mapping[str, Sequence[Row]], first: Mapping[str | None, Sequence[Row]]) -> dict[str, list[Row]]:
+    """Each past draft's players with the prices the managers would pay, learned from the other drafts only. `first` has
+    the players of the first auction, by the draft they were placed without."""
     others = {
-        s: auction_paid.learn([*opening, *(r for q, rows in stepped.items() if q != s for r in rows)]) for s in stepped
+        s: auction_paid.learn([*first.get(s, []), *(r for q, rows in stepped.items() if q != s for r in rows)])
+        for s in stepped
     }
     return {s: as_paid(rows, others[s]) for s, rows in stepped.items()}
 

@@ -6,6 +6,44 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-27
+
+### Added
+- **A player's own past buys** (Draft Room): on the block, what he went for each time, the colour he had at that price and the points
+  a week he gave.
+- **Later prices at the turns of the auction** (Draft Room): when the splurge ends, when the bargains start and at pick 120, with the
+  pick to expect each at. They move with the room's money.
+- **An epic player's worth** beside "good at any price" (Auction, Draft Room, reports).
+- **The room's phase beside every auction price**: splurging, choosing or bargains, as it was when he was sold or should be when he
+  comes up (Auction, Draft Room, Managers, reports).
+- **Past auctions phase by phase** (Auction): average price, what a dollar gave back and the pick each phase ended at, in one table
+  in place of two by pick, with the phases as bands in the charts.
+- **A player's own record** (Draft Room): the share of games he played in his last three seasons, whether he is steady, and how long
+  he has been out.
+- **What kind of player he is** (Auction, Draft Room): epic, star, solid, anchor, fragile, comeback, regular, filler, keeper or
+  unknown, read from his own record and with what it means. It takes the place of epic, middle and value. Only epic is as before,
+  and only epic changes a colour.
+
+### Changed
+- **The first auction is learned from as it could be known on its day**, from the four seasons before it, and counts like the others
+  (ADR 0019). With each auction priced unseen, a sale is missed by $18.33 on average, from $19.10; the latest one by more than before.
+- **Each manager's buys are counted by their colour at the price paid** (Managers), no longer as low, fair and high cost. A thin or poor
+  record is noted where a player costs more than he is worth.
+- **The same names on both tabs** (Auction, Draft Room): cost, cost now, worth, edge, ladder and type. Phase is what the room
+  is doing.
+- **Both tabs show everybody**: the Auction tab every player with a record, the guide everybody on the league's list. A redraw after a
+  sale takes about as long as before.
+- **Grades go by points alone.** Proven and overpaid are gone.
+- **Name for you** lists whoever goes for no more than he is worth and you can pay, whom you need first. **Too dear now, good later**
+  takes the place of "Likely cheaper if you wait", and nobody is on both.
+
+### Removed
+- The rule that a star makes the next of his position dearer, the price-jump note, "Paying for last year", the warnings on kinds of
+  buys and "Past buys at this price".
+- "Paid on hope, and overlooked", the players named under "Why players cost what they did" (Auction).
+- What a price usually buys, and with it "Points for the money" (Auction), best and worst buys in past reports, and draft against
+  price (Managers). Dollars a point (Managers), and "What the money has bought, player by player" (Players).
+
 ## [0.11.1] - 2026-12-27
 
 ### Changed

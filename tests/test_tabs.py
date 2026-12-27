@@ -39,9 +39,8 @@ def test_every_tab_names_boards_that_exist_and_are_json(board_data):
 
 
 def test_thresholds_quoted_in_page_prose_are_the_ones_the_analytics_use(board_data):
-    from kbp.analytics import behaviour_board, efficiency, science
+    from kbp.analytics import behaviour_board, science
 
-    assert board_data["efficiency"]["rules"]["top_n"] == efficiency.TOP_N
     b = board_data["behaviour"]
     assert b["low_budget"] == behaviour_board.LOW_BUDGET and b["min_claims"] == science.MIN_CLAIMS
     assert b["hot_hand"]["threshold"] == science.HOT

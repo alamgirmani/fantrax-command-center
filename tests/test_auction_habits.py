@@ -40,7 +40,7 @@ def test_a_habit_that_returns_and_one_that_turns_round():
     assert m0["clubs"][0] == {"club": "C0", "drafts": 3, "players": 9} and m0["back"] == {"again": 2, "sold": 2}
     s1 = m0["drafts"]["s1"]
     assert (s1["n"], s1["top"], s1["spent"], s1["small"]) == (4, 0.98, 100.0, 1) and m0["path"] == "swings"
-    assert s1["stars"][0] == {"name": "Short", "bid": 90.0} and s1["stars"][1]["name"] == "In Full"
+    assert s1["stars"][0] == {"name": "Short", "bid": 90.0, "phase": None} and s1["stars"][1]["name"] == "In Full"
     assert b["auctions"]["s1"]["sold"] == 24 and ah.board([d for d in _drafts() if d["season"] == "s1"], {}) is None
 
 

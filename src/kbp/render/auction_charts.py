@@ -5,18 +5,16 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
-from kbp.analytics.auction_curves import price_at, usually
+from kbp.analytics.auction_curves import price_at
+from kbp.analytics.auction_stages import TAGS
 
 type Box = tuple[float, float, float, float]  # left, right, top, bottom of the plot inside its drawing
 
 FALL: Final[Box] = (40, 372, 12, 184)
-MAP: Final[Box] = (48, 884, 30, 480)
 LADDER: Final[Box] = (44, 740, 12, 250)
 MONEY_STEP: Final = 100  # dollars between grid lines
 POINT_STEP: Final = 3  # points a week between grid lines: two of them fall on the group limits
-TICKS: Final = (1, 5, 25, 75, 200, 500)
 PICKS: Final = (1, 30, 60, 90, 120, 150, 180)
-STEPS: Final = 60  # points the usual-return curve is drawn through
 
 
 def _across(v: float, high: float, box: Box) -> float:
@@ -28,11 +26,12 @@ def _up(v: float, high: float, box: Box) -> float:
 
 
 def _dot(b: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:
+    doing = f" ({TAGS[b['phase']]})" if b.get("phase") else ""
     tip = (
-        f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}, {b['manager']} paid ${b['bid']:.0f} for "
-        f"{b['points']:.1f} points a week; that price usually buys {b['points'] - b['over']:.1f}"
+        f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}{doing}, {b['manager']} paid ${b['bid']:.0f} for "
+        f"{b['points']:.1f} points a week"
     )
-    return {"x": x, "y": y, "level": b["group"].split("_")[1], "tip": tip}
+    return {"x": x, "y": y, "level": b["gave"], "tip": tip}
 
 
 def _top(values: Sequence[float], step: int) -> int:
@@ -75,14 +74,30 @@ def _panel(
     }
 
 
-def falls(board: Mapping[str, Any]) -> dict[str, Any]:
-    """By pick, on the same scales for every draft: what was paid, and the points a week it bought."""
+def _bands(stages: Sequence[Mapping[str, Any]], season: str, picks: int) -> list[dict[str, Any]]:
+    """Where each phase of an auction lies across its drawings: [{key, name, x, width}]."""
+    out, left = [], _across(1, picks, FALL)
+    for s in stages:
+        ended = s["by"].get(season, {}).get("ended")
+        if ended:
+            right = _across(ended, picks, FALL)
+            out.append({"key": s["key"], "name": s["name"], "x": left, "width": round(right - left, 1)})
+            left = right
+    return out
+
+
+def falls(board: Mapping[str, Any], stages: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """By pick, on the same scales for every draft: what was paid, and the points a week it bought, with a band for each
+    of the room's phases (`stages`, kbp.analytics.auction_stages)."""
     buys, picks = board["buys"], max(c["last"] for c in board["curves"])
     money, points = _top([b["bid"] for b in buys], MONEY_STEP), _top([b["points"] for b in buys], POINT_STEP)
     return {
         "money": _frame(picks, money, MONEY_STEP, "$"),
         "points": _frame(picks, points, POINT_STEP, ""),
-        "each": [_panel(c, buys, picks, money, points) for c in board["curves"]],
+        "each": [
+            {**_panel(c, buys, picks, money, points), "bands": _bands(stages, c["season"], picks)}
+            for c in board["curves"]
+        ],
     }
 
 
@@ -102,47 +117,3 @@ def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         for r in ladders
     ]
     return {"frame": _frame(longest, top, MONEY_STEP, "$", LADDER), "each": each}
-
-
-def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
-    """Every buy by what it cost (across, on a doubling scale so $3 and $300 both show) and the points a week it gave
-    (up), with the line of what each price usually buys."""
-    left, right, _, bottom = MAP
-    high, top = max(b["bid"] for b in board["buys"]) * 1.25, _top([b["points"] for b in board["buys"]], POINT_STEP)
-    span = math.log(high / 0.8)
-
-    def x(v: float) -> float:
-        return round(left + math.log(max(v, 1) / 0.8) / span * (right - left), 1)
-
-    def y(v: float) -> float:
-        return _up(v, top, MAP)
-
-    prices = [high ** (k / STEPS) for k in range(STEPS + 1)]
-    lines = {
-        "cheap": x(board["cheap"]),
-        "dear": x(board["dear"]),
-        "star": y(board["star"]),
-        "starter": y(board["starter"]),
-    }
-    return {
-        "box": MAP,
-        **lines,
-        "dots": [_dot(b, x(b["bid"]), y(b["points"])) for b in board["buys"]],
-        "columns": [{"x": x(t), "label": t} for t in TICKS if t < high],
-        "rows": [{"y": y(v), "label": v} for v in range(0, top + 1, POINT_STEP)],
-        "usual": _path([(x(p), y(usually(board["rate"], p))) for p in prices]),
-        "zones": _zones(board["groups"], (left, lines["cheap"], lines["dear"]), (MAP[2], lines["star"], bottom - 40)),
-    }
-
-
-def _zones(groups: Sequence[Mapping[str, Any]], across: Sequence[float], down: Sequence[float]) -> list[dict[str, Any]]:
-    """The name and count written in the corner of each group's part of the map."""
-    column, row = (
-        dict(zip(("low", "mid", "dear"), across, strict=True)),
-        dict(zip(("star", "fair", "poor"), down, strict=True)),
-    )
-    out = []
-    for g in groups:
-        cost, gave = g["key"].split("_")
-        out.append({"x": column[cost] + 8, "y": row[gave] + 17, "label": g["label"].split(", ")[1], "n": g["n"]})
-    return out

@@ -260,7 +260,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "fairvalue_efficiency",
         "tab_fairvalue_efficiency.html",
         ["@code/kbp/render/templates/*"],
-        ["player_forecast", "wire_board", "player_history", "efficiency"],
+        ["player_forecast", "wire_board", "player_history"],
     ),
     (
         "behaviour",
@@ -289,7 +289,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "draft_room",
         "tab_draft_room.html",
         ["@code/kbp/render/templates/*", "@code/kbp/render/design_system.css"],
-        ["projection", "auction_prices", "auction_sim", "auction_kept", "auction_reports"],
+        ["projection", "player_forecast", "auction_prices", "auction_sim", "auction_kept", "auction_reports"],
     ),
 ]
 

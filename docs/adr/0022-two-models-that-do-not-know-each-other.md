@@ -15,8 +15,8 @@ known of the players says what is rational.
 - **The worth** (`auction_value`) is learned from every pair of seasons on file, and never from a price. What a player should
   give above a free player, a failed season counting nothing, is his share of the money the room spends: his rational price.
 - **The ladder** (`auction_ladder`) sets a price against the rational one, past it in dollars by tier.
-- **Epic, middle and value** (`auction_phase`) say where a player belongs, not when he is named. Epic is the league manager's
-  rule, and epic players are never yellow or red.
+- **Epic, middle and value** (now `auction_type`; since 2026-12-27 the types come from his record alone, all but epic) say
+  where a player belongs, not when he is named. Epic is the league manager's rule, and epic players are never yellow or red.
 - **Every sale starts the auction again** for the best three left, in its first third only. Since 0.10.0 until 55% of the
   room's money is gone: see below.
 

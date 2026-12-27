@@ -1,9 +1,8 @@
-// The player guide: as many as there are places left to fill, the dearest first; a search or a position shows
-// everybody.
+// The player guide: everybody who is left, the dearest first and those without a record last.
 const show = { words: '', pos: '', colour: '' };
 const DASH = '&mdash;';
 
-// Everybody the search and the position leave, with what each should go for when he is likely to be named.
+// Everybody the search and the position leave, with what each should cost when he is likely to be named.
 function found() {
   const words = plain(show.words).split(' ').filter(Boolean);
   const turns = coming();
@@ -14,7 +13,7 @@ function found() {
   const told = p => {
     const v = priced(p.id);
     const now = v ? likelyPrice(p, turns[p.id]) : 0;
-    return { p, v, now, key: v ? level(v, now) : 'new' };
+    return { p, v, now, key: v ? level(v, now) : 'new', phase: v && comesUp(p, turns[p.id]) };
   };
   const week = x => (x.v ? gives(x.p) : 0);
   return free()
@@ -22,39 +21,31 @@ function found() {
     .map(told)
     .sort((a, b) => b.now - a.now || week(b) - week(a) || a.p.player.localeCompare(b.p.player));
 }
-// The likeliest to be sold, as many as there are places, and the unknown behind their own button.
-function likeliest(all) {
-  const unknown = show.colour === 'new' ? all.filter(x => !x.v) : [];
-  return [...all.filter(x => x.v).slice(0, seatsLeft()), ...unknown];
-}
-
 function chip(on, data, name) {
   return `<button type="button" class="chip-btn${only(on, ' on')}" ${data} aria-pressed="${on}">${name}</button>`;
 }
-function drawChips(all, shown, narrowed) {
+function drawChips(all) {
   const lines = [['', 'All'], ...LINES.map(q => [q, q])];
   const colours = [['', 'All'], ...PLAN.order.map(key => [key, badge(key)]), ['new', badge('note', 'Unknown')]];
-  const count = key => {
-    if (key === 'new') return all.filter(x => !x.v).length;
-    return shown.filter(x => (key ? x.key === key : narrowed || x.v)).length;
-  };
+  const count = key => (key ? all.filter(x => x.key === key).length : all.length);
   el('positions').innerHTML = html(lines, ([q, name]) => chip(show.pos === q, `data-pos="${q}"`, name));
   el('colours').innerHTML = html(colours, ([key, name]) =>
     chip(show.colour === key, `data-colour="${key}"`, `${name} ${count(key)}`),
   );
 }
 
-// [heading, the cell of a player]; a heading with # is a column of numbers.
+// [heading, the cell of a player, a note under the heading]; a heading with # is a column of numbers.
 function columns() {
-  const later = PLAN.picks.filter(n => n > picks());
-  const toKnow = x => [everyTime(x.v, x.now), ...x.v.avoid, ...x.v.check].filter(Boolean).join('; ');
+  const toKnow = x =>
+    [everyTime(x.v, x.now), outNow(x.v), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
-    ['Phase', x => phaseOf(x.v)],
-    ['#Likeliest', x => pill(x.v, x.now)],
-    ['#Now', x => pill(x.v, goingPrice(x.p))],
+    ['Type', x => typeOf(x.v)],
+    ['#Cost', x => pill(x.v, x.now) + doing(x.phase)],
+    ['#Cost now', x => pill(x.v, goingPrice(x.p)), phaseAt(gone()).tag],
     ['#Went for', x => went(x.p.id) || DASH],
-    ...later.map(n => [`#Pick ${n}`, x => pill(x.v, namedAt(x.p, n))]),
-    ['Worth up to', x => ladder(x.v, x.now)],
+    ...ahead().map(([name, n]) => [`#${name}`, x => pill(x.v, namedAt(x.p, n)), n === PLAN.late ? '' : `pick ${n}`]),
+    ['#Worth', x => `<b>${usd(worthOf(x.v))}</b>`],
+    ['Ladder', x => ladder(x.v, x.now)],
     ['#Points a week', x => gives(x.p).toFixed(1)],
     ['#Flop risk', x => share(x.v.flop)],
     ['Grade', x => gradeOf(x.v)],
@@ -64,7 +55,7 @@ function columns() {
 }
 function unknownCells(x, heads) {
   const range = only(newRange, `<span class="meta">if bought</span> ${newRange}`) || DASH;
-  const told = [DASH, range, DASH, went(x.p.id) || DASH];
+  const told = [typeOf(), range, DASH, went(x.p.id) || DASH];
   return [...told, ...Array(heads.length - told.length - 1).fill(DASH), NO_RECORD];
 }
 function guideRow(x, cols) {
@@ -84,8 +75,9 @@ function guideRow(x, cols) {
 function guideTable(rows) {
   if (!rows.length) return '<p class="meta">Nobody like that is left.</p>';
   const cols = columns();
-  const heads = html(['', 'Player', ...cols.map(([head]) => head)], h => {
-    return `<th data-head="${h}"${only(h[0] === '#', ' class="num"')}>${h.replace('#', '')}</th>`;
+  const heads = html([[''], ['Player'], ...cols], ([h, , note]) => {
+    const under = only(note, `<br><span class="meta">${note}</span>`);
+    return `<th data-head="${h}"${only(h[0] === '#', ' class="num"')}>${h.replace('#', '')}${under}</th>`;
   });
   const body = html(rows, x => guideRow(x, cols));
   return `<table class="data-table"><thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table>`;
@@ -102,8 +94,6 @@ function replaceList(list, content) {
 }
 function drawGuide() {
   const all = found();
-  const narrowed = Boolean(plain(show.words).trim() || show.pos);
-  const shown = narrowed ? all : likeliest(all);
-  drawChips(all, shown, narrowed);
-  replaceList(el('browseList'), guideTable(shown.filter(x => !show.colour || x.key === show.colour)));
+  drawChips(all);
+  replaceList(el('browseList'), guideTable(all.filter(x => !show.colour || x.key === show.colour)));
 }

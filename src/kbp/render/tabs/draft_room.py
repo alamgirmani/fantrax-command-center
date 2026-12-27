@@ -5,18 +5,16 @@ boards' numbers are copied in."""
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from kbp.analytics import auction_grades, auction_ladder, auction_phase, auction_report
+from kbp.analytics import auction_grades, auction_ladder, auction_report, auction_type
 from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
 
-PICKS = (10, 60, 120)  # the later picks the guide gives prices for
+LATE = 120  # the pick the guide gives prices for beside the turns of the auction (auction_stages)
 GRADES = {  # the colour of each grade and what it says
-    "proven": ("steal", "beat his price every time he was bought, by a lot"),
     "steady": ("right", f"{auction_grades.STEADY:.0f} points a week or more in every full season"),
     "fair": ("doubt", f"{auction_grades.FAIR} points a week or more on average"),
     "below": ("warning", f"under {auction_grades.FAIR} points a week on average"),
-    "overpaid": ("risk", "mostly gave less than his price buys"),
     "unproven": ("note", f"fewer than {auction_grades.SEASONS} full seasons in the league"),
 }
 
@@ -28,14 +26,23 @@ def _told(mine: Sequence[Mapping[str, Any]], seasons: Sequence[str]) -> list[tup
     return [(s, gave.get(s)) for s in seasons if gave and s >= min(gave)]
 
 
-def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[str, Any]:
-    """What the coach works from: every player's prices, ladder, grade and warnings, and what moves each rival."""
+def _steady(forecast: Mapping[str, Any] | None) -> set[str]:
+    return {r["pid"] for r in forecast["players"] if "steady" in r["labels"]} if forecast else set()
+
+
+def coach_for(
+    prices: Mapping[str, Any], sim: Mapping[str, Any] | None, forecast: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    """What the coach works from: every player's prices, ladder, grade and warnings, what moves each rival, and who is
+    called steady on the Players tab (`forecast`)."""
+    steady = _steady(forecast)
     told, grades = prices["coach"], prices["grades"]
     seasons = sorted({s["season"] for g in grades["players"].values() for s in g["seasons"]}, reverse=True)
     graded = {
         pid: {
             **p,
-            **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")},
+            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "out", "bands", "career")},
+            "steady": pid in steady,
             "seasons": _told(g["seasons"], seasons),
             "paid": [b["bid"] for b in told["bought"].get(pid, [])],
         }
@@ -48,8 +55,9 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
         "players": graded,
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
-        "picks": PICKS,
-        "phases": auction_phase.PHASES,
+        "late": LATE,
+        "types": auction_type.TYPES,
+        "type_says": auction_type.says(),
         "grades": GRADES,
         "rivals": sim["rivals"] if sim else None,
     }
@@ -83,7 +91,10 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     projection, prices = boards.get("projection"), boards.get("auction_prices")
     page = None
     if projection and prices and prices["grades"]:
-        coach = {**coach_for(prices, boards.get("auction_sim")), "kept": boards.get("auction_kept")}
+        coach = {
+            **coach_for(prices, boards.get("auction_sim"), boards.get("player_forecast")),
+            "kept": boards.get("auction_kept"),
+        }
         page = simulator(
             coach,
             pool(projection["players"]),
@@ -94,7 +105,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         p=projection,
         ap=prices,
         levels=auction_ladder.LEVELS,
-        phases=auction_phase.PHASES,
+        types=auction_type.TYPES,
         rules=auction_ladder.rules(),
         simulator=page,
     )

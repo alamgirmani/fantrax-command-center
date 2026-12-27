@@ -14,6 +14,7 @@ from typing import Final
 
 import numpy as np
 
+from kbp.analytics import auction_stages
 from kbp.analytics.auction_room import club
 from kbp.records import Row
 
@@ -34,7 +35,9 @@ def _squad(picks: Sequence[Row], names: Mapping[str, str]) -> Row:
         "top": sum(bids[:TOP]) / sum(bids),
         "spent": sum(bids),
         "small": sum(b <= SMALL for b in bids),
-        "stars": [{"name": names.get(p["pid"], p["name"]), "bid": p["bid"]} for p in dear[:TOP]],
+        "stars": [
+            {"name": names.get(p["pid"], p["name"]), "bid": p["bid"], "phase": p.get("phase")} for p in dear[:TOP]
+        ],
     }
 
 
@@ -127,10 +130,13 @@ def _bought_back(
 
 
 def _season(picks: Sequence[Row]) -> Row:
-    """What an auction looked like as a whole."""
-    bids = [p["bid"] for p in sorted(picks, key=lambda p: p["pick"])]
-    third = sum(bids[: len(bids) // 3]) / sum(bids)
-    return {"sold": len(bids), "early": third, "least": sum(b <= 1 for b in bids) / len(bids)}
+    """What an auction looked like as a whole: how many players it sold, in each phase, and the share for $1."""
+    bids, sold = [p["bid"] for p in picks], Counter(p.get("phase") for p in picks)
+    return {
+        "sold": len(bids),
+        "phases": {key: sold[key] for key in auction_stages.TAGS},
+        "least": sum(b <= 1 for b in bids) / len(bids),
+    }
 
 
 def _manager(m: str, squads: Mapping[str, Mapping[str, Sequence[Row]]], names: Mapping[str, str]) -> Row:

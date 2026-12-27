@@ -685,3 +685,10 @@ td[style^="--dn"] {
   color: var(--text-muted);
   font-size: 11px;
 }
+
+/* What the room was doing when a price was paid, or should be paid (kbp.analytics.auction_stages). */
+.room-phase {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 400;
+}

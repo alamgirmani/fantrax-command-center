@@ -97,8 +97,9 @@ a set bar [55 to 57]; with so many checks, one or two will still be luck.
 
 Two models, and neither knows the other (ADR 0022). The room says what a player will cost; his worth says what he should.
 
-### What the room will pay
-Learned from the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).
+### What the room will pay (cost)
+Learned from the three auctions and the seasons since the first of them. That one, 2024-25, is judged by the four seasons before
+it, as nobody could know more on its day (ADR 0019) [20c].
 1. **What it pays for players like him:** his place among last auction's prices, what the league spends on his club, the most
    ever paid for him, last season's points, and his position.
 2. **The moment:** cheaper the later he is named, and cheaper the fewer rivals can pay. How many better players are still to come
@@ -106,12 +107,14 @@ Learned from the three auctions and the seasons from 2023-24 on, nothing older (
    starts the auction again for the three best left: 30% of their price is what they
    would cost if an auction began now with the money, places and players that remain [20b, 20d].
 
-**The room's stages:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
+**The room's phase:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
 dollar gave back $0.57, $0.66 and $3.12 in them.
-**Held:** misses by $14 to $21 a sale; the price set before the auction missed by $30.
+**Held:** each auction priced unseen, it misses by $17 to $20 a sale; the price set before the auction missed by $30.
 **To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
+**On the page:** no auction price stands without the phase it was paid in, or should be paid in: a small word beside it, or in its
+tooltip.
 
-### What he is worth
+### What he is worth (worth)
 **Rule:** what a player should give next season above a free player of his position, learned from every pair of seasons since
 2020-21: his last season (points a game, share of weeks, luck), all those before it, and his position [4a, 4b]. A season that
 fails counts nothing, since he is dropped. His **rational price** is his share, by that, of the money the room spends.
@@ -125,28 +128,52 @@ half past it, in dollars of his price tier [1].
 
 | Colour at the price paid | Buys | Back for a dollar | No better than a free player |
 |---|---|---|---|
-| Steal | 208 | $5.07 | 49% |
-| Right price | 107 | $1.36 | 36% |
+| Steal | 210 | $5.29 | 49% |
+| Right price | 107 | $1.30 | 36% |
 | Small doubt | 58 | $0.75 | 34% |
 | Warning | 49 | $0.56 | 35% |
 | At your risk | 35 | $0.52 | 11% |
 
-**To confirm:** stars are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
+**To confirm:** the dearest are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
 three seasons is red at any price [16a].
 
-### Epic, middle, value
-Where a player belongs, whenever he is named.
-- **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last
-  two seasons [3]. Never yellow or red.
-- **Middle:** the rest of the 60 the room should pay most for [4]. Most money is lost here: 40% of buys at $26 to $75 gave no more
-  than a free player, but only 29% of those bought within their worth.
-- **Value:** everybody else, where the bargains are.
+### Type
+What his own record looks like, whatever he costs and whenever he is named. The first that fits [4, 4c to 4g]; last season is the
+one before the auction.
 
-**Held:** after two auctions, two of three epic players gave 10 a week again; after one, three of six.
+| Type | What it says |
+|---|---|
+| Keeper | a goalkeeper |
+| Epic | over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last two seasons [3]. Never yellow or red |
+| Unknown | under 5 games on file |
+| Comeback, Filler | hardly played last season: Comeback if his games before gave 7 or more, else Filler |
+| Fragile | 7 a game or more last season, in under 60% of the weeks |
+| Star | 10 or more |
+| Anchor | 7 to 10, half of it or more from defending |
+| Solid | 7 to 10 |
+| Comeback | under 7, but once gave 9 or more over a season of 8 games |
+| Regular, Filler | 5.5 to 7, or under it |
+
+No price goes into a type but Epic's, and only Epic changes a colour.
+**Held:** a type says nothing of his next season that his worth does not, so it is there to know him by. After two auctions, two of
+three epic players gave 10 a week again; after one, three of six.
 
 ### Grade
-Proven, steady, fair, below, overpaid or unproven, from points and prices over the auction seasons [5 to 10]. It is shown and
-changes no colour.
+Steady, fair, below or unproven, from points alone over the auction seasons, whatever he cost [5, 6, 9 to 11]. It is shown and
+changes no colour. That his record is thin or poor is noted where he costs more than he is worth.
+
+### What the coach suggests
+- **Name for you:** goes for no more than he is worth now, and you can pay it. The positions you need first, then points a week [N1].
+- **Too dear now, good later:** over his worth now, and within it once the bargains start (80% of the money gone) [N3].
+- **Name against them:** over his worth, and two rivals or more can pay it [N2].
+
+Later prices are told for when the splurge ends, when the bargains start and for pick 120 [18]. They follow the room's money as it
+goes. A dash means that nobody as dear has been named so late.
+
+### His own record
+The share of the games he played in his latest three seasons on file, whether he is steady (section 2), how long he has gone without a
+game, and the chance that he gives no more than a free player. The files have no minutes, starts or injuries, so it says nothing
+about why he missed a game. It changes no cost, worth or colour.
 
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction

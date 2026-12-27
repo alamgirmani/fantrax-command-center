@@ -12,62 +12,62 @@ $130$131+ Right price
 Nothing sold yet.
 -- Bruno Miguel Borges Fernandes, 984 typed
 0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 0% of its money gone: $56 left for each place.
-$130$131+ Right price within what he is good for
+$130$131+ Right price within his worth
 Nothing sold yet.
 -- sold to Feviquick 11
 0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 0% of its money gone: $56 left for each place.
 Not recorded. Feviquick 11 can pay $983 at most, with $1 for every other place. Check the price and the winner.
-$130$131+ Right price within what he is good for
+$130$131+ Right price within his worth
 Nothing sold yet.
 -- Bruno Miguel Borges Fernandes, 983 typed
 0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 0% of its money gone: $56 left for each place.
-$130$131+ Right price within what he is good for
+$130$131+ Right price within his worth
 Nothing sold yet.
 -- sold to Feviquick 11
-1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$530 against the going price, $50 left for each place.
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$533 against cost, $50 left for each place.
 Bruno Fernandes to Feviquick 11 for $983. They can now pay $1 at most.
-#1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+#1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- Erling Haaland, 2 typed
-1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$530 against the going price, $50 left for each place.
-$105$106+ Steal within what he is good for
-#1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$533 against cost, $50 left for each place.
+$105$106+ Steal within his worth
+#1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- sold to Feviquick 11
-1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$530 against the going price, $50 left for each place.
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$533 against cost, $50 left for each place.
 Not recorded. Feviquick 11 can pay $1 at most, with $1 for every other place. Check the price and the winner.
-$105$106+ Steal within what he is good for
-#1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+$105$106+ Steal within his worth
+#1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- Erling Haaland, 5 typed
-1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$530 against the going price, $50 left for each place.
-$105$106+ Steal within what he is good for
-#1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 10% of its money gone: +$533 against cost, $50 left for each place.
+$105$106+ Steal within his worth
+#1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- sold to Emperors United
-2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$122 against the going price, $51 left for each place.
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$148 against cost, $51 left for each place.
 Erling Haaland to you for $5.
-#2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+#2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- Bukayo Saka, 900 typed
-2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$122 against the going price, $51 left for each place.
-$50$51+ Right price within what he is good for
-#2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$148 against cost, $51 left for each place.
+$50$51+ Right price within his worth
+#2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- sold to Emperors United
-3 of 180 sold. You: $95, 16 places, up to $80 for one player. The room is splurging, 19% of its money gone: +$612 against the going price, $46 left for each place.
+3 of 180 sold. You: $95, 16 places, up to $80 for one player. The room is splurging, 19% of its money gone: +$681 against cost, $46 left for each place.
 Bukayo Saka to you for $900.
-#3 B. Saka to you, $900 (going for $410, good at any price) #2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+#3 B. Saka to you, $900 splurging (cost $368, good at any price, worth $92) #2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- the last sale undone
-2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$122 against the going price, $51 left for each place.
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$148 against cost, $51 left for each place.
 $50$51+ Right price
-#2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+#2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- nobody on the block
-2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$122 against the going price, $51 left for each place.
-#2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$148 against cost, $51 left for each place.
+#2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- Bukayo Saka, 1 typed
-2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$122 against the going price, $56 left for each place.
-$50$51+ Steal within what he is good for
-#2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$148 against cost, $56 left for each place.
+$50$51+ Steal within his worth
+#2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- sold to Feviquick 11
-2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$122 against the going price, $56 left for each place.
+2 of 180 sold. You: $995, 17 places, up to $979 for one player. The room is splurging, 10% of its money gone: +$148 against cost, $56 left for each place.
 Not recorded. Feviquick 11 already has 18 players. Check the winner.
-$50$51+ Steal within what he is good for
-#2 E. Haaland to you, $5 (going for $413, good at any price) #1 B. Fernandes to Feviquick 11, $983 (going for $453, good at any price)
+$50$51+ Steal within his worth
+#2 E. Haaland to you, $5 splurging (cost $390, good at any price, worth $148) #1 B. Fernandes to Feviquick 11, $983 splurging (cost $450, good at any price, worth $172)
 -- begun again
 0 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 0% of its money gone: $56 left for each place.
 Nothing sold yet.

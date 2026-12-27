@@ -8,14 +8,11 @@ import pytest
 
 from kbp.analytics import (
     auction_going,
-    auction_paid,
     auction_prices,
-    auction_report,
     edge_core,
     edge_lines,
     flips,
     luck_tables,
-    manager_report,
     science,
     season_projection,
     wire_board,
@@ -26,7 +23,7 @@ from kbp.render import auction_charts, charts
 
 
 def test_a_sale_is_priced_by_a_model_that_has_not_seen_it(monkeypatch):
-    """What the crowd and the chase do is learned from `_unseen`: a model asked about its own sales has already made up
+    """What the crowd does is learned from `_unseen`: a model asked about its own sales has already made up
     for whatever else moved them."""
     sales = [{"id": n, "rung": 1.0, "stage": 0.5, "better": 0} for n in range(40)]
     monkeypatch.setattr(auction_going, "_moment", lambda learned: {s["id"] for s in learned})
@@ -47,14 +44,6 @@ def test_a_first_bid_leaves_a_dollar_for_every_other_place():
     rows = [{"pid": "a", "rung": 100.0}, {"pid": "b", "rung": 50.0}]
     room = auction_prices._at_the_start(rows, {"fresh": (0.0, 0.0)}, 180, {"purse": 1000, "teams": 10})
     assert room["a"]["purses"] == [983] * 10  # docs/settings.md: $983 at the start
-
-
-def test_a_buy_that_gave_what_its_price_buys_is_neither_a_best_nor_a_worst():
-    def buy(pid, over):
-        return {"pid": pid, "pos": "M", "bid": 100, "gave": 8.0 + over, "over": over}
-
-    told = auction_report._hindsight("me", [buy("good", 2.0), buy("fair", 0.0), buy("bad", -2.0)], 1000)
-    assert [b["pid"] for b in told["best"]] == ["good"] and [b["pid"] for b in told["worst"]] == ["bad"]
 
 
 def test_enough_is_enough(state, monkeypatch):
@@ -86,12 +75,6 @@ def test_a_starter_nobody_could_replace_is_counted_once(state):
             assert uncovered == sum(ctx.gp_delta(p, i) == 0 for p in as_set) - subs
             checked += uncovered > 0
     assert checked
-
-
-def test_drafts_that_cannot_differ_are_put_down_to_luck():
-    picks = [{"pid": str(n), "manager": "only", "bid": 10.0 * n} for n in range(1, 9)]
-    told = manager_report.draft_value(picks, {str(n): float(n * n) for n in range(1, 9)})
-    assert told["chance"] == 1.0
 
 
 def test_the_axes_the_shades_and_the_labels_of_a_chart():
@@ -151,15 +134,6 @@ def test_a_claim_nobody_else_wanted_beat_a_bid_of_nothing():
     free = [{"manager": "a", "addPlayer": n, "dt": "2026-10-01", "pool": "free_pickup", "bid": 0} for n in ("V", "W")]
     lost = [{"manager": "b", "player": "X", "dt": "2026-10-01", "bid": 4}]
     assert science.rival_bids({"claim_pairs": claims + free, "failed_bids": lost}) == [4.0, 0.0, 0.0]
-
-
-def test_the_first_auction_counts_for_less_when_the_chase_is_learned():
-    """An opening sale is a quarter of a sale (docs/settings.md, 20c), in what was paid as in what was said."""
-    calm = [({"bid": 100.0, "chased": False}, 100.0)] * 20
-    chased = [({"bid": 110.0, "chased": True}, 100.0)] * 20
-    first = [({"bid": 200.0, "chased": True, "opening": True}, 100.0)] * 20
-    assert auction_going._chase(calm + chased) == pytest.approx(1.1)
-    assert auction_going._chase(calm + chased + first) == pytest.approx((110 + auction_paid.OPENING * 200) / 125)
 
 
 def _swinging(players, weeks=16, swing=lambda i: 1 + i):

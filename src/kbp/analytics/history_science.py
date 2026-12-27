@@ -148,14 +148,3 @@ def traits(state: SeasonState, lg: League) -> Row:
 
 
 # ---- the auction -------------------------------------------------------------------------------
-
-
-def season_points(state: SeasonState) -> dict[str, dict[str, float]]:
-    """{season: {pid: season points}}: the past seasons' final totals and this season's total so far."""
-    out = {}
-    for s, code in loaders.past_seasons().items():
-        if (past := loaders.load_season_fpts(code)) is not None:
-            out[s] = past
-    latest = state["player_weeks"][-1]["stats"] if state["player_weeks"] else {}
-    out[CURRENT] = {pid: float(st["FPts"]) for pid, st in latest.items()}
-    return out

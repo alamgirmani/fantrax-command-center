@@ -65,10 +65,10 @@ works out what all auction boards rest on (`Base`), from these parts:
 | `auction_paid`, `auction_sales` | what these managers would pay for him |
 | `auction_going` | how prices move as the auction goes on |
 | `auction_value` | what a player should give and what that is worth, from no price |
-| `auction_phase` | whether he is epic, middle or value |
+| `auction_type` | what kind of player his record makes him: epic, star, solid and so on |
 | `auction_stages` | what the room is doing as its money goes: splurging, choosing, hunting for bargains |
 | `auction_ladder`, `auction_grades` | the colour he has at each price, and his record |
-| `auction_patterns`, `auction_why` | what past prices went by, and what never came back in points |
+| `auction_patterns`, `auction_why` | what past prices went by, and what moved the points |
 
 `auction_prices` is the price board, `auction_sim` the simulated auction, `auction_report` the report on a finished one. The
 draft-day simulator repeats part of `auction_going` and `auction_ladder` in the browser; a test holds the two together
