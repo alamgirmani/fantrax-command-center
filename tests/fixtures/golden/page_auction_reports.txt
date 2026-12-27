@@ -10,15 +10,145 @@ Reset auction
 Player guide
 Live coach
 Last sales
+The squads side by side
+180 players for $9,626, -$97 against what they were going for. Nothing from the season itself is used: prices and points come from the seasons before it and from how the other auctions went. All is every player a squad bought, eleven its best keeper and ten outfielders: the range eight seasons in ten should fall in, in points a week, and the chance of being among the league's best 3.
+| Manager | All: range | Best 3 | The best | Eleven: range | Best 3 | The best | Players | Spent | Left for
+waivers | Against the
+going price | Past their
+limits by | On the three
+dearest | No
+... 10 more rows
+| Emperors United | 108–126 | 12% | 3% | 72–86 | 3% | 0% | 18 | $850 | $150 | +$234 | $537 (12) | 46% | 1
+Too close to call: 8 of 10 have more than a 1 in 20 chance of the best squad. One squad's luck is larger than the gaps between them, so these are chances and not places.
+How such reports held for the other auctions: in 2025-26, 7 of 10 squads landed in their range and 8 of 10 elevens, and the order matched 0.92 for squads and 0.81 for elevens; in 2026-27, 7 of 10 squads landed in their range and 7 of 10 elevens, and the order matched 0.49 for squads and -0.35 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
+one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one; about an even bet; a little less than even, or more than he need cost; the odds are against you, or he need not cost that much; far too much for him, or not worth a place at any price. no record of him. An outline marks the best eleven; point at a player for the numbers.
 What came of it
-What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. There is no season on file before this auction, so nothing can be said about what was known on its day.
-| Manager | Players | Spent | All gave | Best eleven
+What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. The range is what could be said on auction day.
+| Manager | Players | Spent | All gave | Range told | Best eleven
 gave | Best buys, points a week | Worst buys, points a week
-| Pontifex ⚜️ | 18 | $986 | 135 | 95 | Bryan Mbeumo $36 (15.0), Matheus Santos Carneiro Da Cunha $40 (12.6), Antoine Semenyo $14 (10.3) | Joshua Zirkzee $54 (3.8), Luke Shaw $55 (4.8), Andrew Robertson $59 (5.3)
-| Masters xi | 18 | $1000 | 133 | 95 | Alexander Isak $160 (12.5), Cole Palmer $320 (14.3), Rayan Ait-Nouri $1 (9.8) | Kai Havertz $220 (7.7), Riccardo Calafiori $29 (5.3)
-| nasheelimuniya | 18 | $999 | 131 | 92 | Jarrod Bowen $123 (10.9), Kaoru Mitoma $56 (9.3), James Tarkowski $26 (8.2) | John McGinn $46 (4.5), Pedro Lomba Neto $86 (6.9)
+| Pontifex ⚜️ | 18 | $986 | 135 | 112–132 | 95 | Bryan Mbeumo $36 (15.0), Matheus Santos Carneiro Da Cunha $40 (12.6), Antoine Semenyo $14 (10.3) | Joshua Zirkzee $54 (3.8), Luke Shaw $55 (4.8), Andrew Robertson $59 (5.3)
+| Masters xi | 18 | $1000 | 133 | 111–132 | 95 | Alexander Isak $160 (12.5), Cole Palmer $320 (14.3), Rayan Ait-Nouri $1 (9.8) | Kai Havertz $220 (7.7), Riccardo Calafiori $29 (5.3)
+| nasheelimuniya | 18 | $999 | 131 | 117–136 | 92 | Jarrod Bowen $123 (10.9), Kaoru Mitoma $56 (9.3), James Tarkowski $26 (8.2) | John McGinn $46 (4.5), Pedro Lomba Neto $86 (6.9)
 ... 6 more rows
-| Emperors United | 18 | $850 | 103 | 70 | Amad Diallo $56 (10.0), Jose Diogo Dalot Teixeira $53 (7.9), Alisson Ramses Becker $35 (7.3) | Rasmus Hojlund $127 (3.9), Kyle Walker $44 (3.6), Lucas Tolentino Coelho de Lima $75 (5.2)
+| Emperors United | 18 | $850 | 103 | 108–126 | 70 | Amad Diallo $56 (10.0), Jose Diogo Dalot Teixeira $53 (7.9), Alisson Ramses Becker $35 (7.3) | Rasmus Hojlund $127 (3.9), Kyle Walker $44 (3.6), Lucas Tolentino Coelho de Lima $75 (5.2)
+nasheelimuniya
+All 18: 117 to 136 points a week, 52% for a top 3 squad. Best eleven: 83 to 96, 50%. Strongest in midfield (+1.1 a starter against the league), weakest up front (-0.5).
+Spent $999, -$244 against the going price; 61% of it on three players. $1 goes to waivers.
+Best buys: Julian Alvarez $2 (good up to $140), Jean-Philippe Mateta $47 (good up to $176), James Tarkowski $26 (good up to $121).
+Furthest past their limit: Bruno Miguel Borges Fernandes $396 (good up to $325), Kaoru Mitoma $56 (good up to $18), John McGinn $46 (good up to $19).
+1 without a record: nobody can say yet.
+| Keepers | Alphonse Areola $1
+| Defenders | James Tarkowski $26 Lewis Hall $7 Max Kilman $2 Ricardo Domingos Barbosa Pereira $1 Ben Mee $1
+| Midfielders | Bruno Miguel Borges Fernandes $396 Dejan Kulusevski $86 Bruno Guimaraes Rodriguez Moura $66 Kaoru Mitoma $56 John McGinn $46 Alexis Mac Allister $37
+| Forwards | Jarrod Bowen $123 Pedro Lomba Neto $86 Jean-Philippe Mateta $47 Noni Madueke $9 Rodrigo Muniz Carvalho $7 Julian Alvarez $2
+Grey Wardens
+All 18: 114 to 133 points a week, 36% for a top 3 squad. Best eleven: 81 to 95, 38%. Strongest in defence (+0.7 a starter against the league), weakest in midfield (-0.1).
+Spent $982, -$130 against the going price; 41% of it on three players. $18 goes to waivers.
+Best buys: Ben White $75 (good up to $171), Dominic Solanke $155 (good up to $246), Anthony Gordon $135 (good up to $213).
+Furthest past their limit: Dominik Szoboszlai $90 (good up to $11), Cody Gakpo $96 (good up to $35), Mason Mount $62 (good up to $0).
+After past auctions they still had 6 of 18 at the end of 2024-25 (75 claims), 2 of 11 at the end of 2025-26 (179 claims), 5 of 18 so far in 2026-27 (87 claims).
+1 without a record: nobody can say yet.
+| Keepers | Nick Pope $20
+| Defenders | Ben White $75 Josko Gvardiol $52 Daniel Munoz $41 Matty Cash $8 Jarrad Branthwaite $8 Axel Disasi $6
+| Midfielders | Morgan Gibbs-White $110 Dominik Szoboszlai $90 Ross Barkley $66 Mason Mount $62 Andreas Hugo Hoelgebaum Pereira $20 Ryan Christie $11
+| Forwards | Dominic Solanke $155 Anthony Gordon $135 Cody Gakpo $96 Abdul Fatawu $22 Jack Harrison $5
+Goal Digger's XI
+All 18: 113 to 133 points a week, 35% for a top 3 squad. Best eleven: 83 to 97, 52%. Strongest in defence (+1.0 a starter against the league), weakest up front (-1.9).
+Spent $1000, -$4 against the going price; 77% of it on three players. $0 goes to waivers.
+Best buys: Phil Foden $252 (good up to $396), Chris Wood $1 (good up to $64), Martin Odegaard $252 (good up to $306).
+Furthest past their limit: Trent Alexander-Arnold $262 (good up to $194), Solly March $33 (good up to $8), Ethan Pinnock $21 (good up to $15).
+After past auctions they still had 6 of 18 at the end of 2024-25 (41 claims), 2 of 13 at the end of 2025-26 (57 claims), 7 of 18 so far in 2026-27 (20 claims).
+2 without a record: nobody can say yet.
+| Keepers | Jose Pedro Malheiro de Sa $2
+| Defenders | Trent Alexander-Arnold $262 Kieran Trippier $126 Ethan Pinnock $21 Conor Bradley $1 Vitalii Mykolenko $1
+| Midfielders | Martin Odegaard $252 Phil Foden $252 Solly March $33 Harvey Barnes $2 Harvey Elliott $1 Wilfred Ndidi $1
+| Forwards | Stephy Mavididi $41 Callum Hudson-Odoi $1 Taiwo Awoniyi $1 Chris Wood $1 Richarlison de Andrade $1 Evan Ferguson $1
+Sutta_Vada_London
+All 18: 113 to 133 points a week, 34% for a top 3 squad. Best eleven: 79 to 93, 27%. Strongest up front (+1.1 a starter against the league), weakest in midfield (-0.6).
+Spent $997, +$59 against the going price; 60% of it on three players. $3 goes to waivers.
+Best buys: Ollie Watkins $235 (good up to $346), Declan Rice $54 (good up to $102), Leon Bailey $59 (good up to $95).
+Furthest past their limit: Julio Enciso $71 (good up to $0), Alejandro Garnacho Ferreyra $99 (good up to $34), Leandro Trossard $60 (good up to $7).
+After past auctions they still had 18 of 18 at the end of 2024-25 (0 claims), 10 of 11 at the end of 2025-26 (12 claims), 17 of 18 so far in 2026-27 (1 claims).
+1 without a record: nobody can say yet.
+| Keepers | Mads Hermansen $23
+| Defenders | Virgil van Dijk $45 Iyenoma Destiny Udogie $32 Gabriel dos Santos Magalhaes $17 Lisandro Martinez $16 William Saliba $5 Timothy Castagne $4
+| Midfielders | Julio Enciso $71 Leon Bailey $59 Declan Rice $54 Kobbie Mainoo $7 Jacob Murphy $3
+| Forwards | Heung-Min Son $260 Ollie Watkins $235 Alejandro Garnacho Ferreyra $99 Leandro Trossard $60 Anthony Elanga $5 Alex Iwobi $2
+Pontifex ⚜️
+All 18: 112 to 132 points a week, 30% for a top 3 squad. Best eleven: 78 to 92, 20%. Strongest up front (+0.6 a starter against the league), weakest in midfield (-0.8).
+Spent $986, +$242 against the going price; 61% of it on three players. $14 goes to waivers.
+Best buys: Matheus Santos Carneiro Da Cunha $40 (good up to $203), Bukayo Saka $351 (good up to $466), Dwight McNeil $29 (good up to $57).
+Furthest past their limit: Marcus Rashford $144 (good up to $4), Reece James $59 (good up to $0), Luke Shaw $55 (good up to $0).
+After past auctions they still had 9 of 18 at the end of 2024-25 (35 claims), 11 of 18 at the end of 2025-26 (18 claims), 9 of 18 so far in 2026-27 (18 claims).
+2 without a record: nobody can say yet.
+| Keepers | Emiliano Martinez $3
+| Defenders | Pedro Porro $111 Reece James $59 Andrew Robertson $59 Luke Shaw $55 Nathan Ake $2
+| Midfielders | Bryan Mbeumo $36 Yoane Wissa $15 Scott McTominay $2 Emiliano Buendia $1
+| Forwards | Bukayo Saka $351 Marcus Rashford $144 Joshua Zirkzee $54 Matheus Santos Carneiro Da Cunha $40 Dwight McNeil $29 Antoine Semenyo $14 Timo Werner $10 Danny Welbeck $1
+Feviquick 11
+All 18: 111 to 131 points a week, 28% for a top 3 squad. Best eleven: 79 to 93, 24%. Strongest in midfield (+0.5 a starter against the league), weakest up front (-1.1).
+Spent $844, -$75 against the going price; 53% of it on three players. $156 goes to waivers.
+Best buys: Rodrigo Hernandez Cascante $40 (good up to $157), Joao Pedro Junqueira de Jesus $31 (good up to $92), Conor Gallagher $10 (good up to $70).
+Furthest past their limit: Kevin De Bruyne $271 (good up to $116), Miguel Almiron $52 (good up to $0), Brennan Johnson $60 (good up to $20).
+After past auctions they still had 5 of 18 at the end of 2024-25 (31 claims), 2 of 13 at the end of 2025-26 (52 claims), 6 of 18 so far in 2026-27 (26 claims).
+1 without a record: nobody can say yet.
+| Keepers | Jordan Pickford $24
+| Defenders | Micky van de Ven $32 Dan Burn $24 Antonee Robinson $20 Joachim Andersen $19
+| Midfielders | Kevin De Bruyne $271 Bernardo Mota Veiga de Carvalho e Silva $97 Miguel Almiron $52 Rodrigo Hernandez Cascante $40 Carlos Henrique Casimiro $20 Conor Gallagher $10 Pape Sarr $10
+| Forwards | Darwin Nunez $81 Brennan Johnson $60 Joao Pedro Junqueira de Jesus $31 Dominic Calvert-Lewin $30 Omari Hutchinson $13 Simon Adingra $10
+Masters xi
+All 18: 111 to 132 points a week, 28% for a top 3 squad. Best eleven: 79 to 94, 31%. Strongest up front (+0.6 a starter against the league), weakest in goal (-0.4).
+Spent $1000, -$445 against the going price; 70% of it on three players. $0 goes to waivers.
+Best buys: Cole Palmer $320 (good up to $515), Nicolas Jackson $20 (good up to $180), Alexander Isak $160 (good up to $274).
+Furthest past their limit: Kai Havertz $220 (good up to $151), Ruben Santos Gato Alves Dias $24 (good up to $0), Morgan Rogers $16 (good up to $0).
+After past auctions they still had 5 of 18 at the end of 2024-25 (56 claims), 4 of 17 at the end of 2025-26 (46 claims), 6 of 18 so far in 2026-27 (25 claims).
+3 without a record: nobody can say yet.
+| Keepers | Robert Sanchez $1
+| Defenders | Riccardo Calafiori $29 Ruben Santos Gato Alves Dias $24 Leif Davis $17 Tyrick Mitchell $17 Ian Maatsen $6 Valentin Barco $1 Rayan Ait-Nouri $1
+| Midfielders | Cole Palmer $320 Kiernan Dewsbury-Hall $25 Oscar Bobb $1 Adam Wharton $1
+| Forwards | Kai Havertz $220 Alexander Isak $160 Luis Diaz $140 Nicolas Jackson $20 Morgan Rogers $16 Hee-Chan Hwang $1
+TrustTheProcessFC
+All 18: 110 to 132 points a week, 28% for a top 3 squad. Best eleven: 81 to 95, 38%. Strongest up front (+1.2 a starter against the league), weakest in defence (-0.5).
+Spent $1000, +$120 against the going price; 69% of it on three players. $0 goes to waivers.
+Best buys: Mohammed Kudus $111 (good up to $130), Marcus Tavernier $1 (good up to $16).
+Furthest past their limit: Ivan Toney $136 (good up to $14), James Maddison $150 (good up to $112), Erling Haaland $400 (good up to $369).
+After past auctions they still had 5 of 18 at the end of 2024-25 (86 claims), 4 of 18 at the end of 2025-26 (69 claims), 7 of 18 so far in 2026-27 (57 claims).
+5 without a record: nobody can say yet.
+| Keepers | David Raya $31
+| Defenders | Leny Yoro $20 Cristian Romero $20 Alexandre Moreno Lopera $1 Marc Cucurella $1
+| Midfielders | James Maddison $150 James Ward-Prowse $122 Mohammed Kudus $111 Youri Tielemans $1 Mats Wieffer $1 Sean Longstaff $1 Marcus Tavernier $1 Jacob Ramsey $1
+| Forwards | Erling Haaland $400 Ivan Toney $136 Adam Armstrong $1 Iliman Ndiaye $1 Crysencio Summerville $1
+Red Pichu1117
+All 18: 108 to 129 points a week, 17% for a top 3 squad. Best eleven: 78 to 91, 17%. Strongest in goal (+0.6 a starter against the league), weakest in defence (-0.6).
+Spent $968, +$146 against the going price; 68% of it on three players. $32 goes to waivers.
+Best buys: Mohamed Salah Ghaly $277 (good up to $428), Eberechi Eze $201 (good up to $259), Andre Onana $28 (good up to $66).
+Furthest past their limit: Christopher Nkunku $182 (good up to $0), Gabriel Fernando de Jesus $150 (good up to $20), Emile Smith Rowe $41 (good up to $0).
+After past auctions they still had 6 of 18 at the end of 2024-25 (56 claims), 8 of 18 at the end of 2025-26 (38 claims), 10 of 18 so far in 2026-27 (23 claims).
+3 without a record: nobody can say yet.
+| Keepers | Andre Onana $28 Ederson Santana de Moraes $3
+| Defenders | Ben Chilwell $28 Pervis Estupinan $8 Jurrien Timber $5 Fabian Schar $3 Levi Colwill $1
+| Midfielders | Eberechi Eze $201 Emile Smith Rowe $41 Daichi Kamada $29 Joelinton Cassio Apolinario de Lira $5 Abdoulaye Doucoure $1
+| Forwards | Mohamed Salah Ghaly $277 Christopher Nkunku $182 Gabriel Fernando de Jesus $150 Niclas Füllkrug $4 Dango Ouattara $1 Savio Moreira de Oliveira $1
+Emperors United
+All 18: 108 to 126 points a week, 12% for a top 3 squad. Best eleven: 72 to 86, 3%. Strongest in goal (+0.2 a starter against the league), weakest in midfield (-1.1).
+Spent $850, +$234 against the going price; 46% of it on three players. $150 goes to waivers.
+Best buys: Diogo Jose Teixeira da Silva $66 (good up to $89), Harry Maguire $3 (good up to $10), Willian Borges Da Silva $4 (good up to $7).
+Furthest past their limit: Rasmus Hojlund $127 (good up to $0), Gabriel Teodoro Martinelli Silva $140 (good up to $19), Amad Diallo $56 (good up to $0).
+After past auctions they still had 10 of 18 at the end of 2024-25 (45 claims), 4 of 18 at the end of 2025-26 (75 claims), 9 of 18 so far in 2026-27 (28 claims).
+1 without a record: nobody can say yet.
+| Keepers | Alisson Ramses Becker $35
+| Defenders | Jose Diogo Dalot Teixeira $53 Kyle Walker $44 Manuel Akanji $6 Harry Maguire $3 Joao Pedro Cavaco Cancelo $3
+| Midfielders | Lucas Tolentino Coelho de Lima $75 Jack Grealish $31 Mykhailo Mudryk $19
+| Forwards | Gabriel Teodoro Martinelli Silva $140 Rasmus Hojlund $127 Jeremy Doku $126 Diogo Jose Teixeira da Silva $66 Amad Diallo $56 Jadon Sancho $32 Antony Matheus dos Santos $17 Raheem Sterling $13 Willian Borges Da Silva $4
+Left unsold: whom to look at on waivers first
+In the order they stood in on auction day, with what came of them; a player left free stands in for the weeks they missed. Not one game all season, so not in the list: Pascal Gross, Gustavo Hamer. The files do not say whether a player had left or was injured.
+| Player | Pos | Grade | Expected
+points a week | Gave
+points a week | Games
+| Arijanet Muric | G | unproven | 6.5 | 6.5 | 18
+| Pablo Sarabia | M | unproven | 6.3 | 4.6 | 23
+... 12 more rows
+| Tomas Soucek | M | unproven | 6.0 | 6.4 | 35
 The squads side by side
 155 players for $9,620, +$216 against what they were going for. Nothing from the season itself is used: prices and points come from the seasons before it and from how the other auctions went. All is every player a squad bought, eleven its best keeper and ten outfielders: the range eight seasons in ten should fall in, in points a week, and the chance of being among the league's best 3.
 | Manager | All: range | Best 3 | The best | Eleven: range | Best 3 | The best | Players | Spent | Left for
@@ -27,34 +157,34 @@ going price | Past their
 limits by | On the three
 dearest | No
 ... 10 more rows
-| Sutta_Vada_London | 70–88 | 0% | 0% | 66–82 | 6% | 1% | 11 | $995 | $5 | +$117 | $175 (2) | 80% | 1
+| Grey Wardens | 72–90 | 0% | 0% | 62–77 | 0% | 0% | 11 | $1000 | $0 | +$143 | $165 (9) | 83% | 1
 Too close to call: 4 of 10 have more than a 1 in 20 chance of the best squad. One squad's luck is larger than the gaps between them, so these are chances and not places.
-How such reports held for the other auctions: in 2026-27, 9 of 10 squads landed in their range and 7 of 10 elevens, and the order matched 0.50 for squads and -0.35 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
+How such reports held for the other auctions: in 2024-25, 6 of 10 squads landed in their range and 6 of 10 elevens, and the order matched 0.42 for squads and 0.09 for elevens; in 2026-27, 7 of 10 squads landed in their range and 7 of 10 elevens, and the order matched 0.49 for squads and -0.35 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
 one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one; about an even bet; a little less than even, or more than he need cost; the odds are against you, or he need not cost that much; far too much for him, or not worth a place at any price. no record of him. An outline marks the best eleven; point at a player for the numbers.
 What came of it
 What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. The range is what could be said on auction day. Squads were not all the same size: the eleven compares them better than the whole squad.
 | Manager | Players | Spent | All gave | Range told | Best eleven
 gave | Best buys, points a week | Worst buys, points a week
-| Pontifex ⚜️ | 18 | $1000 | 127 | 113–135 | 89 | Antoine Semenyo $125 (11.7), James Tarkowski $10 (9.4), Virgil van Dijk $43 (9.7) | Martin Odegaard $211 (6.8), Amad Diallo $183 (7.6), Bryan Mbeumo $266 (8.8)
-| TrustTheProcessFC | 18 | $987 | 124 | 106–127 | 89 | Rayan Cherki $67 (9.8), Dominik Szoboszlai $126 (10.5), Harry Wilson $8 (8.8) | Yoane Wissa $74 (3.8), Simon Adingra $31 (5.0), Dominic Solanke $72 (6.0)
-| Building Contrect | 18 | $854 | 121 | 95–117 | 86 | Declan Rice $45 (10.5), Patrick Dorgu $20 (9.0), Yankuba Minteh $49 (9.1) | Benjamin Sesko $300 (7.0), Milos Kerkez $40 (5.0), Ollie Watkins $233 (8.5)
+| Pontifex ⚜️ | 18 | $1000 | 127 | 118–139 | 89 | Antoine Semenyo $125 (11.7), James Tarkowski $10 (9.4), Virgil van Dijk $43 (9.7) | Martin Odegaard $211 (6.8), Amad Diallo $183 (7.6), Bryan Mbeumo $266 (8.8)
+| TrustTheProcessFC | 18 | $987 | 124 | 111–131 | 89 | Rayan Cherki $67 (9.8), Dominik Szoboszlai $126 (10.5), Harry Wilson $8 (8.8) | Yoane Wissa $74 (3.8), Simon Adingra $31 (5.0), Dominic Solanke $72 (6.0)
+| Building Contrect | 18 | $854 | 121 | 100–122 | 86 | Declan Rice $45 (10.5), Patrick Dorgu $20 (9.0), Yankuba Minteh $49 (9.1) | Benjamin Sesko $300 (7.0), Milos Kerkez $40 (5.0), Ollie Watkins $233 (8.5)
 ... 6 more rows
-| Grey Wardens | 11 | $1000 | 72 | 70–88 | 62 | Enzo Le Fée $5 (8.6), Iliman Ndiaye $32 (8.5), Marc Cucurella $27 (7.0) | Anthony Elanga $99 (3.2), Mohamed Salah Ghaly $455 (8.4), Kyle Walker $26 (3.5)
+| Grey Wardens | 11 | $1000 | 72 | 72–90 | 62 | Enzo Le Fée $5 (8.6), Iliman Ndiaye $32 (8.5), Marc Cucurella $27 (7.0) | Anthony Elanga $99 (3.2), Mohamed Salah Ghaly $455 (8.4), Kyle Walker $26 (3.5)
 Pontifex ⚜️
-All 18: 113 to 135 points a week, 89% for a top 3 squad. Best eleven: 79 to 95, 67%. Strongest up front (+1.6 a starter against the league), weakest in midfield (+0.4). Cannot field a side yet: short of M.
+All 18: 118 to 139 points a week, 90% for a top 3 squad. Best eleven: 81 to 97, 67%. Strongest up front (+1.5 a starter against the league), weakest in midfield (+0.5). Cannot field a side yet: short of M.
 Spent $1000, -$7 against the going price; 66% of it on three players. $0 goes to waivers.
-Best buys: Alex Iwobi $9 (good up to $129), Virgil van Dijk $43 (good up to $137), Bryan Mbeumo $266 (good up to $358).
-Furthest past their limit: Martin Odegaard $211 (good up to $105), Jurrien Timber $24 (good up to $0), Rodrigo Muniz Carvalho $9 (good up to $0).
+Best buys: Alex Iwobi $9 (good up to $131), Virgil van Dijk $43 (good up to $139), Bryan Mbeumo $266 (good up to $360).
+Furthest past their limit: Martin Odegaard $211 (good up to $127), Jurrien Timber $24 (good up to $6), Rodrigo Muniz Carvalho $9 (good up to $0).
 After past auctions they still had 9 of 18 at the end of 2024-25 (35 claims), 11 of 18 at the end of 2025-26 (18 claims), 9 of 18 so far in 2026-27 (18 claims).
 | Keepers | Jordan Pickford $2
 | Defenders | Virgil van Dijk $43 Aaron Wan-Bissaka $33 Jurrien Timber $24 James Tarkowski $10 Nikola Milenkovic $3 Nathan Collins $2
 | Midfielders | Martin Odegaard $211 Youri Tielemans $29
 | Forwards | Bryan Mbeumo $266 Amad Diallo $183 Antoine Semenyo $125 Dango Ouattara $42 Rodrigo Muniz Carvalho $9 Alex Iwobi $9 Callum Hudson-Odoi $7 Georginio Rutter $1 Adama Traore $1
 TrustTheProcessFC
-All 18: 106 to 127 points a week, 62% for a top 3 squad. Best eleven: 75 to 90, 40%. Strongest in defence (+1.0 a starter against the league), weakest up front (-0.9).
+All 18: 111 to 131 points a week, 63% for a top 3 squad. Best eleven: 78 to 92, 40%. Strongest in defence (+0.9 a starter against the league), weakest up front (-0.8).
 Spent $987, -$54 against the going price; 41% of it on three players. $13 goes to waivers.
-Best buys: Yoane Wissa $74 (good up to $189), Antonee Robinson $102 (good up to $213), Josko Gvardiol $33 (good up to $121).
-Furthest past their limit: Pedro Lomba Neto $130 (good up to $0), Mohammed Kudus $147 (good up to $53), Dominic Solanke $72 (good up to $11).
+Best buys: Yoane Wissa $74 (good up to $191), Antonee Robinson $102 (good up to $215), Josko Gvardiol $33 (good up to $123).
+Furthest past their limit: Pedro Lomba Neto $130 (good up to $43), Mohammed Kudus $147 (good up to $66), Simon Adingra $31 (good up to $0).
 After past auctions they still had 5 of 18 at the end of 2024-25 (86 claims), 4 of 18 at the end of 2025-26 (69 claims), 7 of 18 so far in 2026-27 (57 claims).
 1 without a record: nobody can say yet.
 | Keepers | David Raya $5
@@ -62,10 +192,10 @@ After past auctions they still had 5 of 18 at the end of 2024-25 (86 claims), 4 
 | Midfielders | Mohammed Kudus $147 Dominik Szoboszlai $126 Rayan Cherki $67 Rodrigo Hernandez Cascante $26 Jack Grealish $24
 | Forwards | Pedro Lomba Neto $130 Yoane Wissa $74 Dominic Solanke $72 Simon Adingra $31 Noni Madueke $17 Justin Kluivert $13 Jorgen Strand Larsen $10 Harry Wilson $8
 Emperors United
-All 18: 103 to 126 points a week, 55% for a top 3 squad. Best eleven: 78 to 94, 61%. Strongest in midfield (+0.9 a starter against the league), weakest up front (-0.3).
+All 18: 108 to 131 points a week, 56% for a top 3 squad. Best eleven: 80 to 96, 62%. Strongest in midfield (+0.8 a starter against the league), weakest up front (-0.3).
 Spent $997, -$78 against the going price; 76% of it on three players. $3 goes to waivers.
-Best buys: Raul Jimenez $6 (good up to $74), Alexander Isak $232 (good up to $282), Danny Welbeck $1 (good up to $33).
-Furthest past their limit: Bruno Miguel Borges Fernandes $406 (good up to $335), Bruno Guimaraes Rodriguez Moura $75 (good up to $50), Lucas Tolentino Coelho de Lima $23 (good up to $0).
+Best buys: Raul Jimenez $6 (good up to $67), Alexander Isak $232 (good up to $284), Kai Havertz $41 (good up to $86).
+Furthest past their limit: Bruno Miguel Borges Fernandes $406 (good up to $337), Lucas Tolentino Coelho de Lima $23 (good up to $0), Bruno Guimaraes Rodriguez Moura $75 (good up to $56).
 After past auctions they still had 10 of 18 at the end of 2024-25 (45 claims), 4 of 18 at the end of 2025-26 (75 claims), 9 of 18 so far in 2026-27 (28 claims).
 2 without a record: nobody can say yet.
 | Keepers | Emiliano Martinez $1
@@ -73,10 +203,10 @@ After past auctions they still had 10 of 18 at the end of 2024-25 (45 claims), 4
 | Midfielders | Bruno Miguel Borges Fernandes $406 Bruno Guimaraes Rodriguez Moura $75 Daniel James $62 Lucas Tolentino Coelho de Lima $23 Bernardo Mota Veiga de Carvalho e Silva $9 Ryan Gravenberch $2 Carlos Baleba $1
 | Forwards | Alexander Isak $232 Kai Havertz $41 Joshua Zirkzee $7 Raul Jimenez $6 Danny Welbeck $1
 Masters xi
-All 17: 99 to 127 points a week, 48% for a top 3 squad. Best eleven: 77 to 97, 63%. Strongest in goal (+1.0 a starter against the league), weakest up front (-0.9).
+All 17: 102 to 130 points a week, 40% for a top 3 squad. Best eleven: 78 to 98, 59%. Strongest in defence (+1.0 a starter against the league), weakest up front (-0.8).
 Spent $999, -$36 against the going price; 65% of it on three players. $1 goes to waivers.
-Best buys: Tyrick Mitchell $3 (good up to $152), Rayan Ait-Nouri $120 (good up to $182), Neco Williams $3 (good up to $48).
-Furthest past their limit: Joao Pedro Junqueira de Jesus $169 (good up to $102), Jeremy Doku $85 (good up to $62), William Saliba $18 (good up to $0).
+Best buys: Tyrick Mitchell $3 (good up to $154), Rayan Ait-Nouri $120 (good up to $184), Marcus Tavernier $1 (good up to $41).
+Furthest past their limit: Joao Pedro Junqueira de Jesus $169 (good up to $104), William Saliba $18 (good up to $0), Jeremy Doku $85 (good up to $75).
 After past auctions they still had 5 of 18 at the end of 2024-25 (56 claims), 4 of 17 at the end of 2025-26 (46 claims), 6 of 18 so far in 2026-27 (25 claims).
 6 without a record: nobody can say yet.
 | Keepers | James Trafford $9
@@ -84,10 +214,10 @@ After past auctions they still had 5 of 18 at the end of 2024-25 (56 claims), 4 
 | Midfielders | Florian Wirtz $310 Morgan Gibbs-White $170 Carlos Alcaraz $7 Marcus Tavernier $1 Joao Maria Lobo Alves Palhinha Goncalves $1
 | Forwards | Joao Pedro Junqueira de Jesus $169 Jeremy Doku $85 Nicolas Jackson $50 Brennan Johnson $50 Joel Piroe $1 Estevao Willian Almeida de Oliveira Gonçalves $1
 Red Pichu1117
-All 18: 97 to 121 points a week, 27% for a top 3 squad. Best eleven: 69 to 86, 14%. Strongest in goal (+0.5 a starter against the league), weakest up front (-1.3). Cannot field a side yet: short of D.
+All 18: 102 to 126 points a week, 30% for a top 3 squad. Best eleven: 73 to 88, 16%. Strongest in goal (+0.7 a starter against the league), weakest up front (-1.2). Cannot field a side yet: short of D.
 Spent $799, +$102 against the going price; 49% of it on three players. $201 goes to waivers.
-Best buys: Kaoru Mitoma $75 (good up to $147), Mikkel Damsgaard $23 (good up to $91), Gabriel Teodoro Martinelli Silva $19 (good up to $63).
-Furthest past their limit: Omar Khaled Mohamed Abd Elsala Marmoush $132 (good up to $32), Liam Delap $74 (good up to $0), Reece James $54 (good up to $0).
+Best buys: Kaoru Mitoma $75 (good up to $149), Mikkel Damsgaard $23 (good up to $93), Gabriel Teodoro Martinelli Silva $19 (good up to $80).
+Furthest past their limit: Omar Khaled Mohamed Abd Elsala Marmoush $132 (good up to $37), Liam Delap $74 (good up to $17), Reece James $54 (good up to $0).
 After past auctions they still had 6 of 18 at the end of 2024-25 (56 claims), 8 of 18 at the end of 2025-26 (38 claims), 10 of 18 so far in 2026-27 (23 claims).
 3 without a record: nobody can say yet.
 | Keepers | Alisson Ramses Becker $27
@@ -95,10 +225,10 @@ After past auctions they still had 6 of 18 at the end of 2024-25 (56 claims), 8 
 | Midfielders | Kaoru Mitoma $75 Mason Mount $46 Tijjani Reijnders $38 Harvey Barnes $32 Matheus Luiz Nunes $24 Mikkel Damsgaard $23 Elliot Anderson $1 Harvey Elliott $1
 | Forwards | Hugo Ekitiké $187 Omar Khaled Mohamed Abd Elsala Marmoush $132 Liam Delap $74 Savio Moreira de Oliveira $41 Gabriel Teodoro Martinelli Silva $19 Alejandro Garnacho Ferreyra $9 Wilfried Gnonto $6
 Building Contrect
-All 18: 95 to 117 points a week, 19% for a top 3 squad. Best eleven: 71 to 88, 22%. Strongest in goal (+1.1 a starter against the league), weakest up front (-0.8).
+All 18: 100 to 122 points a week, 21% for a top 3 squad. Best eleven: 74 to 90, 23%. Strongest in goal (+1.2 a starter against the league), weakest up front (-0.9).
 Spent $854, +$42 against the going price; 68% of it on three players. $146 goes to waivers.
-Best buys: Jose Diogo Dalot Teixeira $9 (good up to $80), Leandro Trossard $11 (good up to $77), Declan Rice $45 (good up to $84).
-Furthest past their limit: Ollie Watkins $233 (good up to $160), Yankuba Minteh $49 (good up to $24), Patrick Dorgu $20 (good up to $0).
+Best buys: Jose Diogo Dalot Teixeira $9 (good up to $82), Leandro Trossard $11 (good up to $79), Declan Rice $45 (good up to $77).
+Furthest past their limit: Ollie Watkins $233 (good up to $158), Yankuba Minteh $49 (good up to $25), Patrick Dorgu $20 (good up to $0).
 After past auctions they still had 6 of 18 at the end of 2025-26 (36 claims), 8 of 18 so far in 2026-27 (30 claims).
 2 without a record: nobody can say yet.
 | Keepers | Robert Sanchez $35
@@ -106,10 +236,10 @@ After past auctions they still had 6 of 18 at the end of 2025-26 (36 claims), 8 
 | Midfielders | Declan Rice $45 Kevin Schade $41 Andreas Hugo Hoelgebaum Pereira $17 Leandro Trossard $11 Emile Smith Rowe $4 Manuel Ugarte $1
 | Forwards | Benjamin Sesko $300 Ollie Watkins $233 Yankuba Minteh $49 Richarlison de Andrade $3
 Goal Digger's XI
-All 13: 77 to 96 points a week, 0% for a top 3 squad. Best eleven: 71 to 87, 20%. Strongest in goal (+0.7 a starter against the league), weakest in midfield (-0.6).
+All 13: 81 to 99 points a week, 0% for a top 3 squad. Best eleven: 74 to 90, 22%. Strongest in goal (+0.9 a starter against the league), weakest in midfield (-0.5).
 Spent $991, -$52 against the going price; 68% of it on three players. $9 goes to waivers.
-Best buys: Daniel Munoz $170 (good up to $276), Jarrod Bowen $139 (good up to $243), Dejan Kulusevski $1 (good up to $99).
-Furthest past their limit: Phil Foden $158 (good up to $8), Dwight McNeil $97 (good up to $64), James Ward-Prowse $4 (good up to $0).
+Best buys: Daniel Munoz $170 (good up to $278), Jarrod Bowen $139 (good up to $245), Dejan Kulusevski $1 (good up to $101).
+Furthest past their limit: Phil Foden $158 (good up to $63), Dwight McNeil $97 (good up to $57), James Ward-Prowse $4 (good up to $0).
 After past auctions they still had 6 of 18 at the end of 2024-25 (41 claims), 2 of 13 at the end of 2025-26 (57 claims), 7 of 18 so far in 2026-27 (20 claims).
 1 without a record: nobody can say yet.
 | Keepers | Nick Pope $2
@@ -117,47 +247,47 @@ After past auctions they still had 6 of 18 at the end of 2024-25 (41 claims), 2 
 | Midfielders | Phil Foden $158 James Ward-Prowse $4 Dejan Kulusevski $1 Joelinton Cassio Apolinario de Lira $1
 | Forwards | Viktor Gyökeres $348 Jarrod Bowen $139 Dwight McNeil $97 Chris Wood $67
 Feviquick 11
-All 13: 77 to 96 points a week, 0% for a top 3 squad. Best eleven: 66 to 82, 6%. Strongest in midfield (+1.6 a starter against the league), weakest up front (-1.8). Cannot field a side yet: short of D, D.
+All 13: 81 to 99 points a week, 0% for a top 3 squad. Best eleven: 69 to 84, 5%. Strongest in midfield (+1.5 a starter against the league), weakest up front (-1.7). Cannot field a side yet: short of D, D.
 Spent $998, +$40 against the going price; 86% of it on three players. $2 goes to waivers.
-Best buys: Jacob Murphy $21 (good up to $114), Eberechi Eze $201 (good up to $255), Alexis Mac Allister $25 (good up to $70).
-Furthest past their limit: Cole Palmer $501 (good up to $386), Cody Gakpo $159 (good up to $67), Guglielmo Vicario $14 (good up to $0).
+Best buys: Jacob Murphy $21 (good up to $116), Eberechi Eze $201 (good up to $257), Jean-Philippe Mateta $44 (good up to $89).
+Furthest past their limit: Cole Palmer $501 (good up to $388), Cody Gakpo $159 (good up to $70), Sandro Tonali $13 (good up to $0).
 After past auctions they still had 5 of 18 at the end of 2024-25 (31 claims), 2 of 13 at the end of 2025-26 (52 claims), 6 of 18 so far in 2026-27 (26 claims).
 1 without a record: nobody can say yet.
 | Keepers | Guglielmo Vicario $14
 | Defenders | Ian Maatsen $1
 | Midfielders | Cole Palmer $501 Eberechi Eze $201 Alexis Mac Allister $25 Jacob Murphy $21 Sandro Tonali $13 Lucas Bergvall $7 Jack Hinshelwood $4 Jhon Arias $2
 | Forwards | Cody Gakpo $159 Jean-Philippe Mateta $44 Keane Lewis-Potter $6
-Grey Wardens
-All 11: 70 to 88 points a week, 0% for a top 3 squad. Best eleven: 60 to 76, 1%. Strongest up front (+3.2 a starter against the league), weakest in goal (-5.5). Cannot field a side yet: short of G.
-Spent $1000, +$143 against the going price; 83% of it on three players. $0 goes to waivers.
-Best buys: Murillo Santiago Costa dos Santos $1 (good up to $23).
-Furthest past their limit: Ismaila Sarr $53 (good up to $0), Mohamed Salah Ghaly $455 (good up to $410), Iliman Ndiaye $32 (good up to $0).
-After past auctions they still had 6 of 18 at the end of 2024-25 (75 claims), 2 of 11 at the end of 2025-26 (179 claims), 5 of 18 so far in 2026-27 (87 claims).
-1 without a record: nobody can say yet.
-| Keepers | nobody
-| Defenders | Marc Cucurella $27 Kyle Walker $26 Murillo Santiago Costa dos Santos $1
-| Midfielders | Mikel Merino $24 Enzo Le Fée $5 Ilkay Gundogan $3
-| Forwards | Mohamed Salah Ghaly $455 Matheus Santos Carneiro Da Cunha $275 Anthony Elanga $99 Ismaila Sarr $53 Iliman Ndiaye $32
 Sutta_Vada_London
-All 11: 70 to 88 points a week, 0% for a top 3 squad. Best eleven: 66 to 82, 6%. Strongest up front (+1.6 a starter against the league), weakest in defence (-0.4).
+All 11: 73 to 90 points a week, 0% for a top 3 squad. Best eleven: 68 to 84, 6%. Strongest up front (+1.5 a starter against the league), weakest in defence (-0.3).
 Spent $995, +$117 against the going price; 80% of it on three players. $5 goes to waivers.
-Best buys: Anthony Gordon $60 (good up to $111), Matz Sels $8 (good up to $58), Enzo Fernandez $75 (good up to $118).
-Furthest past their limit: Bukayo Saka $405 (good up to $232), Djed Spence $3 (good up to $0).
+Best buys: Anthony Gordon $60 (good up to $113), Enzo Fernandez $75 (good up to $120), Matz Sels $8 (good up to $51).
+Furthest past their limit: Bukayo Saka $405 (good up to $234), Djed Spence $3 (good up to $0), Morgan Rogers $65 (good up to $64).
 After past auctions they still had 18 of 18 at the end of 2024-25 (0 claims), 10 of 11 at the end of 2025-26 (12 claims), 17 of 18 so far in 2026-27 (1 claims).
 1 without a record: nobody can say yet.
 | Keepers | Matz Sels $8
 | Defenders | Lewis Hall $19 Gabriel dos Santos Magalhaes $10 Djed Spence $3
 | Midfielders | Enzo Fernandez $75 Anthony Gordon $60 Martin Zubimendi $20
 | Forwards | Bukayo Saka $405 Erling Haaland $315 Morgan Rogers $65 Francisco Evanilson de Lima Barbosa $15
+Grey Wardens
+All 11: 72 to 90 points a week, 0% for a top 3 squad. Best eleven: 62 to 77, 0%. Strongest up front (+3.0 a starter against the league), weakest in goal (-6.1). Cannot field a side yet: short of G.
+Spent $1000, +$143 against the going price; 83% of it on three players. $0 goes to waivers.
+Best buys: Murillo Santiago Costa dos Santos $1 (good up to $24).
+Furthest past their limit: Mohamed Salah Ghaly $455 (good up to $412), Ismaila Sarr $53 (good up to $20), Marc Cucurella $27 (good up to $0).
+After past auctions they still had 6 of 18 at the end of 2024-25 (75 claims), 2 of 11 at the end of 2025-26 (179 claims), 5 of 18 so far in 2026-27 (87 claims).
+1 without a record: nobody can say yet.
+| Keepers | nobody
+| Defenders | Marc Cucurella $27 Kyle Walker $26 Murillo Santiago Costa dos Santos $1
+| Midfielders | Mikel Merino $24 Enzo Le Fée $5 Ilkay Gundogan $3
+| Forwards | Mohamed Salah Ghaly $455 Matheus Santos Carneiro Da Cunha $275 Anthony Elanga $99 Ismaila Sarr $53 Iliman Ndiaye $32
 Left unsold: whom to look at on waivers first
-In the order they stood in on auction day, with what came of them; a player left free stands in for the weeks they missed. Not one game all season, so not in the list: Luis Diaz, Son Heung-Min, Marcus Rashford, Nelson Semedo, Ederson. The files do not say whether a player had left or was injured.
+In the order they stood in on auction day, with what came of them; a player left free stands in for the weeks they missed. Not one game all season, so not in the list: Luis Diaz, Son Heung-Min, Ederson, Marcus Rashford, Andre Onana, Mark Travers, Lukasz Fabianski, Neto, Jason Steele, Fraser Forster, Brandon Austin. The files do not say whether a player had left or was injured.
 | Player | Pos | Grade | Expected
 points a week | Gave
 points a week | Games
-| James Maddison | M | unproven | 6.5 | 5.3 | 3
-| Vitalii Mykolenko | D | unproven | 6.1 | 5.6 | 33
+| James Maddison | M | unproven | 6.9 | 5.3 | 3
+| Dean Henderson | G | unproven | 6.5 | 6.7 | 37
 ... 12 more rows
-| Aaron Ramsdale | G | unproven | 5.5 | 4.9 | 12
+| Trevoh Chalobah | D | unproven | 6.0 | 6.5 | 34
 The squads side by side
 180 players for $9,616, -$36 against what they were going for. Nothing from the season itself is used: prices and points come from the seasons before it and from how the other auctions went. All is every player a squad bought, eleven its best keeper and ten outfielders: the range eight seasons in ten should fall in, in points a week, and the chance of being among the league's best 3.
 | Manager | All: range | Best 3 | The best | Eleven: range | Best 3 | The best | Players | Spent | Left for
@@ -166,45 +296,56 @@ going price | Past their
 limits by | On the three
 dearest | No
 ... 10 more rows
-| Building Contrect | 107–127 | 13% | 3% | 77–91 | 20% | 4% | 18 | $885 | $115 | +$46 | $361 (11) | 75% | 1
+| Building Contrect | 100–121 | 8% | 1% | 74–89 | 15% | 2% | 18 | $885 | $115 | +$46 | $423 (12) | 75% | 1
 Too close to call: 8 of 10 have more than a 1 in 20 chance of the best squad. One squad's luck is larger than the gaps between them, so these are chances and not places.
-How such reports held for the other auctions: in 2025-26, 7 of 10 squads landed in their range and 8 of 10 elevens, and the order matched 0.89 for squads and 0.87 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
+How such reports held for the other auctions: in 2024-25, 6 of 10 squads landed in their range and 6 of 10 elevens, and the order matched 0.42 for squads and 0.09 for elevens; in 2025-26, 7 of 10 squads landed in their range and 8 of 10 elevens, and the order matched 0.92 for squads and 0.81 for elevens. 1 is the same order, 0 no better than chance, below 0 the wrong way round.
 one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one; about an even bet; a little less than even, or more than he need cost; the odds are against you, or he need not cost that much; far too much for him, or not worth a place at any price. no record of him. An outline marks the best eleven; point at a player for the numbers.
 What came of it, 16 weeks in
 What the players each manager bought went on to give in points a week, whoever held them by then, with a player left free standing in for the weeks they missed. The best buys gave the most beyond what their price usually buys; the worst fell the furthest short of it, among those that cost over $25. The range is what could be said on auction day.
 | Manager | Players | Spent | All gave | Range told | Best eleven
 gave | Best buys, points a week | Worst buys, points a week
-| Goal Digger's XI | 18 | $867 | 134 | 113–137 | 95 | Pascal Gross $39 (14.5), Pedro Lomba Neto $62 (11.6), Justin Kluivert $23 (8.9) | Reece James $42 (5.2)
-| Sutta_Vada_London | 18 | $991 | 130 | 112–134 | 94 | Diego Gómez $4 (14.2), David Raya $18 (8.7), Erling Haaland $465 (13.7) | Eberechi Eze $35 (4.6), Ismaila Sarr $40 (5.0), Marc Guehi $30 (5.8)
-| Masters xi | 18 | $992 | 127 | 110–133 | 92 | Jan-Paul van Hecke $30 (11.9), Marcus Tavernier $42 (11.4), Trai Hume $2 (10.2) | Igor Thiago Nascimento Rodrigues $140 (6.2), Ollie Watkins $96 (5.7), Joao Pedro Junqueira de Jesus $398 (9.4)
+| Goal Digger's XI | 18 | $867 | 134 | 107–132 | 95 | Pascal Gross $39 (14.5), Pedro Lomba Neto $62 (11.6), Justin Kluivert $23 (8.9) | Reece James $42 (5.2)
+| Sutta_Vada_London | 18 | $991 | 130 | 108–131 | 94 | Diego Gómez $4 (14.2), David Raya $18 (8.7), Erling Haaland $465 (13.7) | Eberechi Eze $35 (4.6), Ismaila Sarr $40 (5.0), Marc Guehi $30 (5.8)
+| Masters xi | 18 | $992 | 127 | 107–132 | 92 | Jan-Paul van Hecke $30 (11.9), Marcus Tavernier $42 (11.4), Trai Hume $2 (10.2) | Igor Thiago Nascimento Rodrigues $140 (6.2), Ollie Watkins $96 (5.7), Joao Pedro Junqueira de Jesus $398 (9.4)
 ... 6 more rows
-| Grey Wardens | 18 | $999 | 106 | 109–132 | 81 | Morgan Gibbs-White $202 (13.3), Caoimhin Kelleher $1 (9.1), Iliman Ndiaye $50 (8.6) | Nico O'Reilly $42 (2.8), Patrick Dorgu $139 (5.8), Pedro Porro $93 (5.9)
-Goal Digger's XI
-All 18: 113 to 137 points a week, 47% for a top 3 squad. Best eleven: 77 to 92, 22%. Strongest in midfield (+0.6 a starter against the league), weakest in goal (-5.6). Cannot field a side yet: short of G.
-Spent $867, -$46 against the going price; 62% of it on three players. $133 goes to waivers.
-Best buys: Tyrick Mitchell $28 (good up to $179), James Tarkowski $33 (good up to $172), Jurrien Timber $2 (good up to $99).
-Furthest past their limit: Martin Odegaard $180 (good up to $56), Cole Palmer $288 (good up to $219), Justin Kluivert $23 (good up to $10).
-After past auctions they still had 6 of 18 at the end of 2024-25 (41 claims), 2 of 13 at the end of 2025-26 (57 claims), 7 of 18 so far in 2026-27 (20 claims).
-| Keepers | nobody
-| Defenders | Reece James $42 James Tarkowski $33 Tyrick Mitchell $28 Maxence Lacroix $21 Josko Gvardiol $20 Antonee Robinson $19 Malick Thiaw $7 Jurrien Timber $2
-| Midfielders | Cole Palmer $288 Martin Odegaard $180 Elliot Anderson $70 Pascal Gross $39 Kaoru Mitoma $10 Martin Zubimendi $1
-| Forwards | Pedro Lomba Neto $62 Justin Kluivert $23 Noah Okafor $21 Yoane Wissa $1
+| Grey Wardens | 18 | $999 | 106 | 104–128 | 81 | Morgan Gibbs-White $202 (13.3), Caoimhin Kelleher $1 (9.1), Iliman Ndiaye $50 (8.6) | Nico O'Reilly $42 (2.8), Patrick Dorgu $139 (5.8), Pedro Porro $93 (5.9)
 TrustTheProcessFC
-All 18: 112 to 133 points a week, 36% for a top 3 squad. Best eleven: 82 to 97, 57%. Strongest in midfield (+1.2 a starter against the league), weakest up front (-0.1).
+All 18: 109 to 131 points a week, 43% for a top 3 squad. Best eleven: 82 to 97, 63%. Strongest in midfield (+1.5 a starter against the league), weakest in defence (+0.0).
 Spent $1000, -$121 against the going price; 90% of it on three players. $0 goes to waivers.
-Best buys: Daniel Munoz $125 (good up to $278), Yankuba Minteh $3 (good up to $113), Enzo Le Fée $38 (good up to $78).
-Furthest past their limit: Antoine Semenyo $302 (good up to $260), James Trafford $10 (good up to $0), Luke Shaw $11 (good up to $5).
+Best buys: Daniel Munoz $125 (good up to $278), Yankuba Minteh $3 (good up to $113), Enzo Le Fée $38 (good up to $79).
+Furthest past their limit: Luke Shaw $11 (good up to $0), Francisco Evanilson de Lima Barbosa $6 (good up to $0), Igor Jesus Maciel da Cruz $6 (good up to $0).
 After past auctions they still had 5 of 18 at the end of 2024-25 (86 claims), 4 of 18 at the end of 2025-26 (69 claims), 7 of 18 so far in 2026-27 (57 claims).
 2 without a record: nobody can say yet.
 | Keepers | James Trafford $10
 | Defenders | Daniel Munoz $125 Luke Shaw $11 Rayan Ait-Nouri $7 Andrew Robertson $5 Oscar Mingueza $1 Milan van Ewijk $1
 | Midfielders | Bruno Miguel Borges Fernandes $476 Enzo Le Fée $38 Adam Wharton $4 Yasin Ayari $1 Harrison Armstrong $1 Lewis Miley $1
 | Forwards | Antoine Semenyo $302 Francisco Evanilson de Lima Barbosa $6 Igor Jesus Maciel da Cruz $6 Yankuba Minteh $3 Richarlison de Andrade $2
+Masters xi
+All 18: 107 to 132 points a week, 41% for a top 3 squad. Best eleven: 76 to 94, 34%. Strongest up front (+1.4 a starter against the league), weakest in midfield (-0.9).
+Spent $992, +$120 against the going price; 76% of it on three players. $8 goes to waivers.
+Best buys: Neco Williams $19 (good up to $93), Marcus Tavernier $42 (good up to $110), Igor Thiago Nascimento Rodrigues $140 (good up to $195).
+Furthest past their limit: Joao Pedro Junqueira de Jesus $398 (good up to $206), Morgan Rogers $220 (good up to $145), Ian Maatsen $12 (good up to $0).
+After past auctions they still had 5 of 18 at the end of 2024-25 (56 claims), 4 of 17 at the end of 2025-26 (46 claims), 6 of 18 so far in 2026-27 (25 claims).
+4 without a record: nobody can say yet.
+| Keepers | Robin Roefs $2 Jordan Pickford $1
+| Defenders | Jan-Paul van Hecke $30 Neco Williams $19 Danny Ballard $18 Ian Maatsen $12 Trai Hume $2 Pep Chavarría $1 Ferdi Kadioglu $1
+| Midfielders | Marcus Tavernier $42 Gustavo Hamer $7 Moises Caicedo $1
+| Forwards | Joao Pedro Junqueira de Jesus $398 Morgan Rogers $220 Igor Thiago Nascimento Rodrigues $140 Ollie Watkins $96 Alejandro Garnacho Ferreyra $1 Haji Wright $1
+Goal Digger's XI
+All 18: 107 to 132 points a week, 40% for a top 3 squad. Best eleven: 74 to 90, 18%. Strongest in defence (+0.4 a starter against the league), weakest in goal (-5.8). Cannot field a side yet: short of G.
+Spent $867, -$46 against the going price; 62% of it on three players. $133 goes to waivers.
+Best buys: Tyrick Mitchell $28 (good up to $179), James Tarkowski $33 (good up to $172), Jurrien Timber $2 (good up to $99).
+Furthest past their limit: Cole Palmer $288 (good up to $68), Martin Odegaard $180 (good up to $8), Justin Kluivert $23 (good up to $0).
+After past auctions they still had 6 of 18 at the end of 2024-25 (41 claims), 2 of 13 at the end of 2025-26 (57 claims), 7 of 18 so far in 2026-27 (20 claims).
+| Keepers | nobody
+| Defenders | Reece James $42 James Tarkowski $33 Tyrick Mitchell $28 Maxence Lacroix $21 Josko Gvardiol $20 Antonee Robinson $19 Malick Thiaw $7 Jurrien Timber $2
+| Midfielders | Cole Palmer $288 Martin Odegaard $180 Elliot Anderson $70 Pascal Gross $39 Kaoru Mitoma $10 Martin Zubimendi $1
+| Forwards | Pedro Lomba Neto $62 Justin Kluivert $23 Noah Okafor $21 Yoane Wissa $1
 Sutta_Vada_London
-All 18: 112 to 134 points a week, 36% for a top 3 squad. Best eleven: 80 to 96, 43%. Strongest in goal (+1.0 a starter against the league), weakest in midfield (-0.8).
+All 18: 108 to 131 points a week, 39% for a top 3 squad. Best eleven: 79 to 96, 47%. Strongest in goal (+1.0 a starter against the league), weakest in midfield (-1.1).
 Spent $991, +$19 against the going price; 74% of it on three players. $9 goes to waivers.
-Best buys: Marc Guehi $30 (good up to $141), Eberechi Eze $35 (good up to $103), Adrien Truffert $65 (good up to $88).
-Furthest past their limit: Erling Haaland $465 (good up to $368), Marcus Rashford $24 (good up to $0), Ismaila Sarr $40 (good up to $18).
+Best buys: Marc Guehi $30 (good up to $141), Adrien Truffert $65 (good up to $88), David Raya $18 (good up to $39).
+Furthest past their limit: Erling Haaland $465 (good up to $413), Ismaila Sarr $40 (good up to $0), Eberechi Eze $35 (good up to $0).
 After past auctions they still had 18 of 18 at the end of 2024-25 (0 claims), 10 of 11 at the end of 2025-26 (12 claims), 17 of 18 so far in 2026-27 (1 claims).
 1 without a record: nobody can say yet.
 | Keepers | David Raya $18
@@ -212,10 +353,10 @@ After past auctions they still had 18 of 18 at the end of 2024-25 (0 claims), 10
 | Midfielders | Eberechi Eze $35 Diego Gómez $4 Mamadou Sangaré $3 Alex Scott $2 Granit Xhaka $2 Boubacar Kamara $1
 | Forwards | Erling Haaland $465 Dango Ouattara $50 Ismaila Sarr $40 Marcus Rashford $24 Estevao Willian Almeida de Oliveira Gonçalves $14 Taiwo Awoniyi $7 Jaidon Anthony $6
 Feviquick 11
-All 18: 111 to 134 points a week, 34% for a top 3 squad. Best eleven: 79 to 95, 36%. Strongest in goal (+0.6 a starter against the league), weakest in defence (+0.0).
+All 18: 107 to 131 points a week, 37% for a top 3 squad. Best eleven: 77 to 94, 39%. Strongest in goal (+0.6 a starter against the league), weakest up front (-0.2).
 Spent $1000, -$247 against the going price; 54% of it on three players. $0 goes to waivers.
-Best buys: Anton Stach $71 (good up to $217), Virgil van Dijk $100 (good up to $214), Declan Rice $121 (good up to $219).
-Furthest past their limit: Mohammed Kudus $148 (good up to $59), Mathys Tel $53 (good up to $5), Mateus Goncalo Espanha Fernandes $70 (good up to $36).
+Best buys: Anton Stach $71 (good up to $216), Virgil van Dijk $100 (good up to $214), Declan Rice $121 (good up to $224).
+Furthest past their limit: Mohammed Kudus $148 (good up to $60), Matheus Santos Carneiro Da Cunha $237 (good up to $171), Mathys Tel $53 (good up to $0).
 After past auctions they still had 5 of 18 at the end of 2024-25 (31 claims), 2 of 13 at the end of 2025-26 (52 claims), 6 of 18 so far in 2026-27 (26 claims).
 4 without a record: nobody can say yet.
 | Keepers | Djordje Petrovic $5
@@ -223,32 +364,21 @@ After past auctions they still had 5 of 18 at the end of 2024-25 (31 claims), 2 
 | Midfielders | Bruno Guimaraes Rodriguez Moura $150 Mohammed Kudus $148 Declan Rice $121 Anton Stach $71 Mateus Goncalo Espanha Fernandes $70 Jack Rudoni $14 Lucas Bergvall $2 Matheus Luiz Nunes $2
 | Forwards | Matheus Santos Carneiro Da Cunha $237 Mathys Tel $53 Keane Lewis-Potter $15 Daizen Maeda $5 Brennan Johnson $2 Gonzalo García $1
 Pontifex ⚜️
-All 18: 111 to 133 points a week, 32% for a top 3 squad. Best eleven: 75 to 91, 19%. Strongest up front (+1.3 a starter against the league), weakest in midfield (-0.8).
+All 18: 105 to 128 points a week, 26% for a top 3 squad. Best eleven: 72 to 89, 14%. Strongest up front (+1.0 a starter against the league), weakest in midfield (-1.1).
 Spent $961, -$68 against the going price; 75% of it on three players. $39 goes to waivers.
-Best buys: Amad Diallo $71 (good up to $146), Alex Iwobi $21 (good up to $64), Mikkel Damsgaard $33 (good up to $74).
-Furthest past their limit: Bukayo Saka $400 (good up to $294), Mats Wieffer $38 (good up to $4), Nilson Angulo $26 (good up to $0).
+Best buys: Alex Iwobi $21 (good up to $52), Mikkel Damsgaard $33 (good up to $60), James Hill $12 (good up to $38).
+Furthest past their limit: Bryan Mbeumo $252 (good up to $130), Bukayo Saka $400 (good up to $296), Jean-Philippe Mateta $41 (good up to $0).
 After past auctions they still had 9 of 18 at the end of 2024-25 (35 claims), 11 of 18 at the end of 2025-26 (18 claims), 9 of 18 so far in 2026-27 (18 claims).
 2 without a record: nobody can say yet.
 | Keepers | Gianluigi Donnarumma $2
 | Defenders | James Hill $12 Sven Botman $6 Michael Kayode $6
 | Midfielders | Mats Wieffer $38 Mikkel Damsgaard $33 Emiliano Buendia $23 Alexis Mac Allister $10 John McGinn $1
 | Forwards | Bukayo Saka $400 Bryan Mbeumo $252 Amad Diallo $71 Jean-Philippe Mateta $41 Nilson Angulo $26 Alex Iwobi $21 Oliver McBurnie $9 Mohamed Belloumi $9 William Osula $1
-Masters xi
-All 18: 110 to 133 points a week, 31% for a top 3 squad. Best eleven: 77 to 94, 31%. Strongest up front (+1.2 a starter against the league), weakest in midfield (-0.8).
-Spent $992, +$120 against the going price; 76% of it on three players. $8 goes to waivers.
-Best buys: Neco Williams $19 (good up to $93), Marcus Tavernier $42 (good up to $110), Igor Thiago Nascimento Rodrigues $140 (good up to $195).
-Furthest past their limit: Joao Pedro Junqueira de Jesus $398 (good up to $231), Morgan Rogers $220 (good up to $152), Ian Maatsen $12 (good up to $3).
-After past auctions they still had 5 of 18 at the end of 2024-25 (56 claims), 4 of 17 at the end of 2025-26 (46 claims), 6 of 18 so far in 2026-27 (25 claims).
-4 without a record: nobody can say yet.
-| Keepers | Robin Roefs $2 Jordan Pickford $1
-| Defenders | Jan-Paul van Hecke $30 Neco Williams $19 Danny Ballard $18 Ian Maatsen $12 Trai Hume $2 Pep Chavarría $1 Ferdi Kadioglu $1
-| Midfielders | Marcus Tavernier $42 Gustavo Hamer $7 Moises Caicedo $1
-| Forwards | Joao Pedro Junqueira de Jesus $398 Morgan Rogers $220 Igor Thiago Nascimento Rodrigues $140 Ollie Watkins $96 Alejandro Garnacho Ferreyra $1 Haji Wright $1
 Emperors United
-All 18: 111 to 132 points a week, 30% for a top 3 squad. Best eleven: 77 to 93, 26%. Strongest in goal (+0.4 a starter against the league), weakest in defence (-0.5).
+All 18: 105 to 128 points a week, 26% for a top 3 squad. Best eleven: 75 to 91, 22%. Strongest in goal (+0.2 a starter against the league), weakest in defence (-0.8).
 Spent $999, -$58 against the going price; 46% of it on three players. $1 goes to waivers.
-Best buys: Enzo Fernandez $106 (good up to $228), Phil Foden $103 (good up to $126), Cody Gakpo $110 (good up to $131).
-Furthest past their limit: Kai Havertz $105 (good up to $15), Jeremy Doku $241 (good up to $196), Benjamin Sesko $86 (good up to $48).
+Best buys: Enzo Fernandez $106 (good up to $204), Kiernan Dewsbury-Hall $29 (good up to $48), Ryan Gravenberch $16 (good up to $29).
+Furthest past their limit: Kai Havertz $105 (good up to $0), Benjamin Sesko $86 (good up to $8), Jeremy Doku $241 (good up to $204).
 After past auctions they still had 10 of 18 at the end of 2024-25 (45 claims), 4 of 18 at the end of 2025-26 (75 claims), 9 of 18 so far in 2026-27 (28 claims).
 1 without a record: nobody can say yet.
 | Keepers | Alisson Ramses Becker $1
@@ -256,10 +386,10 @@ After past auctions they still had 10 of 18 at the end of 2024-25 (45 claims), 4
 | Midfielders | Enzo Fernandez $106 Phil Foden $103 Kevin Schade $76 Kiernan Dewsbury-Hall $29 Ryan Gravenberch $16 Kobbie Mainoo $15
 | Forwards | Jeremy Doku $241 Cody Gakpo $110 Kai Havertz $105 Benjamin Sesko $86 Brian Brobbey $14 Nick Woltemade $13 Kevin Santos Lopes de Macedo $8
 Grey Wardens
-All 18: 109 to 132 points a week, 27% for a top 3 squad. Best eleven: 79 to 95, 35%. Strongest in goal (+0.8 a starter against the league), weakest up front (-1.0).
+All 18: 104 to 128 points a week, 27% for a top 3 squad. Best eleven: 77 to 94, 38%. Strongest in goal (+0.9 a starter against the league), weakest up front (-0.6).
 Spent $999, +$124 against the going price; 61% of it on three players. $1 goes to waivers.
-Best buys: Pedro Porro $93 (good up to $158), James Garner $50 (good up to $90), Morgan Gibbs-White $202 (good up to $239).
-Furthest past their limit: Rayan Cherki $273 (good up to $165), Patrick Dorgu $139 (good up to $57), Nico O'Reilly $42 (good up to $5).
+Best buys: Pedro Porro $93 (good up to $158), Morgan Gibbs-White $202 (good up to $256), James Garner $50 (good up to $90).
+Furthest past their limit: Rayan Cherki $273 (good up to $165), Patrick Dorgu $139 (good up to $58), Nico O'Reilly $42 (good up to $8).
 After past auctions they still had 6 of 18 at the end of 2024-25 (75 claims), 2 of 11 at the end of 2025-26 (179 claims), 5 of 18 so far in 2026-27 (87 claims).
 1 without a record: nobody can say yet.
 | Keepers | Caoimhin Kelleher $1
@@ -267,10 +397,10 @@ After past auctions they still had 6 of 18 at the end of 2024-25 (75 claims), 2 
 | Midfielders | Rayan Cherki $273 Morgan Gibbs-White $202 James Garner $50 Nico O'Reilly $42 Brenden Aaronson $5 Mason Mount $1
 | Forwards | Iliman Ndiaye $50 Georginio Rutter $25 Dwight McNeil $20 Abdul Fatawu $5 Loum Tchaouna $1 Callum Wilson $1 Callum Hudson-Odoi $1
 Red Pichu1117
-All 18: 106 to 128 points a week, 15% for a top 3 squad. Best eleven: 74 to 89, 11%. Strongest in goal (+0.4 a starter against the league), weakest in midfield (-1.1).
+All 18: 101 to 124 points a week, 14% for a top 3 squad. Best eleven: 72 to 88, 10%. Strongest in goal (+0.5 a starter against the league), weakest in midfield (-1.1).
 Spent $922, +$195 against the going price; 60% of it on three players. $78 goes to waivers.
-Best buys: Jose Diogo Dalot Teixeira $23 (good up to $81), Dominic Calvert-Lewin $27 (good up to $49), Chris Wood $1 (good up to $19).
-Furthest past their limit: Alexander Isak $250 (good up to $54), Rayan Vitor Simplício Rocha $136 (good up to $3), Viktor Gyökeres $86 (good up to $21).
+Best buys: Jose Diogo Dalot Teixeira $23 (good up to $82), Dominic Calvert-Lewin $27 (good up to $50), Harry Wilson $70 (good up to $77).
+Furthest past their limit: Alexander Isak $250 (good up to $0), Rayan Vitor Simplício Rocha $136 (good up to $6), Viktor Gyökeres $86 (good up to $0).
 After past auctions they still had 6 of 18 at the end of 2024-25 (56 claims), 8 of 18 at the end of 2025-26 (38 claims), 10 of 18 so far in 2026-27 (23 claims).
 4 without a record: nobody can say yet.
 | Keepers | Bart Verbruggen $1
@@ -278,10 +408,10 @@ After past auctions they still had 6 of 18 at the end of 2024-25 (56 claims), 8 
 | Midfielders | Johan Manzambi $27 Yeremy Pino $21 Harvey Barnes $7 Hayden Hackney $3 James Maddison $3
 | Forwards | Alexander Isak $250 Christos Tzolis $168 Rayan Vitor Simplício Rocha $136 Viktor Gyökeres $86 Harry Wilson $70 Dominic Calvert-Lewin $27 Chris Wood $1
 Building Contrect
-All 18: 107 to 127 points a week, 13% for a top 3 squad. Best eleven: 77 to 91, 20%. Strongest in midfield (+0.6 a starter against the league), weakest up front (-1.4).
+All 18: 100 to 121 points a week, 8% for a top 3 squad. Best eleven: 74 to 89, 15%. Strongest in midfield (+1.1 a starter against the league), weakest up front (-1.7).
 Spent $885, +$46 against the going price; 75% of it on three players. $115 goes to waivers.
-Best buys: Nordi Mukiele $54 (good up to $106), Marcos Senesi $7 (good up to $40), Dominic Solanke $2 (good up to $19).
-Furthest past their limit: Florian Wirtz $304 (good up to $122), Youri Tielemans $105 (good up to $42), Dominik Szoboszlai $252 (good up to $224).
+Best buys: Nordi Mukiele $54 (good up to $106), Marcos Senesi $7 (good up to $41).
+Furthest past their limit: Florian Wirtz $304 (good up to $106), Youri Tielemans $105 (good up to $14), Sandro Tonali $27 (good up to $0).
 After past auctions they still had 6 of 18 at the end of 2025-26 (36 claims), 8 of 18 so far in 2026-27 (30 claims).
 1 without a record: nobody can say yet.
 | Keepers | Senne Lammens $7
@@ -289,11 +419,11 @@ After past auctions they still had 6 of 18 at the end of 2025-26 (36 claims), 8 
 | Midfielders | Florian Wirtz $304 Dominik Szoboszlai $252 Youri Tielemans $105 Sandro Tonali $27 Andrey Nascimento dos Santos $21
 | Forwards | Victor Muñoz $22 Danny Welbeck $21 Noni Madueke $17 Dominic Solanke $2 Shea Lacey $1 Anthony Elanga $1
 Left unsold: whom to look at on waivers first
-In the order they stood in on auction day, with what came of them; a player left free stands in for the weeks they missed. Not one game so far, so not in the list: Hugo Ekitike, Nick Pope, Omari Hutchinson. The files do not say whether a player had left or was injured.
+In the order they stood in on auction day, with what came of them; a player left free stands in for the weeks they missed. Not one game so far, so not in the list: Nick Pope, Hugo Ekitike, Karl Darlow. The files do not say whether a player had left or was injured.
 | Player | Pos | Grade | Expected
 points a week | Gave
 points a week | Games
-| Ethan Ampadu | D | unproven | 6.8 | 10.4 | 16
-| El Hadji Malick Diouf | D | unproven | 6.7 | 3.3 | 12
+| Ethan Ampadu | D | unproven | 6.9 | 10.4 | 16
+| Emiliano Martinez | G | epic | 6.7 | 6.7 | 12
 ... 12 more rows
-| Ruben Dias | D | below | 6.2 | 4.8 | 14
+| James Justin | D | below | 6.1 | 9.1 | 16

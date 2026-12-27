@@ -1,0 +1,16 @@
+#before-lock ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+#before-lock li {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+#before-lock .bl-due {
+  font-weight: 700;
+  white-space: nowrap;
+}
+#before-lock .bl-due.passed {
+  color: var(--status-critical);
+}

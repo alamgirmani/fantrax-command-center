@@ -1,10 +1,18 @@
 {# The colours a player has at a price: what they say, how they look, and his ladder of prices. #}
-{% set says = {"epic": "one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one", "right": "about an even bet", "doubt": "a little less than even, or more than he need cost", "warning": "the odds are against you, or he need not cost that much", "risk": "far too much for him, or not worth a place at any price"} %}
+{% set says = {"epic":
+  "one of the few: likely to give a star's season, or beats his price every time, and still an even bet at this one",
+  "right": "about an even bet", "doubt": "a little less than even, or more than he need cost", "warning":
+  "the odds are against you, or he need not cost that much", "risk":
+  "far too much for him, or not worth a place at any price"} %}
 {% set short = {"epic": "Epic", "right": "Right", "doubt": "Doubt", "warning": "Warning", "risk": "Risk"} %}
-{% macro ladder(bands, price=none) %}{% for key, top in bands %}<span class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ short[key] }}">${{ top if top else ((bands[loop.index0 - 1][1] if not loop.first else 0) + 1) ~ "+" }}</span>{% endfor %}{% endmacro %}
+{% macro ladder(bands, price=none) %}{% for key, top in bands %}<span
+  class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ short[key] }}">${{ top if top
+  else ((bands[loop.index0 - 1][1] if not loop.first else 0) + 1) ~ "+" }}</span>{% endfor %}{% endmacro %}
 {% macro colours() %}
-  .lv { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9px; white-space: nowrap; background: var(--lv); color: #fff; }
-  .lv.step { border-radius: 4px; margin: 1px 2px 1px 0; padding: 2px 6px; } .lv.at { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+  .lv { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9px; white-space:
+    nowrap; background: var(--lv); color: #fff; }
+  .lv.step { border-radius: 4px; margin: 1px 2px 1px 0; padding: 2px 6px; } .lv.at { outline: 2px solid
+    var(--text-primary); outline-offset: 1px; }
   .lv-right { --lv: #0a7a35; } .lv-epic { --lv: #7a35c9; } .lv-risk { --lv: #c22a2a; } .lv-note { --lv: #5d6570; }
   .lv-doubt { --lv: #b5d84a; } .lv-warning { --lv: #ffc21f; } .lv.lv-doubt, .lv.lv-warning { color: #2c2a00; }
 {% endmacro %}

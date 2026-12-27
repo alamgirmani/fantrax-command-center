@@ -7,7 +7,7 @@ import importlib
 import numpy as np
 import pytest
 
-from kbp.analytics import auction_going, auction_ladder, auction_report, auction_room
+from kbp.analytics import auction_going, auction_grades, auction_ladder, auction_report, auction_room
 from kbp.ingest import loaders
 from tests import page_text
 
@@ -117,7 +117,7 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
         if player is None:
             assert (t["week"], t["miss"]) == (coach["newcomer"]["average"], coach["newcomer"]["spread"])
             continue
-        bands, season = [tuple(b) for b in player["bands"]], {**player, "margin": player["margin"] * 38}
+        bands, season = [tuple(b) for b in player["bands"]], player
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
         assert t["week"] == pytest.approx(auction_ladder.expected(season, coach["expects"], d["bid"]))
         assert t["miss"] == pytest.approx(auction_ladder.miss(player, coach["expects"]))
@@ -160,8 +160,15 @@ def test_who_will_bid_is_what_python_learned_from_past_sales(played, lg):
             assert set(told) == {m for m in others if most[m] >= t["going"]}, d["name"]
             wants = {m: np.exp(pull[table.managers.index(m)]) for m in told}
             assert told == pytest.approx({m: w / sum(wants.values()) for m, w in wants.items()}), d["name"]
-            leans = {m: rivals["pulls"][m]["club"].get(player["club"].split("/")[0], 0) >= 0.25 for m in told}
-            assert {m: any(w.startswith("leans towards") for w in why[m]) for m in told} == leans, d["name"]
+            club = player["club"].split("/")[0]
+            for m in told:
+                reasons = {
+                    "had him last season": rivals["owners"].get(d["pid"]) == m,
+                    f"leans towards {club}": rivals["pulls"][m]["club"].get(club, 0) >= 0.25,
+                    "spends on his position": rivals["pulls"][m]["pos"].get(d["pos"], 0) >= 0.25,
+                    "plenty of money": most[m] >= 3 * t["going"],
+                }
+                assert why[m] == [said for said, holds in reasons.items() if holds], (d["name"], m)
         table.sell(d["manager"], d, d["bid"])
 
 
@@ -182,3 +189,12 @@ def test_the_simulator_and_its_report_say_what_was_approved(played):
     *moments, report = (page_text.read(html) for html in played["seen"])
     text = "".join(f"==== pick {pick} ====\n{said}" for pick, said in zip(SHOWN, moments, strict=True))
     page_text.approved("simulator", f"{text}==== the report ====\n{report}")
+
+
+def test_a_players_seasons_are_told_once_the_latest_first():
+    tab = importlib.import_module("kbp.render.tabs.draft_room")
+    mine = [{"season": "2029-30", "filled": 9.0}, {"season": "2031-32", "filled": 7.5}]
+    told = tab._told(mine, ["2032-33", "2031-32", "2030-31", "2029-30", "2028-29"])
+    # a season away shows as a gap, so that every place in the list is a season; nothing before his first
+    assert told == [("2032-33", None), ("2031-32", 7.5), ("2030-31", None), ("2029-30", 9.0)]
+    assert tab._told([], ["2032-33"]) == [] and set(tab.GRADES) == set(auction_grades.GRADES)

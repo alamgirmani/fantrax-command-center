@@ -114,3 +114,8 @@ def approved(name, text):
     assert text.splitlines() == path.read_text(encoding="utf-8").splitlines(), (
         f"the {name} page says something else; review it, then rerun with KBP_UPDATE_GOLDEN=1"
     )
+
+
+def flowing(html: str) -> str:
+    """Markup with every run of whitespace as one space, as a browser shows it: a template may break a line anywhere."""
+    return " ".join(html.split())

@@ -75,7 +75,7 @@ def test_small_print_can_be_read_in_both_themes():
     css = DESIGN_CSS.read_text(encoding="utf-8")
     for block in (css.split("@media", 1)[0], css.split(':root[data-theme="dark"] {', 1)[1].split("}", 1)[0]):
         colour = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6})\b", block))
-        for ink in ("text-primary", "text-secondary", "text-muted"):
+        for ink in ("text-primary", "text-secondary", "text-muted", "status-good", "status-critical"):
             for surface in ("surface-1", "page-plane"):
                 assert _contrast(colour[ink], colour[surface]) >= 4.5, (ink, surface)
     assert _contrast("#ffffff", re.findall(r"--accent-fill:\s*(#[0-9a-f]{6})", css)[0]) >= 4.5

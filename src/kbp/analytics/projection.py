@@ -133,6 +133,7 @@ def with_known(projected: Mapping[str, Row], known: Mapping[str, Row]) -> dict[s
                 **better,
                 "points": round(p["points"] * k["plays"] * by, 1),
                 "plays": k["plays"],
+                "told": told is not None or k["plays"] < 1,
                 "career": k.get("career"),
                 "note": k["note"],
             }

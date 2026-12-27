@@ -6,6 +6,7 @@ import json
 import pytest
 
 from kbp.analytics import all_time, skill_history
+from tests.page_text import flowing
 
 ROUND = [[(0, 1), (2, 3)], [(0, 2), (1, 3)], [(0, 3), (1, 2)]]
 
@@ -108,7 +109,7 @@ def test_the_card_shows_every_view_and_marks_renamed_and_departed_teams(season, 
     tab = importlib.import_module("kbp.render.tabs.league_tables")
     bare = tab.build_page(season, board_data)
     assert "The league across every season" in bare and "Nothing to add up yet" in bare and "lta-table" not in bare
-    html = tab.build_page(season, {**board_data, "all_time": json.loads(json.dumps(b))})
+    html = flowing(tab.build_page(season, {**board_data, "all_time": json.loads(json.dumps(b))}))
     assert "The league across every season" in html and all(
         f'id="lta-{v}"' in html for v in ("table", "luck", "h2h", "records")
     )
@@ -121,7 +122,7 @@ def test_next_opponent_shows_the_all_time_record_against_him(season, board_data,
     me, opp = report["me"]["manager"], report["opponent"]["manager"]
     b = all_time.board("2026-27", state["matchups"], {"2025-26": state["matchups"]}, lg.renames)
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
-    html = page(season, {**board_data, "all_time": json.loads(json.dumps(b))})
+    html = flowing(page(season, {**board_data, "all_time": json.loads(json.dumps(b))}))
     rec = b["h2h"][me][opp]
     assert f"you are {rec['w']}-{rec['d']}-{rec['l']} against him in {rec['games']} meetings" in html
     assert "All-time (2025-26 on)" in html and "All-time" not in page(season, board_data)

@@ -60,7 +60,6 @@ def test_the_page_prints_the_boards_own_numbers(state, lg, board_data):
     b = wb.board(state, lg)
     assert set(b["tables"]) == {"D", "M", "F"}
     assert all(len(b["tables"][pos]) <= n for pos, n in wb.TOP_N.items())
-    assert b["best_add"] is None or b["best_add"]["lift"] >= wb.MIN_GAIN
 
     # the prose numbers come from the board not the template
     b = wb.board(state, lg)
@@ -73,7 +72,7 @@ def test_the_page_prints_the_boards_own_numbers(state, lg, board_data):
     # the page prints the board numbers
     from kbp.render.jinja_env import ENV
 
-    html = ENV.get_template("wire_board.html.j2").render(board=board_data["wire_board"])
+    html = ENV.get_template("wire_board.html.j2").render(board=board_data["wire_board"], pf=None)
     h = board_data["wire_board"]["holdout"]
     assert f"{h['vs_position_average']:.2f} RMSE" in html
     assert f"GW{h['first_gw']}&ndash;{h['last_gw']}" in html

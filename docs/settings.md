@@ -47,6 +47,9 @@ held; each manager's leans; the form model's four weights.
 | 14 | A price jump worth a note | $50 | picked |
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
+| 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
+| 16b | A dear buy, and too little of last season played, for the warnings on kinds of buys | $60, under 50% | picked |
+| 16c | A kind of buy is warned of when it has beaten its price in fewer than | 33% of 8 buys or more | picked |
 | 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
 | 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
@@ -84,6 +87,9 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
 | 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
+| 34b | Lucky, unlucky and steady: the share of outfielders at either end | a fifth | picked; luck did not come again in 3 of 3 tests |
+| 34c | Games before a label; in a finished season, and in each half of this one, for the test | 6; 12 and 4 | picked |
+| 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
@@ -103,6 +109,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 46 | A move worth making gains | 0.1 points a week | picked |
 | 46a | Pickups ranked two ways: weeks judged over, and free players taken by each | 4 and 3 | picked; the top 10 came out about even |
 | 46b | Best over the rest of the season added to each position on the wire board | 3 | picked |
+| 46c | Free players recommended on the wire board | 3 | picked; ranked by whichever of next week and the rest of the season has picked better so far |
 | 47 | A big waiver bid | $50 | picked |
 | 48 | Nearly out of waiver money | $25 | picked |
 | 49 | "Early" waiver money | by gameweek 5 | picked |
@@ -128,7 +135,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 62 | How far a club is thought to lie from the average before any game | 0.25 | picked |
+| 62 | The same without a season before it on file | 0.25 | picked |
+| 62a | What a club keeps of last season's strength, and how far off that may be | 80%, 0.18 | tested on five seasons, each with what did best in the others: the same every time |
 | 63 | Home edge before any game | 0.25, give or take 0.1 | picked |
 | 64 | A club's recent form | 5 games | picked |
 

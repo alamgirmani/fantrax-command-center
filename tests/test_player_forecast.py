@@ -139,7 +139,9 @@ def test_the_buttons_and_the_search_box_pick_the_players(board_data, season):
         first.locator("[data-who=all]").click()
         first.locator("[data-pos='']").first.click()
         first.locator("input").fill(rows[0]["name"])
-        assert page.evaluate(shown) >= 1 and rows[0]["name"] in page.inner_text(".card tbody tr:not([hidden])")
+        assert page.evaluate(shown) >= 1 and rows[0]["name"] in page.inner_text(
+            ".card tbody tr[data-pos]:not([hidden])"
+        )
         browser.close()
 
 

@@ -27,6 +27,8 @@ STEADY: Final = 7.0
 FAIR: Final = 6.5
 FULL: Final = 1 / 3
 SEASONS: Final = 2  # full seasons, or drafts bought in, that prove anything
+LOW: Final = 6.0  # points a game; a player under it in each of his last LOW_SEASONS seasons is red at any price
+LOW_SEASONS: Final = 3
 IDLE: Final = 4  # gameweeks without a game that call for a look at the injury news
 GRADES: Final = ("epic", "steady", "fair", "below", "overpaid", "unproven")
 PROVEN: Final = ("epic", "steady", "fair")
@@ -89,8 +91,17 @@ def grade(rows: Sequence[Row], model: Row) -> str:
     return "steady" if min(full) >= STEADY else "fair" if np.mean(full) >= FAIR else "below"
 
 
-def _avoid(player: Row, given: str, over: float | None) -> list[str]:
-    """What his seasons say to be careful about, when he will cost real money."""
+def low(rows: Sequence[Row]) -> bool:
+    """Whether he gave under LOW points a game in every one of his last LOW_SEASONS seasons, oldest first. What he
+    scored in a season is a fact, not an estimate, so nothing about next season softens it."""
+    games = [r["points"] / r["share"] for r in rows if r["share"] > 0][-LOW_SEASONS:]
+    return len(games) == LOW_SEASONS and max(games) < LOW
+
+
+def _avoid(player: Row, given: str, over: float | None, is_low: bool) -> list[str]:
+    """What his seasons say to be careful about: always when he is `low`, else when he will cost real money."""
+    if is_low:
+        return [f"under {LOW:.0f} points a game in each of his last {LOW_SEASONS} seasons"]
     price = player["rung"]
     told = {
         "overpaid": f"gave {-(over or 0):.1f} points a week less than his price buys, on average",
@@ -112,7 +123,7 @@ def _check(player: Row, given: str, idle: int) -> list[str]:
 
 
 def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:
-    """{pid: {grade, over, seasons, avoid, check}} for every priced player."""
+    """{pid: {grade, low, over, seasons, avoid, check}} for every priced player."""
     model, out = usual_buys(history), {}
     for r in rows:
         mine = history.get(r["pid"], [])
@@ -121,8 +132,9 @@ def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapp
         given = grade(mine, model)
         out[r["pid"]] = {
             "grade": given,
+            "low": low(mine),
             "over": over,
-            "avoid": _avoid(r, given, over),
+            "avoid": _avoid(r, given, over, low(mine)),
             "check": _check(r, given, idle.get(r["pid"], 0)),
             "seasons": list(mine),
         }

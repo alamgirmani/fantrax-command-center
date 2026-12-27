@@ -1,0 +1,66 @@
+#tab-premier .pl-move {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+#tab-premier .pl-w,
+#tab-premier .pl-d,
+#tab-premier .pl-l {
+  display: inline-block;
+  width: 17px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  margin-left: 2px;
+}
+#tab-premier .pl-w {
+  background: var(--pos-band);
+  color: var(--pos-ink);
+}
+#tab-premier .pl-d {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+#tab-premier .pl-l {
+  background: var(--neg-band);
+  color: var(--neg-ink);
+}
+#tab-premier #plPlaces {
+  display: flex;
+  align-items: flex-end;
+  height: 190px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--gridline);
+}
+#tab-premier #plPlaces > div {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+}
+#tab-premier #plPlaces > div:hover {
+  background: var(--surface-2);
+}
+#tab-premier #plPlaces i {
+  width: 38%;
+  max-width: 11px;
+  border-radius: 3px 3px 0 0;
+  background: var(--s1);
+}
+#tab-premier #plPlaces i.was {
+  background: var(--gray-mark);
+}
+#tab-premier #plPlaces span {
+  position: absolute;
+  bottom: -17px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+#tab-premier .pl-heads th.num {
+  white-space: normal;
+  min-width: 74px;
+}

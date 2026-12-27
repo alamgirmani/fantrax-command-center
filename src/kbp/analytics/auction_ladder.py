@@ -3,9 +3,11 @@
 No player is good or bad value by himself, only at a price. Two questions set the price at which his colour changes:
 
   is he worth the points?   The chance that he gives more points a week than the money usually buys (the curve through
-                            every past buy, auction_curves.rate). What to expect of him comes from his projection and
-                            from the price itself: in past drafts the price told as much about a player as his points
-                            did, so when the room takes one to $300 that is news about him, not only a cost.
+                            every past buy, auction_curves.rate). What to expect of him comes from his `record` (what he
+                            gave a week last season, the weeks he missed filled by a free player), his position and the
+                            price. The record told better than a projection of several seasons, on auctions new to both:
+                            what a player was two years ago moves the room and not his points. The price still
+                            tells something the record does not, so a dear player is expected to give a little more.
   need he cost that much?   How far the price is over his fair one, in dollars by price tier (auction_going.overs):
                             most players can be had for about that, so a long way over is a poor buy even of a good one.
 
@@ -14,7 +16,8 @@ file the further he may land from what is expected of him: somebody who hardly p
 games on file has no ladder (auction_facts.unknown_buys).
 
 The worse answer is the colour. Epic is kept for the few: a player likely to give a star's season, or one who has beaten
-his price every time, for as long as he is an even bet, and anybody whose chance is GREAT. `tested` colours the buys of
+his price every time, for as long as he is an even bet, and anybody whose chance is GREAT. A player who was `low`
+(auction_grades) three seasons running is at your risk at any price. `tested` colours the buys of
 each past draft at the price paid, knowing the other drafts only."""
 
 from collections.abc import Mapping, Sequence
@@ -23,7 +26,7 @@ from typing import Final
 import numpy as np
 from scipy import optimize, stats
 
-from kbp.analytics import auction_curves, auction_going
+from kbp.analytics import auction_curves, auction_going, auction_grades
 from kbp.analytics.projection import PAST_WEEKS
 from kbp.records import Row
 
@@ -42,6 +45,7 @@ STAR: Final = (
 )
 SHARES: Final = (25, 50, 90)  # past overpays that stayed within the limit for right, doubt and warning, in %
 MIN_BUYS: Final = 30
+LINES: Final = ("G", "D", "F")  # the lines set against midfielders
 HEARD: Final = 0.9  # at most this much of what a price buys can come from the price itself
 
 type Bands = list[tuple[str, int | None]]  # (level, the highest price it holds to), None for no end
@@ -49,7 +53,8 @@ type Bands = list[tuple[str, int | None]]  # (level, the highest price it holds 
 
 def rules() -> Row:
     """Where the colours change, for the page to say."""
-    return {"chances": CHANCES, "great": GREAT, "star": auction_curves.STAR}
+    low = {"points": auction_grades.LOW, "seasons": auction_grades.LOW_SEASONS}
+    return {"chances": CHANCES, "great": GREAT, "star": auction_curves.STAR, "low": low}
 
 
 def _misses(games: np.ndarray, off: np.ndarray) -> list[float]:
@@ -70,11 +75,15 @@ def miss(player: Row, model: Row) -> float:
     return float(np.exp(base + slope * np.log1p(player["games"])))
 
 
+def _known(player: Row) -> list[float]:
+    """What is known of a player before his price: his record, and the line he plays in."""
+    return [player["record"], *(float(player["pos"] == line) for line in LINES)]
+
+
 def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Row | None:
-    """What to expect of a player from his projected `margin` and his price, and what money buys, from past players
-    {margin, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before it, so
-    nothing to project from, still tell what money buys. `stand_in` is a free player's points a week. None with too few
-    buys."""
+    """What to expect of a player from his `record`, his position and his price, and what money buys, from past players
+    {record, pos, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before it
+    still tell what money buys. `stand_in` is a free player's points a week. None with too few buys."""
     bought = [c for c in cases if c["bid"]]
     if len(bought) < MIN_BUYS:
         return None
@@ -85,11 +94,18 @@ def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Ro
     buys = auction_curves.rate([c["bid"] for c in (*bought, *more)], came([*bought, *more]))
     points = np.array(came(cases))
     money = np.array([_money(buys, c["bid"]) for c in cases])
-    x = np.column_stack([np.ones(len(cases)), [c["margin"] / PAST_WEEKS for c in cases], money])
-    base, margin, price = np.linalg.lstsq(x, points, rcond=None)[0].tolist()
+    x = np.column_stack([np.ones(len(cases)), [_known(c) for c in cases], money])
+    base, record, *lines, price = np.linalg.lstsq(x, points, rcond=None)[0].tolist()
     price = min(max(price, 0.0), HEARD * buys["gain"])
-    line = _misses(np.array([c["games"] for c in cases], float), points - x @ np.array([base, margin, price]))
-    return {"base": base, "margin": margin, "price": price, "miss": line, "buys": buys}
+    off = points - x @ np.array([base, record, *lines, price])
+    return {
+        "base": base,
+        "record": record,
+        "lines": {"M": 0.0, **dict(zip(LINES, lines, strict=True))},
+        "price": price,
+        "miss": _misses(np.array([c["games"] for c in cases], float), off),
+        "buys": buys,
+    }
 
 
 def _money(buys: Row, price: float) -> float:
@@ -98,9 +114,8 @@ def _money(buys: Row, price: float) -> float:
 
 def expected(player: Row, model: Row, price: float) -> float:
     """The points a week to expect of him, his missed weeks filled, once the room has taken him to `price`."""
-    return float(
-        model["base"] + model["margin"] * player["margin"] / PAST_WEEKS + model["price"] * _money(model["buys"], price)
-    )
+    known = model["base"] + model["record"] * player["record"] + model["lines"][player["pos"]]
+    return float(known + model["price"] * _money(model["buys"], price))
 
 
 def chance(player: Row, model: Row, price: float) -> float:
@@ -122,9 +137,20 @@ def _worth(player: Row, model: Row, least: float) -> float:
     return 100 * (spare / max(buys["gain"] - model["price"], 1e-9)) ** (1 / buys["bend"]) if spare > 0 else 0.0
 
 
+def _steps(tops: Sequence[int]) -> Bands:
+    """The levels with a price of their own, the best first, and at your risk past the last."""
+    out: Bands = []
+    for key, top in zip(LEVELS, tops, strict=False):
+        if top >= 1 and top > (out[-1][1] or 0 if out else 0):
+            out.append((key, top))
+    return [*out, ("risk", None)]
+
+
 def bands(player: Row, model: Row, limits: Row) -> Bands:
     """His ladder: each level he can have and the highest whole price it holds to, the best first. `limits` are the
     dollars over a fair price that SHARES of past overpays stayed within, by price tier."""
+    if player["low"]:
+        return [("risk", None)]
     near, far, most = (
         player["fair"] + over for over in limits["over"][auction_going.tier(player["fair"], limits["tiers"])]
     )
@@ -134,11 +160,7 @@ def bands(player: Row, model: Row, limits: Row) -> Bands:
     few = player["grade"] == "epic" or star(player, model) >= STAR
     epic = right if few else min(_worth(player, model, GREAT), near)
     tops = np.floor(np.maximum.accumulate([epic, right, doubt, warning])).astype(int).tolist()
-    out: Bands = []
-    for key, top in zip(LEVELS, tops, strict=False):
-        if top >= 1 and top > (out[-1][1] or 0 if out else 0):
-            out.append((key, top))
-    return [*out, ("risk", None)]
+    return _steps(tops)
 
 
 def level(ladder: Bands, price: float) -> str:
@@ -180,7 +202,7 @@ def _bought(rows: Sequence[Row], others: Sequence[Row], stand_in: float, more: S
 
 def tested(before: Mapping[str, Sequence[Row]], stand_in: float, more: Sequence[Row] = ()) -> list[Row]:
     """Every past buy coloured at the price paid by a ladder made from the other drafts only, and what each colour gave.
-    `before` is each draft's players as known before it: {margin, finish, bid, games, grade, fair}."""
+    `before` is each draft's players as known before it: {record, pos, finish, bid, games, grade, low, fair}."""
     buys = []
     for season, rows in before.items():
         buys += _bought(rows, [r for s, v in before.items() if s != season for r in v], stand_in, more)

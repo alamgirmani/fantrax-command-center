@@ -1,0 +1,156 @@
+{
+  "auctions": [
+    {
+      "by": "2025-26",
+      "dear": [
+        {
+          "before": 51.5,
+          "bid": 250.0,
+          "gave": 11.25,
+          "name": "Alexander Isak",
+          "points": 90.0,
+          "was": 3.6785714285714284
+        },
+        {
+          "before": 71.5,
+          "bid": 105.0,
+          "gave": 7.111111111111111,
+          "name": "Kai Havertz",
+          "points": 64.0,
+          "was": 5.958333333333333
+        },
+        {
+          "before": 138.5,
+          "bid": 136.0,
+          "gave": 6.944444444444445,
+          "name": "Rayan",
+          "points": 62.5,
+          "was": 9.233333333333333
+        },
+        {
+          "before": 174.0,
+          "bid": 180.0,
+          "gave": 8.61111111111111,
+          "name": "Martin Odegaard",
+          "points": 77.5,
+          "was": 7.25
+        },
+        {
+          "before": 190.5,
+          "bid": 148.0,
+          "gave": 9.0625,
+          "name": "Mohammed Kudus",
+          "points": 72.5,
+          "was": 10.026315789473685
+        }
+      ],
+      "follows": 0.621342083277035,
+      "known": 160,
+      "missed": [
+        {
+          "before": 280.75,
+          "bid": 1.0,
+          "gave": 7.638888888888889,
+          "name": "Caoimhin Kelleher",
+          "points": 68.75,
+          "was": 7.587837837837838
+        },
+        {
+          "before": 318.5,
+          "bid": 3.0,
+          "gave": null,
+          "name": "Yankuba Minteh",
+          "points": 0.0,
+          "was": 9.367647058823529
+        },
+        {
+          "before": 305.75,
+          "bid": 2.0,
+          "gave": 2.95,
+          "name": "Jurrien Timber",
+          "points": 14.75,
+          "was": 10.191666666666666
+        },
+        {
+          "before": 298.25,
+          "bid": 2.0,
+          "gave": 3.5277777777777777,
+          "name": "Robin Roefs",
+          "points": 31.75,
+          "was": 8.521428571428572
+        },
+        {
+          "before": 260.5,
+          "bid": 1.0,
+          "gave": 3.9166666666666665,
+          "name": "Chris Richards",
+          "points": 35.25,
+          "was": 7.893939393939394
+        }
+      ],
+      "new": 20,
+      "new_money": 399.0,
+      "points_told": 0.42385686467892364,
+      "price_told": 0.3941339559907359,
+      "season": "2026-27"
+    }
+  ],
+  "better": 1,
+  "cheap": 10,
+  "dear": 60,
+  "groups": [
+    {
+      "beat": 0.375,
+      "by": [
+        {
+          "over": -0.2717364671660737,
+          "season": "2026-27"
+        }
+      ],
+      "key": "forward",
+      "n": 8,
+      "name": "Forwards who cannot play in midfield, $60 or more",
+      "over": -0.2717364671660737
+    },
+    {
+      "beat": 0.42857142857142855,
+      "by": [
+        {
+          "over": 0.00012133784324739962,
+          "season": "2026-27"
+        }
+      ],
+      "key": "midfielder",
+      "n": 28,
+      "name": "Midfielders, $60 or more",
+      "over": 0.00012133784324739962
+    },
+    {
+      "beat": 0.3333333333333333,
+      "by": [
+        {
+          "over": -0.24450240204714468,
+          "season": "2026-27"
+        }
+      ],
+      "key": "absent",
+      "n": 3,
+      "name": "Played under half of last season, $60 or more",
+      "over": -0.24450240204714468
+    },
+    {
+      "beat": 0.41025641025641024,
+      "by": [
+        {
+          "over": -0.12261940421075039,
+          "season": "2026-27"
+        }
+      ],
+      "key": "present",
+      "n": 39,
+      "name": "Played half of last season or more, $60 or more",
+      "over": -0.12261940421075039
+    }
+  ],
+  "moves": []
+}

@@ -10,9 +10,7 @@
 <style>
 {{ css | safe }}
 {{ colours() }}
-  .app-root { max-width: 1200px; } .lv { margin: 0 3px 4px 0; } .lv.xi { outline: 2px solid var(--text-primary); outline-offset: 1px; }
-  .squad td:first-child { width: 90px; color: var(--text-muted); } .squad td { vertical-align: top; } li { margin-bottom: 3px; } ul { font-size: 13px; padding-left: 18px; }
-  @page { size: A4 landscape; margin: 10mm; } @media print { html, body { background: #fff !important; height: auto !important; } .app-root { max-width: none; padding: 0; min-height: 0; } .grid2, .card { margin-bottom: 10px; } .card { break-inside: avoid; box-shadow: none; } .lv { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+{% include "auction_report.css" %}
 </style>
 </head>
 <body><div class="app-root">
