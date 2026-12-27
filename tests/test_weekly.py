@@ -20,9 +20,9 @@ def state_copy(tmp_path):
     return p
 
 
-def test_a_run_with_no_new_files_returns_the_computed_pages_and_leaves_state_valid(state_copy):
-    state, computed = weekly.run_weekly_update("GW9", state_path=state_copy)
-    assert {"wavierPace", "costPointsList", "waiverValueFinder"} <= set(computed)
+def test_a_run_with_no_new_files_reports_no_lineup_and_leaves_state_valid(state_copy):
+    state, reports = weekly.run_weekly_update("GW9", state_path=state_copy)
+    assert reports == {}
     assert state_io.load_state(json_path=state_copy)["meta"]["elapsed_gw"] == state["meta"]["elapsed_gw"]
 
 
@@ -36,8 +36,8 @@ def test_rerunning_is_idempotent(state_copy):
 def test_api_rosters_become_the_starting_xi_and_a_report_per_manager(state_copy, lg):
     obj = json.loads((API_DIR / "rosters_gw10_2026-11-03.json").read_text(encoding="utf-8"))
     rosters = fantrax_api.parse_api_team_rosters(obj, lg.team_ids)
-    state, computed = weekly.run_weekly_update("GW10", weekly.WeekInputs(api_rosters=rosters), state_path=state_copy)
-    assert set(computed["startingXiReports"]) == set(rosters)
+    state, reports = weekly.run_weekly_update("GW10", weekly.WeekInputs(api_rosters=rosters), state_path=state_copy)
+    assert set(reports) == set(rosters)
     assert "GW10" in state["team_rosters"]
     assert "GW10" not in state["meta"]["weeks_loaded"]  # a roster lock alone is not a data week
 
@@ -59,7 +59,7 @@ GW9 = RAW_SEASON / "gw09"
 @pytest.fixture
 def ingested(tmp_path):
     path = tmp_path / "fresh.json"
-    state, computed = weekly.run_weekly_update(
+    state, reports = weekly.run_weekly_update(
         "GW9",
         weekly.WeekInputs(
             of_csv=GW9 / "outfield.csv",
@@ -71,7 +71,7 @@ def ingested(tmp_path):
         ),
         state_path=path,
     )
-    return state, computed, path
+    return state, reports, path
 
 
 def test_the_gw9_exports_rebuild_the_stored_week_claims_and_standings(ingested, state):
@@ -115,13 +115,13 @@ def test_reingesting_the_same_gameweek_replaces_rather_than_duplicates(ingested)
 def test_typed_starting_xi_matches_names_and_reports_the_ones_it_cannot(ingested, caplog):
     fresh, _, path = ingested
     real = next(iter(fresh["player_weeks"][-1]["stats"].values()))["name"]
-    state, computed = weekly.run_weekly_update(
+    state, reports = weekly.run_weekly_update(
         "GW9", weekly.WeekInputs(starting_xi={"Emperors United": [real, "Nobody Atall"]}), state_path=path
     )
     assert state["starting_xi_unmatched"]["GW9"]["Emperors United"] == ["Nobody Atall"]
     assert len(state["starting_xi"]["GW9"]["Emperors United"]) == 1
     assert "couldn't match" in caplog.text
-    assert "Emperors United" in computed["startingXiReports"]
+    assert "Emperors United" in reports
 
 
 def test_team_roster_csv_becomes_the_starting_xi(ingested):
@@ -130,10 +130,10 @@ def test_team_roster_csv_becomes_the_starting_xi(ingested):
     _, _, path = ingested
     roster = path.parent / "roster.csv"
     roster.write_text(ROSTER, encoding="utf-8")
-    state, computed = weekly.run_weekly_update(
+    state, reports = weekly.run_weekly_update(
         "GW9", weekly.WeekInputs(team_roster_paths={"Emperors United": roster}), state_path=path
     )
-    assert "Emperors United" in state["team_rosters"]["GW9"] and "Emperors United" in computed["startingXiReports"]
+    assert "Emperors United" in state["team_rosters"]["GW9"] and "Emperors United" in reports
 
 
 @pytest.mark.parametrize("kind", ["claims", "trades", "standings"])

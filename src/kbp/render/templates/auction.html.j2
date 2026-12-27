@@ -15,7 +15,8 @@
 {% else %}
     <p class="card-sub">Priced for the {{ ap.season }} auction. <b>Likeliest price</b> is what he should go for at the
       moment he would usually be named, in the colour he has at it. <b>Good up to</b> is the most he is worth before the
-      odds turn against you, and <b>his ladder</b> is the most in each colour; the Draft Room says, under the simulator,
+      odds turn against you. A player who is a poor bet even at $1 has no good price, and the best colour he has is told
+      instead. <b>His ladder</b> is the most in each colour; the Draft Room says, under the simulator,
       how the colours are worked out and how they have held. <b>Room</b> is what lies between the two: a plus is a
       player going for less than he is good for. <b>Plays</b> is the share of the weeks he should play next season,
       and <b>Starter</b> the chance he beats a stand-in: on {{ ap.model.players }} past players, each point projected
@@ -33,8 +34,10 @@
   <td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td><td>{{ r.pos }}</td>
   <td>{{ r.team }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.avail | pct0 }}</td>
   <td class="num">{{ r.odds | pct0 }}</td><td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max |
-  fmt0 }}</span></td><td class="num"><b>{% if r.good %}${{ r.good }}{% else %}&mdash;{% endif %}</b></td>
-  <td class="num">{{ r.room | signed0 }}</td><td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
+  fmt0 }}</span></td><td class="num">{% if r.good %}<b>${{ r.good }}</b>{% else %}<span class="muted">
+  {{- r.bands | worth | capitalize }}</span>{% endif %}</td>
+  <td class="num">{% if r.good %}{{ r.room | signed0 }}{% else %}&mdash;{% endif %}</td>
+  <td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
   {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{% endif %}</td>
   <td>{{ r.last_owner or '' }}</td></tr>
 {% endfor %}

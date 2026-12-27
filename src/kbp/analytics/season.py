@@ -11,9 +11,18 @@ from kbp.analytics import edge_edits, form_model
 from kbp.domain import players as dplayers
 from kbp.ingest import forecast_log, loaders, state_io
 from kbp.ingest.csv_parsers import PlayerNameIndex
+from kbp.ingest.fantrax_api import manager_of
 from kbp.league import League
 from kbp.paths import STATE_PATH
-from kbp.records import DraftPick, Manager, PlayerIndex, PlayerWeek, Row, SeasonState
+from kbp.records import Manager, PlayerIndex, PlayerWeek, Row, SeasonState
+
+
+def owners(snapshot: Row | None, lg: League) -> dict[str, Manager] | None:
+    """{player id: manager} from a roster pull (loaders.load_wire_snapshot), or None without one. The weekly export is
+    days old by the time waivers clear; the daily pull is not."""
+    if not snapshot:
+        return None
+    return {i["id"]: manager_of(k, team, lg) for k, team in snapshot["rosters"].items() for i in team["rosterItems"]}
 
 
 class Season:
@@ -48,9 +57,14 @@ class Season:
 
     @cached_property
     def expectations(self) -> form_model.Expectations | None:
-        """Next-gameweek expected points for every player (the tuned form model), computed once per Season so the
-        cache lives exactly as long as the data it was computed from. None before the model can be tuned."""
+        """Next-gameweek expected points for every player (kbp.analytics.form_model), computed once per Season so
+        the cache lives exactly as long as the data it was computed from. None before there are weeks to learn from."""
         return form_model.current_expectations(self.state)
+
+    @cached_property
+    def held(self) -> dict[str, Manager] | None:
+        """{player id: manager} from the newest roster pull, or None without one."""
+        return owners(loaders.load_wire_snapshot(), self.league)
 
     @cached_property
     def latest_week(self) -> PlayerWeek | None:
@@ -58,11 +72,6 @@ class Season:
         return weeks[-1] if weeks else None
 
     # ---- derivations several pages share: one computation, so two pages cannot disagree ----
-
-    @cached_property
-    def draft_picks(self) -> list[DraftPick]:
-        """Fantrax's record of the auction (who drafted whom, at what bid), including players cut before GW1."""
-        return loaders.load_draft_picks(self.league.team_ids)
 
     @cached_property
     def auction_spend(self) -> dict[Manager, float]:

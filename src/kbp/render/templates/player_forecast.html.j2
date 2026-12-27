@@ -11,8 +11,8 @@
         ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
         data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
       <div class="chip-row" role="group" aria-label="Label">
-        {% for key in [""] + pf.labels | list %}<button type="button" class="chip-btn" data-label="{{ key }}">{{ key |
-        capitalize or "Any label" }}</button>{% endfor %}</div>
+        <button type="button" class="chip-btn" data-label="">Any label</button>{% for key, l in pf.labels.items() %}
+        <button type="button" class="chip-btn" data-label="{{ key }}">{{ l.name }}</button>{% endfor %}</div>
       <input class="text-input" type="search" placeholder="Find a player, club or manager"
         aria-label="Find a player, club or manager" style="width:220px;">
       <span class="card-sub" aria-live="polite" style="margin:0;"></span>
@@ -22,10 +22,9 @@
   data-pos="{{ r.pos }}" data-owner="{{ r.owner }}"
   data-labels="{{ r.labels | join(" ") }}"{{ r.owner | team }}><td class="who">{{ r.name }}
   <span class="muted" style="font-weight:400;">{{ r.pos }} {{ r.team }}</span>{% for k in r.labels %} <span
-  class="player-label label-{{ k }}" title="{{ pf.labels[k] }}">{{ k | capitalize }}</span>{% endfor %}</td>
+  class="player-label label-{{ k }}" title="{{ pf.labels[k].says }}">{{ pf.labels[k].name }}</span>{% endfor %}</td>
   {% endmacro %}
-{% macro people(rows, luck=true) %}{% for r in rows %}<b>{{ r.name }}</b>{% if luck %} ({{ r.ppg | f1 }},
-  {{ r.fair | f1 }} without it){% endif %}{{ " and " if loop.revindex == 2 else (", " if not
+{% macro people(rows) %}{% for r in rows %}<b>{{ r.name }}</b>{{ " and " if loop.revindex == 2 else (", " if not
   loop.last) }}{% endfor %}{% endmacro %}
 {% if pf %}
 <style>
@@ -49,37 +48,43 @@
     which are then stretched or tightened to what past forecasts of players like him needed. It cannot see injury news,
     transfers or a new manager: check those before you act on it.</p>
 {% set free = pf.players | selectattr("owner", "equalto", "wire") | list %}
-{% set bargains = free | having("labels", "underrated") | sort(attribute="fair", reverse=true) %}
-{% set t = pf.labels_tested %}
-  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;"><b>Luck</b> is points a game from goals and assists
-    beyond what a player&rsquo;s shots on target and key passes usually bring.{% if bargains %} Free and
-    <b>underrated</b>: {{ people(bargains) }}.{% endif %}
-    {% for m in place %}{% set mine = pf.players | selectattr("owner", "equalto", m) | list %}{% set lucky, calm =
-    mine | having("labels", "lucky") | sort(attribute="luck", reverse=true), mine | having("labels", "steady") %}{% if
-    lucky or calm %}<span data-for="{{ m }}" hidden>{% if lucky %} On your team {{ people(lucky) }}
-    {{ "has" if lucky | length == 1 else "have" }} had it, so expect less from here: a good time to
-    trade.{% endif %}{% if calm %} Your <b>steady</b> ones: {{ people(calm, false) }}.{% endif %}</span>{% endif %}
+{% set bargains = free | having("labels", "underrated") %}
+{% set q = pf.outlook_tested %}
+  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">{% if bargains %}Free and <b>underrated</b>:
+    {{ people(bargains) }}.{% endif %}
+    {% for m in place %}{% set mine = pf.players | selectattr("owner", "equalto", m) | list %}{% set less, calm =
+    mine | having("labels", "less"), mine | having("labels", "steady") %}{% if less or calm %}<span
+    data-for="{{ m }}" hidden>{% if less %} On your team <b>expect less</b> from {% for r in less %}<b>{{ r.name }}</b>
+    ({{ r.why | join(", ") }}){{ "; " if not loop.last }}{% endfor %}: a good time to trade.{% endif %}{% if
+    calm %} Your <b>steady</b> ones: {{ people(calm) }}.{% endif %}</span>{% endif %}
     {% endfor %}</p>
   <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">What the labels
     mean, and how they have held</summary>
-  <p class="card-sub">{% for k, says in pf.labels.items() %}<span class="player-label label-{{ k }}">{{ k |
-    capitalize }}</span> {{ says }}{{ "." if loop.last else "; " }}{% endfor %} Each goes to a fifth of the outfield
-    players at most; Steady and Underrated only to somebody who gives more than a free player. Cheap is ${{ pf.cheap }}
-    or less at the auction.</p>
-{% if t.luck %}
-  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>From one stretch to the next</th>
-  <th class="num">Players</th><th class="num">Luckiest fifth,<br>points a game</th><th class="num">Unluckiest
-    fifth,<br>points a game</th><th class="num">Everybody</th></tr></thead><tbody>
-{% for r in t.luck %}
-<tr><td>{{ r.name }}</td><td class="num">{{ r.players }}</td><td class="num"><b>{{ r.lucky | signed1 }}</b></td>
-  <td class="num"><b>{{ r.unlucky | signed1 }}</b></td><td class="num">{{ r.everybody | signed1 }}</td></tr>
+  <p class="card-sub">{% for k, l in pf.labels.items() %}<span class="player-label label-{{ k }}">{{ l.name }}</span>
+    {{ l.says }}{{ "." if loop.last else "; " }}{% endfor %} The three signs: his goals and assists went beyond what
+    his shots on target and key passes usually bring (the luckiest fifth); he is 2 points a game or more over what he
+    gave in his full seasons before; and his stats, category by category, say fewer points than he has (the fifth
+    furthest under). One sign alone is weak. A hot month is no sign at all: it does not last, and the forecast knows.
+    Steady goes to a fifth at most, and like Underrated only to somebody who gives more than a free player. Cheap is
+    ${{ pf.cheap }} or less at the auction.</p>
+{% if q %}
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>As he stood after each of {{ q.weeks }} past
+    weeks</th><th class="num">Players<br>a week</th><th class="num">Points a<br>game then</th>
+    <th class="num">The forecast<br>said</th><th class="num">He then<br>gave</th></tr></thead><tbody>
+{% for key, name in [("less", "Expect less"), ("unlucky", "The unluckiest fifth, where Underrated comes from"),
+  ("rest", "Everybody else")] %}{% set r = q.words[key] %}
+<tr><td>{{ name }}</td><td class="num">{{ r.n | fmt0 }}</td><td class="num">{{ r.now | f1 }}</td>
+  <td class="num">{{ r.forecast | f1 }}</td><td class="num"><b>{{ r.after | f1 }}</b></td></tr>
 {% endfor %}
 </tbody></table></div>
+  <p class="card-sub" style="margin-top:8px;">Those to expect less from fell further short of their forecast than the
+    rest in {{ q.held }} of {{ q.weeks }} weeks. The forecast already takes off most of what they will lose, so this is
+    the last bit. The weeks after overlap, so it is not {{ q.weeks }} separate proofs.</p>
 {% endif %}
-{% if t.steady is not none %}
-  <p class="card-sub" style="margin-top:8px;"><b>Steady</b> is a weaker sign: of the steadiest fifth in the first half
-    of this season so far, {{ t.steady | pct0 }} were steadier than the middle player in the second. It would be 50% if
-    it meant nothing.</p>
+{% if pf.steady_tested is not none %}
+  <p class="card-sub"><b>Steady</b> is a weaker sign: of the steadiest fifth in the first half of this season so far,
+    {{ pf.steady_tested | pct0 }} were steadier than the middle player in the second. It would be 50% if it meant
+    nothing.</p>
 {% endif %}
   </details>
   <div class="ch-two">
@@ -90,14 +95,14 @@
   </div>
 {{ filters("all") }}
   <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th>
-    <th class="num">Points<br>now</th><th class="num">A game</th><th class="num">Without<br>luck</th>
+    <th class="num">Points<br>now</th><th class="num">A game</th><th>Signs of less</th>
     <th class="num">Last {{ pf.form_weeks }}<br>weeks</th><th class="num">Rate<br>from here</th>
     <th class="num">Plays</th><th class="num">Final<br>points</th><th class="num">Half the<br>time</th>
     <th class="num">Four times<br>in five</th><th class="num">Top {{ pf.top }}<br>scorer</th><th class="num">Worse than
     a<br>free player</th></tr></thead><tbody>
 {% for r in pf.players %}
 {{ row(r) }}<td>{{ r.owner }}</td><td class="num">{{ r.points | fmt0 }}</td><td class="num">{{ r.ppg | f1 }}</td>
-  <td class="num">{% if r.luck is none %}&mdash;{% else %}{{ r.fair | f1 }}{% endif %}</td>
+  <td style="font-size:12px;">{{ r.why | join(", ") | capitalize or "&mdash;" | safe }}</td>
   <td class="num">{{ r.form | f1 }}</td><td class="num">{{ r.rate | f1 }}</td><td class="num">{{ r.plays | pct0 }}</td>
   <td class="num"><b>{{ r.final | fmt0 }}</b></td><td class="num">
   <b>{{ r.likely_low | fmt0 }}&ndash;{{ r.likely_high | fmt0 }}</b></td>

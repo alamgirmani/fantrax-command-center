@@ -1,0 +1,151 @@
+# How the app works things out
+
+Every model behind the page, in plain words: what it answers, the rule, how it has held, and the judgement in it that is the
+league manager's to confirm. The numbers in brackets are rows of [settings.md](settings.md). Test results are as of gameweek
+16 of 2026-27; the page works most of them out again on every build.
+
+Two ideas run through all of it:
+
+- **Pull towards the average.** A few games are mostly luck, so a player, manager or club is moved towards the average of his
+  kind until his own record is long enough to speak for itself.
+- **Test on what the model has not seen.** A past week is forecast from the weeks before it only, and a past auction is judged
+  by what was learned from the other auctions.
+
+## 1. A player's points
+
+### Points a game: the one rate every page uses
+**Answers:** what a player should give in a game he plays.
+**Rule:** (this season's points + a quarter of last season's + a sixteenth of the one before + 4 games at his position's
+average) ÷ the same sum of games [27, 30].
+**Used by:** the lineup advice, the wire board, the next opponent, the player forecast.
+**Held:** misses a player's next game by 6.44 points; his position's average misses by 6.83, his last three games by 7.14. One
+week is mostly luck: the rate explains about 11% of the differences.
+**To confirm:** this season counts four times as much as last season. Keepers all get the average keeper, since a keeper's own
+record has not clearly told his next week.
+
+### Will he play?
+**Rule:** the average of two shares: how often players with as many appearances in the last three gameweeks played the next one,
+and his own share of weeks (70% recent, each week worth half of one three weeks later; 30% his longer record) [31, 32].
+**Held:** better than either alone in 10 of 13 weeks.
+**To confirm:** Fantrax gives no minutes and no injury news, so a missed game is the first warning there is.
+
+### Expected points next gameweek
+Points a game × the chance he plays.
+
+### The rest of the season
+**Rule:** rate × share of weeks he plays × weeks left, played out 4,000 times to give a range. The range is then stretched to
+what the 160 most similar past forecasts needed [33, 34, 34a].
+**Held:** misses by 24.6 points; keeping up today's pace misses by 28.9. The wide range holds 80% of the time, as it should.
+
+### A free player
+The average of the best three nobody owns at a position [36]. It is the bar for "worth a place".
+
+## 2. The words on a player
+
+| Word | Rule | Held |
+|---|---|---|
+| **Expect less** | Two of three signs agree [34j]: lucky (top fifth for goals and assists beyond his shots on target and key passes), 2+ points a game over his own level [34e], stats that say less than his points (bottom fifth) | Fell further short of the forecast than everybody else in 7 of 7 past weeks: 9.7 a game so far, 8.0 forecast, 7.4 given |
+| **Underrated** | Unluckiest fifth, beats a free player without the bad luck, and is free or cost $25 or less [34d] | They rose from 5.6 to 6.2 a game; the forecast expected 6.0 |
+| **Steady** | The fifth whose weeks vary least for the points they give | Weak: 64% stayed steadier than average, against 50% by chance |
+
+**His own level** is his average over the full seasons (12+ games) before this one, two at least [34f].
+**To confirm:** nothing on file finds players who will beat their forecast. "Underrated" says his points so far undersell him,
+not that the forecast does. A hot month is not a sign in either direction.
+
+## 3. The coming gameweek
+
+### Do this before lock
+**Rule:** the best legal eleven by expected points against the one set on Fantrax, then up to three pickups [45] that each add
+0.1 a week or more [46] and clear before kick-off.
+**To confirm:** a player who has missed two of the last three games is never suggested as a drop, since he may be injured.
+
+### Wire board
+**Rule:** each free player is added to your squad and the best eleven made again, for next week and for the rest of the season.
+"Pick up" gains in both, "One to keep" only later, "Next week only" only now. Ranked by whichever has picked better so far.
+**Held:** the best three by the rest of the season gave 8.1 a week over the next four; the average free player gave 3.5.
+
+### Win chance
+**Rule:** both best elevens are played out thousands of times, with a club's keeper and defenders sharing clean sheets. Only the
+share of the gap proven to be skill is kept (section 4), which is 0% now, so the odds sit near 50%.
+**Held:** no better than a coin flip over 60 games, slightly worse. Read it as "too close to call".
+**To confirm:** the opponent is assumed to field his best eleven. What he usually leaves on the bench is told beside it.
+
+## 4. The league
+
+### How much is skill?
+**Rule:** the spread of managers' averages, less the spread luck alone would make. Only the part that is 90% sure is trusted [54].
+**Now:** averages are 4.4 points apart and luck alone would make 5.6, so 0% is trusted. In the last two seasons it was real,
+about 8 points a week.
+
+### Where each table finishes
+**Rule:** every manager's level is the league's plus the trusted share of his own gap; the remaining real fixtures are played
+2,000 times. Today everybody has the same level, so the forecast rests on points already won.
+**Held:** misses by 5.5 league points, no better than calling everybody equal.
+**To confirm:** starting from last season's level was tried twice. It helped in one season and not the other, so it is out.
+
+### Luck and fairer tables
+Luck is real points less what each week's scores would have earned against an average opponent. The "mean" and "median" tables add
+a second game each week against the league's average score.
+
+### Managers
+Long-run skill is points a week above the league over all seasons, pulled towards zero. "What stands out" lists only what passes
+a set bar [55 to 57]; with so many checks, one or two will still be luck.
+
+## 5. The auction
+
+It reads the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).
+
+### What he should go for
+1. **What the room pays for players like him:** his place among last auction's prices, what the league spends on his club, the
+   most ever paid for him, last season's points, and his position.
+2. **The moment:** cheaper the later he is named, dearer the more better players are still to come, cheaper the fewer rivals can
+   pay. For the three best left, a 30% share of what he would cost if an auction started now [20b].
+
+**Held:** misses by $14 to $21 a sale; the price set before the auction missed by $30.
+**To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
+
+### What he is worth: the colours
+**Rule:** what to expect of him at a price (last season's points a week with missed weeks filled by a free player, less about 40%
+of the luck in them, his position, and a little for the price itself) against what that money has usually bought. The chance he
+beats it sets the colour: Right 45%, Small doubt 35%, Warning 25% [1]. A price far over his fair one drops the colour as well
+[4]. Epic is for likely stars, or players who always beat their price [2, 3].
+
+| Colour at the price paid | Buys | Beat the price |
+|---|---|---|
+| Epic find | 28 | 68% |
+| Right price | 171 | 52% |
+| Small doubt | 99 | 38% |
+| Warning | 108 | 32% |
+| At your risk | 51 | 20% |
+
+**Good up to** is the top of Right. A player under 45% even at $1 has **no good price**, and the best colour he has is told
+instead; "past his limit" counts from there [1a].
+**To confirm:** "beats his price" means more points than such money usually buys, not more than a free player gives. Under 6 a
+game in each of three seasons is red at any price [16a].
+
+### Grade
+Epic, steady, fair, below, overpaid or unproven, from points and prices over the auction seasons [5 to 10]. It is shown; only
+Epic changes a colour.
+
+### Who buys whom
+**Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
+is played 400 times.
+**Held:** 28 of 180 players went to the manager named; 16 would by chance. A lean, not a forecast.
+
+### Report on an auction
+Each squad's points a week are played out 2,000 times. It gives the range and the chance of a top-three squad, never a place.
+
+## 6. The Premier League
+
+### The table
+**Rule:** each club has an attack and a defence, fitted to all its results and who it played, plus a home edge. A club starts at
+80% of last season's strength [62a]. The rest is played 10,000 times.
+**Held:** misses a club's points to come by 3.7; today's pace misses by 5.4. It forecasts single games better than counting how
+often home sides win.
+
+### What if
+The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing has not lasted.
+
+## What no model knows
+Injuries, transfers, bans, a new manager at a club, minutes played, and players' ages. What you know goes under `next_season` in
+`config/overrides.yaml`, and it stands over the numbers.

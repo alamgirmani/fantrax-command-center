@@ -99,9 +99,9 @@ class Base:
         return {**self.opened, **self.before}
 
 
-def _recorded(rows: Sequence[Row], last: Played, stand_in: float) -> list[Row]:
+def _recorded(rows: Sequence[Row], last: Played, stand_in: float, luck: Mapping[str, float]) -> list[Row]:
     """The players with their `record`: what each gave a week in the season before (`last`), the weeks he missed filled
-    by a free player. What the league manager says of next season stands over it."""
+    by a free player, and how much of it was `luck`. What the league manager says of next season stands over both."""
 
     def record(r: Row) -> float:
         told, line = r.get("told"), last.players.get(r["pid"])
@@ -112,7 +112,7 @@ def _recorded(rows: Sequence[Row], last: Played, stand_in: float) -> list[Row]:
             return stand_in
         return auction_grades.filled(line["pts"] / last.weeks, line["gp"] / last.weeks, stand_in)
 
-    return [{**r, "record": record(r)} for r in rows]
+    return [{**r, "record": record(r), "luck": 0.0 if r.get("told") else luck.get(r["pid"], 0.0)} for r in rows]
 
 
 def _seen_then(given: Given, before: Played, season: str, later: Sequence[Row]) -> dict[str, Row]:
@@ -140,7 +140,12 @@ def _opened(given: Given, rows: Sequence[Row], stepped: Mapping[str, Sequence[Ro
 def _recorder(given: Given, stand_in: float) -> Callable[[str, Sequence[Row]], list[Row]]:
     """`_recorded` by the season of the auction: the last one played before it."""
     played = [*([given.prelude] if given.prelude else []), *given.lines]
-    return lambda season, rows: _recorded(rows, [p for p in played if p.season < season][-1], stand_in)
+
+    def recorded(season: str, rows: Sequence[Row]) -> list[Row]:
+        last = [p for p in played if p.season < season][-1]
+        return _recorded(rows, last, stand_in, given.luck.get(last.season, {}))
+
+    return recorded
 
 
 def _next_rows(given: Given, learned: auction_rungs.Learned, room: Row | None) -> tuple[list[Row], dict[str, float]]:

@@ -6,6 +6,29 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+### Added
+- **How every model works, in plain words** (`docs/models.md`): the rule, how it has held, and what is a judgement.
+- **Expect less** (Players): one label in place of four signs that could contradict each other. It takes two of three: luck with
+  goals and assists, points far above a player's own level, and stats that say less. Those players fell further short of their
+  forecast than the rest in 7 of 7 past weeks. It replaces Lucky; Underrated and Steady stay.
+
+### Changed
+- **No good price is no longer told as $0** (Auction, Draft Room, auction reports): a player whose odds are under 45% at any price
+  shows the best colour he has, such as "no good price, small doubt up to $47", and "past his limit" counts from there. The odds
+  and the colours are the same.
+- **Next gameweek's points and the chance to play** (Next Opponent, Players) come from the player forecast, so every page says
+  the same. The points were closer in 12 of 13 past weeks, the chance in 10 of 13.
+- **Luck in last season's points counts against a player** (Auction, Draft Room): the odds came out truer in all three auctions.
+- **Fewer repeats**: your eleven and the weekly scores are shown once on Next Opponent, what the money bought once on Players, how
+  categories repeat once on Edge Lab, and dollars a point once under Managers.
+
+### Removed
+- The form card (Players): a hot month says nothing the forecast has not counted.
+- Five calculations made at every weekly update that no page showed, the pre-season projection as an input, and a note on the Edge
+  Lab that never changed.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

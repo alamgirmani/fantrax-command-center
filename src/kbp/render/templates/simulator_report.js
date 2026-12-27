@@ -2,9 +2,8 @@
 // its button when managers stop early. Everything in it was known at the time of each sale.
 const WHERE = { G: 'in goal', D: 'in defence', M: 'in midfield', F: 'up front' };
 const NAMED = 3;
-const past = s => ('good' in s ? Math.max(s.price - Math.max(s.good, 1), 0) : 0);
 const bargain = s => s.good - s.price;
-const upTo = s => `${text(brief(s.player))} ${usd(s.price)} (good up to ${usd(s.good)})`;
+const upTo = s => `${text(brief(s.player))} ${usd(s.price)} (${worth(priced(s.id))})`;
 const range = c => `${c.low.toFixed(0)}\u2013${c.high.toFixed(0)}`;
 const against = n => (n < 0 ? '\u2212' : '+') + Math.abs(n).toFixed(1);
 const you = m => only(m === USER, ' (you)');
@@ -35,8 +34,8 @@ function judgedSquad(m) {
       bargain,
     ),
     dearest: first(
-      mine.filter(s => past(s) > 0),
-      past,
+      mine.filter(s => pastLimit(s) > 0),
+      pastLimit,
     ),
   };
 }
@@ -69,7 +68,7 @@ function after(m) {
 }
 function boughtChip(s, xi) {
   const v = priced(s.id);
-  const then = v && `Going for about ${usd(s.going)} then, good up to ${usd(s.good)}`;
+  const then = v && `Going for about ${usd(s.going)} then, ${worth(v)}`;
   const about = `#${s.n}. ${then || 'No record of him'}. ${gives(s).toFixed(1)} points a week`;
   const look = `lv lv-${v ? level(v, s.price) : 'note'}${only(xi.includes(s), ' at')}`;
   return `<span class="${look}" title="${about}">${text(brief(s.player))} ${usd(s.price)}</span>`;

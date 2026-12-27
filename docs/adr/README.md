@@ -28,3 +28,4 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0018](0018-a-players-worth-comes-from-his-last-season.md) | What a player is worth comes from his last season, not his reputation | Accepted |
 | [0019](0019-which-past-seasons-each-part-reads.md) | The auction reads its own seasons, the Players and Premier League tabs all of them | Accepted |
 | [0020](0020-the-page-is-seen-from-whichever-team-is-chosen.md) | The page is seen from whichever team is chosen, not built for one manager | Accepted |
+| [0021](0021-one-rate-for-every-page.md) | One rate, one chance to play and one word on where a player is going, for every page | Accepted |

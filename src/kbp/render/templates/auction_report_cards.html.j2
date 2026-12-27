@@ -3,7 +3,7 @@
 {% from "colours.html.j2" import says %}
 {% set line = {"G": "in goal", "D": "in defence", "M": "in midfield", "F": "up front"} %}
 {% macro buy(b, eleven) %}
-{% set then = "" if b.new else "going for " ~ (b.going | money) ~ " then, good up to " ~ (b.good | money) ~ ", "
+{% set then = "" if b.new else "going for " ~ (b.going | money) ~ " then, " ~ b.worth ~ ", "
   ~ b.grade %}
 <span class="lv lv-{{ b.level or "note" }}{{ " xi" if b.pid in eleven }}"
   title="Pick {{ b.pick }}{{ ". No record of him" if b.new else ": " ~ then }}. Expected {{ b.week | f1 }} a week">
@@ -88,11 +88,11 @@
       {{ s.missing | join(", ") }}.{% endif %}</li>
     <li>Spent {{ s.spent | money }}, {{ s.over | signed_money }} against the going price; {{ s.top | pct0 }} of it on
       three players. {{ s.left | money }} goes to waivers.</li>
-{% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }} (good up to
-  {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
+{% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }}
+  ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
 {% if s.dearest %}    <li><b>Furthest past their limit:</b> {% for b in s.dearest %}{{ b.name }} {{ b.bid | money }}
-  (good up to {{ b.good | money }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
+  ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
 {% set after = (kept.managers | row_with("manager", s.manager)) if kept else none %}
 {% if after %}    <li><b>After past auctions</b> they still had{% for y, d in after.by.items() %} {{ d.kept }}

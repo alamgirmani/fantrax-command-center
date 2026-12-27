@@ -26,8 +26,7 @@ def test_the_targets_are_listed_in_dependency_order_with_their_inputs():
     tab = next(t for t in build.targets() if t.name == "tab:swot_behavior")
     assert tab.after == ["data:edge_lab", "data:edge_form", "data:player_science"]
     names = {p.name for p in build.module_closure(tab.module)}
-    assert "swot_behavior.py" in names and "edge_lab.py" in names  # imported for its wording note
-    assert "behaviour_board.py" not in names
+    assert "swot_behavior.py" in names and not {"edge_lab.py", "behaviour_board.py"} & names
 
     # every tab target declares state as input
     for t in build.targets():

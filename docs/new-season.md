@@ -14,10 +14,9 @@ seasons the cards look back on and every label on the page follow from it. File 
    would read it (ADR 0019).
 3. **Add the new season's start.** `kbp build` names whatever is missing:
    - `data/raw/2027-28/current_rosters_v2.csv`, `free_agent_pool_2728.csv`, `players_2728_live.csv`
-   - `data/reference/projections_2728_v2.csv`
    - `data/reference/stats_2728/`: `outfield_<code>.csv` and `gk_<code>.csv` of every past season, exported under the new
      season's scoring
-   - `data/reference/fair_value_v3_full.csv` and `manager_txn_summary.csv`, brought up to date
+   - `data/reference/fair_value_v3_full.csv`, brought up to date
 4. **Edit `config/league.yaml`**: `season`, `fantrax_league_id`, `managers`, `team_ids`, `projected`, `skipped_gameweeks`, and
    `status_codes` for the short names in the new players file. `user_team`, if given, is the team the page opens on. Update
    `config/scoring_rules.json` if the scoring changed, and empty `next_season` in `config/overrides.yaml`.

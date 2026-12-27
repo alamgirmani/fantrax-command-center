@@ -41,7 +41,7 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
         )  # two squads, both in the top three
     for s in squads:
         assert s["spent"] + s["left"] == 1000 and set(s["eleven_pids"]) <= {b["pid"] for b in s["squad"]}
-        assert all(b["good"] > b["bid"] for b in s["best"]) and all(b["good"] < b["bid"] for b in s["dearest"])
+        assert all(b["good"] > b["bid"] for b in s["best"]) and all(b["limit"] < b["bid"] for b in s["dearest"])
     assert told["left"] and not {p["pid"] for p in told["left"]} & set(bids)
     assert told["held"] and all(
         0 <= h[k]["inside"] <= h["squads"] == TEAMS for h in told["held"] for k in ("eleven", "all")

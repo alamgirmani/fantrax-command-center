@@ -17,7 +17,8 @@ NOW = """d => {
   STATE.pool[d.pid] ||= {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false};
   const p = STATE.pool[d.pid], v = priced(p.id);
   const told = v && {going: goingPrice(p), rival: rivals()[0].most, anew: anew(v.rung).price,
-    better: betters(p), level: level(v, d.bid), good: limit(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
+    better: betters(p), level: level(v, d.bid), good: goodTo(v), limit: limit(v),
+    worth: worth(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
   const room = Object.fromEntries(MANAGERS.map(m => [m, {most: most(m), missing: missing(m)}]));
   const guide = drawGuide;
   drawGuide = () => {};  // the long list, drawn only when the page is read
@@ -36,7 +37,7 @@ IDEAS = """() => { draw(); const lists = [];
   for (const x of el('ideas').children) {
     if (x.tagName === 'H3') lists.push([]);
     const b = x.querySelector('.put-up');
-    if (b) lists.at(-1).push({now: goingPrice(STATE.pool[b.dataset.id]), good: limit(priced(b.dataset.id))});
+    if (b) lists.at(-1).push({now: goingPrice(STATE.pool[b.dataset.id]), good: goodTo(priced(b.dataset.id))});
   }
   return lists; }"""
 
@@ -119,6 +120,7 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
             continue
         bands, season = [tuple(b) for b in player["bands"]], player
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
+        assert (t["limit"], t["worth"]) == (auction_ladder.limit(bands), auction_ladder.worth(bands)), d["name"]
         assert t["week"] == pytest.approx(auction_ladder.expected(season, coach["expects"], d["bid"]))
         assert t["miss"] == pytest.approx(auction_ladder.miss(player, coach["expects"]))
 
@@ -135,7 +137,7 @@ def test_what_a_manager_can_pay_and_lacks_follows_the_rules(played):
         assert d["bid"] <= t["room"][d["manager"]]["most"]  # the real sale was a legal one
         assert t["recorded"] == [d["pid"], d["manager"], d["bid"]]
         money[d["manager"]] = money.get(d["manager"], 0) + d["bid"]
-        buy = {"new": not t["known"], "going": t.get("going"), "good": t.get("good"), "bid": d["bid"]}
+        buy = {"new": not t["known"], "going": t.get("going"), "limit": t.get("limit"), "bid": d["bid"]}
         squads.setdefault(d["manager"], []).append({"pid": d["pid"], "pos": d["pos"], "week": t["week"], **buy})
     for manager, told in played["squads"].items():
         cost = auction_report._money(squads[manager], coach["budget"])

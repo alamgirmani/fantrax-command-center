@@ -29,10 +29,11 @@ function pricesOf(p, v) {
     return `<p>${badge('note', 'Unknown')} No games in the league on file, or next to none.</p><p id="verdict"></p>`;
   }
   const now = goingPrice(p);
+  const good = goodTo(v) ? `Good up to <b class="big">${usd(goodTo(v))}</b>` : `<b>${said([worth(v)])}</b>`;
   const title = 'Half the players sold at this part of past auctions landed in this range around the price';
   const range = only(PLAN.going, ` <span class="meta" title="${title}">half land at ${between(now)}</span>`);
   return [
-    `<p>Good up to <b class="big">${usd(limit(v))}</b> &nbsp;Should go for <b class="big">${usd(now)}</b>${range}</p>`,
+    `<p>${good} &nbsp;Should go for <b class="big">${usd(now)}</b>${range}</p>`,
     `<p class="meta">30 picks on ${usd(goingPrice(p, 30))}</p><p id="verdict"></p>`,
   ].join('');
 }
@@ -105,7 +106,7 @@ function judge() {
 function verdict(v, bid, going) {
   const at = bid || going;
   const over = bid - limit(v);
-  const room = over > 0 ? `${usd(over)} past his limit` : 'within his limit';
+  const room = over > 0 ? `${usd(over)} past his limit` : goodTo(v) ? 'within his limit' : 'but no good price';
   return `${ladder(v, at)} ${badge(level(v, at))}${only(bid, ` ${room}`)}`;
 }
 function newVerdict(bid) {

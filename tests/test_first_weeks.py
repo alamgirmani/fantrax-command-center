@@ -67,11 +67,11 @@ def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
     assert not re.search(r"\b(nan|None|Undefined)\b", text)
 
 
-def test_the_form_model_waits_for_weeks_to_be_tuned_on(state, tmp_path):
+def test_next_week_waits_for_weeks_to_learn_who_plays_from(state, tmp_path):
     three, four = (_after(state, n, tmp_path / f"{n}.json") for n in (3, 4))
     assert three.expectations is None and four.expectations is not None
-    df = form_model.prepared(weekly_rows(four.state))
-    assert form_model.nested_cv(df).empty and form_model.holdout_gains(df) is None  # no other week to tune on
+    assert form_model.tested(weekly_rows(three.state), []).empty
+    assert set(form_model.tested(weekly_rows(four.state), []).t) == {3}
 
 
 def test_a_late_correction_is_told_and_a_table_a_week_old_refused(mutable_state, lg):

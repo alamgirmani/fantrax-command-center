@@ -41,9 +41,19 @@ function ladder(v, price) {
     return `<span class="lv step lv-${key}${only(now === key, ' at')}" title="${PLAN.levels[key]}">${amount}</span>`;
   });
 }
-// The most to pay before the odds turn against you.
-const limit = v =>
+// The most to pay before the odds turn against you, 0 for a player with no good price.
+const goodTo = v =>
   Math.max(0, ...v.bands.filter(([key]) => ['epic', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
+// Where a sale is past his limit, and what he is good for in words, as auction_ladder has them. Without a record nobody
+// is judged.
+const limit = v => (v ? goodTo(v) || v.bands[0][1] || 0 : Infinity);
+function worth(v) {
+  if (!v) return 'no record of him';
+  if (goodTo(v)) return `good up to ${usd(goodTo(v))}`;
+  const [key, upTo] = v.bands[0];
+  const best = upTo ? `${PLAN.levels[key].toLowerCase()} up to ${usd(upTo)}` : 'at your risk at any price';
+  return `no good price, ${best}`;
+}
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // What he went for in each past auction, the latest first; told of everybody ever bought, a colour or not.
 function went(id) {
@@ -81,7 +91,7 @@ const gives = (s, price = s.price) => {
   return !v
     ? PLAN.newcomer.average
     : E
-      ? E.base + E.record * v.record + E.lines[v.pos] + E.price * (price / 100) ** E.buys.bend
+      ? E.base + E.record * v.record + E.luck * v.luck + E.lines[v.pos] + E.price * (price / 100) ** E.buys.bend
       : v.week;
 };
 const misses = s => {
@@ -107,14 +117,15 @@ function side(rows) {
   return chosen;
 }
 const eleven = rows => sum(side(rows).map(s => gives(s)));
-// What a set of sales cost against what such players were going for at the time, and against what they are good for.
+const pastLimit = s => Math.max(s.price - Math.max(limit(priced(s.id)), 1), 0);
+// What a set of sales cost against what such players were going for at the time, and against their limits.
 function paying(sales) {
   const told = sales.filter(s => 'going' in s);
-  const past = told.filter(s => s.price > Math.max(s.good, 1));
+  const past = told.filter(s => pastLimit(s) > 0);
   return {
     n: told.length,
     over: sum(told.map(s => s.price - s.going)),
     past: past.length,
-    by: sum(past.map(s => s.price - Math.max(s.good, 1))),
+    by: sum(past.map(pastLimit)),
   };
 }

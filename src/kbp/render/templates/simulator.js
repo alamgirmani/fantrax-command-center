@@ -11,7 +11,7 @@ function whereWeAre() {
   return `<b>${picks()} of ${PLAN.total} sold.</b> ${again}You: ${mine} ${room}`;
 }
 function lastSale(s) {
-  const then = `<span class="meta">(going for ${usd(s.going)}, good up to ${usd(s.good)})</span>`;
+  const then = `<span class="meta">(going for ${usd(s.going)}, ${worth(priced(s.id))})</span>`;
   const sale = `#${s.n} ${text(short(s.player))} to ${s.winner === USER ? 'you' : text(s.winner)}`;
   return `<li>${sale}, <b>${usd(s.price)}</b>${only('going' in s, ` ${then}`)}</li>`;
 }
@@ -78,7 +78,7 @@ function sell() {
     winner,
     price,
     could: MANAGERS.filter(m => places(m) > 0 && most(m) > price), // everybody who could have paid more
-    ...(v ? { going: goingPrice(p), good: limit(v) } : {}),
+    ...(v ? { going: goingPrice(p), good: goodTo(v) } : {}),
   };
   p.sold = true;
   STATE.managers[winner].money -= price;

@@ -4,10 +4,12 @@ No player is good or bad value by himself, only at a price. Two questions set th
 
   is he worth the points?   The chance that he gives more points a week than the money usually buys (the curve through
                             every past buy, auction_curves.rate). What to expect of him comes from his `record` (what he
-                            gave a week last season, the weeks he missed filled by a free player), his position and the
-                            price. The record told better than a projection of several seasons, on auctions new to both:
-                            what a player was two years ago moves the room and not his points. The price still
-                            tells something the record does not, so a dear player is expected to give a little more.
+                            gave a week last season, the weeks he missed filled by a free player), how much of it was
+                            luck with goals and assists (kbp.analytics.outlook), which does not come again, his
+                            position and the price. The record told better than a projection of several seasons, on
+                            auctions new to both: what a player was two years ago moves the room and not his points.
+                            The price still tells something the record does not, so a dear player is expected to give a
+                            little more.
   need he cost that much?   How far the price is over his fair one, in dollars by price tier (auction_going.overs):
                             most players can be had for about that, so a long way over is a poor buy even of a good one.
 
@@ -76,14 +78,14 @@ def miss(player: Row, model: Row) -> float:
 
 
 def _known(player: Row) -> list[float]:
-    """What is known of a player before his price: his record, and the line he plays in."""
-    return [player["record"], *(float(player["pos"] == line) for line in LINES)]
+    """What is known of a player before his price: his record, the luck in it, and the line he plays in."""
+    return [player["record"], player["luck"], *(float(player["pos"] == line) for line in LINES)]
 
 
 def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Row | None:
     """What to expect of a player from his `record`, his position and his price, and what money buys, from past players
-    {record, pos, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before it
-    still tell what money buys. `stand_in` is a free player's points a week. None with too few buys."""
+    {record, luck, pos, finish, bid, games}, bought or not. `more` buys {finish, bid} from a draft with no season before
+    it still tell what money buys. `stand_in` is a free player's points a week. None with too few buys."""
     bought = [c for c in cases if c["bid"]]
     if len(bought) < MIN_BUYS:
         return None
@@ -95,12 +97,13 @@ def learn(cases: Sequence[Row], stand_in: float, more: Sequence[Row] = ()) -> Ro
     points = np.array(came(cases))
     money = np.array([_money(buys, c["bid"]) for c in cases])
     x = np.column_stack([np.ones(len(cases)), [_known(c) for c in cases], money])
-    base, record, *lines, price = np.linalg.lstsq(x, points, rcond=None)[0].tolist()
+    base, record, luck, *lines, price = np.linalg.lstsq(x, points, rcond=None)[0].tolist()
     price = min(max(price, 0.0), HEARD * buys["gain"])
-    off = points - x @ np.array([base, record, *lines, price])
+    off = points - x @ np.array([base, record, luck, *lines, price])
     return {
         "base": base,
         "record": record,
+        "luck": luck,
         "lines": {"M": 0.0, **dict(zip(LINES, lines, strict=True))},
         "price": price,
         "miss": _misses(np.array([c["games"] for c in cases], float), off),
@@ -114,8 +117,8 @@ def _money(buys: Row, price: float) -> float:
 
 def expected(player: Row, model: Row, price: float) -> float:
     """The points a week to expect of him, his missed weeks filled, once the room has taken him to `price`."""
-    known = model["base"] + model["record"] * player["record"] + model["lines"][player["pos"]]
-    return float(known + model["price"] * _money(model["buys"], price))
+    known = model["base"] + model["record"] * player["record"] + model["luck"] * player["luck"]
+    return float(known + model["lines"][player["pos"]] + model["price"] * _money(model["buys"], price))
 
 
 def chance(player: Row, model: Row, price: float) -> float:
@@ -173,6 +176,21 @@ def good_to(ladder: Bands) -> int:
     return max((top or 0 for key, top in ladder if key in GOOD), default=0)
 
 
+def limit(ladder: Bands) -> int:
+    """The price past which a buy counts as past his limit: the most he is good for or, for a player with no good
+    price, the top of the best colour he has. 0 for one who is at your risk at any price."""
+    return good_to(ladder) or ladder[0][1] or 0
+
+
+def worth(ladder: Bands) -> str:
+    """What he is good for, in words. No good price is not the same as worth nothing: his best colour is told."""
+    key, top = ladder[0]
+    if top is None:
+        return "no good price, at your risk at any price"
+    good = good_to(ladder)
+    return f"good up to ${good}" if good else f"no good price, {LEVELS[key].lower()} up to ${top}"
+
+
 def _came(key: str, buys: Sequence[Row]) -> Row:
     def average(key: str) -> float:
         return float(np.mean([b[key] for b in buys]))
@@ -202,7 +220,7 @@ def _bought(rows: Sequence[Row], others: Sequence[Row], stand_in: float, more: S
 
 def tested(before: Mapping[str, Sequence[Row]], stand_in: float, more: Sequence[Row] = ()) -> list[Row]:
     """Every past buy coloured at the price paid by a ladder made from the other drafts only, and what each colour gave.
-    `before` is each draft's players as known before it: {record, pos, finish, bid, games, grade, low, fair}."""
+    `before` is each draft's players as known before it: {record, luck, pos, finish, bid, games, grade, low, fair}."""
     buys = []
     for season, rows in before.items():
         buys += _bought(rows, [r for s, v in before.items() if s != season for r in v], stand_in, more)
