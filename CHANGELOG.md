@@ -5,6 +5,13 @@ All notable changes to the repo. Format follows [Keep a Changelog](https://keepa
 state (a change to the state's shape is a minor version and ships with a migration).
 
 ## [Unreleased]
+
+## [0.9.1] - 2026-12-27
+
+### Changed
+- The player history says that 2020-21 counts as it was scored then, under slightly other rules. ADR 0019, which said that season
+  is never set against today's, has the decision and what it costs: 2 players would be marked differently.
+
 ### Tests
 - Tests that use the page's scripts in a browser as a person would (`tests/test_page_scripts.py`): keys, menus, sorting, tooltips,
   the coach through a whole auction, sales refused and taken back. Of random one-character bugs in the scripts 54 of 56 were

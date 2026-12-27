@@ -13,7 +13,9 @@
     marks those of now.</p>
 {% endif %}
   <p class="card-sub">{{ "{:,}".format(h.count) }} players and {{ h.seasons | length }} seasons,
-    {{ h.seasons[0] }} to {{ h.current }} so far. <b>His level</b> is the average of his points a game in the seasons
+    {{ h.seasons[0] }} to {{ h.current }} so far.{% for s, what in other_scoring.items() if s in h.seasons %} {{ s }}
+    counts as it was scored then, when {{ what }} were worth a little more or less than
+    today.{% endfor %} <b>His level</b> is the average of his points a game in the seasons
     before this one, those with {{ h.full }} games or more, two at least. Far is {{ h.apart | f1 }} points a game.</p>
   <div class="views chip-row" role="group" aria-label="View">{% for key, label in [("all", "All-time table"),
     ("records", "Records"), ("tested", "How it has held")] %}<button type="button"
