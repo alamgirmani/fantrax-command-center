@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-27
+
 ### Fixed
 - **Seven auction and player boards could keep an old number after a code change**: the build did not watch every module their
   functions use, `auction_why` most of all. It now reads them from the code, and a test fails when a card runs code it does
