@@ -69,7 +69,7 @@ function after(m) {
 }
 function boughtChip(s, xi) {
   const v = priced(s.id);
-  const then = v && `Going for about ${usd(s.going)} then, ${worth(v)}`;
+  const then = v && `Cost ${usd(s.going)} then, ${worth(v)}`;
   const about = `#${s.n}. ${then || 'No record of him'}. ${gives(s).toFixed(1)} points a week`;
   const look = `lv lv-${v ? level(v, s.price) : 'note'}${only(xi.includes(s), ' at')}`;
   return `<span class="${look}" title="${about}">${text(brief(s.player))} ${usd(s.price)}</span>`;
@@ -83,10 +83,10 @@ function squadCard(r) {
     `<li>All ${r.mine.length}: <b>${range(all)}</b> points a week, ${share(all.top)} for a top ${BEST} squad. `,
     `Best eleven: <b>${range(eleven)}</b>, ${share(eleven.top)}. ${lines}`,
     `${only(r.need.length, ` <b>No full side:</b> short of ${r.need.join(', ')}.`)}</li>\n    `,
-    `<li>Spent ${usd(r.spent)}, ${signed(r.pay.over)} against the going price; ${share(r.top)} of it on the `,
+    `<li>Spent ${usd(r.spent)}, ${signed(r.pay.over)} against cost; ${share(r.top)} of it on the `,
     `${NAMED} dearest. ${usd(money(r.m))} goes to waivers.</li>\n    `,
     only(r.best.length, `<li><b>Best buys:</b> ${r.best.map(upTo).join(', ')}.</li>`),
-    only(r.dearest.length, `<li><b>Furthest past what they were good for:</b> ${r.dearest.map(upTo).join(', ')}.</li>`),
+    only(r.dearest.length, `<li><b>Furthest past their worth:</b> ${r.dearest.map(upTo).join(', ')}.</li>`),
     only(r.fresh, `<li>${many(r.fresh, 'player')} without a record.</li>`),
     after(r.m),
   ].join('');
@@ -141,8 +141,8 @@ const COMPARED = [
   ['Players', r => r.mine.length],
   ['Spent', r => usd(r.spent)],
   ['Left for waivers', r => usd(money(r.m))],
-  ['Against the going price', r => signed(r.pay.over)],
-  ['Past what they were good for', r => `${usd(r.pay.by)} (${r.pay.past})`],
+  ['Against cost', r => signed(r.pay.over)],
+  ['Past worth', r => `${usd(r.pay.by)} (${r.pay.past})`],
   [`On the ${NAMED} dearest`, r => share(r.top)],
   ['No record', r => r.fresh],
 ];
@@ -172,7 +172,7 @@ function couldHaveBeenYours() {
     .slice(0, 10);
   if (!rows.length) return '<p class="meta">Nobody.</p>';
   const why =
-    'Went to somebody else for less than they were good for, when you could have paid more. The other manager might ' +
+    'Went to somebody else for less than they were worth, when you could have paid more. The other manager might ' +
     'have gone further.';
   return `<p class="meta">${why}</p><ul>${html(rows, s => `<li>#${s.n} ${upTo(s)}, to ${text(s.winner)}</li>`)}</ul>`;
 }
@@ -190,7 +190,7 @@ function leftUnsold() {
 }
 function openReport() {
   const all = judged();
-  const about = `${picks()} of ${PLAN.total} sold, ${signed(paying(STATE.log).over)} against the going price.`;
+  const about = `${picks()} of ${PLAN.total} sold, ${signed(paying(STATE.log).over)} against cost.`;
   const cards = html([...all.filter(r => r.m === USER), ...all.filter(r => r.m !== USER)], squadCard);
   showReport(
     'Auction on screen',

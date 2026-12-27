@@ -47,7 +47,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
         "levels": auction_ladder.LEVELS,
         "order": list(auction_ladder.LEVELS),
         "late": LATE,
-        "phases": auction_phase.PHASES,
+        "types": auction_phase.PHASES,
         "grades": GRADES,
         "rivals": sim["rivals"] if sim else None,
     }
@@ -92,7 +92,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         p=projection,
         ap=prices,
         levels=auction_ladder.LEVELS,
-        phases=auction_phase.PHASES,
+        types=auction_phase.PHASES,
         rules=auction_ladder.rules(),
         simulator=page,
     )

@@ -97,7 +97,7 @@ a set bar [55 to 57]; with so many checks, one or two will still be luck.
 
 Two models, and neither knows the other (ADR 0022). The room says what a player will cost; his worth says what he should.
 
-### What the room will pay
+### What the room will pay (cost)
 Learned from the three auctions and the seasons since the first of them. That one, 2024-25, is judged by the four seasons before
 it, as nobody could know more on its day (ADR 0019) [20c].
 1. **What it pays for players like him:** his place among last auction's prices, what the league spends on his club, the most
@@ -107,12 +107,12 @@ it, as nobody could know more on its day (ADR 0019) [20c].
    starts the auction again for the three best left: 30% of their price is what they
    would cost if an auction began now with the money, places and players that remain [20b, 20d].
 
-**The room's stages:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
+**The room's phases:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
 dollar gave back $0.57, $0.66 and $3.12 in them.
 **Held:** each auction priced unseen, it misses by $17 to $20 a sale; the price set before the auction missed by $30.
 **To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
 
-### What he is worth
+### What he is worth (worth)
 **Rule:** what a player should give next season above a free player of his position, learned from every pair of seasons since
 2020-21: his last season (points a game, share of weeks, luck), all those before it, and his position [4a, 4b]. A season that
 fails counts nothing, since he is dropped. His **rational price** is his share, by that, of the money the room spends.
@@ -135,8 +135,8 @@ half past it, in dollars of his price tier [1].
 **To confirm:** stars are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
 three seasons is red at any price [16a].
 
-### Epic, middle, value
-Where a player belongs, whenever he is named.
+### Type: epic, middle, value
+The player's own, whenever he is named.
 - **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last
   two seasons [3]. Never yellow or red; his worth is shown beside it.
 - **Middle:** the rest of the 60 the room should pay most for [4]. Most money is lost here: 40% of buys at $26 to $75 gave no more

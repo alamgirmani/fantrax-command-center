@@ -28,7 +28,7 @@ def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
         sim=boards.get("auction_sim"),
         split=boards.get("auction_split"),
         why=boards.get("auction_why"),
-        phases=auction_phase.PHASES,
-        phase_says=auction_phase.says(),
+        types=auction_phase.PHASES,
+        type_says=auction_phase.says(),
         **_charts(prices),
     )

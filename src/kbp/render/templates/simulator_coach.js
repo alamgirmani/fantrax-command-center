@@ -42,7 +42,7 @@ function readings() {
     .sort((a, b) => b.over - a.over);
   if (!dear) return [whoCanOutbid(all)];
   const over = `${usd(dear.over)} in ${many(dear.n, 'buy')}`;
-  return [whoCanOutbid(all), `<b>${text(dear.m)}</b> has gone furthest over the going price: ${over}.`];
+  return [whoCanOutbid(all), `<b>${text(dear.m)}</b> has gone furthest over cost: ${over}.`];
 }
 function tips() {
   const left = places(USER);
@@ -68,9 +68,9 @@ function drawTips() {
   el('tips').innerHTML = html(tips(), t => `<li>${t}</li>`);
 }
 
-// Ideas for whom to name, not rules. For you: whoever goes for no more than he is worth now, and you can pay. Good
+// Ideas for whom to name, not rules. For you: whoever costs no more than he is worth now, and you can pay. Good
 // later: whoever is too dear now and comes within his worth when the bargains start, so nobody is on both lists.
-// Against them: going for more than he is good for, with two rivals or more who can pay it.
+// Against them: costing more than he is worth, with two rivals or more who can pay it.
 const ideas = () => (innerHeight > 700 ? 5 : innerHeight > 600 ? 3 : 2); // as many as the window holds
 const canPay = x => others().filter(m => most(m) >= x.now).length;
 const whole = price => Math.max(Math.round(price), 1); // as the colours read a price
@@ -106,7 +106,7 @@ function drawIdeas() {
   el('ideas').innerHTML = [
     ideaList(
       'Name for you',
-      'Goes for no more than he is worth now, and you can pay it: the positions you still need first, then the most ' +
+      'Costs no more than he is worth now, and you can pay it: the positions you still need first, then the most ' +
         `points a week. Later is his price about pick ${next}. Ideas, not rules: buy whoever you want, past his ` +
         'limit too.',
       forYou,
@@ -114,7 +114,7 @@ function drawIdeas() {
     ),
     ideaList(
       'Name against them',
-      'Rivals would pay more than he is good for, and the money leaves their purses. Whoever is named is always ' +
+      'Rivals would pay more than he is worth, and the money leaves their purses. Whoever is named is always ' +
         'sold: if nobody raises, he can end up yours.',
       against.sort((a, b) => spare(a) - spare(b)),
       x => `${usd(-spare(x))} over, likeliest ${text(bidders(x.p)[0].m)}`,
@@ -123,7 +123,7 @@ function drawIdeas() {
       start,
       ideaList(
         'Too dear now, good later',
-        'Goes for more than he is worth now, and should come within it when the bargains start, about pick ' +
+        'Costs more than he is worth now, and should come within it when the bargains start, about pick ' +
           `${start}: the most points a week first. If you cannot do without one, there is no need to wait.`,
         goodLater,
         x => `${worth(x.v)}${nextPrice(x)}`,

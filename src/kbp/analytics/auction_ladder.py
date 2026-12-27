@@ -80,11 +80,11 @@ def past(ladder: Bands, price: float) -> float:
 
 
 def worth(ladder: Bands, price: float) -> str:
-    """What he is good for, in words, with his rational `price`."""
+    """What he is worth, in words, with his rational `price`."""
     if any_price(ladder):
-        return f"good at any price, worth ${price:.0f}"
+        return f"good at any price, worth ${int(price)}"
     good = good_to(ladder)
-    return f"good up to ${good}" if good else "at your risk at any price"
+    return f"worth ${good}" if good else "at your risk at any price"
 
 
 def _came(key: str, buys: Sequence[Row]) -> Row:

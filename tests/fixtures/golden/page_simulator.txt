@@ -1,13 +1,13 @@
 ==== pick 2 ====
 Draft-day simulator
-1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 5% of its money gone: +$26 against the going price, $53 left for each place. StealRight priceSmall doubtWarningAt your risk
+1 of 180 sold. You: $1000, 18 places, up to $983 for one player. The room is splurging, 5% of its money gone: +$26 against cost, $53 left for each place. StealRight priceSmall doubtWarningAt your risk
 The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
 Erling Haaland F · MCI steady Epic
 Past buys, points a week: 2026-27 $465 gave 13.9, 2025-26 $315 gave 13.0, 2024-25 $400 gave 11.6
-Good at any price, worth $148. Should go for $407 half land at $321–528
+Worth $148 good at any price Cost now $407 half land at $321–528
 Splurge ends (pick 28): $225.
 $105$106+ Right price
 Emperors United
@@ -36,29 +36,29 @@ Small doubt 18
 Warning 14
 At your risk 11
 Unknown 182
-| | Player | Phase | Likeliest | Now | Went for | Splurge ends
+| | Player | Type | Cost | Cost now | Went for | Splurge ends
 pick 28 | Bargains start
-pick 64 | Pick 120 | Worth up to | Points a week | Flop risk | Grade | Seasons | To know
-| + | Florian Wirtz M LIV | Middle | $405 | $417 | $304, $310 | $229 | — | — | $91$134$177$262$263+ | 9.6 | 5% | steady | 15.5, 8.5 |
-| + | Erling Haaland F MCI | Epic | $384 | $407 | $465, $315, $400 | $225 | — | — | $105$106+ | 10.0 | 3% | steady | 13.9, 13.0, 11.6 holding |
+pick 64 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
+| + | Florian Wirtz M LIV | Middle | $405 | $417 | $304, $310 | $229 | — | — | $134 | $91$134$177$262$263+ | 9.6 | 5% | steady | 15.5, 8.5 |
+| + | Erling Haaland F MCI | Epic | $384 | $407 | $465, $315, $400 | $225 | — | — | $148 | $105$106+ | 10.0 | 3% | steady | 13.9, 13.0, 11.6 holding |
 ... 176 more rows
-| + | Bart Verbruggen G BHA | Value | $2 | $25 | $1 | $25 | $25 | $8 | $27$47$66$106$107+ | 6.6 | 36% | fair | 10.2, 6.6, 4.7 rising |
+| + | Bart Verbruggen G BHA | Value | $2 | $25 | $1 | $25 | $25 | $8 | $47 | $27$47$66$106$107+ | 6.6 | 36% | fair | 10.2, 6.6, 4.7 rising |
 Live coach
 Stars go early: the last player at $200 or more was sold between pick 20 and 32. You have none yet.
-Keepers: David Raya $39 (good up to $52), Konstantinos Tzolakis $33 (good up to $50), Robin Roefs $24 (good up to $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
+Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 Nobody can outbid you. Feviquick 11 comes closest, with $983.
-TrustTheProcessFC has gone furthest over the going price: $26 in 1 buy.
+TrustTheProcessFC has gone furthest over cost: $26 in 1 buy.
 Name for you
 E. Haaland $407
 F good at any price, worth $148, 9 rivals can pay, you need one
 C. Palmer $317
 M good at any price, worth $93, 9 rivals can pay, you need one
 B. Saka $380
-F good at any price, worth $93, 9 rivals can pay, you need one
+F good at any price, worth $92, 9 rivals can pay, you need one
 J. Bogle $45
-D good up to $84, later $41, 9 rivals can pay, you need one
+D worth $84, later $41, 9 rivals can pay, you need one
 M. Odegaard $212
-M good at any price, worth $82, later $70, 9 rivals can pay, you need one
+M good at any price, worth $81, later $70, 9 rivals can pay, you need one
 Name against them
 F. Wirtz $417
 M $283 over, likeliest Building Contrect
@@ -72,35 +72,35 @@ B. Mbeumo $282
 F $199 over, likeliest Pontifex ⚜️
 Too dear now, good later
 M. De Cuyper $195
-D good up to $120, later $72
+D worth $120, later $72
 D. Gomez $166
-M good up to $104, later $60
+M worth $104, later $60
 N. Jackson $196
-F good up to $100, later $67
+F worth $100, later $67
 M. Tavernier $171
-M good up to $98, later $62
+M worth $98, later $62
 D. Munoz $187
-D good up to $94, later $70
+D worth $94, later $70
 Last sales
-#1 B. Fernandes to TrustTheProcessFC, $476 (going for $450, good at any price, worth $173)
+#1 B. Fernandes to TrustTheProcessFC, $476 (cost $450, good at any price, worth $172)
 | The room | Emperors United | Feviquick 11 | Goal Digger's XI | Grey Wardens | Masters xi | Pontifex ⚜️ | Red Pichu1117 | Sutta_Vada_London | TrustTheProcessFC | Building Contrect
 | Left / can pay | $1000 / $983 | $1000 / $983 | $1000 / $983 | $1000 / $983 | $1000 / $983 | $1000 / $983 | $1000 / $983 | $1000 / $983 | $524 / $508 | $1000 / $983
 | Places / needs | 18 / G 3D 3M F | 18 / G 3D 3M F | 18 / G 3D 3M F | 18 / G 3D 3M F | 18 / G 3D 3M F | 18 / G 3D 3M F | 18 / G 3D 3M F | 18 / G 3D 3M F | 17 / G 3D 2M F | 18 / G 3D 3M F
-| Over price | — | — | — | — | — | — | — | — | +$26 | —
+| Over cost | — | — | — | — | — | — | — | — | +$26 | —
 | Past worth | — | — | — | — | — | — | — | — | $0 | —
 ... 2 more rows
 | Squad | | | | | | | | | M Fernandes476 |
 Bruno Fernandes to TrustTheProcessFC for $476. They can now pay $508 at most.
 ==== pick 45 ====
 Draft-day simulator
-44 of 180 sold. You: $247, 11 places, up to $237 for one player. The room is choosing, 73% of its money gone: +$308 against the going price, $20 left for each place. StealRight priceSmall doubtWarningAt your risk
+44 of 180 sold. You: $247, 11 places, up to $237 for one player. The room is choosing, 73% of its money gone: +$308 against cost, $20 left for each place. StealRight priceSmall doubtWarningAt your risk
 The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
 Piero Hincapie D · ARS below Value
 Past buys, points a week: 2026-27 $26 gave 4.1
-Good up to $17 Should go for $31 half land at $22–39
+Worth $17 Cost now $31 half land at $22–39
 Bargains start (pick 59): $29. Pick 120: $8.
 $5$17$28$51$52+ Warning
 Emperors United
@@ -130,28 +130,28 @@ Small doubt 1
 Warning 0
 At your risk 3
 Unknown 182
-| | Player | Phase | Likeliest | Now | Went for | Bargains start
-pick 59 | Pick 120 | Worth up to | Points a week | Flop risk | Grade | Seasons | To know
-| + | Pascal Gross M BHA | Middle | $97 | $117 | $39 | $87 | — | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
-| + | Pedro Neto F CHE | Middle | $83 | $101 | $62, $130, $86 | $82 | $23 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
-| + | Nicolas Jackson F AVL | Middle | $73 | $95 | $50, $20 | $77 | $22 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
+| | Player | Type | Cost | Cost now | Went for | Bargains start
+pick 59 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
+| + | Pascal Gross M BHA | Middle | $97 | $117 | $39 | $87 | — | $117 | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
+| + | Pedro Neto F CHE | Middle | $83 | $101 | $62, $130, $86 | $82 | $23 | $88 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
+| + | Nicolas Jackson F AVL | Middle | $73 | $95 | $50, $20 | $77 | $22 | $100 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
 ... 132 more rows
-| + | Regan Slater M HUL | Value | $2 | $26 | — | $26 | $7 | $15$35$55$95$96+ | 6.1 | 43% | unproven | 6.9 |
+| + | Regan Slater M HUL | Value | $2 | $26 | — | $26 | $7 | $35 | $15$35$55$95$96+ | 6.1 | 43% | unproven | 6.9 |
 Live coach
-Keepers: David Raya $39 (good up to $52), Konstantinos Tzolakis $33 (good up to $50), Robin Roefs $24 (good up to $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
+Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 4 rivals can outbid you on anybody: Red Pichu1117 ($599), Goal Digger's XI ($485), Building Contrect ($305) and others.
-Red Pichu1117 has gone furthest over the going price: $108 in 2 buys.
+Red Pichu1117 has gone furthest over cost: $108 in 2 buys.
 Name for you
 M. De Cuyper $99
-D good up to $120, later $80, 7 rivals can pay, you need one
+D worth $120, later $80, 7 rivals can pay, you need one
 L. Vuskovic $92
-D good up to $92, later $74, 8 rivals can pay, you need one
+D worth $92, later $74, 8 rivals can pay, you need one
 N. Mukiele $75
-D good up to $92, later $56, 9 rivals can pay, you need one
+D worth $92, later $56, 9 rivals can pay, you need one
 J. van Hecke $84
-D good up to $91, later $65, 8 rivals can pay, you need one
+D worth $91, later $65, 8 rivals can pay, you need one
 J. Bogle $46
-D good up to $84, later $45, 9 rivals can pay, you need one
+D worth $84, later $45, 9 rivals can pay, you need one
 Name against them
 C. Tzolis $85
 F $53 over, likeliest Red Pichu1117
@@ -165,37 +165,37 @@ P. Foden $69
 M $32 over, likeliest Goal Digger's XI
 Too dear now, good later
 P. Neto $101
-F good up to $88, later $82
+F worth $88, later $82
 J. Rudoni $78
-M good up to $75, later $59
+M worth $75, later $59
 M. Belloumi $77
-F good up to $74, later $57
+F worth $74, later $57
 B. White $76
-D good up to $66, later $57
+D worth $66, later $57
 E. Le Fee $66
-M good up to $61, later $50
+M worth $61, later $50
 Last sales
-#44 A. Truffert to Sutta_Vada_London, $65 (going for $40, good up to $51)
-#43 E. Fernandez to you, $106 (going for $92, good up to $51)
-#42 P. Porro to Grey Wardens, $93 (going for $67, good up to $48)
+#44 A. Truffert to Sutta_Vada_London, $65 (cost $40, worth $51)
+#43 E. Fernandez to you, $106 (cost $92, worth $51)
+#42 P. Porro to Grey Wardens, $93 (cost $67, worth $48)
 | The room | Emperors United | Feviquick 11 | Goal Digger's XI | Grey Wardens | Masters xi | Pontifex ⚜️ | Red Pichu1117 | Sutta_Vada_London | TrustTheProcessFC | Building Contrect
 | Left / can pay | $247 / $237 | $103 / $93 | $499 / $485 | $293 / $280 | $146 / $133 | $244 / $231 | $614 / $599 | $170 / $159 | $97 / $83 | $318 / $305
 | Places / needs | 11 / G 3D | 11 / G 2D | 15 / G 2D M F | 14 / G D M F | 14 / G 3D 3M | 14 / G 3D 2M | 16 / G 3D 3M | 12 / G 2M | 15 / G 2D 2M | 14 / G 3D
-| Over price | −$53 | +$18 | −$53 | +$47 | +$85 | +$52 | +$108 | +$73 | +$61 | −$32
+| Over cost | −$53 | +$18 | −$53 | +$47 | +$85 | +$52 | +$108 | +$73 | +$61 | −$32
 | Past worth | $392 (6 of 7) | $534 (7 of 7) | $0 | $429 (4 of 4) | $537 (3 of 3) | $209 (2 of 4) | $239 (2 of 2) | $190 (4 of 6) | $287 (2 of 3) | $392 (4 of 4)
 ... 2 more rows
 | Squad | M Fernandez106M Schade76M Dewsbury-Hall29F Doku241F Gakpo110F Havertz105F Sesko86 | D van Dijk100M Guimaraes150M Kudus148M Rice121M Stach71M Fernandes70F Cunha237 | D Tarkowski33M Palmer288M Odegaard180 | D Dorgu139D Porro93M Cherki273M Gibbs-White202 | F Joao Pedro398F Rogers220F Thiago140F Watkins96 | M Damsgaard33F Saka400F Mbeumo252F Diallo71 | F Isak250F Rayan136 | D Magalhaes200D Truffert65D Mykolenko25M Eze35F Haaland465F Sarr40 | D Munoz125M Fernandes476F Semenyo302 | M Wirtz304M Szoboszlai252M Tielemans105F Welbeck21
 Adrien Truffert to Sutta_Vada_London for $65. They can now pay $159 at most.
 ==== pick 120 ====
 Draft-day simulator
-119 of 180 sold. You: $9, 1 place, up to $9 for one player. The room is hunting for bargains, 93% of its money gone: +$233 against the going price, $12 left for each place. StealRight priceSmall doubtWarningAt your risk
+119 of 180 sold. You: $9, 1 place, up to $9 for one player. The room is hunting for bargains, 93% of its money gone: +$233 against cost, $12 left for each place. StealRight priceSmall doubtWarningAt your risk
 The auction on screen
 Analyse auction
 Undo last sale
 Reset auction
 Georginio Rutter F · BHA below Value
 Past buys, points a week: 2026-27 $25 gave 4.0, 2025-26 $1 gave 5.2
-Good up to $17 Should go for $8 half land at $3–13
+Worth $17 Cost now $8 half land at $3–13
 Pick 120: $8.
 $6$17$28$51$52+ Right price
 Emperors United
@@ -224,28 +224,28 @@ Small doubt 0
 Warning 0
 At your risk 0
 Unknown 182
-| | Player | Phase | Likeliest | Now | Went for | Pick 120 | Worth up to | Points a week | Flop risk | Grade | Seasons | To know
-| + | Nicolas Jackson F AVL | Middle | $19 | $20 | $50, $20 | $20 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
-| + | Diego Gomez M BHA | Middle | $15 | $18 | $4 | $18 | $61$104$146$231$232+ | 8.6 | 11% | fair | 14.4, 6.6, 5.1 rising |
-| + | Harvey Barnes M NEW | Middle | $14 | $17 | $7, $32, $2 | $17 | $42$84$127$212$213+ | 8.0 | 17% | fair | 12.8, 5.1, 7.5 up and down |
-| + | Mohamed Belloumi F HUL | Middle | $12 | $15 | $9 | $15 | $31$74$116$201$202+ | 7.6 | 19% | unproven | 11.6 |
+| | Player | Type | Cost | Cost now | Went for | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Seasons | To know
+| + | Nicolas Jackson F AVL | Middle | $19 | $20 | $50, $20 | $20 | $100 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
+| + | Diego Gomez M BHA | Middle | $15 | $18 | $4 | $18 | $104 | $61$104$146$231$232+ | 8.6 | 11% | fair | 14.4, 6.6, 5.1 rising |
+| + | Harvey Barnes M NEW | Middle | $14 | $17 | $7, $32, $2 | $17 | $84 | $42$84$127$212$213+ | 8.0 | 17% | fair | 12.8, 5.1, 7.5 up and down |
+| + | Mohamed Belloumi F HUL | Middle | $12 | $15 | $9 | $15 | $74 | $31$74$116$201$202+ | 7.6 | 19% | unproven | 11.6 |
 ... 56 more rows
-| + | Joelinton M NEW | Value | $2 | $8 | $1, $5 | $8 | $17$29$40$63$64+ | 5.8 | 49% | below | 6.1, 5.7, 6.6 holding |
+| + | Joelinton M NEW | Value | $2 | $8 | $1, $5 | $8 | $29 | $17$29$40$63$64+ | 5.8 | 49% | below | 6.1, 5.7, 6.6 holding |
 Live coach
 You have a full side, so you can ask the commissioner to stop here: $9 would go to your waiver money.
 8 rivals can outbid you on anybody: Goal Digger's XI ($157), Building Contrect ($157), Red Pichu1117 ($132) and others.
-Red Pichu1117 has gone furthest over the going price: $300 in 11 buys.
+Red Pichu1117 has gone furthest over cost: $300 in 11 buys.
 Name for you
 J. Justin $9
-D good up to $65, later $9, 8 rivals can pay
+D worth $65, later $9, 8 rivals can pay
 G. Gudmundsson $8
-D good up to $55, later $8, 8 rivals can pay
+D worth $55, later $8, 8 rivals can pay
 F. Kadioglu $8
-D good up to $54, later $8, 8 rivals can pay
+D worth $54, later $8, 8 rivals can pay
 K. Ajer $8
-D good up to $51, later $8, 8 rivals can pay
+D worth $51, later $8, 8 rivals can pay
 J. Branthwaite $9
-D good up to $51, later $9, 8 rivals can pay
+D worth $51, later $9, 8 rivals can pay
 Name against them
 I. Maatsen $7
 D $7 over, likeliest Masters xi
@@ -258,24 +258,24 @@ M $7 over, likeliest Feviquick 11
 J. Zirkzee $7
 F $7 over, likeliest Pontifex ⚜️
 Last sales
-#119 T. Mitchell to Goal Digger's XI, $28 (going for $12, good up to $42)
-#118 J. Gvardiol to Goal Digger's XI, $20 (going for $14, good up to $52)
-#117 M. Thiaw to Goal Digger's XI, $7 (going for $9, good up to $40)
+#119 T. Mitchell to Goal Digger's XI, $28 (cost $12, worth $42)
+#118 J. Gvardiol to Goal Digger's XI, $20 (cost $14, worth $52)
+#117 M. Thiaw to Goal Digger's XI, $7 (cost $9, worth $40)
 | The room | Emperors United | Feviquick 11 | Goal Digger's XI | Grey Wardens | Masters xi | Pontifex ⚜️ | Red Pichu1117 | Sutta_Vada_London | TrustTheProcessFC | Building Contrect
 | Left / can pay | $9 / $9 | $13 / $8 | $159 / $157 | $60 / $53 | $37 / $28 | $89 / $82 | $138 / $132 | $28 / $23 | $16 / $10 | $161 / $157
 | Places / needs | 1 | 6 / D | 3 / G | 8 / G | 10 / G 2M | 8 / G 2D | 7 / G M | 6 / 2M | 7 | 5
-| Over price | −$39 | −$25 | −$114 | +$92 | +$39 | +$81 | +$300 | +$33 | −$65 | −$68
+| Over cost | −$39 | −$25 | −$114 | +$92 | +$39 | +$81 | +$300 | +$33 | −$65 | −$68
 | Past worth | $491 (10 of 16) | $553 (8 of 12) | $39 (2 of 15) | $507 (7 of 10) | $537 (3 of 7) | $264 (5 of 10) | $494 (5 of 11) | $196 (5 of 12) | $297 (3 of 11) | $406 (6 of 13)
 ... 2 more rows
 | Squad | G Becker1D Hincapie26D Frimpong23D Kerkez17D van de Ven10M Fernandez106M Foden103M Schade76M Dewsbury-Hall29M Gravenberch16M Mainoo15F Doku241F Gakpo110F Havertz105F Sesko86F Brobbey14F Woltemade13 | G Petrovic5D van Dijk100D Vuskovic3M Guimaraes150M Kudus148M Rice121M Stach71M Fernandes70M Rudoni14F Cunha237F Tel53F Lewis-Potter15 | D James42D Tarkowski33D Mitchell28D Lacroix21D Gvardiol20D Robinson19D Thiaw7M Palmer288M Odegaard180M Anderson70M Gross39M Mitoma10M Zubimendi1F Neto62F Okafor21 | D Dorgu139D Porro93D Araujo85M Cherki273M Gibbs-White202M Garner50M O'Reilly42M Aaronson5M Mount1F Ndiaye50 | D van Hecke30D Williams19D Ballard18M Tavernier42F Joao Pedro398F Rogers220F Thiago140F Watkins96 | D Botman6M Wieffer38M Damsgaard33M Buendia23F Saka400F Mbeumo252F Diallo71F Mateta41F Angulo26F Iwobi21 | D Calafiori52D Dalot23D Hall20M Manzambi27M Hackney3F Isak250F Tzolis168F Rayan136F Gyokeres86F Wilson70F Calvert-Lewin27 | G Raya18D Magalhaes200D Truffert65D Guehi30D Mykolenko25M Eze35F Haaland465F Ouattara50F Sarr40F Rashford24F Estevao14F Anthony6 | G Trafford10D Munoz125D Shaw11D Ait-Nouri7M Fernandes476M Le Fee38M Wharton4F Semenyo302F Evanilson6F Minteh3F Richarlison2 | G Lammens7D Mukiele54D De Cuyper14D Senesi7D Livramento3M Wirtz304M Szoboszlai252M Tielemans105M Tonali27M Santos21F Munoz22F Welbeck21F Solanke2
 Tyrick Mitchell to Goal Digger's XI for $28. They can now pay $157 at most.
 ==== the report ====
 Auction on screen report
-180 of 180 sold, +$303 against the going price.
+180 of 180 sold, +$303 against cost.
 Print or save as PDF
 Back to the auction
 Every squad side by side
-| Manager | All they bought: points a week | Top 3 squad | Best squad | Best eleven: points a week | Top 3 eleven | Best eleven of all | Players | Spent | Left for waivers | Against the going price | Past what they were good for | On the 3 dearest | No record
+| Manager | All they bought: points a week | Top 3 squad | Best squad | Best eleven: points a week | Top 3 eleven | Best eleven of all | Players | Spent | Left for waivers | Against cost | Past worth | On the 3 dearest | No record
 | Goal Digger's XI | 107–131 | 51% | 21% | 76–92 | 27% | 8% | 18 | $867 | $133 | −$107 | $39 (2) | 62% | 0
 | Masters xi | 105–130 | 43% | 16% | 77–94 | 41% | 15% | 18 | $992 | $8 | +$41 | $548 (4) | 76% | 2
 | Sutta_Vada_London | 103–129 | 36% | 12% | 76–94 | 37% | 14% | 18 | $991 | $9 | +$24 | $202 (6) | 74% | 0
@@ -284,17 +284,17 @@ Every squad side by side
 | Grey Wardens | 94–119 | 9% | 2% | 72–90 | 17% | 4% | 18 | $999 | $1 | +$119 | $523 (9) | 61% | 0
 Too close to call: 8 of 10 have more than a 1 in 20 chance of the best squad. Eight seasons in ten should fall in a range. One squad's luck is larger than the gaps between them, so these are chances and not places. An outlined player is in the best eleven; colours are at the price paid.
 Could have been yours
-Went to somebody else for less than they were good for, when you could have paid more. The other manager might have gone further.
-#85 Maxim De Cuyper $14 (good up to $120), to Building Contrect
-#83 Luka Vuskovic $3 (good up to $92), to Feviquick 11
-#76 Pascal Gross $39 (good up to $117), to Goal Digger's XI
-#97 Evanilson $6 (good up to $79), to TrustTheProcessFC
-#103 Jack Rudoni $14 (good up to $75), to Feviquick 11
-#48 Jan-Paul van Hecke $30 (good up to $91), to Masters xi
-#82 Marcus Tavernier $42 (good up to $98), to Masters xi
-#70 Dominic Calvert-Lewin $27 (good up to $81), to Red Pichu1117
-#102 Neco Williams $19 (good up to $60), to Masters xi
-#69 Dominic Solanke $2 (good up to $42), to Building Contrect
+Went to somebody else for less than they were worth, when you could have paid more. The other manager might have gone further.
+#85 Maxim De Cuyper $14 (worth $120), to Building Contrect
+#83 Luka Vuskovic $3 (worth $92), to Feviquick 11
+#76 Pascal Gross $39 (worth $117), to Goal Digger's XI
+#97 Evanilson $6 (worth $79), to TrustTheProcessFC
+#103 Jack Rudoni $14 (worth $75), to Feviquick 11
+#48 Jan-Paul van Hecke $30 (worth $91), to Masters xi
+#82 Marcus Tavernier $42 (worth $98), to Masters xi
+#70 Dominic Calvert-Lewin $27 (worth $81), to Red Pichu1117
+#102 Neco Williams $19 (worth $60), to Masters xi
+#69 Dominic Solanke $2 (worth $42), to Building Contrect
 Left unsold, best first
 Whom to look at on waivers.
 Nicolas Jackson F AVL 8.5 a week
@@ -309,9 +309,9 @@ Thierno Barry F EVE 7.2 a week
 Julio Enciso M IPS 7.0 a week
 Emperors United (you)
 All 18: 99–124 points a week, 20% for a top 3 squad. Best eleven: 72–90, 17%. Strongest in goal (+0.7 a starter against the league), weakest in defence (−1.1).
-Spent $999, −$38 against the going price; 46% of it on the 3 dearest. $1 goes to waivers.
-Best buys: Alisson Becker $1 (good up to $47), Kiernan Dewsbury-Hall $29 (good up to $67), Milos Kerkez $17 (good up to $38).
-Furthest past what they were good for: Jeremy Doku $241 (good up to $97), Phil Foden $103 (good up to $37), Benjamin Sesko $86 (good up to $24).
+Spent $999, −$38 against cost; 46% of it on the 3 dearest. $1 goes to waivers.
+Best buys: Alisson Becker $1 (worth $47), Kiernan Dewsbury-Hall $29 (worth $67), Milos Kerkez $17 (worth $38).
+Furthest past their worth: Jeremy Doku $241 (worth $97), Phil Foden $103 (worth $37), Benjamin Sesko $86 (worth $24).
 1 player without a record.
 G Alisson Becker $1
 D Piero Hincapie $26 Jeremie Frimpong $23 Milos Kerkez $17 Micky van de Ven $10
@@ -319,18 +319,18 @@ M Enzo Fernandez $106 Phil Foden $103 Kevin Schade $76 Kiernan Dewsbury-Hall $29
 F Jeremy Doku $241 Cody Gakpo $110 Kai Havertz $105 Benjamin Sesko $86 Brian Brobbey $14 Nick Woltemade $13 Kevin $8
 Goal Digger's XI
 All 18: 107–131 points a week, 51% for a top 3 squad. Best eleven: 76–92, 27%. Strongest in midfield (+0.9 a starter against the league), weakest in goal (−5.8). No full side: short of G.
-Spent $867, −$107 against the going price; 62% of it on the 3 dearest. $133 goes to waivers.
-Best buys: Pascal Gross $39 (good up to $117), Justin Kluivert $23 (good up to $60), James Tarkowski $33 (good up to $67).
-Furthest past what they were good for: Elliot Anderson $70 (good up to $48), Reece James $42 (good up to $25).
+Spent $867, −$107 against cost; 62% of it on the 3 dearest. $133 goes to waivers.
+Best buys: Pascal Gross $39 (worth $117), Justin Kluivert $23 (worth $60), James Tarkowski $33 (worth $67).
+Furthest past their worth: Elliot Anderson $70 (worth $48), Reece James $42 (worth $25).
 G nobody
 D Reece James $42 James Tarkowski $33 Tyrick Mitchell $28 Maxence Lacroix $21 Josko Gvardiol $20 Antonee Robinson $19 Malick Thiaw $7 Jurrien Timber $2
 M Cole Palmer $288 Martin Odegaard $180 Elliot Anderson $70 Pascal Gross $39 Kaoru Mitoma $10 Martin Zubimendi $1
 F Pedro Neto $62 Justin Kluivert $23 Noah Okafor $21 Yoane Wissa $1
 Masters xi
 All 18: 105–130 points a week, 43% for a top 3 squad. Best eleven: 77–94, 41%. Strongest in goal (+0.8 a starter against the league), weakest in midfield (−0.7).
-Spent $992, +$41 against the going price; 76% of it on the 3 dearest. $8 goes to waivers.
-Best buys: Trai Hume $2 (good up to $67), Jan-Paul van Hecke $30 (good up to $91), Marcus Tavernier $42 (good up to $98).
-Furthest past what they were good for: Joao Pedro $398 (good up to $91), Morgan Rogers $220 (good up to $90), Igor Thiago $140 (good up to $40).
+Spent $992, +$41 against cost; 76% of it on the 3 dearest. $8 goes to waivers.
+Best buys: Trai Hume $2 (worth $67), Jan-Paul van Hecke $30 (worth $91), Marcus Tavernier $42 (worth $98).
+Furthest past their worth: Joao Pedro $398 (worth $91), Morgan Rogers $220 (worth $90), Igor Thiago $140 (worth $40).
 2 players without a record.
 G Robin Roefs $2 Jordan Pickford $1
 D Jan-Paul van Hecke $30 Neco Williams $19 Danny Ballard $18 Ian Maatsen $12 Trai Hume $2 Pep Chavarria $1 Ferdi Kadioglu $1
@@ -338,63 +338,63 @@ M Marcus Tavernier $42 Gustavo Hamer $7 Moises Caicedo $1
 F Joao Pedro $398 Morgan Rogers $220 Igor Thiago $140 Ollie Watkins $96 Alejandro Garnacho $1 Haji Wright $1
 Sutta_Vada_London
 All 18: 103–129 points a week, 36% for a top 3 squad. Best eleven: 76–94, 37%. Strongest in goal (+0.9 a starter against the league), weakest in defence (−0.3).
-Spent $991, +$24 against the going price; 74% of it on the 3 dearest. $9 goes to waivers.
-Best buys: Diego Gomez $4 (good up to $104), Granit Xhaka $2 (good up to $41), Marcus Rashford $24 (good up to $60).
-Furthest past what they were good for: Gabriel Magalhaes $200 (good up to $56), Ismaila Sarr $40 (good up to $14), Adrien Truffert $65 (good up to $51).
+Spent $991, +$24 against cost; 74% of it on the 3 dearest. $9 goes to waivers.
+Best buys: Diego Gomez $4 (worth $104), Granit Xhaka $2 (worth $41), Marcus Rashford $24 (worth $60).
+Furthest past their worth: Gabriel Magalhaes $200 (worth $56), Ismaila Sarr $40 (worth $14), Adrien Truffert $65 (worth $51).
 G David Raya $18
 D Gabriel Magalhaes $200 Adrien Truffert $65 Marc Guehi $30 Vitalii Mykolenko $25
 M Eberechi Eze $35 Diego Gomez $4 Mamadou Sangare $3 Alex Scott $2 Granit Xhaka $2 Boubacar Kamara $1
 F Erling Haaland $465 Dango Ouattara $50 Ismaila Sarr $40 Marcus Rashford $24 Estevao $14 Taiwo Awoniyi $7 Jaidon Anthony $6
 Pontifex ⚜️
 All 18: 103–128 points a week, 35% for a top 3 squad. Best eleven: 71–89, 17%. Strongest up front (+0.7 a starter against the league), weakest in midfield (−0.7).
-Spent $961, +$88 against the going price; 75% of it on the 3 dearest. $39 goes to waivers.
-Best buys: Oliver McBurnie $9 (good up to $76), James Hill $12 (good up to $78), Mohamed Belloumi $9 (good up to $74).
-Furthest past what they were good for: Bryan Mbeumo $252 (good up to $83), Amad Diallo $71 (good up to $31), Mats Wieffer $38 (at your risk at any price).
+Spent $961, +$88 against cost; 75% of it on the 3 dearest. $39 goes to waivers.
+Best buys: Oliver McBurnie $9 (worth $76), James Hill $12 (worth $78), Mohamed Belloumi $9 (worth $74).
+Furthest past their worth: Bryan Mbeumo $252 (worth $83), Amad Diallo $71 (worth $31), Mats Wieffer $38 (at your risk at any price).
 G Gianluigi Donnarumma $2
 D James Hill $12 Sven Botman $6 Michael Kayode $6
 M Mats Wieffer $38 Mikkel Damsgaard $33 Emiliano Buendia $23 Alexis Mac Allister $10 John McGinn $1
 F Bukayo Saka $400 Bryan Mbeumo $252 Amad Diallo $71 Jean-Philippe Mateta $41 Nilson Angulo $26 Alex Iwobi $21 Oliver McBurnie $9 Mohamed Belloumi $9 William Osula $1
 TrustTheProcessFC
 All 18: 102–128 points a week, 33% for a top 3 squad. Best eleven: 78–96, 49%. Strongest in goal (+0.8 a starter against the league), weakest up front (−0.5).
-Spent $1000, −$69 against the going price; 90% of it on the 3 dearest. $0 goes to waivers.
-Best buys: Evanilson $6 (good up to $79), Andrew Robertson $5 (good up to $61), James Trafford $10 (good up to $48).
-Furthest past what they were good for: Antoine Semenyo $302 (good up to $46), Daniel Munoz $125 (good up to $94), Luke Shaw $11 (at your risk at any price).
+Spent $1000, −$69 against cost; 90% of it on the 3 dearest. $0 goes to waivers.
+Best buys: Evanilson $6 (worth $79), Andrew Robertson $5 (worth $61), James Trafford $10 (worth $48).
+Furthest past their worth: Antoine Semenyo $302 (worth $46), Daniel Munoz $125 (worth $94), Luke Shaw $11 (at your risk at any price).
 G James Trafford $10
 D Daniel Munoz $125 Luke Shaw $11 Rayan Ait-Nouri $7 Andrew Robertson $5 Oscar Mingueza $1 Milan van Ewijk $1
 M Bruno Fernandes $476 Enzo Le Fee $38 Adam Wharton $4 Yasin Ayari $1 Harrison Armstrong $1 Lewis Miley $1
 F Antoine Semenyo $302 Evanilson $6 Igor Jesus $6 Yankuba Minteh $3 Richarlison $2
 Red Pichu1117
 All 18: 102–126 points a week, 29% for a top 3 squad. Best eleven: 75–93, 32%. Strongest in goal (+0.7 a starter against the league), weakest in defence (−0.0).
-Spent $922, +$325 against the going price; 60% of it on the 3 dearest. $78 goes to waivers.
-Best buys: Harvey Barnes $7 (good up to $84), Dominic Calvert-Lewin $27 (good up to $81), Bart Verbruggen $1 (good up to $47).
-Furthest past what they were good for: Alexander Isak $250 (good up to $83), Christos Tzolis $168 (good up to $32), Rayan $136 (good up to $64).
+Spent $922, +$325 against cost; 60% of it on the 3 dearest. $78 goes to waivers.
+Best buys: Harvey Barnes $7 (worth $84), Dominic Calvert-Lewin $27 (worth $81), Bart Verbruggen $1 (worth $47).
+Furthest past their worth: Alexander Isak $250 (worth $83), Christos Tzolis $168 (worth $32), Rayan $136 (worth $64).
 G Bart Verbruggen $1
 D Riccardo Calafiori $52 Diogo Dalot $23 Lewis Hall $20 Ola Aina $17 Marco Palestra $10
 M Johan Manzambi $27 Yeremy Pino $21 Harvey Barnes $7 Hayden Hackney $3 James Maddison $3
 F Alexander Isak $250 Christos Tzolis $168 Rayan $136 Viktor Gyokeres $86 Harry Wilson $70 Dominic Calvert-Lewin $27 Chris Wood $1
 Building Contrect
 All 18: 101–126 points a week, 27% for a top 3 squad. Best eleven: 78–95, 43%. Strongest in defence (+1.0 a starter against the league), weakest up front (−0.9).
-Spent $885, −$47 against the going price; 75% of it on the 3 dearest. $115 goes to waivers.
-Best buys: Maxim De Cuyper $14 (good up to $120), Dominic Solanke $2 (good up to $42), Noni Madueke $17 (good up to $56).
-Furthest past what they were good for: Florian Wirtz $304 (good up to $134), Dominik Szoboszlai $252 (good up to $98), Youri Tielemans $105 (good up to $44).
+Spent $885, −$47 against cost; 75% of it on the 3 dearest. $115 goes to waivers.
+Best buys: Maxim De Cuyper $14 (worth $120), Dominic Solanke $2 (worth $42), Noni Madueke $17 (worth $56).
+Furthest past their worth: Florian Wirtz $304 (worth $134), Dominik Szoboszlai $252 (worth $98), Youri Tielemans $105 (worth $44).
 G Senne Lammens $7
 D Nordi Mukiele $54 Cristhian Mosquera $21 Maxim De Cuyper $14 Marcos Senesi $7 Jorrel Hato $6 Valentino Livramento $3
 M Florian Wirtz $304 Dominik Szoboszlai $252 Youri Tielemans $105 Sandro Tonali $27 Andrey Santos $21
 F Victor Munoz $22 Danny Welbeck $21 Noni Madueke $17 Dominic Solanke $2 Shea Lacey $1 Anthony Elanga $1
 Feviquick 11
 All 18: 98–122 points a week, 18% for a top 3 squad. Best eleven: 74–90, 21%. Strongest in goal (+0.4 a starter against the league), weakest up front (−0.6).
-Spent $1000, −$32 against the going price; 54% of it on the 3 dearest. $0 goes to waivers.
-Best buys: Luka Vuskovic $3 (good up to $92), Jack Rudoni $14 (good up to $75), Djordje Petrovic $5 (good up to $38).
-Furthest past what they were good for: Matheus Cunha $237 (good up to $61), Bruno Guimaraes $150 (good up to $34), Mohammed Kudus $148 (good up to $60).
+Spent $1000, −$32 against cost; 54% of it on the 3 dearest. $0 goes to waivers.
+Best buys: Luka Vuskovic $3 (worth $92), Jack Rudoni $14 (worth $75), Djordje Petrovic $5 (worth $38).
+Furthest past their worth: Matheus Cunha $237 (worth $61), Bruno Guimaraes $150 (worth $34), Mohammed Kudus $148 (worth $60).
 G Djordje Petrovic $5
 D Virgil van Dijk $100 Luka Vuskovic $3 Chris Richards $1
 M Bruno Guimaraes $150 Mohammed Kudus $148 Declan Rice $121 Anton Stach $71 Mateus Fernandes $70 Jack Rudoni $14 Lucas Bergvall $2 Matheus Nunes $2
 F Matheus Cunha $237 Mathys Tel $53 Keane Lewis-Potter $15 Daizen Maeda $5 Brennan Johnson $2 Gonzalo Garcia $1
 Grey Wardens
 All 18: 94–119 points a week, 9% for a top 3 squad. Best eleven: 72–90, 17%. Strongest in goal (+0.8 a starter against the league), weakest up front (−0.5).
-Spent $999, +$119 against the going price; 61% of it on the 3 dearest. $1 goes to waivers.
-Best buys: Caoimhin Kelleher $1 (good up to $48), Abdul Fatawu $5 (good up to $40), Harry Maguire $5 (good up to $30).
-Furthest past what they were good for: Rayan Cherki $273 (good up to $74), Patrick Dorgu $139 (good up to $38), Morgan Gibbs-White $202 (good up to $118).
+Spent $999, +$119 against cost; 61% of it on the 3 dearest. $1 goes to waivers.
+Best buys: Caoimhin Kelleher $1 (worth $48), Abdul Fatawu $5 (worth $40), Harry Maguire $5 (worth $30).
+Furthest past their worth: Rayan Cherki $273 (worth $74), Patrick Dorgu $139 (worth $38), Morgan Gibbs-White $202 (worth $118).
 G Caoimhin Kelleher $1
 D Patrick Dorgu $139 Pedro Porro $93 Ronald Araujo $85 Harry Maguire $5
 M Rayan Cherki $273 Morgan Gibbs-White $202 James Garner $50 Nico O'Reilly $42 Brenden Aaronson $5 Mason Mount $1

@@ -1,4 +1,4 @@
-// What a player is good for at a price, who else wants him, and what a squad is worth (kbp.analytics.auction_ladder,
+// What a player is worth at a price, who else wants him, and what a squad is worth (kbp.analytics.auction_ladder,
 // auction_room and auction_report).
 
 // Who will bid against you: each rival's pull towards the player and what they have left, as past sales weigh them.
@@ -44,18 +44,19 @@ function ladder(v, price) {
 // The most he is worth, 0 for a player at your risk at any price, and that in words, as auction_ladder has them.
 const goodTo = v =>
   Math.max(0, ...v.bands.filter(([key]) => ['steal', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
+const worthOf = v => Math.floor(v.price);
 const anyPrice = v => v.bands.at(-1)[0] === 'right';
 function worth(v) {
   if (!v) return 'no record of him';
-  if (anyPrice(v)) return `good at any price, worth ${usd(v.price)}`;
-  return goodTo(v) ? `good up to ${usd(goodTo(v))}` : 'at your risk at any price';
+  if (anyPrice(v)) return `good at any price, worth ${usd(worthOf(v))}`;
+  return goodTo(v) ? `worth ${usd(goodTo(v))}` : 'at your risk at any price';
 }
 // How far a price is past that: nothing for an epic player, or for one without a record.
 const pastLimit = (v, price) => (v && !anyPrice(v) ? Math.max(price - Math.max(goodTo(v), 1), 0) : 0);
 // What to be careful about at a price: a thin record matters when he costs more than he is worth.
 const careful = (v, price) => [...v.avoid, ...(v.weak && pastLimit(v, price) > 0 ? [v.weak] : [])];
-// Where he belongs in the auction (kbp.analytics.auction_phase).
-const phaseOf = v => `<span class="phase phase-${v.phase}">${PLAN.phases[v.phase]}</span>`;
+// His type: epic, middle or value (kbp.analytics.auction_phase).
+const typeOf = v => `<span class="type type-${v.type}">${PLAN.types[v.type]}</span>`;
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // What he went for in each past auction, the latest first; told of everybody ever bought, a colour or not.
 function went(id) {
@@ -108,7 +109,7 @@ function side(rows) {
   return chosen;
 }
 const eleven = rows => sum(side(rows).map(s => gives(s)));
-// What a set of sales cost against what such players were going for at the time, and against what they are good for.
+// What a set of sales cost against what such players cost at the time, and against their worth.
 function paying(sales) {
   const told = sales.filter(s => 'going' in s);
   const past = told.map(s => pastLimit(priced(s.id), s.price)).filter(x => x > 0);

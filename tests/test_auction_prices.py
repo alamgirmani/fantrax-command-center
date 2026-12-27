@@ -139,12 +139,11 @@ def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
     ladder = sorted((d["bid"] for d in DRAFTS if d["season"] == "2026-27"), reverse=True)
     assert b["ladders"][-1]["bids"] == ladder and len(b["ladders"]) == 3
     rows = b["players"]
-    rooms = [r["room"] for r in rows if r["good"]]
-    assert rooms == sorted(rooms, reverse=True) and all(r["room"] is None for r in rows[len(rooms) :])
-    assert all(r["room"] == pytest.approx(r["good"] - r["goes"]) for r in rows[: len(rooms)])
+    edges = [r["edge"] for r in rows if r["good"]]
+    assert edges == sorted(edges, reverse=True) and all(r["edge"] is None for r in rows[len(edges) :])
+    assert all(r["edge"] == pytest.approx(r["good"] - r["goes"]) for r in rows[: len(edges)])
     assert all(r["level"] in dict(r["bands"]) for r in rows)
     assert all(r["walk_away"] >= 1 and r["exp_price"] >= 1 for r in rows)
-    assert all(r["edge"] == pytest.approx(r["fair"] - r["exp_price"], abs=0.1) for r in rows)
     bought = {d["pid"]: d for d in DRAFTS if d["season"] == "2026-27"}
     assert all(r["last_price"] == bought[r["pid"]]["bid"] for r in rows if r["pid"] in bought)
 
@@ -223,8 +222,8 @@ def _card(ap_board):
     return ENV.get_template("auction.html.j2").render(
         **dict.fromkeys(("a", "p", "sim", "split", "why", "simulator")),
         ap=ap_board,
-        phases=auction_phase.PHASES,
-        phase_says=auction_phase.says(),
+        types=auction_phase.PHASES,
+        type_says=auction_phase.says(),
         **_shapes(ap_board),
     )
 
@@ -232,12 +231,12 @@ def _card(ap_board):
 def test_the_card_shows_the_prices_its_record_and_an_empty_state(b):
     # the card shows the prices and the list
     html = _card(json.loads(boards.to_json(b)))  # as the build stores it
-    assert "2027-28 auction" in html and "Outfield players, most room first" in html and "(so far)" in html
+    assert "2027-28 auction" in html and "Outfield players, the largest edge first" in html and "(so far)" in html
     assert all(r["name"] in html for r in b["players"][:20])
 
     # the card has an empty state
     html = _card(None)
-    assert "what they will cost and what they are good for" in html and "Nothing to price yet" in html
+    assert "what players will cost and what they are worth" in html and "Nothing to price yet" in html
 
 
 # ---- fair prices: what the projection's misses do to a bid (kbp.analytics.auction_fair) ------------------------
@@ -326,8 +325,8 @@ def test_past_cases_set_each_projection_against_the_season_that_followed():
 
 def test_the_list_keeps_the_dear_players_and_sets_keepers_apart(b, monkeypatch):
     assert all(r["pos"] != "G" for r in b["players"]) and all(r["pos"] == "G" for r in b["keepers"])
-    rooms = [r["room"] for r in b["keepers"] if r["good"]]
-    assert rooms == sorted(rooms, reverse=True)
+    edges = [r["edge"] for r in b["keepers"] if r["good"]]
+    assert edges == sorted(edges, reverse=True)
     monkeypatch.setattr(auction_prices, "SHOWN", 2)
     worth, costs = {"a": 10.0, "b": 150.0, "c": 90.0, "d": 5.0, "g": 40.0}, {"a": 1.0, "b": 400.0, "c": 8.0, "d": 80.0}
     rows = [{"pid": p, "pos": "G" if p == "g" else "M"} for p in (*worth, "nobody knows")]

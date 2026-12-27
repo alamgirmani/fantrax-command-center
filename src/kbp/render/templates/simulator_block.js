@@ -1,4 +1,4 @@
-// The player up for sale: what he is good for, what to know, and the sale. It informs; the choice is the manager's.
+// The player up for sale: what he is worth, what to know, and the sale. It informs; the choice is the manager's.
 const said = why => {
   const s = text(why.join('; '));
   return s[0].toUpperCase() + s.slice(1) + '.';
@@ -27,7 +27,7 @@ function ownBuys(id) {
   return `<span class="meta">Past buys, points a week:</span> ${buys.map(one).join(', ')}`;
 }
 
-// What he should go for if he is named at a later moment; nothing where nobody as dear has been named so late.
+// What he should cost if he is named at a later moment; nothing where nobody as dear has been named so late.
 function laterPrice(p, name, n) {
   const price = namedAt(p, n);
   return only(price !== null, `${name}${only(n !== PLAN.late, ` (pick ${n})`)}: ${usd(price)}. `);
@@ -39,12 +39,12 @@ function pricesOf(p, v) {
     return `<p>${badge('note', 'Unknown')} No games in the league on file, or next to none.</p><p id="verdict"></p>`;
   }
   const now = goingPrice(p);
-  const top = `Good up to <b class="big">${usd(goodTo(v))}</b>`;
-  const good = goodTo(v) && !anyPrice(v) ? top : `<b>${said([worth(v)])}</b>`;
+  const note = anyPrice(v) ? 'good at any price' : only(!goodTo(v), 'at your risk at any price');
   const title = 'Half the players sold at this part of past auctions landed in this range around the price';
   const range = only(PLAN.going, ` <span class="meta" title="${title}">half land at ${between(now)}</span>`);
   return [
-    `<p>${good} &nbsp;Should go for <b class="big">${usd(now)}</b>${range}</p>`,
+    `<p>Worth <b class="big">${usd(worthOf(v))}</b>${only(note, ` ${note}`)} ` +
+      `&nbsp;Cost now <b class="big">${usd(now)}</b>${range}</p>`,
     `<p class="meta">${html(ahead(), ([name, n]) => laterPrice(p, name, n))}</p><p id="verdict"></p>`,
   ].join('');
 }
@@ -72,9 +72,9 @@ function unknown() {
 function whoHeIs(p, v) {
   const record = v ? ` ${gradeOf(v)}` : '';
   const about = `<span class="meta">${text(p.pos)} &middot; ${text(p.team)}${record}</span>`;
-  const phase = v ? ` ${phaseOf(v)}` : '';
+  const type = v ? ` ${typeOf(v)}` : '';
   return [
-    `<div><span class="who">${text(brief(p.player))}</span> ${about}${phase}</div>`,
+    `<div><span class="who">${text(brief(p.player))}</span> ${about}${type}</div>`,
     `<p class="own">${ownBuys(p.id)}</p>`,
   ].join('');
 }
@@ -106,7 +106,7 @@ function drawBlock() {
   judge();
 }
 
-// The colour of the price being typed, or of what he should go for.
+// The colour of the price being typed, or of what he costs now.
 function judge() {
   const p = block();
   const v = p && priced(p.id);
@@ -116,6 +116,6 @@ function judge() {
 function verdict(v, bid, going) {
   const at = bid || going;
   const over = pastLimit(v, bid);
-  const room = over > 0 ? `${usd(over)} past what he is good for` : 'within what he is good for';
+  const room = over > 0 ? `${usd(over)} past his worth` : 'within his worth';
   return `${ladder(v, at)} ${badge(level(v, at))}${only(bid, ` ${room}`)}`;
 }

@@ -3,7 +3,7 @@
 const show = { words: '', pos: '', colour: '' };
 const DASH = '&mdash;';
 
-// Everybody the search and the position leave, with what each should go for when he is likely to be named.
+// Everybody the search and the position leave, with what each should cost when he is likely to be named.
 function found() {
   const words = plain(show.words).split(' ').filter(Boolean);
   const turns = coming();
@@ -48,12 +48,13 @@ function drawChips(all, shown, narrowed) {
 function columns() {
   const toKnow = x => [everyTime(x.v, x.now), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
-    ['Phase', x => phaseOf(x.v)],
-    ['#Likeliest', x => pill(x.v, x.now)],
-    ['#Now', x => pill(x.v, goingPrice(x.p))],
+    ['Type', x => typeOf(x.v)],
+    ['#Cost', x => pill(x.v, x.now)],
+    ['#Cost now', x => pill(x.v, goingPrice(x.p))],
     ['#Went for', x => went(x.p.id) || DASH],
     ...ahead().map(([name, n]) => [`#${name}`, x => pill(x.v, namedAt(x.p, n)), n === PLAN.late ? '' : `pick ${n}`]),
-    ['Worth up to', x => ladder(x.v, x.now)],
+    ['#Worth', x => `<b>${usd(worthOf(x.v))}</b>`],
+    ['Ladder', x => ladder(x.v, x.now)],
     ['#Points a week', x => gives(x.p).toFixed(1)],
     ['#Flop risk', x => share(x.v.flop)],
     ['Grade', x => gradeOf(x.v)],

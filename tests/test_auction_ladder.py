@@ -33,7 +33,7 @@ def test_what_he_is_good_for_is_told_in_words():
     assert [al.good_to(x) for x in ladders] == [24, 0, 16]
     assert [al.past(x, 30.0) for x in ladders] == [6.0, 29.0, 0.0] and al.past(ladders[1], 1.0) == 0
     assert [al.worth(x, 24.4) for x in ladders] == [
-        "good up to $24",
+        "worth $24",
         "at your risk at any price",
         "good at any price, worth $24",
     ]

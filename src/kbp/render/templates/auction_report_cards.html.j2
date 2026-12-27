@@ -3,7 +3,7 @@
 {% from "colours.html.j2" import says %}
 {% set line = {"G": "in goal", "D": "in defence", "M": "in midfield", "F": "up front"} %}
 {% macro buy(b, eleven) %}
-{% set then = "" if b.new else "going for " ~ (b.going | money) ~ " then, " ~ b.worth ~ ", "
+{% set then = "" if b.new else "cost " ~ (b.going | money) ~ " then, " ~ b.worth ~ ", "
   ~ b.grade %}
 <span class="lv lv-{{ b.level or "note" }}{{ " xi" if b.pid in eleven }}"
   title="Pick {{ b.pick }}{{ ". No record of him" if b.new else ": " ~ then }}. Expected {{ b.week | f1 }} a week">
@@ -13,16 +13,17 @@
 {% if r.squads %}
 <section class="card">
   <h2>The squads side by side</h2>
-  <p class="card-sub">{{ r.sold }} players for ${{ r.spent | fmt0 }}, {{ r.over | signed_money }} against what they were
-    going for. Nothing from the season itself is used: prices and points come from the seasons before it and from how
+  <p class="card-sub">{{ r.sold }} players for ${{ r.spent | fmt0 }}, {{ r.over | signed_money }} against what they
+    cost at that moment. Nothing from the season itself is used: prices and points come from the seasons before it
+    and from how
     the other auctions went. <b>All</b> is every player a squad bought, <b>eleven</b> its best keeper and ten
     outfielders: the range eight seasons in ten should fall in, in points a week, and the chance of being among the
     league's best {{ r.top }}.</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">All: range</th>
     <th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Eleven: range</th>
     <th class="num">Best {{ r.top }}</th><th class="num">The best</th><th class="num">Players</th>
-    <th class="num">Spent</th><th class="num">Left for<br>waivers</th><th class="num">Against the<br>going price</th>
-    <th class="num">Past what they<br>were good for</th><th class="num">On the three<br>dearest</th>
+    <th class="num">Spent</th><th class="num">Left for<br>waivers</th><th class="num">Against<br>cost</th>
+    <th class="num">Past<br>worth</th><th class="num">On the three<br>dearest</th>
     <th class="num">No<br>record</th></tr></thead><tbody>
 {% for s in r.squads %}
 <tr{{ s.manager | team }}><td>{{ s.manager }}</td>
@@ -82,12 +83,13 @@
       Strongest {{ line[s.strong] }} ({{ s.against[s.strong] | signed1 }} a starter against the league), weakest
       {{ line[s.weak] }} ({{ s.against[s.weak] | signed1 }}).{% if s.missing %} <b>Cannot field a side yet:</b> short of
       {{ s.missing | join(", ") }}.{% endif %}</li>
-    <li>Spent {{ s.spent | money }}, {{ s.over | signed_money }} against the going price; {{ s.top | pct0 }} of it on
+    <li>Spent {{ s.spent | money }}, {{ s.over | signed_money }} against what they cost then; {{ s.top | pct0 }} of
+    it on
       three players. {{ s.left | money }} goes to waivers.</li>
 {% if s.best %}    <li><b>Best buys:</b> {% for b in s.best %}{{ b.name }} {{ b.bid | money }}
   ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 
-{% if s.dearest %}    <li><b>Furthest past what they were good for:</b> {% for b in s.dearest %}
+{% if s.dearest %}    <li><b>Furthest past their worth:</b> {% for b in s.dearest %}
   {{- b.name }} {{ b.bid | money }}
   ({{ b.worth }}){{ ", " if not loop.last else "." }}{% endfor %}</li>{% endif %}
 

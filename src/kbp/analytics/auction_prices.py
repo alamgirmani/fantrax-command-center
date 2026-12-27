@@ -141,7 +141,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
                 "exp": r["exp_price"],
                 "rung": r["rung"],
                 "pos": r["pos"],
-                "phase": facts["phases"][r["pid"]],
+                "type": facts["types"][r["pid"]],
                 **facts["values"].get(r["pid"], {}),
             }
             for r in rows
@@ -149,7 +149,7 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         "star": auction_curves.STAR,
         "steady": auction_grades.STEADY,
         "big": auction_curves.BIG,
-        **{k: v for k, v in facts.items() if k not in ("phases", "values")},
+        **{k: v for k, v in facts.items() if k not in ("types", "values")},
     }
 
 
@@ -157,7 +157,7 @@ def _by_room(
     rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float], facts: Row
 ) -> list[Row]:
     """The price list's players with their ladder, what they should go for and the colour they have there, those with
-    the most room under the price they are good for first and those with no good price last, the dearest first."""
+    the largest edge, worth over cost, first and those with no good price last, the dearest first."""
     told = []
     for r in (r for r in rows if r["pid"] in ladders):
         ladder, goes = ladders[r["pid"]], costs[r["pid"]]
@@ -165,17 +165,17 @@ def _by_room(
         told.append(
             {
                 **r,
-                "phase": facts["phases"][r["pid"]],
+                "type": facts["types"][r["pid"]],
                 "flop": facts["values"][r["pid"]]["flop"],
                 "bands": ladder,
-                "rational": facts["values"][r["pid"]]["price"],
+                "worth": int(facts["values"][r["pid"]]["price"]),
                 "goes": goes,
                 "level": auction_ladder.level(ladder, goes),
                 "good": good,
-                "room": good - goes if good else None,
+                "edge": good - goes if good else None,
             }
         )
-    return sorted(told, key=lambda r: (not r["good"], -r["room"] if r["good"] else -r["goes"]))
+    return sorted(told, key=lambda r: (not r["good"], -r["edge"] if r["good"] else -r["goes"]))
 
 
 def _careers(given: Given) -> Row:
@@ -208,7 +208,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "newcomer": auction_base.newcomers(base, drafts),
         "values": base.values[upcoming],
         "stages": auction_stages.board(drafts, base.days, budget),
-        "phases": auction_phase.phases({r["pid"]: r["rung"] for r in rows}, auction_base.epics(base, drafts, upcoming)),
+        "types": auction_phase.phases({r["pid"]: r["rung"] for r in rows}, auction_base.epics(base, drafts, upcoming)),
     }
     listed, keepers = _shown(rows, costs, base.values[upcoming])
     return {

@@ -2,10 +2,11 @@
 {% set says = {"steal": "well under what he should be worth", "right": "up to what he should be worth", "doubt":
   "a little more than that", "warning": "a good deal more", "risk":
   "far too much for him, or not worth a place at any price"} %}
-{% set short = {"steal": "Steal", "right": "Right", "doubt": "Doubt", "warning": "Warning", "risk": "Risk"} %}
-{% macro phase(key, name) %}<span class="phase phase-{{ key }}">{{ name }}</span>{% endmacro %}
+{% set names = {"steal": "Steal", "right": "Right price", "doubt": "Small doubt", "warning": "Warning", "risk": "At
+  your risk"} %}
+{% macro type(key, name) %}<span class="type type-{{ key }}">{{ name }}</span>{% endmacro %}
 {% macro ladder(bands, price=none) %}{% for key, top in bands %}<span
-  class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ short[key] }}">${{ top if top
+  class="lv step lv-{{ key }}{{ ' at' if price is not none and key == price }}" title="{{ names[key] }}">${{ top if top
   else ((bands[loop.index0 - 1][1] if not loop.first else 0) + 1) ~ "+" }}</span>{% endfor %}{% endmacro %}
 {% macro colours() %}
   .lv { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9px; white-space:
@@ -14,8 +15,8 @@
     var(--text-primary); outline-offset: 1px; }
   .lv-right { --lv: #0a7a35; } .lv-steal { --lv: #7a35c9; } .lv-risk { --lv: #c22a2a; } .lv-note { --lv: #5d6570; }
   .lv-doubt { --lv: #b5d84a; } .lv-warning { --lv: #ffc21f; } .lv.lv-doubt, .lv.lv-warning { color: #2c2a00; }
-  .phase { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; white-space:
+  .type { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; white-space:
     nowrap; border: 1px solid var(--text-muted); color: var(--text-secondary); }
-  .phase-epic { border-color: #7a35c9; color: var(--text-primary); background: rgba(122, 53, 201, 0.16); }
-  .phase-middle { color: var(--text-primary); }
+  .type-epic { border-color: #7a35c9; color: var(--text-primary); background: rgba(122, 53, 201, 0.16); }
+  .type-middle { color: var(--text-primary); }
 {% endmacro %}

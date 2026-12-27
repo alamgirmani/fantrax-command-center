@@ -1,29 +1,29 @@
 -- as it opens
 on: ['All', 'All 140']; 140 rows; ['All', 'G', 'D', 'M', 'F', 'All 140', 'Steal 110', 'Right price 25', 'Small doubt 2', 'Warning 0', 'At your risk 3', 'Unknown 182']
-+ | Pascal Gross M BHA | Middle | $108 | $121 | $39 | $89 | — | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
-+ | Pedro Neto M CHE | Middle | $86 | $110 | $62, $130, $86 | $80 | $23 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
-+ | Nicolas Jackson F AVL | Middle | $83 | $104 | $50, $20 | $76 | $22 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
++ | Pascal Gross M BHA | Middle | $108 | $121 | $39 | $89 | — | $117 | $75$117$160$245$246+ | 9.1 | 8% | steady | 14.7, 8.2 |
++ | Pedro Neto M CHE | Middle | $86 | $110 | $62, $130, $86 | $80 | $23 | $88 | $45$88$130$215$216+ | 8.1 | 16% | steady | 11.9, 8.2, 7.2 up and down |
++ | Nicolas Jackson F AVL | Middle | $83 | $104 | $50, $20 | $76 | $22 | $100 | $58$100$143$228$229+ | 8.5 | 12% | steady | 11.9, –, 7.5 |
 -- goalkeepers
 on: ['G', 'All 92']; 92 rows; ['All', 'G', 'D', 'M', 'F', 'All 92', 'Steal 37', 'Right price 0', 'Small doubt 0', 'Warning 0', 'At your risk 2', 'Unknown 53']
-+ | David Raya G ARS | Value | $10 | $39 | $18, $5, $31 | $39 | $12 | $23$52$81$138$139+ | 6.8 | 33% | steady | 8.7, 7.5, 7.2 holding |
-+ | James Trafford G LEE | Value | $9 | $38 | $10, $9 | $38 | $12 | $19$48$76$134$135+ | 6.6 | 35% | unproven | 10.1, 5.9 |
-+ | Konstantinos Tzolakis G HUL | Value | $5 | $33 | — | $33 | $10 | $22$50$79$136$137+ | 6.8 | 32% | unproven | 12.9 |
++ | David Raya G ARS | Value | $10 | $39 | $18, $5, $31 | $39 | $12 | $52 | $23$52$81$138$139+ | 6.8 | 33% | steady | 8.7, 7.5, 7.2 holding |
++ | James Trafford G LEE | Value | $9 | $38 | $10, $9 | $38 | $12 | $48 | $19$48$76$134$135+ | 6.6 | 35% | unproven | 10.1, 5.9 |
++ | Konstantinos Tzolakis G HUL | Value | $5 | $33 | — | $33 | $10 | $50 | $22$50$79$136$137+ | 6.8 | 32% | unproven | 12.9 |
 -- and Small doubt
 on: ['G', 'Small doubt 0']; 0 rows; ['All', 'G', 'D', 'M', 'F', 'All 92', 'Steal 37', 'Right price 0', 'Small doubt 0', 'Warning 0', 'At your risk 2', 'Unknown 53']
 Nobody like that is left.
 -- everybody again, Unknown
 on: ['All', 'Unknown 182']; 182 rows; ['All', 'G', 'D', 'M', 'F', 'All 140', 'Steal 110', 'Right price 25', 'Small doubt 2', 'Warning 0', 'At your risk 3', 'Unknown 182']
-+ | Aaron Anselmino D CHE | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
-+ | Abdoullah Ba M SUN | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
-+ | Abdulkadir Omur M HUL | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
++ | Aaron Anselmino D CHE | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
++ | Abdoullah Ba M SUN | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
++ | Abdulkadir Omur M HUL | — | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 -- a club's letters
 on: ['All', 'All 7']; 7 rows; ['All', 'G', 'D', 'M', 'F', 'All 7', 'Steal 0', 'Right price 2', 'Small doubt 0', 'Warning 0', 'At your risk 1', 'Unknown 4']
-+ | Riccardo Calafiori D ARS | Middle | $35 | $80 | $52, $10, $29 | $56 | $16 | $29$58$87$144$145+ | 7.0 | 28% | fair | 8.9, 7.8, 5.2 up and down |
-+ | Hakon Valdimarsson G BRF | Value | $1 | $23 | — | $18 | $5 | $1+ | 5.6 | 52% | unproven | 5.5, 5.5, 5.6 | under 6 points a game in each of his last 3 seasons
-+ | Hugo Larsson M FUL | Value | $1 | $23 | — | $18 | $5 | $8$19$42$43+ | 4.3 | 76% | unproven | 3.2 |
++ | Riccardo Calafiori D ARS | Middle | $35 | $80 | $52, $10, $29 | $56 | $16 | $58 | $29$58$87$144$145+ | 7.0 | 28% | fair | 8.9, 7.8, 5.2 up and down |
++ | Hakon Valdimarsson G BRF | Value | $1 | $23 | — | $18 | $5 | $21 | $1+ | 5.6 | 52% | unproven | 5.5, 5.5, 5.6 | under 6 points a game in each of his last 3 seasons
++ | Hugo Larsson M FUL | Value | $1 | $23 | — | $18 | $5 | $8 | $8$19$42$43+ | 4.3 | 76% | unproven | 3.2 |
 -- an accent
 on: ['All', 'All 1']; 1 rows; ['All', 'G', 'D', 'M', 'F', 'All 1', 'Steal 1', 'Right price 0', 'Small doubt 0', 'Warning 0', 'At your risk 0', 'Unknown 0']
-+ | Viktor Gyokeres F ARS | Value | $8 | $38 | $86, $348 | $37 | $11 | $9$20$32$54$55+ | 5.2 | 59% | below | 3.3, 5.9 | cost real money last time and did not beat a stand-in
++ | Viktor Gyokeres F ARS | Value | $8 | $38 | $86, $348 | $37 | $11 | $20 | $9$20$32$54$55+ | 5.2 | 59% | below | 3.3, 5.9 | cost real money last time and did not beat a stand-in
 -- nobody
 on: ['All', 'All 0']; 0 rows; ['All', 'G', 'D', 'M', 'F', 'All 0', 'Steal 0', 'Right price 0', 'Small doubt 0', 'Warning 0', 'At your risk 0', 'Unknown 0']
 Nobody like that is left.
