@@ -47,6 +47,21 @@ function chased(p) {
   const gone = STATE.log.find(s => s.pos[0] === p.pos[0]);
   return gone && gone.price >= PLAN.going.star ? PLAN.going.chase : 1;
 }
+// A value between the points it is known at, and the nearest one's beyond them.
+function along(at, known, x) {
+  const k = at.findIndex(a => a >= x);
+  if (k < 1) return k < 0 ? known.at(-1) : known[0];
+  return known[k - 1] + ((known[k] - known[k - 1]) * (x - at[k - 1])) / (at[k] - at[k - 1]);
+}
+// The share of the room's money that is gone, and that will be at a later stage: what is left now goes as it did in
+// past auctions.
+const gone = () => 1 - sum(MANAGERS.map(money)) / (PLAN.budget * MANAGERS.length);
+function goneBy(stage) {
+  const now = (picks() + 1) / PLAN.total;
+  if (stage <= now) return gone();
+  const left = x => Math.max(1 - along(...PLAN.going.spent, x), 1e-9);
+  return 1 - ((1 - gone()) * left(stage)) / left(now);
+}
 // auction_going.price, sale by sale the same (tests/test_simulator.py), but never over the dearest price on file or
 // what the richest rival can pay.
 function goingPrice(p, later = 0, better = null) {
@@ -54,19 +69,15 @@ function goingPrice(p, later = 0, better = null) {
   if (!v || !PLAN.going) return v ? v.exp : NEW ? NEW.middle : 1;
   const [base, late, ahead, lead] = PLAN.going.beta;
   if (better === null) better = betters(p);
-  const moved =
-    v.rung ** (1 + lead) *
-    Math.exp(
-      base + late * Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung)) + ahead * Math.log1p(better),
-    );
+  const stage = Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung));
+  const moved = v.rung ** (1 + lead) * Math.exp(base + late * stage + ahead * Math.log1p(better));
   const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]) * (later ? 1 : chased(p));
   // Whoever can no longer pay is one bidder fewer, and the price falls with each, as auction_going.price has it.
   const said = Math.max(1, now);
   const still = MANAGERS.filter(m => most(m) >= said).length;
   const seen = Math.max(1, said * ((still + 1) / (MANAGERS.length + 1)) ** PLAN.going.crowd);
   const from = anew(v.rung);
-  const early = (picks() + 1 + later) / PLAN.total <= PLAN.going.restart;
-  const weight = early ? PLAN.going.anew * Math.min(1, PLAN.going.stars / from.rank) : 0;
+  const weight = goneBy(stage) < PLAN.going.restart ? PLAN.going.anew * Math.min(1, PLAN.going.stars / from.rank) : 0;
   return Math.max(
     1,
     Math.min(seen ** (1 - weight) * Math.max(from.price, 1) ** weight, PLAN.going.top, rivals()[0].most),
@@ -82,16 +93,7 @@ const between = price => {
 };
 
 // The share of a player's betters still to come at a stage of the auction, as past ones ran.
-function still(stage) {
-  const at = PLAN.going.parts;
-  const share = PLAN.going.still;
-  const k = at.findIndex(x => x >= stage);
-  return k < 0
-    ? share[share.length - 1]
-    : k === 0
-      ? share[0]
-      : share[k - 1] + ((share[k] - share[k - 1]) * (stage - at[k - 1])) / (at[k] - at[k - 1]);
-}
+const still = stage => along(PLAN.going.parts, PLAN.going.still, stage);
 // What he should go for when he is likely to be named: the highest on the ladder come first, `turn` of them before him.
 function likelyPrice(p, turn) {
   if (!PLAN.going) return goingPrice(p);

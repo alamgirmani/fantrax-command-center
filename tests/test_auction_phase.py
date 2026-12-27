@@ -22,14 +22,20 @@ DRAFTS = [
 
 
 def test_an_epic_player_delivers_and_costs_every_time():
-    assert ap.epics(SEASONS, DRAFTS, 6.0) == {"star"}
-    assert ap.epics(SEASONS[:2], DRAFTS, 6.0) == {"star", "faded"}  # what he was before he faded
-    assert ap.epics(SEASONS, DRAFTS[:1], 6.0) == set() == ap.epics([], DRAFTS, 6.0)
+    assert ap.epics(SEASONS, DRAFTS) == {"star"}
+    assert ap.epics(SEASONS[:2], DRAFTS) == {"star", "faded"}  # what he was before he faded
+    assert ap.epics(SEASONS, DRAFTS[:1]) == set() == ap.epics([], DRAFTS)
 
 
 def test_a_few_games_make_no_season():
     few = Played("2035", {"star": {"pts": 200.0, "gp": 9}}, 38)
-    assert ap.epics([few, few], DRAFTS, 6.0) == set()
+    assert ap.epics([few, few], DRAFTS) == set()
+
+
+def test_a_missed_week_does_not_count_against_an_epic_player():
+    hurt = Played("2035", {"star": {"pts": 120.0, "gp": 10}, "faded": {"pts": 99.0, "gp": 10}}, 38)
+    out = Played("2036", {}, 38)
+    assert ap.epics([*SEASONS[:2], hurt, out], DRAFTS) == {"star"}  # twelve a game in the ten he played
 
 
 def test_the_label_goes_by_what_the_room_should_pay_and_not_by_the_moment():

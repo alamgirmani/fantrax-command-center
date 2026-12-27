@@ -99,16 +99,19 @@ Two models, and neither knows the other (ADR 0022). The room says what a player 
 Learned from the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).
 1. **What it pays for players like him:** his place among last auction's prices, what the league spends on his club, the most
    ever paid for him, last season's points, and his position.
-2. **The moment:** cheaper the later he is named, dearer the more better players are still to come, cheaper the fewer rivals can
-   pay. In the first third of the auction every sale starts it again for the three best left: 30% of their price is what they
+2. **The moment:** cheaper the later he is named, and cheaper the fewer rivals can pay. How many better players are still to come
+   is looked at too, and moves the price by next to nothing. Until 55% of the room's money is gone it splurges, and every sale
+   starts the auction again for the three best left: 30% of their price is what they
    would cost if an auction began now with the money, places and players that remain [20b, 20d].
 
+**The room's stages:** it splurges until 55% of its money is gone, chooses until 80%, and hunts for bargains after [20d, 20e]. A
+dollar gave back $0.57, $0.66 and $3.12 in them.
 **Held:** misses by $14 to $21 a sale; the price set before the auction missed by $30.
 **To confirm:** this is what the room will do, not what it should do. An old price tag still lifts a player's price.
 
 ### What he is worth
 **Rule:** what a player should give next season above a free player of his position, learned from every pair of seasons since
-2020-21: his last season (points a game, share of weeks, luck), up to three before it, and his position [4a, 4b]. A season that
+2020-21: his last season (points a game, share of weeks, luck), all those before it, and his position [4a, 4b]. A season that
 fails counts nothing, since he is dropped. His **rational price** is his share, by that, of the money the room spends.
 **Held:** judged from the seasons before each auction, it ranked what bought players gave at 0.45 (1 is perfect). The price paid
 did at 0.37.
@@ -120,18 +123,18 @@ half past it, in dollars of his price tier [1].
 
 | Colour at the price paid | Buys | Back for a dollar | No better than a free player |
 |---|---|---|---|
-| Steal | 205 | $5.22 | 48% |
-| Right price | 110 | $1.35 | 36% |
-| Small doubt | 56 | $0.72 | 38% |
-| Warning | 53 | $0.58 | 30% |
-| At your risk | 33 | $0.52 | 12% |
+| Steal | 208 | $5.07 | 49% |
+| Right price | 107 | $1.36 | 36% |
+| Small doubt | 58 | $0.75 | 34% |
+| Warning | 49 | $0.56 | 35% |
+| At your risk | 35 | $0.52 | 11% |
 
 **To confirm:** stars are safe but give back little for a dollar, so most of them show yellow or red. Under 6 a game in each of
 three seasons is red at any price [16a].
 
 ### Epic, middle, value
 Where a player belongs, whenever he is named.
-- **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a week in one of the last
+- **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last
   two seasons [3]. Never yellow or red.
 - **Middle:** the rest of the 60 the room should pay most for [4]. Most money is lost here: 40% of buys at $26 to $75 gave no more
   than a free player, but only 29% of those bought within their worth.

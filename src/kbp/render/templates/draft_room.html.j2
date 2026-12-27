@@ -63,10 +63,15 @@ body:has(#tab-draftroom:not([hidden])) .main-tab-nav { margin-bottom: 12px; }
 {% endif %}
     <p class="card-sub">{% for key, name in levels.items() %}<span class="lv lv-{{ key }}">{{ name }}</span>
       {{ says[key] }}{{ '. ' if loop.last else '; ' }}{% endfor %}</p>
-    <p class="card-sub"><b>The price</b> moves with every sale: he costs less the later he is named and the fewer better
-      ones are left, and never more than the richest rival can pay. Past the point where anybody as dear as him has been
-      named, it stops falling: nobody knows. For the best three left, the first third of an auction counts every sale
-      as the start of a new one with the money, places and players that remain.
+    <p class="card-sub"><b>The price</b> moves with every sale: he costs less the later he is named and the fewer
+      rivals can still pay, and never more than the richest rival can pay. Past the point where anybody as
+      dear as him has been
+      named, it stops falling: nobody knows. {% for s in ap.coach.stages %}{% if loop.first %}Until
+      {{ s.until | pct0 }} of the room's money is gone it splurges: every sale counts as the start of a new auction for
+      the best three left, with the money, places and players that remain.{% elif not loop.last %} Then it chooses,
+      until {{ s.until | pct0 }}, and after that it hunts for bargains.{% endif %}{% endfor %} In past auctions a
+      dollar gave back {% for s in ap.coach.stages if s.n %}${{ "%.2f" | format(s.back) }} while the room was
+      {{ s.name }}{{ "." if loop.last else ", " }}{% endfor %}
       <b>What to know</b> is for you to weigh and does not change the colour.
       The choice is always yours.</p>
     <p class="card-sub"><b>Where a colour changes is a choice, not a finding.</b> Right holds to his worth. A steal is

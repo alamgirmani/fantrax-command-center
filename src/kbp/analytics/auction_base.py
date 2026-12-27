@@ -258,7 +258,7 @@ def _values(
 def epics(base: Base, drafts: Sequence[Row], season: str) -> set[str]:
     """The epic players before the auction of `season`."""
     return auction_phase.epics(
-        [p for p in base.played if p.season < season], [d for d in drafts if d["season"] < season], base.stand_in
+        [p for p in base.played if p.season < season], [d for d in drafts if d["season"] < season]
     )
 
 

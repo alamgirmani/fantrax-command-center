@@ -17,7 +17,8 @@ known of the players says what is rational.
 - **The ladder** (`auction_ladder`) sets a price against the rational one, past it in dollars by tier.
 - **Epic, middle and value** (`auction_phase`) say where a player belongs, not when he is named. Epic is the league manager's
   rule, and epic players are never yellow or red.
-- **Every sale starts the auction again** for the best three left, in its first third only.
+- **Every sale starts the auction again** for the best three left, in its first third only. Since 0.10.0 until 55% of the
+  room's money is gone: see below.
 
 ## What the three auctions showed
 - Judged from earlier seasons alone, the worth model ranked what bought players gave at 0.45; the price paid did at 0.37.
@@ -26,6 +27,19 @@ known of the players says what is rational.
   29% of those bought within their worth, 59% of the others.
 - Started again after every sale to the end, the price missed by $17.1 a sale; for the first third only, $17.2; never, $18.3.
 - One season over the line made nobody epic for long: 3 of 6 gave 10 a week again after one, 2 of 3 after two.
+
+## Stages by money (added in 0.10.0)
+The league manager asked where the room stops splurging, rather than for a third of the picks.
+- What it pays drops most at picks 22, 18 and 21. The last $200 player went at picks 32, 23 and 20, with 57, 58 and 55% of the
+  money gone: money marks the place better than picks do. So the splurge ends at 55%.
+- It drops again with 87, 83 and 81% gone. From 75 to 80% gone a dollar gave back $0.61, from 80 to 85% $1.89, and over $1.50 in
+  every auction. So the bargains start at 80%.
+- This tells the stages, not a better price: the average miss is $0.25 to $0.40 a sale more than with a third of the picks. After
+  the splurge dear players go for less than the model says, and a longer restart hid some of that. A cut for them (26 players at
+  $100 or more) told more in two auctions of three, and only from that price, so it is left out until there is more to go by.
+- A missed week no longer counts against an epic player: the league manager's choice, since reputation holds. Performance does so
+  only in part. Of proven players who missed over a quarter of a season 3 of 12 gave 10 a game in the next, of the others 16 of 27.
+- Every older season counts for what a player is worth. Cut-offs by games, seasons or points ranked bought players no better.
 
 ## What was tried and left out
 - **Starting the rational price again** after every sale: it told good buys from bad far worse (0.22 against 0.50). A player's
