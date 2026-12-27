@@ -6,23 +6,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-12-27
+## [0.8.0] - 2026-12-27
 
 ### Added
-- **Viewing as** (every tab; ADR 0020): choose any of the ten teams at the top of the page and it is seen from there: the next
-  opponent and what to do before the lock, whom to pick up and drop, your players, the highlighted rows and lines, and the
-  Draft Room. The browser remembers the choice.
 - **How every model works, in plain words** (`docs/models.md`): the rule, how it has held, and what is a judgement.
 - **Expect less** (Players): one label in place of four signs that could contradict each other. It takes two of three: luck with
   goals and assists, points far above a player's own level, and stats that say less. Those players fell further short of their
   forecast than the rest in 7 of 7 past weeks. It replaces Lucky; Underrated and Steady stay.
 
 ### Changed
-- **The page is no longer one manager's.** With no team chosen it opens on League Tables and nobody stands out. `user_team` in
-  `config/league.yaml` is now optional: the team the page opens on.
-- The simulator keeps, with each sale, everybody who could have paid more, so an auction can be read from any side. Of an
-  auction saved by an earlier version, "Could have been yours" lists nobody.
-- `kbp build` checks every tab as every manager.
 - **No good price is no longer told as $0** (Auction, Draft Room, auction reports): a player whose odds are under 45% at any price
   shows the best colour he has, such as "no good price, small doubt up to $47", and "past his limit" counts from there. The odds
   and the colours are the same.
@@ -36,6 +28,20 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - The form card (Players): a hot month says nothing the forecast has not counted.
 - Five calculations made at every weekly update that no page showed, the pre-season projection as an input, and a note on the Edge
   Lab that never changed.
+
+## [0.7.0] - 2026-12-27
+
+### Added
+- **Viewing as** (every tab; ADR 0020): choose any of the ten teams at the top of the page and it is seen from there: the next
+  opponent and what to do before the lock, whom to pick up and drop, your players, the highlighted rows and lines, and the
+  Draft Room. The browser remembers the choice.
+
+### Changed
+- **The page is no longer one manager's.** With no team chosen it opens on League Tables and nobody stands out. `user_team` in
+  `config/league.yaml` is now optional: the team the page opens on.
+- The simulator keeps, with each sale, everybody who could have paid more, so an auction can be read from any side. Of an
+  auction saved by an earlier version, "Could have been yours" lists nobody.
+- `kbp build` checks every tab as every manager.
 
 ## [0.6.0] - 2026-12-27
 

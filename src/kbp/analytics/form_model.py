@@ -6,7 +6,7 @@
                        half the share of the weeks the player forecast gives him
   expected             the one times the other
 
-Until 0.7.0 the points came from a model of their own, tuned on this season (repeatable points and events apart, with
+Until 0.8.0 the points came from a model of their own, tuned on this season (repeatable points and events apart, with
 the pre-season projection for a prior). The forecast's rate, which has nothing to tune, told the next week better in 12
 of the 13 weeks it could be tried on (a typical miss of 6.44 points against 6.48, position averages 6.83), and one rate
 for every page ends their disagreeing. Half of each chance told who would play better than either in 10 of 13 weeks.
