@@ -1,0 +1,352 @@
+{
+  "apart": 2.0,
+  "best": {
+    "D": [
+      {
+        "name": "Gabriel Magalhaes",
+        "points": 463.75,
+        "seasons": 2
+      },
+      {
+        "name": "James Tarkowski",
+        "points": 458.0,
+        "seasons": 2
+      },
+      {
+        "name": "Virgil van Dijk",
+        "points": 445.25,
+        "seasons": 2
+      },
+      {
+        "name": "Marc Guehi",
+        "points": 432.75,
+        "seasons": 2
+      },
+      {
+        "name": "Daniel Munoz",
+        "points": 423.0,
+        "seasons": 2
+      }
+    ],
+    "F": [
+      {
+        "name": "Erling Haaland",
+        "points": 603.5,
+        "seasons": 2
+      },
+      {
+        "name": "Igor Thiago",
+        "points": 465.5,
+        "seasons": 2
+      },
+      {
+        "name": "Joao Pedro",
+        "points": 459.0,
+        "seasons": 2
+      },
+      {
+        "name": "Dominic Calvert-Lewin",
+        "points": 347.0,
+        "seasons": 2
+      },
+      {
+        "name": "Evanilson",
+        "points": 335.0,
+        "seasons": 2
+      }
+    ],
+    "G": [
+      {
+        "name": "David Raya",
+        "points": 383.25,
+        "seasons": 2
+      },
+      {
+        "name": "Caoimhin Kelleher",
+        "points": 349.5,
+        "seasons": 2
+      },
+      {
+        "name": "Bart Verbruggen",
+        "points": 343.75,
+        "seasons": 2
+      },
+      {
+        "name": "Robin Roefs",
+        "points": 330.0,
+        "seasons": 2
+      },
+      {
+        "name": "Gianluigi Donnarumma",
+        "points": 321.5,
+        "seasons": 2
+      }
+    ],
+    "M": [
+      {
+        "name": "Bruno Fernandes",
+        "points": 720.5,
+        "seasons": 2
+      },
+      {
+        "name": "Antoine Semenyo",
+        "points": 506.0,
+        "seasons": 2
+      },
+      {
+        "name": "Morgan Gibbs-White",
+        "points": 488.5,
+        "seasons": 2
+      },
+      {
+        "name": "Declan Rice",
+        "points": 480.0,
+        "seasons": 2
+      },
+      {
+        "name": "Bukayo Saka",
+        "points": 473.0,
+        "seasons": 2
+      }
+    ]
+  },
+  "count": 667,
+  "current": "2026-27",
+  "full": 12,
+  "moves": [
+    {
+      "by": [
+        {
+          "change": 0.2772931913976094,
+          "season": "2026-27"
+        }
+      ],
+      "change": 0.2772931913976094,
+      "n": 194,
+      "name": "Everybody"
+    },
+    {
+      "by": [
+        {
+          "change": -0.6540205114430581,
+          "season": "2026-27"
+        }
+      ],
+      "change": -0.6540205114430581,
+      "n": 32,
+      "name": "Changed club"
+    },
+    {
+      "by": [
+        {
+          "change": null,
+          "season": "2026-27"
+        }
+      ],
+      "change": null,
+      "n": 0,
+      "name": "After a first season in the league"
+    }
+  ],
+  "players": {
+    "entries": 229,
+    "kept": {
+      "0": {
+        "a_game": 16.75581395348837,
+        "by": {
+          "2025-26": {
+            "a_game": 17.84285714285714,
+            "games": 35.0,
+            "points": 624.5
+          },
+          "2026-27": {
+            "a_game": 12.0,
+            "games": 8.0,
+            "points": 96.0
+          }
+        },
+        "games": 43.0,
+        "gap": null,
+        "level": null,
+        "name": "Bruno Fernandes",
+        "now": 12.0,
+        "owner": "TrustTheProcessFC",
+        "pid": "05gcr",
+        "points": 720.5,
+        "pos": "M",
+        "seasons": 2,
+        "team": "MUN"
+      },
+      "114": {
+        "a_game": 6.144736842105263,
+        "by": {
+          "2025-26": {
+            "a_game": 6.035714285714286,
+            "games": 35.0,
+            "points": 211.25
+          },
+          "2026-27": {
+            "a_game": 7.416666666666667,
+            "games": 3.0,
+            "points": 22.25
+          }
+        },
+        "games": 38.0,
+        "gap": null,
+        "level": null,
+        "name": "Nathan Collins",
+        "now": null,
+        "owner": "wire",
+        "pid": "05u1m",
+        "points": 233.5,
+        "pos": "D",
+        "seasons": 2,
+        "team": "BRF"
+      },
+      "171": {
+        "a_game": 4.569444444444445,
+        "by": {
+          "2025-26": {
+            "a_game": 3.609375,
+            "games": 32.0,
+            "points": 115.5
+          },
+          "2026-27": {
+            "a_game": 12.25,
+            "games": 4.0,
+            "points": 49.0
+          }
+        },
+        "games": 36.0,
+        "gap": null,
+        "level": null,
+        "name": "Jordan Henderson",
+        "now": null,
+        "owner": "Grey Wardens",
+        "pid": "02lk5",
+        "points": 164.5,
+        "pos": "M",
+        "seasons": 2,
+        "team": "CHE"
+      },
+      "228": {
+        "a_game": 0.0,
+        "by": {
+          "2026-27": {
+            "a_game": 0.0,
+            "games": 1.0,
+            "points": 0.0
+          }
+        },
+        "games": 1.0,
+        "gap": null,
+        "level": null,
+        "name": "Mykhailo Mudryk",
+        "now": null,
+        "owner": "Red Pichu1117",
+        "pid": "068a1",
+        "points": 0.0,
+        "pos": "M",
+        "seasons": 1,
+        "team": "TOT"
+      },
+      "57": {
+        "a_game": 7.963414634146342,
+        "by": {
+          "2025-26": {
+            "a_game": 6.78125,
+            "games": 32.0,
+            "points": 217.0
+          },
+          "2026-27": {
+            "a_game": 12.166666666666666,
+            "games": 9.0,
+            "points": 109.5
+          }
+        },
+        "games": 41.0,
+        "gap": null,
+        "level": null,
+        "name": "Diego Gomez",
+        "now": 12.166666666666666,
+        "owner": "Sutta_Vada_London",
+        "pid": "06r5b",
+        "points": 326.5,
+        "pos": "M",
+        "seasons": 2,
+        "team": "BHA"
+      }
+    },
+    "sum": 132352.39297319468,
+    "sum_of_sizes": 132374.89297319468
+  },
+  "records": [
+    {
+      "kind": "points",
+      "rows": [
+        {
+          "name": "Bruno Fernandes",
+          "value": 624.5,
+          "when": "2025-26"
+        },
+        {
+          "name": "Erling Haaland",
+          "value": 476.0,
+          "when": "2025-26"
+        },
+        {
+          "name": "Antoine Semenyo",
+          "value": 432.0,
+          "when": "2025-26"
+        },
+        {
+          "name": "Igor Thiago",
+          "value": 403.0,
+          "when": "2025-26"
+        },
+        {
+          "name": "Morgan Gibbs-White",
+          "value": 398.0,
+          "when": "2025-26"
+        }
+      ],
+      "title": "Most points in a season"
+    },
+    {
+      "kind": "a_game",
+      "rows": [
+        {
+          "name": "Bruno Fernandes",
+          "value": 17.84285714285714,
+          "when": "2025-26"
+        },
+        {
+          "name": "Erling Haaland",
+          "value": 13.6,
+          "when": "2025-26"
+        },
+        {
+          "name": "Bukayo Saka",
+          "value": 12.580645161290322,
+          "when": "2025-26"
+        },
+        {
+          "name": "Daniel Munoz",
+          "value": 12.232758620689655,
+          "when": "2025-26"
+        },
+        {
+          "name": "Anton Stach",
+          "value": 11.724137931034482,
+          "when": "2025-26"
+        }
+      ],
+      "title": "Best season, points a game"
+    }
+  ],
+  "seasons": [
+    "2025-26",
+    "2026-27"
+  ],
+  "tested": []
+}

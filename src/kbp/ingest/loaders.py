@@ -391,6 +391,18 @@ def load_season_names(code: str) -> dict[str, str]:
         return {r["PlayerID"]: r["Player"] for r in csv.DictReader(f)}
 
 
+def load_season_people(code: str, folder: Path = REFERENCE, stats: Path = PAST_STATS) -> dict[str, Row]:
+    """`load_season_everybody` with each player's `name` and `club`. The clubs of the season's own players file stand
+    over those of the stats exports, which name the club a player had on the day of the export."""
+    who: dict[str, dict[str, str]] = {}
+    files = [stats / f"{kind}_{code}.csv" for kind in ("outfield", "gk")] + [folder / f"players_{code}.csv"]
+    for path in (f for f in files if f.exists()):
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                who[r["ID"].strip("*")] = {"name": r["Player"], "club": r["Team"]}
+    return {pid: {**line, **who[pid]} for pid, line in load_season_everybody(code, folder, stats).items()}
+
+
 def load_season_scorers(code: str) -> dict[str, Row]:
     """{pid: {name, club, pos, pts}} for everybody in a past season (`2425`, `2526`): the last club he had in it, and
     the first position."""

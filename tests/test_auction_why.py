@@ -50,7 +50,7 @@ def test_nothing_about_auctions_reads_a_season_older_than_the_one_before_the_fir
     """Before 2024-25 the league held a draft (docs/adr/0019)."""
     first = min(d["season"] for d in loaders.load_drafts(season.league))
     opened: dict[str, set[str]] = {}
-    for name in ("lines", "players", "everybody", "categories", "scorers", "owners", "names"):
+    for name in ("lines", "players", "everybody", "categories", "scorers", "owners", "names", "people"):
         read = getattr(loaders, f"load_season_{name}")
 
         def told(code, *rest, _read=read, **more):
