@@ -20,11 +20,11 @@ import numpy as np
 from kbp import season_name
 from kbp.analytics import (
     auction_base,
-    auction_careers,
     auction_curves,
     auction_facts,
     auction_going,
     auction_grades,
+    auction_held,
     auction_ladder,
     auction_sales,
     auction_stages,
@@ -92,14 +92,14 @@ def _goes(rows: Sequence[Row], learned: Row | None, sold: int, spends: Row) -> t
 
 
 def _told(
-    careers: Mapping[str, Row], grades: Mapping[str, Row], ladders: Mapping[str, auction_ladder.Bands]
+    said: Mapping[str, str], grades: Mapping[str, Row], ladders: Mapping[str, auction_ladder.Bands]
 ) -> dict[str, Row]:
-    """{pid: his grade, what to know of him, his seasons, his career and his price ladder}."""
+    """{pid: his grade, what to know of him, his seasons, what you `said` of his career and his price ladder}."""
     return {
         p: {
             **{k: g[k] for k in ("grade", "avoid", "weak", "check", "out", "seasons")},
             "bands": ladders[p],
-            "career": careers.get(p),
+            "career": said.get(p),
         }
         for p, g in grades.items()
         if p in ladders
@@ -173,20 +173,12 @@ def _by_edge(
     return sorted(told, key=lambda r: (not r["good"], -r["edge"] if r["good"] else -r["goes"]))
 
 
-def _careers(given: Given) -> Row:
-    """The stage of every career (auction_careers), with what the manager has said of a player."""
-    said = {pid: p["career"] for pid, p in given.projected.items() if p.get("career")}
-    return auction_careers.board(given.lines, given.drafts, said)
-
-
 def _facts(base: auction_base.Base, given: Given, budget: float, upcoming: str, colours: Row) -> Row:
     """What the past auctions say that the pages tell, and what is said of each player for the `upcoming` one."""
     drafts, positions = given.drafts, {r["pid"]: r["pos"] for r in base.rows}
     epic = auction_base.epics(base, drafts, upcoming)
     return {
         "bought": auction_facts.bought(drafts, colours, base.histories),
-        "last_big": auction_facts.last_big(drafts),
-        "keepers": auction_facts.keepers_bought(drafts, base.histories),
         "unknown": auction_facts.unknown_buys(drafts, base.histories),
         "newcomer": auction_base.newcomers(base, drafts),
         "values": base.values[upcoming],
@@ -211,18 +203,19 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     usual = auction_base.usual_spent(drafts)
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs, comes = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
-    careers, colours = _careers(given), auction_base.coloured(base, drafts)
+    said = {pid: p["career"] for pid, p in given.projected.items() if p.get("career")}
+    colours = auction_base.coloured(base, drafts)
     facts = _facts(base, given, budget, upcoming, colours)
     listed = [{**r, "goes": costs[r["pid"]], "phase": comes.get(r["pid"])} for r in rows]
     return {
         "curves": auction_curves.board(drafts, base.weekly, names, colours, auction_ladder.LEVELS),
         "coach": coach(rows, teams, size, budget, learned, facts),
-        "grades": {"players": _told(careers["players"], grades, ladders)} if ladders else None,
+        "grades": {"players": _told(said, grades, ladders)} if ladders else None,
         "coloured": coloured,
-        "careers": {k: careers[k] for k in ("counts", "swing")},
+        "held": auction_held.board(base, drafts),
+        "low": auction_ladder.rules()["low"],
+        "keepers_told": auction_facts.keepers_told(drafts, base.histories),
         "going": learned,
-        "ladders": auction_facts.ladders(drafts),
-        "dearest": auction_facts.DEAREST,
         "weights": base.weights,
         "season": upcoming,
         "season_now": given.season,

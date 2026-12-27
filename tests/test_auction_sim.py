@@ -146,8 +146,8 @@ def test_an_auction_keeps_the_real_rules(world):
 @pytest.fixture(scope="module")
 def board(world):
     with pytest.MonkeyPatch.context() as m:
-        for name, times in (("SIMS", 20), ("CHECKS", 20)):
-            m.setattr(sim, name, times)
+        for name in ("SIMS", "CHECKS"):
+            m.setattr(sim, name, 20)
         return sim.board(_priced(), world["before"], CLUBBED, CLAIMS, AVERAGES, "2027-28", 1000)
 
 
@@ -168,14 +168,13 @@ def test_the_board_is_whole_and_repeatable(board, world):
     assert again == twice
 
 
-def test_the_record_and_the_lessons_are_worked_out():
-    # the odds are set against what happened
+def test_the_odds_are_set_against_what_happened():
     odds = {"p": {"by": {"a": 0.9, "b": 0.1}}, "q": {"by": {"a": 0.02, "b": 0.6}}, "r": {"by": {"a": 0.5}}}
-    t = sim.trust(odds, [{"pid": "p", "manager": "a"}, {"pid": "q", "manager": "b"}], 1)
-    assert (t["named"], t["right"], t["blind"]) == (2, 2, 1.0)
-    assert [(b["n"], b["was"]) for b in t["bands"]] == [(1, 0.0), (1, 0.0), (3, pytest.approx(2 / 3))]
+    told = sim.trust(odds, [{"pid": "p", "manager": "a"}, {"pid": "q", "manager": "b"}], 1)
+    assert told == {"named": 2, "right": 2, "blind": 1.0}
 
-    # a better eleven is worth what past seasons say
+
+def test_a_better_eleven_is_worth_what_past_seasons_say():
     rows = [
         {"season": s, "eleven": 70.0 + x, "average": 90 + x / 2 + e}
         for s in ("a", "b")

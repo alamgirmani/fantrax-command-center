@@ -86,9 +86,14 @@ function goingPrice(p, later = 0, better = null) {
 
 // Where half the sales at this part of an auction land around a price: in the middle managers are choosy, and as many
 // are splurged on as go for next to nothing.
-const between = price => {
+const landing = () => {
   const stage = (picks() + 1) / PLAN.total;
-  const [, low, high] = PLAN.going.phases.find(([end]) => stage < end) || PLAN.going.phases.at(-1);
+  return PLAN.going.phases.find(([end]) => stage < end) || PLAN.going.phases.at(-1);
+};
+// Whether even the upper end of that lies under the price: so it has been at the end of every auction.
+const landsUnder = () => PLAN.going && landing()[2] < 1;
+const between = price => {
+  const [, low, high] = landing();
   return `${usd(Math.max(price * low, 1))}\u2013${Math.max(Math.round(price * high), 1)}`;
 };
 

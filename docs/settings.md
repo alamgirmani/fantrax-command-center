@@ -52,6 +52,7 @@ held; each manager's leans; the form model's four weights.
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
 | 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
 | 18 | Later prices are told for when so much of the room's money is gone, with the pick to expect it at, and for a late pick | 55%, 80%, pick 120 | you, 2026-12-27: where the splurge ends and the bargains start |
+| 18a | Low on cash in the simulator: less than this of the money the room has for each open place | a half | you, 2026-12-27; in three auctions such managers paid $6 to $21 at most from then on, the others $69 to $93 |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
 | 20 | How firmly the nomination effects are held back | 0.003 | tested: the best of 0.003, 0.02 and 0.1 on both auctions |
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
@@ -63,8 +64,10 @@ held; each manager's leans; the form model's four weights.
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |
 | 24 | A lean worth naming | about 1.3 times the league's share | picked |
+| 24a | Where the money goes beyond the points, or short of them, in every auction: told from a gap of | 5 points of a hundred | you, 2026-12-27 |
+| 24b | How the price list has held: a worth or an edge that looks like a find; an edge that makes nothing of a buy; dear | $40; under $20; $60 over his worth | picked |
+| 24c | Least chance that makes a player one of a manager's likely core | 5% | picked |
 | 25 | A manager's spending has changed when it moves by | 12% of the money | picked |
-| 26 | A career step counts when bigger than | the middle change from season to season | picked rule, learned size |
 
 ### Nomination ideas
 

@@ -5,16 +5,6 @@ const said = why => {
 };
 const share = x => `${Math.round(x * 100)}%`;
 
-// What the league has paid for him every time, when he was bought in three auctions or more and the price told is
-// outside it. Told, not enforced: last summer those told below their old range went for less than it too.
-function everyTime(v, price) {
-  const low = Math.min(...v.paid);
-  const high = Math.max(...v.paid);
-  const n = v.paid.length;
-  if (n < 3 || (price >= low && price <= high)) return '';
-  const range = usd(low) + only(high > low, ` to ${usd(high)}`);
-  return `the league paid ${range} in all ${n} auctions, so he may well cost ${price < low ? 'more' : 'less'}`;
-}
 // Every time he was bought himself: the price in the colour he had at it that day, and what he then gave.
 function ownBuys(id) {
   const buys = PLAN.bought[id];
@@ -42,33 +32,48 @@ function pricesOf(p, v) {
   const now = goingPrice(p);
   const note = anyPrice(v) ? 'good at any price' : only(!goodTo(v), 'at your risk at any price');
   const title = 'Half the players sold at this part of past auctions landed in this range around the price';
-  const range = only(PLAN.going, ` <span class="meta" title="${title}">half land at ${between(now)}</span>`);
+  const under = only(landsUnder(), ', under what is told: late sales mostly are');
+  const range = only(PLAN.going, ` <span class="meta" title="${title}">half land at ${between(now)}${under}</span>`);
   return [
     `<p>Worth <b class="big">${usd(worthOf(v))}</b>${only(note, ` ${note}`)} ` +
       `&nbsp;Cost now <b class="big">${usd(now)}</b>${range}</p>`,
     `<p class="meta">${html(ahead(), ([name, n]) => laterPrice(p, name, n))}</p><p id="verdict"></p>`,
   ].join('');
 }
+// A large worth and never bought: past auctions left such players unsold, and mostly for a reason.
+function neverBought(p, v) {
+  const past = PLAN.held && PLAN.held.passed;
+  if (!past || PLAN.bought[p.id] || anyPrice(v) || goodTo(v) < PLAN.held.big) return '';
+  const unsold = `${many(past.n, 'player')} worth ${usd(PLAN.held.big)} or more unsold`;
+  return (
+    `<b>Ask why nobody has bought him.</b> Past auctions left ${unsold}, and ${share(past.flop)} gave no more than a ` +
+    'free player. The room may know what the stats do not.'
+  );
+}
 // What the files say of how much he plays. They have games and no reasons, so nor does this.
+function flopHeld() {
+  const past = PLAN.held && PLAN.held.bought;
+  if (!past) return '';
+  return `; in past auctions it was ${share(past.said)} on average and ${share(past.flop)} came`;
+}
 function ownRecord(v) {
   const seasons = v.games.map(g => `<span title="${g.season}">${share(g.share)}</span>`).join(', ');
   return [
     `<b>His own record:</b> played ${seasons} of games, the latest season first`,
     only(v.steady, '; <b>steady</b>, his weeks lie close together'),
-    `. <b>${share(v.flop)}</b> chance that he gives no more than a free player.`,
+    `. <b>${share(v.flop)}</b> chance that he gives no more than a free player, if the room buys him${flopHeld()}.`,
     only(v.out, ` <b>Out now:</b> ${outNow(v)}.`),
   ].join('');
 }
 function known(p, v) {
   const now = goingPrice(p);
-  const before = everyTime(v, now);
   return [
     `<b>${PLAN.types[v.type]}:</b> ${PLAN.type_says[v.type]}.`,
     `Expect <b>${gives(p).toFixed(1)} points a week</b>. His seasons, the latest first: ${seasonsOf(v)}.`,
     ownRecord(v),
+    neverBought(p, v),
     careful(v, now).length && `<b>Be careful:</b> ${said(careful(v, now))}`,
     v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
-    before && `<b>His price before:</b> ${before}.`,
   ].filter(Boolean);
 }
 function unknown() {

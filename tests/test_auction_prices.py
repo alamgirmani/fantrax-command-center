@@ -136,8 +136,6 @@ def test_the_board_needs_a_projection_and_a_draft_with_a_season_before_it():
 def test_the_board_prices_next_season_on_the_last_drafts_ladder(b):
     assert b["season"] == "2027-28" and b["size"] == SIZE and b["through_gw"] == 13
     assert b["market"]["examples"] == 2 * TEAMS * SIZE
-    ladder = sorted((d["bid"] for d in DRAFTS if d["season"] == "2026-27"), reverse=True)
-    assert b["ladders"][-1]["bids"] == ladder and len(b["ladders"]) == 3
     rows = b["players"]
     edges = [r["edge"] for r in rows if r["good"]]
     assert edges == sorted(edges, reverse=True) and all(r["edge"] is None for r in rows[len(edges) :])
@@ -174,7 +172,7 @@ EVEN = {"room": 0.5, "fair": 0.5}
 def test_a_fair_price_weighs_what_he_gives_and_what_was_paid():
     # a fair price weighs what a player gives and what the league has paid for him
     rows = [{"pid": p, "exp_price": 10.0, "pos": "M"} for p in ("known", "fresh", "third")]
-    curve = {"start": 500.0, "pace": 12.0, "shape": 0.7, "rise": 0.0}
+    curve = {"start": 500.0, "pace": 12.0, "shape": 0.7}
     known, fresh, third = auction_rungs._climbed(
         Known(rows, {"known": 50.0, "fresh": 50.0, "third": 10.0}, {"known": 300.0}, curve, {}, 2), EVEN
     )
@@ -268,7 +266,6 @@ def test_every_time_a_player_was_bought_is_told_with_its_colour_and_what_came(b)
             {"season": "a", "bid": 200.0, "level": None, "gave": None, "phase": None},
         ]
     }
-    assert auction_facts.last_big(drafts) == {"a": 9} and auction_facts.last_big([]) == {}
     paid = [x for mine in b["coach"]["bought"].values() for x in mine]
     assert len(paid) == len(DRAFTS) and all(x["gave"] is not None for x in paid)
 
@@ -282,15 +279,13 @@ def test_the_share_of_games_is_told_for_a_players_last_three_seasons():
     }
 
 
-def test_what_managers_did_about_keepers_is_counted_not_assumed():
-    def buy(m, n, pos, bid):
-        return {"season": "s", "manager": m, "pick": n, "pos": pos, "bid": bid, "pid": f"{m}{n}"}
-
-    drafts = [buy("a", 1, "G", 9.0), buy("a", 8, "G", 2.0), buy("b", 2, "M", 50.0), buy("c", 3, "G", 5.0)]
-    gave = {"a1": 4.0, "a8": 7.0, "c3": 6.0}
-    told = auction_facts.keepers_bought(drafts, {p: [{"season": "s", "filled": v}] for p, v in gave.items()})
-    assert told["counts"] == [{"keepers": k, "squads": 1} for k in (0, 1, 2)] and told["later"] == [2.0]
-    assert told["tells"] == pytest.approx(-1.0) and auction_facts.keepers_bought(drafts[2:3], {})["tells"] is None
+def test_how_far_a_keepers_price_told_his_points():
+    drafts = [
+        {"season": "s", "pos": p, "bid": b, "pid": f"{p}{b}"} for p, b in (("G", 9), ("G", 2), ("M", 50), ("G", 5))
+    ]
+    gave = {p: [{"season": "s", "filled": v}] for p, v in (("G9", 4.0), ("G2", 7.0), ("G5", 6.0), ("M50", 20.0))}
+    assert auction_facts.keepers_told(drafts, gave) == pytest.approx(-1.0)
+    assert auction_facts.keepers_told(drafts[2:], {}) is None
 
 
 def test_players_new_to_the_league_are_told_by_what_such_buys_cost_and_gave():

@@ -13,15 +13,52 @@
     <p class="card-sub">Nothing to price yet: this needs the live projection and a draft with a season of points before
       it (data/reference/drafts_2024_2027.csv, players_*.csv).</p>
 {% else %}
-    <p class="card-sub">Priced for the {{ ap.season }} auction by two models. <b>Cost</b> is what he should go for
-      at the
+{% set finds = (ap.players | selectattr("good") | rejectattr("type", "equalto", "epic") | list)[:5] %}
+    <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;"><b>The largest edges for {{ ap.season }}:</b>
+      {% for r in finds %}{{ r.name }} (cost ${{ [r.goes, 1] | max | fmt0 }}, worth ${{ r.good }}){{ ", " if not
+      loop.last else "." }}{% endfor %}{% set new = finds | selectattr("last_price", "none") | list | length %}{% if
+      new %}
+      This league has never bought {{ "any" if new == finds | length else new }} of them.{% endif %}</p>
+{% for m in (sim.likely if sim else []) %}{% if m.core %}
+    <p data-for="{{ m.manager }}" hidden style="font-size:14px;line-height:1.5;margin:0 0 10px;"><b>Where your own
+      habits
+      lead:</b> {% for x in m.pulls.clubs + m.pulls.pos %}{{ {"D": "defenders", "M": "midfielders", "F":
+      "forwards"}.get(x, x) }}{{ ", " if not loop.last else "; " }}{% endfor %}{% for c in m.core %}{{ c.name }}
+      {{ c.odds | pct0 }}{{ ", " if not loop.last else "." }}{% endfor %} A lean, not a forecast.</p>
+{% endif %}{% endfor %}
+{% set h = ap.held %}
+{% if h and h.edge and h.plain %}
+    <p class="card-sub"><b>Does edge work?</b> Told from what was known before each past auction: the {{ h.edge.n }}
+      buys
+      that cost ${{ h.big }} or more under their worth went for ${{ h.edge.paid | fmt0 }} on average and gave
+      {{ h.edge.gave | signed0 }} points a season against a free player. The {{ h.plain.n }} others of up to
+      ${{ h.big }}, with an edge under ${{ h.little }}, went for ${{ h.plain.paid | fmt0 }} and gave
+      {{ h.plain.gave | signed0 }}.{% if h.over %} Paying up is no mistake in itself: the {{ h.over.n }} buys at
+      ${{ h.far }} or more over their worth gave {{ h.over.gave | signed0 }}, and {{ h.over.flop | pct0 }} of them
+      flopped.{% endif %}</p>
+{% if h.passed %}
+    <p class="card-sub"><b>Before you trust a large edge,</b> ask why nobody bids: {{ h.passed.n }} players worth
+      ${{ h.big }} or more were never bought, and {{ h.passed.flop | pct0 }} of them flopped, where the list said
+      {{ h.passed.said | pct0 }}. The room may know of an injury, a move or a lost place that the stats cannot
+      see.</p>
+{% endif %}{% endif %}
+    <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">What cost, worth,
+      edge, ladder, flop risk and type mean</summary>
+    <p class="card-sub">Priced for the {{ ap.season }} auction by two models. <b>Cost</b> is what he should go for at
+      the
       moment he would usually be named, learned from what this league paid in past auctions. <b>Worth</b> is his
       rational
       price: what he should give, learned from every season of players on file and from no price, as his share of the
-      money the room spends. <b>Edge</b> is what lies between the two: a plus is a player the room asks too little for.
+      money the room spends. <b>Edge</b> is what lies between the two: a plus is a player who costs less than his worth.
       <b>Ladder</b> is the most in each colour; the Draft Room says, under the simulator, how the colours are worked out
-      and how they have held. <b>Flop risk</b> is the chance that he gives no more than a free player, and <b>Plays</b>
-      the share of the weeks he should play.</p>
+      and how they have held. <b>Plays</b> is the share of the weeks he should play.</p>
+    <p class="card-sub"><b>Flop risk</b> is the chance that he gives no more than a free player, if the room buys
+      him.{% if h %} Of the {{ h.bought.n }} players bought it was {{ h.bought.said | pct0 }} on average and
+      {{ h.bought.flop | pct0 }} flopped; of all {{ "{:,}".format(h.all.n) }} on the lists it was
+      {{ h.all.said | pct0 }} and {{ h.all.flop | pct0 }} did. So take it as too low, most of all for whom nobody
+      wants.{% endif %} <b>At your risk</b>, whatever he costs: under {{ ap.low.points | fmt0 }} points a game in each
+      of his
+      last {{ ap.low.seasons }} seasons.</p>
     <p class="card-sub"><b>Type</b> is what his own record looks like, whatever he costs and whenever he is named. Last
       season is the one before the auction, so for now {{ ap.season_now }} so far. Only epic changes a colour: a type is
       there to know him by, and moves no cost and no worth. What the room is doing when he comes up is its
@@ -31,6 +68,7 @@
       <div>{{ type(key, name) }} {{ type_says[key] }}</div>
 {% endfor %}
     </div>
+    </details>
     <p class="card-sub"><b>Check before bidding:</b> the stats cannot see a move abroad, an expiring contract, a ban or
       a fresh injury. Add what you know under <code>next_season</code> in config/overrides.yaml and every price here
       follows; the player's note then shows beside his name.</p>
@@ -40,13 +78,15 @@
   <th class="num">Worth</th><th class="num">Edge</th><th style="min-width:300px;">Ladder</th>
   <th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
 {% for r in rows %}
-<tr data-id="{{ r.pid }}"{% if r.last_owner %}{{ r.last_owner | team }}{% endif %}>
+<tr data-id="{{ r.pid }}" data-pos="{{ r.pos }}" data-owner="{{ r.last_owner or "" }}" data-who=""
+  data-labels="{{ r.type }}"{% if r.last_owner %}{{ r.last_owner | team }}{% endif %}>
   <td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td>
   <td>{{ type(r.type, types[r.type], type_says[r.type]) }}</td><td>{{ r.pos }}</td>
   <td>{{ r.team }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.flop | pct0 }}</td>
   <td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max | fmt0 }}</span>{{ r.phase | phase }}</td>
   <td class="num"><b>${{ r.worth }}</b>{% if r.type == "epic" %} <span class="muted">good at any price</span>{% elif not
-  r.good %} <span class="muted">at your risk</span>{% endif %}</td>
+  r.good %} <span class="muted">at your risk: under
+  {{ ap.low.points | fmt0 }} a game, {{ ap.low.seasons }} seasons running</span>{% endif %}</td>
   <td class="num">{% if r.good and r.type != "epic" %}{{ r.edge | signed0 }}{% else %}&mdash;{% endif %}</td>
   <td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
   {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{{ r.last_phase | phase }}{% endif %}</td>
@@ -57,16 +97,33 @@
     {{ pairs((ap.players | rejectattr("type", "equalto", "epic") | sort(attribute="goes", reverse=true))[:20], "name",
       "goes", "good", ("cost", "worth"),
       "The twenty dearest but for the epic ones: cost against worth", fmt="$") }}
+    <div class="flex-row players-pick" data-first="all" style="margin:14px 0 4px;">
+      <div class="chip-row" role="group" aria-label="Whose players"><button type="button" class="chip-btn"
+        data-who="all">Everybody</button><button type="button" class="chip-btn" data-who="mine" data-for="*"
+      hidden>Yours
+        last time</button></div>
+      <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
+        ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
+        data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
+      <div class="chip-row" role="group" aria-label="Type"><button type="button" class="chip-btn" data-label="">Any
+        type</button>{% for key, name in types.items() if key != "keeper" %}<button type="button" class="chip-btn"
+        data-label="{{ key }}">{{ name }}</button>{% endfor %}</div>
+      <input class="text-input" type="search" placeholder="Find a player or manager" aria-label="Find a player or
+      manager"
+        style="width:220px;"><span class="card-sub" aria-live="polite" style="margin:0;"></span>
+    </div>
     <h3 style="font-size:14px;margin:14px 0 4px;">Outfield players, the largest edge first</h3>
     <div style="overflow:auto;max-height:520px;">{{ price_list(ap.players) }}</div>
     <h3 style="font-size:14px;margin:14px 0 4px;">Keepers, the largest edge first</h3>
-{% set k = ap.coach.keepers %}
-    <p class="card-sub">Of {{ k.squads }} squads in past auctions,{% for c in k.counts %} {{ c.squads }} bought
-      {{ c.keepers or "no" }} keeper{{ "s" if c.keepers != 1 }}{{ "," if not loop.last else "." }}{% endfor %}{% if
-      k.later %} The second one cost ${{ k.later | min | fmt0 }}{% if k.later | max > k.later | min %}&ndash;{{ k.later
-      | max | fmt0 }}{% endif %}.{% endif %}{% if k.tells is not none %} A keeper's price and the points he went on to
-      give go together by {{ k.tells | f2 }} (1 is always, 0 not at all).{% endif %}</p>
-    <div style="overflow-x:auto;">{{ price_list(ap.keepers) }}</div>
+{% set tells = ap.keepers_told %}
+{% if tells is not none %}
+    <p class="card-sub">A keeper's price and the points he went on to give go together by {{ tells | f2 }} (1 is always,
+      0 not at all).</p>
+{% endif %}
+    <div style="overflow:auto;max-height:520px;">{{ price_list(ap.keepers) }}</div>
+<script>
+{% include "player_forecast.js" %}
+</script>
 {% endif %}
   </div>
 

@@ -1,5 +1,6 @@
-// Each table shows the players its own buttons and search box ask for.
-document.querySelectorAll('#tab-fairvalue .players-pick').forEach(function (bar) {
+// Each table shows the players its own buttons and search box ask for. Included by every tab with such a bar.
+document.querySelectorAll('.players-pick:not([data-ready])').forEach(function (bar) {
+  bar.dataset.ready = 'yes';
   const picked = { who: bar.dataset.first, pos: '', label: '' };
   const find = bar.querySelector('input');
   const said = bar.querySelector('span');

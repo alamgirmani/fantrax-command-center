@@ -6,6 +6,34 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-27
+
+### Added
+- **How the price list has held** (Auction): what buys with a large edge gave against others at such prices, how flop risk came out,
+  and how many players of a large worth nobody bought and how they did.
+- Buttons and a search on the price list (Auction): yours of last time, position, type, player or manager.
+
+### Changed
+- **The managers' squads have more room and larger letters** (Draft Room): the block and the player guide give way to them.
+- **The coach says who can outbid you and who is running low on cash** (Draft Room), and no more: not when stars go, what keepers past
+  squads bought, who is furthest over cost, or what to fill. Keepers are ideas like everybody else.
+- **Cost now, worth and the ladder stand beside the name in the player guide** (Draft Room); worth was out of sight on a laptop.
+- The block asks why nobody has bought a player of a large worth, says how flop risk has held, and that late sales mostly go for
+  less than the price told (Draft Room).
+- **The Auction tab opens with the largest edges and where your own habits lead**; what the columns mean is folded away. "At your
+  risk" says why, and a likely core names nobody with a chance under 5%.
+- The room is not told that it asks too little or overpays (Auction): it has reasons the stats do not hold.
+
+### Removed
+- "He may well cost more" (Draft Room), said where a price lay outside all the league had paid for a player: such players went for
+  what they were told at, not for what they had cost.
+- Rising and falling, read from a player's seasons (Draft Room): the rising gave 3 points a game less the season after. What you
+  say of him in config/overrides.yaml still shows.
+- **What no new week can change** (Auction): the prices lined up from the dearest down, the detail by position and club of finished
+  seasons (each keeps its row in the table, and what came back in every auction is one line), and how many keepers past squads bought.
+  The test of the simulated odds is one sentence; `docs/research/scripts/auction_odds.py` tells it chance
+  by chance.
+
 ## [0.13.0] - 2026-12-27
 
 ### Changed
