@@ -259,7 +259,7 @@ def _moment(sales: Sequence[Row]) -> Row:
     taken (`caps`)."""
     rung, bid = (np.array([s[k] for s in sales], float) for k in ("rung", "bid"))
     x = np.array([[*_effects(s["stage"], s["better"])[1:], np.log(s["rung"])] for s in sales])
-    middle, scale, held = auction_paid.fit(x, bid, np.log(rung), HOLD, auction_paid.says(sales))
+    middle, scale, held = auction_paid.fit(x, bid, np.log(rung), HOLD)
     slope = held[1:] / scale
     beta = [float(held[0] - slope @ middle), *slope.tolist()]
     said = np.exp(beta[0] + x @ slope + np.log(rung))
@@ -315,16 +315,13 @@ def _chase(told: Sequence[tuple[Row, float]]) -> float:
     """What the next player of a position fetches after a star of it has gone, as a share of what is said: whoever
     missed out still wants one. Small (5 to 12%), and mostly the opening's frenzy at first sight, but there in all three
     auctions."""
-    say, paid, said = (
-        auction_paid.says([s for s, _ in told]),
-        *(np.array(x, float) for x in zip(*((s["bid"], p) for s, p in told), strict=True)),
-    )
+    paid, said = (np.array(x, float) for x in zip(*((s["bid"], p) for s, p in told), strict=True))
     after = np.array([bool(s.get("chased")) for s, _ in told])
     if after.sum() < NEAR or not (~after).any():
         return 1.0
 
     def ratio(k: np.ndarray) -> float:
-        return float((paid * say)[k].sum() / (said * say)[k].sum())
+        return float(paid[k].sum() / said[k].sum())
 
     return ratio(after) / ratio(~after)
 
@@ -470,10 +467,8 @@ def _record(season: str, mine: Sequence[Row], model: Row, before: Mapping[str, f
 
 
 def tested(
-    sales: Mapping[str, Sequence[Row]], before: Mapping[str, Mapping[str, float]], opening: Sequence[Row] = ()
+    sales: Mapping[str, Sequence[Row]], others: Mapping[str, Sequence[Row]], before: Mapping[str, Mapping[str, float]]
 ) -> list[Row]:
-    """Each past draft priced as it went, by a model learned on the others only, against the price expected `before`
-    it: the average miss of both, and what was paid for the stars against what each said. `opening` are the sales of the
-    first auction, which has nothing before it to be tested on."""
-    others = {k: [s for q, v in sales.items() if q != k for s in v] for k in sales}
-    return [_record(k, mine, learn([*others[k], *opening]), before[k]) for k, mine in sales.items() if others[k]]
+    """Each past draft priced as it went, by a model learned on the sales of the `others` only, against the price
+    expected `before` it: the average miss of both, and what was paid for the stars against what each said."""
+    return [_record(k, mine, learn(others[k]), before[k]) for k, mine in sales.items() if others[k]]

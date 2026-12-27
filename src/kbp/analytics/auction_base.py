@@ -1,7 +1,7 @@
 """Everything the auction boards rest on, worked out once (`priced`), and what it says of one auction (`on_the_day`)."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import chain
 
 import numpy as np
@@ -26,6 +26,9 @@ from kbp.analytics import (
 from kbp.analytics.auction_given import Given, Played
 from kbp.analytics.auction_worth import Points
 from kbp.records import Row
+
+type Placed = tuple[list[Row], list[Row]]  # the first auction's players: to learn what the room pays, and placed by it
+type ByLeftOut = dict[str | None, list[Row]]  # the same by the auction they were placed without, None for all
 
 
 def _size(picks: Sequence[Row]) -> int:
@@ -70,8 +73,8 @@ def _seasons_played(
 class Base:
     """Everything next season's prices rest on: the priced `rows`, each position's replacement points (`repl`), the
     `model` of how projections come out, the `fit` of what the room pays, the `money` a draft has for points, how much
-    the room's side counts (`weights`), each past draft's players as priced `before` it, those of the first auction on
-    file (`opened`, by season; empty without the season before it), its sales (`opening`), every season's `lines`, what
+    the room's side counts (`weights`), each past draft's players as priced `before` it, those of the `first` auction on
+    file, by the auction they were placed without (None for all), every season's `lines`, what
     was to be said of each auction's players (`values`, by season, the next one's too: auction_value.settled), each
     player's seasons (`histories`), the points a week the best player left free gives over the seasons played
     (`stand_in`), the squad `size` and each season's points a week (`weekly`).
@@ -86,8 +89,7 @@ class Base:
     money: float
     weights: Mapping[str, float]
     before: dict[str, list[Row]]
-    opened: dict[str, list[Row]]
-    opening: list[Row]
+    first: ByLeftOut
     lines: list[Played]
     histories: Mapping[str, Sequence[Row]]
     stand_in: float
@@ -95,6 +97,18 @@ class Base:
     weekly: dict[str, dict[str, float]]
     values: dict[str, dict[str, Row]]
     played: list[Played]
+
+    @property
+    def opened(self) -> dict[str, list[Row]]:
+        """{season: the players of the first auction}; empty when it could not be placed."""
+        return {self.lines[0].season: rows} if (rows := self.first.get(None)) else {}
+
+    def sales(self, drafts: Sequence[Row], but: str | None = None, purse: float | None = None) -> list[Row]:
+        """Every sale of the past auctions but that of `but` as it stood (auction_sales.moments), to learn from: those
+        of the first auction as its players could be placed without that one."""
+        start = self.lines[0].season
+        others = {start: self.first.get(but, []), **self.before}
+        return [m for s, rows in others.items() if s != but for m in auction_sales.moments(drafts, s, rows, purse)]
 
     @property
     def days(self) -> dict[str, list[Row]]:
@@ -110,18 +124,42 @@ def _seen_then(given: Given, before: Played, season: str, later: Sequence[Row]) 
     return {pid: {**k, "top": 0.0} for pid, k in known.items()}
 
 
-def _opened(given: Given, rows: Sequence[Row], stepped: Mapping[str, Sequence[Row]]) -> dict[str, list[Row]]:
-    """{season: the first auction's players where the room would have placed them}, from what it paid for such players
-    in the later ones, on the ladder of the one after it."""
-    model = auction_paid.learn(list(chain(*stepped.values())))
-    before, season = given.prelude, given.lines[0].season
-    later = [d for d in given.drafts if d["season"] > season]
-    ladder = auction_going.ladder([d["bid"] for d in auction_worth.drafted(later, season_name.after(season))])
-    if not rows or model is None or before is None or ladder is None:
-        return {}
-    placed = auction_sales.as_paid(auction_rungs.stepped(rows, _seen_then(given, before, season, later)), model)
+def _placed(given: Given, rows: Sequence[Row], stepped: Mapping[str, Sequence[Row]]) -> Placed:
+    """The first auction's players `rows` with what the room could go by, and the same where it would have placed them:
+    from what it paid for such players in the later auctions, on the ladder of the next one."""
+    if not rows:
+        return [], []
+    season = given.lines[0].season
+    later = [d for d in given.drafts if d["season"] != season]
+    known = auction_rungs.stepped(rows, _seen_then(given, given.earlier[-1], season, later))
+    told = [{**r, "opening": True} for r in known]
+    model, ladder = auction_paid.learn(list(chain(*stepped.values()))), auction_rungs.next_ladder(given)
+    if model is None or ladder is None:
+        return told, []
+    placed = auction_sales.as_paid(known, model)
     rung = auction_going.rungs({r["pid"]: r["place"] for r in placed}, ladder)
-    return {season: [{**r, "rung": rung[r["pid"]]} for r in placed]}
+    return told, [{**r, "rung": rung[r["pid"]]} for r in placed]
+
+
+def _first(
+    given: Given,
+    tests: Mapping[str, Row],
+    ex: Sequence[Row],
+    seen: Mapping[str, auction_rungs.Known],
+    stepped: Mapping[str, Sequence[Row]],
+) -> tuple[ByLeftOut, ByLeftOut]:
+    """The two parts of `_placed` by the later auction they are placed without, so that it can be priced unseen."""
+
+    def but[T](by_season: Mapping[str, T], left_out: str | None) -> dict[str, T]:
+        return {s: v for s, v in by_season.items() if s != left_out}
+
+    told: ByLeftOut = {}
+    placed: ByLeftOut = {}
+    for s in (None, *stepped):
+        without = replace(given, drafts=[d for d in given.drafts if d["season"] != s])
+        rows = auction_rungs.opened(without, but(tests, s), [e for e in ex if e["season"] != s], but(seen, s))
+        told[s], placed[s] = _placed(without, rows, but(stepped, s))
+    return told, placed
 
 
 def _next_rows(given: Given, learned: auction_rungs.Learned, room: Row | None) -> tuple[list[Row], dict[str, float]]:
@@ -151,14 +189,14 @@ def priced(given: Given) -> Base | None:
     def told(season: str) -> dict[str, Row]:
         return auction_sales.known_to_room(lines, drafts, given.clubs, season)
 
-    stepped, weights = auction_rungs.before_each(given, tests, ex, told)
-    opening = auction_sales.opening(lines, drafts, given.clubs)
-    room = auction_paid.learn([*opening, *chain(*stepped.values())])
+    stepped, seen = auction_rungs.before_each(given, tests, ex, told)
+    weights = auction_rungs.weights(list(seen.values()))
+    first_told, first = _first(given, tests, ex, seen, stepped)
+    room = auction_paid.learn([*first_told[None], *chain(*stepped.values())])
     fit, money, free = auction_market.fit_market(ex), _usual_money(drafts), _stand_in(lines, given.teams)
     rows, repl = _next_rows(given, auction_rungs.Learned(model, fit, money, curve, weights), room)
-    opened = _opened(given, auction_rungs.opened(given, tests, ex, weights), stepped)
-    before = auction_sales.by_others(stepped, opening)
-    return Base(
+    before = auction_sales.by_others(stepped, first_told)
+    base = Base(
         rows=rows,
         repl=repl,
         model=model,
@@ -166,16 +204,16 @@ def priced(given: Given) -> Base | None:
         money=money,
         weights=weights,
         before=before,
-        opened=opened,
-        opening=auction_sales.opening_sales(drafts, lines[0].season, opening, room),
+        first=first,
         lines=lines,
         histories=auction_grades.histories(_seasons_played(lines, given.seasons), drafts, free),
         stand_in=free,
         size=_size(given.last),
         weekly=_weekly(drafts, given.seasons, given.season, given.weeks_played),
-        values=_values(given, {**opened, **before}, rows, free),
+        values={},
         played=given.played,
     )
+    return replace(base, values=_values(given, base.days, rows, free))
 
 
 def _with_grades(rows: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> list[Row]:
@@ -320,14 +358,12 @@ def on_the_day(base: Base, drafts: Sequence[Row], season: str, purse: float | No
     before.pop(season, None)
     if rows is None or not base.values.get(season):
         return None
-    priced = {s: v for s, v in before.items() if s not in base.opened}
-    sales = chain(*(auction_sales.moments(drafts, s, v, purse) for s, v in priced.items()))
     return Day(
         rows=rows,
         values=base.values[season],
         ladders=_ladders(base, drafts, season, rows),
-        going=auction_going.learn([*sales, *([] if season in base.opened else base.opening)]),
+        going=auction_going.learn(base.sales(drafts, season, purse)),
         newcomer=newcomers(base, drafts, season),
         purse=purse,
-        fresh=auction_sales.fresh_buys(drafts, priced),
+        fresh=auction_sales.fresh_buys(drafts, before),
     )

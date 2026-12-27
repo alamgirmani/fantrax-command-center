@@ -13,7 +13,6 @@ import numpy as np
 from kbp.analytics import (
     auction_going,
     auction_room,
-    auction_sales,
 )
 from kbp.analytics.auction_base import Base
 from kbp.analytics.auction_worth import CAPS, OUTFIELD
@@ -196,30 +195,17 @@ def _ready(rows: Sequence[Row]) -> list[Row]:
     return [{**r, "club": r["team"]} for r in rows]
 
 
-def _market(
-    before: Mapping[str, Sequence[Row]], drafts: Sequence[Row], budget: float, opening: Sequence[Row] = ()
-) -> Row:
-    """What past drafts say of who is sold, when and for how much."""
-    sales = [m for s, rows in before.items() for m in auction_sales.moments(drafts, s, rows, budget)]
-    return auction_room.surprises(before, drafts, auction_going.learn([*sales, *opening]))
-
-
-def _checked(
-    before: Mapping[str, Sequence[Row]],
-    drafts: Sequence[Row],
-    claims: Sequence[Row],
-    size: int,
-    budget: float,
-    opening: Sequence[Row],
-) -> Row | None:
+def _checked(base: Base, drafts: Sequence[Row], claims: Sequence[Row], budget: float) -> Row | None:
     """The last draft simulated from the ones before it, and how the odds came out. None with one draft to learn
     from."""
+    before, size = base.before, base.size
     *earlier, last = sorted(before)
     if not earlier:
         return None
     picks = _picks(drafts, last)
     beta = auction_room.learn([c for s in earlier for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market = _market({s: before[s] for s in earlier}, drafts, budget, opening)
+    going = auction_going.learn(base.sales(drafts, last, budget))
+    market = auction_room.surprises({s: before[s] for s in earlier}, drafts, going)
     clubs = {d["pid"]: d["club"] for d in drafts}
     players = [{**r, "club": clubs.get(r["pid"], "")} for r in before[last]]
     seat = partial(auction_room.seated, drafts, claims, last, sorted({d["manager"] for d in picks}), size, budget)
@@ -256,7 +242,8 @@ def board(
     picks = _picks(drafts, last)
     managers = sorted({d["manager"] for d in picks})
     beta = auction_room.learn([c for s in before for c in auction_room.choices(drafts, claims, s, size, budget)])
-    market, players = _market(before, drafts, budget, base.opening), _ready(base.rows)
+    market = auction_room.surprises(before, drafts, auction_going.learn(base.sales(drafts, purse=budget)))
+    players = _ready(base.rows)
     rows = {r["pid"]: r for r in players}
     seat = partial(auction_room.seated, drafts, claims, upcoming, managers, size, budget)
     odds, seasons = _odds(_play(players, market, seat, beta, SIMS)), after(elevens(drafts, weekly), averages)
@@ -266,7 +253,7 @@ def board(
         "sims": SIMS,
         "managers": len(managers),
         "likely": _likely(odds, rows, seat()),
-        "trust": _checked(before, drafts, claims, size, budget, base.opening),
+        "trust": _checked(base, drafts, claims, budget),
         "rivals": _rivals(seat(), beta, rows),
         "seasons": seasons,
         "carry": carries(seasons),

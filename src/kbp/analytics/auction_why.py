@@ -5,7 +5,7 @@ An auction looks forward, but the room can only go by what it has seen. `follows
 season's points a game; `price_told` and `points_told` how well the price and last season's points each told what the
 player then gave (rank correlations: 1 the same order, 0 no link). A player new to the league has no season to go by.
 
-The season before the first auction (`auction_given.Given.prelude`) is what that auction's players are judged by."""
+The season before the first auction (`auction_given.Given.earlier`) is what that auction's players are judged by."""
 
 from collections.abc import Mapping, Sequence
 from typing import Final

@@ -46,9 +46,9 @@ def test_the_card_names_whom_the_room_missed():
     assert "<h2>" not in page.render(why=None)
 
 
-def test_what_the_room_pays_reads_no_season_older_than_the_one_before_the_first(season, monkeypatch, tmp_path):
-    """Before 2024-25 the league held a draft (docs/adr/0019). Only what players are worth may look further back
-    (docs/adr/0022), and it is handed its seasons apart."""
+def test_the_later_auctions_and_the_projection_read_no_season_before_the_first(season, monkeypatch, tmp_path):
+    """Before 2024-25 the league held a draft (docs/adr/0019). Only what players are worth (docs/adr/0022) and the first
+    auction, which has nothing else before it, may look further back, and they are handed their seasons apart."""
     monkeypatch.setattr(boards, "_records", lambda *_: ())
     monkeypatch.setattr(boards, "_lucky", lambda _: {})
     first = min(d["season"] for d in loaders.load_drafts(season.league))
@@ -65,7 +65,7 @@ def test_what_the_room_pays_reads_no_season_older_than_the_one_before_the_first(
     for board in [n for n in BOARDS if n.startswith("auction_")] + ["projection"]:
         BOARDS[board].compute(season)
     assert opened["auction_prices"] and opened["auction_why"]
-    assert {b for b, seasons in opened.items() if min(seasons) < season_name.before(first)} == set()
+    assert {b for b, seasons in opened.items() if min(seasons) < first} == set()
     assert min(opened["projection"]) >= first  # and next season's points are told from the league's own seasons
     # an older season with stats and no players file is none of the league's own
     for f in ("players_2425.csv", "outfield_2223.csv", "outfield_2425.csv"):

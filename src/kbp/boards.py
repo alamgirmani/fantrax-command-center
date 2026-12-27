@@ -5,7 +5,7 @@ from those files, so tests check the numbers without parsing HTML and no page re
 
 import json
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -146,7 +146,6 @@ def auction_inputs(s: Season) -> Given:
         season=history_science.CURRENT,
         teams=len(s.league.managers),
         clubs=clubs,
-        prelude=_before_the_first(drafts),
         luck=_lucky(s),
         records=_records(s, current),
     )
@@ -169,14 +168,6 @@ def _lucky(s: Season) -> dict[str, dict[str, float]]:
         k: {p: had * lines[p]["gp"] / n for p, had in outlook.luck(lines, rules, outlook.MIN_GP).items()}
         for k, (lines, n) in played.items()
     }
-
-
-def _before_the_first(drafts: Sequence[Row]) -> Played | None:
-    """The season before the first auction on file, which that auction's players are judged by. Nothing about auctions
-    looks further back (docs/adr/0019)."""
-    first = season_name.before(min((d["season"] for d in drafts), default=SEASON))
-    lines = loaders.load_season_lines(season_name.code(first))
-    return Played(first, lines, projection.PAST_WEEKS) if lines else None
 
 
 def _auction_habits(s: Season) -> Row | None:
@@ -253,7 +244,7 @@ def _auction_split(s: Season) -> Row | None:
 def _auction_why(s: Season) -> Row | None:
     """Each auction against the season before it, and what the room has overpaid for (kbp.analytics.auction_why)."""
     given = auction_inputs(s)
-    lines = [*([given.prelude] if given.prelude else []), *given.lines]
+    lines = [*given.earlier[-1:], *given.lines]
     told = auction_why.board(given.drafts, lines, player_names(given))
     return told and {**told, **auction_patterns.board(auction_base.priced(given), given)}
 

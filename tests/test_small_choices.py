@@ -8,7 +8,6 @@ import pytest
 
 from kbp.analytics import (
     auction_going,
-    auction_paid,
     auction_prices,
     auction_report,
     edge_core,
@@ -151,15 +150,6 @@ def test_a_claim_nobody_else_wanted_beat_a_bid_of_nothing():
     free = [{"manager": "a", "addPlayer": n, "dt": "2026-10-01", "pool": "free_pickup", "bid": 0} for n in ("V", "W")]
     lost = [{"manager": "b", "player": "X", "dt": "2026-10-01", "bid": 4}]
     assert science.rival_bids({"claim_pairs": claims + free, "failed_bids": lost}) == [4.0, 0.0, 0.0]
-
-
-def test_the_first_auction_counts_for_less_when_the_chase_is_learned():
-    """An opening sale is a quarter of a sale (docs/settings.md, 20c), in what was paid as in what was said."""
-    calm = [({"bid": 100.0, "chased": False}, 100.0)] * 20
-    chased = [({"bid": 110.0, "chased": True}, 100.0)] * 20
-    first = [({"bid": 200.0, "chased": True, "opening": True}, 100.0)] * 20
-    assert auction_going._chase(calm + chased) == pytest.approx(1.1)
-    assert auction_going._chase(calm + chased + first) == pytest.approx((110 + auction_paid.OPENING * 200) / 125)
 
 
 def _swinging(players, weeks=16, swing=lambda i: 1 + i):

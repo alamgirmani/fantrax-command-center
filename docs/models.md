@@ -98,7 +98,8 @@ a set bar [55 to 57]; with so many checks, one or two will still be luck.
 Two models, and neither knows the other (ADR 0022). The room says what a player will cost; his worth says what he should.
 
 ### What the room will pay
-Learned from the three auctions and the seasons from 2023-24 on, nothing older (ADR 0019).
+Learned from the three auctions and the seasons since the first of them. That one, 2024-25, is judged by the four seasons before
+it, as nobody could know more on its day (ADR 0019) [20c].
 1. **What it pays for players like him:** his place among last auction's prices, what the league spends on his club, the most
    ever paid for him, last season's points, and his position.
 2. **The moment:** cheaper the later he is named, and cheaper the fewer rivals can pay. How many better players are still to come

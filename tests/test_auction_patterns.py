@@ -79,29 +79,3 @@ def test_every_kind_of_dear_buy_starts_at_the_same_price():
         ("absent", _buy(bid=60.0, share=0.49)), ("present", _buy(bid=60.0, share=0.5)),
     ):  # fmt: skip
         assert ap.GROUPS[key][1](buy) and not ap.GROUPS[key][1]({**buy, "bid": 59.0}), key
-
-
-def test_the_first_auction_is_judged_by_the_season_before_it():
-    from dataclasses import replace
-
-    from kbp.analytics import auction_base
-    from kbp.analytics.auction_given import Given, Played
-    from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, TEAMS
-
-    given = Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
-    first, lines = PAST[0]
-    without = auction_base.priced(given)
-    assert first not in without.days and auction_base.on_the_day(without, DRAFTS, first) is None
-    # the season before it: everybody who then played had given a point a game more
-    before = {p: {**v, "pts": v["pts"] + v["gp"]} for p, v in lines.items()}
-    base = auction_base.priced(replace(given, prelude=Played("2023-24", before, 38)))
-    day = auction_base.on_the_day(base, DRAFTS, first, 1000)
-    assert set(base.days) == {first, *without.before} and day is None  # one season before it teaches nothing
-    more = [Played("2022-23", before, 38), Played("2023-24", before, 38), *base.lines]
-    told = auction_base.priced(replace(given, prelude=Played("2023-24", before, 38), records=more))
-    day = auction_base.on_the_day(told, DRAFTS, first, 1000)
-    assert day.purse == 1000 and day.ladders and {r["grade"] for r in day.rows} == {"unproven"}
-    assert [r["rung"] for r in told.rows] == [r["rung"] for r in base.rows]  # the room does not know the older one
-    assert [r["rung"] for r in base.rows] == [r["rung"] for r in without.rows]  # no price moves for it
-    bought = ap.buys(base, replace(given, prelude=Played("2023-24", before, 38)))
-    assert {b["season"] for b in bought} == {d["season"] for d in DRAFTS} and ap.board(None, given)["groups"] == []

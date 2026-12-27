@@ -47,26 +47,23 @@ def _shown(rows: Sequence[Row], costs: Mapping[str, float], values: Mapping[str,
     return outfield[:SHOWN], keepers[:KEEPERS_SHOWN]
 
 
-def going(
-    drafts: Sequence[Row], before: Mapping[str, Sequence[Row]], purse: float | None = None, opening: Sequence[Row] = ()
-) -> Row | None:
+def going(base: auction_base.Base, drafts: Sequence[Row], purse: float | None = None) -> Row | None:
     """The going-price model (kbp.analytics.auction_going) learned from every past draft, how it did on each one it had
-    not seen, and what the moment did to prices. `opening` are the sales of the first auction on file, which counts for
-    less (auction_paid.OPENING). None without a past draft to learn from."""
-    if not before:
+    not seen, and what the moment did to prices. None without a past draft to learn from."""
+    days = base.days
+    if not days:
         return None
     sales = {
-        s: auction_sales.moments(drafts, s, rows, purse, auction_sales.fresh_buys(drafts, before, s))
-        for s, rows in before.items()
+        s: auction_sales.moments(drafts, s, rows, purse, auction_sales.fresh_buys(drafts, days, s))
+        for s, rows in days.items()
     }
-    every = [s for v in sales.values() for s in v]
-    said = {s: {r["pid"]: r["exp_price"] for r in rows} for s, rows in before.items()}
-    model = auction_going.learn([*every, *opening])
+    model = auction_going.learn(base.sales(drafts, purse=purse))
+    said = {s: {r["pid"]: r["exp_price"] for r in rows} for s, rows in days.items()}
     return {
         "model": model,
-        "fresh": auction_sales.fresh_buys(drafts, before),
-        "timing": auction_going.timing(every, model),
-        "tested": auction_going.tested(sales, said, opening),
+        "fresh": auction_sales.fresh_buys(drafts, days),
+        "timing": auction_going.timing([s for v in sales.values() for s in v], model),
+        "tested": auction_going.tested(sales, {s: base.sales(drafts, s, purse) for s in days}, said),
     }
 
 
@@ -209,7 +206,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         return None
     drafts, teams, rows, size = given.drafts, given.teams, base.rows, base.size
     names = {pid: p["name"] for pid, p in given.projected.items()}
-    learned = going(drafts, base.before, budget, base.opening)
+    learned = going(base, drafts, budget)
     grades = _warned(auction_grades.graded(rows, base.histories, idle), base, given)
     ladders, coloured = auction_base.bands(base, drafts)
     upcoming = season_name.after(given.season)

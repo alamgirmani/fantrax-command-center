@@ -47,7 +47,7 @@ GROUPS: Final[dict[str, tuple[str, Callable[[Row], bool]]]] = {
 
 
 def _seasons(given: Given) -> dict[str, Played]:
-    return {p.season: p for p in (*([given.prelude] if given.prelude else []), *given.lines)}
+    return {p.season: p for p in (*given.earlier[-1:], *given.lines)}
 
 
 def _week(played: Played | None, pid: str, free: float) -> tuple[float, float] | None:

@@ -169,9 +169,11 @@ def test_the_moment_is_learned_from_the_other_drafts():
 
     # a draft is tested by the others only
     sales = {"a": _sales([-0.3, -2.0, 0.3, 0.0]), "b": _sales([-0.3, -2.0, 0.3, 0.0], n=300)}
-    a, b = go.tested(sales, {k: {s["pid"]: 50.0 for s in v} for k, v in sales.items()})
+    a, b = go.tested(
+        sales, {"a": sales["b"], "b": sales["a"]}, {k: {s["pid"]: 50.0 for s in v} for k, v in sales.items()}
+    )
     assert (a["season"], b["n"]) == ("a", 300) and a["miss"] < a["old_miss"] and a["stars"][2] == 50.0
-    assert go.tested({"a": sales["a"]}, {}) == []
+    assert go.tested({"a": sales["a"]}, {"a": []}, {}) == []
     cheap = [{**s, "bid": 5.0} for s in sales["a"]]
     assert go._record("a", cheap, go.learn(cheap), dict.fromkeys(range(400), 1.0))["stars"] == [None, None, None]
 

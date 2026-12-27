@@ -60,7 +60,7 @@ def dearest(drafts: Sequence[Row]) -> dict[str, float]:
     return {pos: max(d["bid"] for d in drafts if d["pos"] == pos) for pos in {d["pos"] for d in drafts}}
 
 
-def _weights(known: Sequence[Known]) -> dict[str, float]:
+def weights(known: Sequence[Known]) -> dict[str, float]:
     """How much the room's side counts, learned from the drafts in `known`: in the place the `room` gives a player, what
     it would pay against his value, by the prices that were paid; and in his `fair` place, what the league had paid for
     him against his value, by the points he went on to give."""
@@ -79,20 +79,20 @@ def _weights(known: Sequence[Known]) -> dict[str, float]:
     }
 
 
-def _climbed(known: Known, weights: Mapping[str, float]) -> list[Row]:
+def _climbed(known: Known, sides: Mapping[str, float]) -> list[Row]:
     """The players with their prices from the ladder of the draft before: `fair`, the rung of the place his value and
     what the league has paid for him over the seasons give him together, and `rung`, that of the `place` the room gives
     him, where his going price starts. Nobody past the last place a draft sells is expected to go for more than the
     least, though the price fit, learned from players who were bought, would say so. Nor does anybody cost more than the
-    most his position has fetched. `weights` say how much the room's side counts in each (`_weights`)."""
+    most his position has fetched. `sides` says how much the room's side counts in each (`weights`)."""
     rows, value = known.rows, known.value
 
     def rungs(place: Mapping[str, int]) -> dict[str, float]:
         ladder = auction_going.rungs(place, known.curve)
         return {r["pid"]: min(ladder[r["pid"]], known.most.get(r["pos"], np.inf)) for r in rows}
 
-    fair = rungs(auction_going.blended(value, {p: known.paid.get(p, 0.0) for p in value}, weights["fair"]))
-    place = auction_going.blended(value, {r["pid"]: r["exp_price"] for r in rows}, weights["room"])
+    fair = rungs(auction_going.blended(value, {p: known.paid.get(p, 0.0) for p in value}, sides["fair"]))
+    place = auction_going.blended(value, {r["pid"]: r["exp_price"] for r in rows}, sides["room"])
     rung = rungs(place)
     price = {r["pid"]: r["exp_price"] if place[r["pid"]] <= known.sold else LEAST for r in rows}
     return [
@@ -201,33 +201,36 @@ def _seen_before(
     )
 
 
-def opened(given: Given, tests: Mapping[str, Row], ex: Sequence[Row], weights: Mapping[str, float]) -> list[Row]:
-    """The players of the first auction on file as they could have been placed before it, from the season before it (its
-    `prelude`). No auction came before to say how prices run, so the ladder of the one after stands in: they have been
-    alike from year to year. None without a prelude or an auction after."""
-    seasons = sorted({d["season"] for d in given.drafts})
-    first, before = given.lines[0], given.prelude
-    if before is None or len(seasons) < 2 or seasons[0] != first.season:
+def next_ladder(given: Given) -> Row | None:
+    """The ladder of the auction after the first one, which stands in for one before it: prices have run alike from year
+    to year."""
+    _, *later = sorted({d["season"] for d in given.drafts})
+    return auction_going.ladder([d["bid"] for d in auction_worth.drafted(given.drafts, later[0])]) if later else None
+
+
+def opened(given: Given, tests: Mapping[str, Row], ex: Sequence[Row], seen: Mapping[str, Known]) -> list[Row]:
+    """The players of the first auction on file as they could have been placed before it, from the seasons before it,
+    and learned from the later ones. None without a season before it or an auction after."""
+    curve, first = next_ladder(given), given.lines[0]
+    if not given.earlier or curve is None:
         return []
-    case = auction_cases.past_cases(given.drafts, [before, first], given.teams)
-    curve = auction_going.ladder([d["bid"] for d in given.drafts if d["season"] == seasons[1]])
-    points = {pid: (v["pos"], v["pts"]) for pid, v in before.players.items()}
-    then = replace(given, seasons={before.season: points, **given.seasons})
+    case = auction_cases.past_cases(given.drafts, [*given.earlier, first], given.teams)
+    points = {p.season: {pid: (v["pos"], v["pts"]) for pid, v in p.players.items()} for p in given.earlier}
+    then = replace(given, seasons={**points, **given.seasons})
     known = _seen_before(then, {**tests, **case}, ex, first.season, curve) if case else None
-    return _climbed(known, weights) if known else []
+    return _climbed(known, weights(list(seen.values()))) if known else []
 
 
 def before_each(
     given: Given, tests: Mapping[str, Row], ex: Sequence[Row], told: Callable[[str], Mapping[str, Row]]
-) -> tuple[dict[str, list[Row]], dict[str, float]]:
+) -> tuple[dict[str, list[Row]], dict[str, Known]]:
     """({season: the players of that draft on the ladder as they could have been placed before it, with the weights of
-    the other drafts}, the weights learned from them all). `told` is what else the room could go by before a season."""
+    the other drafts}, what could be known before each). `told` is what else the room could go by before a season."""
     seen = {s: d for s in tests if (d := _seen_before(given, tests, ex, s))}
     out = {}
     for s, known in seen.items():
-        weights = _weights([o for q, o in seen.items() if q != s])
-        out[s] = stepped(_climbed(known, weights), told(s))
-    return out, _weights(list(seen.values()))
+        out[s] = stepped(_climbed(known, weights([o for q, o in seen.items() if q != s])), told(s))
+    return out, seen
 
 
 def stepped(rows: Sequence[Row], known: Mapping[str, Row]) -> list[Row]:

@@ -25,6 +25,17 @@ season with a players file.
 - **The results file holds dates, clubs and scores.** The betting odds in the source are left out. Every total agrees with
   the goals conceded in Fantrax's exports, club by club where no keeper moved.
 
+## The first auction, as known on its day (changed in 0.12.0)
+The first auction stood beside the others by what its players went on to give, which nobody knew then, and so counted for a
+quarter. The league manager decided on 2026-12-27 that it is judged by the seasons before it and counts in full.
+- **It reads all four seasons on file before it** (`Given.earlier`, 2020-21 to 2023-24). Read with 2023-24 alone it told less.
+- **The later auctions keep the seasons they read.** Fed the older ones too they were priced worse ($18.77 a sale against $18.16 in the
+  study).
+- **An auction priced unseen gives it no price**: its ladder, club money and prices then come from the other one
+  (`auction_base.Base.first`), which itself was placed with the help of both, as the later auctions always were. A first study let some of that through and showed smaller misses.
+- **What it changed**, each auction priced unseen: $20.67, $18.86 and $16.32 a sale, from $22.22, $20.77 and $14.55. The last one is
+  told worse and the other two better: $18.61 on average, from $19.10.
+
 ## What was tried and left out
 - **The player forecast** reads no season it did not before. On this season's weeks the older ones changed nothing (24.01
   points off against 24.02), and steadier settings that do better from one season to the next did worse within one.
