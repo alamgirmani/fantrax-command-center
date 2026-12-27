@@ -14,6 +14,7 @@ from kbp import boards, season_name
 from kbp.analytics import (
     auction_base,
     auction_report,
+    auction_stages,
 )
 from kbp.analytics.auction_given import Given
 from kbp.analytics.season import Season
@@ -140,7 +141,7 @@ def report(
     base = auction_base.priced(given)
     if base is None:
         raise NotReadyError("nothing to price the auction on yet")
-    sales = picks(draft, info, season.league, players)
+    sales = auction_stages.phased(picks(draft, info, season.league, players), season.league.auction_budget)
     told = auction_report.full(base, given.drafts, sales, upcoming, season.league.auction_budget, names)
     if told is None:
         raise NotReadyError(f"the {upcoming} auction cannot be priced from what is on file")

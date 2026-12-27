@@ -28,18 +28,19 @@ NOW = """d => {
   sell();
   [drawSquads, drawTips, drawIdeas, drawGuide] = whole;
   const sale = STATE.log[0];
-  return {...told, room, doing: whereWeAre(), recorded: [sale.id, sale.winner, sale.price], known: !!v,
+  return {...told, room, doing: whereWeAre(), ahead: ahead(), recorded: [sale.id, sale.winner, sale.price], known: !!v,
     week: gives({id: d.pid}), miss: misses({id: d.pid})};
 }"""
 LIKELY = """() => { fresh(); const at = coming();
   return Object.fromEntries(free().filter(p => priced(p.id)).map(p => [p.id, likelyPrice(p, at[p.id])])); }"""
-IDEAS = """() => { draw(); const lists = [];
+IDEAS = """() => { draw(); const lists = {}; let name = '';
   for (const x of el('ideas').children) {
-    if (x.tagName === 'H3') lists.push([]);
+    if (x.tagName === 'H3') lists[name = x.textContent] = [];
     const b = x.querySelector('.put-up');
-    if (b) lists.at(-1).push({
-      spare: spare({v: priced(b.dataset.id), now: goingPrice(STATE.pool[b.dataset.id])}),
-      saved: goodTo(priced(b.dataset.id)) - goingPrice(STATE.pool[b.dataset.id], WAIT)});
+    if (!b) continue;
+    const p = STATE.pool[b.dataset.id], v = priced(p.id), start = bargainsStart(), now = goingPrice(p);
+    lists[name].push({id: p.id, now, spare: spare({v, now}), good: goodTo(v), most: most(USER),
+      then: start && namedAt(p, start), needed: missing(USER).includes(p.pos[0]), week: gives(p)});
   }
   return lists; }"""
 
@@ -57,6 +58,7 @@ def played(page_boards, lg):
         page = p.chromium.launch().new_page(viewport={"width": 1400, "height": 900})
         page.set_content(html)
         likely, ideas = page.evaluate(LIKELY), page.evaluate(IDEAS)
+        turns = page.evaluate("ahead()")
         # everybody at the position he was sold at: some have moved line since
         page.evaluate(
             "ps => ps.forEach(d => { if (STATE.pool[d.pid]) STATE.pool[d.pid].pos = d.pos; })",
@@ -67,6 +69,8 @@ def played(page_boards, lg):
           PLAN.going.top = top; return dear; }""")
         told, seen = [], []
         for d in picks:
+            if d["pick"] == SHOWN[-1]:
+                late = page.evaluate(IDEAS)
             if d["pick"] in SHOWN:  # the page as the manager sees it, with this player on the block
                 page.evaluate("id => { STATE.current = id; draw(); }", d["pid"])
                 seen.append(page.content())
@@ -84,7 +88,9 @@ def played(page_boards, lg):
         "told": told,
         "squads": squads,
         "likely": likely,
+        "ahead": turns,
         "ideas": ideas,
+        "ideas_late": late,
         "seen": seen,
         "capped": capped,
     }
@@ -103,7 +109,7 @@ def test_every_going_price_is_the_one_python_gives(played):
         assert m["pid"] == d["pid"] and t["better"] == m["better"], d["name"]
         assert t["anew"] == pytest.approx(m["room"]["anew"]["price"]), d["name"]
         assert t["gone"] == pytest.approx(m["room"]["gone"]), d["name"]
-        said = auction_going.price(model, m["rung"], m["stage"], m["better"], m["room"], m["chased"])
+        said = auction_going.price(model, m["rung"], m["stage"], m["better"], m["room"])
         assert t["going"] == pytest.approx(max(1, min(said, going["top"], t["rival"]))), (d["name"], d["pick"])
 
 
@@ -116,6 +122,17 @@ def test_the_page_says_what_the_room_is_doing_by_the_money_gone(played):
         said.append(next(s["name"] for s in stages if gone < s["until"]))
         assert f"The room is {said[-1]}</b>, {int(gone * 100 + 0.5)}% of its money gone" in t["doing"], d["name"]
     assert len(set(said)) == len(stages)
+
+
+def test_later_prices_are_told_for_the_turns_of_the_auction(played):
+    """Before the first sale, the picks by which past auctions had spent so much; they pass as the money goes."""
+    coach = played["coach"]
+    total = coach["total"]
+    gone = np.interp(np.arange(1, total + 1) / total, *coach["going"]["spent"])
+    turns = [int(np.argmax(gone >= s["until"])) + 1 for s in coach["stages"][:2]]
+    assert played["ahead"] == [["Splurge ends", turns[0]], ["Bargains start", turns[1]], ["Pick 120", 120]]
+    names = [[name for name, _ in t["ahead"]] for t in played["told"]]
+    assert ["Bargains start", "Pick 120"] in names and ["Pick 120"] in names and names[-1] == []
 
 
 def test_the_price_list_before_the_first_sale_is_the_one_of_the_auction_tab(played, page_boards):
@@ -134,7 +151,10 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
             continue
         bands = [tuple(b) for b in player["bands"]]
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
-        assert (t["worth"], t["past"]) == (auction_ladder.worth(bands), auction_ladder.past(bands, d["bid"])), d["name"]
+        assert (t["worth"], t["past"]) == (
+            auction_ladder.worth(bands, player["price"]),
+            auction_ladder.past(bands, d["bid"]),
+        ), d["name"]
         assert (t["week"], t["miss"]) == pytest.approx((player["week"], player["miss"]))
 
 
@@ -188,11 +208,18 @@ def test_who_will_bid_is_what_python_learned_from_past_sales(played, lg):
 
 
 def test_the_coach_names_players_for_what_they_are_good_for(played):
-    ours, theirs, later = played["ideas"]
+    start, late = played["ideas"], played["ideas_late"]
+    ours, theirs, later = (start[k] for k in ("Name for you", "Name against them", "Too dear now, good later"))
     assert min(len(ours), len(theirs), len(later)) > 0
-    assert all(i["spare"] >= 0 for i in ours)  # for you: worth at least what he goes for
+    assert all(i["spare"] >= 0 and i["now"] <= i["most"] for i in ours + late["Name for you"])
     assert all(i["spare"] < 0 for i in theirs)  # against them: they would pay too much
-    assert all(i["saved"] > 0 for i in later)  # cheaper by waiting, and worth having
+    assert all(
+        i["spare"] < 0 and round(i["then"]) <= i["good"] for i in later
+    )  # too dear now, and not when bargains start
+    for told in (ours, late["Name for you"]):  # what you need first, then the most points
+        assert told == sorted(told, key=lambda i: (-i["needed"], -i["week"]))
+    assert later == sorted(later, key=lambda i: -i["week"])
+    assert late["Name for you"] and "Too dear now, good later" not in late  # the bargains have started
 
 
 def test_the_simulator_follows_the_team_chosen_in_the_command_center(played, lg):

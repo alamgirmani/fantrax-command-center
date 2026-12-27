@@ -412,12 +412,3 @@ def load_season_clubs(code: str) -> dict[str, str]:
         return {}
     with open(path, encoding="utf-8") as f:
         return {r["Player"]: r["Team"] for r in csv.DictReader(f)}
-
-
-def load_season_fpts(code: str) -> dict[str, float] | None:
-    """{pid: final season points} for a past season (`2425`, `2526`), or None without its players file."""
-    path = REFERENCE / f"players_{code}.csv"
-    if not path.exists():
-        return None
-    with open(path, encoding="utf-8") as f:
-        return {r["PlayerID"]: to_float(r.get("FPts"), 0.0) for r in csv.DictReader(f)}

@@ -4,7 +4,7 @@
   const NUMBER = /^[#$<>~+-]*\$?(\d[\d,]*(\.\d+)?|\.\d+)/;
   function value(cell) {
     const t = (cell ? cell.textContent : '').trim().replace(/[\u2212\u2013]/g, '-');
-    if (!t || /^([-\u2014\u00b7]+|good at any price|at your risk at any price)(,|$)/i.test(t)) return null;
+    if (!t || /^([-\u2014\u00b7]+|at your risk at any price)(,|$)/i.test(t)) return null;
     const n = t.match(NUMBER);
     return n ? parseFloat(n[1].replace(/,/g, '')) * (/^[#$<>~+]*-/.test(t) ? -1 : 1) : t.toLowerCase();
   }

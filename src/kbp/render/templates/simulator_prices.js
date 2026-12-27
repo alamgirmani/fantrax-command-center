@@ -15,12 +15,17 @@ function rungs(pos) {
 }
 
 // How far into an auction players as dear as this have been named, as auction_going.latest has it.
+const asked = new Map(); // it is asked for every player at every sale, and never changes
 const latest = rung => {
+  if (!asked.has(rung)) asked.set(rung, latestNamed(rung));
+  return asked.get(rung);
+};
+function latestNamed(rung) {
   if (!PLAN.going) return 1;
   const all = PLAN.going.named_at;
   const dear = all.filter(([r]) => r >= rung);
   return all.length ? Math.max(...(dear.length ? dear : all.slice(0, 1)).map(([, stage]) => stage)) : 1;
-};
+}
 const tier = value => PLAN.tiers.filter(t => value > t).length;
 
 // What he should fetch `later` picks from now: his rung on the price ladder, how far in, and how many better are left.
@@ -41,11 +46,6 @@ function anew(rung) {
     price: 1 + (Math.max(sum(MANAGERS.map(money)) - seats - kept, 1) * rung) / dear,
     rank: 1 + board.all.filter(r => r > rung).length,
   };
-}
-// Whoever missed out on a star of his position still wants one, so the next is chased (auction_going._chase).
-function chased(p) {
-  const gone = STATE.log.find(s => s.pos[0] === p.pos[0]);
-  return gone && gone.price >= PLAN.going.star ? PLAN.going.chase : 1;
 }
 // A value between the points it is known at, and the nearest one's beyond them.
 function along(at, known, x) {
@@ -71,7 +71,7 @@ function goingPrice(p, later = 0, better = null) {
   if (better === null) better = betters(p);
   const stage = Math.min(1, (picks() + 1 + later) / PLAN.total, latest(v.rung));
   const moved = v.rung ** (1 + lead) * Math.exp(base + late * stage + ahead * Math.log1p(better));
-  const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]) * (later ? 1 : chased(p));
+  const now = Math.min(moved, v.rung + PLAN.going.caps[tier(v.rung)]);
   // Whoever can no longer pay is one bidder fewer, and the price falls with each, as auction_going.price has it.
   const said = Math.max(1, now);
   const still = MANAGERS.filter(m => most(m) >= said).length;
@@ -94,11 +94,16 @@ const between = price => {
 
 // The share of a player's betters still to come at a stage of the auction, as past ones ran.
 const still = stage => along(PLAN.going.parts, PLAN.going.still, stage);
+// How far in he comes up when `turn` others are named first, but never later than anybody as dear has been.
+const turnStage = (p, turn) =>
+  Math.min((picks() + 1 + turn) / PLAN.total, Math.max((picks() + 1) / PLAN.total, latest(priced(p.id).rung)));
+// The phase the room should be in then.
+const comesUp = (p, turn) => (PLAN.going ? phaseAt(goneBy(turnStage(p, turn))).key : null);
 // What he should go for when he is likely to be named: the highest on the ladder come first, `turn` of them before him.
 function likelyPrice(p, turn) {
   if (!PLAN.going) return goingPrice(p);
   const now = (picks() + 1) / PLAN.total;
-  const then = Math.min((picks() + 1 + turn) / PLAN.total, Math.max(now, latest(priced(p.id).rung)));
+  const then = turnStage(p, turn);
   return goingPrice(p, turn, betters(p) * Math.min(1, still(then) / still(now)));
 }
 
@@ -137,3 +142,27 @@ function coming() {
   }
   return Object.fromEntries(list.map((p, i) => [p.id, turn(i, (low + high) / 2)]));
 }
+
+// The first pick by which so much of the room's money is gone, going from here as in past auctions; null once it is.
+function pickAt(share) {
+  if (gone() >= share) return null;
+  for (let n = picks() + 1; n <= PLAN.total; n++) {
+    if (goneBy(n / PLAN.total) >= share) return n;
+  }
+  return null;
+}
+// The phase the room is in with so much of its money gone, as auction_stages.phase has it, and as a small word beside a
+// price.
+const phaseAt = share => PLAN.stages.find(s => share < s.until) || PLAN.stages.at(-1);
+const doing = key => {
+  const s = PLAN.stages.find(s => s.key === key);
+  return s ? ` <span class="room-phase">${s.tag}</span>` : '';
+};
+const bargainsStart = () => pickAt(PLAN.stages[1].until);
+// The moments still to come that later prices are told for: [what happens, the pick to expect it at].
+const ahead = () =>
+  [
+    ['Splurge ends', pickAt(PLAN.stages[0].until)],
+    ['Bargains start', bargainsStart()],
+    [`Pick ${PLAN.late}`, PLAN.late > picks() ? PLAN.late : null],
+  ].filter(([, pick]) => pick);

@@ -56,11 +56,7 @@ STEPS: Final = 30
 LEAST: Final = 30  # sales it takes to tell what a bidder fewer does
 SEED: Final = 3
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
-STAR: Final = 150  # a sale at or over this takes a star of his position off the board
 SPENT: Final = 20  # parts of an auction that `_spent` follows the money over
-SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
-STAGES: Final = (0, 1 / 12, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 1.01)
-GONE: Final = (0, 2, 5, 8, 1000)  # stars of a position already sold, grouped from each of these up
 
 
 def ladder(bids: Sequence[float]) -> Row | None:
@@ -171,11 +167,10 @@ def moments(
     fresh: tuple[float, float] = (0.0, 0.0),
 ) -> list[Row]:
     """Every sale of a past draft as it stood when he was named: how far in (`stage`, 0 to 1), how many `better`
-    players of his kind were still to come and how many of its stars had `gone`, whether the last one of his position
-    was a star (`chased`), his place and rung, and the price; with the `purse` everybody started with, also how the
-    `room` stood (`_Room.now`), `fresh` as in `anew`."""
+    players of his kind were still to come, his place and rung, and the price;
+    with the `purse` everybody started with, also how the `room` stood (`_Room.now`), `fresh` as in `anew`."""
     at = {**pos, **{d["pid"]: d["pos"] for d in picks}}
-    left, out, gone, went = dict(rung), [], dict.fromkeys("GDMF", 0), dict.fromkeys("GDMF", 0.0)
+    left, out = dict(rung), []
     over = above((p, at[p], r) for p, r in rung.items())
     room = _Room(picks, purse, fresh) if purse else None
     for n, d in enumerate(sorted(picks, key=lambda d: d["pick"]), 1):
@@ -190,16 +185,12 @@ def moments(
                     "stage": n / len(picks),
                     "better": ahead,
                     "above": over[d["pid"]],
-                    "gone": gone[d["pos"]],
                     "place": place[d["pid"]],
                     "rung": own,
                     "bid": d["bid"],
                     "room": stands,
-                    "chased": went[d["pos"]] >= STAR,
                 }
             )
-        gone[d["pos"]] += d["bid"] >= STAR
-        went[d["pos"]] = d["bid"]
         if room:
             room.sell(d, own is not None)
     return out
@@ -259,7 +250,7 @@ def _moment(sales: Sequence[Row]) -> Row:
     taken (`caps`)."""
     rung, bid = (np.array([s[k] for s in sales], float) for k in ("rung", "bid"))
     x = np.array([[*_effects(s["stage"], s["better"])[1:], np.log(s["rung"])] for s in sales])
-    middle, scale, held = auction_paid.fit(x, bid, np.log(rung), HOLD, auction_paid.says(sales))
+    middle, scale, held = auction_paid.fit(x, bid, np.log(rung), HOLD)
     slope = held[1:] / scale
     beta = [float(held[0] - slope @ middle), *slope.tolist()]
     said = np.exp(beta[0] + x @ slope + np.log(rung))
@@ -311,24 +302,6 @@ def _crowd(sales: Sequence[Row]) -> float:
     return float(optimize.minimize_scalar(off, bounds=(0, 4), method="bounded").x)
 
 
-def _chase(told: Sequence[tuple[Row, float]]) -> float:
-    """What the next player of a position fetches after a star of it has gone, as a share of what is said: whoever
-    missed out still wants one. Small (5 to 12%), and mostly the opening's frenzy at first sight, but there in all three
-    auctions."""
-    say, paid, said = (
-        auction_paid.says([s for s, _ in told]),
-        *(np.array(x, float) for x in zip(*((s["bid"], p) for s, p in told), strict=True)),
-    )
-    after = np.array([bool(s.get("chased")) for s, _ in told])
-    if after.sum() < NEAR or not (~after).any():
-        return 1.0
-
-    def ratio(k: np.ndarray) -> float:
-        return float((paid * say)[k].sum() / (said * say)[k].sum())
-
-    return ratio(after) / ratio(~after)
-
-
 def _phases(told: Sequence[tuple[Row, float]]) -> list[list[float]]:
     """How far prices land from what is said, by the part of the auction (WHEN): [its end, the share of the price a
     quarter of the sales came under, the share a quarter came over]. The opening is a frenzy, but a predictable one; in
@@ -361,23 +334,21 @@ def learn(sales: Sequence[Row]) -> Row:
     return {
         **_moment(sales),
         "crowd": _crowd(sales),
-        "chase": _chase(told),
         "phases": _phases(told),
         "spent": _spent(sales),
     }
 
 
-def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None, chased: bool = False) -> float:
+def price(model: Row, rung: float, stage: float, ahead: float, room: Row | None = None) -> float:
     """The going price of a player on `rung` named at `stage` of the auction with `ahead` better ones still to come,
     and, knowing how the `room` stands (`_Room.now`), with as many managers in it as can still pay. For the best STARS
     left the price of an auction started anew counts for ANEW of it, and for less the further down he is, until
-    RESTART of the money is gone: nobody saves before that. `chased` is whether the last one of his position was
-    a star (`_chase`)."""
+    RESTART of the money is gone: nobody saves before that."""
     *moment, lead = model["beta"]
     moved = rung ** (1 + lead) * float(
         np.exp(_effects(min(stage, latest(model["named_at"], rung)), ahead) @ np.array(moment))
     )
-    said = max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]) * (model["chase"] if chased else 1.0))
+    said = max(1.0, min(moved, rung + model["caps"][tier(rung, model["tiers"])]))
     if room is None:
         return said
     seen, started = max(1.0, said * _still_in(room["purses"], said) ** model["crowd"]), room["anew"]
@@ -423,57 +394,15 @@ def surprise(rng: np.random.Generator, model: Row, rung: float) -> float:
 
 
 def _said(model: Row, sales: Sequence[Row]) -> np.ndarray:
-    return np.array(
-        [price(model, s["rung"], s["stage"], s["better"], s.get("room"), bool(s.get("chased"))) for s in sales]
-    )
+    return np.array([price(model, s["rung"], s["stage"], s["better"], s.get("room")) for s in sales])
 
 
-def _groups(sales: Sequence[Row], key: str, edges: Sequence[float], model: Row) -> list[Row]:
-    """The sales whose `key` falls from each edge up to the next, what they cost and what the model says."""
+def tested(sales: Mapping[str, Sequence[Row]], others: Mapping[str, Sequence[Row]]) -> list[Row]:
+    """Each past draft priced as it went, by a model learned on the sales of the `others` only: [{season, n, miss}], how
+    far a sale is missed by on average."""
     out = []
-    for a, b in pairwise(edges):
-        g = [s for s in sales if a <= s[key] < b]
-        if g:
-            out.append(
-                {
-                    "from": a,
-                    "to": b,
-                    "n": len(g),
-                    "rung": float(np.mean([s["rung"] for s in g])),
-                    "said": float(_said(model, g).mean()),
-                    "paid": float(np.mean([s["bid"] for s in g])),
-                }
-            )
+    for season, mine in sales.items():
+        if others[season]:
+            off = _said(learn(others[season]), mine) - np.array([s["bid"] for s in mine])
+            out.append({"season": season, "n": len(mine), "miss": float(np.abs(off).mean())})
     return out
-
-
-def timing(sales: Sequence[Row], model: Row) -> dict[str, list[Row]]:
-    """What the moment did to the players on a rung of SHOWN or more: by how far in they were named, and, for
-    midfielders and forwards, by how many stars of their position had gone. Each group's average rung, the price the
-    model says and the price paid."""
-    dear = [s for s in sales if s["rung"] >= SHOWN]
-    line = [s for s in dear if s["pos"] in ("M", "F")]
-    return {"stages": _groups(dear, "stage", STAGES, model), "gone": _groups(line, "gone", GONE, model)}
-
-
-def _record(season: str, mine: Sequence[Row], model: Row, before: Mapping[str, float]) -> Row:
-    paid, said = np.array([s["bid"] for s in mine]), _said(model, mine)
-    old, star = np.array([before[s["pid"]] for s in mine]), paid >= STAR
-    stars = [float(x[star].mean()) if star.any() else None for x in (paid, said, old)]
-    return {
-        "season": season,
-        "n": len(mine),
-        "miss": float(np.abs(said - paid).mean()),
-        "old_miss": float(np.abs(old - paid).mean()),
-        "stars": stars,
-    }
-
-
-def tested(
-    sales: Mapping[str, Sequence[Row]], before: Mapping[str, Mapping[str, float]], opening: Sequence[Row] = ()
-) -> list[Row]:
-    """Each past draft priced as it went, by a model learned on the others only, against the price expected `before`
-    it: the average miss of both, and what was paid for the stars against what each said. `opening` are the sales of the
-    first auction, which has nothing before it to be tested on."""
-    others = {k: [s for q, v in sales.items() if q != k for s in v] for k in sales}
-    return [_record(k, mine, learn([*others[k], *opening]), before[k]) for k, mine in sales.items() if others[k]]

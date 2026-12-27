@@ -1,11 +1,13 @@
 """The simulated auction: the room (kbp.analytics.auction_room), the board
 and its card (kbp.analytics.auction_sim)."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
 from kbp import boards
-from kbp.analytics import auction_base, history_science
+from kbp.analytics import auction_base, auction_going, history_science
 from kbp.analytics import auction_room as room
 from kbp.analytics import auction_sim as sim
 from kbp.analytics.auction_given import Given
@@ -114,7 +116,7 @@ def world():
         "players": players,
         "table": table,
         "beta": beta,
-        "market": sim._market(before, CLUBBED, 1000),
+        "market": room.surprises(before, CLUBBED, auction_going.learn(_priced().sales(CLUBBED, purse=1000))),
     }
 
 
@@ -135,7 +137,7 @@ def test_an_auction_keeps_the_real_rules(world):
     # no prices or no past draft means no board
     assert sim.board(None, world["before"], CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
     assert sim.board(_priced(), {}, CLUBBED, CLAIMS, AVERAGES, "x", 1000) is None
-    assert sim._checked({"2026-27": []}, CLUBBED, CLAIMS, SIZE, 1000, ()) is None
+    assert sim._checked(replace(_priced(), before={"2026-27": []}), CLUBBED, CLAIMS, 1000) is None
 
 
 # ---- the board and its card -------------------------------------------------------------------------------------

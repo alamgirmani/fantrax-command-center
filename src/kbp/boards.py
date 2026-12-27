@@ -5,7 +5,7 @@ from those files, so tests check the numbers without parsing HTML and no page re
 
 import json
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -22,6 +22,8 @@ from kbp.analytics import (
     auction_report,
     auction_sim,
     auction_split,
+    auction_stages,
+    auction_type,
     auction_why,
     before_lock,
     behaviour_board,
@@ -128,9 +130,14 @@ def _player_history(s: Season) -> Row | None:
     return player_history.board(past, SEASON, lines(weeks[-1]), (half, len(weeks), lines(weeks[half - 1])), s.held)
 
 
+def _drafts(s: Season) -> list[Row]:
+    """Every sale of every auction, with the phase the room was in."""
+    return auction_stages.with_phase(loaders.load_drafts(s.league), s.league.auction_budget)
+
+
 def auction_inputs(s: Season) -> Given:
     """What the auction boards price next season from: the drafts, each season's points and the live projection."""
-    current, drafts = projection.current_lines(s.state, s.league.departed), loaders.load_drafts(s.league)
+    current, drafts = projection.current_lines(s.state, s.league.departed), _drafts(s)
     past = loaders.past_seasons().items()
     seasons = {season: pts for season, code in past if (pts := loaders.load_season_players(code))}
     seasons[history_science.CURRENT] = {pid: (r["pos"], r["pts"]) for pid, r in current.items()}
@@ -146,9 +153,9 @@ def auction_inputs(s: Season) -> Given:
         season=history_science.CURRENT,
         teams=len(s.league.managers),
         clubs=clubs,
-        prelude=_before_the_first(drafts),
         luck=_lucky(s),
         records=_records(s, current),
+        defends=_defends(s),
     )
 
 
@@ -157,6 +164,13 @@ def _records(s: Season, current: Mapping[str, Row]) -> list[Played]:
     past = [(k, loaders.load_season_everybody(code)) for k, code in loaders.stat_seasons().items()]
     finished = [Played(k, lines, projection.PAST_WEEKS) for k, lines in past if lines]
     return [*finished, Played(history_science.CURRENT, current, len(s.state["player_weeks"]))]
+
+
+def _defends(s: Season) -> dict[str, float]:
+    """{pid: the share of his points this season that came from defending} (kbp.analytics.auction_type)."""
+    weeks = s.state["player_weeks"]
+    lines = stat_signals.snapshot(weeks[-1]["stats"]) if weeks else {}
+    return auction_type.defending(lines, loaders.load_scoring_rules())
 
 
 def _lucky(s: Season) -> dict[str, dict[str, float]]:
@@ -171,19 +185,11 @@ def _lucky(s: Season) -> dict[str, dict[str, float]]:
     }
 
 
-def _before_the_first(drafts: Sequence[Row]) -> Played | None:
-    """The season before the first auction on file, which that auction's players are judged by. Nothing about auctions
-    looks further back (docs/adr/0019)."""
-    first = season_name.before(min((d["season"] for d in drafts), default=SEASON))
-    lines = loaders.load_season_lines(season_name.code(first))
-    return Played(first, lines, projection.PAST_WEEKS) if lines else None
-
-
 def _auction_habits(s: Season) -> Row | None:
     """What each manager does from auction to auction (kbp.analytics.auction_habits)."""
     names = {pid: n for code in loaders.past_seasons().values() for pid, n in loaders.load_season_names(code).items()}
     now = {pid: r["name"] for pid, r in projection.current_lines(s.state).items()}
-    return auction_habits.board(loaders.load_drafts(s.league), {**names, **now})
+    return auction_habits.board(_drafts(s), {**names, **now})
 
 
 def _kept_owners(s: Season) -> dict[str, dict[str, str]]:
@@ -253,8 +259,8 @@ def _auction_split(s: Season) -> Row | None:
 def _auction_why(s: Season) -> Row | None:
     """Each auction against the season before it, and what the room has overpaid for (kbp.analytics.auction_why)."""
     given = auction_inputs(s)
-    lines = [*([given.prelude] if given.prelude else []), *given.lines]
-    told = auction_why.board(given.drafts, lines, player_names(given))
+    lines = [*given.earlier[-1:], *given.lines]
+    told = auction_why.board(given.drafts, lines)
     return told and {**told, **auction_patterns.board(auction_base.priced(given), given)}
 
 

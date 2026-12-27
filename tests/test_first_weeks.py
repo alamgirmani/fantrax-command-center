@@ -56,7 +56,7 @@ def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
         titles[: titles.index("Four kinds of manager")]
         + titles[
             titles.index("The forecast table") : titles.index(
-                "Next season's prices — what they will cost and what they are good for"
+                "Next season's prices — what players will cost and what they are worth"
             )
         ]
     )

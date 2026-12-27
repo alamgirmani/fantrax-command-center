@@ -32,7 +32,7 @@ def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
     # the board says when the dearest came up
     ladders = auction_facts.ladders(DRAFTS)
     assert [r["season"] for r in ladders] == list(SEASONS) and all(len(r["bids"]) == TEAMS * SIZE for r in ladders)
-    assert all(1 <= r["named"] <= TEAMS * SIZE and 0 <= r["cheap"] <= TEAMS * SIZE for r in ladders)
+    assert all(1 <= r["named"] <= TEAMS * SIZE for r in ladders)
 
 
 def test_the_moment_is_learned_from_the_other_drafts():
@@ -45,7 +45,7 @@ def test_the_moment_is_learned_from_the_other_drafts():
     pos = {"a": "F", "b": "M", "star": "F", "d": "D", "back": "D"}
     a, b, d = go.moments(picks, dict.fromkeys(rung, 1), rung, pos)
     assert (a["better"], b["better"], d["better"]) == (1, 1, 1)  # the star never came; for d only the other defender
-    assert (a["stage"], a["gone"], b["gone"]) == (0.25, 0, 0) and (d["stage"], d["bid"]) == (0.75, 30)
+    assert a["stage"] == 0.25 and (d["stage"], d["bid"]) == (0.75, 30)
 
     # each sale takes a bidder's money, and a price falls with every manager who can no longer pay it
     two = [{**p, "manager": m} for p, m in zip(picks[:3], "xyx", strict=True)]
@@ -135,24 +135,6 @@ def test_the_moment_is_learned_from_the_other_drafts():
         "d": 2,
     }
 
-    # whoever missed out on a star pays more for the next of his position
-    dear = [
-        {**p, "bid": b}
-        for p, b in zip([pid("a", "F", 0, 1), pid("b", "F", 0, 2), pid("d", "D", 0, 3)], (200, 90, 30), strict=True)
-    ]
-    assert [s["chased"] for s in go.moments(dear, dict.fromkeys(rung, 1), rung, {**pos, "b": "F"})] == [
-        False,
-        True,
-        False,
-    ]
-    after = [
-        {**s, "chased": k % 4 == 0, "bid": s["bid"] * (1.2 if k % 4 == 0 else 1)}
-        for k, s in enumerate(_sales([-0.3, -2.0, 0.3, 0.0]))
-    ]
-    model = go.learn(after)
-    assert model["chase"] == pytest.approx(1.2, abs=0.05) and go.learn(after[:20])["chase"] == 1.0
-    assert go.price(model, 30, 0.3, 2, None, True) == pytest.approx(go.price(model, 30, 0.3, 2) * model["chase"])
-
     # the list costs what the room spends: the dearest come first, the rest later than their place
     place, cost = {f"p{k}": k / 50 for k in range(1, 61)}, lambda at: sum(100 * (1.2 - a) for a in at.values())
     at = go.coming(place, cost, 3000.0)
@@ -169,18 +151,9 @@ def test_the_moment_is_learned_from_the_other_drafts():
 
     # a draft is tested by the others only
     sales = {"a": _sales([-0.3, -2.0, 0.3, 0.0]), "b": _sales([-0.3, -2.0, 0.3, 0.0], n=300)}
-    a, b = go.tested(sales, {k: {s["pid"]: 50.0 for s in v} for k, v in sales.items()})
-    assert (a["season"], b["n"]) == ("a", 300) and a["miss"] < a["old_miss"] and a["stars"][2] == 50.0
-    assert go.tested({"a": sales["a"]}, {}) == []
-    cheap = [{**s, "bid": 5.0} for s in sales["a"]]
-    assert go._record("a", cheap, go.learn(cheap), dict.fromkeys(range(400), 1.0))["stars"] == [None, None, None]
-
-    # the groups of the tables hold every dear sale
-    sales = [{**s, "gone": k % 10} for k, s in enumerate(_sales([-0.3, -2.0, 0.3, 0.0]))]
-    t = go.timing(sales, go.learn(sales))
-    dear = sum(s["rung"] >= go.SHOWN for s in sales)
-    assert sum(g["n"] for g in t["stages"]) == sum(g["n"] for g in t["gone"]) == dear
-    assert t["stages"][0]["paid"] > t["stages"][-1]["paid"]
+    a, b = go.tested(sales, {"a": sales["b"], "b": sales["a"]})
+    assert (a["season"], b["n"]) == ("a", 300) and a["miss"] < 5.0
+    assert go.tested({"a": sales["a"]}, {"a": []}) == []
 
 
 def _sales(beta, n=400, noise=0.0):
@@ -197,7 +170,6 @@ def _sales(beta, n=400, noise=0.0):
                 "stage": stage,
                 "better": ahead,
                 "above": 2 * ahead,
-                "gone": 0,
                 "place": 1,
                 "rung": rung,
                 "bid": bid,

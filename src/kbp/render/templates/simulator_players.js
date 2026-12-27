@@ -1,4 +1,4 @@
-// What a player is good for at a price, who else wants him, and what a squad is worth (kbp.analytics.auction_ladder,
+// What a player is worth at a price, who else wants him, and what a squad is worth (kbp.analytics.auction_ladder,
 // auction_room and auction_report).
 
 // Who will bid against you: each rival's pull towards the player and what they have left, as past sales weigh them.
@@ -44,23 +44,34 @@ function ladder(v, price) {
 // The most he is worth, 0 for a player at your risk at any price, and that in words, as auction_ladder has them.
 const goodTo = v =>
   Math.max(0, ...v.bands.filter(([key]) => ['steal', 'right'].includes(key)).map(([, upTo]) => upTo || 0));
+const worthOf = v => Math.floor(v.price);
 const anyPrice = v => v.bands.at(-1)[0] === 'right';
 function worth(v) {
   if (!v) return 'no record of him';
-  if (anyPrice(v)) return 'good at any price';
-  return goodTo(v) ? `good up to ${usd(goodTo(v))}` : 'at your risk at any price';
+  if (anyPrice(v)) return `good at any price, worth ${usd(worthOf(v))}`;
+  return goodTo(v) ? `worth ${usd(goodTo(v))}` : 'at your risk at any price';
 }
 // How far a price is past that: nothing for an epic player, or for one without a record.
 const pastLimit = (v, price) => (v && !anyPrice(v) ? Math.max(price - Math.max(goodTo(v), 1), 0) : 0);
-// Where he belongs in the auction (kbp.analytics.auction_phase).
-const phaseOf = v => `<span class="phase phase-${v.phase}">${PLAN.phases[v.phase]}</span>`;
+// What to be careful about at a price: a thin record matters when he costs more than he is worth.
+const careful = (v, price) => [...v.avoid, ...(v.weak && pastLimit(v, price) > 0 ? [v.weak] : [])];
+// Whoever has gone without a game for weeks; the files do not say why.
+const outNow = v => only(v.out, `no game for ${v.out} gameweeks`);
+// What kind of player his record makes him (kbp.analytics.auction_type); without one, unknown.
+const typeOf = v => {
+  const type = v ? v.type : 'unknown';
+  return `<span class="type type-${type}" title="${text(PLAN.type_says[type])}">${PLAN.types[type]}</span>`;
+};
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;
 // What he went for in each past auction, the latest first; told of everybody ever bought, a colour or not.
 function went(id) {
   const buys = PLAN.bought[id];
   if (!buys) return '';
-  const seasons = buys.map(x => `${x.season} ${usd(x.bid)}`).join(', ');
-  return `<span class="went" title="${seasons}">${buys.map(x => usd(x.bid)).join(', ')}</span>`;
+  const when = x => {
+    const s = PLAN.stages.find(s => s.key === x.phase);
+    return x.season + only(s, `, the room ${s && s.name}`);
+  };
+  return `<span class="went">${buys.map(x => `<span title="${when(x)}">${usd(x.bid)}</span>`).join(', ')}</span>`;
 }
 // What he gave a week in each season, the latest first, and where that puts him in his career.
 function seasonsOf(v) {
@@ -106,7 +117,7 @@ function side(rows) {
   return chosen;
 }
 const eleven = rows => sum(side(rows).map(s => gives(s)));
-// What a set of sales cost against what such players were going for at the time, and against what they are good for.
+// What a set of sales cost against what such players cost at the time, and against their worth.
 function paying(sales) {
   const told = sales.filter(s => 'going' in s);
   const past = told.map(s => pastLimit(priced(s.id), s.price)).filter(x => x > 0);

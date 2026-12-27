@@ -190,7 +190,6 @@ UNIQUE_CARD_TITLES = [
     "What each player lives off, and where he struggles",
     "Wire board &mdash; best unowned players by expected points",
     "Every player across every season",
-    "What the money has bought, player by player",
     # Managers
     "Four kinds of manager",
     "Manager report &mdash; results, drafts, waivers, lineups and habits",
@@ -200,7 +199,7 @@ UNIQUE_CARD_TITLES = [
     "What if a club finishes its chances better?",
     "The next round, game by game",
     # Auction
-    "Next season's prices &mdash; what they will cost and what they are good for",
+    "Next season's prices &mdash; what players will cost and what they are worth",
     "How the price falls &mdash; what the money bought in points",
     "Where the points are, and where the money goes",
     "Why players cost what they did",

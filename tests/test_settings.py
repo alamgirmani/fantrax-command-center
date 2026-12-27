@@ -8,22 +8,19 @@ import pytest
 
 from kbp.analytics import (
     auction_curves,
-    auction_facts,
     auction_going,
     auction_grades,
     auction_habits,
     auction_ladder,
     auction_market,
     auction_paid,
-    auction_patterns,
-    auction_phase,
     auction_room,
     auction_stages,
+    auction_type,
     auction_value,
     before_lock,
     behaviour_board,
     edge_edits,
-    efficiency,
     history_science,
     luck_tables,
     manager_report,
@@ -55,35 +52,32 @@ WORDS = {
 }
 SETTINGS = {  # row: the numbers of its Value column
     "1": [100 * s for s in auction_ladder.STEPS],
-    "2": [auction_phase.EPIC_POINTS, auction_phase.EPIC_SEASONS, auction_phase.EPIC_COST, auction_phase.EPIC_AUCTIONS],
-    "3": [auction_phase.KEEPS, auction_phase.LAST],
-    "4": [auction_phase.MIDDLE],
+    "2": [auction_type.EPIC_POINTS, auction_type.EPIC_SEASONS, auction_type.EPIC_COST, auction_type.EPIC_AUCTIONS],
+    "3": [auction_type.KEEPS, auction_type.LAST],
+    "4": [auction_type.STAR, auction_type.GOOD, auction_type.REGULAR],
+    "4c": [auction_type.ONCE, auction_type.ONCE_GAMES],
+    "4d": [100 * auction_type.PLAYS],
+    "4e": [auction_type.GONE],
+    "4f": [auction_type.DEFENDS],
+    "4g": [auction_type.KNOWN],
     "4a": [auction_value.STEADY],
     "4b": [auction_value.HOLD],
     "5": [auction_grades.STEADY],
     "6": [auction_grades.FAIR],
-    "7": [auction_grades.PROVES],
-    "8": [auction_curves.SHORT],
     "9": [auction_grades.FULL],
     "10": [auction_grades.SEASONS],
     "11": [auction_curves.STARTER],
-    "12": [auction_curves.CHEAP, auction_curves.DEAR],
     "13": [auction_curves.BIG],
-    "14": [auction_curves.JUMP],
     "15": [auction_grades.IDLE],
     "16": [auction_market.FLOP],
     "16a": [auction_grades.LOW],
-    "16b": [auction_patterns.DEAR, 100 * auction_patterns.HALF],
-    "16c": [round(100 * auction_patterns.POOR), auction_patterns.FEW],
-    "17": auction_facts.ZONES,
-    "18": draft_room.PICKS,
+    "18": [100 * auction_going.RESTART, 100 * auction_stages.CHOOSY, draft_room.LATE],
     "19": [auction_going.REACH],
     "20": [auction_going.HOLD],
     "20a": [auction_paid.HOLD],
     "20b": [100 * auction_going.ANEW],
     "20d": [100 * auction_going.RESTART],
     "20e": [100 * auction_stages.CHOOSY],
-    "20c": [auction_paid.OPENING],
     "21": [auction_room.CLAIM],
     "22": [auction_room.PICKS_PRIOR],
     "23": [auction_room.MONEY_PRIOR],
@@ -156,11 +150,11 @@ def test_the_code_has_the_approved_numbers():
 
 
 def test_every_place_a_setting_is_kept_twice_agrees():
-    assert manager_report.MIN_WEEKS == luck_tables.MIN_WEEKS and efficiency.BIG_BID == history_science.BIG_BID
+    assert manager_report.MIN_WEEKS == luck_tables.MIN_WEEKS
 
 
 def test_a_new_setting_is_checked_too():
     """Rows without a number of their own in the code: a rule, a shared constant or a table in config/league.yaml."""
-    by_rule = {"24", "26", "57", "60", "61", "N1", "N2", "N3"}
+    by_rule = {"20c", "24", "26", "57", "60", "61", "N1", "N2", "N3"}
     rows = {row for row in _approved() if re.fullmatch(r"N?\d+[a-z]?", row)}
     assert rows - set(SETTINGS) == by_rule

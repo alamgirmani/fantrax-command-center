@@ -27,28 +27,27 @@ def _draft():
 
 
 def test_each_auction_is_set_against_the_season_before_it():
-    b = auction_why.board(_draft(), _lines(), {"p0": "The Best"})
+    b = auction_why.board(_draft(), _lines())
     [a] = b["auctions"]
     assert (a["season"], a["by"], a["known"], a["new"], a["new_money"]) == ("2030-31", "2029-30", 20, 1, 30.0)
     assert a["points_told"] == pytest.approx(1.0) and a["price_told"] < 1 and b["better"] == 1
-    assert [r["name"] for r in a["missed"]][:2] == ["The Best", "Player 1"] and a["dear"][0]["name"] == "Player 19"
-    assert auction_why.board(_draft(), _lines()[1:], {}) is None  # no season before it
-    assert auction_why.board(_draft()[:5], _lines(), {}) is None  # too few to say anything
+    assert auction_why.board(_draft(), _lines()[1:]) is None  # no season before it
+    assert auction_why.board(_draft()[:5], _lines()) is None  # too few to say anything
 
 
-def test_the_card_names_whom_the_room_missed():
-    why = auction_why.board(_draft(), _lines(), {})
+def test_the_card_says_which_told_better():
+    why = auction_why.board(_draft(), _lines())
     page = ENV.get_template("auction_why.html.j2")
-    why = {**why, "groups": [], "moves": []}
+    why = {**why, "moves": []}
     html = page.render(why=why)
-    assert "last season&rsquo;s points told better than the price" in html and "Player 0" in html
+    assert "last season&rsquo;s points told better than the price" in html
     assert "in 0 of 1 auctions" in page.render(why={**why, "better": 0})
     assert "<h2>" not in page.render(why=None)
 
 
-def test_what_the_room_pays_reads_no_season_older_than_the_one_before_the_first(season, monkeypatch, tmp_path):
-    """Before 2024-25 the league held a draft (docs/adr/0019). Only what players are worth may look further back
-    (docs/adr/0022), and it is handed its seasons apart."""
+def test_the_later_auctions_and_the_projection_read_no_season_before_the_first(season, monkeypatch, tmp_path):
+    """Before 2024-25 the league held a draft (docs/adr/0019). Only what players are worth (docs/adr/0022) and the first
+    auction, which has nothing else before it, may look further back, and they are handed their seasons apart."""
     monkeypatch.setattr(boards, "_records", lambda *_: ())
     monkeypatch.setattr(boards, "_lucky", lambda _: {})
     first = min(d["season"] for d in loaders.load_drafts(season.league))
@@ -65,7 +64,7 @@ def test_what_the_room_pays_reads_no_season_older_than_the_one_before_the_first(
     for board in [n for n in BOARDS if n.startswith("auction_")] + ["projection"]:
         BOARDS[board].compute(season)
     assert opened["auction_prices"] and opened["auction_why"]
-    assert {b for b, seasons in opened.items() if min(seasons) < season_name.before(first)} == set()
+    assert {b for b, seasons in opened.items() if min(seasons) < first} == set()
     assert min(opened["projection"]) >= first  # and next season's points are told from the league's own seasons
     # an older season with stats and no players file is none of the league's own
     for f in ("players_2425.csv", "outfield_2223.csv", "outfield_2425.csv"):
@@ -80,5 +79,5 @@ def test_every_season_with_stats_is_there_for_the_other_tabs(tmp_path):
 
 
 def test_ten_buys_are_enough_to_say_how_prices_followed_points():
-    assert auction_why.board(_draft()[: auction_why.MIN_BUYS], _lines(), {})
-    assert auction_why.board(_draft()[: auction_why.MIN_BUYS - 1], _lines(), {}) is None
+    assert auction_why.board(_draft()[: auction_why.MIN_BUYS], _lines())
+    assert auction_why.board(_draft()[: auction_why.MIN_BUYS - 1], _lines()) is None

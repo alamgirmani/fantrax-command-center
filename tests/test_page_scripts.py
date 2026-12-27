@@ -312,7 +312,7 @@ def test_a_deadline_that_has_passed_says_so(page):
 def simulator(page_boards, lg):
     room = importlib.import_module("kbp.render.tabs.draft_room")
     coach = {
-        **room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"]),
+        **room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"], page_boards["player_forecast"]),
         "kept": page_boards["auction_kept"],
     }
     html = room.simulator(coach, room.pool(page_boards["projection"]["players"]), lg.managers)
@@ -513,14 +513,16 @@ def test_an_auction_without_a_model_of_the_rivals_or_the_newcomers_still_answers
     assert page.inner_text("#verdict") == ""
 
 
-def test_what_past_newcomers_did_is_told_at_the_price_typed(page, simulator):
+def test_players_without_a_record_are_told_as_one_group(page, simulator):
     page.set_content(simulator.html)
     _next(page, {**simulator.picks[0], "pid": "nobody", "name": "New Man"})
-    line = page.evaluate("PLAN.cheap")
-    for price, words in ((line, " or less beat their price"), (line + 1, f"new players over ${line}")):
-        page.fill("#price", str(price))
-        assert words.split()[0] in page.inner_text("#verdict") and f"At ${price}:" in page.inner_text("#verdict")
-        assert ("over" in page.inner_text("#verdict")) is (price > line)
+    new = page.evaluate("PLAN.unknown")
+    told = page.inner_text("#block")
+    assert f"{new['n']} players new to the league" in told
+    assert "Not bought before." in told
+    for price in ("5", "300"):  # whatever he costs
+        page.fill("#price", price)
+        assert page.inner_text("#verdict") == ""
 
 
 def test_long_names_are_cut_to_the_two_words_he_is_known_by(page, simulator):
@@ -558,27 +560,77 @@ def test_the_coach_tells_how_long_stars_have_lasted(page, simulator):
     assert page.evaluate("starsLeft()") is None
 
 
-def test_only_who_is_worth_it_and_gets_cheaper_is_worth_waiting_for(page, simulator):
+def test_his_own_record_is_what_the_files_say_and_no_more(page, simulator):
     page.set_content(simulator.html)
-    judged = """() => { board.at = -1; return Object.fromEntries(onOffer().map(x => [x.p.id,
-      [goingPrice(x.p), goingPrice(x.p, WAIT), goodTo(x.v), anyPrice(x.v)]])); }"""
+    steady, out = page.evaluate("""() => ['steady', 'out'].map(k => Object.keys(PLAN.players).find(id =>
+      STATE.pool[id] && PLAN.players[id][k] && PLAN.players[id].games.length === 3))""")
+    for pid, words in ((steady, "steady, his weeks lie close"), (out, "Out now: no game for")):
+        page.evaluate("id => putUp(id)", pid)
+        games = page.evaluate("id => PLAN.players[id].games.map(g => Math.round(g.share * 100) + '%').join(', ')", pid)
+        told = page.inner_text("#block")
+        assert f"His own record: played {games} of games" in told and words in told
+        assert "injur" not in told.lower()
 
-    def waits(row):
-        now, then, good, always = row
-        return not always and then < now and then < good
 
-    # two worth the wait, two never worth it and two who are good at any price, and nobody else left
+LISTED = """table => Object.fromEntries([...document.querySelectorAll(table)].flatMap(t => {
+  const heads = [...t.querySelectorAll('th')].map(h => (h.dataset.head || h.textContent).replace('#', '').trim());
+  const said = (c, head) => head === 'Ladder'
+    ? [...c.querySelectorAll('.step')].map(s => `${s.title} ${s.textContent}`).join(', ')
+    : c.textContent.replace(/\\s+/g, ' ').trim();
+  return [...t.querySelectorAll('tbody tr')].map(r =>
+    [r.dataset.id, Object.fromEntries(heads.map((h, i) => [h, said(r.cells[i], h)]))]);
+}))"""
+
+
+def test_both_tabs_show_the_same_cost_worth_ladder_and_names(page, simulator, page_boards, lg):
+    """Before the first sale. Everybody with a record is on both; the guide lists everybody else on the list too."""
+    page.set_content(tab("auction", page_boards, lg))
+    auction = page.evaluate(LISTED, "table.prices")
+    page.set_content(simulator.html)
+    guide = page.evaluate(LISTED, "#browseList table")
+    assert len(guide) == page.evaluate("POOL.length") and set(auction) == set(
+        page.evaluate("Object.keys(PLAN.players)")
+    )
+    both = auction.keys() & guide.keys()
+    assert len(both) > 0.95 * len(auction)
+    assert {guide[pid]["Type"] for pid in guide.keys() - auction.keys()} == {"Unknown"}
+    for pid in both:
+        ours, theirs = auction[pid], guide[pid]
+        assert ours["Type"] == theirs["Type"] and ours["Ladder"] == theirs["Ladder"], ours["Player"]
+        assert ours["Worth"].split()[0] == theirs["Worth"], ours["Player"]
+        (cost, *phase), (same, *then) = ours["Cost"].split(), theirs["Cost"].split()
+        assert abs(int(cost[1:]) - int(same[1:])) <= 1 and phase == then, ours["Player"]
+
+
+def test_nobody_is_good_to_name_now_and_good_later_too(page, simulator):
+    page.set_content(simulator.html)
+    judged = """() => { board.at = -1; const start = bargainsStart(); return Object.fromEntries(onOffer().map(x =>
+      [x.p.id, [x.now, namedAt(x.p, start), goodTo(x.v), anyPrice(x.v)]])); }"""
+
+    def good(row):
+        now, _, worth, always = row
+        return always or round(now) <= worth
+
+    def later(row):
+        _, then, worth, _ = row
+        return not good(row) and then is not None and round(then) <= worth
+
+    # two to buy now, two who come within their worth later, two never worth it, and nobody else left
     told = page.evaluate(judged)
-    kinds = (waits, lambda r: not r[3] and r[1] > r[2], lambda r: r[3])
+    kinds = (good, later, lambda r: not good(r) and not later(r))
     kept = [pid for kind in kinds for pid in [p for p, r in told.items() if kind(r)][:2]]
     assert len(kept) == 6
     page.evaluate("ids => { free().forEach(p => { p.sold = !ids.includes(p.id); }); draw(); }", kept)
-    lists = page.evaluate("""() => { const out = [];
+    lists = page.evaluate("""() => { const out = {}; let name = '';
       for (const x of el('ideas').children) {
-        if (x.tagName === 'H3') out.push([]);
-        else out.at(-1).push(...[...x.querySelectorAll('.put-up')].map(b => b.dataset.id));
+        if (x.tagName === 'H3') out[name = x.textContent] = [];
+        else out[name].push(...[...x.querySelectorAll('.put-up')].map(b => b.dataset.id));
       }
       return out; }""")
     left = page.evaluate(judged)
-    assert set(lists[2]) == {p for p, r in left.items() if waits(r)} and 0 < len(lists[2]) < 6
-    assert not set(lists[2]) & set(kept[4:])  # good at any price: nothing to wait for
+    ours, waiting = set(lists["Name for you"]), set(lists["Too dear now, good later"])
+    most = page.evaluate("most(USER)")
+    assert ours == {p for p, r in left.items() if good(r) and r[0] <= most} and not ours & waiting
+    assert waiting == {p for p, r in left.items() if later(r)}
+    page.evaluate("MANAGERS.forEach(m => { STATE.managers[m].money *= 0.15; }); draw()")  # the bargains have started
+    assert "Too dear now" not in page.inner_text("#ideas") and "Name for you" in page.inner_text("#ideas")

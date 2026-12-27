@@ -2,7 +2,6 @@
 
 import importlib
 
-import numpy as np
 import pytest
 
 from kbp.analytics import manager_report as mr
@@ -53,23 +52,7 @@ def test_a_lasting_record_is_kept_as_far_as_it_repeats():
     assert mr.lasting({"one": _season({"A": 1.0, "B": 2.0}), "two": _season({"A": 1.0, "B": 2.0})}) == {}
 
 
-def _picks(gain):
-    bids = [1, 5, 20, 80, 200] * 4
-    picks = [{"manager": "AB"[i % 2], "pid": str(i), "bid": float(b)} for i, b in enumerate(bids)]
-    return picks, {p["pid"]: 50 + 20 * np.log(p["bid"]) + (gain if p["manager"] == "A" else -gain) for p in picks}
-
-
-def test_drafts_sources_and_form_are_measured():
-    # draft value is points above the price
-    d = mr.draft_value(*_picks(10.0))
-    assert d["managers"]["A"]["over"] == pytest.approx(100.0) and d["managers"]["B"]["over"] == pytest.approx(-100.0)
-    assert d["chance"] < 0.01 and 0 < d["fit"] < 1
-
-    # draft value needs a range of prices and points
-    assert mr.draft_value([], {}) is None
-    flat = mr.draft_value(_picks(0.0)[0], {})
-    assert flat["fit"] == 0.0 and flat["managers"]["A"]["over"] == pytest.approx(0.0)
-
+def test_sources_and_form_are_measured():
     # sources split points by who was drafted
     got = mr.sources({"A": [{"p": 30.0, "q": 10.0}, {"q": 20.0}], "B": [{"p": 0.0}]}, {("A", "p")})
     assert got == {"A": {"added": 15.0, "share": 0.5}, "B": {"added": 0.0, "share": None}}
@@ -90,7 +73,6 @@ def _row(**kw):
         "fixtures": {"luck": 0.4, "chance": 0.1},
         "lasting": {"skill": 1.0},
         "form": {"change": 5.0, "p": 0.5},
-        "draft": {"over": 50.0, "z": 0.5},
         "bench": {"mean": 20.0, "above": True, "p": 0.3},
         "swaps": {"mean": 1.0, "read": "unclear"},
         "claims": None,
@@ -101,14 +83,13 @@ def _row(**kw):
 def test_only_what_luck_cannot_explain_is_told():
     # nothing is told that luck could explain
     assert mr.tells(_row()) == []
-    assert mr.tells(_row(lasting=None, draft=None, bench=None)) == []
+    assert mr.tells(_row(lasting=None, bench=None)) == []
 
     # everything clear of luck is told with its side
     loud = _row(
         fixtures={"luck": -2.4, "chance": 0.1},
         lasting={"skill": -4.0},
         form={"change": 12.0, "p": 0.05},
-        draft={"over": -400.0, "z": -2.0},
         bench={"mean": 30.0, "above": True, "p": 0.001},
         swaps={"mean": 3.0, "read": "gains"},
         claims={"mean": -2.0, "read": "trails"},
@@ -118,7 +99,6 @@ def test_only_what_luck_cannot_explain_is_told():
         "fixtures": False,
         "record": False,
         "form": True,
-        "draft": False,
         "bench": False,
         "swaps": True,
         "claims": False,
@@ -142,7 +122,6 @@ def test_the_gw9_report(board_data, golden):
     report = board_data["manager_report"]
     golden("manager_report_gw9", report)
     assert sum(r["fixtures"]["luck"] for r in report["managers"]) == pytest.approx(0.0, abs=1e-9)
-    assert sum(r["draft"]["over"] for r in report["managers"]) == pytest.approx(0.0, abs=1e-6)
 
 
 def test_the_report_waits_for_enough_weeks(season, mutable_state):
@@ -159,23 +138,21 @@ def _page(season, board_data, report):
 
 def test_the_card_words_every_tell_and_the_empty_season(season, board_data):
     report = board_data["manager_report"]
-    kinds = ("fixtures", "record", "form", "draft", "bench", "swaps", "claims")
+    kinds = ("fixtures", "record", "form", "bench", "swaps", "claims")
     loud = [{"kind": k, "good": g, "value": 2.0} for k in kinds for g in (True, False)]
-    first = {**report["managers"][0], "tells": loud, "draft": None, "lasting": None}
+    first = {**report["managers"][0], "tells": loud, "lasting": None}
     second = {**report["managers"][1], "tells": []}
-    html = _page(season, board_data, {**report, "managers": [first, second], "gap_chance": 0.001, "draft_chance": 0.01})
+    html = _page(season, board_data, {**report, "managers": [first, second], "gap_chance": 0.001})
     for words in (
         "kind fixtures",
         "cruel fixtures",
         "strong record",
         "fading",
-        "drafted well below",
         "leaves little",
         "swaps cost points",
         "pickups beat",
         "nothing yet",
         "chance under 1%",
-        "more than luck",
     ):
         assert words in html
     assert "Not enough weeks played" in _page(season, board_data, None)

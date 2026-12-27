@@ -31,36 +31,34 @@ held; each manager's leans; the form model's four weights.
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.22, $1.35, $0.72 and $0.58 for a dollar, and $0.52 past them |
-| 2 | Epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
+| 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.29, $1.30, $0.75 and $0.56 for a dollar, and $0.52 past them |
+| 2 | Type, epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
 | 3 | Epic is lost under so many Fantrax points a game in each of the last seasons | 10 in 2 | you, 2026-12-27: a missed week counts for nothing, so an injury alone does not cost it |
-| 4 | Middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |
+| 4 | Type, by points a game last season: star from the first, solid, anchor or fragile from the second, regular from the third, and filler under it | 10, 7, 5.5 | you, 2026-12-27; tested: moving each changed little. Seasons before last count at the 7 line for a player who hardly played last season |
+| 4c | Type, comeback: under 7 last season, but once gave so much a game over so many games or more | 9 over 8 | you, 2026-12-27; tested: moving each changed little |
+| 4d | Type, fragile: 7 a game or more last season, but played under so much of its weeks | 60% | you, 2026-12-27; tested: moving each changed little |
+| 4e | Hardly played: under so much of last season's weeks | a third | you, 2026-12-27; tested: moving each changed little |
+| 4f | Type, anchor: so much of last season's points or more from defending | a half | you, 2026-12-27; tested: moving each changed little |
+| 4g | Type, unknown: under so many games on file | 5 | you, 2026-12-27; tested: moving each changed little |
 | 4a | What a player is worth: games of a free player added to each season on file | 6 | you, 2026-12-27; tested: 3 and 10 did about the same, and without any it ranked bought players worse. Every older season counts: cut-offs by games, seasons or points told nothing more |
 | 4b | How firmly each thing known of a player is held back | 2 | tested: 0.5 to 200 hardly differ |
 | 5 | A steady starter | 7 points a week | picked |
 | 6 | A fair starter | 6.5 points a week | picked |
-| 7 | Proven grade: over his price by, on average, and never short of it | 1 point a week | picked |
-| 8 | Overpaid grade: short of his price by, on average | 1 point a week | picked |
 | 9 | A full season | a third of the weeks or more | picked |
-| 10 | Seasons or buys that prove a player | 2 | picked |
+| 10 | Full seasons that prove a player | 2 | picked |
 | 11 | About what a free player gives | 6 points a week | picked |
-| 12 | Low cost, high cost | $25 or less, over $75 | picked |
 | 13 | A big buy | $200 | picked |
-| 14 | A price jump worth a note | $50 | picked |
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
 | 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
-| 16b | A dear buy, and too little of last season played, for the warnings on kinds of buys | $60, under 50% | picked |
-| 16c | A kind of buy is warned of when it has beaten its price in fewer than | 33% of 8 buys or more | picked |
-| 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
-| 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
+| 18 | Later prices are told for when so much of the room's money is gone, with the pick to expect it at, and for a late pick | 55%, 80%, pick 120 | you, 2026-12-27: where the splurge ends and the bargains start |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
 | 20 | How firmly the nomination effects are held back | 0.003 | tested: the best of 0.003, 0.02 and 0.1 on both auctions |
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
 | 20b | How much "as if an auction started now" counts, for the 3 best left and fading below | 30% | tested: 30, 50, 70% and 3, 5, 8 players; the one that helped in both auctions |
-| 20c | What the first auction (2024-25) counts for, its players judged by the points they went on to give | a quarter | tested: 0, 10, 25, 50, 100%; the lowest average miss |
-| 20d | The room splurges, and every sale counts as the start of a new auction, until so much of its money is gone | 55% | you, 2026-12-27: the last $200 player went with 55 to 58% gone in all three auctions, after 32, 23 and 20 picks |
-| 20e | It chooses until so much is gone, and hunts for bargains after | 80% | you, 2026-12-27: a dollar gave back $0.61 from 75 to 80% and $1.89 from 80 to 85% |
+| 20c | The first auction (2024-25) is judged by the seasons before it, and counts like the others | all four; in full | you, 2026-12-27; tested: each auction unseen, a sale is missed by $18.33 on average, from $19.10 with hindsight at a quarter and dearer players after a star. The gain is all in 2024-25: the two later auctions together are missed by $17.62, from $17.36, and the latest, 2026-27, is told less well, by $16.52 from about $14.50 |
+| 20d | Phase: the room splurges, and every sale counts as the start of a new auction, until so much of its money is gone | 55% | you, 2026-12-27: the last $200 player went with 55 to 58% gone in all three auctions, after 32, 23 and 20 picks |
+| 20e | Phase: it chooses until so much is gone, and hunts for bargains after | 80% | you, 2026-12-27: a dollar gave back $0.61 from 75 to 80% and $1.89 from 80 to 85% |
 | 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |
@@ -75,9 +73,9 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 
 | # | Setting | Value | Why |
 |---|---|---|---|
-| N1 | Suggested "for you" | worth at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
+| N1 | Suggested "for you" | goes for no more than he is worth, and you can pay it; the positions you need first, then points a week | you, 2026-12-27; whether he gets cheaper is told beside him and rules nobody out |
 | N2 | Suggested "against them" | goes for more than he is worth, and two rivals or more can pay | one bidder alone does not push a price up |
-| N3 | Suggested "cheaper if you wait" | in 60 picks at a price he is worth, and lower than now | 30 told of nobody at the start; the guide gives pick 60 too |
+| N3 | Suggested "too dear now, good later" | goes for more than he is worth now, and for no more once the bargains start (20e); gone from there | you, 2026-12-27; so nobody is on this list and on N1 |
 
 ## D. Next season's and this season's points
 
@@ -134,7 +132,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 54 | How sure skill must be before the odds use it | 90% | picked |
 | 55 | Fixture luck: this unlikely, and worth this many wins | 20%, 1 win | picked |
 | 56 | A strong or weak record over the seasons | 3 points a week | picked |
-| 57 | Sureness needed: bench, form, draft | 1%, 10%, 5% | picked |
+| 57 | Sureness needed: bench, form | 1%, 10% | picked |
 | 58 | Weeks before the season and the manager report are shown | 6 | picked |
 | 59 | Swaps before a manager's lineup calls are judged | 8 | picked |
 | 60 | Live games against the pre-season view | 1 game, 1 gameweek | you asked for live to count most |

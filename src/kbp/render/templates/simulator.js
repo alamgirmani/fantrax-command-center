@@ -1,7 +1,6 @@
 // Draws the page after every sale and listens to it: the last part of the simulator, which starts it.
 function roomNow() {
-  const at = PLAN.stages.findIndex(s => gone() < s.until);
-  const now = PLAN.stages.at(at);
+  const now = phaseAt(gone());
   const says = s => `${s.name} until ${share(s.until)}: $${s.back.toFixed(2)} back for a dollar`;
   const past = PLAN.stages.filter(s => s.n).map(says);
   const title = `By the share of its money that is gone. In past auctions: ${past.join('; ')}.`;
@@ -12,16 +11,16 @@ function whereWeAre() {
   const open = seatsLeft();
   const reach = `up to <b>${usd(most(USER))}</b> for one player.`;
   const mine = `<b>${usd(money(USER))}</b>, ${many(places(USER), 'place')}, ${reach}`;
-  const over = only(pay.n, `${signed(pay.over)} against the going price, `);
+  const over = only(pay.n, `${signed(pay.over)} against cost, `);
   const each = open ? `${usd(sum(MANAGERS.map(money)) / open)} left for each place` : 'full';
   const again = only(resumed, '<b>Picked up where you left off.</b> ');
   const room = `<span class="meta">${roomNow()}: ${over}${each}.</span>`;
   return `<b>${picks()} of ${PLAN.total} sold.</b> ${again}You: ${mine} ${room}`;
 }
 function lastSale(s) {
-  const then = `<span class="meta">(going for ${usd(s.going)}, ${worth(priced(s.id))})</span>`;
+  const then = `<span class="meta">(cost ${usd(s.going)}, ${worth(priced(s.id))})</span>`;
   const sale = `#${s.n} ${text(short(s.player))} to ${s.winner === USER ? 'you' : text(s.winner)}`;
-  return `<li>${sale}, <b>${usd(s.price)}</b>${only('going' in s, ` ${then}`)}</li>`;
+  return `<li>${sale}, <b>${usd(s.price)}</b>${doing(s.phase)}${only('going' in s, ` ${then}`)}</li>`;
 }
 function draw() {
   board.at = -1;
@@ -63,11 +62,11 @@ function wrongWith(winner, price) {
 // What a sale has done: to the rival who made it, or to you.
 function whatItMeans(v, winner, price) {
   const over = pastLimit(v, price);
-  if (winner === USER) return over ? `That is ${usd(over)} past what he is good for.` : '';
+  if (winner === USER) return over ? `That is ${usd(over)} past his worth.` : '';
   if (!places(winner)) return 'Their squad is full: one bidder fewer.';
   return `They can now pay ${usd(most(winner))} at most.`;
 }
-// Records the sale, with what he was going for and good for at that moment. Nothing is recorded that was not typed.
+// Records the sale, with his cost and his worth at that moment. Nothing is recorded that was not typed.
 function sell() {
   const p = block();
   const winner = el('winner').value;
@@ -86,6 +85,7 @@ function sell() {
     pos: p.pos,
     winner,
     price,
+    phase: phaseAt(gone()).key,
     could: MANAGERS.filter(m => places(m) > 0 && most(m) > price), // everybody who could have paid more
     ...(v ? { going: goingPrice(p), good: goodTo(v) } : {}),
   };

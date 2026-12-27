@@ -7,7 +7,7 @@ How far past is in dollars, by the tier his rational price falls in (STEPS of th
 is a lot for a $20 player and little for a star.
 
 Two kinds of players do not follow it. One who was `low` (auction_grades) three seasons running is at your risk at any
-price. An `epic` one (auction_phase) is never yellow or red: he is a good buy at any price.
+price. An `epic` one (auction_type) is never yellow or red: he is a good buy at any price.
 
 `tested` colours the buys of every past auction at the price paid, knowing the others only, and tells what each colour
 gave back."""
@@ -79,12 +79,12 @@ def past(ladder: Bands, price: float) -> float:
     return 0.0 if any_price(ladder) else max(price - max(good_to(ladder), 1), 0.0)
 
 
-def worth(ladder: Bands) -> str:
-    """What he is good for, in words."""
+def worth(ladder: Bands, price: float) -> str:
+    """What he is worth, in words, with his rational `price`."""
     if any_price(ladder):
-        return "good at any price"
+        return f"good at any price, worth ${int(price)}"
     good = good_to(ladder)
-    return f"good up to ${good}" if good else "at your risk at any price"
+    return f"worth ${good}" if good else "at your risk at any price"
 
 
 def _came(key: str, buys: Sequence[Row]) -> Row:

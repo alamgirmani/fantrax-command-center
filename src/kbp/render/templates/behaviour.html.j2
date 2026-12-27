@@ -4,8 +4,6 @@
   a week)
 {%- elif t.kind == "form" %}{{ "rising" if t.good else "fading" }}: {{ t.value | signed1 }} a week in the second half of
   the weeks played
-{%- elif t.kind == "draft" %}drafted {{ "well above" if t.good else "well below" }} the prices paid
-  ({{ t.value | signed0 }} points)
 {%- elif t.kind == "bench" %}{{ "leaves little" if t.good else "leaves a lot" }} on the bench ({{ t.value | f1 }}
   a week)
 {%- elif t.kind == "swaps" %}lineup swaps {{ "pay" if t.good else "cost points" }} ({{ t.value | signed1 }} each)
@@ -59,11 +57,7 @@
 {% else %}
     <p class="card-sub">{% if report.gap_chance > 0.05 %}Judge skill by the long-run column, not by this season&rsquo;s
       averages (why: League Tables, skill).{% else %}This season&rsquo;s gaps in average score are wider than luck alone
-      makes (chance {{ "under 1%" if report.gap_chance < 0.01 else report.gap_chance | pct0 }}).{% endif %}{% if
-      report.draft_chance is not none %} Price explained {{ report.draft_fit | pct0 }} of what drafted players have
-      scored; {% if report.draft_chance > 0.05 %}the gaps between the managers&rsquo; drafts could be luck (chance
-      {{ report.draft_chance | pct0 }}){% else %}the managers&rsquo; drafts differ by more than
-      luck{% endif %}.{% endif %}</p>
+      makes (chance {{ "under 1%" if report.gap_chance < 0.01 else report.gap_chance | pct0 }}).{% endif %}</p>
     {{ bars(rows | selectattr("report.lasting") | sort(attribute="report.lasting.skill", reverse=true), "manager",
       "report.lasting.skill", "Long-run skill, points a week above the league", fmt="+1", pick=true) }}
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">W-D-L</th>
@@ -93,37 +87,32 @@
     </div>
 
     <div data-panel="draft" hidden>
-{% set drafted = rows | selectattr("report") | selectattr("report.draft") | list %}
-    <p class="card-sub"><b>Draft vs price</b>: points this season&rsquo;s picks have scored above what their price
-      usually buys, whoever holds them now. <b>$ per point</b> counts drafted players still on the roster. <b>Not
-      drafted</b>: points a week from players the manager did not draft.</p>
-    {{ bars(drafted | sort(attribute="report.draft.over", reverse=true), "manager", "report.draft.over",
-      "This season's draft, points above what the prices usually buy", fmt="+0", pick=true) }}
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Draft vs
-      price</th><th class="num">Auction spend</th><th class="num">Points from it</th><th class="num">$ per point</th>
+    <p class="card-sub"><b>Points from it</b> counts drafted players still on the roster. <b>Not drafted</b>: points a
+      week from players the manager did not draft.</p>
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Auction
+      spend</th><th class="num">Points from it</th>
       <th class="num">Not drafted</th></tr></thead><tbody>
 {% for r in rows %}
 <tr{{ r.manager | team }}><td>{{ r.manager }}</td>
-  <td class="num">{{ (r.report.draft.over if r.report and r.report.draft else none) | signed0 }}</td>
   <td class="num">{{ (r.money.auction_spend if r.money else none) | money }}</td>
   <td class="num">{{ (r.money.auction_pts if r.money else none) | fmt0 }}</td>
-  <td class="num">{{ (r.money.auction_dpp if r.money else none) | dpp }}</td>
   <td class="num">{{ (r.report.added.added if r.report and r.report.added else none) | f1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% if curves %}
     <h3>Who buys what, over every draft</h3>
-    <p class="card-sub">How many of each manager's buys landed in each group, and the points a week their whole drafted
+    <p class="card-sub">How many of each manager's buys landed in each colour at the price paid, and the points
+      a week their whole drafted
       squad gave in an average year.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Points a
       week,<br>whole squad</th>
-      {% for g in curves.groups %}<th class="num">{{ g.label.split(", ")[0] }},<br>{{ g.label.split(", ")[1] }}</th>
+      {% for label in curves.levels.values() %}<th class="num">{{ label }}</th>
       {% endfor %}</tr></thead><tbody>
 {% for m in curves.managers %}
 <tr{{ m.manager | team }}><td>{{ m.manager }}{% if m.drafts < curves.seasons | length %} <span
   class="muted">{{ m.drafts }} draft{{ "s" if m.drafts > 1 }}</span>{% endif %}</td><td class="num">
   <b>{{ m.points | f1 }}</b></td>
-  {% for g in curves.groups %}<td class="num">{{ m.counts[g.key] }}</td>{% endfor %}</tr>
+  {% for key in curves.levels %}<td class="num">{{ m.counts[key] }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}
@@ -173,7 +162,7 @@
       <th class="num">Net per<br>move</th><th class="num">Moves<br>that gained</th><th class="num">Chase<br>index</th>
       <th class="num">Vs similar<br>free agents</th><th class="num">Contested<br>wins</th><th class="num">Paid
       above<br>2nd bid</th><th class="num">Contested<br>losses</th><th class="num">Losing bid<br>/ winner</th>
-      <th>Loses to</th><th class="num">$ per<br>point</th><th class="num">Money<br>left</th></tr></thead><tbody>
+      <th>Loses to</th><th class="num">Money<br>left</th></tr></thead><tbody>
 {% for r in rows %}
 {% set few = r.moves.moves < b.min_claims %}
 <tr{{ r.manager | team }}>
@@ -187,13 +176,12 @@
   <td class="num">{{ r.market.lost }}</td><td class="num">{{ r.market.loss_ratio | pct0 }}</td>
   <td style="font-size:12px;">{% if r.lost and r.lost.tell.kind == "rival" %}<b>{{ r.lost.tell.rival }}</b>,
   {{ r.lost.tell.count }} of {{ r.lost.tell.total }}{% else %}&mdash;{% endif %}</td>
-  <td class="num">{{ (r.money.waiver_dpp if r.money else none) | dpp }}</td><td class="num">
+  <td class="num">
   {% if r.money %}{% if r.money.waiver_remaining < 0 %}<span class="bad">{{ r.money.waiver_remaining |
   money }}</span>{% else %}{{ r.money.waiver_remaining | money }}{% endif %}{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
-    <p class="card-sub" style="margin-top:8px;"><b>$ per point</b> counts only points scored since each pickup. * fewer
-      than {{ b.min_claims }} moves.</p>
+    <p class="card-sub" style="margin-top:8px;">* fewer than {{ b.min_claims }} moves.</p>
 {% if h.recent %}
     <p class="card-sub" style="margin-top:8px;">Latest hot claims: {% for c in h.recent %}{{ c.player }}
       ({{ c.manager }}, GW{{ c.gw }}, {{ c.bid | money }}: {{ c.before | f1 }} &rarr;
@@ -259,7 +247,8 @@
   {% for s in habits.seasons %}{% set d = r.drafts.get(s) %}<td>{% if d %}<b>{{ d.top | pct0 }}</b>
   <span class="muted" style="font-size:11px;">of ${{ d.spent | fmt0 }}, {{ d.n }}
   players</span><br><span style="font-size:12px;font-weight:400;">{% for p in d.stars %}{{ p.name }}
-  ${{ p.bid | fmt0 }}{{ ", " if not loop.last }}{% endfor %}</span>{% else %}&mdash;{% endif %}</td>{% endfor %}<td>
+  ${{ p.bid | fmt0 }}{{ p.phase | phase }}{{ ", " if not loop.last }}{% endfor %}</span>{% else %}&mdash;{% endif
+      %}</td>{% endfor %}<td>
   {% for c in r.clubs %}{{ c.club }} {{ c.players }}{% if c.drafts == habits.seasons | length %} <span class="muted"
   title="bought from in every auction">every time</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}</td>
   <td class="num">{% if r.back.sold %}{{ r.back.again }} of {{ r.back.sold }}{% else %}&mdash;{% endif %}</td></tr>
@@ -267,8 +256,11 @@
 </tbody></table></div>
     <p class="card-sub" style="margin-top:8px;"><b>Bought back</b>: their own players of the auction before that they
       bought again, of those who were sold again. The room as a whole:{% for s in habits.seasons %} {{ s }}
-      spent {{ habits.auctions[s].early | pct0 }} of its money in the first third of the sales and sold
-      {{ habits.auctions[s].least | pct0 }} of its players for $1{{ ";" if not loop.last else "." }}{% endfor %}</p>
+      sold {{ habits.auctions[s].phases.splurge }} of {{ habits.auctions[s].sold }} players while splurging,
+      {{ habits.auctions[s].phases.choosy }} while choosing and {{ habits.auctions[s].phases.bargains }} while
+      hunting for
+      bargains, {{ habits.auctions[s].least | pct0 }} of them all for $1{{ ";" if not loop.last else "." }}{% endfor
+      %}</p>
 {% endif %}
 {% if kept %}
     <h3 style="font-size:14px;margin:16px 0 4px;">After the auction: who kept what they bought</h3>
