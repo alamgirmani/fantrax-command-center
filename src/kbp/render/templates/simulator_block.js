@@ -44,7 +44,7 @@ function known(p, v) {
   return [
     `Expect <b>${gives(p).toFixed(1)} points a week</b>, with a <b>${share(v.flop)}</b> chance that he gives no more ` +
       `than a free player. His seasons, the latest first: ${seasonsOf(v)}.`,
-    v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`,
+    careful(v, now).length && `<b>Be careful:</b> ${said(careful(v, now))}`,
     v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
     before && `<b>His price before:</b> ${before}.`,
     pastBuys(now),
@@ -54,10 +54,9 @@ function unknown() {
   if (!NEW) return [];
   const half = `half of them for ${newRange.replace('\u2013', ' to $')}, the dearest for ${usd(NEW.most)}`;
   const gave = `${NEW.steady} gave ${PLAN.steady}+ points a week and ${NEW.star} gave ${PLAN.star}+`;
-  const cheap = newBuys(NEW.cheap, ` for ${usd(PLAN.cheap)} or less`);
   return [
     `<b>${NEW.n} players new to the league</b> were bought in past drafts: ${half}.`,
-    `${gave}. ${cheap}, ${newBuys(NEW.dear, ' for more')}.`,
+    `${gave}. ${NEW.beat} beat their price.`,
     'He gets no colour: so few buys do not tell good from bad.',
   ];
 }
@@ -104,18 +103,11 @@ function judge() {
   const p = block();
   const v = p && priced(p.id);
   const bid = parseFloat(el('price').value) || 0;
-  el('verdict').innerHTML = v ? verdict(v, bid, goingPrice(p)) : newVerdict(bid);
+  el('verdict').innerHTML = v ? verdict(v, bid, goingPrice(p)) : '';
 }
 function verdict(v, bid, going) {
   const at = bid || going;
   const over = pastLimit(v, bid);
   const room = over > 0 ? `${usd(over)} past what he is good for` : 'within what he is good for';
   return `${ladder(v, at)} ${badge(level(v, at))}${only(bid, ` ${room}`)}`;
-}
-function newVerdict(bid) {
-  const dear = bid > PLAN.cheap;
-  const like = NEW && (dear ? NEW.dear : NEW.cheap);
-  if (!bid || !like || !like.n) return '';
-  const kind = ` new players ${dear ? 'over' : 'for'} ${usd(PLAN.cheap)}${only(!dear, ' or less')}`;
-  return `At ${usd(bid)}: ${newBuys(like, kind)}.`;
 }

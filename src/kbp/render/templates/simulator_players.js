@@ -52,6 +52,8 @@ function worth(v) {
 }
 // How far a price is past that: nothing for an epic player, or for one without a record.
 const pastLimit = (v, price) => (v && !anyPrice(v) ? Math.max(price - Math.max(goodTo(v), 1), 0) : 0);
+// What to be careful about at a price: a thin record matters when he costs more than he is worth.
+const careful = (v, price) => [...v.avoid, ...(v.weak && pastLimit(v, price) > 0 ? [v.weak] : [])];
 // Where he belongs in the auction (kbp.analytics.auction_phase).
 const phaseOf = v => `<span class="phase phase-${v.phase}">${PLAN.phases[v.phase]}</span>`;
 const badge = (key, words) => `<span class="lv lv-${key}">${words || PLAN.levels[key]}</span>`;

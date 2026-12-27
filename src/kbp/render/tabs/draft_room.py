@@ -33,7 +33,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
     graded = {
         pid: {
             **p,
-            **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")},
+            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "bands", "career")},
             "seasons": _told(g["seasons"], seasons),
             "paid": [b["bid"] for b in told["bought"].get(pid, [])],
         }

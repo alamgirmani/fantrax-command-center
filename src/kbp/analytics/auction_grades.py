@@ -76,16 +76,13 @@ def low(rows: Sequence[Row]) -> bool:
     return len(games) == LOW_SEASONS and max(games) < LOW
 
 
-def _avoid(player: Row, given: str, is_low: bool) -> list[str]:
-    """What his seasons say to be careful about: always when he is `low`, else when he will cost real money."""
-    if is_low:
-        return [f"under {LOW:.0f} points a game in each of his last {LOW_SEASONS} seasons"]
-    price = player["rung"]
+def _weak(given: str) -> str | None:
+    """What is thin about his record. It matters when he costs more than he is worth, which only the page can tell."""
     told = {
-        "unproven": f"fewer than {SEASONS} full seasons in the league, and the room will want about ${price:.0f}",
+        "unproven": f"fewer than {SEASONS} full seasons in the league",
         "below": "has not given a starter's points over his seasons",
     }
-    return [told[given]] if given in told and price >= auction_curves.CHEAP else []
+    return told.get(given)
 
 
 def _check(player: Row, given: str, idle: int) -> list[str]:
@@ -97,7 +94,7 @@ def _check(player: Row, given: str, idle: int) -> list[str]:
 
 
 def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapping[str, int]) -> dict[str, Row]:
-    """{pid: {grade, low, seasons, avoid, check}} for every priced player."""
+    """{pid: {grade, low, seasons, avoid, weak, check}} for every priced player."""
     out = {}
     for r in rows:
         mine = history.get(r["pid"], [])
@@ -105,7 +102,8 @@ def graded(rows: Sequence[Row], history: Mapping[str, Sequence[Row]], idle: Mapp
         out[r["pid"]] = {
             "grade": given,
             "low": low(mine),
-            "avoid": _avoid(r, given, low(mine)),
+            "avoid": [f"under {LOW:.0f} points a game in each of his last {LOW_SEASONS} seasons"] if low(mine) else [],
+            "weak": None if low(mine) else _weak(given),
             "check": _check(r, given, idle.get(r["pid"], 0)),
             "seasons": list(mine),
         }

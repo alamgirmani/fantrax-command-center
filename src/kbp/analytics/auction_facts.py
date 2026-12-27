@@ -17,7 +17,6 @@ from kbp.analytics import (
 from kbp.records import Row
 
 DEAREST: Final = 15  # players whose place in the running order is shown
-FIRST: Final = 30  # and the opening picks the cheap ones are counted in
 ZONES: Final = (1, 25, 60, 200, 260, 320)  # the prices, each up to the next, whose past buys are told together
 
 
@@ -34,7 +33,6 @@ def ladders(drafts: Sequence[Row]) -> list[Row]:
                 "bids": bids,
                 "curve": auction_going.ladder(bids),
                 "named": float(np.mean([d["pick"] for d in dear])),  # when the dearest came up, on average
-                "cheap": sum(d["bid"] <= auction_curves.DEAR for d in picks if d["pick"] <= FIRST),
             }
         )
     return [r for r in out if r["curve"]]
@@ -89,7 +87,7 @@ def _new_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> 
 
 def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> Row | None:
     """What players without a game in the league before went for in past drafts (the `middle` price, and the `low` and
-    `high` that half of them were between) and what they gave: in all, for up to CHEAP and for more. None without any.
+    `high` that half of them were between) and what they gave. None without any.
     They get no colour: no way of giving them one from so few buys held in both drafts it could be tried on."""
     buys = _new_buys(drafts, histories)
     if not buys:
@@ -101,8 +99,6 @@ def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
         "high": high,
         "most": max(b["bid"] for b in buys),
         **_came_good(buys),
-        "cheap": _came_good([b for b in buys if b["bid"] <= auction_curves.CHEAP]),
-        "dear": _came_good([b for b in buys if b["bid"] > auction_curves.CHEAP]),
     }
 
 

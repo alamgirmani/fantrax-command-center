@@ -47,7 +47,7 @@ function drawChips(all, shown, narrowed) {
 // [heading, the cell of a player]; a heading with # is a column of numbers.
 function columns() {
   const later = PLAN.picks.filter(n => n > picks());
-  const toKnow = x => [everyTime(x.v, x.now), ...x.v.avoid, ...x.v.check].filter(Boolean).join('; ');
+  const toKnow = x => [everyTime(x.v, x.now), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
     ['Phase', x => phaseOf(x.v)],
     ['#Likeliest', x => pill(x.v, x.now)],

@@ -328,6 +328,17 @@ def bands(base: Base, drafts: Sequence[Row]) -> tuple[dict[str, auction_ladder.B
     return live, auction_ladder.tested(bought, past)
 
 
+def coloured(base: Base, drafts: Sequence[Row]) -> dict[str, dict[str, str]]:
+    """{season: {pid: the colour he had at the price paid}} for the buys of every past auction, by what could be known
+    before it; those without a record are left out."""
+    out = {}
+    for s, rows in _graded_before(base).items():
+        ladders = _ladders(base, drafts, s, rows)
+        paid = {r["pid"]: r["bid"] for r in rows if r["bid"] and r["pid"] in ladders}
+        out[s] = {p: auction_ladder.level(ladders[p], bid) for p, bid in paid.items()}
+    return out
+
+
 def _rows_for(base: Base, before: Mapping[str, list[Row]], season: str) -> list[Row] | None:
     """The graded players of the auction of `season`: as known before a past one, or as they stand now for the next."""
     if season in before:

@@ -13,10 +13,11 @@ drops. Where the dearest players were not named first the price rises before it 
 order players were named, not in what the room pays: lined up from the dearest down, every draft falls along the same
 curve (kbp.analytics.auction_going).
 
-Every buy falls in one group by what it cost and the points it gave: STAR a week (the league manager's own
-line), STARTER a week (about the best player left free once every team's starting places are filled), or less. What a
-price usually buys is one curve through every buy, points a week = free + gain * (price / 100) ** bend; a player who
-beats it gave more than his price usually does."""
+Every buy falls in one group, by the colour the player had at the price paid as it could be known that day
+(kbp.analytics.auction_base.coloured), or Unknown without a record. What he gave is a great return from STAR a week (the
+league manager's own line), a poor one under STARTER (about the best player left free once every team's starting places
+are filled). What a price usually buys is one curve through every buy, points a week = free + gain * (price / 100) **
+bend; a player who beats it gave more than his price usually does."""
 
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
@@ -27,28 +28,16 @@ from scipy.optimize import curve_fit
 from kbp.records import Row
 
 STARTER: Final = 6  # points a week; under this a free player does as well
-DEAR: Final = 75  # above this a buy is high cost
 STAR: Final = 10  # points a week of a star: the league manager's own line (2026-12-25)
-CHEAP: Final = 25  # at or under this a buy is low cost
 MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from
 FOLDS: Final = 10
-EXAMPLES: Final = 3
+EXAMPLES: Final = 2  # named at either end of each group
 RUN: Final = 15  # picks averaged together where the points are drawn by pick
 STAGE: Final = 30  # picks in each stage of the table
 BIG: Final = 200  # a price only stars fetch
 FEWEST: Final = 3  # sales an average is drawn from
-GROUPS: Final = (
-    ("dear_star", "High cost, great return"),
-    ("dear_fair", "High cost, steady return"),
-    ("dear_poor", "High cost, poor return"),
-    ("mid_star", "Fair cost, great return"),
-    ("mid_fair", "Fair cost, steady return"),
-    ("mid_poor", "Fair cost, poor return"),
-    ("low_star", "Low cost, epic bargain"),
-    ("low_fair", "Low cost, good find"),
-    ("low_poor", "Low cost, no return"),
-)
+UNKNOWN: Final = "note"  # the group of the players without a record
 
 
 def _fall(n: np.ndarray, start: float, pace: float, shape: float, rise: float = 0.0) -> np.ndarray:
@@ -115,11 +104,9 @@ def price_at(curve: Mapping[str, Any], picks: Sequence[int]) -> list[float]:
     return _fall(np.array(picks, float), *(curve[k] for k in ("start", "pace", "shape", "rise"))).tolist()
 
 
-def group(bid: float, points: float) -> str:
-    """The key in GROUPS of a buy that cost `bid` and gave `points` a week."""
-    cost = "dear" if bid > DEAR else "mid" if bid > CHEAP else "low"
-    gave = "star" if points >= STAR else "fair" if points >= STARTER else "poor"
-    return f"{cost}_{gave}"
+def returned(points: float) -> str:
+    """Whether a buy that gave `points` a week was a star, fair or poor."""
+    return "star" if points >= STAR else "fair" if points >= STARTER else "poor"
 
 
 def _bought(bid: np.ndarray, free: float, gain: float, bend: float) -> np.ndarray:
@@ -146,8 +133,9 @@ def _average(buys: Sequence[Row], key: str) -> float | None:
 
 
 def _group_row(key: str, label: str, buys: Sequence[Row], seasons: Sequence[str]) -> Row:
-    inside = [b for b in buys if b["group"] == key]
-    sign = 1 if key.endswith("poor") else -1  # examples: the furthest under what the price buys, else the furthest over
+    """The buys of one colour: how many, what they cost and gave, how many were stars or poor, and the `most` and the
+    `least` any of them gave."""
+    inside = sorted((b for b in buys if b["group"] == key), key=lambda b: -b["points"])
     return {
         "key": key,
         "label": label,
@@ -155,7 +143,9 @@ def _group_row(key: str, label: str, buys: Sequence[Row], seasons: Sequence[str]
         "by_season": {s: sum(b["season"] == s for b in inside) for s in seasons},
         "paid": _average(inside, "bid"),
         "points": _average(inside, "points"),
-        "examples": sorted(inside, key=lambda b: sign * b["over"])[:EXAMPLES],
+        **{k: sum(b["gave"] == k for b in inside) for k in ("star", "poor")},
+        "most": inside[:EXAMPLES],
+        "least": inside[EXAMPLES:][: -EXAMPLES - 1 : -1],
     }
 
 
@@ -165,7 +155,7 @@ def _cost(buys: Sequence[Row]) -> float | None:
     return sum(b["bid"] for b in buys) / points if points else None
 
 
-def _managers(buys: Sequence[Row]) -> list[Row]:
+def _managers(buys: Sequence[Row], levels: Mapping[str, str]) -> list[Row]:
     """How many of each manager's buys fell in each group, and the points a week a whole squad gave in an average
     draft, most first."""
     out = []
@@ -178,7 +168,7 @@ def _managers(buys: Sequence[Row]) -> list[Row]:
                 "buys": len(mine),
                 "drafts": drafts,
                 "cost": _cost(mine),
-                "counts": {k: sum(b["group"] == k for b in mine) for k, _ in GROUPS},
+                "counts": {k: sum(b["group"] == k for b in mine) for k in levels},
                 "points": sum(b["points"] for b in mine) / drafts,
             }
         )
@@ -203,13 +193,20 @@ def _spans(buys: Sequence[Row], width: int) -> list[Row]:
     return out
 
 
-def _buys(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> list[Row]:
-    """Every buy with its points a week and its group."""
+type Colours = Mapping[str, Mapping[str, str]]  # {season: {pid: his colour at the price paid}}
+
+
+def _buys(
+    drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str], colours: Colours
+) -> list[Row]:
+    """Every buy with its points a week, what sort of return that was (`gave`) and its group."""
     out = []
     for d in (d for d in drafts if d["season"] in weekly):
         points = weekly[d["season"]].get(d["pid"], 0.0)
         kept = {k: d[k] for k in ("season", "pick", "pid", "pos", "manager", "bid")}
-        out.append({**kept, "name": names.get(d["pid"], d["name"]), "points": points, "group": group(d["bid"], points)})
+        colour = colours.get(d["season"], {}).get(d["pid"], UNKNOWN)
+        name = names.get(d["pid"], d["name"])
+        out.append({**kept, "name": name, "points": points, "gave": returned(points), "group": colour})
     return out
 
 
@@ -248,10 +245,17 @@ def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
     return {**curve, "split": _split(mine, curve["last"]), "runs": _spans(mine, RUN), "stages": _spans(mine, STAGE)}
 
 
-def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> Row | None:
-    """The price curves and the groups. `weekly` is each season's {pid: points a week}, `names` the
-    short name of anyone still in the league."""
-    seasons, buys = sorted(weekly), _buys(drafts, weekly, names)
+def board(
+    drafts: Sequence[Row],
+    weekly: Mapping[str, Mapping[str, float]],
+    names: Mapping[str, str],
+    colours: Colours,
+    levels: Mapping[str, str],
+) -> Row | None:
+    """The price curves and the groups. `weekly` is each season's {pid: points a week}, `names` the short name of anyone
+    still in the league, `levels` the name of each colour."""
+    seasons, buys = sorted(weekly), _buys(drafts, weekly, names, colours)
+    levels = {**levels, UNKNOWN: "Unknown"}
     curves = [{"season": s, **c} for s in seasons if (c := fit([b for b in buys if b["season"] == s]))]
     if not curves:
         return None
@@ -264,10 +268,8 @@ def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], name
         "buys": buys,
         "seasons": seasons,
         "rate": model,
-        "groups": [_group_row(*g, buys, seasons) for g in GROUPS],
-        "managers": _managers(buys),
-        "dear": DEAR,
-        "cheap": CHEAP,
+        "groups": [_group_row(*g, buys, seasons) for g in levels.items()],
+        "managers": _managers(buys, levels),
         "star": STAR,
         "starter": STARTER,
     }

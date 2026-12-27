@@ -113,11 +113,12 @@
 </tbody></table></div>
 {% if curves %}
     <h3>Who buys what, over every draft</h3>
-    <p class="card-sub">How many of each manager's buys landed in each group, and the points a week their whole drafted
+    <p class="card-sub">How many of each manager's buys landed in each colour at the price paid, and the points
+      a week their whole drafted
       squad gave in an average year.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Manager</th><th class="num">Points a
       week,<br>whole squad</th>
-      {% for g in curves.groups %}<th class="num">{{ g.label.split(", ")[0] }},<br>{{ g.label.split(", ")[1] }}</th>
+      {% for g in curves.groups %}<th class="num">{{ g.label }}</th>
       {% endfor %}</tr></thead><tbody>
 {% for m in curves.managers %}
 <tr{{ m.manager | team }}><td>{{ m.manager }}{% if m.drafts < curves.seasons | length %} <span

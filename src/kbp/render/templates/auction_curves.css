@@ -10,14 +10,6 @@
   font-size: 11px;
   fill: var(--text-muted);
 }
-#tab-auction .curves .zone {
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--text-primary);
-  paint-order: stroke;
-  stroke: var(--surface-1);
-  stroke-width: 4px;
-}
 #tab-auction .curves .buy {
   fill: var(--text-muted);
   fill-opacity: 0.5;
@@ -31,6 +23,10 @@
 #tab-auction .curves .buy.star {
   fill: var(--s1);
   fill-opacity: 1;
+}
+#tab-auction .curves .buy.at-price {
+  fill: var(--lv);
+  fill-opacity: 0.8;
 }
 #tab-auction .curves .fall {
   fill: none;

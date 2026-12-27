@@ -270,9 +270,9 @@ def held(past: Mapping[str, Row], came: Mapping[str, Mapping[str, float]], stand
 
 def _hindsight(manager: str, squad: Sequence[Row], budget: float) -> Row:
     """What a squad cost and gave, with the buys that gave the most beyond what their price usually buys, and those that
-    fell the furthest short of it among the ones that cost real money (over auction_curves.CHEAP). Nobody is both."""
+    fell the furthest short of it. Nobody is both."""
     order, spent = sorted(squad, key=lambda b: -b["over"]), sum(b["bid"] for b in squad)
-    gave, dear = {b["pid"]: b["gave"] for b in squad}, [b for b in order if b["bid"] > auction_curves.CHEAP]
+    gave = {b["pid"]: b["gave"] for b in squad}
     return {
         "manager": manager,
         "players": len(squad),
@@ -280,7 +280,7 @@ def _hindsight(manager: str, squad: Sequence[Row], budget: float) -> Row:
         "left": budget - spent,
         **_gave(squad, gave, 0.0),
         "best": [b for b in order if b["over"] > 0][:TOLD],
-        "worst": [b for b in reversed(dear) if b["over"] < 0][:TOLD],
+        "worst": [b for b in reversed(order) if b["over"] < 0][:TOLD],
     }
 
 
@@ -329,7 +329,6 @@ def full(
         **facts,
         **(now or {}),
         "back": back,
-        "cheap": auction_curves.CHEAP,
         "weeks": weeks if weeks != PAST_WEEKS else None,
         "held": held(_others(base, drafts, season, budget, names), came, free),
     }

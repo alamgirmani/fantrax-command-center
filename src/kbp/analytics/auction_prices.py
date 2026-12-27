@@ -106,7 +106,11 @@ def _told(
 ) -> dict[str, Row]:
     """{pid: his grade, what to know of him, his seasons, his career and his price ladder}."""
     return {
-        p: {**{k: g[k] for k in ("grade", "avoid", "check", "seasons")}, "bands": ladders[p], "career": careers.get(p)}
+        p: {
+            **{k: g[k] for k in ("grade", "avoid", "weak", "check", "seasons")},
+            "bands": ladders[p],
+            "career": careers.get(p),
+        }
         for p, g in grades.items()
         if p in ladders
     }
@@ -144,7 +148,6 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
         },
         "star": auction_curves.STAR,
         "steady": auction_grades.STEADY,
-        "cheap": auction_curves.CHEAP,
         "big": auction_curves.BIG,
         **{k: v for k, v in facts.items() if k not in ("phases", "values")},
     }
@@ -210,7 +213,9 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     }
     listed, keepers = _shown(rows, costs, base.values[upcoming])
     return {
-        "curves": auction_curves.board(drafts, base.weekly, names),
+        "curves": auction_curves.board(
+            drafts, base.weekly, names, auction_base.coloured(base, drafts), auction_ladder.LEVELS
+        ),
         "coach": coach(rows, teams, size, budget, learned, facts),
         "grades": {"players": _told(careers["players"], grades, ladders)} if ladders else None,
         "coloured": coloured,
@@ -218,7 +223,6 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "going": learned,
         "ladders": auction_facts.ladders(drafts),
         "dearest": auction_facts.DEAREST,
-        "first": auction_facts.FIRST,
         "weights": base.weights,
         "season": upcoming,
         "through_gw": given.weeks_played,

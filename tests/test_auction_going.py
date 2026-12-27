@@ -32,7 +32,7 @@ def test_every_player_takes_the_rung_of_his_place_whoever_was_named_when():
     # the board says when the dearest came up
     ladders = auction_facts.ladders(DRAFTS)
     assert [r["season"] for r in ladders] == list(SEASONS) and all(len(r["bids"]) == TEAMS * SIZE for r in ladders)
-    assert all(1 <= r["named"] <= TEAMS * SIZE and 0 <= r["cheap"] <= TEAMS * SIZE for r in ladders)
+    assert all(1 <= r["named"] <= TEAMS * SIZE for r in ladders)
 
 
 def test_the_moment_is_learned_from_the_other_drafts():

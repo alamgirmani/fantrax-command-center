@@ -42,7 +42,6 @@ held; each manager's leans; the form model's four weights.
 | 9 | A full season | a third of the weeks or more | picked |
 | 10 | Full seasons that prove a player | 2 | picked |
 | 11 | About what a free player gives | 6 points a week | picked |
-| 12 | Low cost, high cost | $25 or less, over $75 | picked |
 | 13 | A big buy | $200 | picked |
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |

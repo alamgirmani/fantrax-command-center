@@ -32,7 +32,7 @@ def _dot(b: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:
         f"{b['name']} ({b['pos']}), {b['season']}: pick {b['pick']}, {b['manager']} paid ${b['bid']:.0f} for "
         f"{b['points']:.1f} points a week; that price usually buys {b['points'] - b['over']:.1f}"
     )
-    return {"x": x, "y": y, "level": b["group"].split("_")[1], "tip": tip}
+    return {"x": x, "y": y, "level": b["gave"], "colour": b["group"], "tip": tip}
 
 
 def _top(values: Sequence[float], step: int) -> int:
@@ -107,7 +107,7 @@ def ladder(ladders: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
     """Every buy by what it cost (across, on a doubling scale so $3 and $300 both show) and the points a week it gave
     (up), with the line of what each price usually buys."""
-    left, right, _, bottom = MAP
+    left, right, _, _ = MAP
     high, top = max(b["bid"] for b in board["buys"]) * 1.25, _top([b["points"] for b in board["buys"]], POINT_STEP)
     span = math.log(high / 0.8)
 
@@ -119,8 +119,6 @@ def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
 
     prices = [high ** (k / STEPS) for k in range(STEPS + 1)]
     lines = {
-        "cheap": x(board["cheap"]),
-        "dear": x(board["dear"]),
         "star": y(board["star"]),
         "starter": y(board["starter"]),
     }
@@ -131,18 +129,4 @@ def value_map(board: Mapping[str, Any]) -> dict[str, Any]:
         "columns": [{"x": x(t), "label": t} for t in TICKS if t < high],
         "rows": [{"y": y(v), "label": v} for v in range(0, top + 1, POINT_STEP)],
         "usual": _path([(x(p), y(usually(board["rate"], p))) for p in prices]),
-        "zones": _zones(board["groups"], (left, lines["cheap"], lines["dear"]), (MAP[2], lines["star"], bottom - 40)),
     }
-
-
-def _zones(groups: Sequence[Mapping[str, Any]], across: Sequence[float], down: Sequence[float]) -> list[dict[str, Any]]:
-    """The name and count written in the corner of each group's part of the map."""
-    column, row = (
-        dict(zip(("low", "mid", "dear"), across, strict=True)),
-        dict(zip(("star", "fair", "poor"), down, strict=True)),
-    )
-    out = []
-    for g in groups:
-        cost, gave = g["key"].split("_")
-        out.append({"x": column[cost] + 8, "y": row[gave] + 17, "label": g["label"].split(", ")[1], "n": g["n"]})
-    return out

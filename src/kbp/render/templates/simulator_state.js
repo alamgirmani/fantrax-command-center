@@ -84,7 +84,6 @@ function resume() {
 const priced = id => PLAN.players[id] || null;
 const NEW = PLAN.unknown;
 const newRange = NEW ? `${usd(NEW.low)}\u2013${Math.round(NEW.high)}` : '';
-const newBuys = (rows, at) => `${rows.beat} of ${rows.n}${at} beat their price`;
 const money = m => STATE.managers[m].money;
 const squad = m => STATE.managers[m].squad;
 const places = m => PLACES - squad(m).length;

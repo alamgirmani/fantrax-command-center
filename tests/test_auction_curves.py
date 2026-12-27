@@ -8,6 +8,7 @@ from kbp.render import auction_charts as charts
 from tests.test_auction_prices import _card, b  # noqa: F401  (b is the board fixture)
 
 SEASONS = ["s1", "s2", "s3"]
+LEVELS = {"steal": "Steal", "right": "Right price", "risk": "At your risk"}
 
 
 def _bids(start, pace, shape, n=120, season="s1", rise=0.0):
@@ -43,19 +44,8 @@ def test_a_curve_needs_enough_bids_and_a_fit_that_settles(monkeypatch):
     assert ac.fit(_bids(400, 30, 1.0)) is None
 
 
-def test_every_buy_has_one_group_by_price_and_points():
-    for bid, points, key in [
-        (76, ac.STAR, "dear_star"),
-        (400, 8.9, "dear_fair"),
-        (400, 5.9, "dear_poor"),
-        (75, 12, "mid_star"),
-        (26, ac.STARTER, "mid_fair"),
-        (26, 0, "mid_poor"),
-        (25, ac.STAR, "low_star"),
-        (1, 6.5, "low_fair"),
-        (1, 0, "low_poor"),
-    ]:
-        assert ac.group(bid, points) == key and key in {k for k, _ in ac.GROUPS}
+def test_a_return_is_told_by_the_points_alone():
+    assert [ac.returned(p) for p in (ac.STAR, 9.9, ac.STARTER, 5.9)] == ["star", "fair", "fair", "poor"]
 
 
 def test_prices_and_runs_are_summed_up():
@@ -76,7 +66,7 @@ def test_prices_and_runs_are_summed_up():
 
     # no draft long enough means no board
     drafts, weekly = _story()
-    assert ac.board([d for d in drafts if d["pick"] < 10], weekly, {}) is None
+    assert ac.board([d for d in drafts if d["pick"] < 10], weekly, {}, {}, LEVELS) is None
 
 
 def _story():
@@ -100,7 +90,8 @@ def _story():
 @pytest.fixture(scope="module")
 def story():
     drafts, weekly = _story()
-    return ac.board(drafts, weekly, {"over": "Star"})
+    colours = {s: {"over": "risk", "sure": "right", "gift": "steal"} for s in SEASONS}
+    return ac.board(drafts, weekly, {"over": "Star"}, colours, LEVELS)
 
 
 def test_the_buys_are_grouped_and_averaged(story):
@@ -110,10 +101,12 @@ def test_the_buys_are_grouped_and_averaged(story):
     assert all(sum(m["counts"].values()) == m["buys"] for m in story["managers"])
     drafted = sum(x["points"] for x in story["buys"])
     assert sum(m["points"] * m["drafts"] for m in story["managers"]) == pytest.approx(drafted)
-    poor = next(g for g in story["groups"] if g["key"] == "dear_poor")
-    assert poor["examples"][0]["over"] == min(x["over"] for x in story["buys"] if x["group"] == "dear_poor")
-    empty = ac._group_row("low_star", "x", [], SEASONS)
-    assert empty["n"] == 0 and empty["paid"] is None and empty["examples"] == []
+    by = {g["key"]: g for g in story["groups"]}
+    assert list(by) == [*LEVELS, ac.UNKNOWN] and [by[k]["n"] for k in LEVELS] == [3, 3, 3]
+    assert (by["risk"]["star"], by["risk"]["poor"], by["right"]["star"]) == (0, 3, 3)
+    assert [e["points"] for e in by["risk"]["most"] + by["risk"]["least"]] == [5.0, 4.0, 3.0]  # nobody is told twice
+    empty = ac._group_row("steal", "x", [], SEASONS)
+    assert empty["n"] == 0 and empty["paid"] is None and empty["most"] == empty["least"] == []
 
 
 def test_the_drawings_set_points_against_money(story):
@@ -126,12 +119,10 @@ def test_the_drawings_set_points_against_money(story):
         assert len(e["paid"]) == len(e["gave"]) and [d["x"] for d in e["paid"]] == [d["x"] for d in e["gave"]]
         assert all(left <= d["x"] <= right and top <= d["y"] <= bottom for d in e["paid"] + e["gave"])
     m = charts.value_map(story)
-    assert m["cheap"] < m["dear"] and m["star"] < m["starter"] and len(m["dots"]) == len(story["buys"])
+    assert m["star"] < m["starter"] and len(m["dots"]) == len(story["buys"])
     for d, buy in zip(m["dots"], story["buys"], strict=True):
-        cost, gave = buy["group"].split("_")
-        assert (cost == "dear") == (d["x"] > m["dear"]) and (gave == "star") == (d["y"] <= m["star"])
-        assert d["level"] == gave and f"{buy['points']:.1f} points a week" in d["tip"]
-    assert len(m["zones"]) == len(ac.GROUPS) and len({(z["x"], z["y"]) for z in m["zones"]}) == len(ac.GROUPS)
+        assert (d["colour"], d["level"]) == (buy["group"], buy["gave"])
+        assert (d["level"] == "star") == (d["y"] <= m["star"]) and f"{buy['points']:.1f} points a week" in d["tip"]
 
 
 def test_the_stars_and_the_rest_have_a_line_each_of_what_was_really_paid():
@@ -148,7 +139,7 @@ def test_the_card_draws_each_year_in_points_and_names_the_groups(b):  # noqa: F8
     html = _card(b)
     assert "How the price falls" in html and html.count('class="fall"') == 2 * len(b["curves"]["curves"])
     assert html.count('class="fall star"') == len(b["curves"]["curves"])
-    assert all(label in html for _, label in ac.GROUPS) and "points a week" in html
+    assert all(g["label"] in html for g in b["curves"]["groups"]) and "points a week" in html
     # every stretch of the longest auction has a row, whichever season it was
     short = b["curves"]["curves"][0]
     [stage, *_] = short["stages"]
