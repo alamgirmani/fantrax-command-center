@@ -90,6 +90,11 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 34b | Lucky, unlucky and steady: the share of outfielders at either end | a fifth | picked; luck did not come again in 3 of 3 tests |
 | 34c | Games before a label; in a finished season, and in each half of this one, for the test | 6; 12 and 4 | picked |
 | 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
+| 34e | Far from his own level, points a game | 2.0 | picked; 75% to 80% came down from there in 5 of 5 tests |
+| 34f | His own level: full seasons it needs, and the games of a full one | 2; 12 | picked, as setting 34c |
+| 34g | Games this season before he is set against it, and in each half for the test | 6; 4 | picked, as setting 34c |
+| 34h | Records: games for one a game, and full seasons for the best worst one | 20; 4 | picked |
+| 34i | The highest scorers of all seasons listed beside everybody on a team | 150 | picked |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
