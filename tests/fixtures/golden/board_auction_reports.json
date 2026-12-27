@@ -48,6 +48,18 @@
         "spent": 1000.0,
         "worst": [
           {
+            "bid": 1.0,
+            "club": "FUL/WHU",
+            "gave": 2.83499730686365,
+            "manager": "Pontifex \u269c\ufe0f",
+            "name": "Adama Traore",
+            "over": -2.9394798255251033,
+            "pick": 144,
+            "pid": "03u2b",
+            "pos": "F",
+            "season": "2025-26"
+          },
+          {
             "bid": 211.0,
             "club": "ARS",
             "gave": 6.966576254232072,
@@ -60,26 +72,14 @@
             "season": "2025-26"
           },
           {
-            "bid": 183.0,
-            "club": "MUN",
-            "gave": 7.797601184979994,
+            "bid": 3.0,
+            "club": "NOT",
+            "gave": 4.401133040935672,
             "manager": "Pontifex \u269c\ufe0f",
-            "name": "Amad Diallo",
-            "over": -0.9186663190715887,
-            "pick": 26,
-            "pid": "05r34",
-            "pos": "F",
-            "season": "2025-26"
-          },
-          {
-            "bid": 33.0,
-            "club": "WHU",
-            "gave": 6.099020852570021,
-            "manager": "Pontifex \u269c\ufe0f",
-            "name": "Aaron Wan-Bissaka",
-            "over": -0.594294270303716,
-            "pick": 51,
-            "pid": "04adp",
+            "name": "Nikola Milenkovic",
+            "over": -1.4864950274489992,
+            "pick": 121,
+            "pid": "06mw0",
             "pos": "D",
             "season": "2025-26"
           }
@@ -144,6 +144,18 @@
             "season": "2025-26"
           },
           {
+            "bid": 10.0,
+            "club": "WOL/CRY",
+            "gave": 3.723501461988304,
+            "manager": "TrustTheProcessFC",
+            "name": "Jorgen Strand Larsen",
+            "over": -2.4224074565375138,
+            "pick": 48,
+            "pid": "06mow",
+            "pos": "F",
+            "season": "2025-26"
+          },
+          {
             "bid": 31.0,
             "club": "SUN",
             "gave": 5.144554093567251,
@@ -152,18 +164,6 @@
             "over": -1.5086938157600809,
             "pick": 53,
             "pid": "0626q",
-            "pos": "F",
-            "season": "2025-26"
-          },
-          {
-            "bid": 72.0,
-            "club": "TOT",
-            "gave": 6.131396198830409,
-            "manager": "TrustTheProcessFC",
-            "name": "Dominic Solanke",
-            "over": -1.2215771714960812,
-            "pick": 36,
-            "pid": "03fgo",
             "pos": "F",
             "season": "2025-26"
           }
@@ -228,27 +228,27 @@
             "season": "2025-26"
           },
           {
-            "bid": 40.0,
-            "club": "LIV",
-            "gave": 5.163944675284703,
+            "bid": 1.0,
+            "club": "ARS",
+            "gave": 3.6857590797168354,
             "manager": "Building Contrect",
-            "name": "Milos Kerkez",
-            "over": -1.6631013251867417,
-            "pick": 76,
-            "pid": "06do9",
+            "name": "Myles Lewis-Skelly",
+            "over": -2.088718052671918,
+            "pick": 149,
+            "pid": "066sd",
             "pos": "D",
             "season": "2025-26"
           },
           {
-            "bid": 233.0,
-            "club": "AVL",
-            "gave": 8.631396198830409,
+            "bid": 4.0,
+            "club": "FUL",
+            "gave": 4.198570714065866,
             "manager": "Building Contrect",
-            "name": "Ollie Watkins",
-            "over": -0.590175567197333,
-            "pick": 10,
-            "pid": "05ocl",
-            "pos": "F",
+            "name": "Emile Smith Rowe",
+            "over": -1.7341795350909797,
+            "pick": 114,
+            "pid": "04sat",
+            "pos": "M",
             "season": "2025-26"
           }
         ]
@@ -324,15 +324,15 @@
             "season": "2025-26"
           },
           {
-            "bid": 117.0,
-            "club": "LIV",
-            "gave": 6.210516697445367,
+            "bid": 1.0,
+            "club": "BHA",
+            "gave": 3.6016178054786083,
             "manager": "Emperors United",
-            "name": "Jeremie Frimpong",
-            "over": -1.7517514478327811,
-            "pick": 47,
-            "pid": "06v05",
-            "pos": "D",
+            "name": "Carlos Baleba",
+            "over": -2.172859326910145,
+            "pick": 128,
+            "pid": "06fwi",
+            "pos": "M",
             "season": "2025-26"
           }
         ]
@@ -396,26 +396,26 @@
             "season": "2025-26"
           },
           {
-            "bid": 120.0,
-            "club": "MCI",
-            "gave": 6.815433594952292,
+            "bid": 1.0,
+            "club": "CHE",
+            "gave": 3.327379578331794,
             "manager": "Masters xi",
-            "name": "Rayan Ait-Nouri",
-            "over": -1.1840442917790401,
-            "pick": 49,
-            "pid": "05os4",
+            "name": "Jorrel Hato",
+            "over": -2.4470975540569593,
+            "pick": 150,
+            "pid": "06zqq",
             "pos": "D",
             "season": "2025-26"
           },
           {
-            "bid": 50.0,
-            "club": "CHE",
-            "gave": 5.894554093567251,
+            "bid": 1.0,
+            "club": "LEE",
+            "gave": 3.868238304093567,
             "manager": "Masters xi",
-            "name": "Nicolas Jackson",
-            "over": -1.1094850075685212,
-            "pick": 3,
-            "pid": "06cm1",
+            "name": "Joel Piroe",
+            "over": -1.9062388282951863,
+            "pick": 135,
+            "pid": "06v02",
             "pos": "F",
             "season": "2025-26"
           }
@@ -634,7 +634,44 @@
         "manager": "Sutta_Vada_London",
         "players": 11,
         "spent": 995.0,
-        "worst": []
+        "worst": [
+          {
+            "bid": 19.0,
+            "club": "NEW",
+            "gave": 5.959651046475838,
+            "manager": "Sutta_Vada_London",
+            "name": "Lewis Hall",
+            "over": -0.4291781050171304,
+            "pick": 97,
+            "pid": "05y9n",
+            "pos": "D",
+            "season": "2025-26"
+          },
+          {
+            "bid": 3.0,
+            "club": "TOT",
+            "gave": 5.499124730686365,
+            "manager": "Sutta_Vada_London",
+            "name": "Djed Spence",
+            "over": -0.3885033376983067,
+            "pick": 120,
+            "pid": "062ts",
+            "pos": "D",
+            "season": "2025-26"
+          },
+          {
+            "bid": 20.0,
+            "club": "ARS",
+            "gave": 6.302448830409356,
+            "manager": "Sutta_Vada_London",
+            "name": "Martin Zubimendi",
+            "over": -0.11039722073654357,
+            "pick": 94,
+            "pid": "06y9z",
+            "pos": "M",
+            "season": "2025-26"
+          }
+        ]
       },
       {
         "all": 76.20763119421362,
@@ -683,14 +720,14 @@
             "season": "2025-26"
           },
           {
-            "bid": 44.0,
-            "club": "CRY",
-            "gave": 6.76297514619883,
+            "bid": 6.0,
+            "club": "BRF",
+            "gave": 4.04898622653124,
             "manager": "Feviquick 11",
-            "name": "Jean-Philippe Mateta",
-            "over": -0.13661814558032237,
-            "pick": 32,
-            "pid": "05r8o",
+            "name": "Keane Lewis-Potter",
+            "over": -1.9630916212921194,
+            "pick": 91,
+            "pid": "062p3",
             "pos": "F",
             "season": "2025-26"
           }
@@ -781,7 +818,6 @@
         ]
       }
     ],
-    "cheap": 25,
     "held": [],
     "season": "2025-26",
     "sold": 155,
@@ -839,6 +875,30 @@
         "spent": 867.0,
         "worst": [
           {
+            "bid": 7.0,
+            "club": "NEW",
+            "gave": 2.2525787849252756,
+            "manager": "Goal Digger's XI",
+            "name": "Malick Thiaw",
+            "over": -3.7954257017332873,
+            "pick": 117,
+            "pid": "0700p",
+            "pos": "D",
+            "season": "2026-27"
+          },
+          {
+            "bid": 1.0,
+            "club": "ARS",
+            "gave": 2.4315911306042883,
+            "manager": "Goal Digger's XI",
+            "name": "Martin Zubimendi",
+            "over": -3.342886001784465,
+            "pick": 79,
+            "pid": "06y9z",
+            "pos": "M",
+            "season": "2026-27"
+          },
+          {
             "bid": 42.0,
             "club": "CHE",
             "gave": 4.823566439246264,
@@ -848,30 +908,6 @@
             "pick": 71,
             "pid": "051k7",
             "pos": "D",
-            "season": "2026-27"
-          },
-          {
-            "bid": 180.0,
-            "club": "ARS",
-            "gave": 8.227887426900583,
-            "manager": "Goal Digger's XI",
-            "name": "Martin Odegaard",
-            "over": -0.4565488465133978,
-            "pick": 21,
-            "pid": "05r9b",
-            "pos": "M",
-            "season": "2026-27"
-          },
-          {
-            "bid": 70.0,
-            "club": "MCI",
-            "gave": 7.1167763157894735,
-            "manager": "Goal Digger's XI",
-            "name": "Elliot Anderson",
-            "over": -0.2062726485258901,
-            "pick": 47,
-            "pid": "05opj",
-            "pos": "M",
             "season": "2026-27"
           }
         ]
@@ -935,6 +971,18 @@
             "season": "2026-27"
           },
           {
+            "bid": 14.0,
+            "club": "CHE",
+            "gave": 3.289615821962313,
+            "manager": "Sutta_Vada_London",
+            "name": "Estevao Willian Almeida de Oliveira Gon\u00e7alves",
+            "over": -2.971314269346413,
+            "pick": 94,
+            "pid": "06yxe",
+            "pos": "F",
+            "season": "2026-27"
+          },
+          {
             "bid": 40.0,
             "club": "CRY",
             "gave": 4.499492365172189,
@@ -943,18 +991,6 @@
             "over": -2.327553635299255,
             "pick": 36,
             "pid": "05748",
-            "pos": "F",
-            "season": "2026-27"
-          },
-          {
-            "bid": 50.0,
-            "club": "BRF",
-            "gave": 5.9501096491228065,
-            "manager": "Sutta_Vada_London",
-            "name": "Dango Ouattara",
-            "over": -1.0539294520129658,
-            "pick": 62,
-            "pid": "068lx",
             "pos": "F",
             "season": "2026-27"
           }
@@ -1007,39 +1043,39 @@
         "spent": 1000.0,
         "worst": [
           {
-            "bid": 302.0,
-            "club": "MCI",
-            "gave": 9.234060266406757,
+            "bid": 1.0,
+            "club": "NEW",
+            "gave": 3.289615821962313,
             "manager": "TrustTheProcessFC",
-            "name": "Antoine Semenyo",
-            "over": -0.6235801059984958,
-            "pick": 6,
-            "pid": "068y0",
-            "pos": "F",
-            "season": "2026-27"
-          },
-          {
-            "bid": 476.0,
-            "club": "MUN",
-            "gave": 10.980973846653672,
-            "manager": "TrustTheProcessFC",
-            "name": "Bruno Miguel Borges Fernandes",
-            "over": -0.2791361890085362,
-            "pick": 1,
-            "pid": "05gcr",
+            "name": "Lewis Miley",
+            "over": -2.4848613104264405,
+            "pick": 179,
+            "pid": "06ab3",
             "pos": "M",
             "season": "2026-27"
           },
           {
-            "bid": 125.0,
+            "bid": 1.0,
             "club": "CRY",
-            "gave": 7.94702322936972,
+            "gave": 3.7371466861598437,
             "manager": "TrustTheProcessFC",
-            "name": "Daniel Munoz",
-            "over": -0.11372288283279541,
-            "pick": 26,
-            "pid": "06jgi",
+            "name": "Oscar Mingueza",
+            "over": -2.0373304462289097,
+            "pick": 161,
+            "pid": "0784o",
             "pos": "D",
+            "season": "2026-27"
+          },
+          {
+            "bid": 1.0,
+            "club": "EVE",
+            "gave": 4.505665204678363,
+            "manager": "TrustTheProcessFC",
+            "name": "Harrison Armstrong",
+            "over": -1.2688119277103906,
+            "pick": 176,
+            "pid": "06onv",
+            "pos": "M",
             "season": "2026-27"
           }
         ]
@@ -1175,27 +1211,39 @@
         "spent": 992.0,
         "worst": [
           {
-            "bid": 96.0,
-            "club": "AVL",
-            "gave": 5.894554093567251,
+            "bid": 7.0,
+            "club": "COV",
+            "gave": 3.073566439246264,
             "manager": "Masters xi",
-            "name": "Ollie Watkins",
-            "over": -1.7966443053121708,
-            "pick": 30,
-            "pid": "05ocl",
-            "pos": "F",
+            "name": "Gustavo Hamer",
+            "over": -2.974438047412299,
+            "pick": 122,
+            "pid": "06fg0",
+            "pos": "M",
             "season": "2026-27"
           },
           {
-            "bid": 140.0,
-            "club": "BRF",
-            "gave": 7.1167763157894735,
+            "bid": 2.0,
+            "club": "SUN",
+            "gave": 2.922331871345029,
             "manager": "Masters xi",
-            "name": "Igor Thiago Nascimento Rodrigues",
-            "over": -1.1226097244894975,
-            "pick": 22,
-            "pid": "06mn0",
-            "pos": "F",
+            "name": "Robin Roefs",
+            "over": -2.91417238169356,
+            "pick": 162,
+            "pid": "06znb",
+            "pos": "G",
+            "season": "2026-27"
+          },
+          {
+            "bid": 12.0,
+            "club": "AVL",
+            "gave": 3.5797392787524362,
+            "manager": "Masters xi",
+            "name": "Ian Maatsen",
+            "over": -2.6254443083554015,
+            "pick": 123,
+            "pid": "052cb",
+            "pos": "D",
             "season": "2026-27"
           }
         ]
@@ -1247,6 +1295,18 @@
         "spent": 922.0,
         "worst": [
           {
+            "bid": 1.0,
+            "club": "NOT",
+            "gave": 1.474801007147498,
+            "manager": "Red Pichu1117",
+            "name": "Chris Wood",
+            "over": -4.299676125241255,
+            "pick": 160,
+            "pid": "02m5b",
+            "pos": "F",
+            "season": "2026-27"
+          },
+          {
             "bid": 70.0,
             "club": "LEE",
             "gave": 3.6785047108512017,
@@ -1259,27 +1319,15 @@
             "season": "2026-27"
           },
           {
-            "bid": 86.0,
-            "club": "ARS",
-            "gave": 4.301961500974659,
+            "bid": 3.0,
+            "club": "EVE",
+            "gave": 2.592084957764782,
             "manager": "Red Pichu1117",
-            "name": "Viktor Gy\u00f6keres",
-            "over": -3.2525803039367167,
-            "pick": 50,
-            "pid": "04tsb",
-            "pos": "F",
-            "season": "2026-27"
-          },
-          {
-            "bid": 136.0,
-            "club": "BOU",
-            "gave": 6.561220760233918,
-            "manager": "Red Pichu1117",
-            "name": "Rayan Vitor Simpl\u00edcio Rocha",
-            "over": -1.6312438821695538,
-            "pick": 31,
-            "pid": "072wq",
-            "pos": "F",
+            "name": "Hayden Hackney",
+            "over": -3.2955431106198896,
+            "pick": 66,
+            "pid": "0784p",
+            "pos": "M",
             "season": "2026-27"
           }
         ]
@@ -1331,6 +1379,18 @@
         "spent": 999.0,
         "worst": [
           {
+            "bid": 23.0,
+            "club": "LIV",
+            "gave": 3.5210973034437942,
+            "manager": "Emperors United",
+            "name": "Jeremie Frimpong",
+            "over": -2.9612934119097463,
+            "pick": 111,
+            "pid": "06v05",
+            "pos": "D",
+            "season": "2026-27"
+          },
+          {
             "bid": 26.0,
             "club": "ARS",
             "gave": 3.6568997725795964,
@@ -1352,18 +1412,6 @@
             "pick": 39,
             "pid": "06zxy",
             "pos": "F",
-            "season": "2026-27"
-          },
-          {
-            "bid": 103.0,
-            "club": "MCI",
-            "gave": 6.0673935997400905,
-            "manager": "Emperors United",
-            "name": "Phil Foden",
-            "over": -1.7163732998013295,
-            "pick": 46,
-            "pid": "04abb",
-            "pos": "M",
             "season": "2026-27"
           }
         ]
@@ -1415,39 +1463,39 @@
         "spent": 885.0,
         "worst": [
           {
-            "bid": 252.0,
-            "club": "LIV",
-            "gave": 7.511838044184536,
+            "bid": 21.0,
+            "club": "CHE",
+            "gave": 2.2217145873944117,
             "manager": "Building Contrect",
-            "name": "Dominik Szoboszlai",
-            "over": -1.8910603264241246,
-            "pick": 15,
-            "pid": "06cmm",
-            "pos": "M",
+            "name": "Danny Welbeck",
+            "over": -4.214712434620494,
+            "pick": 35,
+            "pid": "02lnx",
+            "pos": "F",
             "season": "2026-27"
           },
           {
-            "bid": 105.0,
+            "bid": 21.0,
             "club": "MUN",
-            "gave": 5.980973846653671,
+            "gave": 3.4871466861598437,
             "manager": "Building Contrect",
-            "name": "Youri Tielemans",
-            "over": -1.828813780626672,
-            "pick": 25,
-            "pid": "04yo7",
+            "name": "Andrey Nascimento dos Santos",
+            "over": -2.949280335855062,
+            "pick": 115,
+            "pid": "068a0",
             "pos": "M",
             "season": "2026-27"
           },
           {
-            "bid": 27.0,
+            "bid": 2.0,
             "club": "TOT",
-            "gave": 5.28344298245614,
+            "gave": 3.6167763157894735,
             "manager": "Building Contrect",
-            "name": "Sandro Tonali",
-            "over": -1.28670304035289,
-            "pick": 78,
-            "pid": "06cms",
-            "pos": "M",
+            "name": "Dominic Solanke",
+            "over": -2.2197279372491154,
+            "pick": 69,
+            "pid": "03fgo",
+            "pos": "F",
             "season": "2026-27"
           }
         ]
@@ -1499,6 +1547,18 @@
         "spent": 1000.0,
         "worst": [
           {
+            "bid": 2.0,
+            "club": "EVE",
+            "gave": 1.3945540935672511,
+            "manager": "Feviquick 11",
+            "name": "Brennan Johnson",
+            "over": -4.441950159471338,
+            "pick": 135,
+            "pid": "061ya",
+            "pos": "F",
+            "season": "2026-27"
+          },
+          {
             "bid": 150.0,
             "club": "ARS",
             "gave": 5.178504710851201,
@@ -1511,26 +1571,14 @@
             "season": "2026-27"
           },
           {
-            "bid": 70.0,
-            "club": "TOT",
-            "gave": 4.78344298245614,
+            "bid": 5.0,
+            "club": "IPS",
+            "gave": 2.9501096491228065,
             "manager": "Feviquick 11",
-            "name": "Mateus Goncalo Espanha Fernandes",
-            "over": -2.539605981859223,
-            "pick": 29,
-            "pid": "06pe1",
-            "pos": "M",
-            "season": "2026-27"
-          },
-          {
-            "bid": 237.0,
-            "club": "MUN",
-            "gave": 7.672331871345029,
-            "manager": "Feviquick 11",
-            "name": "Matheus Santos Carneiro Da Cunha",
-            "over": -1.587850886408689,
-            "pick": 16,
-            "pid": "067yz",
+            "name": "Daizen Maeda",
+            "over": -3.023767783432385,
+            "pick": 139,
+            "pid": "0784x",
             "pos": "F",
             "season": "2026-27"
           }
@@ -1583,6 +1631,30 @@
         "spent": 999.0,
         "worst": [
           {
+            "bid": 5.0,
+            "club": "LEE",
+            "gave": 1.8698627355425597,
+            "manager": "Grey Wardens",
+            "name": "Brenden Aaronson",
+            "over": -4.104014697012632,
+            "pick": 110,
+            "pid": "061vp",
+            "pos": "M",
+            "season": "2026-27"
+          },
+          {
+            "bid": 20.0,
+            "club": "CRY",
+            "gave": 2.598257797270955,
+            "manager": "Grey Wardens",
+            "name": "Dwight McNeil",
+            "over": -3.814588253874945,
+            "pick": 126,
+            "pid": "04p0d",
+            "pos": "F",
+            "season": "2026-27"
+          },
+          {
             "bid": 42.0,
             "club": "MCI",
             "gave": 3.166159031838856,
@@ -1593,35 +1665,10 @@
             "pid": "067x8",
             "pos": "M",
             "season": "2026-27"
-          },
-          {
-            "bid": 139.0,
-            "club": "MUN",
-            "gave": 4.659986192332683,
-            "manager": "Grey Wardens",
-            "name": "Patrick Dorgu",
-            "over": -3.567716035281391,
-            "pick": 17,
-            "pid": "06rlj",
-            "pos": "D",
-            "season": "2026-27"
-          },
-          {
-            "bid": 50.0,
-            "club": "EVE",
-            "gave": 4.005665204678363,
-            "manager": "Grey Wardens",
-            "name": "James Garner",
-            "over": -2.9983738964574096,
-            "pick": 59,
-            "pid": "04spw",
-            "pos": "M",
-            "season": "2026-27"
           }
         ]
       }
     ],
-    "cheap": 25,
     "held": [],
     "season": "2026-27",
     "sold": 180,

@@ -31,7 +31,7 @@ held; each manager's leans; the form model's four weights.
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.22, $1.35, $0.72 and $0.58 for a dollar, and $0.52 past them |
+| 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.29, $1.30, $0.75 and $0.56 for a dollar, and $0.52 past them |
 | 2 | Epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
 | 3 | Epic is lost under so many Fantrax points a game in each of the last seasons | 10 in 2 | you, 2026-12-27: a missed week counts for nothing, so an injury alone does not cost it |
 | 4 | Middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |

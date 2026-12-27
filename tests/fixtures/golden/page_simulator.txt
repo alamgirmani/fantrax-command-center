@@ -56,9 +56,9 @@ M good at any price, worth $93, 9 rivals can pay, you need one
 B. Saka $380
 F good at any price, worth $93, 9 rivals can pay, you need one
 J. Bogle $45
-D good up to $84, $41 when the bargains start, 9 rivals can pay, you need one
+D good up to $84, later $41, 9 rivals can pay, you need one
 M. Odegaard $212
-M good at any price, worth $82, $70 when the bargains start, 9 rivals can pay, you need one
+M good at any price, worth $82, later $70, 9 rivals can pay, you need one
 Name against them
 F. Wirtz $417
 M $283 over, likeliest Building Contrect
@@ -72,15 +72,15 @@ B. Mbeumo $282
 F $199 over, likeliest Pontifex ⚜️
 Too dear now, good later
 M. De Cuyper $195
-D good up to $120, $72 when the bargains start
+D good up to $120, later $72
 D. Gomez $166
-M good up to $104, $60 when the bargains start
+M good up to $104, later $60
 N. Jackson $196
-F good up to $100, $67 when the bargains start
+F good up to $100, later $67
 M. Tavernier $171
-M good up to $98, $62 when the bargains start
+M good up to $98, later $62
 D. Munoz $187
-D good up to $94, $70 when the bargains start
+D good up to $94, later $70
 Last sales
 #1 B. Fernandes to TrustTheProcessFC, $476 (going for $450, good at any price, worth $173)
 | The room | Emperors United | Feviquick 11 | Goal Digger's XI | Grey Wardens | Masters xi | Pontifex ⚜️ | Red Pichu1117 | Sutta_Vada_London | TrustTheProcessFC | Building Contrect
@@ -143,15 +143,15 @@ Keepers: David Raya $39 (good up to $52), Konstantinos Tzolakis $33 (good up to 
 Red Pichu1117 has gone furthest over the going price: $108 in 2 buys.
 Name for you
 M. De Cuyper $99
-D good up to $120, $80 when the bargains start, 7 rivals can pay, you need one
+D good up to $120, later $80, 7 rivals can pay, you need one
 L. Vuskovic $92
-D good up to $92, $74 when the bargains start, 8 rivals can pay, you need one
+D good up to $92, later $74, 8 rivals can pay, you need one
 N. Mukiele $75
-D good up to $92, $56 when the bargains start, 9 rivals can pay, you need one
+D good up to $92, later $56, 9 rivals can pay, you need one
 J. van Hecke $84
-D good up to $91, $65 when the bargains start, 8 rivals can pay, you need one
+D good up to $91, later $65, 8 rivals can pay, you need one
 J. Bogle $46
-D good up to $84, $45 when the bargains start, 9 rivals can pay, you need one
+D good up to $84, later $45, 9 rivals can pay, you need one
 Name against them
 C. Tzolis $85
 F $53 over, likeliest Red Pichu1117
@@ -165,15 +165,15 @@ P. Foden $69
 M $32 over, likeliest Goal Digger's XI
 Too dear now, good later
 P. Neto $101
-F good up to $88, $82 when the bargains start
+F good up to $88, later $82
 J. Rudoni $78
-M good up to $75, $59 when the bargains start
+M good up to $75, later $59
 M. Belloumi $77
-F good up to $74, $57 when the bargains start
+F good up to $74, later $57
 B. White $76
-D good up to $66, $57 when the bargains start
+D good up to $66, later $57
 E. Le Fee $66
-M good up to $61, $50 when the bargains start
+M good up to $61, later $50
 Last sales
 #44 A. Truffert to Sutta_Vada_London, $65 (going for $40, good up to $51)
 #43 E. Fernandez to you, $106 (going for $92, good up to $51)
@@ -237,15 +237,15 @@ You have a full side, so you can ask the commissioner to stop here: $9 would go 
 Red Pichu1117 has gone furthest over the going price: $300 in 11 buys.
 Name for you
 J. Justin $9
-D good up to $65, $9 at pick 120, 8 rivals can pay
+D good up to $65, later $9, 8 rivals can pay
 G. Gudmundsson $8
-D good up to $55, $8 at pick 120, 8 rivals can pay
+D good up to $55, later $8, 8 rivals can pay
 F. Kadioglu $8
-D good up to $54, $8 at pick 120, 8 rivals can pay
+D good up to $54, later $8, 8 rivals can pay
 K. Ajer $8
-D good up to $51, $8 at pick 120, 8 rivals can pay
+D good up to $51, later $8, 8 rivals can pay
 J. Branthwaite $9
-D good up to $51, $9 at pick 120, 8 rivals can pay
+D good up to $51, later $9, 8 rivals can pay
 Name against them
 I. Maatsen $7
 D $7 over, likeliest Masters xi

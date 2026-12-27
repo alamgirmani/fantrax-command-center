@@ -98,59 +98,5 @@
   "better": 1,
   "cheap": 10,
   "dear": 60,
-  "groups": [
-    {
-      "beat": 0.375,
-      "by": [
-        {
-          "over": -0.2717364671660737,
-          "season": "2026-27"
-        }
-      ],
-      "key": "forward",
-      "n": 8,
-      "name": "Forwards who cannot play in midfield, $60 or more",
-      "over": -0.2717364671660737
-    },
-    {
-      "beat": 0.42857142857142855,
-      "by": [
-        {
-          "over": 0.00012133784324739962,
-          "season": "2026-27"
-        }
-      ],
-      "key": "midfielder",
-      "n": 28,
-      "name": "Midfielders, $60 or more",
-      "over": 0.00012133784324739962
-    },
-    {
-      "beat": 0.3333333333333333,
-      "by": [
-        {
-          "over": -0.24450240204714468,
-          "season": "2026-27"
-        }
-      ],
-      "key": "absent",
-      "n": 3,
-      "name": "Played under half of last season, $60 or more",
-      "over": -0.24450240204714468
-    },
-    {
-      "beat": 0.41025641025641024,
-      "by": [
-        {
-          "over": -0.12261940421075039,
-          "season": "2026-27"
-        }
-      ],
-      "key": "present",
-      "n": 39,
-      "name": "Played half of last season or more, $60 or more",
-      "over": -0.12261940421075039
-    }
-  ],
   "moves": []
 }

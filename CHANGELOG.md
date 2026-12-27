@@ -6,6 +6,26 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Added
+- **A player's own past buys** (Draft Room): on the block, what he went for each time, the colour he had at that price and the points
+  a week he gave.
+- **Later prices at the turns of the auction** (Draft Room): when the splurge ends, when the bargains start and at pick 120, with the
+  pick to expect each at. They move with the room's money.
+- **An epic player's worth** beside "good at any price" (Auction, Draft Room, reports).
+
+### Changed
+- **The first auction is learned from as it could be known on its day**, from the four seasons before it, and counts like the others
+  (ADR 0019). With each auction priced unseen, a sale is missed by $18.33 on average, from $19.10; the latest one by more than before.
+- **Past buys are grouped by their colour at the price paid** (Auction, Managers), no longer as low, fair and high cost. A thin or poor
+  record is noted where a player costs more than he is worth.
+- **Grades go by points alone.** Proven and overpaid are gone.
+- **Name for you** lists whoever goes for no more than he is worth and you can pay, whom you need first. **Too dear now, good later**
+  takes the place of "Likely cheaper if you wait", and nobody is on both.
+
+### Removed
+- The rule that a star makes the next of his position dearer, the price-jump note, "Paying for last year", the warnings on kinds of
+  buys and "Past buys at this price".
+
 ## [0.11.0] - 2026-12-27
 
 ### Changed

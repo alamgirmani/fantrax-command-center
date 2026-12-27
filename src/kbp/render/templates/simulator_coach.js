@@ -102,13 +102,13 @@ function drawIdeas() {
   const goodLater = onOffer()
     .filter(x => spare(x) < 0 && cheaper(x))
     .sort(best);
-  const when = start ? 'when the bargains start' : `at pick ${PLAN.late}`;
-  const nextPrice = x => only(then(x) !== null, `, ${usd(then(x))} ${when}`);
+  const nextPrice = x => only(then(x) !== null, `, later ${usd(then(x))}`);
   el('ideas').innerHTML = [
     ideaList(
       'Name for you',
       'Goes for no more than he is worth now, and you can pay it: the positions you still need first, then the most ' +
-        'points a week. Ideas, not rules: buy whoever you want, past his limit too.',
+        `points a week. Later is his price about pick ${next}. Ideas, not rules: buy whoever you want, past his ` +
+        'limit too.',
       forYou,
       x => `${worth(x.v)}${nextPrice(x)}, ${many(canPay(x), 'rival')} can pay${only(wants(x), ', you need one')}`,
     ),

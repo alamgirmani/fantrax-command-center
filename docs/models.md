@@ -126,8 +126,8 @@ half past it, in dollars of his price tier [1].
 
 | Colour at the price paid | Buys | Back for a dollar | No better than a free player |
 |---|---|---|---|
-| Steal | 208 | $5.07 | 49% |
-| Right price | 107 | $1.36 | 36% |
+| Steal | 210 | $5.29 | 49% |
+| Right price | 107 | $1.30 | 36% |
 | Small doubt | 58 | $0.75 | 34% |
 | Warning | 49 | $0.56 | 35% |
 | At your risk | 35 | $0.52 | 11% |
@@ -138,7 +138,7 @@ three seasons is red at any price [16a].
 ### Epic, middle, value
 Where a player belongs, whenever he is named.
 - **Epic:** over 11 points a game in two seasons or more, over $200 in two auctions or more [2], and 10 a game in one of the last
-  two seasons [3]. Never yellow or red.
+  two seasons [3]. Never yellow or red; his worth is shown beside it.
 - **Middle:** the rest of the 60 the room should pay most for [4]. Most money is lost here: 40% of buys at $26 to $75 gave no more
   than a free player, but only 29% of those bought within their worth.
 - **Value:** everybody else, where the bargains are.
@@ -146,8 +146,16 @@ Where a player belongs, whenever he is named.
 **Held:** after two auctions, two of three epic players gave 10 a week again; after one, three of six.
 
 ### Grade
-Proven, steady, fair, below, overpaid or unproven, from points and prices over the auction seasons [5 to 10]. It is shown and
-changes no colour.
+Steady, fair, below or unproven, from points alone over the auction seasons, whatever he cost [5, 6, 9 to 11]. It is shown and
+changes no colour. That his record is thin or poor is noted where he costs more than he is worth.
+
+### What the coach suggests
+- **Name for you:** goes for no more than he is worth now, and you can pay it. The positions you need first, then points a week [N1].
+- **Too dear now, good later:** over his worth now, and within it once the bargains start (80% of the money gone) [N3].
+- **Name against them:** over his worth, and two rivals or more can pay it [N2].
+
+Later prices are told for when the splurge ends, when the bargains start and for pick 120 [18]. They follow the room's money as it
+goes. A dash means that nobody as dear has been named so late.
 
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
