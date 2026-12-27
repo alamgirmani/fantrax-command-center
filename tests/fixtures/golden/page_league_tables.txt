@@ -98,6 +98,7 @@ Each row's record against each column, real head-to-head games only, all seasons
 | nasheelimuniya | [good] 3-1 | 2-2 | 2-2 | [good] 3-2 | [good] 3-1 | 2-2 | 2-2 | [bad] 1-4 | 2-2 | – | ·
 Where each table finishes
 The 22 gameweeks still to play, on the real fixtures, played out 2,000 times. Everybody starts from the league's level, since no gap is trusted as skill yet, so what separates them is the points already won. The long-run skill on the Managers tab is not used: starting from last season's level was tested on two seasons and helped in only one.
+How far to trust it: from this gameweek it typically missed a manager's final points by 5.5 in 2024-25 and 9.4 in 2025-26.
 Real
 + Mean
 + Median
@@ -121,11 +122,11 @@ table | Top 3 | Bottom 3
 | Building Contrect | 30 | 62.9 | 54–72 | 3.4 | 26% | 61% | 6%
 ... 8 more rows
 | Emperors United | 15 | 47.8 | 39–57 | 8.3 | 0% | 3% | 72%
-Tested on the weeks already played
-The end of the season cannot be checked yet, but every week already played can. From each of GW6 to GW15, the season is rewound to that week and the weeks after it, up to GW16, are simulated on the real fixture cycle; each manager's expected league points gained over those weeks is set against what he actually gained, in the real head-to-head and both ghost tables. Error: the typical miss in league points (root mean square, over every manager, table and starting week); bias: the average miss, above zero when the projection expected too much.
-| Each manager's level set from | Error | Bias
-| Skill the scores can vouch for (what the projection uses) | 5.52 | -0.06
-| Skill at its central estimate | 5.96 | -0.05
-| Season averages as they stand | 7.37 | -0.05
-| Everyone at the league's level | 5.23 | -0.07
-Best on these weeks: everyone at the league's level, 0.29 points under the measured skill. The share of each manager's distance from the league that the measured skill kept, by starting week: GW6 32%, GW7 0%, GW8 0%, GW9 0%, GW10 0%, GW11 0%, GW12 0%, GW13 0%, GW14 0%, GW15 0%. The starting weeks share their later weeks, so they are not independent tests.
+Tested on every season
+Each season is rewound to every gameweek from GW6 on and played out from there: a finished one to its end, this one to GW16. The number is the typical miss in league points between what was expected and what each manager won, over the real table and both ghost tables; lower is better, and the best of each season is in bold. This season's are smaller because fewer weeks were left to go wrong.
+| Each manager's level set from | 2024-25 | 2025-26 | 2026-27 so far
+| Skill the scores can vouch for (what the projection uses) | 11.6 | 14.1 | 5.5
+| Skill at its central estimate | 12.4 | 14.8 | 6.0
+| Season averages as they stand | 14.6 | 16.9 | 7.4
+| Everyone at the league's level | 13.3 | 15.1 | 5.2
+The share of each manager's distance from the league that the projection kept this season, by starting week: GW6 32%, GW7 0%, GW8 0%, GW9 0%, GW10 0%, GW11 0%, GW12 0%, GW13 0%, GW14 0%, GW15 0%. The starting weeks share their later weeks, so they are not independent tests.

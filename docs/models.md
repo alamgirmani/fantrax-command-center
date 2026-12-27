@@ -83,7 +83,11 @@ calling everybody equal by 13.3 and 15.1, and taking the averages as they stood 
 ### Where each table finishes
 **Rule:** every manager's level is the league's plus the trusted share of his own gap; the remaining real fixtures are played
 2,000 times. Today everybody has the same level, so the forecast rests on points already won.
-**Held:** misses by 5.5 league points, no better than calling everybody equal.
+**Held:** this season it misses by 5.5 league points over the three tables, no better than calling everybody equal (5.2). In both
+finished seasons it did best of the four ways tested. In the real table alone, from GW16, it missed a manager's final points by
+5.5 in 2024-25 and 9.4 in 2025-26.
+**Tried and left out** (2026-12-27): last season's level, the last six weeks, the skill gap usual in other seasons and the squads'
+strength. None was better in all three seasons.
 **To confirm:** starting from last season's level was tried twice. It helped in one season and not the other, so it is out.
 
 ### Luck and fairer tables

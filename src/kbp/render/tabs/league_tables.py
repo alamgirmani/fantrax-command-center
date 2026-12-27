@@ -29,11 +29,20 @@ def _standings(lt: Mapping[str, Any], at: Mapping[str, Any] | None) -> dict[str,
     }
 
 
+def _past_misses(lt: Mapping[str, Any], history: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    """[{season, miss}]: by how much the projection missed the final points of finished seasons from this gameweek."""
+    now = lt["by_week"][-1]["gw"]
+    seasons = history["seasons"] if history else []
+    return [{"season": s["season"], "miss": s["missed"][now]} for s in seasons if now in s["missed"]]
+
+
 def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     lt = boards["luck_tables"]
     return ENV.get_template("league_tables.html.j2").render(
         lt={**lt, "backtest_first": table_backtest.FIRST_ORIGIN} if lt else lt,
         sk=boards.get("skill_history"),
         at=boards.get("all_time"),
+        table_history=boards.get("table_history"),
+        past_misses=_past_misses(lt, boards.get("table_history")) if lt else [],
         standings=_standings(lt, boards.get("all_time")) if lt else {},
     )

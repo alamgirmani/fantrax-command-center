@@ -8,10 +8,10 @@ import math
 
 import pytest
 
-from kbp.analytics import all_time, auction_sim, matchup_backtest
+from kbp.analytics import all_time, auction_sim, matchup_backtest, table_backtest
 from kbp.boards import BOARDS, to_json
 from kbp.ingest import loaders
-from tests import test_all_time, test_auction_sim
+from tests import test_all_time, test_auction_sim, test_season_projection
 from tests.conftest import GOLDEN, near, thin
 
 # pinned whole, by the tests of the board itself
@@ -40,6 +40,7 @@ def _auction_sim(state, lg):
 
 
 BUILT = {
+    "table_history": lambda _state, _lg: table_backtest.history({"2025-26": test_season_projection._league(12)}),
     "matchup_backtest": _matchup_backtest,
     "auction_sim": _auction_sim,
     "all_time": lambda state, lg: all_time.board(

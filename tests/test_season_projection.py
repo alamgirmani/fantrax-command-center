@@ -6,6 +6,7 @@ import pytest
 from kbp.analytics import luck_tables, table_backtest, table_board
 from kbp.analytics import season_projection as sp
 from kbp.domain import schedule
+from kbp.render.tabs import league_tables
 
 TEAMS = ["A", "B", "C", "D"]
 ROUND = [[("A", "B"), ("C", "D")], [("A", "C"), ("B", "D")], [("A", "D"), ("B", "C")]]
@@ -112,6 +113,24 @@ def test_the_method_is_tested_on_played_weeks():
     # nothing to test without a cycle or a week after the first origin
     assert table_backtest.board(_league(2)) is None  # no full round: no fixture cycle
     assert table_backtest.board(_league(table_backtest.FIRST_ORIGIN)) is None  # no week after the first origin
+
+
+def test_finished_seasons_are_tested_to_their_end_and_tell_the_miss_at_this_stage():
+    past = {"2025-26": _league(12), "2024-25": _league(10), "2023-24": _league(2)}  # the last has no fixture cycle
+    h = table_backtest.history(past)
+    assert [s["season"] for s in h["seasons"]] == ["2024-25", "2025-26"]
+    first, second = h["seasons"]
+    assert second["variants"] == table_backtest.board(_league(12))["variants"]  # tested as the live season is
+    assert list(first["missed"]) == [f"GW{n}" for n in range(table_backtest.FIRST_ORIGIN, 10)]
+    cycle = schedule.fixture_cycle(_league(10))
+    errors, _kept = table_backtest.origin_errors(_league(10), 7, 10, cycle)
+    real_table = errors["measured"][: len(TEAMS)]
+    assert first["missed"]["GW7"] == round(float(np.sqrt(np.mean(np.square(real_table)))), 1)
+    assert table_backtest.history({}) is None
+
+    now = {"by_week": [{"gw": "GW6"}, {"gw": "GW11"}]}
+    assert league_tables._past_misses(now, h) == [{"season": "2025-26", "miss": second["missed"]["GW11"]}]
+    assert league_tables._past_misses(now, None) == []
 
 
 def test_a_projection_from_a_past_week_never_sees_the_weeks_after_it():

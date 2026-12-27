@@ -246,6 +246,11 @@
       separates them is the points already won{% else %}Each manager keeps {{ pj.keep | pct0 }} of their gap to the
       league, the share trusted as skill{% endif %}. The long-run skill on the Managers tab is not used: starting from
       last season's level was tested on two seasons and helped in only one.</p>
+{% if past_misses %}
+    <p class="card-sub"><b>How far to trust it:</b> from this gameweek it typically missed a manager's final points by
+      {% for p in past_misses %}{{ p.miss | f1 }} in {{ p.season }}{{ '' if loop.last else ' and ' if loop.revindex == 2
+      else ', ' }}{% endfor %}.</p>
+{% endif %}
     <div class="chip-row" role="group" aria-label="Table" id="ltProjPicker" style="margin-bottom:10px;">
 {% for key, label in [('h2h', 'Real'), ('mean', '+ Mean'), ('median', '+ Median'), ('allplay', 'All-play')] %}
       <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-table="{{ key }}"
@@ -277,7 +282,7 @@
       {% for m, v in pj.level | dictsort(by='value', reverse=true) %}{{ m }}
       {{ v | f1 }}{{ ', ' if not loop.last }}{% endfor %}.</p>
 {% endif %}
-    <details style="margin-top:8px;font-size:13px;"><summary>Tested on the weeks already played</summary>
+    <details style="margin-top:8px;font-size:13px;"><summary>Tested on every season</summary>
 {% set bt = lt.backtest %}
 {% if not bt %}
     <p class="no-read">Nothing to test yet: this needs the fixture cycle (one full round of matchups) and a played week
@@ -286,25 +291,29 @@
 {% set names = {'measured': 'Skill the scores can vouch for (what the projection uses)', 'central':
   'Skill at its central estimate', 'averages': 'Season averages as they stand', 'even':
   "Everyone at the league's level"} %}
-{% set best = bt.variants | sort(attribute='rmse') | first %}
-{% set mine = bt.variants | selectattr('variant', 'eq', 'measured') | first %}
-    <p class="card-sub">The end of the season cannot be checked yet, but every week already played can. From each of
-      {{ bt.origins[0] }} to {{ bt.origins[-1] }}, the season is rewound to that week and the weeks after it,
-      up to {{ bt.through }}, are simulated on the real fixture cycle; each manager's expected league points gained over
-      those weeks is set against what he actually gained, in the real head-to-head and both ghost tables. <b>Error</b>:
-      the typical miss in league points (root mean square, over every manager, table and starting week); <b>bias</b>:
-      the average miss, above zero when the projection expected too much.</p>
+{% set tests = (table_history.seasons if table_history else []) + [{'season': sk.season ~ ' so far' if sk else
+  'This season', 'variants': bt.variants}] %}
+    <p class="card-sub">Each season is rewound to every gameweek from {{ bt.origins[0] }} on and played out from there:
+      a finished one to its end, this one to {{ bt.through }}. The number is the <b>typical miss</b> in league points
+      between what was expected and what each manager won, over the real table and both ghost tables; lower is better,
+      and the best of each season is in bold. This season's are smaller because fewer weeks were left to go wrong.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Each manager's level set from</th>
-      <th class="num">Error</th><th class="num">Bias</th></tr></thead><tbody>
+{% for s in tests %}
+      <th class="num">{{ s.season }}</th>
+{% endfor %}
+      </tr></thead><tbody>
 {% for v in bt.variants %}
-<tr><td>{{ names[v.variant] }}</td><td class="num">{{ '%.2f' | format(v.rmse) }}</td>
-  <td class="num">{{ '%+.2f' | format(v.bias) }}</td></tr>
+<tr><td>{{ names[v.variant] }}</td>
+{% for s in tests %}
+{% set miss = (s.variants | selectattr('variant', 'eq', v.variant) | first).rmse %}
+  <td class="num">{% if miss == s.variants | map(attribute='rmse') | min %}<b>{{ miss | f1 }}</b>{% else
+    %}{{ miss | f1 }}{% endif %}</td>
+{% endfor %}
+</tr>
 {% endfor %}
 </tbody></table></div>
-    <p class="card-sub">{% if best.variant == 'measured' %}Measuring the skill does best on these weeks.{% else %}Best
-      on these weeks: {{ names[best.variant] | lower }}, {{ '%.2f' | format(mine.rmse - best.rmse) }} points under the
-      measured skill.{% endif %} The share of each manager's distance from the league that the measured skill kept,
-      by starting week: {% for w in bt.weights %}{{ w.gw }} {{ (100 * w.weight) | round | int }}%{{ ', ' if not
+    <p class="card-sub">The share of each manager's distance from the league that the projection kept this season, by
+      starting week: {% for w in bt.weights %}{{ w.gw }} {{ (100 * w.weight) | round | int }}%{{ ', ' if not
       loop.last }}{% endfor %}. The starting weeks share their later weeks, so they are not independent tests.</p>
 {% endif %}
     </details>

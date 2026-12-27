@@ -16,6 +16,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 - **League Tables opens with your own case**: your place, the place your scores alone would give you, and what the fixtures gave or
   took. How skill is told from luck is folded under its headline, and the introductions are shorter.
+- **Where each table finishes** says how far it missed from this gameweek in past seasons, and its test runs on every season,
+  not only this one (League Tables).
 
 ### Fixed
 - The table of all seasons is in the order of points a week, as the text and the chart above it are (League Tables).

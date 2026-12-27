@@ -46,6 +46,7 @@ from kbp.analytics import (
     science_board,
     skill_history,
     stat_signals,
+    table_backtest,
     table_board,
 )
 from kbp.analytics.auction_given import Given, Played
@@ -349,6 +350,12 @@ BOARDS = {
             "all_time",
             "kbp.analytics.all_time",
             lambda s: all_time.board(SEASON, s.state["matchups"], loaders.load_past_matchups(), s.league.renames),
+            ("data/raw/*/api/*matchups_gw*.json",),
+        ),
+        Board(
+            "table_history",
+            "kbp.analytics.table_backtest",
+            lambda _s: table_backtest.history(loaders.load_past_matchups()),
             ("data/raw/*/api/*matchups_gw*.json",),
         ),
         Board(
