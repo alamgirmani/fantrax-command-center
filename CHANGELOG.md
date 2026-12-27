@@ -14,7 +14,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
   line without the same numbers under it; how far to trust the odds in one sentence and one table, the rest folded away.
 - Once every deadline has passed, the advice before the lock says that the gameweek is locked.
 
+- **League Tables opens with your own case**: your place, the place your scores alone would give you, and what the fixtures gave or
+  took. How skill is told from luck is folded under its headline, and the introductions are shorter.
+
 ### Fixed
+- The table of all seasons is in the order of points a week, as the text and the chart above it are (League Tables).
+- How well one season tells the next follows the numbers; the page always called it a weak guide (League Tables).
 - The advice on bids names its bid, and shows only where a suggested move needs one (Next Opponent).
 - Edge Lab said that a season average does worse than ignoring the player, whatever the numbers were. The sentence follows them now.
 - A player whose two slots give the same is no longer listed as gaining +0.0 (Edge Lab).

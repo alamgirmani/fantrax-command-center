@@ -102,6 +102,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
 | 38 | A strength or weakness stands out from the average by | 1 spread | picked |
+| 38a | Two ways of telling the next game do about as well when their misses differ by less than | 0.1 points | picked |
 
 ## E. Form, waivers and lineups
 
@@ -129,6 +130,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 52 | Games before a player's own ups and downs count as much as his position's | 6 | picked |
 | 53 | Recent form of a side | 6 weeks | picked |
 | 54 | How sure skill must be before the odds use it | 90% | picked |
+| 54a | One season's order tells the next fairly well, or partly, from a correlation of | 0.6, 0.4 | picked |
 | 55 | Fixture luck: this unlikely, and worth this many wins | 20%, 1 win | picked |
 | 56 | A strong or weak record over the seasons | 3 points a week | picked |
 | 57 | Sureness needed: bench, form | 1%, 10% | picked |

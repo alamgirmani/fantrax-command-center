@@ -21,6 +21,7 @@ from kbp.analytics import (
     before_lock,
     behaviour_board,
     edge_edits,
+    edge_form,
     history_science,
     luck_tables,
     manager_report,
@@ -37,6 +38,7 @@ from kbp.analytics import (
     projection,
     science,
     skill,
+    skill_history,
     wire_board,
 )
 from kbp.render.tabs import draft_room
@@ -103,6 +105,7 @@ SETTINGS = {  # row: the numbers of its Value column
     "36": [player_forecast.FREE],
     "37": [player_forecast.TOP],
     "38": [player_forecast.STANDS_OUT],
+    "38a": [edge_form.CLOSE],
     "39": [player_forecast.FORM],
     "41": [science.HOT],
     "42": [science.AFTER_WEEKS],
@@ -120,6 +123,7 @@ SETTINGS = {  # row: the numbers of its Value column
     "52": [matchup_sim.OWN_WEIGHT],
     "53": [next_opponent.RECENT],
     "54": [100 * skill.CONFIDENCE],
+    "54a": [least for least, _ in skill_history.TELLS],
     "55": [100 * manager_report.RARE, manager_report.LUCK_WINS],
     "56": [manager_report.LASTING],
     "58": [luck_tables.MIN_WEEKS],

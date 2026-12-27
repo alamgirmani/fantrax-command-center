@@ -27,12 +27,18 @@
 
   <div class="card">
     <h2>The tables after any gameweek</h2>
-    <p class="card-sub">Each gameweek every manager plays the real opponent <em>and</em> a ghost that scores the week's
-      mean (or median) of all ten scores, so {{ lt.season_weeks }} gameweeks make {{ 2 * lt.season_weeks }} matches.
-      Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager
-      plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places
-      gained (+) or lost (&minus;) against the real table. Click any heading to sort by it. Pick a gameweek to see the
-      tables as they stood after it, and what each manager did that week.</p>
+{% for manager, s in standings.items() %}
+    <p class="lt-you" data-for="{{ manager }}" hidden>You are <b>{{ s.place | nth }}</b>{% if s.by_scores == s.place %},
+      and that is where your scores alone put you{% else %}. On scores alone you would be
+      <b>{{ s.by_scores | nth }}</b>{% endif %}.{% if s.luck is not none %} {% if s.luck | abs < 0.5 %}The fixtures have
+      evened out.{% else %}The fixtures have {{ 'given' if s.luck > 0 else 'cost' }} you
+      <b>{{ s.luck | abs | f1 }} league points</b>{% if s.most %}, the most in the
+      league{% endif %}.{% endif %}{% endif %}</p>
+{% endfor %}
+    <p class="card-sub">Beside the real table, two fairer ones: each week everybody also plays a ghost that scores the
+      week's mean, or its median, of all ten scores. <b>All-play</b> is the place if everybody played all nine others
+      every week, so that no fixture list counts. The place shows what was gained (+) or lost (&minus;) against the real
+      table.</p>
 {% set race = [] %}{% for m in lt.by_week[-1].rows %}{% set pts = [] %}{% for w in lt.by_week %}{% set r = w.rows |
   row_with("manager", m.manager) %}{% set _ = pts.append((w.gw | replace("GW", "") | int,
   r.h2h.pts)) %}{% endfor %}{% set _ = race.append({"name": m.manager, "points": pts}) %}{% endfor %}
@@ -88,6 +94,14 @@
       season so far, not the league: in {% for p in sk.seasons %}{{ p.season }}{{ ' and ' if loop.revindex == 2 else
       (', ' if not loop.last) }}{% endfor %} the skill was real, about {{ (sk.seasons | map(attribute='skill_sd') | sum
       / sk.seasons | length) | f1 }} points a week.{% endif %}</p>
+{% if sk.carry %}
+    <p class="card-sub"><b>Does a season tell the next?</b>{% for c in sk.carry %} {{ 'From' if loop.first else 'from' }}
+      {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so far{% endif %}, {{ c.tells }}
+      ({{ c.r | f2 }}){{ '.' if loop.last else ';' }}{% endfor %} 1 would be the same order again.</p>
+{% endif %}
+    <details style="margin-top:8px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How this is
+      worked out,
+      season by season</summary>
     <p class="card-sub">Luck alone spreads the averages by the week-to-week noise (about {{ n.noise_sd | round | int }}
       points) over the square root of the weeks played; the rest is skill. The share trusted, from the least the scores
       can vouch for, feeds the win odds on Next Opponent and the season projection below.</p>
@@ -135,14 +149,7 @@
         fill="var(--accent-ink)">{{ sk.season }}: {{ (100 * e.weight) | round | int }}%</text>
 {% endif %}
     </svg>
-{% if sk.carry %}
-    <p class="card-sub" style="margin-top:10px;"><b>Does it carry over?</b> Only partly. The correlation of a team's
-      season average with its next season's is{% for c in sk.carry %}{{ (', and' if loop.last else ',') if not
-      loop.first }} {{ '%.2f' | format(c.r) }} from {{ c.from }} to {{ c.to }}{% if c.to == sk.season %} so
-      far{% endif %} ({{ c.teams }} managers in both, a renamed team counted as the same manager){% endfor %}.
-      Last season's order is a weak guide to this one, so the skill is measured afresh from each season's own
-      scores.</p>
-{% endif %}
+    </details>
 {% endif %}
   </div>
 
@@ -182,7 +189,7 @@
         <th class="num" data-sort="desc">+ Mean<br>pts</th><th class="num" data-sort="desc">+ Median<br>pts</th>
         <th class="num" data-sort="desc">All-play<br>win %</th><th class="num" data-sort="desc">Average<br>score</th>
         <th class="num" data-sort="desc">Luck<br>pts</th><th>Titles</th></tr></thead><tbody>
-{% for r in at.table %}
+{% for r in at.table | sort(attribute='per_week', reverse=true) %}
 <tr{{ r.manager | team }}><td>{{ who(r.manager) }}</td><td class="num">{{ r.weeks }}</td>
   <td class="num">{{ r.w }}-{{ r.d }}-{{ r.l }}</td><td class="num">{{ r.pts }}</td><td class="num">
   <b>{{ '%.2f' | format(r.per_week) }}</b></td><td class="num">{{ r.mean_pts }}</td>
@@ -232,13 +239,13 @@
 {% set pj = lt.projection %}
   <div class="card">
     <h2>Where each table finishes</h2>
-    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, simulated {{ pj.sims }} times on the league's
-      fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated
-      scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping
-      {{ (pj.keep * 100) | round | int }}% of the gap (the card above says why). Scores around that level use this
-      league's own week-to-week noise. <strong>Range</strong> is the middle 80% of simulated finishes;
-      <strong>place</strong> is the average finish, and the three right-hand columns are the chance of each outcome.
-      These are odds, not predictions.</p>
+    <p class="card-sub">The {{ pj.weeks_left }} gameweeks still to play, on the real fixtures, played out
+      {{ pj.sims | fmt0 }}
+      times. {% if pj.keep == 0 %}Everybody starts from the league's level, since no gap is trusted as skill yet, so
+      what
+      separates them is the points already won{% else %}Each manager keeps {{ pj.keep | pct0 }} of their gap to the
+      league, the share trusted as skill{% endif %}. The long-run skill on the Managers tab is not used: starting from
+      last season's level was tested on two seasons and helped in only one.</p>
     <div class="chip-row" role="group" aria-label="Table" id="ltProjPicker" style="margin-bottom:10px;">
 {% for key, label in [('h2h', 'Real'), ('mean', '+ Mean'), ('median', '+ Median'), ('allplay', 'All-play')] %}
       <button type="button" class="chip-btn{{ ' on' if loop.first }}" data-table="{{ key }}"
@@ -258,16 +265,18 @@
         <th class="num" data-sort="desc">Bottom 3</th></tr></thead><tbody>
 {% for r in pj.tables[key] %}
 <tr{{ r.manager | team }}><td>{{ r.manager }}</td><td class="num">{{ r.now | fmt0 }}</td><td class="num">
-  <b>{{ r.expected | f1 }}</b></td><td class="num">{{ r.low | f1 }}&ndash;{{ r.high | f1 }}</td>
+  <b>{{ r.expected | f1 }}</b></td><td class="num">{{ r.low | fmt0 }}&ndash;{{ r.high | fmt0 }}</td>
   <td class="num">{{ r.rank_mean | f1 }}</td><td class="num">{{ r.p_first | pct0 }}</td>
   <td class="num">{{ r.p_top3 | pct0 }}</td><td class="num">{{ r.p_bottom3 | pct0 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
     </div>
 {% endfor %}
+{% if pj.level.values() | map("round", 1) | unique | list | length > 1 %}
     <p class="card-sub" style="margin-top:8px;">Weekly levels used:
       {% for m, v in pj.level | dictsort(by='value', reverse=true) %}{{ m }}
       {{ v | f1 }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+{% endif %}
     <details style="margin-top:8px;font-size:13px;"><summary>Tested on the weeks already played</summary>
 {% set bt = lt.backtest %}
 {% if not bt %}
