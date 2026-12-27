@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -59,7 +60,28 @@ RELEASE_PATH = BUILD / "release" / "command_center.html"
 # ---- hashing and file helpers ----------------------------------------------------------
 
 
+type Version = tuple[int, int, int]  # when a file was last written, its size and which file it is on the disk
+SETTLED = 2_000_000_000  # nanoseconds after which a further write is sure to show in the time a disk keeps
+
+
+def _version(p: str | Path) -> Version | None:
+    """What tells one version of a file from the next, None just after a write: another could then look the same."""
+    st = os.stat(p)
+    return (st.st_mtime_ns, st.st_size, st.st_ino) if abs(time.time_ns() - st.st_mtime_ns) > SETTLED else None
+
+
 def sha256_file(p: str | Path) -> str:
+    """The digest of a file, read once for each version of it: many cards watch the same files."""
+    seen = _version(p)
+    return _digest(p) if seen is None else _known_digest(str(p), seen)
+
+
+@cache
+def _known_digest(p: str, _seen: Version) -> str:
+    return _digest(p)
+
+
+def _digest(p: str | Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -115,6 +137,21 @@ def _kbp_imports(tree: ast.AST) -> list[str]:
     return found
 
 
+def _imports_of(f: Path) -> Sequence[str]:
+    """The kbp modules a source file imports, parsed once for each version of it."""
+    seen = _version(f)
+    return _parsed_imports(f) if seen is None else _known_imports(f, seen)
+
+
+@cache
+def _known_imports(f: Path, _seen: Version) -> Sequence[str]:
+    return _parsed_imports(f)
+
+
+def _parsed_imports(f: Path) -> Sequence[str]:
+    return tuple(_kbp_imports(ast.parse(f.read_text(encoding="utf-8"))))
+
+
 def module_closure(*modules: str) -> list[Path]:
     """Source files of the `modules` and every kbp module they import, directly or transitively."""
     seen: set[str] = set()
@@ -127,7 +164,7 @@ def module_closure(*modules: str) -> list[Path]:
         seen.add(m)
         if (f := _module_file(m)) is not None:
             files.add(f)
-            todo += _kbp_imports(ast.parse(f.read_text(encoding="utf-8")))
+            todo += _imports_of(f)
     return sorted(files)
 
 

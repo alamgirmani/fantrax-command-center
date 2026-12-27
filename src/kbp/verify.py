@@ -10,6 +10,8 @@ from kbp.records import Log
 MIN_TABS = 8
 TAB_SELECTOR = "[role=tab]"
 TEAM_SELECTOR = "#ccViewer"
+DRAWN = "() => new Promise(done => requestAnimationFrame(() => setTimeout(done)))"  # what a click set off has run
+LATE = 300  # milliseconds at the end for what a page does a little later
 TEAMS = "s => Array.from(document.querySelectorAll(s + ' option'), o => o.value).filter(Boolean)"
 
 
@@ -25,16 +27,17 @@ def browse(path: Path) -> tuple[int, list[str]]:
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(Path(path).resolve().as_uri())
-        page.wait_for_timeout(400)
+        page.evaluate(DRAWN)
         tabs = page.query_selector_all(TAB_SELECTOR)
         for tab in tabs:
             tab.click()
-            page.wait_for_timeout(300)
+            page.evaluate(DRAWN)
         for team in page.evaluate(TEAMS, TEAM_SELECTOR):
             page.select_option(TEAM_SELECTOR, team)
             for tab in tabs:
                 tab.click()
-                page.wait_for_timeout(50)
+                page.evaluate(DRAWN)
+        page.wait_for_timeout(LATE)
         browser.close()
     return len(tabs), errors
 
