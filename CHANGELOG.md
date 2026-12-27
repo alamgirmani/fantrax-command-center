@@ -6,6 +6,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Added
+- **Every player across every season** (Players): seven seasons added up, points a game season by season, records, and who is far
+  from his own usual level now. Players come back to it: from the first half of this season to the second, 80% of those far above
+  theirs came down and 76% of those far below came up. Beside it, how players went on after a new club or a first season.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added
