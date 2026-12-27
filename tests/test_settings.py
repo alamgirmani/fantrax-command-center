@@ -8,7 +8,6 @@ import pytest
 
 from kbp.analytics import (
     auction_curves,
-    auction_facts,
     auction_going,
     auction_grades,
     auction_habits,
@@ -68,7 +67,6 @@ SETTINGS = {  # row: the numbers of its Value column
     "15": [auction_grades.IDLE],
     "16": [auction_market.FLOP],
     "16a": [auction_grades.LOW],
-    "17": auction_facts.ZONES,
     "18": draft_room.PICKS,
     "19": [auction_going.REACH],
     "20": [auction_going.HOLD],

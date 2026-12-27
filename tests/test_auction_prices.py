@@ -260,18 +260,18 @@ def _cases(slope: float, n: int = 200, noise: float = 60.0) -> list[dict]:
     ]
 
 
-def test_what_past_buys_gave_is_told_by_price(b):
-    seasons = {
-        "a": [{"bid": 30.0, "filled": 10.5}, {"bid": None, "filled": 12.0}],
-        "b": [{"bid": 59.0, "filled": 5.0}, {"bid": 400.0, "filled": 11.0}],
+def test_every_time_a_player_was_bought_is_told_with_its_colour_and_what_came(b):
+    drafts = [{"season": s, "pick": n, "pid": "x", "bid": bid} for s, n, bid in (("a", 9, 200.0), ("b", 12, 40.0))]
+    told = auction_facts.bought(drafts, {"b": {"x": "steal"}}, {"x": [{"season": "b", "filled": 9.5}]})
+    assert told == {
+        "x": [
+            {"season": "b", "bid": 40.0, "level": "steal", "gave": 9.5},
+            {"season": "a", "bid": 200.0, "level": None, "gave": None},
+        ]
     }
-    told = auction_facts.zones(seasons)
-    assert [(z["from"], z["to"], z["n"], z["star"], z["poor"]) for z in told] == [
-        (25, 60, 2, 0.5, 0.5),
-        (320, None, 1, 1.0, 0.0),
-    ]
-    drafts = [{"season": "s", "pick": n, "bid": bid} for n, bid in ((1, 250.0), (9, 200.0), (12, 199.0))]
-    assert auction_facts.last_big(drafts) == {"s": 9} and auction_facts.last_big([]) == {} and b["coach"]["zones"]
+    assert auction_facts.last_big(drafts) == {"a": 9} and auction_facts.last_big([]) == {}
+    paid = [x for mine in b["coach"]["bought"].values() for x in mine]
+    assert len(paid) == len(DRAFTS) and all(x["gave"] is not None for x in paid)
 
 
 def test_what_managers_did_about_keepers_is_counted_not_assumed():

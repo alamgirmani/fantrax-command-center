@@ -15,12 +15,15 @@ function everyTime(v, price) {
   const range = usd(low) + only(high > low, ` to ${usd(high)}`);
   return `the league paid ${range} in all ${n} auctions, so he may well cost ${price < low ? 'more' : 'less'}`;
 }
-function pastBuys(price) {
-  const z = PLAN.zones.find(z => price >= z.from && (z.to === null || price < z.to));
-  if (!z) return '';
-  const range = usd(z.from) + (z.to === null ? ' or more' : `\u2013${z.to - 1}`);
-  const gave = `${share(z.star)} gave ${PLAN.star}+ a week, ${share(z.poor)} under ${PLAN.steady}`;
-  return `Past buys at ${range}: ${gave} (${z.n} buys).`;
+// Every time he was bought himself: the price in the colour he had at it that day, and what he then gave.
+function ownBuys(id) {
+  const buys = PLAN.bought[id];
+  if (!buys) return '<span class="meta">Not bought before.</span>';
+  const one = ({ season, bid, level: key, gave }) => {
+    const price = `<span class="lv lv-${key || 'note'}" title="${PLAN.levels[key] || 'No record then'}">${usd(bid)}</span>`;
+    return `${season} ${price}${only(gave !== null, ` gave ${gave && gave.toFixed(1)}`)}`;
+  };
+  return `<span class="meta">Past buys, points a week:</span> ${buys.map(one).join(', ')}`;
 }
 
 // What the price is, for somebody with a record and for somebody without.
@@ -47,7 +50,6 @@ function known(p, v) {
     careful(v, now).length && `<b>Be careful:</b> ${said(careful(v, now))}`,
     v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
     before && `<b>His price before:</b> ${before}.`,
-    pastBuys(now),
   ].filter(Boolean);
 }
 function unknown() {
@@ -64,10 +66,9 @@ function whoHeIs(p, v) {
   const record = v ? ` ${gradeOf(v)}` : '';
   const about = `<span class="meta">${text(p.pos)} &middot; ${text(p.team)}${record}</span>`;
   const phase = v ? ` ${phaseOf(v)}` : '';
-  const paid = went(p.id);
   return [
     `<div><span class="who">${text(brief(p.player))}</span> ${about}${phase}</div>`,
-    only(paid, `<p><span class="meta">Went for</span> ${paid}</p>`),
+    `<p class="own">${ownBuys(p.id)}</p>`,
   ].join('');
 }
 // The fields for the sale, with the winner typed before still chosen.

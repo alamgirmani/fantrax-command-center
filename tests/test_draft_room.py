@@ -77,7 +77,8 @@ def test_the_simulator_fits_one_window_and_records_only_what_is_typed(board, tmp
         sim.locator(f'#browseList .put[data-id="{first}"]').click()
         assert inner.evaluate("document.documentElement.scrollHeight <= innerHeight")
         went = ", ".join(f"${d['bid']:.0f}" for d in reversed(DRAFTS) if d["pid"] == first)
-        assert went and sim.locator("#block .went").inner_text() == went  # every past price, the latest first
+        past = [f"${d['bid']:.0f}" for d in reversed(DRAFTS) if d["pid"] == first]
+        assert went and sim.locator("#block .own .lv").all_inner_texts() == past  # his own buys, the latest first
         assert sim.locator(f'#browseList tr[data-id="{first}"] .went').inner_text() == went
         assert inner.evaluate("document.documentElement.dataset.theme") == "dark"  # the app's own
         for typed in ("", "9999"):  # no price, and more than anybody may pay

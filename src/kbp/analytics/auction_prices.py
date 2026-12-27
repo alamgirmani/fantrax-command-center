@@ -199,10 +199,9 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     usual = auction_base.usual_spent(drafts)
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
-    careers = _careers(given)
+    careers, colours = _careers(given), auction_base.coloured(base, drafts)
     facts = {
-        "bought": auction_facts.bought(drafts),
-        "zones": auction_facts.zones(base.histories),
+        "bought": auction_facts.bought(drafts, colours, base.histories),
         "last_big": auction_facts.last_big(drafts),
         "keepers": auction_facts.keepers_bought(drafts, base.histories),
         "unknown": auction_facts.unknown_buys(drafts, base.histories),
@@ -213,9 +212,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     }
     listed, keepers = _shown(rows, costs, base.values[upcoming])
     return {
-        "curves": auction_curves.board(
-            drafts, base.weekly, names, auction_base.coloured(base, drafts), auction_ladder.LEVELS
-        ),
+        "curves": auction_curves.board(drafts, base.weekly, names, colours, auction_ladder.LEVELS),
         "coach": coach(rows, teams, size, budget, learned, facts),
         "grades": {"players": _told(careers["players"], grades, ladders)} if ladders else None,
         "coloured": coloured,

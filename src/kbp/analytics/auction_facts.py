@@ -1,5 +1,5 @@
-"""Facts of past auctions the pages tell: the prices of each draft, what buys at each price gave, players new to the
-league, keepers, and what each player has gone for."""
+"""Facts of past auctions the pages tell: the prices of each draft, players new to the league, keepers, and every
+time each player was bought."""
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -17,7 +17,6 @@ from kbp.analytics import (
 from kbp.records import Row
 
 DEAREST: Final = 15  # players whose place in the running order is shown
-ZONES: Final = (1, 25, 60, 200, 260, 320)  # the prices, each up to the next, whose past buys are told together
 
 
 def ladders(drafts: Sequence[Row]) -> list[Row]:
@@ -36,26 +35,6 @@ def ladders(drafts: Sequence[Row]) -> list[Row]:
             }
         )
     return [r for r in out if r["curve"]]
-
-
-def _gave(came: Sequence[float], low: int, high: float) -> Row:
-    return {
-        "from": low,
-        "to": None if high == float("inf") else high,
-        "n": len(came),
-        "star": float(np.mean([p >= auction_curves.STAR for p in came])),
-        "poor": float(np.mean([p < auction_grades.STEADY for p in came])),
-    }
-
-
-def zones(histories: Mapping[str, Sequence[Row]]) -> list[Row]:
-    """What past buys in each of ZONES gave: how many there were, and the shares that gave a star's season and less than
-    a steady starter's, missed weeks filled."""
-    buys = [(s["bid"], s["filled"]) for mine in histories.values() for s in mine if s["bid"] is not None]
-    held = [
-        ([p for bid, p in buys if a <= bid < b], a, b) for a, b in zip(ZONES, (*ZONES[1:], float("inf")), strict=True)
-    ]
-    return [_gave(*zone) for zone in held if zone[0]]
 
 
 def unknown(d: Row, histories: Mapping[str, Sequence[Row]]) -> bool:
@@ -133,9 +112,18 @@ def keepers_bought(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]
     }
 
 
-def bought(drafts: Sequence[Row]) -> dict[str, list[Row]]:
-    """{pid: every price he has gone for}, the latest auction first, whether or not he then had a game."""
+def bought(
+    drafts: Sequence[Row],
+    colours: Mapping[str, Mapping[str, str]] | None = None,
+    histories: Mapping[str, Sequence[Row]] | None = None,
+) -> dict[str, list[Row]]:
+    """{pid: every time he was bought}, the latest auction first, whether or not he then had a game: what he went for,
+    the colour he had at that price as it could be known that day (`level`, None without a record) and the points a week
+    he `gave`, missed weeks filled."""
+    came = {(p, s["season"]): s["filled"] for p, mine in (histories or {}).items() for s in mine}
     out: dict[str, list[Row]] = {}
     for d in sorted(drafts, key=lambda d: d["season"], reverse=True):
-        out.setdefault(d["pid"], []).append({"season": d["season"], "bid": d["bid"]})
+        season, pid = d["season"], d["pid"]
+        level, gave = (colours or {}).get(season, {}).get(pid), came.get((pid, season))
+        out.setdefault(pid, []).append({"season": season, "bid": d["bid"], "level": level, "gave": gave})
     return out
