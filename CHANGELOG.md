@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
 ### Changed
 - **The page is lighter**: shaded cells name only how deep the shade is, indentation is left out and 200 lines of styles nothing used
   are gone. The heading and the footer say only what changes: the season and the build.
