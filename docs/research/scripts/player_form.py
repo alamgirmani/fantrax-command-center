@@ -1,4 +1,6 @@
-"""Does a hot run last, and where do each season's breakouts come from?
+"""Runs on the code of v0.6.0: the models it tries were replaced after that (docs/adr/0021).
+
+Does a hot run last, and where do each season's breakouts come from?
 
 1. Form (kbp.analytics.player_form). Every week from GW6 that has four weeks after it: each player's season rate,
    last-four-week rate and last season's rate against the rate he scored over the next four weeks.

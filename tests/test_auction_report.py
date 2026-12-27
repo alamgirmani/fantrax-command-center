@@ -1,14 +1,16 @@
 """The report on a finished auction (kbp.analytics.auction_report, kbp.post_auction)."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
 from kbp import boards, cli, post_auction
-from kbp.analytics import auction_base, auction_ladder
+from kbp.analytics import auction_base
 from kbp.analytics import auction_report as ar
-from kbp.analytics.auction_given import Given
+from kbp.analytics.auction_given import Given, Played
 from kbp.ingest import roster_pull
-from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, SIZE, TEAMS
+from tests.test_auction_prices import CURRENT, DRAFTS, PAST, PROJECTION, SEASONS, TEAMS
 
 LAST = [d for d in DRAFTS if d["season"] == "2026-27"]
 DRAFT = {
@@ -24,8 +26,9 @@ DRAFT = {
 @pytest.fixture
 def told(season, monkeypatch):
     """The report on the last auction of a made-up league of two, one draft of which is enough to learn from."""
-    monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
     given = Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS)
+    before = Played("2023-24", PAST[0][1], 38)
+    given = replace(given, records=[before, *given.lines])  # two seasons before an auction are enough to learn from
     monkeypatch.setattr(boards, "auction_inputs", lambda _: given)
     return post_auction.report(DRAFT, {}, season)
 
@@ -41,7 +44,9 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
         )  # two squads, both in the top three
     for s in squads:
         assert s["spent"] + s["left"] == 1000 and set(s["eleven_pids"]) <= {b["pid"] for b in s["squad"]}
-        assert all(b["good"] > b["bid"] for b in s["best"]) and all(b["good"] < b["bid"] for b in s["dearest"])
+        assert all(b["good"] > b["bid"] for b in s["best"]) and all(
+            b["good"] < b["bid"] and b["past"] for b in s["dearest"]
+        )
     assert told["left"] and not {p["pid"] for p in told["left"]} & set(bids)
     assert told["held"] and all(
         0 <= h[k]["inside"] <= h["squads"] == TEAMS for h in told["held"] for k in ("eleven", "all")
@@ -49,7 +54,6 @@ def test_the_report_holds_every_sale_once_and_its_money_adds_up(told):
 
 
 def test_the_next_auction_can_be_reported_on_and_one_further_off_cannot(monkeypatch):
-    monkeypatch.setattr(auction_ladder, "MIN_BUYS", TEAMS * SIZE // 2)
     base = auction_base.priced(Given(DRAFTS, SEASONS, PROJECTION, CURRENT, PAST, "2026-27", TEAMS))
     assert len(auction_base.on_the_day(base, DRAFTS, "2027-28").rows) == len(base.rows)
     assert (

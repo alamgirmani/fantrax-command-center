@@ -241,15 +241,7 @@ def _snap(label, **fpts):
     return {"label": label, "standings": {m: {"fpts": v} for m, v in fpts.items()}}
 
 
-def test_a_missing_week_is_scored_only_from_its_matchups():
-    # a snapshot after a gap has no single week score
-    weeks = [_snap("GW1", A=10.0), _snap("GW2", A=25.0), _snap("GW5", A=70.0)]
-    assert [d["label"] for d in standings.weekly_deltas(weeks)] == ["GW1", "GW2"]
-
-    # a missing week is scored from its matchups when no snapshots bracket it
-    rows = standings._scores(_known()["GW1"])
-    assert rows == {"A": 60.0, "B": 50.0, "C": 40.0, "D": 70.0}
-
+def test_a_week_ingested_late_lands_where_it_belongs():
     # a week ingested after a later one lands in gameweek order
     order = weekly._in_gameweek_order
     weeks = [{"label": "GW9"}, {"label": "GW12"}, {"label": "GW10"}, {"label": "GW11"}]

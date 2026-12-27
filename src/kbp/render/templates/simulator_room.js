@@ -5,8 +5,7 @@ const TOO_LIGHT = ['doubt', 'warning']; // the colours white words cannot be rea
 function boughtCard(s) {
   const v = priced(s.id);
   const key = v ? level(v, s.price) : 'note';
-  const known =
-    v && `${PLAN.levels[key]}: ${usd(s.price)}, going for about ${usd(s.going)} then, good up to ${usd(s.good)}`;
+  const known = v && `${PLAN.levels[key]}: ${usd(s.price)}, going for about ${usd(s.going)} then, ${worth(v)}`;
   const about = `#${s.n} ${text(s.player)}, ${s.pos[0]}. ${known || NO_RECORD}`;
   const style = `background:var(--lv);color:${TOO_LIGHT.includes(key) ? '#2c2a00' : '#fff'};`;
   const name = `<span><i>${s.pos[0]}</i> ${text(last(s.player))}</span>`;
@@ -44,7 +43,7 @@ const ROOM = [
     r => (r.pay.n ? signed(r.pay.over) : '&mdash;'),
   ],
   [
-    'Past limits',
+    'Past worth',
     'Paid past what their players are good for, and for how many of them',
     r => (r.pay.past ? `${usd(r.pay.by)} (${r.pay.past} of ${r.pay.n})` : r.pay.n ? '$0' : '&mdash;'),
   ],

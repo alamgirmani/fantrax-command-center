@@ -19,9 +19,7 @@ from kbp.league import League
 from kbp.paths import (
     API_DIR,
     CODE,
-    FREE_AGENT_POOL,
     PAST_STATS,
-    PROJECTIONS,
     RAW,
     RAW_SEASON,
     REFERENCE,
@@ -31,24 +29,6 @@ from kbp.paths import (
     START_ROSTERS,
 )
 from kbp.records import DraftPick, GwLabel, Manager, Matchup, Row
-
-
-def load_mgr_txn(path: Path = REFERENCE / "manager_txn_summary.csv") -> dict[Manager, dict[str, float | None]]:
-    out: dict[Manager, dict[str, float | None]] = {}
-    with open(path, encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        first_key = (reader.fieldnames or [""])[0]  # blank header holding the manager name
-        for r in reader:
-            out[Manager(r[first_key])] = {
-                "waiverMoves": float(r["waiver_moves"]) if r.get("waiver_moves") not in (None, "") else None,
-                "trades": float(r["trades"]) if r.get("trades") not in (None, "") else None,
-            }
-    return out
-
-
-def load_free_agents(path: Path = FREE_AGENT_POOL) -> list[dict[str, Any]]:
-    with open(path, encoding="utf-8") as f:
-        return list(csv.DictReader(f))
 
 
 def load_draft_picks(team_ids: TeamIds, path: Path | None = None) -> list[DraftPick]:
@@ -253,19 +233,6 @@ def load_live_fixtures_table() -> pd.DataFrame:
     return pd.read_csv(START_PLAYERS)
 
 
-def load_projections() -> pd.DataFrame:
-    """Pre-season per-player projections (projections_<code>_v2.csv), including the club's projected rank."""
-    return pd.read_csv(PROJECTIONS)
-
-
-def load_prior_season_stats() -> pd.DataFrame:
-    """Last season's outfield and goalkeeper totals, indexed by player id (stars stripped)."""
-    last = list(past_seasons().values())[-1]
-    prev = pd.concat([pd.read_csv(PAST_STATS / f"{kind}_{last}.csv") for kind in ("outfield", "gk")])
-    prev["pid"] = prev["ID"].str.strip("*")
-    return prev.set_index("pid")
-
-
 def past_seasons(folder: Path = REFERENCE, current: str = CODE) -> dict[str, str]:
     """{season: its code} for every finished season with a players file (players_2526.csv), oldest first."""
     codes = sorted(
@@ -293,6 +260,11 @@ def load_results(path: Path = REFERENCE / "premier_results.csv") -> dict[str, li
                     {"home": r["home"], "away": r["away"], "neutral": False, **score}
                 )
     return out
+
+
+def past_lines() -> list[dict[str, Row]]:
+    """Every finished season with a players file as `load_season_lines` has it, last season's first."""
+    return [load_season_lines(code) for code in list(past_seasons().values())[::-1]]
 
 
 def load_season_lines(code: str, folder: Path = PAST_STATS) -> dict[str, Row]:

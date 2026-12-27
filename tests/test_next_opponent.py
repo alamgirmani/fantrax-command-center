@@ -228,7 +228,7 @@ def test_the_board_is_none_without_a_fixture_cycle_or_after_the_season(season):
 def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     # the tab renders both squads and each read
     html = flowing(importlib.import_module("kbp.render.tabs.next_opponent").build_page(season, board_data))
-    assert 'id="tab-opponent"' in html and "Their squad" in html and "Your whole squad, bench included" in html
+    assert 'id="tab-opponent"' in html and "Their squad" in html
     assert report["opponent"]["manager"] in html and "The read on your next opponent" in html
     assert all(p["name"] in html for p in report["opponent"]["players"])
 

@@ -39,12 +39,14 @@ cycles (ADR 0002).
 
 ## Finding your way in analytics
 
+What each model does, in plain words: [models.md](models.md).
+
 | Question | Modules |
 |---|---|
 | What repeats, and what is luck | `edge_lab` and its `edge_*` parts, `skill`, `science` |
 | Tables, luck and the end of the season | `luck_tables`, `season_projection`, `table_backtest`, `all_time` |
 | Next opponent and the coming week | `next_opponent`, `matchup_sim`, `matchup_backtest`, `before_lock`, `forecasts` |
-| Players: form, forecast, the wire | `form_model`, `player_forecast`, `player_form`, `stat_signals`, `player_labels`, `player_history`, `wire_board`, `pickups` |
+| Players: form, forecast, the wire | `player_rates`, `form_model`, `player_forecast`, `outlook`, `stat_signals`, `player_labels`, `player_history`, `wire_board`, `pickups` |
 | Managers | `behaviour_board`, `manager_report`, `claims`, `flips`, `efficiency` |
 | The Premier League | `premier`, `premier_past`, `premier_what_if` |
 | The auction | below |
@@ -62,7 +64,9 @@ works out what all auction boards rest on (`Base`), from these parts:
 | `auction_rungs` | where a player stands on the ladder of prices |
 | `auction_paid`, `auction_sales` | what these managers would pay for him |
 | `auction_going` | how prices move as the auction goes on |
-| `auction_ladder`, `auction_grades` | how good he is at a price: the colours |
+| `auction_value` | what a player should give and what that is worth, from no price |
+| `auction_phase` | whether he is epic, middle or value |
+| `auction_ladder`, `auction_grades` | the colour he has at each price, and his record |
 | `auction_patterns`, `auction_why` | what past prices went by, and what never came back in points |
 
 `auction_prices` is the price board, `auction_sim` the simulated auction, `auction_report` the report on a finished one. The

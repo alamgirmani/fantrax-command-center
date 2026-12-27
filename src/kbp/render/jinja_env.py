@@ -9,6 +9,7 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 
+from kbp.analytics import auction_ladder
 from kbp.render import charts
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -103,6 +104,7 @@ def make_env() -> Environment:
         when=when,
         row_with=row_with,
         having=having,
+        worth=auction_ladder.worth,
     )
     env.globals.update(
         {

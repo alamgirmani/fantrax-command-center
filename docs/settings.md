@@ -31,13 +31,15 @@ held; each manager's leans; the form model's four weights.
 
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
-| 1 | Chance to beat the price: Right, Small doubt, Warning | 45%, 35%, 25% | picked; Value (55%) went into Right on 2026-12-25: past buys of either beat their price about as often |
-| 2 | Chance that makes anybody Epic | 80% | picked |
-| 3 | Epic also for a player likelier than this to give a star's season | 50% | picked |
-| 4 | How far over his fair price before the colour drops (share of past overpays) | 25%, 50%, 90% | picked |
+| 1 | Where each colour ends past the rational price: Steal, Right, Small doubt, Warning, in the middle worth of his tier | -50%, 0%, 50%, 150% | you, 2026-12-27: dollars by tier; over three auctions they gave back $5.22, $1.35, $0.72 and $0.58 for a dollar, and $0.52 past them |
+| 2 | Epic: over so many points a game in so many seasons, and over so many dollars in so many auctions | 11 in 2, $200 in 2 | you, 2026-12-27 |
+| 3 | Epic is lost under so many points a week in each of the last seasons | 10 in 2 | you, 2026-12-27 |
+| 4 | Middle: the players the room should pay most for, but for the epic ones | 60 | picked; 60 or 75 told the same |
+| 4a | What a player is worth: games of a free player added to a season, games for an older one to count, older ones read | 6, 8, 3 | picked |
+| 4b | How firmly each thing known of a player is held back | 2 | picked |
 | 5 | A steady starter | 7 points a week | picked |
 | 6 | A fair starter | 6.5 points a week | picked |
-| 7 | Epic grade: over his price by, on average, and never short of it | 1 point a week | picked |
+| 7 | Proven grade: over his price by, on average, and never short of it | 1 point a week | picked |
 | 8 | Overpaid grade: short of his price by, on average | 1 point a week | picked |
 | 9 | A full season | a third of the weeks or more | picked |
 | 10 | Seasons or buys that prove a player | 2 | picked |
@@ -57,6 +59,7 @@ held; each manager's leans; the form model's four weights.
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
 | 20b | How much "as if an auction started now" counts, for the 3 best left and fading below | 30% | tested: 30, 50, 70% and 3, 5, 8 players; the one that helped in both auctions |
 | 20c | What the first auction (2024-25) counts for, its players judged by the points they went on to give | a quarter | tested: 0, 10, 25, 50, 100%; the lowest average miss |
+| 20d | How far into an auction every sale counts as the start of a new one | a third | you, 2026-12-27; tested: $17.2 a sale against $17.1 without an end |
 | 21 | A waiver claim against an auction buy, for a manager's clubs | a third | picked |
 | 22 | Buys of the league's own mix added to a manager's before reading his clubs | 12 | picked |
 | 23 | Dollars of the same for his positions | $500 | picked |
@@ -71,8 +74,9 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 
 | # | Setting | Value | Why |
 |---|---|---|---|
-| N1 | Suggested "for you" | good up to at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
-| N2 | Suggested "against them" | goes for more than he is good for, and two rivals or more can pay | one bidder alone does not push a price up |
+| N1 | Suggested "for you" | worth at least what he goes for, and no cheaper in 30 picks | 30 picks was already the coach's look ahead |
+| N2 | Suggested "against them" | goes for more than he is worth, and two rivals or more can pay | one bidder alone does not push a price up |
+| N3 | Suggested "cheaper if you wait" | in 60 picks at a price he is worth, and lower than now | 30 told of nobody at the start; the guide gives pick 60 too |
 
 ## D. Next season's and this season's points
 
@@ -87,14 +91,16 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 33 | Usual error of his points a game | 1.6 | set so ranges hold 80% |
 | 34 | How much weeks out come in runs | 0.5 | set so ranges hold 80% |
 | 34a | Past forecasts, closest to his, that a player's ranges are stretched by | 160 | tested against 320 and 640 |
-| 34b | Lucky, unlucky and steady: the share of outfielders at either end | a fifth | picked; luck did not come again in 3 of 3 tests |
-| 34c | Games before a label; in a finished season, and in each half of this one, for the test | 6; 12 and 4 | picked |
+| 34b | Lucky, unlucky, steady, and stats that say less: the share of outfielders at the end | a fifth | picked |
+| 34c | Games before a label; and in each half of this season, for the test of Steady | 6; 4 | picked |
 | 34d | Underrated: unlucky, and free or bought for | $25 or less | picked, as setting 12 |
 | 34e | Far from his own level, points a game | 2.0 | picked; 75% to 80% came down from there in 5 of 5 tests |
 | 34f | His own level: full seasons it needs, and the games of a full one | 2; 12 | picked, as setting 34c |
 | 34g | Games this season before he is set against it, and in each half for the test | 6; 4 | picked, as setting 34c |
 | 34h | Records: games for one a game, and full seasons for the best worst one | 20; 4 | picked |
 | 34i | The highest scorers of all seasons listed beside everybody on a team | 150 | picked |
+| 34j | Expect less: signs that must agree (luck, his own level, his stats) | 2 of 3 | tested: such players fell further short of their forecast than the rest in 7 of 7 weeks; one sign alone did not hold |
+| 34k | Weeks after a past week for that test, and games in them | 4 and 3 | picked |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |
 | 37 | The top list | 20 players | picked |
@@ -105,7 +111,6 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | # | Setting | Value | How it was chosen |
 |---|---|---|---|
 | 39 | A run of form | 4 weeks | picked |
-| 40 | Hot or cold: over or under his season rate by | 3 points a game | picked |
 | 41 | A hot claim: points a game in the two weeks before it | 10 | picked |
 | 42 | Weeks after a claim that are compared | 4 | picked |
 | 43 | A regular, a rotation player: appearances | 8 and 6 | picked |

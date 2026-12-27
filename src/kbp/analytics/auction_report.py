@@ -26,7 +26,6 @@ from kbp.analytics import (
     auction_going,
     auction_grades,
     auction_ladder,
-    auction_rungs,
     auction_worth,
 )
 from kbp.analytics.auction_base import Base, Day
@@ -44,8 +43,8 @@ TOP: Final = 3  # places the chance is told for
 
 
 def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
-    """Every sale in order: what he was `going` for then, the most he was `good` for, his colour and his points a
-    `week`."""
+    """Every sale in order: what he was `going` for then, the most he was `good` for, that in words (`worth`), his
+    colour and his points a `week`."""
     known = {r["pid"]: r for r in day.rows}
     place, rung, pos = ({p: r[k] for p, r in known.items()} for k in ("place", "rung", "pos"))
 
@@ -55,26 +54,30 @@ def _buys(picks: Sequence[Row], day: Day) -> list[Row]:
     going = {m["pid"]: price(m) for m in auction_going.moments(picks, place, rung, pos, day.purse, day.fresh)}
     out = []
     for d in sorted(picks, key=lambda d: d["pick"]):
-        r = known.get(d["pid"])
+        r, says = known.get(d["pid"]), day.values.get(d["pid"])
         told = {
             "new": True,
             "going": None,
             "good": None,
+            "worth": None,
+            "past": 0.0,
             "level": None,
             "grade": None,
             "week": day.newcomer["average"],
             "miss": day.newcomer["spread"],
         }
-        if r:
+        if r and says:
             ladder = day.ladders[d["pid"]]
             told = {
                 "new": False,
                 "going": going[d["pid"]],
                 "good": auction_ladder.good_to(ladder),
+                "worth": auction_ladder.worth(ladder),
+                "past": auction_ladder.past(ladder, d["bid"]),
                 "level": auction_ladder.level(ladder, d["bid"]),
                 "grade": r["grade"],
-                "week": auction_ladder.expected(r, day.model, d["bid"]),
-                "miss": auction_ladder.miss(r, day.model),
+                "week": says["week"],
+                "miss": says["miss"],
             }
         out.append({**d, **told})
     return out
@@ -91,15 +94,10 @@ def side(squad: Sequence[Row]) -> list[Row]:
     return chosen + sorted(spare, key=lambda b: -b["week"])[:open_places]
 
 
-def _past(buy: Row) -> float:
-    """The dollars a buy went past the most he was good for, the least bid being free of blame."""
-    return 0.0 if buy["new"] else max(buy["bid"] - max(buy["good"], auction_rungs.LEAST), 0.0)
-
-
 def _money(squad: Sequence[Row], budget: float) -> Row:
-    """What a squad cost: spent and left, against the going prices, past what its players were good for, on its
+    """What a squad cost: spent and left, against the going prices, past its players' limits, on its
     dearest."""
-    spent, past = sum(b["bid"] for b in squad), [_past(b) for b in squad]
+    spent, past = sum(b["bid"] for b in squad), [b["past"] for b in squad]
     return {
         "spent": spent,
         "left": budget - spent,
@@ -145,7 +143,7 @@ def _squad(manager: str, squad: Sequence[Row], budget: float) -> Row:
         "lines": _lines(eleven),
         "missing": _missing(squad),
         "best": bargains[:TOLD],
-        "dearest": sorted((b for b in squad if _past(b)), key=_past, reverse=True)[:TOLD],
+        "dearest": sorted((b for b in squad if b["past"]), key=lambda b: -b["past"])[:TOLD],
     }
 
 
@@ -210,10 +208,10 @@ def _unsold(day: Day, sold: set[str], names: Mapping[str, str]) -> list[Row]:
             "pos": r["pos"],
             "grade": r["grade"],
             "good": auction_ladder.good_to(day.ladders[r["pid"]]),
-            "week": auction_ladder.expected(r, day.model, auction_rungs.LEAST),
+            "week": day.values[r["pid"]]["week"],
         }
         for r in day.rows
-        if r["pid"] not in sold
+        if r["pid"] not in sold and r["pid"] in day.values
     ]
     return sorted(free, key=lambda r: -r["week"])
 

@@ -43,7 +43,6 @@ def fold_files() -> list[Path]:
         FREE_AGENT_POOL,
         START_PLAYERS,
         REFERENCE / "fair_value_v3_full.csv",
-        REFERENCE / "manager_txn_summary.csv",
     ]
     return sorted(f for f in [*CONFIG.rglob("*"), *snapshots] if f.is_file())
 

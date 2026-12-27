@@ -190,7 +190,6 @@ UNIQUE_CARD_TITLES = [
     "What each player lives off, and where he struggles",
     "Wire board &mdash; best unowned players by expected points",
     "Every player across every season",
-    "Form against the season rate &mdash; is the run real?",
     "What the money has bought, player by player",
     # Managers
     "Four kinds of manager",

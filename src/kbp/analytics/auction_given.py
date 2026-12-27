@@ -23,7 +23,10 @@ class Played(NamedTuple):
 class Given:
     """`ahead` is the projection board, `current` this season's player lines so far, and `past` those of the finished
     seasons, oldest first. `season` is the one being played; the prices are for the auction after it. `prelude` is the
-    season before the first auction, when it is on file: what that auction's players are judged by."""
+    season before the first auction, when it is on file: what that auction's players are judged by. `luck` is the points
+    a week each player had from goals and assists beyond his chances, by season
+    (kbp.analytics.outlook). `records` is every season of players on file, oldest first, for what players are worth
+    (kbp.analytics.auction_value): it may go back past the first auction, the prices may not (docs/adr/0022)."""
 
     drafts: Sequence[Row]
     seasons: Mapping[str, Points]
@@ -34,6 +37,8 @@ class Given:
     teams: int
     clubs: Clubs = field(default_factory=dict)
     prelude: Played | None = None
+    luck: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    records: Sequence[Played] = ()
 
     @property
     def last(self) -> list[Row]:
@@ -52,6 +57,11 @@ class Given:
     def projected(self) -> Mapping[str, Row]:
         """{pid: his projection} of everybody on the league's list."""
         return self.ahead["players"] if self.ahead else {}
+
+    @property
+    def played(self) -> list[Played]:
+        """Every season to judge players by, oldest first, the one being played last."""
+        return [*(self.records or [*([self.prelude] if self.prelude else []), *self.lines])]
 
     @property
     def lines(self) -> list[Played]:

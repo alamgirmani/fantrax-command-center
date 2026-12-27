@@ -36,44 +36,22 @@
       "week": 5.840217213756468
     }
   },
-  "half_life": 3.0,
   "labels": {
-    "lucky": "goals and assists beyond what his chances usually bring; expect fewer points",
-    "steady": "his weeks lie close together for the points he gives",
-    "underrated": "fewer goals and assists than his chances usually bring, and free or bought cheaply; expect more"
-  },
-  "labels_tested": {
-    "luck": [
-      {
-        "everybody": 0.31645728300948855,
-        "lucky": -0.8834367650061364,
-        "name": "2025-26 to 2026-27",
-        "players": 180,
-        "unlucky": 1.0281840234290798
-      },
-      {
-        "everybody": -0.40008741258741254,
-        "lucky": -3.6478448275862068,
-        "name": "GW1-4 to GW5-9",
-        "players": 143,
-        "unlucky": 1.775
-      }
-    ],
-    "steady": 0.4827586206896552
+    "less": {
+      "name": "Expect less",
+      "says": "two of three signs say his points will drop"
+    },
+    "steady": {
+      "name": "Steady",
+      "says": "his weeks lie close together for the points he gives"
+    },
+    "underrated": {
+      "name": "Underrated",
+      "says": "fewer goals and assists than his chances usually bring, and free or bought cheaply"
+    }
   },
   "left": 29,
-  "lucky": {
-    "entries": 51,
-    "kept": {
-      "0": "0326x",
-      "12": "052ca",
-      "25": "066r9",
-      "37": "06p6j",
-      "50": "0794d"
-    },
-    "sum": 0.0,
-    "sum_of_sizes": 0.0
-  },
+  "less": [],
   "measures": [
     {
       "key": "created",
@@ -127,6 +105,7 @@
     }
   ],
   "min_rated": 6,
+  "outlook_tested": null,
   "players": {
     "entries": 235,
     "kept": {
@@ -136,7 +115,6 @@
           "F"
         ],
         "events": 8.333333333333334,
-        "fair": 11.873725566595233,
         "final": 479.4027894736842,
         "form": 14.375,
         "good": [
@@ -146,10 +124,8 @@
         ],
         "gp": 9,
         "labels": [
-          "lucky",
           "steady"
         ],
-        "luck": 2.2929411000714337,
         "name": "Erling Haaland",
         "owner": "Sutta_Vada_London",
         "pid": "061vq",
@@ -184,20 +160,21 @@
         },
         "steady": 5.833333333333333,
         "team": "MCI",
-        "week": 12.134578947368421
+        "week": 12.134578947368421,
+        "why": [
+          "lucky with goals and assists"
+        ]
       },
       "117": {
         "bad": [],
         "eligible": [
           "G"
         ],
-        "fair": 6.277777777777778,
         "final": 214.753,
         "form": 6.75,
         "good": [],
         "gp": 9,
         "labels": [],
-        "luck": null,
         "name": "Lukas Hornicek",
         "owner": "wire",
         "pid": "0788g",
@@ -209,7 +186,8 @@
         "rate": 6.42,
         "scores": null,
         "team": "NEW",
-        "week": 5.457
+        "week": 5.457,
+        "why": []
       },
       "175": {
         "bad": [],
@@ -217,13 +195,11 @@
           "D"
         ],
         "events": 3.25,
-        "fair": 8.75,
         "final": 158.73845854488445,
         "form": 6.75,
         "good": [],
         "gp": 4,
         "labels": [],
-        "luck": null,
         "name": "Stephen Mfuni",
         "owner": "TrustTheProcessFC",
         "pid": "06nbu",
@@ -236,7 +212,8 @@
         "scores": null,
         "steady": 5.5,
         "team": "COV",
-        "week": 4.266843398099464
+        "week": 4.266843398099464,
+        "why": []
       },
       "234": {
         "bad": [],
@@ -244,13 +221,11 @@
           "M"
         ],
         "events": 0.0,
-        "fair": 0.8333333333333334,
         "final": 57.88999999999999,
         "form": 0.8333333333333334,
         "good": [],
         "gp": 3,
         "labels": [],
-        "luck": null,
         "name": "Leon Goretzka",
         "owner": "Masters xi",
         "pid": "0792z",
@@ -263,7 +238,8 @@
         "scores": null,
         "steady": 0.8333333333333334,
         "team": "AVL",
-        "week": 1.9099999999999997
+        "week": 1.9099999999999997,
+        "why": []
       },
       "58": {
         "bad": [],
@@ -272,7 +248,6 @@
           "F"
         ],
         "events": 3.2857142857142856,
-        "fair": 12.853110400786822,
         "final": 286.62635081123074,
         "form": 5.25,
         "good": [
@@ -283,7 +258,6 @@
         "labels": [
           "steady"
         ],
-        "luck": -0.9959675436439636,
         "name": "Bukayo Saka",
         "owner": "Pontifex \u269c\ufe0f",
         "pid": "04y92",
@@ -318,11 +292,12 @@
         },
         "steady": 8.571428571428571,
         "team": "ARS",
-        "week": 7.0215983038355425
+        "week": 7.0215983038355425,
+        "why": []
       }
     },
-    "sum": 160725.6436444865,
-    "sum_of_sizes": 162302.25459718378
+    "sum": 159023.64473575633,
+    "sum_of_sizes": 160435.48183021546
   },
   "sims": 4000,
   "squads": [
@@ -367,9 +342,10 @@
       "week": 71.30753190581368
     }
   ],
+  "steady_tested": 0.4827586206896552,
   "tested": {
     "from": 5,
-    "ours": 14.452105667196642,
+    "ours": 14.46091695522836,
     "pace": 17.414690346756604,
     "players": 316,
     "top": 12.0,

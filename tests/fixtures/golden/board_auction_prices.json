@@ -74,7 +74,6 @@
     },
     "budget": 1000,
     "cheap": 25,
-    "expects": null,
     "going": null,
     "keepers": {
       "counts": [
@@ -112,52 +111,52 @@
       "kept": {
         "02lk5": {
           "exp": 1.0,
-          "games": 36.0,
+          "flop": 0.2624067306113238,
+          "miss": 2.5231672148451185,
+          "phase": "middle",
           "pos": "M",
-          "record": 8.719196718648472,
           "rung": 38.979204961608374,
-          "walk": 1,
-          "week": 4.138706509347899
+          "week": 7.499145060146456
         },
         "05gcs": {
           "exp": 1.0,
-          "games": 44.0,
+          "flop": 0.5216875011075792,
+          "miss": 2.6150010526464262,
+          "phase": "value",
           "pos": "M",
-          "record": 4.444444444444445,
           "rung": 5.530118974265568,
-          "walk": 1,
-          "week": 3.4578102417786223
+          "week": 5.752325997726043
         },
         "068yt": {
           "exp": 1.0,
-          "games": 32.0,
+          "flop": 0.520744857212497,
+          "miss": 2.5343091389580175,
+          "phase": "value",
           "pos": "M",
-          "record": 5.464851364522417,
           "rung": 4.541541908136386,
-          "walk": 1,
-          "week": 3.704676869658796
+          "week": 5.76271147064717
         },
         "06yxe": {
           "exp": 15.0,
-          "games": 29.0,
+          "flop": 0.5705936325991394,
+          "miss": 2.53529610268552,
+          "phase": "value",
           "pos": "M",
-          "record": 3.587678687459389,
           "rung": 22.466069963485868,
-          "walk": 2,
-          "week": 2.9164333314396664
+          "week": 5.443561150074029
         },
         "07959": {
           "exp": 1.0,
-          "games": 1.0,
+          "flop": 0.6257474126672377,
+          "miss": 1.9974888468011733,
+          "phase": "value",
           "pos": "F",
-          "record": 5.5173814165042225,
           "rung": 3.817078480840653,
-          "walk": 1,
-          "week": 3.127743727656382
+          "week": 5.254137128670049
         }
       },
-      "sum": 49039.85357077174,
-      "sum_of_sizes": 49039.85357077174
+      "sum": 26731.933686333483,
+      "sum_of_sizes": 26731.933686333483
     },
     "size": 18,
     "star": 10,
@@ -1769,8 +1768,812 @@
   "dearest": 15,
   "first": 30,
   "going": null,
-  "grades": null,
-  "keepers": [],
+  "grades": {
+    "players": {
+      "entries": 516,
+      "kept": {
+        "02lk5": {
+          "avoid": [
+            "has not given a starter's points over his seasons"
+          ],
+          "bands": [
+            [
+              "steal",
+              60
+            ],
+            [
+              "right",
+              61
+            ],
+            [
+              "doubt",
+              61
+            ],
+            [
+              "warning",
+              62
+            ],
+            [
+              "risk",
+              null
+            ]
+          ],
+          "career": {
+            "a_game": [
+              3.609375,
+              12.25
+            ],
+            "said": false,
+            "stage": null
+          },
+          "check": [],
+          "grade": "below",
+          "seasons": [
+            {
+              "bid": null,
+              "filled": 3.970192751615882,
+              "points": 3.039473684210526,
+              "season": "2025-26",
+              "share": 0.8421052631578947
+            },
+            {
+              "bid": null,
+              "filled": 8.719196718648472,
+              "points": 5.444444444444445,
+              "season": "2026-27",
+              "share": 0.4444444444444444
+            }
+          ]
+        },
+        "05gcs": {
+          "avoid": [],
+          "bands": [
+            [
+              "steal",
+              29
+            ],
+            [
+              "right",
+              30
+            ],
+            [
+              "doubt",
+              30
+            ],
+            [
+              "warning",
+              31
+            ],
+            [
+              "risk",
+              null
+            ]
+          ],
+          "career": {
+            "a_game": [
+              4.314285714285714,
+              4.444444444444445
+            ],
+            "said": false,
+            "stage": null
+          },
+          "check": [],
+          "grade": "below",
+          "seasons": [
+            {
+              "bid": null,
+              "filled": 4.491675323176362,
+              "points": 4.026315789473684,
+              "season": "2025-26",
+              "share": 0.9210526315789473
+            },
+            {
+              "bid": null,
+              "filled": 4.444444444444445,
+              "points": 4.444444444444445,
+              "season": "2026-27",
+              "share": 1.0
+            }
+          ]
+        },
+        "068yt": {
+          "avoid": [],
+          "bands": [
+            [
+              "steal",
+              28
+            ],
+            [
+              "right",
+              29
+            ],
+            [
+              "doubt",
+              29
+            ],
+            [
+              "warning",
+              30
+            ],
+            [
+              "risk",
+              null
+            ]
+          ],
+          "career": {
+            "a_game": [
+              5.884615384615385,
+              5.25
+            ],
+            "said": false,
+            "stage": null
+          },
+          "check": [],
+          "grade": "below",
+          "seasons": [
+            {
+              "bid": null,
+              "filled": 5.861438134810711,
+              "points": 4.0,
+              "season": "2025-26",
+              "share": 0.6842105263157895
+            },
+            {
+              "bid": null,
+              "filled": 5.464851364522417,
+              "points": 3.5,
+              "season": "2026-27",
+              "share": 0.6666666666666666
+            }
+          ]
+        },
+        "06yxe": {
+          "avoid": [
+            "gave 1.4 points a week less than his price buys, on average"
+          ],
+          "bands": [
+            [
+              "steal",
+              24
+            ],
+            [
+              "right",
+              25
+            ],
+            [
+              "doubt",
+              25
+            ],
+            [
+              "warning",
+              26
+            ],
+            [
+              "risk",
+              null
+            ]
+          ],
+          "career": {
+            "a_game": [
+              5.431818181818182,
+              2.9285714285714284
+            ],
+            "said": false,
+            "stage": null
+          },
+          "check": [],
+          "grade": "overpaid",
+          "seasons": [
+            {
+              "bid": 1.0,
+              "filled": 5.613496460449369,
+              "points": 3.1315789473684212,
+              "season": "2025-26",
+              "share": 0.5789473684210527
+            },
+            {
+              "bid": 14.0,
+              "filled": 3.587678687459389,
+              "points": 2.2777777777777777,
+              "season": "2026-27",
+              "share": 0.7777777777777778
+            }
+          ]
+        },
+        "07959": {
+          "avoid": [],
+          "bands": [
+            [
+              "steal",
+              16
+            ],
+            [
+              "right",
+              16
+            ],
+            [
+              "doubt",
+              17
+            ],
+            [
+              "warning",
+              18
+            ],
+            [
+              "risk",
+              null
+            ]
+          ],
+          "career": null,
+          "check": [],
+          "grade": "unproven",
+          "seasons": [
+            {
+              "bid": null,
+              "filled": 5.5173814165042225,
+              "points": 0.2777777777777778,
+              "season": "2026-27",
+              "share": 0.1111111111111111
+            }
+          ]
+        }
+      },
+      "sum": 95144.33094748908,
+      "sum_of_sizes": 95166.21574281073
+    }
+  },
+  "keepers": [
+    {
+      "avail": 0.7711543704336217,
+      "bands": [
+        [
+          "steal",
+          47
+        ],
+        [
+          "right",
+          48
+        ],
+        [
+          "doubt",
+          48
+        ],
+        [
+          "warning",
+          49
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 218.00000000000003,
+      "edge": -0.7,
+      "exp_price": 5.0,
+      "fair": 4.322111888693274,
+      "flop": 0.3634260422283564,
+      "goes": 2.0947354908790903,
+      "good": 48,
+      "last_owner": "Grey Wardens",
+      "last_price": 1.0,
+      "level": "steal",
+      "margin": 61.35674382173882,
+      "most": 35.0,
+      "name": "Caoimhin Kelleher",
+      "note": null,
+      "odds": 0.62,
+      "phase": "value",
+      "pid": "045ob",
+      "place": 432,
+      "points": 218.51965073476921,
+      "pos": "G",
+      "ppg": 7.511333594588844,
+      "pts": 6.199514118410782,
+      "room": 45.90526450912091,
+      "rung": 2.0947354908790903,
+      "step": 3.1225500834494304,
+      "team": "BRF",
+      "told": null,
+      "top": 1.0,
+      "value": 47.5597466663882,
+      "walk_away": 4
+    },
+    {
+      "avail": 0.7849369987956949,
+      "bands": [
+        [
+          "steal",
+          46
+        ],
+        [
+          "right",
+          47
+        ],
+        [
+          "doubt",
+          47
+        ],
+        [
+          "warning",
+          48
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 148.33333333333334,
+      "edge": -1.2,
+      "exp_price": 7.0,
+      "fair": 5.794912717810896,
+      "flop": 0.3708869065704695,
+      "goes": 2.401011249397984,
+      "good": 47,
+      "last_owner": "Red Pichu1117",
+      "last_price": 1.0,
+      "level": "steal",
+      "margin": 69.01542921094419,
+      "most": 35.0,
+      "name": "Bart Verbruggen",
+      "note": null,
+      "odds": 0.64,
+      "phase": "value",
+      "pid": "06cmu",
+      "place": 424,
+      "points": 244.82184992437723,
+      "pos": "G",
+      "ppg": 8.898218397577468,
+      "pts": 7.437780264296499,
+      "room": 44.59898875060202,
+      "rung": 2.401011249397984,
+      "step": 5.0338811981267,
+      "team": "BHA",
+      "told": null,
+      "top": 1.0,
+      "value": 50.956277846907106,
+      "walk_away": 6
+    },
+    {
+      "avail": 0.7092718973498339,
+      "bands": [
+        [
+          "steal",
+          44
+        ],
+        [
+          "right",
+          45
+        ],
+        [
+          "doubt",
+          45
+        ],
+        [
+          "warning",
+          46
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 6.0,
+      "edge": -34.4,
+      "exp_price": 45.0,
+      "fair": 10.622914749475035,
+      "flop": 0.36435065125447563,
+      "goes": 1.0,
+      "good": 45,
+      "last_owner": null,
+      "last_price": null,
+      "level": "steal",
+      "margin": 119.23201097301092,
+      "most": 35.0,
+      "name": "Konstantinos Tzolakis",
+      "note": null,
+      "odds": 0.78,
+      "phase": "value",
+      "pid": "078az",
+      "place": 512,
+      "points": 264.7410325243192,
+      "pos": "G",
+      "ppg": 10.238345162163446,
+      "pts": 7.966748708612781,
+      "room": 44.0,
+      "rung": 1.0,
+      "step": 35.0,
+      "team": "HUL",
+      "told": null,
+      "top": 0.0,
+      "value": 76.26312892357512,
+      "walk_away": 11
+    },
+    {
+      "avail": 0.7082322747330221,
+      "bands": [
+        [
+          "steal",
+          44
+        ],
+        [
+          "right",
+          45
+        ],
+        [
+          "doubt",
+          45
+        ],
+        [
+          "warning",
+          46
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 91.0,
+      "edge": 7.2,
+      "exp_price": 11.0,
+      "fair": 18.233861293070813,
+      "flop": 0.36248457704301956,
+      "goes": 2.862691607034583,
+      "good": 45,
+      "last_owner": "TrustTheProcessFC",
+      "last_price": 10.0,
+      "level": "steal",
+      "margin": 98.60349732587943,
+      "most": 35.0,
+      "name": "James Trafford",
+      "note": null,
+      "odds": 0.73,
+      "phase": "value",
+      "pid": "05oz3",
+      "place": 408,
+      "points": 247.3023596921983,
+      "pos": "G",
+      "ppg": 9.573720300451967,
+      "pts": 7.441989373142768,
+      "room": 42.137308392965416,
+      "rung": 2.862691607034583,
+      "step": 18.233861293070813,
+      "team": "LEE",
+      "told": null,
+      "top": 10.0,
+      "value": 65.26292566325488,
+      "walk_away": 18
+    },
+    {
+      "avail": 0.6698020164176376,
+      "bands": [
+        [
+          "steal",
+          44
+        ],
+        [
+          "right",
+          44
+        ],
+        [
+          "doubt",
+          45
+        ],
+        [
+          "warning",
+          46
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 362.66666666666663,
+      "edge": -1.1,
+      "exp_price": 4.0,
+      "fair": 2.935666125378308,
+      "flop": 0.36536138948868646,
+      "goes": 3.564090505687606,
+      "good": 44,
+      "last_owner": null,
+      "last_price": null,
+      "level": "steal",
+      "margin": 69.32772424317461,
+      "most": 35.0,
+      "name": "Zion Suzuki",
+      "note": null,
+      "odds": 0.64,
+      "phase": "value",
+      "pid": "078wl",
+      "place": 381,
+      "points": 206.62052602451286,
+      "pos": "G",
+      "ppg": 8.32201093148337,
+      "pts": 6.005920495421718,
+      "room": 40.43590949431239,
+      "rung": 3.564090505687606,
+      "step": 3.4405349787147816,
+      "team": "AVL",
+      "told": null,
+      "top": 0.0,
+      "value": 51.09754255356058,
+      "walk_away": 3
+    },
+    {
+      "avail": 0.6904392784458755,
+      "bands": [
+        [
+          "steal",
+          43
+        ],
+        [
+          "right",
+          43
+        ],
+        [
+          "doubt",
+          44
+        ],
+        [
+          "warning",
+          45
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 1027.0,
+      "edge": 4.4,
+      "exp_price": 4.0,
+      "fair": 8.38981534665474,
+      "flop": 0.3900287870271103,
+      "goes": 6.881785449147873,
+      "good": 43,
+      "last_owner": null,
+      "last_price": null,
+      "level": "steal",
+      "margin": 72.77561456623111,
+      "most": 35.0,
+      "name": "Emiliano Martinez",
+      "note": null,
+      "odds": 0.65,
+      "phase": "value",
+      "pid": "02lz0",
+      "place": 282,
+      "points": 216.92661057152057,
+      "pos": "G",
+      "ppg": 8.611240019908387,
+      "pts": 5.8970540039387975,
+      "room": 36.11821455085213,
+      "rung": 6.881785449147873,
+      "step": 3.557734383663115,
+      "team": "CHE",
+      "told": null,
+      "top": 3.0,
+      "value": 52.671416651297505,
+      "walk_away": 8
+    },
+    {
+      "avail": 0.7933217461889709,
+      "bands": [
+        [
+          "steal",
+          46
+        ],
+        [
+          "right",
+          46
+        ],
+        [
+          "doubt",
+          47
+        ],
+        [
+          "warning",
+          48
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 1468.3333333333337,
+      "edge": -29.9,
+      "exp_price": 57.0,
+      "fair": 27.096157353747767,
+      "flop": 0.37217043111895987,
+      "goes": 13.50114745335943,
+      "good": 46,
+      "last_owner": "Sutta_Vada_London",
+      "last_price": 18.0,
+      "level": "steal",
+      "margin": 94.774024329536,
+      "most": 35.0,
+      "name": "David Raya",
+      "note": null,
+      "odds": 0.72,
+      "phase": "value",
+      "pid": "05tqx",
+      "place": 183,
+      "points": 269.0256405423083,
+      "pos": "G",
+      "ppg": 9.56737192880341,
+      "pts": 8.058328139583235,
+      "room": 32.49885254664057,
+      "rung": 13.50114745335943,
+      "step": 32.428284984216475,
+      "team": "ARS",
+      "told": null,
+      "top": 31.0,
+      "value": 63.309711358677916,
+      "walk_away": 27
+    },
+    {
+      "avail": 0.7186584669260843,
+      "bands": [
+        [
+          "steal",
+          29
+        ],
+        [
+          "right",
+          30
+        ],
+        [
+          "doubt",
+          30
+        ],
+        [
+          "warning",
+          31
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 353.6666666666665,
+      "edge": 10.4,
+      "exp_price": 1.0,
+      "fair": 11.432424763630577,
+      "flop": 0.4936609992483586,
+      "goes": 3.196942410886183,
+      "good": 30,
+      "last_owner": null,
+      "last_price": null,
+      "level": "steal",
+      "margin": 65.37262424256109,
+      "most": 35.0,
+      "name": "Nick Pope",
+      "note": null,
+      "odds": 0.63,
+      "phase": "value",
+      "pid": "044ei",
+      "place": 400,
+      "points": 207.42322576207835,
+      "pos": "G",
+      "ppg": 7.59,
+      "pts": 4.1627346093447475,
+      "room": 26.803057589113816,
+      "rung": 3.196942410886183,
+      "step": 2.2608426695923276,
+      "team": "NEW",
+      "told": null,
+      "top": 20.0,
+      "value": 49.32442465401898,
+      "walk_away": 11
+    },
+    {
+      "avail": 0.8369698723942204,
+      "bands": [
+        [
+          "steal",
+          20
+        ],
+        [
+          "right",
+          20
+        ],
+        [
+          "doubt",
+          21
+        ],
+        [
+          "warning",
+          22
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 63.999999999999986,
+      "edge": 1.0,
+      "exp_price": 1.0,
+      "fair": 2.0341599717988412,
+      "flop": 0.49061028057965006,
+      "goes": 1.0436887758257103,
+      "good": 20,
+      "last_owner": null,
+      "last_price": null,
+      "level": "steal",
+      "margin": 60.86846719352453,
+      "most": 35.0,
+      "name": "Melker Ellborg",
+      "note": null,
+      "odds": 0.62,
+      "phase": "value",
+      "pid": "072zp",
+      "place": 484,
+      "points": 229.25696504711252,
+      "pos": "G",
+      "ppg": 7.07,
+      "pts": 4.5158929720259735,
+      "room": 18.95631122417429,
+      "rung": 1.0436887758257103,
+      "step": 1.989993060568598,
+      "team": "SUN",
+      "told": null,
+      "top": 0.0,
+      "value": 47.34765642375084,
+      "walk_away": 2
+    },
+    {
+      "avail": 0.836105066015323,
+      "bands": [
+        [
+          "steal",
+          20
+        ],
+        [
+          "right",
+          20
+        ],
+        [
+          "doubt",
+          21
+        ],
+        [
+          "warning",
+          22
+        ],
+        [
+          "risk",
+          null
+        ]
+      ],
+      "club": 1468.3333333333337,
+      "edge": 0.4,
+      "exp_price": 1.0,
+      "fair": 1.3682234046719355,
+      "flop": 0.49061028057965006,
+      "goes": 4.612686143296782,
+      "good": 20,
+      "last_owner": null,
+      "last_price": null,
+      "level": "steal",
+      "margin": 35.38798031507651,
+      "most": 35.0,
+      "name": "Kepa",
+      "note": null,
+      "odds": 0.53,
+      "phase": "value",
+      "pid": "04u40",
+      "place": 343,
+      "points": 209.02626650383073,
+      "pos": "G",
+      "ppg": 6.62,
+      "pts": 4.224090804568992,
+      "room": 15.38731385670322,
+      "rung": 4.612686143296782,
+      "step": 1.145265243289745,
+      "team": "ARS",
+      "told": null,
+      "top": 0.0,
+      "value": 37.039011934809096,
+      "walk_away": 1
+    }
+  ],
   "ladders": [
     {
       "bids": {
@@ -1875,7 +2678,288 @@
     "spread": 84.10187704701266
   },
   "money": 9449,
-  "players": [],
+  "players": {
+    "entries": 150,
+    "kept": {
+      "0": {
+        "avail": 0.8040118990314709,
+        "bands": [
+          [
+            "steal",
+            121
+          ],
+          [
+            "right",
+            122
+          ],
+          [
+            "doubt",
+            122
+          ],
+          [
+            "warning",
+            123
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 148.33333333333334,
+        "edge": -37.9,
+        "exp_price": 131.0,
+        "fair": 93.08517364948706,
+        "flop": 0.06345387840331258,
+        "goes": 22.468732706200715,
+        "good": 122,
+        "last_owner": "Building Contrect",
+        "last_price": 14.0,
+        "level": "steal",
+        "margin": 149.9504886065913,
+        "most": 262.0,
+        "name": "Maxim De Cuyper",
+        "note": null,
+        "odds": 0.85,
+        "phase": "value",
+        "pid": "06y9m",
+        "place": 112,
+        "points": 333.26207499300205,
+        "pos": "D",
+        "ppg": 12.62925382887093,
+        "pts": 10.740298019330712,
+        "room": 99.53126729379929,
+        "rung": 22.468732706200715,
+        "step": 140.17774130482636,
+        "team": "BHA",
+        "told": null,
+        "top": 34.0,
+        "value": 93.97923960441395,
+        "walk_away": 93
+      },
+      "111": {
+        "avail": 0.6549968842729312,
+        "bands": [
+          [
+            "steal",
+            35
+          ],
+          [
+            "right",
+            36
+          ],
+          [
+            "doubt",
+            36
+          ],
+          [
+            "warning",
+            37
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 1372.9999999999998,
+        "edge": -8.8,
+        "exp_price": 16.0,
+        "fair": 7.169769846545617,
+        "flop": 0.44081641814078404,
+        "goes": 53.824844747419334,
+        "good": 36,
+        "last_owner": "Building Contrect",
+        "last_price": 22.0,
+        "level": "risk",
+        "margin": 48.41766294254675,
+        "most": 501.0,
+        "name": "Victor Munoz",
+        "note": null,
+        "odds": 0.58,
+        "phase": "middle",
+        "pid": "076qg",
+        "place": 41,
+        "points": 166.42160835606637,
+        "pos": "M",
+        "ppg": 6.781869172103676,
+        "pts": 4.817788039941878,
+        "room": -17.824844747419334,
+        "rung": 53.824844747419334,
+        "step": 8.992558475644376,
+        "team": "LIV",
+        "told": null,
+        "top": 22.0,
+        "value": 42.12285065001737,
+        "walk_away": 7
+      },
+      "149": {
+        "avail": 0.7450748839651303,
+        "bands": [
+          [
+            "steal",
+            87
+          ],
+          [
+            "right",
+            88
+          ],
+          [
+            "doubt",
+            88
+          ],
+          [
+            "warning",
+            89
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 1027.0,
+        "edge": 38.3,
+        "exp_price": 332.0,
+        "fair": 370.3160540117018,
+        "flop": 0.14599653006476376,
+        "goes": 465.0,
+        "good": 88,
+        "last_owner": "Masters xi",
+        "last_price": 398.0,
+        "level": "risk",
+        "margin": 183.8402110050851,
+        "most": 465.0,
+        "name": "Joao Pedro",
+        "note": null,
+        "odds": 0.91,
+        "phase": "middle",
+        "pid": "05g2o",
+        "place": 1,
+        "points": 318.21324896030967,
+        "pos": "F",
+        "ppg": 12.437514922466756,
+        "pts": 9.035910767822998,
+        "room": -377.0,
+        "rung": 465.0,
+        "step": 400.7451819035992,
+        "team": "CHE",
+        "told": null,
+        "top": 398.0,
+        "value": 115.01263971455647,
+        "walk_away": 370
+      },
+      "37": {
+        "avail": 0.6797894327187509,
+        "bands": [
+          [
+            "steal",
+            58
+          ],
+          [
+            "right",
+            58
+          ],
+          [
+            "doubt",
+            59
+          ],
+          [
+            "warning",
+            60
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 1372.9999999999998,
+        "edge": -9.5,
+        "exp_price": 13.0,
+        "fair": 3.4983884178945335,
+        "flop": 0.2699105253356102,
+        "goes": 21.670901606552167,
+        "good": 58,
+        "last_owner": null,
+        "last_price": null,
+        "level": "steal",
+        "margin": 78.47681091480612,
+        "most": 262.0,
+        "name": "Jeremy Jacquet",
+        "note": null,
+        "odds": 0.67,
+        "phase": "value",
+        "pid": "0784z",
+        "place": 119,
+        "points": 200.45568905063598,
+        "pos": "D",
+        "ppg": 8.000650052847961,
+        "pts": 6.0455214194480975,
+        "room": 36.329098393447836,
+        "rung": 21.670901606552167,
+        "step": 13.634492644290585,
+        "team": "LIV",
+        "told": null,
+        "top": 0.0,
+        "value": 55.330581677135264,
+        "walk_away": 3
+      },
+      "74": {
+        "avail": 0.7438335372525565,
+        "bands": [
+          [
+            "steal",
+            35
+          ],
+          [
+            "right",
+            36
+          ],
+          [
+            "doubt",
+            36
+          ],
+          [
+            "warning",
+            37
+          ],
+          [
+            "risk",
+            null
+          ]
+        ],
+        "club": 570.9999999999999,
+        "edge": -12.8,
+        "exp_price": 17.0,
+        "fair": 4.166427248928463,
+        "flop": 0.46438255994759037,
+        "goes": 22.758753452670472,
+        "good": 36,
+        "last_owner": "Building Contrect",
+        "last_price": 27.0,
+        "level": "steal",
+        "margin": 17.10850438810261,
+        "most": 501.0,
+        "name": "Sandro Tonali",
+        "note": null,
+        "odds": 0.47,
+        "phase": "value",
+        "pid": "06cms",
+        "place": 109,
+        "points": 154.9335975751231,
+        "pos": "M",
+        "ppg": 5.5349537311853485,
+        "pts": 4.452895414215166,
+        "room": 13.241246547329528,
+        "rung": 22.758753452670472,
+        "step": 5.794912717810896,
+        "team": "TOT",
+        "told": null,
+        "top": 27.0,
+        "value": 30.57857800829408,
+        "walk_away": 4
+      }
+    },
+    "sum": 351556.50650046405,
+    "sum_of_sizes": 363552.36890976556
+  },
   "replacement": {
     "D": 179,
     "F": 168,
