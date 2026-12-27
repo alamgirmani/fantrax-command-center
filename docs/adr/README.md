@@ -25,7 +25,8 @@ Format: `NNNN-title.md` with **Status**, **Context**, **Decision**, **Consequenc
 | [0015](0015-no-check-is-switched-off-in-the-package.md) | No check is switched off in the package: formatter, lint and strict types | Accepted |
 | [0016](0016-a-field-no-board-has-stops-the-build.md) | A field no board has stops the build, in place of a type for every board | Accepted |
 | [0017](0017-the-pages-scripts-are-held-to-the-same-standards.md) | The page's scripts, styles and templates are held to the same standards | Accepted |
-| [0018](0018-a-players-worth-comes-from-his-last-season.md) | What a player is worth comes from his last season, not his reputation | Accepted |
+| [0018](0018-a-players-worth-comes-from-his-last-season.md) | What a player is worth comes from his last season, not his reputation | Superseded by 0022 |
 | [0019](0019-which-past-seasons-each-part-reads.md) | The auction reads its own seasons, the Players and Premier League tabs all of them | Accepted |
 | [0020](0020-the-page-is-seen-from-whichever-team-is-chosen.md) | The page is seen from whichever team is chosen, not built for one manager | Accepted |
 | [0021](0021-one-rate-for-every-page.md) | One rate, one chance to play and one word on where a player is going, for every page | Accepted |
+| [0022](0022-two-models-that-do-not-know-each-other.md) | The auction has two models, what the room pays and what a player is worth, and neither knows the other | Accepted |

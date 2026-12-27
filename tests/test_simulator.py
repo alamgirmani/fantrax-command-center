@@ -17,8 +17,8 @@ NOW = """d => {
   STATE.pool[d.pid] ||= {id: d.pid, player: d.name, pos: d.pos, team: '', sold: false};
   const p = STATE.pool[d.pid], v = priced(p.id);
   const told = v && {going: goingPrice(p), rival: rivals()[0].most, anew: anew(v.rung).price,
-    better: betters(p), level: level(v, d.bid), good: goodTo(v), limit: limit(v),
-    worth: worth(v), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
+    better: betters(p), level: level(v, d.bid), good: goodTo(v), worth: worth(v),
+    past: pastLimit(v, d.bid), bidders: bidders(p).map(b => [b.m, b.chance, b.why])};
   const room = Object.fromEntries(MANAGERS.map(m => [m, {most: most(m), missing: missing(m)}]));
   const guide = drawGuide;
   drawGuide = () => {};  // the long list, drawn only when the page is read
@@ -29,7 +29,7 @@ NOW = """d => {
   drawGuide = guide;
   const sale = STATE.log[0];
   return {...told, room, recorded: [sale.id, sale.winner, sale.price], known: !!v,
-    week: gives({id: d.pid, price: d.bid}), miss: misses({id: d.pid})};
+    week: gives({id: d.pid}), miss: misses({id: d.pid})};
 }"""
 LIKELY = """() => { fresh(); const at = coming();
   return Object.fromEntries(free().filter(p => priced(p.id)).map(p => [p.id, likelyPrice(p, at[p.id])])); }"""
@@ -37,7 +37,9 @@ IDEAS = """() => { draw(); const lists = [];
   for (const x of el('ideas').children) {
     if (x.tagName === 'H3') lists.push([]);
     const b = x.querySelector('.put-up');
-    if (b) lists.at(-1).push({now: goingPrice(STATE.pool[b.dataset.id]), good: goodTo(priced(b.dataset.id))});
+    if (b) lists.at(-1).push({
+      spare: spare({v: priced(b.dataset.id), now: goingPrice(STATE.pool[b.dataset.id])}),
+      saved: goodTo(priced(b.dataset.id)) - goingPrice(STATE.pool[b.dataset.id], WAIT)});
   }
   return lists; }"""
 
@@ -118,11 +120,10 @@ def test_colours_limits_and_points_are_the_ones_python_gives(played):
         if player is None:
             assert (t["week"], t["miss"]) == (coach["newcomer"]["average"], coach["newcomer"]["spread"])
             continue
-        bands, season = [tuple(b) for b in player["bands"]], player
+        bands = [tuple(b) for b in player["bands"]]
         assert t["level"] == auction_ladder.level(bands, d["bid"]) and t["good"] == auction_ladder.good_to(bands)
-        assert (t["limit"], t["worth"]) == (auction_ladder.limit(bands), auction_ladder.worth(bands)), d["name"]
-        assert t["week"] == pytest.approx(auction_ladder.expected(season, coach["expects"], d["bid"]))
-        assert t["miss"] == pytest.approx(auction_ladder.miss(player, coach["expects"]))
+        assert (t["worth"], t["past"]) == (auction_ladder.worth(bands), auction_ladder.past(bands, d["bid"])), d["name"]
+        assert (t["week"], t["miss"]) == pytest.approx((player["week"], player["miss"]))
 
 
 def test_what_a_manager_can_pay_and_lacks_follows_the_rules(played):
@@ -137,7 +138,7 @@ def test_what_a_manager_can_pay_and_lacks_follows_the_rules(played):
         assert d["bid"] <= t["room"][d["manager"]]["most"]  # the real sale was a legal one
         assert t["recorded"] == [d["pid"], d["manager"], d["bid"]]
         money[d["manager"]] = money.get(d["manager"], 0) + d["bid"]
-        buy = {"new": not t["known"], "going": t.get("going"), "limit": t.get("limit"), "bid": d["bid"]}
+        buy = {"new": not t["known"], "going": t.get("going"), "past": t.get("past", 0), "bid": d["bid"]}
         squads.setdefault(d["manager"], []).append({"pid": d["pid"], "pos": d["pos"], "week": t["week"], **buy})
     for manager, told in played["squads"].items():
         cost = auction_report._money(squads[manager], coach["budget"])
@@ -177,9 +178,9 @@ def test_who_will_bid_is_what_python_learned_from_past_sales(played, lg):
 def test_the_coach_names_players_for_what_they_are_good_for(played):
     ours, theirs, later = played["ideas"]
     assert min(len(ours), len(theirs), len(later)) > 0
-    assert all(i["good"] >= i["now"] for i in ours)  # for you: worth at least what he goes for
-    assert all(i["good"] < i["now"] for i in theirs)  # against them: they would pay too much
-    assert all(i["good"] > i["now"] for i in later)  # cheaper by waiting, and worth having
+    assert all(i["spare"] >= 0 for i in ours)  # for you: worth at least what he goes for
+    assert all(i["spare"] < 0 for i in theirs)  # against them: they would pay too much
+    assert all(i["saved"] > 0 for i in later)  # cheaper by waiting, and worth having
 
 
 def test_the_simulator_follows_the_team_chosen_in_the_command_center(played, lg):

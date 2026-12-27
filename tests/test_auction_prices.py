@@ -11,6 +11,7 @@ from kbp.analytics import (
     auction_cases,
     auction_facts,
     auction_market,
+    auction_phase,
     auction_plays,
     auction_prices,
     auction_rungs,
@@ -220,7 +221,11 @@ def _shapes(ap_board) -> dict:
 
 def _card(ap_board):
     return ENV.get_template("auction.html.j2").render(
-        a=None, p=None, ap=ap_board, sim=None, split=None, why=None, simulator=None, **_shapes(ap_board)
+        **dict.fromkeys(("a", "p", "sim", "split", "why", "simulator")),
+        ap=ap_board,
+        phases=auction_phase.PHASES,
+        phase_says=auction_phase.says(),
+        **_shapes(ap_board),
     )
 
 
