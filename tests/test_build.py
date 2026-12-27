@@ -1,5 +1,7 @@
 import json
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -60,6 +62,56 @@ def test_write_atomic_leaves_no_temp_file(tmp_path):
 
 def _quiet(*_):
     return None
+
+
+def _code_run(work):
+    """The kbp files whose functions run while `work` does."""
+    seen, watch = set(), sys.monitoring
+    tool = next(i for i in range(6) if watch.get_tool(i) is None)
+
+    def started(code, _offset):
+        if code.co_name != "<module>":
+            seen.add(Path(code.co_filename))
+        return watch.DISABLE  # once is enough
+
+    watch.use_tool_id(tool, "kbp-code-run")
+    watch.register_callback(tool, watch.events.PY_START, started)
+    watch.set_events(tool, watch.events.PY_START)
+    watch.restart_events()  # what an earlier card switched off counts again
+    try:
+        work()
+    finally:
+        watch.set_events(tool, 0)
+        watch.free_tool_id(tool)
+    return {p for p in seen if p.suffix == ".py" and build.SRC in p.parents}
+
+
+def test_no_card_runs_code_it_does_not_watch(monkeypatch):
+    """What it runs and does not watch could change without the card being rebuilt. Builds every card, for the tests
+    below too."""
+    real, unwatched = build._build_one, {}
+    around = {build.SRC / "kbp" / name for name in ("build.py", "read_guard.py")}  # they run the cards
+
+    def recorded(t, consumed):
+        ran = _code_run(lambda: real(t, consumed))
+        assert ran > around, t.name
+        if missed := ran - around - set(build.code_files(t)):
+            unwatched[t.name] = sorted(p.name for p in missed)
+
+    monkeypatch.setattr(build, "_build_one", recorded)
+    assert "built" in build.build_targets(log=_quiet, force=True).values() and unwatched == {}
+
+
+def test_a_board_watches_what_its_function_uses_and_no_more(monkeypatch):
+    changed, boards = build.SRC / "kbp" / "analytics" / "auction_base.py", build.targets()[: len(build.BOARDS)]
+    watching = {t.name.removeprefix("data:") for t in boards if changed in build.code_files(t)}
+    assert watching == {"auction_why", "auction_prices", "auction_reports", "auction_sim"}
+    # which is through a helper of kbp.boards alone for auction_why: a change there has it built again
+    why, real = next(t for t in boards if t.name == "data:auction_why"), build.sha256_file
+    assert changed not in build.module_closure(why.module)
+    before = build.target_hash(why, {})
+    monkeypatch.setattr(build, "sha256_file", lambda p: "changed" if p == changed else real(p))
+    assert build.target_hash(why, {}) != before
 
 
 def test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one(monkeypatch):

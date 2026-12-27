@@ -19,6 +19,13 @@ state (a change to the state's shape is a minor version and ships with a migrati
 - Fewer and faster: lists of cases are one test each, what two tests checked is checked once, and an auction played
   again in the browser draws the page only when it is read.
 
+## [0.10.1] - 2026-12-27
+
+### Fixed
+- **Seven auction and player boards could keep an old number after a code change**: the build did not watch every module their
+  functions use, `auction_why` most of all. It now reads them from the code, and a test fails when a card runs code it does
+  not watch. No number on a page was wrong.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added
