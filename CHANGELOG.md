@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-27
+
 ### Added
 - **How the price list has held** (Auction): what buys with a large edge gave against others at such prices, how flop risk came out,
   and how many players of a large worth nobody bought and how they did.

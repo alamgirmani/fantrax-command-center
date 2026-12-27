@@ -52,7 +52,7 @@ held; each manager's leans; the form model's four weights.
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
 | 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
 | 18 | Later prices are told for when so much of the room's money is gone, with the pick to expect it at, and for a late pick | 55%, 80%, pick 120 | you, 2026-12-27: where the splurge ends and the bargains start |
-| 18a | Low on cash in the simulator: less than this of the money the room has for each open place | a half | picked; in three auctions such managers paid $6 to $21 at most from then on, the others $69 to $93 |
+| 18a | Low on cash in the simulator: less than this of the money the room has for each open place | a half | you, 2026-12-27; in three auctions such managers paid $6 to $21 at most from then on, the others $69 to $93 |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
 | 20 | How firmly the nomination effects are held back | 0.003 | tested: the best of 0.003, 0.02 and 0.1 on both auctions |
 | 20a | The same for what the managers pay for (club, highest price ever, points) | 0.02 | tested: 0.003 to 0.1 hardly differ |
