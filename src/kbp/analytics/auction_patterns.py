@@ -1,69 +1,41 @@
-"""What the room has paid for that did not come back in points, over every auction on file.
+"""What moves a price and what moves the points that follow, over every auction on file.
 
-Each buy is set against what its price usually brings, a week, above a free player of his position (auction_base.came).
-`GROUPS` are kinds of buys that could be told apart on the day. One that has beaten its price in fewer than POOR of the
-cases, FEW of them at least, is a warning beside such a player in the next auction (`warnings`), never a ban.
+Of what was known on the day, last season, the one before, and what he cost last time (`moves`): each is counted with
+the other two held still, so 0 says it adds nothing. Something that moves the price and not the points is what the
+room overpays for."""
 
-`moves` asks what goes with a price and what goes with the points that follow, of what was known on the day: last
-season, the one before, and what he cost last time. Each is counted with the other two held still, so 0 says it
-adds nothing.
-
-A position is the one in the season's stats, which put whoever can play in midfield and attack in midfield. The draft
-file calls most of them forwards, and they have done as well as any midfielder: it is the ones who can only play up
-front that have not."""
-
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Sequence
 from typing import Final
 
 import numpy as np
 import pandas as pd
 
 from kbp import season_name
-from kbp.analytics import auction_base, auction_curves, auction_grades
+from kbp.analytics import auction_base, auction_grades
 from kbp.analytics.auction_given import Given, Played
 from kbp.records import Row
 
-DEAR: Final = 60  # dollars from which a buy is dear
-HALF: Final = 0.5  # the share of last season under which a player missed too much of it
-POOR: Final = 1 / 3
-FEW: Final = 8
 MIN_BUYS: Final = 30
-GROUPS: Final[dict[str, tuple[str, Callable[[Row], bool]]]] = {
-    "forward": (
-        f"Forwards who cannot play in midfield, ${DEAR} or more",
-        lambda b: b["pos"] == "F" and b["bid"] >= DEAR,
-    ),
-    "midfielder": (f"Midfielders, ${DEAR} or more", lambda b: b["pos"] == "M" and b["bid"] >= DEAR),
-    "absent": (
-        f"Played under half of last season, ${DEAR} or more",
-        lambda b: b["share"] < HALF and b["bid"] >= DEAR,
-    ),
-    "present": (
-        f"Played half of last season or more, ${DEAR} or more",
-        lambda b: b["share"] >= HALF and b["bid"] >= DEAR,
-    ),
-}
 
 
 def _seasons(given: Given) -> dict[str, Played]:
     return {p.season: p for p in (*given.earlier[-1:], *given.lines)}
 
 
-def _week(played: Played | None, pid: str, free: float) -> tuple[float, float] | None:
-    """(his points a week with missed weeks filled, the share of the season he played); None without a game."""
+def _week(played: Played | None, pid: str, free: float) -> float | None:
+    """His points a week with missed weeks filled; None without a game."""
     line = played.players.get(pid) if played else None
     if played is None or line is None or not line["gp"]:
         return None
     share = line["gp"] / played.weeks
-    return auction_grades.filled(line["pts"] / played.weeks, share, free), share
+    return auction_grades.filled(line["pts"] / played.weeks, share, free)
 
 
 def buys(base: auction_base.Base, given: Given) -> list[Row]:
-    """Every buy of a player who had played the season before: {season, pos, bid, share, was, older, last, over}."""
+    """Every buy of a player who had played the season before: {season, bid, was, older, last, gave}."""
     seasons, came = _seasons(given), auction_base.came(base, given.drafts)
     drafts = [d for d in given.drafts if d["season"] in came]
     gave = [came[d["season"]].get(d["pid"], base.stand_in) for d in drafts]
-    rate = auction_curves.rate([d["bid"] for d in drafts], gave)
     paid = {(d["season"], d["pid"]): d["bid"] for d in given.drafts}
     out = []
     for d, got in zip(drafts, gave, strict=True):
@@ -75,30 +47,12 @@ def buys(base: auction_base.Base, given: Given) -> list[Row]:
             {
                 "season": d["season"],
                 "bid": d["bid"],
-                "pos": seasons[d["season"]].players.get(d["pid"], d)["pos"],
-                "was": was[0],
-                "share": was[1],
-                "older": older[0] if older else None,
+                "was": was,
+                "older": older,
                 "last": paid.get((last, d["pid"]), 0.0),
                 "gave": got,
-                "over": got - auction_curves.usually(rate, d["bid"]),
             }
         )
-    return out
-
-
-def _average(rows: Sequence[Row]) -> float | None:
-    return float(np.mean([b["over"] for b in rows])) if rows else None
-
-
-def groups(bought: Sequence[Row]) -> list[Row]:
-    """How each of GROUPS has done against its price, in all and auction by auction, the latest first."""
-    seasons, out = sorted({b["season"] for b in bought}, reverse=True), []
-    for key, (name, belongs) in GROUPS.items():
-        if mine := [b for b in bought if belongs(b)]:
-            by = [{"season": s, "over": _average([b for b in mine if b["season"] == s])} for s in seasons]
-            beat = float(np.mean([b["over"] >= 0 for b in mine]))
-            out.append({"key": key, "name": name, "n": len(mine), "beat": beat, "over": _average(mine), "by": by})
     return out
 
 
@@ -131,23 +85,6 @@ def moves(bought: Sequence[Row]) -> list[Row]:
     return [{"name": n, "price": p, "points": q} for n, p, q in zip(names, price, points, strict=True)]
 
 
-def warnings(told: Sequence[Row], players: Mapping[str, Row]) -> dict[str, list[str]]:
-    """{pid: what kinds of buys like him have done}, for `players` {pid: {pos, bid, share}} at the price they
-    should start from."""
-    poor = [g for g in told if g["n"] >= FEW and g["beat"] < POOR]
-    out = {}
-    for pid, p in players.items():
-        said = [
-            f"{g['name'][0].lower()}{g['name'][1:]}: {g['beat']:.0%} of {g['n']} past buys beat their price"
-            for g in poor
-            if GROUPS[g["key"]][1](p)
-        ]
-        if said:
-            out[pid] = said
-    return out
-
-
 def board(base: auction_base.Base | None, given: Given) -> Row:
-    """The groups and the moves, empty without prices."""
-    bought = buys(base, given) if base else []
-    return {"groups": groups(bought), "moves": moves(bought) if bought else []}
+    """The moves, empty without prices."""
+    return {"moves": moves(buys(base, given)) if base else []}

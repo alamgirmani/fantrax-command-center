@@ -39,7 +39,7 @@ def test_each_auction_is_set_against_the_season_before_it():
 def test_the_card_names_whom_the_room_missed():
     why = auction_why.board(_draft(), _lines(), {})
     page = ENV.get_template("auction_why.html.j2")
-    why = {**why, "groups": [], "moves": []}
+    why = {**why, "moves": []}
     html = page.render(why=why)
     assert "last season&rsquo;s points told better than the price" in html and "Player 0" in html
     assert "in 0 of 1 auctions" in page.render(why={**why, "better": 0})

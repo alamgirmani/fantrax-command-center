@@ -47,8 +47,6 @@ held; each manager's leans; the form model's four weights.
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
 | 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
-| 16b | A dear buy, and too little of last season played, for the warnings on kinds of buys | $60, under 50% | picked |
-| 16c | A kind of buy is warned of when it has beaten its price in fewer than | 33% of 8 buys or more | picked |
 | 17 | Price groups for "past buys at this price" | $1, 25, 60, 200, 260, 320 | picked |
 | 18 | Later picks the guide gives prices for | 10, 60, 120 | picked |
 | 19 | How far the moment can take a price over its start | 75% of past overpays | tested against no cap, not finely |
