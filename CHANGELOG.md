@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-27
+
 ### Added
 - **A player's own past buys** (Draft Room): on the block, what he went for each time, the colour he had at that price and the points
   a week he gave.
