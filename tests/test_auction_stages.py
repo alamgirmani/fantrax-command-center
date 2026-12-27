@@ -20,4 +20,17 @@ def test_each_stage_tells_what_a_dollar_gave_back_in_it():
     assert told["splurge"]["back"] == pytest.approx(60 * 1.8 / 120) and told["choosy"]["back"] == 0
     assert told["bargains"]["back"] == pytest.approx(40 * 1.8 / 20)
     assert [s["until"] for s in told.values()] == [auction_stages.RESTART, auction_stages.CHOOSY, 1.0]
-    assert [(s["n"], s["back"]) for s in auction_stages.board([], {}, 100)] == [(0, None)] * 3
+    assert [s["by"]["2031-32"]["ended"] for s in told.values()] == [1, 2, 4]
+    assert told["splurge"]["by"]["2031-32"]["back"] == told["splurge"]["back"]
+    assert [(s["n"], s["back"], s["by"]) for s in auction_stages.board([], {}, 100)] == [(0, None, {})] * 3
+
+
+def test_every_sale_has_the_phase_the_room_was_in_when_he_was_named():
+    drafts = [_buy(1, 120, "x"), _buy(2, 40, "y"), _buy(3, 20, "y"), _buy(1, 5, "x", "2032-33")]
+    assert auction_stages.sold_in(drafts, 100) == {
+        "2031-32": {"p1": "splurge", "p2": "choosy", "p3": "bargains"},
+        "2032-33": {"p1": "splurge"},
+    }
+    assert [auction_stages.phase(g) for g in (0, 0.549, 0.55, 0.8, 1.0)] == ["splurge"] * 2 + ["choosy"] + [
+        "bargains"
+    ] * 2

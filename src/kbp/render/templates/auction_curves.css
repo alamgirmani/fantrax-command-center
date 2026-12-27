@@ -24,6 +24,16 @@
   fill: var(--s1);
   fill-opacity: 1;
 }
+#tab-auction .curves .band {
+  fill: var(--text-muted);
+  fill-opacity: 0.04;
+}
+#tab-auction .curves .band.splurge {
+  fill-opacity: 0.16;
+}
+#tab-auction .curves .band.choosy {
+  fill-opacity: 0.09;
+}
 #tab-auction .curves .fall {
   fill: none;
   stroke: var(--text-primary);

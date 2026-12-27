@@ -1,5 +1,4 @@
-// The player guide: as many as there are places left to fill, the dearest first; a search or a position shows
-// everybody.
+// The player guide: everybody who is left, the dearest first and those without a record last.
 const show = { words: '', pos: '', colour: '' };
 const DASH = '&mdash;';
 
@@ -22,22 +21,13 @@ function found() {
     .map(told)
     .sort((a, b) => b.now - a.now || week(b) - week(a) || a.p.player.localeCompare(b.p.player));
 }
-// The likeliest to be sold, as many as there are places, and the unknown behind their own button.
-function likeliest(all) {
-  const unknown = show.colour === 'new' ? all.filter(x => !x.v) : [];
-  return [...all.filter(x => x.v).slice(0, seatsLeft()), ...unknown];
-}
-
 function chip(on, data, name) {
   return `<button type="button" class="chip-btn${only(on, ' on')}" ${data} aria-pressed="${on}">${name}</button>`;
 }
-function drawChips(all, shown, narrowed) {
+function drawChips(all) {
   const lines = [['', 'All'], ...LINES.map(q => [q, q])];
   const colours = [['', 'All'], ...PLAN.order.map(key => [key, badge(key)]), ['new', badge('note', 'Unknown')]];
-  const count = key => {
-    if (key === 'new') return all.filter(x => !x.v).length;
-    return shown.filter(x => (key ? x.key === key : narrowed || x.v)).length;
-  };
+  const count = key => (key ? all.filter(x => x.key === key).length : all.length);
   el('positions').innerHTML = html(lines, ([q, name]) => chip(show.pos === q, `data-pos="${q}"`, name));
   el('colours').innerHTML = html(colours, ([key, name]) =>
     chip(show.colour === key, `data-colour="${key}"`, `${name} ${count(key)}`),
@@ -103,8 +93,6 @@ function replaceList(list, content) {
 }
 function drawGuide() {
   const all = found();
-  const narrowed = Boolean(plain(show.words).trim() || show.pos);
-  const shown = narrowed ? all : likeliest(all);
-  drawChips(all, shown, narrowed);
-  replaceList(el('browseList'), guideTable(shown.filter(x => !show.colour || x.key === show.colour)));
+  drawChips(all);
+  replaceList(el('browseList'), guideTable(all.filter(x => !show.colour || x.key === show.colour)));
 }

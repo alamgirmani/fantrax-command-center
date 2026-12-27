@@ -32,23 +32,12 @@ from kbp.analytics import (
 from kbp.analytics.auction_given import Given
 from kbp.records import Row
 
-KEEPERS_SHOWN: Final = 10
-SHOWN: Final = 150  # rows in the price list
 MOMENT: Final = ("beta", "crowd", "phases", "top", "caps", "named_at", "still", "spent")  # for the simulator
 
 
-def _shown(rows: Sequence[Row], costs: Mapping[str, float], values: Mapping[str, Row]) -> tuple[list[Row], list[Row]]:
-    """(the outfield players, the keepers) of the price list: SHOWN and KEEPERS_SHOWN of those who are worth most or
-    should go for most, so that neither a bargain nor a dear one is left out."""
-    most = {r["pid"]: max(values[r["pid"]]["price"], costs[r["pid"]]) for r in rows if r["pid"] in values}
-    known = sorted((r for r in rows if r["pid"] in most), key=lambda r: (-most[r["pid"]], r["pid"]))
-    outfield, keepers = ([r for r in known if (r["pos"] == "G") is keeper] for keeper in (False, True))
-    return outfield[:SHOWN], keepers[:KEEPERS_SHOWN]
-
-
 def going(base: auction_base.Base, drafts: Sequence[Row], purse: float | None = None) -> Row | None:
-    """The going-price model (kbp.analytics.auction_going) learned from every past draft, how it did on each one it had
-    not seen, and what the moment did to prices. None without a past draft to learn from."""
+    """The going-price model (kbp.analytics.auction_going) learned from every past draft, and how it did on each one it
+    had not seen. None without a past draft to learn from."""
     days = base.days
     if not days:
         return None
@@ -57,12 +46,10 @@ def going(base: auction_base.Base, drafts: Sequence[Row], purse: float | None = 
         for s, rows in days.items()
     }
     model = auction_going.learn(base.sales(drafts, purse=purse))
-    said = {s: {r["pid"]: r["exp_price"] for r in rows} for s, rows in days.items()}
     return {
         "model": model,
         "fresh": auction_sales.fresh_buys(drafts, days),
-        "timing": auction_going.timing([s for v in sales.values() for s in v], model),
-        "tested": auction_going.tested(sales, {s: base.sales(drafts, s, purse) for s in days}, said),
+        "tested": auction_going.tested(sales, {s: base.sales(drafts, s, purse) for s in days}),
     }
 
 
@@ -153,13 +140,17 @@ def coach(rows: Sequence[Row], teams: int, size: int, budget: float, learned: Ro
     }
 
 
-def _by_room(
-    rows: Sequence[Row], ladders: Mapping[str, auction_ladder.Bands], costs: Mapping[str, float], facts: Row
+def _by_edge(
+    rows: Sequence[Row],
+    ladders: Mapping[str, auction_ladder.Bands],
+    costs: Mapping[str, float],
+    facts: Row,
+    keepers: bool,
 ) -> list[Row]:
-    """The price list's players with their ladder, what they should go for and the colour they have there, those with
+    """The `keepers`, or everybody else, with a record: their ladder, what they should go for and the colour they have there, those with
     the largest edge, worth over cost, first and those with no good price last, the dearest first."""
     told = []
-    for r in (r for r in rows if r["pid"] in ladders):
+    for r in (r for r in rows if r["pid"] in ladders and (r["pos"] == "G") is keepers):
         ladder, goes = ladders[r["pid"]], costs[r["pid"]]
         good = auction_ladder.good_to(ladder)
         told.append(
@@ -184,6 +175,21 @@ def _careers(given: Given) -> Row:
     return auction_careers.board(given.lines, given.drafts, said)
 
 
+def _facts(base: auction_base.Base, drafts: Sequence[Row], budget: float, upcoming: str, colours: Row) -> Row:
+    """What the past auctions say that the pages tell, and what is said of each player for the `upcoming` one."""
+    rung = {r["pid"]: r["rung"] for r in base.rows}
+    return {
+        "bought": auction_facts.bought(drafts, colours, base.histories),
+        "last_big": auction_facts.last_big(drafts),
+        "keepers": auction_facts.keepers_bought(drafts, base.histories),
+        "unknown": auction_facts.unknown_buys(drafts, base.histories),
+        "newcomer": auction_base.newcomers(base, drafts),
+        "values": base.values[upcoming],
+        "stages": auction_stages.board(drafts, base.days, budget),
+        "types": auction_phase.phases(rung, auction_base.epics(base, drafts, upcoming)),
+    }
+
+
 def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     """The auction price board for next season, or None when there is nothing to price it on (`priced`). `idle` is the
     gameweeks since each player last had a game."""
@@ -200,17 +206,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     learned = learned and {**learned, "unspent": teams * budget - usual}
     costs = _goes(rows, learned, teams * size, {"money": usual, "purse": budget, "teams": teams})
     careers, colours = _careers(given), auction_base.coloured(base, drafts)
-    facts = {
-        "bought": auction_facts.bought(drafts, colours, base.histories),
-        "last_big": auction_facts.last_big(drafts),
-        "keepers": auction_facts.keepers_bought(drafts, base.histories),
-        "unknown": auction_facts.unknown_buys(drafts, base.histories),
-        "newcomer": auction_base.newcomers(base, drafts),
-        "values": base.values[upcoming],
-        "stages": auction_stages.board(drafts, base.days, budget),
-        "types": auction_phase.phases({r["pid"]: r["rung"] for r in rows}, auction_base.epics(base, drafts, upcoming)),
-    }
-    listed, keepers = _shown(rows, costs, base.values[upcoming])
+    facts = _facts(base, drafts, budget, upcoming, colours)
     return {
         "curves": auction_curves.board(drafts, base.weekly, names, colours, auction_ladder.LEVELS),
         "coach": coach(rows, teams, size, budget, learned, facts),
@@ -229,7 +225,7 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
         "money": round(base.money),
         "replacement": {p: round(v) for p, v in base.repl.items()},
         "market": {k: base.fit[k] for k in ("examples", "typical_miss", "rank_corr")},
-        "players": _by_room(listed, ladders, costs, facts),
-        "keepers": _by_room(keepers, ladders, costs, facts),
+        "players": _by_edge(rows, ladders, costs, facts, keepers=False),
+        "keepers": _by_edge(rows, ladders, costs, facts, keepers=True),
         "model": base.model,
     }

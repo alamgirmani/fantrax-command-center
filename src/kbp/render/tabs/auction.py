@@ -17,7 +17,7 @@ def _charts(prices: Mapping[str, Any] | None) -> dict[str, Any]:
     if not prices:
         return {}
     curves = prices["curves"]
-    drawn = {"falls": falls(curves)} if curves else {}
+    drawn = {"falls": falls(curves, prices["coach"]["stages"])} if curves else {}
     return {**drawn, "ladder": ladder(prices["ladders"])}
 
 

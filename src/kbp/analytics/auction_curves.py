@@ -32,7 +32,6 @@ MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from
 FOLDS: Final = 10
 RUN: Final = 15  # picks averaged together where the points are drawn by pick
-STAGE: Final = 30  # picks in each stage of the table
 BIG: Final = 200  # a price only stars fetch
 FEWEST: Final = 3  # sales an average is drawn from
 UNKNOWN: Final = "note"  # the group of the players without a record
@@ -111,12 +110,6 @@ def _average(buys: Sequence[Row], key: str) -> float | None:
     return float(np.mean([b[key] for b in buys])) if buys else None
 
 
-def _cost(buys: Sequence[Row]) -> float | None:
-    """The dollars each point a week cost."""
-    points = sum(b["points"] for b in buys)
-    return sum(b["bid"] for b in buys) / points if points else None
-
-
 def _managers(buys: Sequence[Row], levels: Mapping[str, str]) -> list[Row]:
     """How many of each manager's buys fell in each group, and the points a week a whole squad gave in an average
     draft, most first."""
@@ -129,7 +122,6 @@ def _managers(buys: Sequence[Row], levels: Mapping[str, str]) -> list[Row]:
                 "manager": m,
                 "buys": len(mine),
                 "drafts": drafts,
-                "cost": _cost(mine),
                 "counts": {k: sum(b["group"] == k for b in mine) for k in levels},
                 "points": sum(b["points"] for b in mine) / drafts,
             }
@@ -138,7 +130,7 @@ def _managers(buys: Sequence[Row], levels: Mapping[str, str]) -> list[Row]:
 
 
 def _spans(buys: Sequence[Row], width: int) -> list[Row]:
-    """The buys in runs of `width` picks: {from, to, paid, points, cost}, averages of each run."""
+    """The buys in runs of `width` picks: {from, to, paid, points}, averages of each run."""
     out = []
     for first in range(1, max(b["pick"] for b in buys) + 1, width):
         inside = [b for b in buys if first <= b["pick"] < first + width]
@@ -149,7 +141,6 @@ def _spans(buys: Sequence[Row], width: int) -> list[Row]:
                     "to": first + width - 1,
                     "paid": _average(inside, "bid"),
                     "points": _average(inside, "points"),
-                    "cost": _cost(inside),
                 }
             )
     return out
@@ -197,9 +188,9 @@ def _split(mine: Sequence[Row], last: int) -> Row:
 
 
 def _drawn(curve: Row, buys: Sequence[Row]) -> Row:
-    """What the card shows of one draft: its prices as it went, and how its picks did in runs and in stages."""
+    """What the card shows of one draft: its prices as it went, and how its picks did in runs."""
     mine = [b for b in buys if b["season"] == curve["season"]]
-    return {**curve, "split": _split(mine, curve["last"]), "runs": _spans(mine, RUN), "stages": _spans(mine, STAGE)}
+    return {**curve, "split": _split(mine, curve["last"]), "runs": _spans(mine, RUN)}
 
 
 def board(

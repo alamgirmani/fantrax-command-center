@@ -56,11 +56,7 @@ STEPS: Final = 30
 LEAST: Final = 30  # sales it takes to tell what a bidder fewer does
 SEED: Final = 3
 NEAR: Final = 15  # the past sales nearest in rung whose surprises a player shares
-STAR: Final = 150  # a sale at or over this takes a star of his position off the board
 SPENT: Final = 20  # parts of an auction that `_spent` follows the money over
-SHOWN: Final = 40  # rungs at or over this are shown in the tables: below it everybody is cheap
-STAGES: Final = (0, 1 / 12, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 1.01)
-GONE: Final = (0, 2, 5, 8, 1000)  # stars of a position already sold, grouped from each of these up
 
 
 def ladder(bids: Sequence[float]) -> Row | None:
@@ -171,10 +167,10 @@ def moments(
     fresh: tuple[float, float] = (0.0, 0.0),
 ) -> list[Row]:
     """Every sale of a past draft as it stood when he was named: how far in (`stage`, 0 to 1), how many `better`
-    players of his kind were still to come and how many of its stars had `gone`, his place and rung, and the price;
+    players of his kind were still to come, his place and rung, and the price;
     with the `purse` everybody started with, also how the `room` stood (`_Room.now`), `fresh` as in `anew`."""
     at = {**pos, **{d["pid"]: d["pos"] for d in picks}}
-    left, out, gone = dict(rung), [], dict.fromkeys("GDMF", 0)
+    left, out = dict(rung), []
     over = above((p, at[p], r) for p, r in rung.items())
     room = _Room(picks, purse, fresh) if purse else None
     for n, d in enumerate(sorted(picks, key=lambda d: d["pick"]), 1):
@@ -189,14 +185,12 @@ def moments(
                     "stage": n / len(picks),
                     "better": ahead,
                     "above": over[d["pid"]],
-                    "gone": gone[d["pos"]],
                     "place": place[d["pid"]],
                     "rung": own,
                     "bid": d["bid"],
                     "room": stands,
                 }
             )
-        gone[d["pos"]] += d["bid"] >= STAR
         if room:
             room.sell(d, own is not None)
     return out
@@ -403,50 +397,12 @@ def _said(model: Row, sales: Sequence[Row]) -> np.ndarray:
     return np.array([price(model, s["rung"], s["stage"], s["better"], s.get("room")) for s in sales])
 
 
-def _groups(sales: Sequence[Row], key: str, edges: Sequence[float], model: Row) -> list[Row]:
-    """The sales whose `key` falls from each edge up to the next, what they cost and what the model says."""
+def tested(sales: Mapping[str, Sequence[Row]], others: Mapping[str, Sequence[Row]]) -> list[Row]:
+    """Each past draft priced as it went, by a model learned on the sales of the `others` only: [{season, n, miss}], how
+    far a sale is missed by on average."""
     out = []
-    for a, b in pairwise(edges):
-        g = [s for s in sales if a <= s[key] < b]
-        if g:
-            out.append(
-                {
-                    "from": a,
-                    "to": b,
-                    "n": len(g),
-                    "rung": float(np.mean([s["rung"] for s in g])),
-                    "said": float(_said(model, g).mean()),
-                    "paid": float(np.mean([s["bid"] for s in g])),
-                }
-            )
+    for season, mine in sales.items():
+        if others[season]:
+            off = _said(learn(others[season]), mine) - np.array([s["bid"] for s in mine])
+            out.append({"season": season, "n": len(mine), "miss": float(np.abs(off).mean())})
     return out
-
-
-def timing(sales: Sequence[Row], model: Row) -> dict[str, list[Row]]:
-    """What the moment did to the players on a rung of SHOWN or more: by how far in they were named, and, for
-    midfielders and forwards, by how many stars of their position had gone. Each group's average rung, the price the
-    model says and the price paid."""
-    dear = [s for s in sales if s["rung"] >= SHOWN]
-    line = [s for s in dear if s["pos"] in ("M", "F")]
-    return {"stages": _groups(dear, "stage", STAGES, model), "gone": _groups(line, "gone", GONE, model)}
-
-
-def _record(season: str, mine: Sequence[Row], model: Row, before: Mapping[str, float]) -> Row:
-    paid, said = np.array([s["bid"] for s in mine]), _said(model, mine)
-    old, star = np.array([before[s["pid"]] for s in mine]), paid >= STAR
-    stars = [float(x[star].mean()) if star.any() else None for x in (paid, said, old)]
-    return {
-        "season": season,
-        "n": len(mine),
-        "miss": float(np.abs(said - paid).mean()),
-        "old_miss": float(np.abs(old - paid).mean()),
-        "stars": stars,
-    }
-
-
-def tested(
-    sales: Mapping[str, Sequence[Row]], others: Mapping[str, Sequence[Row]], before: Mapping[str, Mapping[str, float]]
-) -> list[Row]:
-    """Each past draft priced as it went, by a model learned on the sales of the `others` only, against the price
-    expected `before` it: the average miss of both, and what was paid for the stars against what each said."""
-    return [_record(k, mine, learn(others[k]), before[k]) for k, mine in sales.items() if others[k]]

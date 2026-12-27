@@ -10,6 +10,9 @@
       <text x="{{ c.x }}" y="{{ f.box[3] + 16 }}" text-anchor="middle" class="tick">{{ c.label }}</text>
 {% endfor %}
 {% endmacro %}
+{% macro bands(rows) %}{% for b in rows %}<rect class="band {{ b.key }}" x="{{ b.x }}" y="{{ falls.money.box[2] }}"
+  width="{{ b.width }}" height="{{ falls.money.box[3] - falls.money.box[2] }}"><title>{{ b.name }}</title></rect>
+{% endfor %}{% endmacro %}
 {% macro dots(rows) %}
 {% for level in ['poor', 'fair', 'star'] %}{% for d in rows if d.level == level %}<circle cx="{{ d.x }}" cy="{{ d.y }}"
   r="4" class="buy {{ level }}" data-tip="{{ d.tip }}"/>{% endfor %}{% endfor %}
@@ -49,7 +52,7 @@
   ~ "with the average of the stars and of everybody else as the auction went" %}
       <svg viewBox="0 0 380 206" role="img"
         aria-label="{{ paid }}">
-{{ plot_frame(falls.money) }}
+{{ bands(c.bands) }}{{ plot_frame(falls.money) }}
 {{ dots(c.paid) }}
         <polyline class="fall star" points="{{ c.stars }}"/>
         <polyline class="fall" points="{{ c.rest }}"/>
@@ -60,27 +63,36 @@
   ~ "with the average of every " ~ v.run ~ " picks" %}
       <svg viewBox="0 0 380 206" role="img"
         aria-label="{{ gave }}">
-{{ plot_frame(falls.points) }}
+{{ bands(c.bands) }}{{ plot_frame(falls.points) }}
 {{ dots(c.gave) }}
         <polyline class="fall" points="{{ c.points }}"/>
       </svg>
     </div>
 {% endfor %}
   </div>
-  <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Picks</th>
-    {% for c in v.curves %}<th class="num">{{ c.season }}<br>paid</th><th class="num">Points<br>a week</th>
-    <th class="num">$ per<br>point</th>{% endfor %}</tr></thead><tbody>
-{% set most = namespace(stages=[]) %}{% for c in v.curves if c.stages | length > most.stages | length %}{% set
-  most.stages = c.stages %}{% endfor %}
-{% for s in most.stages %}
-<tr><td>{{ s.from }}&ndash;{{ s.to }}</td>{% for c in v.curves %}{% set r = c.stages | row_with("from", s.from) %}{% if
-  r %}<td class="num">${{ r.paid | fmt0 }}</td><td class="num"><b>{{ r.points | f1 }}</b></td><td class="num">
-  {% if r.cost is none %}&mdash;{% else %}${{ r.cost | f1 }}{% endif %}</td>{% else %}<td class="num">&mdash;</td>
-  <td class="num">&mdash;</td><td class="num">&mdash;</td>{% endif %}{% endfor %}</tr>
+{% set stages = ap.coach.stages %}{% set years = stages[0].by | list %}
+{% if years %}
+  <h3>What the room did, phase by phase</h3>
+  <p class="card-sub">{% for s in stages %}{{ "It is " ~ s.name if loop.first else (", then " ~ s.name) }}{{ " until " ~
+    (s.until | pct0) ~ " of its money is gone" if not loop.last else " to the end." }}{% endfor %} <b>Back for $1</b>
+    shares each auction&rsquo;s money among its players by what they then gave above a free player: $1 is an even buy.
+    The bands in the charts are the same phases.</p>
+  <div style="overflow-x:auto;"><table class="data-table phases"><thead><tr><th>Phase</th>{% for y in years %}
+    <th class="num">{{ y }}<br>average price</th><th class="num">Back<br>for $1</th><th class="num">Ended
+      at<br>pick</th>
+    {% endfor %}</tr></thead><tbody>
+{% for s in stages %}
+<tr><td><b>{{ s.name | capitalize }}</b></td>{% for y in years %}{% set r = s.by[y] %}<td class="num">{% if r.n %}${{
+  r.paid | fmt0 }}{% else %}&mdash;{% endif %}</td><td class="num"><b>{% if r.n %}${{ r.back | f2 }}{% else %}&mdash;
+  {% endif %}</b></td><td class="num">{{ r.ended or "&mdash;" | safe }}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
-  <p class="card-sub" style="margin-top:6px;">Averages of the players sold in each stretch. <b>$ per point</b> is what
-    one point a week cost.</p>
+{% endif %}
+{% if ap.going and ap.going.tested %}
+  <p class="card-sub" style="margin-top:6px;"><b>How far cost was off</b>, each auction priced sale by sale from the
+    others only:{% for t in ap.going.tested %} {{ t.season }} by ${{ t.miss | fmt0 }} a sale{{ "," if not loop.last else
+    "." }}{% endfor %}</p>
+{% endif %}
 
 {% if ladder %}
   <h3>The same prices, dearest first</h3>

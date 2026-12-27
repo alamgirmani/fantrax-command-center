@@ -10,13 +10,10 @@ from kbp.analytics.auction_curves import price_at
 type Box = tuple[float, float, float, float]  # left, right, top, bottom of the plot inside its drawing
 
 FALL: Final[Box] = (40, 372, 12, 184)
-MAP: Final[Box] = (48, 884, 30, 480)
 LADDER: Final[Box] = (44, 740, 12, 250)
 MONEY_STEP: Final = 100  # dollars between grid lines
 POINT_STEP: Final = 3  # points a week between grid lines: two of them fall on the group limits
-TICKS: Final = (1, 5, 25, 75, 200, 500)
 PICKS: Final = (1, 30, 60, 90, 120, 150, 180)
-STEPS: Final = 60  # points the usual-return curve is drawn through
 
 
 def _across(v: float, high: float, box: Box) -> float:
@@ -75,14 +72,30 @@ def _panel(
     }
 
 
-def falls(board: Mapping[str, Any]) -> dict[str, Any]:
-    """By pick, on the same scales for every draft: what was paid, and the points a week it bought."""
+def _bands(stages: Sequence[Mapping[str, Any]], season: str, picks: int) -> list[dict[str, Any]]:
+    """Where each phase of an auction lies across its drawings: [{key, name, x, width}]."""
+    out, left = [], _across(1, picks, FALL)
+    for s in stages:
+        ended = s["by"].get(season, {}).get("ended")
+        if ended:
+            right = _across(ended, picks, FALL)
+            out.append({"key": s["key"], "name": s["name"], "x": left, "width": round(right - left, 1)})
+            left = right
+    return out
+
+
+def falls(board: Mapping[str, Any], stages: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """By pick, on the same scales for every draft: what was paid, and the points a week it bought, with a band for each
+    of the room's phases (`stages`, kbp.analytics.auction_stages)."""
     buys, picks = board["buys"], max(c["last"] for c in board["curves"])
     money, points = _top([b["bid"] for b in buys], MONEY_STEP), _top([b["points"] for b in buys], POINT_STEP)
     return {
         "money": _frame(picks, money, MONEY_STEP, "$"),
         "points": _frame(picks, points, POINT_STEP, ""),
-        "each": [_panel(c, buys, picks, money, points) for c in board["curves"]],
+        "each": [
+            {**_panel(c, buys, picks, money, points), "bands": _bands(stages, c["season"], picks)}
+            for c in board["curves"]
+        ],
     }
 
 

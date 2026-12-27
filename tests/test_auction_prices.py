@@ -323,17 +323,13 @@ def test_past_cases_set_each_projection_against_the_season_that_followed():
     ) == ["2025-26"]
 
 
-def test_the_list_keeps_the_dear_players_and_sets_keepers_apart(b, monkeypatch):
+def test_the_list_has_everybody_with_a_record_and_sets_keepers_apart(b):
     assert all(r["pos"] != "G" for r in b["players"]) and all(r["pos"] == "G" for r in b["keepers"])
+    assert (
+        {r["pid"] for r in (*b["players"], *b["keepers"])} == set(b["coach"]["players"]) == set(b["grades"]["players"])
+    )
     edges = [r["edge"] for r in b["keepers"] if r["good"]]
     assert edges == sorted(edges, reverse=True)
-    monkeypatch.setattr(auction_prices, "SHOWN", 2)
-    worth, costs = {"a": 10.0, "b": 150.0, "c": 90.0, "d": 5.0, "g": 40.0}, {"a": 1.0, "b": 400.0, "c": 8.0, "d": 80.0}
-    rows = [{"pid": p, "pos": "G" if p == "g" else "M"} for p in (*worth, "nobody knows")]
-    values = {p: {"price": v} for p, v in worth.items()}
-    outfield, keepers = auction_prices._shown(rows, {**costs, "g": 2.0, "nobody knows": 1.0}, values)
-    # the star stays, however little he is worth it, and so does the bargain
-    assert ([r["pid"] for r in outfield], [r["pid"] for r in keepers]) == (["b", "c"], ["g"])
 
 
 def test_what_is_known_about_next_season_moves_a_players_points_and_shows_on_the_card():
