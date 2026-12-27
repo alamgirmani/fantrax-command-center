@@ -97,7 +97,7 @@ def test_drafts_that_cannot_differ_are_put_down_to_luck():
 def test_the_axes_the_shades_and_the_labels_of_a_chart():
     assert charts._ticks(0, 17) == [0, 5, 10, 15, 20]
     assert charts._ticks(0, 95) == [0, 20, 40, 60, 80, 100] and charts._ticks(0, 45) == [0, 10, 20, 30, 40, 50]
-    assert "s1) 28%" in charts.wash(0.5) and "s-down) 55%" in charts.wash(-2.0) and charts.wash(0) == ""
+    assert "--up:28%" in charts.wash(0.5) and "--dn:55%" in charts.wash(-2.0) and charts.wash(0) == ""
 
     wide = 7 * len("ab") + 12  # labels that only touch, on either side, stay where they are
     assert charts._apart([(0.0, 10.0, "ab"), (float(wide), 10.0, "cd")]) == {"ab": 10.0, "cd": 10.0}

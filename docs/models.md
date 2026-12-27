@@ -44,7 +44,7 @@ The average of the best three nobody owns at a position [36]. It is the bar for 
 
 | Word | Rule | Held |
 |---|---|---|
-| **Expect less** | Two of three signs agree [34j]: lucky (top fifth for goals and assists beyond his shots on target and key passes), 2+ points a game over his own level [34e], stats that say less than his points (bottom fifth) | Fell further short of the forecast than everybody else in 7 of 7 past weeks: 9.7 a game so far, 8.0 forecast, 7.4 given |
+| **Expect less** | Two of three signs agree [34h]: lucky (top fifth for goals and assists beyond his shots on target and key passes), 2+ points a game over his own level [34e], stats that say less than his points (bottom fifth) | Fell further short of the forecast than everybody else in 7 of 7 past weeks: 9.7 a game so far, 8.0 forecast, 7.4 given |
 | **Underrated** | Unluckiest fifth, beats a free player without the bad luck, and is free or cost $25 or less [34d] | They rose from 5.6 to 6.2 a game; the forecast expected 6.0 |
 | **Steady** | The fifth whose weeks vary least for the points they give | Weak: 64% stayed steadier than average, against 50% by chance |
 
@@ -76,6 +76,8 @@ share of the gap proven to be skill is kept (section 4), which is 0% now, so the
 **Rule:** the spread of managers' averages, less the spread luck alone would make. Only the part that is 90% sure is trusted [54].
 **Now:** averages are 4.4 points apart and luck alone would make 5.6, so 0% is trusted. In the last two seasons it was real,
 about 8 points a week.
+**Held:** in the final tables of 2024-25 and 2025-26, projected from every week from GW6, it missed by 11.6 and 14.1 league points;
+calling everybody equal by 13.3 and 15.1, and taking the averages as they stood by 14.6 and 16.9.
 
 ### Where each table finishes
 **Rule:** every manager's level is the league's plus the trusted share of his own gap; the remaining real fixtures are played

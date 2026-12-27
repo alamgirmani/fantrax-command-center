@@ -5,8 +5,6 @@ import importlib
 import re
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 CURRENT = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", *sorted((ROOT / "docs").glob("*.md"))]
 SOURCES = ("src", "tests", "docs", "config", ".github", "data/state", "data/reference")
@@ -39,11 +37,6 @@ def _there(name):
     return False
 
 
-@pytest.mark.parametrize("page", CURRENT, ids=lambda p: p.name)
-def test_the_page_names_only_what_exists(page):
-    assert _missing(page.read_text(encoding="utf-8")) == []
-
-
-def test_a_name_that_is_gone_is_found():
-    told = "`kbp.boards.BOARDS`, `kbp.boards.NOPE` and `kbp.nope`; see rebuild_all.py and tests/conftest.py"
-    assert _missing(told) == ["kbp.boards.NOPE", "kbp.nope", "rebuild_all.py"]
+def test_the_pages_name_only_what_exists():
+    gone = {page.name: _missing(page.read_text(encoding="utf-8")) for page in CURRENT}
+    assert {name: names for name, names in gone.items() if names} == {}

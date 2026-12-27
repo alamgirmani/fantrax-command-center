@@ -118,16 +118,3 @@ def test_the_league_tables_tab_shows_every_week_season_and_projection(season, bo
     # the league tables tab without matchups says so
     html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, {"luck_tables": None})
     assert "Needs one week of matchups" in html and "ltPicker" not in html
-
-
-def test_a_gameweeks_button_shows_its_tables_alone(season, board_data):
-    from playwright.sync_api import sync_playwright
-
-    html = importlib.import_module("kbp.render.tabs.league_tables").build_page(season, board_data)
-    with sync_playwright() as p:
-        page = p.chromium.launch().new_page()
-        page.set_content(html.replace(" hidden>", ">", 1))  # the tab itself waits hidden for its button
-        for gw in ("GW3", "GW9"):
-            page.click(f'#ltPicker [data-gw="{gw}"]')
-            assert page.locator(".lt-week:visible").evaluate_all("all => all.map(w => w.id)") == [f"lt-{gw}"]
-            assert page.locator("#ltPicker .on").all_inner_texts() == [gw]

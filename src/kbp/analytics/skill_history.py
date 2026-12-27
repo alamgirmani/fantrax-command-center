@@ -1,15 +1,10 @@
-"""How much of the gap between managers is skill: this season as its weeks add up, the league's past seasons, and
-the test on those seasons that chose which estimate of the skill to trust (kbp.analytics.skill).
+"""How much of the gap between managers is skill: this season as its weeks add up, beside the league's past seasons.
 
 For every season it gives the skill measured on all of it, and the path of the share of a gap trusted as skill after
-each week (the lower bound the odds and the projection use, and the central estimate). For every finished past
-season it scores the ways of setting that share from the season as it stood before each week, as
-kbp.analytics.table_backtest does for this one: the final table projected from every week from GW6, and next
-week's odds from each side's score history (kbp.analytics.next_opponent.history_odds, Brier score; a coin flip
-scores 0.25). And it shows how far a team's season average carries over to its next season (same team name)."""
+each week (the lower bound the odds and the projection use, and the central estimate). And it shows how far a team's
+season average carries over to its next season (same team name). Why the lower bound is trusted: docs/models.md."""
 
 import math
-import statistics
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
 from typing import Final
@@ -17,12 +12,11 @@ from typing import Final
 import numpy as np
 
 from kbp import gameweek
-from kbp.analytics import luck_tables, next_opponent, skill, table_backtest
+from kbp.analytics import luck_tables, skill
 from kbp.records import GwLabel, Matchup, Row
 
 type Weeks = Mapping[GwLabel, Sequence[Matchup]]
 
-ODDS_FROM: Final = 5  # the first week forecast, as in kbp.analytics.matchup_backtest
 MIN_COMMON: Final = 3  # teams two seasons must share before their averages are compared
 
 
@@ -52,42 +46,6 @@ def summary(matchups_by_gw: Weeks) -> Row | None:
     return {**m, "luck_sd": round(m["noise_sd"] / math.sqrt(m["weeks"]), 2), "path": path(matchups_by_gw)}
 
 
-def _sides(scores: luck_tables.Scores) -> dict[str, Row]:
-    managers = next(iter(scores.values()))
-    weekly = {m: [w[m] for w in scores.values()] for m in managers}
-    return {m: {"average": statistics.fmean(v), "spread": statistics.stdev(v)} for m, v in weekly.items()}
-
-
-def _outcome(row: Matchup) -> float:
-    a, h = row["awayFPts"], row["homeFPts"]
-    return 1.0 if a > h else 0.0 if a < h else 0.5
-
-
-def odds_brier(matchups_by_gw: Weeks) -> dict[str, float]:
-    """{variant: Brier score} of the score-history odds for every week from ODDS_FROM, each from the weeks before it."""
-    sq: dict[str, list[float]] = {v: [] for v in table_backtest.VARIANTS}
-    for gw in range(ODDS_FROM, _last(matchups_by_gw) + 1):
-        before = luck_tables.week_scores(_upto(matchups_by_gw, gw - 1))
-        keeps, sides = table_backtest.keeps(before), _sides(before)
-        for row in matchups_by_gw.get(gameweek.label(gw), ()):
-            for v, keep in keeps.items():
-                p = next_opponent.history_odds(sides[row["away"]], sides[row["home"]], keep)
-                sq[v].append((p - _outcome(row)) ** 2)
-    return {v: round(statistics.fmean(e), 4) for v, e in sq.items() if e}
-
-
-def tested(matchups_by_gw: Weeks) -> Row | None:
-    """How each way of setting the share did over a season: None without the fixture cycle or a week to test."""
-    table = table_backtest.board(matchups_by_gw)
-    if table is None:
-        return None
-    return {
-        "through": table["through"],
-        "table": {v["variant"]: v["rmse"] for v in table["variants"]},
-        "odds": odds_brier(matchups_by_gw),
-    }
-
-
 def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
     """[{from, to, teams, r}]: the correlation of team averages between each season and the next, for every
     manager in both (a renamed team is the same manager: `averages` are keyed by the current name)."""
@@ -104,7 +62,7 @@ def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
 def board(
     season: str, current: Weeks, past: Mapping[str, Weeks], renames: Mapping[str, str] | None = None
 ) -> Row | None:
-    """This season's skill and path, each past season's with its test, and the carry-over between seasons; None
+    """This season's skill and path, each past season's, and the carry-over between seasons; None
     until this season's skill can be measured."""
     now = summary(current)
     if now is None:
@@ -113,7 +71,7 @@ def board(
     for label, weeks in sorted(past.items()):
         measured = summary(weeks)
         if measured:
-            seasons.append({"season": label, **measured, "tested": tested(weeks)})
+            seasons.append({"season": label, **measured})
 
     def name(m: str) -> str:
         return (renames or {}).get(m, m)

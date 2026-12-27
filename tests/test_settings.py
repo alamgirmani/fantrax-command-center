@@ -103,9 +103,7 @@ SETTINGS = {  # row: the numbers of its Value column
     "34e": [player_history.APART],
     "34f": [player_history.SEASONS, player_history.FULL],
     "34g": [player_history.NOW, player_history.HALF],
-    "34h": [player_history.MOST, player_history.PROOF],
-    "34i": [player_history.LISTED],
-    "34j": [outlook.AGREE, len(outlook.SIGNS)],
+    "34h": [outlook.AGREE, len(outlook.SIGNS)],
     "34k": [outlook.AHEAD, outlook.AFTER],
     "35": [player_forecast.MIN_GP, player_forecast.MIN_RATED],
     "36": [player_forecast.FREE],
@@ -147,11 +145,14 @@ def _approved():
     return {c[0]: c[2] for c in cells if len(c) > 3}
 
 
-@pytest.mark.parametrize("row", SETTINGS)
-def test_the_code_has_the_approved_number(row):
-    value = _approved()[row]
-    told = [WORDS[value]] if value in WORDS else [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", value)]
-    assert told == [pytest.approx(float(v)) for v in SETTINGS[row]]
+def test_the_code_has_the_approved_numbers():
+    approved, off = _approved(), {}
+    for row, code in SETTINGS.items():
+        value = approved[row]
+        told = [WORDS[value]] if value in WORDS else [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", value)]
+        if told != [pytest.approx(float(v)) for v in code]:
+            off[row] = (value, code)
+    assert off == {}
 
 
 def test_every_place_a_setting_is_kept_twice_agrees():

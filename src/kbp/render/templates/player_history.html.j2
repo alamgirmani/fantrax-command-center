@@ -1,8 +1,8 @@
 {% from "waiting.html.j2" import waiting %}
 {# Every player across every season on file (`h`, the board of kbp.analytics.player_history). #}
-{% macro owned(r) %}{{ "free" if r.owner == "wire" else (r.owner or "left the league") }}{% endmacro %}
+{% macro owned(r) %}{{ "free" if r.owner == "wire" else r.owner }}{% endmacro %}
 {% if h %}
-{% set t = h.tested[0] if h.tested else none %}
+{% set t = h.tested %}
 <div class="card">
   <h2>Every player across every season</h2>
 {% if t %}
@@ -12,34 +12,29 @@
     it came up ({{ t.under.now | f1 }}, then {{ t.under.then | f1 }}). The player forecast
     marks those of now.</p>
 {% endif %}
-  <p class="card-sub">{{ "{:,}".format(h.count) }} players and {{ h.seasons | length }} seasons,
-    {{ h.seasons[0] }} to {{ h.current }} so far.{% for s, what in other_scoring.items() if s in h.seasons %} {{ s }}
+  <p class="card-sub">Every season on file, {{ h.seasons[0] }} to {{ h.current }} so
+    far.{% for s, what in other_scoring.items() if s in h.seasons %} {{ s }}
     counts as it was scored then, when {{ what }} were worth a little more or less than
     today.{% endfor %} <b>His level</b> is the average of his points a game in the seasons
     before this one, those with {{ h.full }} games or more, two at least. Far is {{ h.apart | f1 }} points a game.</p>
-  <div class="views chip-row" role="group" aria-label="View">{% for key, label in [("all", "All-time table"),
-    ("records", "Records"), ("tested", "How it has held")] %}<button type="button"
-    class="chip-btn{{ " on" if loop.first }}" data-view="{{ key }}"
-    aria-pressed="{{ "true" if loop.first else "false" }}">{{ label }}</button>{% endfor %}</div>
-  <div data-panel="all">
-    <div class="flex-row players-pick" data-first="all" style="margin-bottom:10px;">
-      <div class="chip-row" role="group" aria-label="Whose players">{% for key, label in [("all", "Everybody"),
-        ("mine", "Yours"), ("wire", "Free"), ("left", "Left the league")] %}<button type="button" class="chip-btn"
-        data-who="{{ key }}"{{ ' data-for="*" hidden' | safe if key == "mine" }}>{{ label }}</button>{% endfor %}</div>
-      <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
-        ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
-        data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
-      <input class="text-input" type="search" placeholder="Find a player, club or manager"
-        aria-label="Find a player, club or manager" style="width:220px;">
-      <span class="card-sub" aria-live="polite" style="margin:0;"></span>
-    </div>
-    <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th>
-      <th class="num">Seasons</th><th class="num">Games</th><th class="num">Points</th><th class="num">A game</th>
-      <th class="num">His<br>level</th>
-      {% for s in h.seasons | reverse %}<th class="num">{{ s[2:] }}</th>{% endfor %}</tr></thead><tbody>
+  <div class="flex-row players-pick" data-first="all" style="margin-bottom:10px;">
+    <div class="chip-row" role="group" aria-label="Whose players">{% for key, label in [("all", "Everybody"),
+      ("mine", "Yours"), ("wire", "Free")] %}<button type="button" class="chip-btn"
+      data-who="{{ key }}"{{ ' data-for="*" hidden' | safe if key == "mine" }}>{{ label }}</button>{% endfor %}</div>
+    <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
+      ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
+      data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
+    <input class="text-input" type="search" placeholder="Find a player, club or manager"
+      aria-label="Find a player, club or manager" style="width:220px;">
+    <span class="card-sub" aria-live="polite" style="margin:0;"></span>
+  </div>
+  <div style="overflow:auto;max-height:620px;"><table class="data-table"><thead><tr><th>Player</th><th>Owner</th>
+    <th class="num">Seasons</th><th class="num">Games</th><th class="num">Points</th><th class="num">A game</th>
+    <th class="num">His<br>level</th>
+    {% for s in h.seasons | reverse %}<th class="num">{{ s[2:] }}</th>{% endfor %}</tr></thead><tbody>
 {% for r in h.players %}
 <tr data-pos="{{ r.pos }}" data-owner="{{ r.owner or "" }}" data-labels=""
-  data-who="{{ "wire" if r.owner == "wire" else ("" if r.owner else "left") }}"
+  data-who="{{ "wire" if r.owner == "wire" }}"
   {{- (r.owner or "") | team }}><td>{{ r.name }} <span class="muted" style="font-weight:400;">{{ r.pos }}
   {{ r.team }}</span></td><td>{{ owned(r) }}</td><td class="num">{{ r.seasons }}</td>
   <td class="num">{{ r.games | fmt0 }}</td><td class="num"><b>{{ r.points | fmt0 }}</b></td>
@@ -49,50 +44,8 @@
   {%- else %}&mdash;{% endif %}</td>{% endfor %}</tr>
 {% endfor %}
 </tbody></table></div>
-    <p class="card-sub" style="margin-top:8px;">Everybody on a team, the highest scorers of all these seasons, and
-      whoever is free and far from his level. Each season shows points a game; hover for the points and the games.</p>
-  </div>
-  <div data-panel="records" hidden>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;">
-{% for b in h.records %}
-      <div><h3 style="font-size:13px;margin:4px 0;">{{ b.title }}</h3><table class="data-table"><tbody>
-        {% for x in b.rows %}<tr><td>{{ x.name }}</td><td>{{ x.when }}</td><td class="num"><b>{{ x.value | signed1 if
-        b.kind == "step" else (x.value | fmt0 if b.kind == "points" else x.value | f1) }}</b></td></tr>
-        {% endfor %}</tbody></table></div>
-{% endfor %}
-{% for q, name in [("G", "Goalkeepers"), ("D", "Defenders"), ("M", "Midfielders"), ("F", "Forwards")] if h.best[q] %}
-      <div><h3 style="font-size:13px;margin:4px 0;">{{ name }}: most points in all</h3><table class="data-table"><tbody>
-        {% for x in h.best[q] %}<tr><td>{{ x.name }}</td><td>{{ x.seasons }} season{{ "s" if x.seasons != 1 }}</td>
-        <td class="num"><b>{{ x.points | fmt0 }}</b></td></tr>{% endfor %}</tbody></table></div>
-{% endfor %}
-    </div>
-  </div>
-  <div data-panel="tested" hidden>
-{% if h.tested %}
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>From one stretch to the next</th>
-      <th class="num">Far above<br>his level</th><th class="num">Points a game,<br>then after</th>
-      <th class="num">Came<br>down</th><th class="num">Far below<br>it</th>
-      <th class="num">Points a game,<br>then after</th><th class="num">Came<br>up</th></tr></thead><tbody>
-{% for r in h.tested %}
-<tr><td>{{ r.name }}</td><td class="num">{{ r.over.n }}</td><td class="num">{{ r.over.now | f1 }}, {{ r.over.then | f1
-  }}</td><td class="num"><b>{{ r.over.back | pct0 }}</b></td><td class="num">{{ r.under.n }}</td>
-  <td class="num">{{ r.under.now | f1 }}, {{ r.under.then | f1 }}</td>
-  <td class="num"><b>{{ r.under.back | pct0 }}</b></td></tr>
-{% endfor %}
-</tbody></table></div>
-{% endif %}
-    <h3 style="font-size:13px;margin:12px 0 4px;">A new club, or a second season</h3>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Change in points a game from the season
-      before</th><th class="num">Players</th><th class="num">All<br>seasons</th>{% for b in h.moves[0].by %}
-      <th class="num">{{ b.season }}</th>{% endfor %}</tr></thead><tbody>
-{% for m in h.moves %}
-<tr><td>{{ m.name }}</td><td class="num">{{ m.n }}</td><td class="num"><b>{{ m.change | signed1 }}</b></td>
-  {% for b in m.by %}<td class="num">{{ b.change | signed1 }}</td>{% endfor %}</tr>
-{% endfor %}
-</tbody></table></div>
-    <p class="card-sub" style="margin-top:8px;">Read the last two rows against the first: only what differs from
-      everybody else&rsquo;s change says something about them.</p>
-  </div>
+  <p class="card-sub" style="margin-top:8px;">Everybody on a team, and
+    whoever is free and far from his level. Each season shows points a game; hover for the points and the games.</p>
 </div>
 {% else %}
 {{ waiting("Needs a past season&rsquo;s stats.", ["Every player across every season"]) }}

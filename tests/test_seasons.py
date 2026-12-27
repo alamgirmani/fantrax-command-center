@@ -164,7 +164,7 @@ def test_the_page_offers_every_team_and_opens_on_the_one_the_config_names(state,
         head = command_center._head("", command_center._nav_html())
         return command_center._named(head, dataclasses.replace(lg, user_team=team, season="2030-31"))
 
-    assert page(other).count("Live 2030-31") == 3 and "__" not in page(other)
+    assert page(other).count("2030-31") == 1 and "__" not in page(other)
     assert 'data-default="Goal Digger&#39;s XI"' in page(other) and 'data-default=""' in page(None)
     assert page(None).count("<option") == 1 + len(lg.managers)
 
