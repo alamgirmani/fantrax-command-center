@@ -6,11 +6,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
-### Tests
-- Random one-character bugs were planted to see what gets past: 144 of them, and 28 that could change what somebody sees had.
-  Each has a test now (`tests/test_small_choices.py`), among them that the going price is never tested on the sales it learned
-  from. An approved file that no test reads fails too.
-- The numbers in `docs/settings.md` are checked against the code, 70 of them, so an approved setting cannot change by itself.
+## [0.5.0] - 2026-12-27
 
 ### Added
 - **Why players cost what they did** (Auction): how closely each auction's prices followed the season before, and how well the
@@ -47,6 +43,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ### Fixed
 - Green figures, the numbers on Next Opponent's badges, the bars of the Premier League's next round and the moves in its table
   are dark enough to read, in light and dark mode (contrast 3.3-4.4 to at least 4.5), and two tables name their first column.
+
+### Tests
+- Random one-character bugs were planted to see what gets past: 144 of them, and 28 that could change what somebody sees had.
+  Each has a test now (`tests/test_small_choices.py`), among them that the going price is never tested on the sales it learned
+  from. An approved file that no test reads fails too.
+- The numbers in `docs/settings.md` are checked against the code, 70 of them, so an approved setting cannot change by itself.
 
 ## [0.4.0] - 2026-12-26
 
