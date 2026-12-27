@@ -17,5 +17,9 @@ footer. `kbp release` refuses to publish unless the tree is committed.
 ## Consequences
 - A change to one analytics module rebuilds only the cards that import it.
 - The page is reproducible from a commit and its inputs: the footer and manifest say which.
+- A board also depends on every module its function in `kbp.boards` uses, helpers included, read from that code
+  (`build.board_modules`, added 2026-12-27: seven boards ran code they did not watch). `kbp.boards` itself counts as one file,
+  or a change to any module would rebuild every board. A test builds every card and fails when one runs kbp code it does
+  not watch.
 - The closure is computed from static imports, so a dynamic import would hide a dependency; the import-graph tests
   and the no-lazy-cycle rule keep that from happening.
