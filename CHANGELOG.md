@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
 ### Added
 - **Viewing as** (every tab; ADR 0020): choose any of the ten teams at the top of the page and it is seen from there: the next
   opponent and what to do before the lock, whom to pick up and drop, your players, the highlighted rows and lines, and the
