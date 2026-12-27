@@ -38,6 +38,7 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ### Removed
 - The rule that a star makes the next of his position dearer, the price-jump note, "Paying for last year", the warnings on kinds of
   buys and "Past buys at this price".
+- "Paid on hope, and overlooked", the players named under "Why players cost what they did" (Auction).
 - What a price usually buys, and with it "Points for the money" (Auction), best and worst buys in past reports, and draft against
   price (Managers). Dollars a point (Managers), and "What the money has bought, player by player" (Players).
 

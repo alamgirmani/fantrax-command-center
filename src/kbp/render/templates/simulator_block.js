@@ -22,9 +22,10 @@ function ownBuys(id) {
   const one = ({ season, bid, level: key, gave, phase }) => {
     const title = PLAN.levels[key] || 'No record then';
     const price = `<span class="lv lv-${key || 'note'}" title="${title}">${usd(bid)}</span>`;
-    return `${season} ${price}${doing(phase)}${only(gave !== null, ` gave ${gave && gave.toFixed(1)}`)}`;
+    const week = gave === null ? '' : `<b>${gave.toFixed(1)}</b> points a week`;
+    return `<div>${season} ${price}${doing(phase)} ${week}</div>`;
   };
-  return `<span class="meta">Past buys, points a week:</span> ${buys.map(one).join(', ')}`;
+  return html(buys, one);
 }
 
 // What he should cost if he is named at a later moment; nothing where nobody as dear has been named so late.
@@ -85,7 +86,7 @@ function whoHeIs(p, v) {
   const about = `<span class="meta">${text(p.pos)} &middot; ${text(p.team)}${record}</span>`;
   return [
     `<div><span class="who">${text(brief(p.player))}</span> ${about} ${typeOf(v)}</div>`,
-    `<p class="own">${ownBuys(p.id)}</p>`,
+    `<div class="own">${ownBuys(p.id)}</div>`,
   ].join('');
 }
 // The fields for the sale, with the winner typed before still chosen.

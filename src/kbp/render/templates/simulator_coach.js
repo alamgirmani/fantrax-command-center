@@ -5,13 +5,13 @@ const onOffer = () =>
     .map(p => ({ p, v: priced(p.id), now: goingPrice(p) }))
     .map(x => ({ ...x, week: gives(x.p) }));
 
-function bigLeft() {
+function starsLeft() {
   const picked = Object.values(PLAN.last_big);
   if (!picked.length || squad(USER).some(s => s.price >= PLAN.big)) return null;
   const big = `${usd(PLAN.big)} or more`;
-  if (picks() >= Math.max(...picked)) return `No past auction had a sale of ${big} this late. You have none.`;
+  if (picks() >= Math.max(...picked)) return `No past auction sold a player at ${big} this late. You have none.`;
   const range = `between pick ${Math.min(...picked)} and ${Math.max(...picked)}`;
-  return `<b>The dearest go early:</b> the last sale of ${big} came ${range}. You have none yet.`;
+  return `<b>Stars go early:</b> the last player at ${big} was sold ${range}. You have none yet.`;
 }
 function keepers() {
   const K = PLAN.keepers;
@@ -59,7 +59,7 @@ function tips() {
     full &&
       'You have a full side, so you can ask the commissioner to stop here: ' +
         `${waivers} would go to your waiver money.`,
-    bigLeft(),
+    starsLeft(),
     keepers(),
     ...readings(),
   ].filter(Boolean);

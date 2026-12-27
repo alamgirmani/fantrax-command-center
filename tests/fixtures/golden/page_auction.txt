@@ -261,16 +261,6 @@ What moves the price, and what moves the points
 | The season before that | 0.13 | 0.13
 | What he cost last time | 0.26 | 0.01
 Each with the other two held still: 0 adds nothing. Something that moves the price and not the points is what the room overpays for.
-Below, points a game before the auction and after it.
-2026-27: paid on hope, and overlooked
-Paid far beyond last season ($60 or more): Alexander Isak $250 splurging (3.7, then 8.8), Kai Havertz $105 choosing (6.0, then 7.2), Rayan $136 choosing (9.2, then 7.2), Martin Odegaard $180 splurging (7.2, then 10.3), Mohammed Kudus $148 splurging (10.0, then 8.3).
-A good season nobody paid for ($10 or less): Caoimhin Kelleher $1 bargains (7.6, then 9.1), Yankuba Minteh $3 bargains (9.4, then 3.3), Jurrien Timber $2 bargains (10.2, then 4.9), Robin Roefs $2 bargains (8.5, then 6.8), Chris Richards $1 bargains (7.9, then 3.7).
-2025-26: paid on hope, and overlooked
-Paid far beyond last season ($60 or more): Omar Marmoush $132 splurging (10.1, then 4.4), Dominic Solanke $72 choosing (7.5, then 6.1), Phil Foden $158 splurging (8.2, then 8.6), Dwight McNeil $97 choosing (10.3, then 4.1), Joao Pedro $169 choosing (9.7, then 10.2).
-A good season nobody paid for ($10 or less): Tyrick Mitchell $3 bargains (9.4, then 8.9), Dejan Kulusevski $1 bargains (9.4, then no games), Jordan Pickford $2 bargains (8.4, then 5.9), Alex Iwobi $9 bargains (10.0, then 7.9), Nikola Milenkovic $3 bargains (8.2, then 4.1).
-2024-25: paid on hope, and overlooked
-Paid far beyond last season ($60 or more): Christopher Nkunku $182 splurging (5.2, then 3.9), Julio Enciso $71 bargains (4.8, then 6.1), Mason Mount $62 choosing (3.3, then 2.9), Ivan Toney $136 splurging (8.8, then no games), Gabriel Jesus $150 choosing (7.6, then 4.6).
-A good season nobody paid for ($10 or less): Julian Alvarez $2 bargains (10.9, then no games), Marcus Tavernier $1 bargains (8.5, then 8.6), Alphonse Areola $1 bargains (8.2, then 5.0), Conor Gallagher $10 choosing (9.5, then no games), Abdoulaye Doucoure $1 bargains (7.9, then 5.2).
 The next auction, simulated — who ends up with whom
 The 2027-28 auction played 400 times from what each manager has done before: the clubs and positions they lean towards, the players they buy back, and the money and places they have left. New signings are not known yet.
 How far to trust it. The 2026-27 draft, played the same way from what was known before it: of each manager's likeliest squad, 22 of 180 players did go to them, against 16.3 if the same players had been handed out blindly. Of the odds themselves: players given 1.4% went that way 1.8% of the time; players given 7.4% went that way 6.5% of the time; players given 12.5% went that way 11.0% of the time.

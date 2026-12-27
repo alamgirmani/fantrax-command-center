@@ -260,7 +260,7 @@ def _auction_why(s: Season) -> Row | None:
     """Each auction against the season before it, and what the room has overpaid for (kbp.analytics.auction_why)."""
     given = auction_inputs(s)
     lines = [*given.earlier[-1:], *given.lines]
-    told = auction_why.board(given.drafts, lines, player_names(given))
+    told = auction_why.board(given.drafts, lines)
     return told and {**told, **auction_patterns.board(auction_base.priced(given), given)}
 
 

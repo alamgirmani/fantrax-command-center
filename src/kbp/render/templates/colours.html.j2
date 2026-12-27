@@ -17,6 +17,9 @@
   .lv-right { --lv: #0a7a35; } .lv-steal { --lv: #7a35c9; } .lv-risk { --lv: #c22a2a; } .lv-note { --lv: #5d6570; }
   .lv-doubt { --lv: #b5d84a; } .lv-warning { --lv: #ffc21f; } .lv.lv-doubt, .lv.lv-warning { color: #2c2a00; }
   .type { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; white-space:
-    nowrap; border: 1px solid var(--text-muted); color: var(--text-secondary); }
-  .type-epic { border-color: #7a35c9; color: var(--text-primary); background: rgba(122, 53, 201, 0.16); }
+    nowrap; border: 1px solid var(--type); color: var(--text-primary); background: color-mix(in srgb, var(--type) 18%,
+    transparent); --type: #8a8a86; }
+  .type-epic { --type: #d6409f; } .type-star { --type: #2f7de1; } .type-solid { --type: #0e96a6; } .type-anchor {
+    --type: #5560c4; } .type-fragile { --type: #d9702b; } .type-comeback { --type: #a0705a; } .type-regular { --type:
+    #6d8ba3; } .type-keeper { background: none; } .type-unknown { background: none; border-style: dashed; }
 {% endmacro %}

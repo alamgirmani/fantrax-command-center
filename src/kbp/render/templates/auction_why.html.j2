@@ -29,16 +29,5 @@
 </tbody></table><p class="card-sub">Each with the other two held still: 0 adds nothing. Something that moves the price
   and not the points is what the room overpays for.</p></div>
 {% endif %}
-  <p class="card-sub">Below, points a game before the auction and after it.</p>
-{% macro who(rows) %}{% for r in rows %}<b>{{ r.name }}</b> ${{ r.bid | fmt0 }}{{ r.phase | phase }} ({{ r.was | f1
-      }}, then {% if r.gave is
-  none %}no games{% else %}{{ r.gave | f1 }}{% endif %}){{ ", " if not loop.last }}{% endfor %}{% endmacro %}
-{% for a in why.auctions %}
-  <details{{ " open" if loop.first }} style="margin-top:6px;font-size:13px;"><summary
-    style="cursor:pointer;font-weight:700;">{{ a.season }}: paid on hope, and overlooked</summary>
-  <p class="card-sub"><b>Paid far beyond last season</b> (${{ why.dear }} or more): {{ who(a.dear) }}.</p>
-  <p class="card-sub"><b>A good season nobody paid for</b> (${{ why.cheap }} or less): {{ who(a.missed)
-    }}.</p></details>
-{% endfor %}
 </div>
 {% endif %}

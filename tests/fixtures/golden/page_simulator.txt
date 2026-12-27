@@ -6,7 +6,9 @@ Analyse auction
 Undo last sale
 Reset auction
 Erling Haaland F · MCI steady Epic
-Past buys, points a week: 2026-27 $465 splurging gave 13.9, 2025-26 $315 splurging gave 13.0, 2024-25 $400 splurging gave 11.6
+2026-27 $465 splurging 13.9 points a week
+2025-26 $315 splurging 13.0 points a week
+2024-25 $400 splurging 11.6 points a week
 Worth $148 good at any price Cost now $407 half land at $321–528
 Splurge ends (pick 28): $225.
 $105$106+ Right price
@@ -46,7 +48,7 @@ pick 64 | Pick 120 | Worth | Ladder | Points a week | Flop risk | Grade | Season
 ... 723 more rows
 | + | Younes Ibrahim M BHA | Unknown | if bought $2–44 | — | — | — | — | — | — | — | — | — | — | — | Unknown: no games in the league on file, or next to none
 Live coach
-The dearest go early: the last sale of $200 or more came between pick 20 and 32. You have none yet.
+Stars go early: the last player at $200 or more was sold between pick 20 and 32. You have none yet.
 Keepers: David Raya $39 (worth $52), Konstantinos Tzolakis $33 (worth $50), Robin Roefs $24 (worth $50). Of 30 past squads, 2 bought none, 26 bought 1, 2 bought 2.
 Nobody can outbid you. Feviquick 11 comes closest, with $983.
 TrustTheProcessFC has gone furthest over cost: $26 in 1 buy.
@@ -101,7 +103,7 @@ Analyse auction
 Undo last sale
 Reset auction
 Piero Hincapie D · ARS below Filler
-Past buys, points a week: 2026-27 $26 choosing gave 4.1
+2026-27 $26 choosing 4.1 points a week
 Worth $17 Cost now $31 half land at $22–39
 Bargains start (pick 59): $29. Pick 120: $8.
 $5$17$28$51$52+ Warning
@@ -198,7 +200,8 @@ Analyse auction
 Undo last sale
 Reset auction
 Georginio Rutter F · BHA below Filler
-Past buys, points a week: 2026-27 $25 bargains gave 4.0, 2025-26 $1 bargains gave 5.2
+2026-27 $25 bargains 4.0 points a week
+2025-26 $1 bargains 5.2 points a week
 Worth $17 Cost now $8 half land at $3–13
 Pick 120: $8.
 $6$17$28$51$52+ Right price
