@@ -90,10 +90,7 @@ def _avoid(player: Row, given: str, is_low: bool) -> list[str]:
 
 def _check(player: Row, given: str, idle: int) -> list[str]:
     """What to look up before bidding."""
-    rise = player["rung"] - (player["last_price"] or player["rung"])
     out = [f"no game for {idle} gameweeks: check the injury news"] if idle >= IDLE else []
-    if rise >= auction_curves.JUMP:
-        out.append(f"his price is up about ${rise:.0f} on what he last cost")
     if player["flop"] and given != "steady":
         out.append("cost real money last time and did not beat a stand-in")
     return out

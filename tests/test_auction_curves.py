@@ -1,4 +1,4 @@
-"""The auction's price curves, the groups its buys fall in and the prices that repeat (kbp.analytics.auction_curves),
+"""The auction's price curves and the groups its buys fall in (kbp.analytics.auction_curves),
 and the shapes the card draws them with (kbp.render.auction_charts)."""
 
 import pytest
@@ -103,7 +103,7 @@ def story():
     return ac.board(drafts, weekly, {"over": "Star"})
 
 
-def test_the_buys_are_grouped_averaged_and_set_against_last_year(story):
+def test_the_buys_are_grouped_and_averaged(story):
     # the groups and managers count every buy once
     assert sum(g["n"] for g in story["groups"]) == len(story["buys"]) == sum(m["buys"] for m in story["managers"])
     assert all(sum(g["by_season"].values()) == g["n"] for g in story["groups"])
@@ -114,13 +114,6 @@ def test_the_buys_are_grouped_averaged_and_set_against_last_year(story):
     assert poor["examples"][0]["over"] == min(x["over"] for x in story["buys"] if x["group"] == "dear_poor")
     empty = ac._group_row("low_star", "x", [], SEASONS)
     assert empty["n"] == 0 and empty["paid"] is None and empty["examples"] == []
-
-    # a price that follows last year is set against the points it brought
-    j = story["jumps"]
-    assert [r["pid"] for r in j["worst"]] == ["boom"]
-    assert j["rose"] == {"n": 1, "last_bid": 10, "bid": 200, "last_points": 12, "points": 2, "beat": 0, "better": 0}
-    assert j["other"]["n"] == 4  # the star and the safe one, in the second and third drafts
-    assert ac._change([])["points"] is None
 
 
 def test_the_drawings_set_points_against_money(story):

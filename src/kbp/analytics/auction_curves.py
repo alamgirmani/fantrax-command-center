@@ -1,6 +1,6 @@
-"""How the price falls as an auction goes on, how many points each buy gave for its money, and the players it keeps
-getting wrong. Money is what a buy cost; what it gave is points a week: his season's points over the gameweeks played,
-so a season still going compares with a finished one.
+"""How the price falls as an auction goes on, and how many points each buy gave for its money. Money is what a buy cost;
+what it gave is points a week: his season's points over the gameweeks played, so a season still going compares with a
+finished one.
 
 A draft opens at its dearest and falls away: the best players are named first, while everybody still has money. Each
 draft gets its own curve through its own bids,
@@ -19,7 +19,6 @@ price usually buys is one curve through every buy, points a week = free + gain *
 beats it gave more than his price usually does."""
 
 from collections.abc import Mapping, Sequence
-from itertools import pairwise
 from typing import Any, Final
 
 import numpy as np
@@ -34,8 +33,6 @@ CHEAP: Final = 25  # at or under this a buy is low cost
 MIN_PICKS: Final = 20  # bids a curve needs
 OPENING: Final = 10  # the pick a rise is measured from
 FOLDS: Final = 10
-JUMP: Final = 50  # a price up by this much on the draft before has followed last year's season
-SHOWN: Final = 10  # players in each list
 EXAMPLES: Final = 3
 RUN: Final = 15  # picks averaged together where the points are drawn by pick
 STAGE: Final = 30  # picks in each stage of the table
@@ -206,43 +203,6 @@ def _spans(buys: Sequence[Row], width: int) -> list[Row]:
     return out
 
 
-def _change(buys: Sequence[Row]) -> Row:
-    """What a set of players bought two drafts running cost and gave, the year before and then."""
-    return {
-        "n": len(buys),
-        **{k: _average(buys, k) for k in ("last_bid", "bid", "last_points", "points")},
-        "beat": sum(b["over"] >= 0 for b in buys),
-        "better": sum(b["points"] > b["last_points"] for b in buys),
-    }
-
-
-def _again(buys: Sequence[Row], seasons: Sequence[str]) -> list[Row]:
-    """Every buy of a player who was also bought in the draft before, with what he cost and gave then."""
-    by = {(b["season"], b["pid"]): b for b in buys}
-    before = {later: earlier for earlier, later in pairwise(seasons)}
-    return [
-        {**b, "last_bid": last["bid"], "last_points": last["points"], "last_over": last["over"]}
-        for b in buys
-        if (last := by.get((before.get(b["season"], ""), b["pid"])))
-    ]
-
-
-def _rose(b: Row) -> bool:
-    """His price went up by JUMP or more after a season that beat the last one."""
-    return b["bid"] - b["last_bid"] >= JUMP and b["last_over"] >= 0
-
-
-def _jumps(buys: Sequence[Row], seasons: Sequence[str]) -> Row:
-    """Buys that paid for last year's season, against the other dear players bought two drafts running."""
-    again = _again(buys, seasons)
-    rose = [b for b in again if _rose(b)]
-    return {
-        "rose": _change(rose),
-        "other": _change([b for b in again if b["bid"] > DEAR and not _rose(b)]),
-        "worst": sorted(rose, key=lambda b: b["points"] - b["last_points"])[:SHOWN],
-    }
-
-
 def _buys(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], names: Mapping[str, str]) -> list[Row]:
     """Every buy with its points a week and its group."""
     out = []
@@ -306,10 +266,8 @@ def board(drafts: Sequence[Row], weekly: Mapping[str, Mapping[str, float]], name
         "rate": model,
         "groups": [_group_row(*g, buys, seasons) for g in GROUPS],
         "managers": _managers(buys),
-        "jumps": _jumps(buys, seasons),
         "dear": DEAR,
         "cheap": CHEAP,
-        "jump": JUMP,
         "star": STAR,
         "starter": STARTER,
     }

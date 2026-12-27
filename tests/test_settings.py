@@ -67,7 +67,6 @@ SETTINGS = {  # row: the numbers of its Value column
     "11": [auction_curves.STARTER],
     "12": [auction_curves.CHEAP, auction_curves.DEAR],
     "13": [auction_curves.BIG],
-    "14": [auction_curves.JUMP],
     "15": [auction_grades.IDLE],
     "16": [auction_market.FLOP],
     "16a": [auction_grades.LOW],

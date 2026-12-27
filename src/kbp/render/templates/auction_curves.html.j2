@@ -1,4 +1,4 @@
-{# The auction's price curves, the points each buy gave for its money and the prices that keep repeating. `v` is the
+{# The auction's price curves, and the points each buy gave for its money. `v` is the
    board of kbp.analytics.auction_curves; `falls` and `map` are the shapes from kbp.render.auction_charts. #}
 {% macro plot_frame(f) %}
 {% for r in f.rows %}
@@ -158,26 +158,6 @@
 {% endfor %}
 </tbody></table></div>
 
-{% set j = v.jumps %}
-{% if j.rose.n %}
-  <h3>Paying for last year</h3>
-  <p class="card-sub">{{ j.rose.n }} players beat their price and then cost ${{ v.jump }} or more extra in the next
-    draft. On average the price went from ${{ j.rose.last_bid | fmt0 }} to <b>${{ j.rose.bid | fmt0 }}</b>, and the
-    points from {{ j.rose.last_points | f1 }} a week to <b>{{ j.rose.points | f1 }}</b>; {{ j.rose.better }} of the
-    {{ j.rose.n }} scored more than the year before.{% if j.other.n %} The other high-cost players bought two drafts
-    running cost ${{ j.other.bid | fmt0 }} and went from {{ j.other.last_points | f1 }}
-    to {{ j.other.points | f1 }}.{% endif %}</p>
-  <div>
-    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Biggest drops</th><th class="num">Year
-      before</th><th class="num">Then</th><th>Bought by</th></tr></thead><tbody>
-{% for b in j.worst %}
-<tr{{ b.manager | team }}><td>{{ b.name }} <span class="muted">{{ b.season }}</span></td>
-  <td class="num">${{ b.last_bid | fmt0 }} &rarr; {{ b.last_points | f1 }}</td><td class="num">${{ b.bid | fmt0 }}
-  &rarr; <b>{{ b.points | f1 }}</b></td><td>{{ b.manager }}</td></tr>
-{% endfor %}
-</tbody></table></div>
-  </div>
-{% endif %}
   <div class="tip" hidden></div>
 <script>
 {% include "auction_curves.js" %}

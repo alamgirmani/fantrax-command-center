@@ -31,13 +31,13 @@ def test_the_warnings_name_what_is_wrong():
     assert "2 full seasons" in ag._avoid(_priced(60, 60), "unproven", False)[0]
     assert ag._avoid(_priced(10, 5), "unproven", False) == []  # a cheap unknown is a fair gamble
     assert ag._avoid(_priced(100, 50), "steady", False) == []
-    assert len(ag._check(_priced(90, 90, last=10, flop=True), "fair", ag.IDLE)) == 3
+    assert len(ag._check(_priced(90, 90, last=10, flop=True), "fair", ag.IDLE)) == 2
     assert ag._check(_priced(90, 90, last=80), "steady", 0) == []
 
 
 def test_three_seasons_under_six_a_game_are_a_fact_and_not_a_doubt():
     under = [_season(5.9), _season(2.9, share=0.5), _season(4)]
-    assert ag.low(under) and "under 6 points a game" in ag._avoid(_priced(1, 1), "below", None, ag.low(under))[0]
+    assert ag.low(under) and "under 6 points a game" in ag._avoid(_priced(1, 1), "below", ag.low(under))[0]
     assert not ag.low([*under[:2], _season(3, share=0.5)])  # 6 a game, in the games he played
     assert not ag.low(under[:2]) and not ag.low(
         [*under[:2], _season(0, 5, share=0.0)]

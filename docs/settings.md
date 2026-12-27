@@ -44,7 +44,6 @@ held; each manager's leans; the form model's four weights.
 | 11 | About what a free player gives | 6 points a week | picked |
 | 12 | Low cost, high cost | $25 or less, over $75 | picked |
 | 13 | A big buy | $200 | picked |
-| 14 | A price jump worth a note | $50 | picked |
 | 15 | Weeks without a game before the injury note | 4 | picked |
 | 16 | A flop at auction: cost this much for a season worth nothing | $40 | picked |
 | 16a | Red at any price: under this in each of his last three seasons | 6 points a game | you, 2026-12-26; of 130 such players since 2023-24, 12 gave 7 or more the season after (9%, against 45% of the others) |
