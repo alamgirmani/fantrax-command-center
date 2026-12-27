@@ -98,9 +98,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 34e | Far from his own level, points a game | 2.0 | picked; 75% to 80% came down from there in 5 of 5 tests |
 | 34f | His own level: full seasons it needs, and the games of a full one | 2; 12 | picked, as setting 34c |
 | 34g | Games this season before he is set against it, and in each half for the test | 6; 4 | picked, as setting 34c |
-| 34h | Records: games for one a game, and full seasons for the best worst one | 20; 4 | picked |
-| 34i | The highest scorers of all seasons listed beside everybody on a team | 150 | picked |
-| 34j | Expect less: signs that must agree (luck, his own level, his stats) | 2 of 3 | tested: such players fell further short of their forecast than the rest in 7 of 7 weeks; one sign alone did not hold |
+| 34h | Expect less: signs that must agree (luck, his own level, his stats) | 2 of 3 | tested: such players fell further short of their forecast than the rest in 7 of 7 weeks; one sign alone did not hold |
 | 34k | Weeks after a past week for that test, and games in them | 4 and 3 | picked |
 | 35 | Games before a player is forecast, and before his stats are ranked | 3 and 6 | picked |
 | 36 | A free player's level: average of the best free | 3 | picked |

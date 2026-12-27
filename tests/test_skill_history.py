@@ -1,11 +1,11 @@
-"""How much is skill: this season, past seasons read from Fantrax's saved responses, their test, and the card."""
+"""How much is skill: this season, past seasons read from Fantrax's saved responses, and the card."""
 
 import importlib
 import json
 
 import pytest
 
-from kbp.analytics import skill_history, table_backtest
+from kbp.analytics import skill_history
 from kbp.ingest import loaders
 
 TEAMS = ["A", "B", "C", "D"]
@@ -33,13 +33,6 @@ def _league(weeks, base=(120.0, 100.0, 90.0, 70.0), names=TEAMS):
     return out
 
 
-@pytest.fixture(autouse=True)
-def _small(monkeypatch):
-    from kbp.analytics import season_projection
-
-    monkeypatch.setattr(season_projection, "SIMS", 200)
-
-
 def test_skill_builds_up_and_is_compared_season_to_season():
     # the share trusted builds up week by week and never exceeds the central estimate
     path = skill_history.path(_league(12))
@@ -47,16 +40,13 @@ def test_skill_builds_up_and_is_compared_season_to_season():
     assert all(0 <= p["weight"] <= p["central"] <= 1 for p in path)
     assert path[-1]["weight"] > path[0]["weight"]  # more weeks, more of the gap vouched for
 
-    # a past season is measured tested and compared with the next
+    # a past season is measured and compared with the next
     past = {"2025-26": _league(12, base=(118.0, 101.0, 92.0, 69.0))}
     b = skill_history.board("2026-27", _league(9), past)
     assert b["season"] == "2026-27" and b["now"]["weeks"] == 9
     assert b["now"]["luck_sd"] == pytest.approx(b["now"]["noise_sd"] / 3, abs=0.01)
     (p,) = b["seasons"]
-    assert p["season"] == "2025-26" and p["tested"]["through"] == "GW12"
-    assert set(p["tested"]["table"]) == set(p["tested"]["odds"]) == set(table_backtest.VARIANTS)
-    assert p["tested"]["odds"]["even"] == 0.25  # an even game is always a coin flip
-    assert p["tested"]["odds"]["measured"] < 0.25  # real skill: trusting it beats the coin
+    assert p["season"] == "2025-26"
     assert b["carry"] == [
         {"from": "2025-26", "to": "2026-27", "teams": 4, "r": pytest.approx(1.0, abs=0.05)}
     ]  # same order
@@ -65,7 +55,6 @@ def test_skill_builds_up_and_is_compared_season_to_season():
     assert skill_history.board("2026-27", _league(1), {"2025-26": _league(12)}) is None
     renamed = {"2025-26": _league(12, names=["W", "X", "Y", "Z"])}
     assert skill_history.board("2026-27", _league(9), renamed)["carry"] == []
-    assert skill_history.tested(_league(2)) is None  # no full round: nothing to test
 
 
 def _response(week):
@@ -95,10 +84,10 @@ def test_past_seasons_are_read_from_fantraxs_saved_responses_leaving_out_the_cur
 def test_the_card_explains_the_skill_with_past_seasons_and_without(season, board_data):
     tab = importlib.import_module("kbp.render.tabs.league_tables")
     bare = tab.build_page(season, board_data)
-    assert "How much of the gap between managers is skill?" in bare and "Why the lower bound" not in bare
+    assert "How much of the gap between managers is skill?" in bare
     full = skill_history.board("2026-27", _league(9), {"2025-26": _league(12, base=(118.0, 101.0, 92.0, 69.0))})
     html = tab.build_page(season, {**board_data, "skill_history": json.loads(json.dumps(full))})
-    assert "Why the lower bound" in html and "Does it carry over?" in html and "<polyline" in html
+    assert "Does it carry over?" in html and "<polyline" in html
     assert "2026-27 (so far)" in html
     empty = tab.build_page(season, {**board_data, "skill_history": None})
     assert "Nothing to measure yet" in empty

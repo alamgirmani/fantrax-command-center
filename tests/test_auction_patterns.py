@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 
 from kbp.analytics import auction_patterns as ap
-from kbp.render.jinja_env import ENV
 
 
 def _buy(season="2030-31", pos="M", bid=100.0, share=0.9, over=0.0, **more):
@@ -80,14 +79,6 @@ def test_every_kind_of_dear_buy_starts_at_the_same_price():
         ("absent", _buy(bid=60.0, share=0.49)), ("present", _buy(bid=60.0, share=0.5)),
     ):  # fmt: skip
         assert ap.GROUPS[key][1](buy) and not ap.GROUPS[key][1]({**buy, "bid": 59.0}), key
-
-
-def test_the_card_shows_both():
-    told = ap.groups([_buy(pos="F", over=-1.0), _buy("2029-30", over=1.0)])
-    why = {"auctions": [], "better": 0, "dear": 60, "cheap": 10, "groups": told, "moves": [
-        {"name": "What he cost last time", "price": 0.26, "points": 0.01}]}  # fmt: skip
-    html = ENV.get_template("auction_why.html.j2").render(why=why)
-    assert "What he cost last time" in html and "0.26" in html and "Forwards who cannot play in midfield" in html
 
 
 def test_the_first_auction_is_judged_by_the_season_before_it():

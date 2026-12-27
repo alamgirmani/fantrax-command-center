@@ -22,30 +22,16 @@ from kbp.paths import SHELL_PATH, TABS_DIR
 from kbp.render.jinja_env import TEMPLATES
 from kbp.render.shared_css import extract_shared_css
 
-# (key, label, group) — group is currently always 'live' (kept as a 3-tuple,
-# and the grouped-nav rendering below kept, in case a historical link-back
-# card is ever added here again; for now every tab is live).
-NAV_TABS = [
-    ("opponent", "Next Opponent", "live"),
-    ("swot", "Edge Lab", "live"),
-    ("leaguetables", "League Tables", "live"),
-    ("fairvalue", "Players", "live"),
-    ("behaviour", "Managers", "live"),
-    ("premier", "Premier League", "live"),
-    ("auction", "Auction", "live"),
-    ("draftroom", "Draft Room", "live"),
+NAV_TABS = [  # (key, label, its fragment in build/tabs)
+    ("opponent", "Next Opponent", "tab_next_opponent.html"),
+    ("swot", "Edge Lab", "tab_swot_behavior.html"),
+    ("leaguetables", "League Tables", "tab_league_tables.html"),
+    ("fairvalue", "Players", "tab_fairvalue_efficiency.html"),
+    ("behaviour", "Managers", "tab_behaviour.html"),
+    ("premier", "Premier League", "tab_premier.html"),
+    ("auction", "Auction", "tab_auction.html"),
+    ("draftroom", "Draft Room", "tab_draft_room.html"),
 ]
-
-LIVE_TAB_FILES = {
-    "opponent": "tab_next_opponent.html",
-    "swot": "tab_swot_behavior.html",
-    "leaguetables": "tab_league_tables.html",
-    "fairvalue": "tab_fairvalue_efficiency.html",
-    "behaviour": "tab_behaviour.html",
-    "premier": "tab_premier.html",
-    "auction": "tab_auction.html",
-    "draftroom": "tab_draft_room.html",
-}
 
 DEFAULT_TAB = "opponent"  # what the page opens on for a manager
 NEUTRAL_TAB = "leaguetables"  # and while no team is chosen
@@ -57,17 +43,11 @@ SHELL_CSS = """
   header.cc-top .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em;
     color: var(--text-muted); margin-bottom: 2px; }
   header.cc-top h1 { font-size: 21px; margin: 0 0 3px; font-weight: 700; letter-spacing: -0.01em; }
-  header.cc-top .cc-sub { font-size: 12.5px; color: var(--text-secondary); max-width: 680px; }
   header.cc-top .cc-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   header.cc-top .cc-tools label { font-size: 12.5px; color: var(--text-secondary); }
   header.cc-top .cc-tools select { width:auto; max-width:220px; margin-left:6px; }
-  .main-tab-nav { display:flex; align-items:flex-end; gap: 14px; border-bottom: 1px solid var(--border);
-    margin-bottom: 18px; flex-wrap: wrap; }
-  .main-tab-group { display:flex; flex-direction:column; gap: 4px; }
-  .main-tab-group-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
-    color: var(--text-muted); padding: 0 2px; }
-  .main-tab-group-btns { display:flex; gap: 4px; flex-wrap: wrap; }
-  .main-tab-divider { width: 1px; align-self: stretch; background: var(--border); margin-bottom: 9px; }
+  .main-tab-nav { display:flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    flex-wrap: wrap; }
   .main-tab-btn {
     border: 1px solid transparent; border-bottom: none; background: transparent; color: var(--text-secondary);
     border-radius: 10px 10px 0 0; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -87,26 +67,15 @@ BUILD_STAMP_TOKEN = "<!--KBP-BUILD-STAMP-->"
 
 
 def _nav_html() -> str:
-    """The tab buttons, grouped."""
-    groups_html = ""
-    for group_key, group_label in [("live", "Live __SEASON__ Season &mdash; updated weekly")]:
-        group_label_plain = "Live __SEASON__ Season, updated weekly"
-        buttons = "".join(
-            f'      <button class="main-tab-btn" data-tab="{key}" id="tabbtn-{key}" role="tab" '
-            f'aria-controls="tab-{key}" aria-selected="false" tabindex="-1" type="button">{label}</button>\n'
-            for key, label, grp in NAV_TABS
-            if grp == group_key
-        )
-        groups_html += (
-            '    <div class="main-tab-group">\n'
-            f'      <div class="main-tab-group-label">{group_label}</div>\n'
-            f'      <div class="main-tab-group-btns" role="tablist" aria-label="{group_label_plain}">\n'
-            f"{buttons}      </div>\n    </div>\n"
-        )
-    return groups_html
+    """The tab buttons."""
+    return "".join(
+        f'    <button class="main-tab-btn" data-tab="{key}" id="tabbtn-{key}" role="tab" '
+        f'aria-controls="tab-{key}" aria-selected="false" tabindex="-1" type="button">{label}</button>\n'
+        for key, label, _ in NAV_TABS
+    )
 
 
-def _head(shared_css: str, groups_html: str) -> str:
+def _head(shared_css: str, buttons: str) -> str:
     """Document start: styles, header and the tab nav."""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -123,10 +92,8 @@ def _head(shared_css: str, groups_html: str) -> str:
 <div class="cc-shell">
   <header class="cc-top">
     <div>
-      <div class="eyebrow">Kappa Beta Phi</div>
+      <div class="eyebrow">Kappa Beta Phi &middot; __SEASON__</div>
       <h1>Season Command Center</h1>
-      <div class="cc-sub">Live __SEASON__: every tab is rebuilt from GW1 on each new pull or export, so nothing here
-        is older than the data.</div>
     </div>
     <div class="cc-tools">
       <label>Viewing as<select class="sel" id="ccViewer" data-league="__LEAGUE_ID__" data-default="__OPENS_ON__">
@@ -135,9 +102,9 @@ def _head(shared_css: str, groups_html: str) -> str:
     </div>
   </header>
 
-  <nav class="main-tab-nav" id="mainTabNav" data-first="{DEFAULT_TAB}"
+  <nav class="main-tab-nav" id="mainTabNav" role="tablist" aria-label="Tabs" data-first="{DEFAULT_TAB}"
     data-neutral="{NEUTRAL_TAB}">
-{groups_html}  </nav>
+{buttons}  </nav>
 
 """
 
@@ -149,8 +116,7 @@ def _script(name: str) -> str:
 def _tail() -> str:
     """Document end: footer and the tab, keyboard and theme behaviour."""
     return f"""
-  <footer class="cc-src">{BUILD_STAMP_TOKEN}<br>Rebuilt every gameweek. Draft-day reference lives in the
-    Historical &amp; Draft Analysis page and the stashed auction fair-value report.</footer>
+  <footer class="cc-src">{BUILD_STAMP_TOKEN}</footer>
 </div>
 
 {_script("shell.js")}
@@ -169,19 +135,26 @@ def _named(html: str, lg: League) -> str:
     return html
 
 
+def _compact(html: str) -> str:
+    """The page without its templates' indentation, which a browser drops anyway. Scripts and the simulator, a page of
+    its own in an attribute, stay as they are."""
+    parts = re.split(r'(<script\b.*?</script>|srcdoc="[^"]*")', html, flags=re.DOTALL)
+    return "".join(part if i % 2 else re.sub(r"\n\s+", "\n", part) for i, part in enumerate(parts))
+
+
 def build(lg: League, out_path: str | Path | None = None) -> str:
     """Assemble the shell from the tab fragments in build/tabs. Returns the path written.
     The footer carries BUILD_STAMP_TOKEN; kbp.build swaps in the manifest line afterwards."""
     body_fragments = ""
-    for key, _, _grp in NAV_TABS:
-        with open(TABS_DIR / LIVE_TAB_FILES[key], encoding="utf-8") as f:
+    for _, _, fragment in NAV_TABS:
+        with open(TABS_DIR / fragment, encoding="utf-8") as f:
             body_fragments += f.read() + "\n"
 
     out = _head(extract_shared_css(), _nav_html()) + f"<main>\n{body_fragments}</main>\n" + _tail()
     out_path = str(out_path or SHELL_PATH)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write(_named(out, lg))
+        f.write(_compact(_named(out, lg)))
     return out_path
 
 

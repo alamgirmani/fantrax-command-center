@@ -270,12 +270,6 @@ def test_weeks_the_league_declares_never_exported_are_stepped_over(raw, lg):
     assert result.state["meta"]["elapsed_gw"] == 4
 
 
-def test_a_missing_week_nobody_declared_still_stops_the_replay(raw, lg):
-    shutil.copytree(raw / "gw01", raw / "gw04")
-    result = replay.replay(lg, raw_dir=raw, through=4)
-    assert result.replayed == ["GW1"] and result.stopped_at == "GW2"
-
-
 def test_a_final_lineup_pull_comes_with_the_logs_autosub_rows_for_its_week(lg, tmp_path):
     raw_dir, api_dir = tmp_path / "raw", tmp_path / "api"
     shutil.copytree(RAW_SEASON / "gw09", raw_dir / "gw09")

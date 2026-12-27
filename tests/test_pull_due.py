@@ -31,18 +31,15 @@ def test_the_clear_is_the_leagues(pd_):
     assert (pd_.LEAGUE_TZ, pd_.CLEAR_TIME) == (before_lock.LEAGUE_TZ, before_lock.CLEAR_TIME)
 
 
-@pytest.mark.parametrize(
-    ("now", "clear"),
-    [
+def test_the_last_clear_that_is_over(pd_):
+    for now, clear in (
         (utc(12, 21, 17, 34), utc(12, 20, 17, 35)),  # not over yet: yesterday's
         (utc(12, 21, 17, 35), utc(12, 21, 17, 35)),
         (utc(12, 22, 1), utc(12, 21, 17, 35)),  # a run that starts after midnight
         (utc(9, 21, 16, 40), utc(9, 21, 16, 35)),  # summer time: an hour earlier in UTC
         (utc(10, 25, 17), utc(10, 24, 16, 35)),  # the day the clocks go back
-    ],
-)
-def test_the_last_clear_that_is_over(pd_, now, clear):
-    assert pd_.last_clear(now) == clear
+    ):
+        assert pd_.last_clear(now) == clear, now
 
 
 def test_one_pull_after_each_clear(pd_):
@@ -79,13 +76,13 @@ def test_a_run_that_only_looked_is_no_pull(pd_, monkeypatch):
     assert pd_.earlier("o/r", now) == [(utc(12, 21, 18, 10), "failure")]
 
 
-@pytest.mark.parametrize("late", [timedelta(hours=h) for h in (2, 4, 6)])
-@pytest.mark.parametrize("month", [9, 12])
-def test_however_late_github_is_a_run_starts_soon_after_the_clear(pd_, month, late):
+def test_however_late_github_is_a_run_starts_soon_after_the_clear(pd_):
     """Scheduled runs started two to six hours late in December 2026. With any of that a run starts within the hour."""
     (cron,) = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
     minute, hours, *_ = cron["cron"].split()
     first, last = map(int, hours.split("-"))
-    starts = [utc(month, 22, h, int(minute)) + late for h in range(first, last + 1)]
-    clear = pd_.last_clear(utc(month, 22, 23))
-    assert min(s for s in starts if s >= clear) - clear <= timedelta(hours=1)
+    for month in (9, 12):
+        clear = pd_.last_clear(utc(month, 22, 23))
+        for late in (2, 4, 6):
+            starts = [utc(month, 22, h, int(minute)) + timedelta(hours=late) for h in range(first, last + 1)]
+            assert min(s for s in starts if s >= clear) - clear <= timedelta(hours=1), (month, late)

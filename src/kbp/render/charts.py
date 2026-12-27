@@ -317,10 +317,8 @@ def scatter(
 
 
 def wash(value: float | None, most: float = 1.0) -> Markup:
-    """The style of a table cell shaded by its value: blue above zero, red below, as deep as it is far from it."""
+    """The style of a table cell shaded by its value, as deep as it is far from zero."""
     if not value:
         return Markup("")
-    deep = min(abs(value) / most, 1.0) * 55
-    return Markup(
-        f' style="background:color-mix(in srgb, var(--{"s1" if value > 0 else "s-down"}) {deep:.0f}%, transparent);"'
-    )
+    deep = f"{min(abs(value) / most, 1.0) * 55:.0f}"
+    return Markup("") if deep == "0" else Markup(f' style="--{"up" if value > 0 else "dn"}:{deep}%"')

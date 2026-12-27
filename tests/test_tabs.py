@@ -1,22 +1,11 @@
-"""Every tab renders from the frozen season into a section with its own id and no leaked Python values."""
+"""Every tab renders from the frozen season into a section with no leaked Python values."""
 
 import importlib
 import json
 
-import pytest
-
 from kbp import build
 from kbp.boards import BOARDS
 
-TAB_IDS = {
-    "swot_behavior": "tab-swot",
-    "next_opponent": "tab-opponent",
-    "league_tables": "tab-leaguetables",
-    "fairvalue_efficiency": "tab-fairvalue",
-    "behaviour": "tab-behaviour",
-    "auction": "tab-auction",
-    "draft_room": "tab-draftroom",
-}
 LEAKS = (
     "None<",
     ">None",
@@ -32,12 +21,11 @@ LEAKS = (
 )
 
 
-@pytest.mark.parametrize("module", [m for m, *_ in build.TABS])
-def test_tab_renders_a_section_without_leaked_values(module, season, board_data):
-    html = importlib.import_module(f"kbp.render.tabs.{module}").build_page(season, board_data)
-    assert "<section" in html and len(html) > 1000
-    for leak in LEAKS:
-        assert leak not in html, f"{module}: {leak!r} leaked into the page"
+def test_every_tab_renders_a_section_without_leaked_values(season, board_data):
+    for module, *_ in build.TABS:
+        html = importlib.import_module(f"kbp.render.tabs.{module}").build_page(season, board_data)
+        assert "<section" in html and len(html) > 1000
+        assert [leak for leak in LEAKS if leak in html] == [], module
 
 
 def test_every_tab_names_boards_that_exist_and_are_json(board_data):

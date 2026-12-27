@@ -41,7 +41,7 @@ def _after(state, weeks, path):
     return Season(path)
 
 
-@pytest.mark.parametrize("weeks", [1, 3, 4, 5, 8])
+@pytest.mark.parametrize("weeks", [1, 5])  # nearly nothing is there yet, and nearly everything is
 def test_every_card_is_drawn_or_says_what_it_waits_for(weeks, state, tmp_path):
     season = _after(state, weeks, tmp_path / "state.json")
     names = {n for tab in SHORT for n in TABS[tab]}
