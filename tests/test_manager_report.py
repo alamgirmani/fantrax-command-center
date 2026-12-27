@@ -52,7 +52,7 @@ def test_a_lasting_record_is_kept_as_far_as_it_repeats():
     assert mr.lasting({"one": _season({"A": 1.0, "B": 2.0}), "two": _season({"A": 1.0, "B": 2.0})}) == {}
 
 
-def test_sources_and_form_are_measured():
+def test_sources_and_the_bench_are_measured():
     # sources split points by who was drafted
     got = mr.sources({"A": [{"p": 30.0, "q": 10.0}, {"q": 20.0}], "B": [{"p": 0.0}]}, {("A", "p")})
     assert got == {"A": {"added": 15.0, "share": 0.5}, "B": {"added": 0.0, "share": None}}
@@ -63,19 +63,12 @@ def test_sources_and_form_are_measured():
     assert not r["B"]["above"]
     assert mr.against_rest({"A": [5.0]})["A"] == {"mean": 5.0, "above": False, "p": 1.0}
 
-    # form is the second half against the first
-    r = mr.form([0.0, 1.0, -1.0, 10.0, 11.0, 9.0])
-    assert r["change"] == 10.0 and r["p"] < 0.01
-
 
 def _row(**kw):
     quiet = {
         "fixtures": {"luck": 0.4, "chance": 0.1},
         "lasting": {"skill": 1.0},
-        "form": {"change": 5.0, "p": 0.5},
         "bench": {"mean": 20.0, "above": True, "p": 0.3},
-        "swaps": {"mean": 1.0, "read": "unclear"},
-        "claims": None,
     }
     return {**quiet, **kw}
 
@@ -89,33 +82,24 @@ def test_only_what_luck_cannot_explain_is_told():
     loud = _row(
         fixtures={"luck": -2.4, "chance": 0.1},
         lasting={"skill": -4.0},
-        form={"change": 12.0, "p": 0.05},
         bench={"mean": 30.0, "above": True, "p": 0.001},
-        swaps={"mean": 3.0, "read": "gains"},
-        claims={"mean": -2.0, "read": "trails"},
     )
     told = {t["kind"]: t["good"] for t in mr.tells(loud)}
     assert told == {
         "fixtures": False,
         "record": False,
-        "form": True,
         "bench": False,
-        "swaps": True,
-        "claims": False,
     }
 
-    # claims are read from their interval
-    def row(m, n, lo, hi):
-        return {"mgr": m, "n": n, "alpha": 1.0, "lo": lo, "hi": hi}
 
-    rows = [row("A", 9, 0.1, 2.0), row("B", 9, -2.0, -0.1), row("C", 9, -1.0, 1.0), row("D", 2, 0.5, 1.0)]
-    assert {m: r["read"] for m, r in mr._claim_reads({"managers": rows}).items()} == {
-        "A": "beats",
-        "B": "trails",
-        "C": "unclear",
-        "D": "few",
+def test_what_everybody_gains_is_told_once_for_the_league():
+    alpha = {"alpha": 1.8, "lo": 1.3, "hi": 2.3, "apart": 0.7, "managers": []}
+    swaps = {"league": {"mean": 1.0, "lo": 0.1, "hi": 1.9, "apart": None, "n": 40}, "managers": []}
+    assert mr._everybody(alpha, swaps) == {
+        "claims": {"mean": 1.8, "lo": 1.3, "apart": 0.7},
+        "swaps": {"mean": 1.0, "lo": 0.1, "apart": None},
     }
-    assert mr._claim_reads(None) == {}
+    assert mr._everybody(None, None) == {"claims": None, "swaps": None}
 
 
 def test_the_gw9_report(board_data, golden):
@@ -138,19 +122,26 @@ def _page(season, board_data, report):
 
 def test_the_card_words_every_tell_and_the_empty_season(season, board_data):
     report = board_data["manager_report"]
-    kinds = ("fixtures", "record", "form", "bench", "swaps", "claims")
+    kinds = ("fixtures", "record", "bench")
     loud = [{"kind": k, "good": g, "value": 2.0} for k in kinds for g in (True, False)]
     first = {**report["managers"][0], "tells": loud, "lasting": None}
     second = {**report["managers"][1], "tells": []}
-    html = _page(season, board_data, {**report, "managers": [first, second], "gap_chance": 0.001})
+    all_alike = {"claims": {"mean": 1.8, "lo": 1.3, "apart": 0.7}, "swaps": {"mean": 1.0, "lo": 0.1, "apart": 0.01}}
+    told = {**report, "managers": [first, second], "gap_chance": 0.001, "everybody": all_alike}
+    html = _page(season, board_data, told)
+    assert (
+        "gives +1.8 a week over free agents like him, and a lineup swap gains +1.0. Managers differ in swaps." in html
+    )
+    alike = {**all_alike, "swaps": {**all_alike["swaps"], "apart": 0.8}}
+    assert "clearly better at either." in _page(season, board_data, {**told, "everybody": alike})
+    assert "What goes for everybody" not in _page(
+        season, board_data, {**told, "everybody": {"claims": None, "swaps": None}}
+    )
     for words in (
         "kind fixtures",
         "cruel fixtures",
         "strong record",
-        "fading",
         "leaves little",
-        "swaps cost points",
-        "pickups beat",
         "nothing yet",
         "chance under 1%",
     ):

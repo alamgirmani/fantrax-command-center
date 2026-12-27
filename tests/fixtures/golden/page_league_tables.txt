@@ -1,7 +1,8 @@
 League Tables · ghost opponents · every gameweek through GW16
 Fairer league tables — everyone also plays the week's mean and the week's median
 The tables after any gameweek
-Each gameweek every manager plays the real opponent and a ghost that scores the week's mean (or median) of all ten scores, so 38 gameweeks make 76 matches. Win 3, draw 1, loss 0, as in the real table; a tie with a ghost is a draw. The all-play column (every manager plays the other nine every week) is the no-schedule-luck reference. The place after each table is the places gained (+) or lost (−) against the real table. Click any heading to sort by it. Pick a gameweek to see the tables as they stood after it, and what each manager did that week.
+You are 10th. On scores alone you would be 8th. The fixtures have cost you 7.1 league points, the most in the league.
+Beside the real table, two fairer ones: each week everybody also plays a ghost that scores the week's mean, or its median, of all ten scores. All-play is the place if everybody played all nine others every week, so that no fixture list counts. The place shows what was gained (+) or lost (−) against the real table.
 The race so far, real table
 everybody else
 (chart: The race so far, real table)
@@ -31,6 +32,8 @@ median | Real
 | Emperors United | 126.5 | W | W | W | 15 (#10) | 11-0-21 | 33 | #10 = | 11-0-21 | 33 | #10 = | #8
 How much of the gap between managers is skill?
 After 16 weeks the managers' season averages are 4.4 points a week apart, less than the 5.6 that luck alone would put between them. So no gap is trusted yet: every game starts even and every manager is projected at the league's level. That is this season so far, not the league: in 2024-25 and 2025-26 the skill was real, about 8.3 points a week.
+Does a season tell the next? From 2024-25 to 2025-26, barely (0.33); from 2025-26 to 2026-27 so far, fairly well (0.68). 1 would be the same order again.
+How this is worked out, season by season
 Luck alone spreads the averages by the week-to-week noise (about 22 points) over the square root of the weeks played; the rest is skill. The share trusted, from the least the scores can vouch for, feeds the win odds on Next Opponent and the season projection below.
 | Season | Weeks | Averages
 apart | Luck
@@ -41,7 +44,6 @@ alone | Skill
 | 2026-27 (so far) | 16 | 4.4 | 5.6 | 0.0 | 0.0 | 0%
 The share trusted, week by week. How fast real skill shows through the luck: each line is the share of a gap the scores could vouch for after that many weeks of its season.
 (chart: Share of a gap trusted as skill after each week, by season)
-Does it carry over? Only partly. The correlation of a team's season average with its next season's is 0.33 from 2024-25 to 2025-26 (9 managers in both, a renamed team counted as the same manager), and 0.68 from 2025-26 to 2026-27 so far (10 managers in both, a renamed team counted as the same manager). Last season's order is a weak guide to this one, so the skill is measured afresh from each season's own scores.
 The league across every season
 Every week of 2024-25, 2025-26 and 2026-27 (through GW16), from Fantrax's saved scores. A renamed team is the same manager (BlackMamba is TrustTheProcessFC, LiverBird is Goal Digger's XI); a team that left is shown under its own name. Managers have played different numbers of weeks, so per week is the fair comparison. Luck is the real points minus what each week's all-play record would earn against an average opponent (3 for each share of the league outscored): the points the fixture list gave (+) or took away (−).
 All-time table
@@ -65,7 +67,7 @@ pts | Pts per
 week | + Mean
 pts | + Median
 ... 14 more rows
-| nasheelimuniya (left) | 38 | 20-0-18 | 60 | 1.58 | 126 | 129 | 50.9% | 91.9 | +2.0 |
+| Emperors United | 92 | 35-0-57 | 105 | 1.14 | 210 | 207 | 41.1% | 84.3 | -8.7 |
 League points luck gave or took, every season
 Feviquick 11+15.3
 Masters xi+6.4
@@ -95,7 +97,8 @@ Each row's record against each column, real head-to-head games only, all seasons
 ... 6 more rows
 | nasheelimuniya | [good] 3-1 | 2-2 | 2-2 | [good] 3-2 | [good] 3-1 | 2-2 | 2-2 | [bad] 1-4 | 2-2 | – | ·
 Where each table finishes
-The 22 gameweeks still to play, simulated 2000 times on the league's fixed fixture cycle (so every pairing is the real one) with all four tables totalled from the same simulated scores. Each manager's expected weekly level is his season average pulled back toward the league's, keeping 0% of the gap (the card above says why). Scores around that level use this league's own week-to-week noise. Range is the middle 80% of simulated finishes; place is the average finish, and the three right-hand columns are the chance of each outcome. These are odds, not predictions.
+The 22 gameweeks still to play, on the real fixtures, played out 2,000 times. Everybody starts from the league's level, since no gap is trusted as skill yet, so what separates them is the points already won. The long-run skill on the Managers tab is not used: starting from last season's level was tested on two seasons and helped in only one.
+How far to trust it: from this gameweek it typically missed a manager's final points by 5.5 in 2024-25 and 9.4 in 2025-26.
 Real
 + Mean
 + Median
@@ -116,15 +119,14 @@ Emperors United48
 final pts | 80% range | Average
 place | Wins the
 table | Top 3 | Bottom 3
-| Building Contrect | 30 | 62.9 | 54.0–72.0 | 3.4 | 26% | 61% | 6%
+| Building Contrect | 30 | 62.9 | 54–72 | 3.4 | 26% | 61% | 6%
 ... 8 more rows
-| Emperors United | 15 | 47.8 | 39.0–57.0 | 8.3 | 0% | 3% | 72%
-Weekly levels used: Building Contrect 94.7, Emperors United 94.7, Feviquick 11 94.7, Goal Digger's XI 94.7, Grey Wardens 94.7, Masters xi 94.7, Pontifex ⚜️ 94.7, Red Pichu1117 94.7, Sutta_Vada_London 94.7, TrustTheProcessFC 94.7.
-Tested on the weeks already played
-The end of the season cannot be checked yet, but every week already played can. From each of GW6 to GW15, the season is rewound to that week and the weeks after it, up to GW16, are simulated on the real fixture cycle; each manager's expected league points gained over those weeks is set against what he actually gained, in the real head-to-head and both ghost tables. Error: the typical miss in league points (root mean square, over every manager, table and starting week); bias: the average miss, above zero when the projection expected too much.
-| Each manager's level set from | Error | Bias
-| Skill the scores can vouch for (what the projection uses) | 5.52 | -0.06
-| Skill at its central estimate | 5.96 | -0.05
-| Season averages as they stand | 7.37 | -0.05
-| Everyone at the league's level | 5.23 | -0.07
-Best on these weeks: everyone at the league's level, 0.29 points under the measured skill. The share of each manager's distance from the league that the measured skill kept, by starting week: GW6 32%, GW7 0%, GW8 0%, GW9 0%, GW10 0%, GW11 0%, GW12 0%, GW13 0%, GW14 0%, GW15 0%. The starting weeks share their later weeks, so they are not independent tests.
+| Emperors United | 15 | 47.8 | 39–57 | 8.3 | 0% | 3% | 72%
+Tested on every season
+Each season is rewound to every gameweek from GW6 on and played out from there: a finished one to its end, this one to GW16. The number is the typical miss in league points between what was expected and what each manager won, over the real table and both ghost tables; lower is better, and the best of each season is in bold. This season's are smaller because fewer weeks were left to go wrong.
+| Each manager's level set from | 2024-25 | 2025-26 | 2026-27 so far
+| Skill the scores can vouch for (what the projection uses) | 11.6 | 14.1 | 5.5
+| Skill at its central estimate | 12.4 | 14.8 | 6.0
+| Season averages as they stand | 14.6 | 16.9 | 7.4
+| Everyone at the league's level | 13.3 | 15.1 | 5.2
+The share of each manager's distance from the league that the projection kept this season, by starting week: GW6 32%, GW7 0%, GW8 0%, GW9 0%, GW10 0%, GW11 0%, GW12 0%, GW13 0%, GW14 0%, GW15 0%. The starting weeks share their later weeks, so they are not independent tests.

@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 from kbp.analytics import science, waivers, wire_board
 from kbp.analytics.season import Season
 from kbp.ingest import loaders
-from kbp.records import Manager, Pid, Row
+from kbp.records import Manager, Pid, Row, SeasonState
 
 LEAGUE_TZ: Final = ZoneInfo("Europe/Berlin")  # the exports' "Date (CET)"
 CLEAR_TIME: Final = time(18, 30)
@@ -68,7 +68,7 @@ def _iso(t: datetime | None) -> str | None:
     return t.isoformat() if t else None
 
 
-def _claim(r: Row, today: date, lock: datetime | None) -> Row | None:
+def claim(r: Row, today: date, lock: datetime | None) -> Row | None:
     """How and by when to get an unowned player: {how, deadline}, or None when he cannot be had before he locks."""
     clear = next_clear(r["owner"], r["clears"], today)
     if lock is None or clear < lock:
@@ -171,10 +171,10 @@ def _player(r: Row, lock: datetime | None) -> Row:
     return {**{k: r[k] for k in ("name", "pos", "team", "exp", "exp_play")}, "lock": _iso(lock)}
 
 
-def _locks(season: Season, gw: int) -> dict[Pid, datetime]:
+def locks_of(state: SeasonState, gw: int) -> dict[Pid, datetime]:
     """{player: when his slot locks} in gameweek `gw`, for everyone whose kickoff the stats export gives."""
     start = loaders.load_gameweek_start(gw)
-    latest: Mapping[Pid, Any] = season.state["player_weeks"][-1]["stats"]
+    latest: Mapping[Pid, Any] = state["player_weeks"][-1]["stats"]
     starts = {pid: kickoff(str((st.get("raw") or {}).get("Opponent") or ""), start) for pid, st in latest.items()}
     return {pid: k - timedelta(minutes=LOCK_MINUTES) for pid, k in starts.items() if k}
 
@@ -192,7 +192,7 @@ def _lineup(d: Row, me: Manager, locks: Mapping[Pid, datetime]) -> Row | None:
 
 def _moves(d: Row, me: Manager, locks: Mapping[Pid, datetime], today: date) -> list[Row]:
     pool = wire_board.candidates(d["rows"])
-    claims = {r["pid"]: c for r in pool if (c := _claim(r, today, locks.get(r["pid"]))) is not None}
+    claims = {r["pid"]: c for r in pool if (c := claim(r, today, locks.get(r["pid"]))) is not None}
     return [
         {
             "add": _player(m.add, locks.get(m.add["pid"])),
@@ -214,7 +214,7 @@ def board(season: Season, show_bids: bool = False) -> Row | None:
         return None
     gw = state["meta"]["elapsed_gw"] + 1
     asof = wire_board.file_date(d["wire_file"])
-    locks, bids = _locks(season, gw), _bids(season) if show_bids else {}
+    locks, bids = locks_of(state, gw), _bids(season) if show_bids else {}
     return {
         m: {
             "gw": f"GW{gw}",

@@ -26,3 +26,8 @@
 #tab-leaguetables .lt-all[hidden] {
   display: none;
 }
+#tab-leaguetables .lt-you {
+  margin: 4px 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}

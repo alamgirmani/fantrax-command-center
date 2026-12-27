@@ -975,6 +975,7 @@
   "small": 2,
   "stability": [
     {
+      "comes_back": true,
       "habit": "Clubs they buy from",
       "pairs": [
         {
@@ -1001,6 +1002,7 @@
       ]
     },
     {
+      "comes_back": false,
       "habit": "Money by position",
       "pairs": [
         {
@@ -1027,6 +1029,7 @@
       ]
     },
     {
+      "comes_back": false,
       "habit": "Money on their 3 dearest",
       "pairs": [
         {
@@ -1053,6 +1056,7 @@
       ]
     },
     {
+      "comes_back": false,
       "habit": "Players for $2 or less",
       "pairs": [
         {

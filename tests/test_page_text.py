@@ -75,7 +75,7 @@ def test_what_these_boards_do_not_bring_up_says_what_was_approved(page_boards, w
         "deadline": "2026-12-24T18:30:00+01:00",
     }
     moves = [{**move, "how": how} for how in ("waivers", "bid", "free")]
-    kinds = ("fixtures", "record", "form", "draft", "bench", "swaps", "claims")
+    kinds = ("fixtures", "record", "bench")
     tells = {good: [{"kind": k, "good": good, "value": 1.5 if good else -1.5} for k in kinds] for good in (True, False)}
     rows = [{**r, "tells": tells[i == 0]} for i, r in enumerate(report["managers"][:2])]
     boards = {
@@ -93,6 +93,30 @@ def test_what_these_boards_do_not_bring_up_says_what_was_approved(page_boards, w
     lines = [line for line in "".join(told).splitlines() if "Ann" in line or "fixtures" in line]
     assert len(lines) >= 5
     page_text.approved("other_sentences", "\n".join(lines) + "\n")
+
+
+def test_the_advice_on_bids_names_its_bid_and_only_where_one_is_needed(page_boards, whose, me):
+    """It once spoke of "it" beside pickups that were all free."""
+    lock = page_boards["before_lock"]
+    bids = {"bid": 7, "claims": 179, "contested": 33, "ladder": [{"bid": 1, "won": 0.8}], "left": 379.0}
+    player = {"name": "Ann", "pos": "D", "team": "ARS", "exp": 6.0}
+    move = {
+        "add": player,
+        "drop": player,
+        "over": [],
+        "attack": [],
+        "gain": 1.0,
+        "deadline": "2026-12-24T18:30:00+01:00",
+    }
+    tab = importlib.import_module("kbp.render.tabs.next_opponent")
+
+    def told(how):
+        mine = {**lock[me], "moves": [{**move, "how": how}], "bids": bids}
+        boards = {**{n: page_boards[n] for n in TABS["next_opponent"]}, "before_lock": {**lock, me: mine}}
+        return " ".join(page_text.read(tab.build_page(whose, boards), me).split())
+
+    assert "$7 would have beaten every rival in 9 of 10" in told("bid") and "About the bid" in told("waivers")
+    assert "About the bid" not in told("free")
 
 
 def test_the_boards_the_pages_are_tested_on_are_todays_boards(page_boards, board_data):

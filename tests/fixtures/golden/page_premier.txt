@@ -2,8 +2,10 @@ Premier League · 160 real results rebuilt from the players’ stats, through GW
 The real table, and where it is heading
 The forecast table
 Arsenal win the league in 71% of seasons played out from here, Man City in 12%. Most often relegated: Ipswich (78%), Coventry (65%), Crystal Palace (56%).
-Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines (the export for GW12 did not name its fixtures; only one set of pairings fits its scores). Each club gets an attack and a defence from all its results, counting who it played, on top of what it was last season. The rest of the season is then played 10,000 times. It knows nothing of injuries, transfers or a change of manager. The small numbers in the table are how far GW16 moved each forecast.
-Final points: the likeliest total; the dark band holds half the time, the pale one four times in five
+It knows nothing of injuries, transfers or a change of manager. The small numbers in the table are how far GW16 moved each forecast.
+How it is worked out
+Every goal, own goal and goal conceded in the Fantrax stats gives the real scorelines (the export for GW12 did not name its fixtures; only one set of pairings fits its scores). Each club gets an attack and a defence from all its results, counting who it played, on top of what it was last season. The rest of the season is then played 10,000 times.
+Average final points; the dark band holds half the time, the pale one four times in five
 Arsenal80
 Man City70
 Brighton70
@@ -24,7 +26,7 @@ Fulham39
 Crystal Palace35
 Coventry34
 Ipswich31
-expected final points| points now
+average final points| points now
 | Club | Now | Points | W-D-L | Goals | +/− | Last five | Final
 points | Half the
 time | Four times
@@ -54,12 +56,12 @@ Where each club is strong, and where it struggles
 Goals each club would score and let in against an average side on neutral ground, after counting who it has played. Top left is the best place to be: many scored, few let in.
 Attack against defence
 (chart: Attack against defence)
-Each cell is a club’s place from 1 (best) to 20, blue where it is well above average and red where it is well below. Under each heading is how well a club’s odd weeks tell its even weeks (1 = perfectly, 0 = not at all): trust the steady ones more. Finishing and stopping swing with luck, so a club living on those alone may not keep it up.
+Each cell is a club’s place from 1 (best) to 20, blue where it is well above average and red where it is well below. Under each heading is how well half of a club’s weeks tell the other half (1 = perfectly, 0 = not at all): trust the steady ones more. Least steady now: goals scored, goals per shot on target, conceded per shot faced. A club living on those alone may not keep it up.
 | Club | Goals scored
 0.2 | Goals conceded
-0.6 | Chances created
+0.5 | Chances created
 0.6 | Shots on target
-0.3 | Shots on target faced
+0.4 | Shots on target faced
 ... 23 more rows
 | Ipswich | 14 | 18 | 15 | 19 | 19 | 11 | 16 | 12 | Struggles: goals conceded, shots on target faced, shots on target.
 What if a club finishes its chances better?
@@ -90,7 +92,7 @@ Shots it faces
 Where it finishes: the chance of each place
 with your changesas things stand
 | The season | As things stand | With your changes
-Could it happen? Quite possibly: how well clubs finished in the first half of the weeks told almost nothing about the second half (correlation 0.07, where 1 is perfect), so much of it is luck. It is a question, not a forecast: the forecast above works from goals, because shots on target did not predict later goals better.
+Could it happen? Quite possibly: how well clubs finished in half of the weeks told little about the other half (correlation 0.22, where 1 is perfect), so much of it is luck. It is a question, not a forecast: the forecast above works from goals, because shots on target did not predict later goals better.
 Final points if every club scored from 32% of its shots on target, the league average
 the forecasteverybody finishing alike
 Fulham+9
@@ -114,7 +116,9 @@ Newcastle-5
 Aston Villa-6
 Brentford-8
 The next round, game by game
+Your clean sheets, likeliest first: Kristoffer Ajer 32% (at Ipswich), Alisson Becker 30% (at Hull), Milos Kerkez 30% (at Hull), Luke Shaw 27% (against Nottm Forest), Ethan Ampadu 23% (at Aston Villa), Stephen Mfuni 13% (against Chelsea).
 GW17, from the same ratings. Pick is the likeliest result, not a sure one. Clean sheet is the chance the other side does not score: it is what your keeper and defenders are playing for.
+How such calls have held over 5 past seasons, 1,650 games: clean sheets were given 26% on average and 25% came; picks were given 53% and 52% were right; the likeliest score came 10% of the time. 24% of the games were drawn, yet a draw was the pick in none of them: it is seldom the likeliest of the three, so an even game may well end in one.
 Chance of each result
 home windrawaway win
 Crystal Palace v Arsenal18%21%61%

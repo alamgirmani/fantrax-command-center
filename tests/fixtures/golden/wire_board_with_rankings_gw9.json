@@ -1,4 +1,5 @@
 {
+  "after_gw": "GW11",
   "lineup_gw": "GW10",
   "max_per_position": {
     "D": 5,
@@ -21,10 +22,10 @@
           "later": 2.19133648554822,
           "next": 1.411592240256546
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -42,10 +43,10 @@
           "later": 0.3509999999999991,
           "next": 0.7149079516851415
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "pick up"
@@ -63,10 +64,10 @@
           "later": 0.8521197057649914,
           "next": 0.4792562439038406
         },
+        "how": "bid",
         "later": 5.550783220216772,
         "name": "Mikkel Damsgaard",
         "pid": "063q8",
-        "pool": "FA",
         "pos": "M",
         "team": "BRF",
         "verdict": "pick up"
@@ -86,10 +87,10 @@
           "later": 1.496526315789481,
           "next": 1.360984136005328
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -107,10 +108,10 @@
           "later": 0.5505263157894689,
           "next": 1.1284466910714173
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "pick up"
@@ -128,10 +129,10 @@
           "later": 0.8822813571943868,
           "next": 0.5894626740773816
         },
+        "how": "waivers",
         "later": 6.275755041404916,
         "name": "Jarrad Branthwaite",
         "pid": "05l27",
-        "pool": "WW",
         "pos": "D",
         "team": "EVE",
         "verdict": "pick up"
@@ -151,10 +152,10 @@
           "later": 0.6992631578947481,
           "next": 0.6390772470824544
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -172,10 +173,10 @@
           "later": 0.0,
           "next": 0.40653980214852936
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "next week only"
@@ -195,10 +196,10 @@
           "later": 0.40223156708402996,
           "next": 0.11205557796198207
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -218,10 +219,10 @@
           "later": 1.0165000000000077,
           "next": 0.4993439794420027
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -239,10 +240,10 @@
           "later": 0.07049999999999557,
           "next": 0.2668065345080777
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "next week only"
@@ -260,10 +261,10 @@
           "later": 0.4022550414049135,
           "next": 0.0
         },
+        "how": "waivers",
         "later": 6.275755041404916,
         "name": "Jarrad Branthwaite",
         "pid": "05l27",
-        "pool": "WW",
         "pos": "D",
         "team": "EVE",
         "verdict": "one to keep"
@@ -283,10 +284,10 @@
           "later": 1.0597544878017118,
           "next": 0.8104168914779422
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -304,10 +305,10 @@
           "later": 0.11375448780171382,
           "next": 0.5778794465440313
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "pick up"
@@ -325,10 +326,10 @@
           "later": 0.4455095292066318,
           "next": 0.038895429549981486
         },
+        "how": "waivers",
         "later": 6.275755041404916,
         "name": "Jarrad Branthwaite",
         "pid": "05l27",
-        "pool": "WW",
         "pos": "D",
         "team": "EVE",
         "verdict": "one to keep"
@@ -348,10 +349,10 @@
           "later": 0.0,
           "next": 0.19352919468960295
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "next week only"
@@ -371,10 +372,10 @@
           "later": 1.870004239885617,
           "next": 1.9185619880875038
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -392,10 +393,10 @@
           "later": 0.924004239885619,
           "next": 1.6860245431535787
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "pick up"
@@ -413,10 +414,10 @@
           "later": 1.255759281290537,
           "next": 1.147040526159543
         },
+        "how": "waivers",
         "later": 6.275755041404916,
         "name": "Jarrad Branthwaite",
         "pid": "05l27",
-        "pool": "WW",
         "pos": "D",
         "team": "EVE",
         "verdict": "pick up"
@@ -436,10 +437,10 @@
           "later": 1.354473684210518,
           "next": 1.0691017466573811
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -457,10 +458,10 @@
           "later": 0.4084736842105201,
           "next": 0.8365643017234703
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "pick up"
@@ -478,10 +479,10 @@
           "later": 0.7402287256154381,
           "next": 0.29758028472942044
         },
+        "how": "waivers",
         "later": 6.275755041404916,
         "name": "Jarrad Branthwaite",
         "pid": "05l27",
-        "pool": "WW",
         "pos": "D",
         "team": "EVE",
         "verdict": "pick up"
@@ -501,10 +502,10 @@
           "later": 1.331000000000003,
           "next": 0.842646886956814
         },
+        "how": "waivers",
         "later": 6.89,
         "name": "James Garner",
         "pid": "04spw",
-        "pool": "WW",
         "pos": "M",
         "team": "EVE",
         "verdict": "pick up"
@@ -522,10 +523,10 @@
           "later": 0.020779599340613686,
           "next": 0.4413369947373269
         },
+        "how": "bid",
         "later": 5.943999999999999,
         "name": "David Affengruber",
         "pid": "0794f",
-        "pool": "FA",
         "pos": "D",
         "team": "FUL",
         "verdict": "next week only"
@@ -543,10 +544,10 @@
           "later": 0.35253464074553165,
           "next": 0.0
         },
+        "how": "waivers",
         "later": 6.275755041404916,
         "name": "Jarrad Branthwaite",
         "pid": "05l27",
-        "pool": "WW",
         "pos": "D",
         "team": "EVE",
         "verdict": "one to keep"
@@ -597,6 +598,7 @@
         "expected_if_plays": 7.43,
         "fpg": 8.375,
         "gp": 6,
+        "in_time": true,
         "last3_fpg": 10.666666666666666,
         "later": 5.943999999999999,
         "lift": {
@@ -610,6 +612,18 @@
           "Red Pichu1117": 1.6860245431535787,
           "Sutta_Vada_London": 0.8365643017234703,
           "TrustTheProcessFC": 0.4413369947373269
+        },
+        "lift_later": {
+          "Building Contrect": 0.3509999999999991,
+          "Emperors United": 0.5505263157894689,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.07049999999999557,
+          "Masters xi": 0.11375448780171382,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.924004239885619,
+          "Sutta_Vada_London": 0.4084736842105201,
+          "TrustTheProcessFC": 0.020779599340613686
         },
         "name": "David Affengruber",
         "p_plays": 0.8453010279001468,
@@ -625,6 +639,7 @@
         "expected_if_plays": 8.46,
         "fpg": 10.15625,
         "gp": 8,
+        "in_time": true,
         "last3_fpg": 11.25,
         "later": 6.275755041404916,
         "lift": {
@@ -638,6 +653,18 @@
           "Red Pichu1117": 1.147040526159543,
           "Sutta_Vada_London": 0.29758028472942044,
           "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.682755041404917,
+          "Emperors United": 0.8822813571943868,
+          "Feviquick 11": 0.08501819929965393,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.4022550414049135,
+          "Masters xi": 0.4455095292066318,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 1.255759281290537,
+          "Sutta_Vada_London": 0.7402287256154381,
+          "TrustTheProcessFC": 0.35253464074553165
         },
         "name": "Jarrad Branthwaite",
         "p_plays": 0.6786764326600534,
@@ -653,6 +680,7 @@
         "expected_if_plays": 5.86,
         "fpg": 3.9166666666666665,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 3.1666666666666665,
         "later": 5.744342105263158,
         "lift": {
@@ -665,6 +693,18 @@
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.8870729819819303,
           "Sutta_Vada_London": 0.03761274055180763,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.15134210526315428,
+          "Emperors United": 0.35086842105263827,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.7243463451487742,
+          "Sutta_Vada_London": 0.2088157894736753,
           "TrustTheProcessFC": 0.0
         },
         "name": "Chris Richards",
@@ -681,6 +721,7 @@
         "expected_if_plays": 6.16,
         "fpg": 6.222222222222222,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 1.0,
         "later": 5.236,
         "lift": {
@@ -692,6 +733,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.7664922377203993,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.21600423988562056,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },
@@ -709,6 +762,7 @@
         "expected_if_plays": 5.62,
         "fpg": 4.694444444444445,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 1.1666666666666667,
         "later": 5.287236842105263,
         "lift": {
@@ -720,6 +774,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.5516481037069525,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.26724108199088903,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },
@@ -737,6 +803,7 @@
         "expected_if_plays": 6.01,
         "fpg": 6.0,
         "gp": 8,
+        "in_time": true,
         "last3_fpg": 6.75,
         "later": 4.6147023708411945,
         "lift": {
@@ -748,6 +815,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.38904826895597466,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },
@@ -767,6 +846,7 @@
         "expected_if_plays": 5.54,
         "fpg": 5.722222222222222,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 6.333333333333333,
         "later": 4.709,
         "lift": {
@@ -778,6 +858,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.2269056004222989,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.01033648554822264,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },
@@ -795,10 +887,23 @@
         "expected_if_plays": 6.21,
         "fpg": 5.5,
         "gp": 8,
+        "in_time": true,
         "last3_fpg": 2.25,
         "later": 4.836472634141638,
         "lift": {
           "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.1378091196898481,
           "Emperors United": 0.0,
           "Feviquick 11": 0.0,
           "Goal Digger's XI": 0.0,
@@ -823,9 +928,22 @@
         "expected_if_plays": 4.82,
         "fpg": 4.642857142857143,
         "gp": 7,
+        "in_time": true,
         "last3_fpg": 5.333333333333333,
         "later": 4.215539359617995,
         "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
           "Building Contrect": 0.0,
           "Emperors United": 0.0,
           "Feviquick 11": 0.0,
@@ -851,9 +969,22 @@
         "expected_if_plays": 4.95,
         "fpg": 4.8,
         "gp": 5,
+        "in_time": true,
         "last3_fpg": 1.5,
         "later": 3.4707947979474065,
         "lift": {
+          "Building Contrect": 0.0,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
           "Building Contrect": 0.0,
           "Emperors United": 0.0,
           "Feviquick 11": 0.0,
@@ -881,6 +1012,7 @@
         "expected_if_plays": 6.89,
         "fpg": 4.388888888888889,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 3.6666666666666665,
         "later": 6.89,
         "lift": {
@@ -894,6 +1026,18 @@
           "Red Pichu1117": 1.9185619880875038,
           "Sutta_Vada_London": 1.0691017466573811,
           "TrustTheProcessFC": 0.842646886956814
+        },
+        "lift_later": {
+          "Building Contrect": 2.19133648554822,
+          "Emperors United": 1.496526315789481,
+          "Feviquick 11": 0.6992631578947481,
+          "Goal Digger's XI": 0.40223156708402996,
+          "Grey Wardens": 1.0165000000000077,
+          "Masters xi": 1.0597544878017118,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 1.870004239885617,
+          "Sutta_Vada_London": 1.354473684210518,
+          "TrustTheProcessFC": 1.331000000000003
         },
         "name": "James Garner",
         "p_plays": 0.9453010279001468,
@@ -909,6 +1053,7 @@
         "expected_if_plays": 6.3,
         "fpg": 4.875,
         "gp": 8,
+        "in_time": true,
         "last3_fpg": 2.1666666666666665,
         "later": 5.550783220216772,
         "lift": {
@@ -921,6 +1066,18 @@
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.9862259917347984,
           "Sutta_Vada_London": 0.13676575030468996,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.8521197057649914,
+          "Emperors United": 0.15730953600625242,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.5307874601023883,
+          "Sutta_Vada_London": 0.015256904427289442,
           "TrustTheProcessFC": 0.0
         },
         "name": "Mikkel Damsgaard",
@@ -937,6 +1094,7 @@
         "expected_if_plays": 5.93,
         "fpg": 5.833333333333333,
         "gp": 6,
+        "in_time": true,
         "last3_fpg": 2.6666666666666665,
         "later": 4.744,
         "lift": {
@@ -948,6 +1106,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.41807300130335534,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.04533648554821923,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },
@@ -965,6 +1135,7 @@
         "expected_if_plays": 5.64,
         "fpg": 5.444444444444445,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 2.8333333333333335,
         "later": 4.794,
         "lift": {
@@ -976,6 +1147,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.3139357032123229,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.09533648554821639,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.0,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },
@@ -993,6 +1176,7 @@
         "expected_if_plays": 5.1,
         "fpg": 4.666666666666667,
         "gp": 9,
+        "in_time": true,
         "last3_fpg": 5.333333333333333,
         "later": 5.079868421052631,
         "lift": {
@@ -1004,6 +1188,18 @@
           "Masters xi": 0.0,
           "Pontifex \u269c\ufe0f": 0.0,
           "Red Pichu1117": 0.216407358672555,
+          "Sutta_Vada_London": 0.0,
+          "TrustTheProcessFC": 0.0
+        },
+        "lift_later": {
+          "Building Contrect": 0.3812049066008427,
+          "Emperors United": 0.0,
+          "Feviquick 11": 0.0,
+          "Goal Digger's XI": 0.0,
+          "Grey Wardens": 0.0,
+          "Masters xi": 0.0,
+          "Pontifex \u269c\ufe0f": 0.0,
+          "Red Pichu1117": 0.05987266093825383,
           "Sutta_Vada_London": 0.0,
           "TrustTheProcessFC": 0.0
         },

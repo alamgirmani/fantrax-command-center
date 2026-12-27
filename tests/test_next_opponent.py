@@ -114,13 +114,13 @@ STATE = {
 
 
 def test_behaviour_counts_moves_bids_trades_and_lineup_habits():
-    mine = no.behaviour(STATE, ME, [])
+    mine = no.behaviour(STATE, ME)
     assert mine["moves"] == 3 and mine["paid"] == 2 and mine["free"] == 1 and mine["paid_average"] == 20.0
     assert mine["paid_max"] == 30.0 and mine["failed_bids"] == 2 and mine["trades"] == 1
     assert mine["last_move"] == "2026-12-01T12:00:00" and mine["bench_flags"] == 0
-    theirs = no.behaviour(STATE, OPP, ["p1", "p2"])  # p3 has left the roster
+    theirs = no.behaviour(STATE, OPP)
     assert theirs["moves"] == 1 and theirs["paid_average"] is None and theirs["paid_max"] is None
-    assert theirs["bench_flags"] == 8 and theirs["repeat_benched"] == ["Kept"] and theirs["trades"] == 0
+    assert theirs["bench_flags"] == 8 and theirs["trades"] == 0
 
 
 def _side(name, xi_pids, exp):
@@ -128,17 +128,8 @@ def _side(name, xi_pids, exp):
     return {"manager": name, "players": players, "xi": {"players": xi_pids, "total": sum(exp)}}
 
 
-def test_reads_lead_with_what_the_data_supports_and_say_nothing_else():
-    opp = _side(OPP, ["x", "y", "z"], [10, 6, 4])
-    quiet = {"opponent": {"moves": 20, "repeat_benched": [], "last_move": None}, "league": {"median_moves": 21}}
-    assert [r["kind"] for r in no.reads(opp, quiet)] == ["concentration"]
-    loud = {
-        "opponent": {"moves": 1, "repeat_benched": ["Kept"], "last_move": "2026-10-09T15"},
-        "league": {"median_moves": 21},
-    }
-    reads = {r["kind"]: r for r in no.reads(opp, loud)}
-    assert set(reads) == {"passive", "bench_blind", "concentration"}
-    assert reads["concentration"]["names"] == ["X", "Y"] and reads["concentration"]["share"] == 0.8
+def test_his_points_ride_on_his_two_best_players():
+    assert no.rides_on(_side(OPP, ["x", "y", "z"], [10, 6, 4])) == {"names": ["X", "Y"], "share": 0.8}
 
 
 # ---- the board on the GW9 fixture ----------------------------------------------------------------------------
@@ -246,7 +237,8 @@ def test_the_tab_renders_with_and_without_a_report(report, season, board_data):
     told = {**report, "odds": {**report["odds"], "habits": habits}}
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page
     html = flowing(page(season, {**board_data, "next_opponent": {report["me"]["manager"]: told}}))
-    assert "moves by +4.0 to 91.0" in html and "One of the two squads cannot fill an eleven yet" in html
+    assert "he is heading for 91.0" in html and "the lineups he really sets" in html
+    assert "One of the two squads cannot fill an eleven yet" in html
 
     # the tab without a report says what it needs
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page

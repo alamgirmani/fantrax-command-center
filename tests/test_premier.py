@@ -142,3 +142,23 @@ def test_a_week_is_forecast_without_a_look_at_it_or_anything_after():
     honest, changed = (pl._week_test(played, CLUBS, 6, pl.LEVEL) for played in (games, rewritten))
     assert [r["said"] for r in changed] == [r["said"] for r in honest]
     assert [r["ours"] for r in changed] != [r["ours"] for r in honest]  # the rewrite did reach the results
+
+
+def test_a_manager_sees_the_clean_sheets_of_his_own_backs():
+    from kbp.render.tabs import premier as tab
+
+    game = {"home": "ARS", "away": "FUL", "home_sheet": 0.4, "away_sheet": 0.1}
+    held = [("Ann", "D", "FUL", "Me"), ("Bob", "G", "ARS", "Me"), ("Cy", "M", "ARS", "Me"), ("Di", "D", "ARS", "wire")]
+    players = [dict(zip(("name", "pos", "team", "owner"), p, strict=True)) for p in held]
+    assert tab._backs({"next": [game]}, {"players": players}) == {
+        "Me": [
+            {"name": "Bob", "against": "FUL", "home": True, "chance": 0.4},
+            {"name": "Ann", "against": "ARS", "home": False, "chance": 0.1},
+        ]
+    }
+    assert tab._backs({"next": [game]}, None) == {}
+
+
+def test_halves_with_nothing_to_tell_clubs_apart_are_not_alike():
+    assert pl._alike({"a": 1.0, "b": 2.0}, {"a": 3.0, "b": 5.0}, ["a", "b"]) == pytest.approx(1)
+    assert pl._alike({"a": 1.0, "b": 1.0}, {"a": 3.0, "b": 5.0}, ["a", "b"]) == 0.0

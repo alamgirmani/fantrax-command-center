@@ -212,7 +212,7 @@ def profile(df: pd.DataFrame, pos: Mapping[str, str]) -> tuple[list[Row], dict[s
 
 def living(df: pd.DataFrame, rules: Mapping[str, Any]) -> dict[str, Row]:
     """{pid: {steady, events}} for outfielders: points a game from what repeats (tackles, key passes, shots...), and
-    from the rest (goals, assists, clean sheets)."""
+    from the rest (goals, assists, clean sheets, goals conceded)."""
     own = df[df.pos != "G"].groupby("pid")[["fp", "played", *STAB]].sum()
     own = own[own.played > 0]
     pos = df.sort_values("gw").groupby("pid").pos.last().reindex(own.index)
@@ -300,12 +300,24 @@ def _described(
     """The measures, and every forecast with what the player lives off and is good and bad at."""
     listed, rated = profile(df, pos)
     lives = living(df, rules)
+    against = _against_position(rated, lives, pos)
     out = {}
     for p, r in told.items():
         mine = rated.get(p, {"scores": None, "places": None})
         good, bad = ((_stand_out(mine["scores"], sign) if mine["scores"] else []) for sign in (1, -1))
-        out[p] = {**r, **lives.get(p, {}), **mine, "good": good, "bad": bad, "pos": pos[p]}
+        out[p] = {**r, **lives.get(p, {}), **against.get(p, {}), **mine, "good": good, "bad": bad, "pos": pos[p]}
     return listed, out
+
+
+def _against_position(rated: Collection[str], lives: Mapping[str, Row], pos: Mapping[str, str]) -> dict[str, Row]:
+    """{pid: {steady_over, events_over, among}} for the players `rated`: how far what repeats and what does not lie over
+    the average at his own position, and how many are rated there."""
+    out: dict[str, Row] = {}
+    for p in sorted({pos[q] for q in rated}):
+        here = [q for q in rated if pos[q] == p]
+        usual = {k: float(np.mean([lives[q][k] for q in here])) for k in ("steady", "events")}
+        out |= {q: {**{f"{k}_over": lives[q][k] - usual[k] for k in usual}, "among": len(here)} for q in here}
+    return out
 
 
 def _named(st: Mapping[str, Any], p: str, r: Row, held: Mapping[str, str]) -> Row:

@@ -35,21 +35,24 @@ def shrink(matrix: np.ndarray, keep: float) -> np.ndarray:
     return level + keep * (matrix.mean(axis=1) - level)
 
 
-def _week_points(week: np.ndarray, pairs: Sequence[tuple[int, int]]) -> dict[str, np.ndarray]:
-    """League points every table gives in one gameweek for each simulated season: `week` is sims x managers."""
+def _week_points(week: np.ndarray, pairs: Sequence[tuple[int, int]], allplay: bool) -> dict[str, np.ndarray]:
+    """League points every table gives in one gameweek for each simulated season: `week` is sims x managers. The
+    all-play table, by far the slowest, only when asked for."""
     a, b = (np.array(side) for side in zip(*pairs, strict=True))
     h2h = np.zeros_like(week)
     h2h[:, a] = WIN_POINTS * (week[:, a] > week[:, b]) + DRAW_POINTS * (week[:, a] == week[:, b])
     h2h[:, b] = WIN_POINTS * (week[:, b] > week[:, a]) + DRAW_POINTS * (week[:, a] == week[:, b])
     mean, median = week.mean(axis=1, keepdims=True), np.median(week, axis=1, keepdims=True)
-    beat = (week[:, :, None] > week[:, None, :]).sum(axis=2)
-    drew = (week[:, :, None] == week[:, None, :]).sum(axis=2) - 1
-    return {
+    out = {
         "h2h": h2h,
         "mean": h2h + WIN_POINTS * (week > mean) + DRAW_POINTS * (week == mean),
         "median": h2h + WIN_POINTS * (week > median) + DRAW_POINTS * (week == median),
-        "allplay": WIN_POINTS * beat + DRAW_POINTS * drew,
     }
+    if allplay:
+        beat = (week[:, :, None] > week[:, None, :]).sum(axis=2)
+        drew = (week[:, :, None] == week[:, None, :]).sum(axis=2) - 1
+        out["allplay"] = WIN_POINTS * beat + DRAW_POINTS * drew
+    return out
 
 
 def _distribution(manager: Manager, now: float, totals: np.ndarray, ranks: np.ndarray, size: int) -> Row:
@@ -76,18 +79,23 @@ def _ranks(points: np.ndarray, scored: np.ndarray) -> np.ndarray:
 
 
 def simulate_rest(
-    level: np.ndarray, noise: np.ndarray, gws: Sequence[int], cycle: schedule.Cycle, managers: Sequence[Manager]
+    level: np.ndarray,
+    noise: np.ndarray,
+    gws: Sequence[int],
+    cycle: schedule.Cycle,
+    managers: Sequence[Manager],
+    allplay: bool = True,
 ) -> tuple[dict[str, np.ndarray], np.ndarray]:
     """League points each table adds over the remaining gameweeks, and the points scored, for every simulated season."""
     rng = np.random.default_rng(SEED)
     index = {m: i for i, m in enumerate(managers)}
-    totals = {t: np.zeros((SIMS, len(managers))) for t in (*luck_tables.TABLES, "allplay")}
+    totals = {t: np.zeros((SIMS, len(managers))) for t in (*luck_tables.TABLES, *(["allplay"] if allplay else []))}
     scored = np.zeros((SIMS, len(managers)))
     for gw in gws:
         week = level[None, :] + rng.choice(noise, size=(SIMS, len(managers)))
         scored += week
         pairs = [(index[a], index[b]) for a, b in schedule.pairings(cycle, gw)]
-        for table, pts in _week_points(week, pairs).items():
+        for table, pts in _week_points(week, pairs, allplay).items():
             totals[table] += pts
     return totals, scored
 

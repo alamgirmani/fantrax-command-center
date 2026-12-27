@@ -45,12 +45,12 @@ The average of the best three nobody owns at a position [36]. It is the bar for 
 | Word | Rule | Held |
 |---|---|---|
 | **Expect less** | Two of three signs agree [34h]: lucky (top fifth for goals and assists beyond his shots on target and key passes), 2+ points a game over his own level [34e], stats that say less than his points (bottom fifth) | Fell further short of the forecast than everybody else in 7 of 7 past weeks: 9.7 a game so far, 8.0 forecast, 7.4 given |
-| **Underrated** | Unluckiest fifth, beats a free player without the bad luck, and is free or cost $25 or less [34d] | They rose from 5.6 to 6.2 a game; the forecast expected 6.0 |
 | **Steady** | The fifth whose weeks vary least for the points they give | Weak: 64% stayed steadier than average, against 50% by chance |
 
 **His own level** is his average over the full seasons (12+ games) before this one, two at least [34f].
-**To confirm:** nothing on file finds players who will beat their forecast. "Underrated" says his points so far undersell him,
-not that the forecast does. A hot month is not a sign in either direction.
+**Tried and left out:** nothing on file finds players who will beat their forecast. "Underrated", the unluckiest fifth who were
+free or cost $25 or less, fell 0.3 points a game short of it over seven past weeks, while others with as good a forecast beat it by
+0.65; the label went on 2026-12-27. A hot month is not a sign in either direction.
 
 ## 3. The coming gameweek
 
@@ -61,14 +61,16 @@ not that the forecast does. A hot month is not a sign in either direction.
 
 ### Wire board
 **Rule:** each free player is added to your squad and the best eleven made again, for next week and for the rest of the season.
-"Pick up" gains in both, "One to keep" only later, "Next week only" only now. Ranked by whichever has picked better so far.
+"Pick up" gains in both, "One to keep" only later, "Next week only" only now.
+Whoever cannot be had before his lineup locks counts from the gameweek after, and only the season is told for him. Ranked by whichever has picked better so far.
 **Held:** the best three by the rest of the season gave 8.1 a week over the next four; the average free player gave 3.5.
 
 ### Win chance
 **Rule:** both best elevens are played out thousands of times, with a club's keeper and defenders sharing clean sheets. Only the
 share of the gap proven to be skill is kept (section 4), which is 0% now, so the odds sit near 50%.
 **Held:** no better than a coin flip over 60 games, slightly worse. Read it as "too close to call".
-**To confirm:** the opponent is assumed to field his best eleven. What he usually leaves on the bench is told beside it.
+**To confirm:** the opponent is assumed to field his best eleven. What he usually leaves on the bench is told beside it, and
+lowers or raises his projected score.
 
 ## 4. The league
 
@@ -82,7 +84,11 @@ calling everybody equal by 13.3 and 15.1, and taking the averages as they stood 
 ### Where each table finishes
 **Rule:** every manager's level is the league's plus the trusted share of his own gap; the remaining real fixtures are played
 2,000 times. Today everybody has the same level, so the forecast rests on points already won.
-**Held:** misses by 5.5 league points, no better than calling everybody equal.
+**Held:** this season it misses by 5.5 league points over the three tables, no better than calling everybody equal (5.2). In both
+finished seasons it did best of the four ways tested. In the real table alone, from GW16, it missed a manager's final points by
+5.5 in 2024-25 and 9.4 in 2025-26.
+**Tried and left out** (2026-12-27): last season's level, the last six weeks, the skill gap usual in other seasons and the squads'
+strength. None was better in all three seasons.
 **To confirm:** starting from last season's level was tried twice. It helped in one season and not the other, so it is out.
 
 ### Luck and fairer tables
@@ -92,6 +98,10 @@ a second game each week against the league's average score.
 ### Managers
 Long-run skill is points a week above the league over all seasons, pulled towards zero. "What stands out" lists only what passes
 a set bar [55 to 57]; with so many checks, one or two will still be luck.
+**For everybody:** a player picked up gives 1.8 points a week more than free agents like him, and a lineup swap gains 1.0. No
+manager is clearly better at either, so neither is told of one [57a].
+**Tried and left out** (2026-12-27): who is rising or fading. Of those in the two finished seasons, 3 of 7 went on in one and 5 of
+6 in the other.
 
 ## 5. The auction
 
@@ -190,9 +200,12 @@ Each squad's points a week are played out 2,000 times. It gives the range and th
 80% of last season's strength [62a]. The rest is played 10,000 times.
 **Held:** misses a club's points to come by 3.7; today's pace misses by 5.4. It forecasts single games better than counting how
 often home sides win.
+**Held, game by game,** over five past seasons (1,650 games): clean sheets were given 26% and 25% came; picks were given 53% and 52%
+were right; the likeliest score came 10% of the time. A draw was never the pick, though 24% of the games were drawn.
 
 ### What if
-The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing has not lasted.
+The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing in half of
+the weeks told little about the other half (0.22, averaged over a hundred ways to split them).
 
 ## What no model knows
 Injuries, transfers, bans, a new manager at a club, minutes played, and players' ages. What you know goes under `next_season` in

@@ -30,6 +30,7 @@ from kbp.records import Row, SeasonState
 PULL: Final = 0.25  # how far a club's attack or defence is thought to lie from the average, before any game
 HOME: Final = (0.25, 0.1)  # the home edge before any game, and how sure of it
 SIMS: Final = 10000
+SPLITS: Final = 100  # ways to halve the weeks that what repeats is averaged over
 SHARES: Final = (0.8, 0.5)  # how often a club's range, and the likely range inside it, should hold
 GOALS: Final = 1.4  # goals a side scores in a game, before any is played
 FIRST: Final = 5  # weeks of results before a forecast is worth testing
@@ -326,16 +327,26 @@ def _scores(values: Mapping[str, float], better: bool) -> dict[str, float]:
     return {c: (x - float(v.mean())) / spread * (1 if better else -1) for c, x in values.items()}
 
 
+def _alike(one: Mapping[str, float], two: Mapping[str, float], clubs: Sequence[str]) -> float:
+    """The correlation of two halves, 0 where either has nothing to tell the clubs apart."""
+    a, b = (np.array([half[c] for c in clubs]) for half in (one, two))
+    return float(np.corrcoef(a, b)[0, 1]) if a.std() and b.std() else 0.0
+
+
 def _profile(
     df: pd.DataFrame, games: Sequence[Row], clubs: Sequence[str]
 ) -> tuple[list[Row], dict[str, dict[str, float]]]:
-    """Each measure with how well its odd weeks tell its even ones, and {measure: {club: score}}."""
-    whole = measures(df, games, clubs)
-    halves = [measures(df, [g for g in games if g["gw"] % 2 == k], clubs) for k in (1, 0)]
+    """Each measure with how well half of the weeks tells the other half, on average over SPLITS ways to halve them (one
+    way alone can say almost anything), and {measure: {club: score}}."""
+    whole, weeks = measures(df, games, clubs), sorted({g["gw"] for g in games})
+    rng, halves = np.random.default_rng(1), []
+    for _ in range(SPLITS):
+        first = set(rng.permutation(weeks)[: len(weeks) // 2].tolist())
+        halves.append([measures(df, [g for g in games if (g["gw"] in first) is k], clubs) for k in (True, False)])
     listed, scores = [], {}
     for key, name, better in MEASURES:
-        one, two = (np.array([h[key][c] for c in whole[key]]) for h in halves)
-        listed.append({"key": key, "name": name, "repeats": float(np.corrcoef(one, two)[0, 1])})
+        alike = [_alike(one[key], two[key], clubs) for one, two in halves]
+        listed.append({"key": key, "name": name, "repeats": float(np.mean(alike))})
         scores[key] = _scores(whole[key], better)
     return listed, scores
 
@@ -346,13 +357,14 @@ def _off(chance: Sequence[float], how: int) -> float:
     return float(((np.cumsum(chance) - came) ** 2).sum() / 2)
 
 
-def _how(g: Row) -> int:
+def how(g: Row) -> int:
+    """How a game ended: 0 a home win, 1 a draw, 2 an away win."""
     return 0 if g["hg"] > g["ag"] else 1 if g["hg"] == g["ag"] else 2
 
 
 def _base(before: Sequence[Row]) -> np.ndarray:
     """How often home wins, draws and away wins have come so far, starting from ten games' worth of the usual."""
-    seen = np.bincount([_how(g) for g in before], minlength=3) + np.array([4.4, 2.4, 3.2])
+    seen = np.bincount([how(g) for g in before], minlength=3) + np.array([4.4, 2.4, 3.2])
     return seen / seen.sum()
 
 
@@ -384,9 +396,9 @@ def _week_test(games: Sequence[Row], clubs: Sequence[str], gw: int, start: Start
     before, week = [g for g in games if g["gw"] < gw], [g for g in games if g["gw"] == gw]
     base, rows = _base(before).tolist(), []
     for g, (h, a) in zip(week, expected(week, clubs, fit(before, clubs, start)[0]), strict=True):
-        said, how = chances(h, a), _how(g)
+        said, end = chances(h, a), how(g)
         rows.append(
-            {"ours": _off(said, how), "base": _off(base, how), "said": max(said), "right": int(np.argmax(said)) == how}
+            {"ours": _off(said, end), "base": _off(base, end), "said": max(said), "right": int(np.argmax(said)) == end}
         )
     return rows
 
@@ -414,7 +426,7 @@ def tested(games: Sequence[Row], clubs: Sequence[str], start: Start = LEVEL) -> 
     }
 
 
-def _called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
+def called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
     """Each game with the chance of every result, the likeliest one (`pick`: 0 home, 1 draw, 2 away), the likeliest
     score if that comes true, and the chance of each side keeping a clean sheet. The surest first."""
     out = []
@@ -438,8 +450,8 @@ def _called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray) -
 
 
 def _coming(week: Mapping[str, tuple[str, str]], clubs: Sequence[str], strengths: np.ndarray) -> list[Row]:
-    """The next round's games as `_called`."""
-    return _called(
+    """The next round's games as `called`."""
+    return called(
         [{"home": c, "away": opp, "neutral": False} for c, (opp, where) in week.items() if where == "H"],
         clubs,
         strengths,
@@ -453,8 +465,8 @@ def _last_round(games: Sequence[Row], clubs: Sequence[str], sims: int, start: St
     before, week = [g for g in games if g["gw"] < last], [g for g in games if g["gw"] == last]
     came = {(g["home"], g["away"]): g for g in week}
     rows = [
-        {**r, "hg": g["hg"], "ag": g["ag"], "right": _how(g) == r["pick"]}
-        for r in _called(week, clubs, fit(before, clubs, start)[0])
+        {**r, "hg": g["hg"], "ag": g["ag"], "right": how(g) == r["pick"]}
+        for r in called(week, clubs, fit(before, clubs, start)[0])
         for g in [came[r["home"], r["away"]]]
     ]
     return {

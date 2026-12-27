@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from kbp import gameweek
+from kbp.analytics import links
 from kbp.analytics.edge_core import player_week_table
 from kbp.domain import rules
 from kbp.records import ClaimPair, Pid, Row, SeasonState
@@ -127,6 +128,7 @@ def _alpha_summary(out: Sequence[Row]) -> Row:
         "alpha": float(np.mean(allv)),
         "lo": lo,
         "hi": hi,
+        "apart": links.apart(by.values()),
         "paid": float(np.mean([r["alpha"] for r in out if r["pool"] == "paid_bid"] or [np.nan])),
         "free": float(np.mean([r["alpha"] for r in out if r["pool"] == "free_pickup"] or [np.nan])),
     }

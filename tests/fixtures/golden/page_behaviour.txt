@@ -1,5 +1,6 @@
 Managers · measured from every game, draft, claim and lineup through GW16
 The ten managers, side by side
+Over 3 seasons you are 4.2 points a week below the league. This season the fixtures have cost you 2.4 wins. You have made 28 moves and paid for 43% of them.
 Four kinds of manager
 Grouped by how often they move and how many of those moves they pay for this season, split at the league’s middle (26 moves, 53% paid). It shows who you will bid against on the wire, and who leaves it to you. With two or three managers in a group, the averages are a description, not proof that one way is better.
 Moves made, and how many were paid for
@@ -35,17 +36,18 @@ Feviquick 11-6.3
 ... 5 more rows
 | Red Pichu1117 | 9-0-7 | 89.5 | 7.5 | -4.1
 Expected wins: against an average opponent every week. What the fixture list gave or took over the seasons is in League Tables. Long-run skill: points a week above the league over 3 seasons, pulled toward zero for luck.
-What stands out so far. Each line cleared a set bar, but with this many checks a few will still be luck, most likely the fixture and form lines.
+What stands out so far. Each line cleared a set bar, but with this many checks a few will still be luck, most likely the fixture lines.
 Building Contrect: nothing yet
-Grey Wardens: [good] strong record over the seasons (+5.5 a week); [good] rising: +13.0 a week in the second half of the weeks played; [good] lineup swaps pay (+1.9 each); [good] pickups beat similar free agents (+1.8 a week)
+Grey Wardens: [good] strong record over the seasons (+5.5 a week)
 Goal Digger's XI: nothing yet
-Masters xi: [good] strong record over the seasons (+4.2 a week); [good] pickups beat similar free agents (+1.4 a week)
-TrustTheProcessFC: [good] rising: +16.5 a week in the second half of the weeks played; [good] pickups beat similar free agents (+2.3 a week)
-Pontifex ⚜️: [good] strong record over the seasons (+5.6 a week); [bad] fading: -21.6 a week in the second half of the weeks played
-Feviquick 11: [bad] weak record over the seasons (-6.3 a week); [good] pickups beat similar free agents (+3.0 a week)
+Masters xi: [good] strong record over the seasons (+4.2 a week)
+TrustTheProcessFC: nothing yet
+Pontifex ⚜️: [good] strong record over the seasons (+5.6 a week)
+Feviquick 11: [bad] weak record over the seasons (-6.3 a week)
 Sutta_Vada_London: [good] kind fixtures (+2.1 wins)
-Emperors United: [bad] cruel fixtures (-2.4 wins); [bad] weak record over the seasons (-4.2 a week); [good] lineup swaps pay (+3.1 each); [good] pickups beat similar free agents (+2.2 a week)
+Emperors United: [bad] cruel fixtures (-2.4 wins); [bad] weak record over the seasons (-4.2 a week)
 Red Pichu1117: [bad] weak record over the seasons (-4.1 a week); [good] leaves little on the bench (12.3 a week)
+What goes for everybody: a player picked up gives +1.8 a week over free agents like him, and a lineup swap gains +1.0. No manager is clearly better at either.
 Points from it counts drafted players still on the roster. Not drafted: points a week from players the manager did not draft.
 | Manager | Auction spend | Points from it | Not drafted
 | Building Contrect | $885 | 1,134 | 33.5
@@ -57,12 +59,12 @@ Points from it counts drafted players still on the roster. Not drafted: points a
 Who buys what, over every draft
 How many of each manager's buys landed in each colour at the price paid, and the points a week their whole drafted squad gave in an average year.
 | Manager | Points a week,
-whole squad | Small doubt | Unknown | Right price | At your risk | Steal | Warning
-| nasheelimuniya 1 draft | 108.7 | 2 | 1 | 6 | 1 | 7 | 1
-| Pontifex ⚜️ | 104.7 | 4 | 3 | 10 | 4 | 27 | 6
-| Sutta_Vada_London | 101.0 | 7 | 3 | 10 | 4 | 20 | 3
+whole squad | Steal | Right price | Small doubt | Warning | At your risk | Unknown
+| nasheelimuniya 1 draft | 108.7 | 7 | 6 | 2 | 1 | 1 | 1
+| Pontifex ⚜️ | 104.7 | 27 | 10 | 4 | 6 | 4 | 3
+| Sutta_Vada_London | 101.0 | 20 | 10 | 7 | 3 | 4 | 3
 ... 7 more rows
-| Emperors United | 77.7 | 8 | 3 | 13 | 4 | 20 | 6
+| Emperors United | 77.7 | 20 | 13 | 8 | 6 | 4 | 3
 The draft is only the start
 Each manager's best drafted eleven, the points a week they went on to average, and the difference: what waivers, trades and lineups added. The drafted eleven explains 17% of the differences between managers.
 | Manager | 2026-27 (so far)
@@ -72,8 +74,8 @@ drafted | Average | Added
 | Building Contrect | 86.2 | 102.6 | +16.4 | 75.9 | 92.5 | +16.6 | — | — | —
 ... 9 more rows
 | TrustTheProcessFC | 87.5 | 94.9 | +7.3 | 73.8 | 88.0 | +14.3 | 67.9 | 90.2 | +22.2
-239 claims that dropped someone: the player added scored 5.1 a week over the next four weeks (blank weeks included), the player dropped 4.0; 57% of moves gained. Net per move is points a week gained.
-78 claims came after a hot fortnight (10+ points per appearance in the two weeks before). Those players averaged 14.2 per appearance before the claim and 6.4 after it, close to their earlier-season 4.6: a hot fortnight mostly does not carry over. Chase index: across all of a manager's scored claims (215 league-wide), the average drop in points per appearance from the fortnight before to the weeks after. High means they buy peaks, so sell to them after a spike; below zero means they buy before the rise.
+239 claims that dropped someone: the player added scored 5.1 a week over the next four weeks (blank weeks included), the player dropped 4.0; 57% of moves gained. These scored moves need somebody dropped and weeks after them, so they are fewer than the moves in the chart above. Net per move is points a week gained.
+78 claims came after a hot fortnight (10+ points per appearance in the two weeks before). Those players averaged 14.2 per appearance before the claim, 6.4 after it and 4.6 earlier in the season: 19% of the jump lasted, so a hot fortnight mostly does not carry over. Chase index: across all of a manager's scored claims (215 league-wide), the average drop in points per appearance from the fortnight before to the weeks after. High means they buy peaks, so sell to them after a spike; below zero means they buy before the rise.
 33 paid claims beat at least one losing bid. The winner paid a median $10 over the best losing bid, $577 in all: 41% of what those claims cost. That is money a sealed bid leaves on the table; bidding the second price plus a few dollars would have won most of them. Losing bid / winner: the median share of the winning bid a manager's losing bids reached (low means they bid timidly when it was contested).
 Points a week gained per move (the player added, less the one dropped)
 Goal Digger's XI+2.2
@@ -86,14 +88,14 @@ Grey Wardens+1.2
 Building Contrect+1.2
 TrustTheProcessFC+0.2
 Red Pichu1117-1.4
-| Manager | Moves | Net per
+| Manager | Scored
+moves | Net per
 move | Moves
 that gained | Chase
 index | Vs similar
-free agents | Contested
-... 14 more rows
+... 15 more rows
 | Red Pichu1117 | 14 | [bad] -1.4 | 36% | +4.3 | +0.4 | 1 | $20 | 5 | 60% | TrustTheProcessFC, 2 of 5 | $31
-* fewer than 3 moves.
+* fewer than 3 scored moves.
 Latest hot claims: Dario Osorio (Grey Wardens, GW15, $0: 10.5 → 22.8); Ben White (Feviquick 11, GW15, $0: 13.0 → 10.6); Kevin (Emperors United, GW15, $0: 13.0 → 0.8); Harry Maguire (Goal Digger's XI, GW15, $0: 10.8 → 8.8); Stephen Mfuni (Emperors United, GW15, $1: 11.8 → 2.8); Moises Caicedo (Emperors United, GW15, $1: 16.5 → 4.8); Trai Hume (TrustTheProcessFC, GW15, $19: 21.0 → 21.4); Costinha (TrustTheProcessFC, GW15, $18: 16.5 → 2.1).
 Left on bench: points a week the best lineup would have added, in hindsight; nobody gets this to zero. Per swap: points gained by a lineup change when both players played. Autosubs: points a week the bench gave when a starter did not play (league average 2.8); no cover is absent starters nobody could replace. D/M slots: points lost by starting a D/M player at M, where he earns no defender’s points. Managers have had only a few autosubs, so read those as what happened, not as skill.
 Points a week left on the bench (less is better)
@@ -114,7 +116,9 @@ points lost | Keeper and defenders
 of one club, GW16
 ... 9 more rows
 | Red Pichu1117 | 12.3 | +2.0 | 4 | 3.0 | 2 | 0.0 | —
-At the auction
+What comes back every season: clubs they buy from. What does not, or not clearly: money by position, money on their 3 dearest, players for $2 or less, keeping the players they bought, share of claims that are paid bids, big bids, number of claims.
+A habit comes back when managers were alike in it from every season to the next, and luck would make them so less than 5% of the time. With ten managers and few seasons, take it as a lean.
+At the auction: habit by habit, and what each manager did
 What comes back from one auction to the next, in all 3 of them. 1 is every manager doing the same again, 0 no link, below 0 the opposite of last time. In grey, how often managers matched up at random look as alike or as unlike: under about 5% is worth knowing. With so few auctions these are leans, not laws.
 | Habit | 2024-25 → 2025-26 | 2025-26 → 2026-27 | 2024-25 → 2026-27
 | Clubs they buy from | 0.25 1% | 0.17 2% | 0.15 10%
@@ -139,8 +143,8 @@ The auction is the start, not the end. How many of the players each manager boug
 later 2024-25 | Stayed, let go,
 ... 14 more rows
 | Feviquick 11 | 5 of 18 27% of the money | 2 of 13 6% of the money | 6 of 18 43% of the money | 5.7 · 4.0 · 6.3 | 5.0 · 4.4 · 6.3 | 8.8 · 4.1 · 7.4 | 31 | 52 | 26
-The league kept 85 of 180 in 2024-25, 53 of 155 in 2025-26, 84 of 180 in 2026-27. A habit? The same managers keep their players from one season to the next: 0.51 from 2024-25 to 2025-26, 0.76 from 2025-26 to 2026-27 (1 is the same order, 0 no link). Does it pay? Set against the team's average score: -0.09 in 2024-25, -0.14 in 2025-26, -0.63 in 2026-27. Below 0, those who kept more scored less.
-On waivers
+The league kept 85 of 180 in 2024-25, 53 of 155 in 2025-26, 84 of 180 in 2026-27. A habit? How alike managers were in it from one season to the next: 0.51 from 2024-25 to 2025-26, 0.76 from 2025-26 to 2026-27 (1 is the same order, 0 no link). Does it pay? Set against the team's average score: -0.09 in 2024-25, -0.14 in 2025-26, -0.63 in 2026-27. No clear link so far.
+On waivers: bids and claims, season by season
 Each season's claims through GW16, so the seasons compare like for like. Stability is the rank correlation across managers from one season to the next (1 = the same order every year, 0 = no carry-over; with ten managers anything under about 0.6 could be chance). A stable habit is one you can plan around; an unstable one is noise. Early money: the share of last season's whole waiver spend gone by GW5.
 | Habit | 2024-25 → 2025-26 | 2025-26 → 2026-27
 | Share of claims that were paid bids | 0.69 (n 8) | 0.33 (n 10)

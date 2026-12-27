@@ -1,11 +1,12 @@
 """Free players for the weeks after the next one, and the replay of the two rankings (kbp.analytics.pickups)."""
 
 import copy
+from datetime import date, datetime
 from types import SimpleNamespace
 
 import pytest
 
-from kbp.analytics import form_model, pickups
+from kbp.analytics import before_lock, form_model, pickups
 from kbp.analytics.form_data import weekly_rows
 from kbp.analytics.matchup_backtest import as_of
 from kbp.analytics.player_rates import Weeks
@@ -115,7 +116,10 @@ def _league(*free):
 
 def _seen_by_me(board):
     """The board with one manager in the league, "Me"."""
-    tables = {pos: [{**r, "lift": {"Me": 1.0}} for r in rows] for pos, rows in board["tables"].items()}
+    tables = {
+        pos: [{**r, "lift": {"Me": 1.0}, "lift_later": {"Me": 1.0}} for r in rows]
+        for pos, rows in board["tables"].items()
+    }
     return {**board, "tables": tables}
 
 
@@ -135,6 +139,31 @@ def test_the_pick_says_whom_to_drop_what_it_gains_and_by_when():
     assert pickups.picks(d["me"], d, later, "next")[0]["name"] == "both"
 
 
+def test_who_comes_after_the_lock_counts_from_the_week_after():
+    """Two defenders on waivers, clearing on Tuesday: one plays on Sunday, the other on Tuesday night."""
+    d = _league(_p("late", "D", 8.0, "WW"), _p("intime", "D", 7.5, "WW"), _p("only", "M", 9.0, "WW"))
+    later = {**{r["pid"]: r["exp"] for r in d["me"]}, "late": 8.0, "intime": 7.0, "only": 1.0}
+    sunday, tuesday = (datetime(2026, 12, n, 20, 0, tzinfo=before_lock.LEAGUE_TZ) for n in (27, 29))
+    got = pickups.picks(d["me"], d, later, "later", {"late": sunday, "intime": tuesday, "only": sunday})
+    assert [(p["name"], p["verdict"]) for p in got] == [("late", "pick up"), ("intime", "pick up")]
+    assert got[0]["gain"] == {"next": None, "later": 2} and got[1]["gain"] == {"next": 1.5, "later": 1}
+    assert pickups._way(_p("free", "M", 9.0, "FA"), date(2026, 12, 26), sunday)["how"] == "free"  # until he locks
+
+
+def test_the_card_tells_from_when_he_counts(board_data):
+    pf, b = board_data["player_forecast"], board_data["wire_board"]
+    one = b["tables"]["D"][0]
+    pick = {
+        **{k: one[k] for k in ("pid", "name", "pos", "team")}, "how": "waivers", "by": "2026-12-29T18:30:00+01:00",
+        "verdict": "pick up", "gain": {"next": None, "later": 1.0}, "expected": 6.0, "later": 6.9, "drop": None,
+    }  # fmt: skip
+    tables = {pos: [{**r, "in_time": False} for r in rows] for pos, rows in b["tables"].items()}
+    b = _seen_by_me({**b, "tables": tables, "picks": {"Me": [pick]}})
+    html = flowing(ENV.get_template("wire_board.html.j2").render(board=b, pf=pf))
+    assert f"too late for {b['lineup_gw']}, he counts from {b['after_gw']}" in html and "too late</span>" in html
+    assert f"points in {b['lineup_gw']}" not in html.split("How the pick is")[0]
+
+
 def test_nobody_is_recommended_who_would_not_help(board_data):
     d = _league(_p("no", "D", 5.0, "FA"))
     assert pickups.picks(d["me"], d, {r["pid"]: r["exp"] for r in d["rows"].values()}, "later") == []
@@ -152,7 +181,7 @@ def test_the_card_opens_with_the_pick_and_his_labels(board_data):
         "name": one["name"],
         "pos": "D",
         "team": "X",
-        "pool": "WW",
+        "how": "waivers",
         "by": "2026-12-29T18:30:00+01:00",
         "verdict": "pick up",
         "gain": {"next": 0.6, "later": 1.0},

@@ -86,6 +86,12 @@ def test_the_profile_finds_who_leads_and_what_repeats():
         2 * df[df.pid == "p04"].KP.mean(), abs=0.01
     )  # no shots, so key passes only
     assert pf.profile(df[df.gw < 3], pos) == ([], {})
+    against = pf._against_position(rated, lives, pos)
+    for p in "DMF":  # each position is set against its own average, whatever the others give
+        here = [q for q in rated if pos[q] == p]
+        assert {against[q]["among"] for q in here} == {len(here)}
+        assert sum(against[q]["steady_over"] for q in here) == pytest.approx(0, abs=1e-9)
+        assert sum(against[q]["events_over"] for q in here) == pytest.approx(0, abs=1e-9)
 
 
 def test_squads_and_stand_ins_come_from_who_holds_whom():

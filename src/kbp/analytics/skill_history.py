@@ -18,6 +18,7 @@ from kbp.records import GwLabel, Matchup, Row
 type Weeks = Mapping[GwLabel, Sequence[Matchup]]
 
 MIN_COMMON: Final = 3  # teams two seasons must share before their averages are compared
+TELLS: Final = ((0.6, "fairly well"), (0.4, "partly"))  # the correlation from which one season tells the next so well
 
 
 def _upto(matchups_by_gw: Weeks, t: int) -> dict[GwLabel, Sequence[Matchup]]:
@@ -46,8 +47,13 @@ def summary(matchups_by_gw: Weeks) -> Row | None:
     return {**m, "luck_sd": round(m["noise_sd"] / math.sqrt(m["weeks"]), 2), "path": path(matchups_by_gw)}
 
 
+def _tells(r: float) -> str:
+    """How well one season's order tells the next, in words, by their correlation."""
+    return next((word for least, word in TELLS if r >= least), "barely")
+
+
 def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
-    """[{from, to, teams, r}]: the correlation of team averages between each season and the next, for every
+    """[{from, to, teams, r, tells}]: the correlation of team averages between each season and the next, for every
     manager in both (a renamed team is the same manager: `averages` are keyed by the current name)."""
     names = list(averages)
     out = []
@@ -55,7 +61,7 @@ def carry_over(averages: Mapping[str, Mapping[str, float]]) -> list[Row]:
         common = sorted(set(averages[a]) & set(averages[b]))
         if len(common) >= MIN_COMMON:
             r = np.corrcoef([averages[a][m] for m in common], [averages[b][m] for m in common])[0, 1]
-            out.append({"from": a, "to": b, "teams": len(common), "r": round(float(r), 2)})
+            out.append({"from": a, "to": b, "teams": len(common), "r": round(float(r), 2), "tells": _tells(float(r))})
     return out
 
 

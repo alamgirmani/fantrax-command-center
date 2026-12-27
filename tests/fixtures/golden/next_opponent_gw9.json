@@ -1,4 +1,5 @@
 {
+  "asof": "2026-11-03",
   "behaviour": {
     "league": {
       "median_bench_flags": 21.0,
@@ -13,12 +14,6 @@
       "paid": 8,
       "paid_average": 14.8,
       "paid_max": 41.0,
-      "repeat_benched": [
-        "Benjamin Sesko",
-        "Justin Kluivert",
-        "Micky van de Ven",
-        "Phil Foden"
-      ],
       "trades": 0
     },
     "opponent": {
@@ -30,14 +25,6 @@
       "paid": 9,
       "paid_average": 2.0,
       "paid_max": 4.0,
-      "repeat_benched": [
-        "Victor Munoz",
-        "Malick Yalcouye",
-        "Anthony Elanga",
-        "Bernd Leno",
-        "Jeremy Jacquet",
-        "Anan Khalaili"
-      ],
       "trades": 0
     }
   },
@@ -88,6 +75,7 @@
       "04abb"
     ]
   },
+  "locked": "2026-11-03",
   "me": {
     "manager": "Emperors United",
     "owned": 18,
@@ -103,7 +91,6 @@
         },
         "fpg": 4.555555555555555,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 6.166666666666667,
         "mean": 6.7814009661835755,
@@ -129,7 +116,6 @@
         },
         "fpg": 8.972222222222221,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 5.416666666666667,
         "mean": 8.43,
@@ -155,7 +141,6 @@
         },
         "fpg": 9.583333333333334,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 8.833333333333334,
         "mean": 7.13,
@@ -181,7 +166,6 @@
         },
         "fpg": 15.0,
         "gp": 5,
-        "hot": false,
         "in_xi": true,
         "last3": 15.166666666666666,
         "mean": 11.21,
@@ -208,7 +192,6 @@
         },
         "fpg": 10.833333333333334,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 6.5,
         "mean": 9.22,
@@ -234,7 +217,6 @@
         },
         "fpg": 8.5,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": -0.16666666666666666,
         "mean": 7.84,
@@ -261,7 +243,6 @@
         },
         "fpg": 6.6875,
         "gp": 8,
-        "hot": false,
         "in_xi": true,
         "last3": 5.333333333333333,
         "mean": 8.01,
@@ -287,7 +268,6 @@
         },
         "fpg": 12.214285714285714,
         "gp": 7,
-        "hot": false,
         "in_xi": true,
         "last3": 6.75,
         "mean": 9.38,
@@ -314,7 +294,6 @@
         },
         "fpg": 6.5,
         "gp": 7,
-        "hot": false,
         "in_xi": true,
         "last3": 7.333333333333333,
         "mean": 7.29,
@@ -340,7 +319,6 @@
         },
         "fpg": 8.071428571428571,
         "gp": 7,
-        "hot": false,
         "in_xi": true,
         "last3": 8.0,
         "mean": 6.29,
@@ -367,7 +345,6 @@
         },
         "fpg": 7.111111111111111,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 5.5,
         "mean": 6.4,
@@ -393,7 +370,6 @@
         },
         "fpg": 5.944444444444445,
         "gp": 9,
-        "hot": false,
         "in_xi": false,
         "last3": 9.916666666666666,
         "mean": 5.48,
@@ -419,7 +395,6 @@
         },
         "fpg": 6.71875,
         "gp": 8,
-        "hot": false,
         "in_xi": false,
         "last3": 10.0,
         "mean": 5.56,
@@ -445,7 +420,6 @@
         },
         "fpg": 4.892857142857143,
         "gp": 7,
-        "hot": false,
         "in_xi": false,
         "last3": 5.625,
         "mean": 4.07,
@@ -471,7 +445,6 @@
         },
         "fpg": 10.0,
         "gp": 4,
-        "hot": false,
         "in_xi": false,
         "last3": 3.8333333333333335,
         "mean": 6.89,
@@ -497,7 +470,6 @@
         },
         "fpg": 6.0,
         "gp": 5,
-        "hot": false,
         "in_xi": false,
         "last3": 3.3333333333333335,
         "mean": 5.79,
@@ -523,7 +495,6 @@
         },
         "fpg": 8.357142857142858,
         "gp": 7,
-        "hot": false,
         "in_xi": false,
         "last3": 4.0,
         "mean": 6.07,
@@ -549,7 +520,6 @@
         },
         "fpg": 3.5,
         "gp": 4,
-        "hot": false,
         "in_xi": false,
         "last3": null,
         "mean": 5.68,
@@ -693,7 +663,6 @@
         },
         "fpg": 6.055555555555555,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 7.916666666666667,
         "mean": 6.7814009661835755,
@@ -719,7 +688,6 @@
         },
         "fpg": 17.083333333333332,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 16.0,
         "mean": 10.91,
@@ -745,7 +713,6 @@
         },
         "fpg": 8.527777777777779,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 9.083333333333334,
         "mean": 7.76,
@@ -771,7 +738,6 @@
         },
         "fpg": 6.833333333333333,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 5.5,
         "mean": 6.58,
@@ -797,7 +763,6 @@
         },
         "fpg": 6.805555555555555,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 4.5,
         "mean": 6.56,
@@ -823,7 +788,6 @@
         },
         "fpg": 7.357142857142857,
         "gp": 7,
-        "hot": false,
         "in_xi": true,
         "last3": 3.875,
         "mean": 8.14,
@@ -849,7 +813,6 @@
         },
         "fpg": 10.11111111111111,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 12.833333333333334,
         "mean": 8.9,
@@ -875,7 +838,6 @@
         },
         "fpg": 8.357142857142858,
         "gp": 7,
-        "hot": false,
         "in_xi": true,
         "last3": 1.75,
         "mean": 8.93,
@@ -901,7 +863,6 @@
         },
         "fpg": 6.166666666666667,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 2.3333333333333335,
         "mean": 6.14,
@@ -927,7 +888,6 @@
         },
         "fpg": 5.666666666666667,
         "gp": 9,
-        "hot": false,
         "in_xi": true,
         "last3": 6.666666666666667,
         "mean": 5.48,
@@ -953,7 +913,6 @@
         },
         "fpg": 7.083333333333333,
         "gp": 6,
-        "hot": false,
         "in_xi": true,
         "last3": 6.333333333333333,
         "mean": 6.21,
@@ -980,7 +939,6 @@
         },
         "fpg": 5.166666666666667,
         "gp": 3,
-        "hot": false,
         "in_xi": false,
         "last3": 5.166666666666667,
         "mean": 6.7814009661835755,
@@ -1006,7 +964,6 @@
         },
         "fpg": 9.4375,
         "gp": 8,
-        "hot": true,
         "in_xi": false,
         "last3": 15.5,
         "mean": 5.99,
@@ -1032,7 +989,6 @@
         },
         "fpg": 9.75,
         "gp": 6,
-        "hot": true,
         "in_xi": false,
         "last3": 15.25,
         "mean": 5.73,
@@ -1058,7 +1014,6 @@
         },
         "fpg": 5.333333333333333,
         "gp": 9,
-        "hot": false,
         "in_xi": false,
         "last3": 3.1666666666666665,
         "mean": 4.87,
@@ -1084,7 +1039,6 @@
         },
         "fpg": 7.0,
         "gp": 8,
-        "hot": false,
         "in_xi": false,
         "last3": 9.5,
         "mean": 6.69,
@@ -1111,7 +1065,6 @@
         },
         "fpg": 4.25,
         "gp": 8,
-        "hot": false,
         "in_xi": false,
         "last3": 1.8333333333333333,
         "mean": 3.56,
@@ -1137,7 +1090,6 @@
         },
         "fpg": 7.6,
         "gp": 5,
-        "hot": false,
         "in_xi": false,
         "last3": 2.0,
         "mean": 4.6,
@@ -1235,27 +1187,11 @@
       "total": 70.3
     }
   },
-  "reads": [
-    {
-      "kind": "bench_blind",
-      "names": [
-        "Victor Munoz",
-        "Malick Yalcouye",
-        "Anthony Elanga",
-        "Bernd Leno",
-        "Jeremy Jacquet",
-        "Anan Khalaili"
-      ]
-    },
-    {
-      "kind": "concentration",
-      "names": [
-        "Maxim De Cuyper",
-        "Florian Wirtz"
-      ],
-      "share": 0.263
-    }
-  ],
-  "rosters_file": "rosters_gw10_2026-11-03.json",
-  "wire_file": "wire_status_2026-11-03.json"
+  "rides_on": {
+    "names": [
+      "Maxim De Cuyper",
+      "Florian Wirtz"
+    ],
+    "share": 0.263
+  }
 }

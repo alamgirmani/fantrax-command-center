@@ -32,13 +32,12 @@ from kbp.records import Row, SeasonState
 def _dna_view(dna: Sequence[Row]) -> Row:
     label = {"repeats": "repeats", "partly": "partly repeats", "noise": "mostly luck"}
     rows = [{**d, "name": CAT_NAMES.get(d["cat"], d["cat"]), "read": label[d["verdict"]]} for d in dna]
-    by_cat = {d["cat"]: d for d in dna}
+    earned = [d for d in dna if not d["costs"]]  # what takes points away is no part of the points a player makes
+    total = sum(d["share"] for d in earned) or 1.0
     return {
         "rows": rows,
-        "luck_share": sum(d["share"] for d in dna if d["verdict"] == "noise"),
-        "repeat_share": sum(d["share"] for d in dna if d["verdict"] == "repeats"),
-        "goals_r": by_cat["G"]["r"] if "G" in by_cat else None,
-        "yellow_r": by_cat["YC"]["r"] if "YC" in by_cat else None,
+        "luck_share": sum(d["share"] for d in earned if d["verdict"] == "noise") / total,
+        "repeat_share": sum(d["share"] for d in earned if d["verdict"] == "repeats") / total,
     }
 
 

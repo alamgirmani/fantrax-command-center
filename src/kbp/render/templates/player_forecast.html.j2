@@ -42,37 +42,31 @@
     number {{ loop.index }} of {{ place | length }}.{% if weak %} A free player would more likely than not outscore
     {% for r in weak %}{{ r.name }} ({{ r.worse | pct0 }}){{ " and " if loop.revindex == 2 else (", " if not
     loop.last) }}{% endfor %} over the rest of the season.{% endif %}</span>{% endfor %}</p>
-  <p class="card-sub">Points still to come are a player&rsquo;s <b>rate</b> (this season, a little of the last two,
-    and his position&rsquo;s average while games are few) times the share of the {{ pf.left }} gameweeks left he should
-    <b>play</b> (mostly his recent weeks). Each season is played out {{ "{:,}".format(pf.sims) }} times for the ranges,
-    which are then stretched or tightened to what past forecasts of players like him needed. It cannot see injury news,
-    transfers or a new manager: check those before you act on it.</p>
-{% set free = pf.players | selectattr("owner", "equalto", "wire") | list %}
-{% set bargains = free | having("labels", "underrated") %}
 {% set q = pf.outlook_tested %}
-  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">{% if bargains %}Free and <b>underrated</b>:
-    {{ people(bargains) }}.{% endif %}
-    {% for m in place %}{% set mine = pf.players | selectattr("owner", "equalto", m) | list %}{% set less, calm =
-    mine | having("labels", "less"), mine | having("labels", "steady") %}{% if less or calm %}<span
+  <p style="font-size:14px;line-height:1.5;margin:4px 0 10px;">{% for m in place %}{% set mine = pf.players |
+    selectattr("owner", "equalto", m) | list %}{% set less, calm = mine | having("labels", "less"),
+    mine | having("labels", "steady") %}{% if less or calm %}<span
     data-for="{{ m }}" hidden>{% if less %} On your team <b>expect less</b> from {% for r in less %}<b>{{ r.name }}</b>
     ({{ r.why | join(", ") }}){{ "; " if not loop.last }}{% endfor %}: a good time to trade.{% endif %}{% if
     calm %} Your <b>steady</b> ones: {{ people(calm) }}.{% endif %}</span>{% endif %}
-    {% endfor %}</p>
-  <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">What the labels
-    mean, and how they have held</summary>
+    {% endfor %} The forecast cannot see injury news, transfers or a new manager: check those before you act on it.</p>
+  <details style="margin:0 0 10px;font-size:13px;"><summary style="cursor:pointer;font-weight:700;">How the forecast is
+    made, what the labels mean, and how they have held</summary>
+  <p class="card-sub">Points still to come are a player&rsquo;s <b>rate</b> (this season, a little of the last two,
+    and his position&rsquo;s average while games are few) times the share of the {{ pf.left }} gameweeks left he should
+    <b>play</b> (mostly his recent weeks). Each season is played out {{ "{:,}".format(pf.sims) }} times for the ranges,
+    which are then stretched or tightened to what past forecasts of players like him needed.</p>
   <p class="card-sub">{% for k, l in pf.labels.items() %}<span class="player-label label-{{ k }}">{{ l.name }}</span>
     {{ l.says }}{{ "." if loop.last else "; " }}{% endfor %} The three signs: his goals and assists went beyond what
     his shots on target and key passes usually bring (the luckiest fifth); he is 2 points a game or more over what he
     gave in his full seasons before; and his stats, category by category, say fewer points than he has (the fifth
     furthest under). One sign alone is weak. A hot month is no sign at all: it does not last, and the forecast knows.
-    Steady goes to a fifth at most, and like Underrated only to somebody who gives more than a free player. Cheap is
-    ${{ pf.cheap }} or less at the auction.</p>
+    Steady goes to a fifth at most, and only to somebody who gives at least what a free player does.</p>
 {% if q %}
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>As he stood after each of {{ q.weeks }} past
     weeks</th><th class="num">Players<br>a week</th><th class="num">Points a<br>game then</th>
     <th class="num">The forecast<br>said</th><th class="num">He then<br>gave</th></tr></thead><tbody>
-{% for key, name in [("less", "Expect less"), ("unlucky", "The unluckiest fifth, where Underrated comes from"),
-  ("rest", "Everybody else")] %}{% set r = q.words[key] %}
+{% for key, name in [("less", "Expect less"), ("rest", "Everybody else")] %}{% set r = q.words[key] %}
 <tr><td>{{ name }}</td><td class="num">{{ r.n | fmt0 }}</td><td class="num">{{ r.now | f1 }}</td>
   <td class="num">{{ r.forecast | f1 }}</td><td class="num"><b>{{ r.after | f1 }}</b></td></tr>
 {% endfor %}
@@ -133,29 +127,31 @@
 {% if pf.players | selectattr("scores") | list %}
 <div class="card">
   <h2>What each player lives off, and where he struggles</h2>
-  <p class="card-sub">Points from tackles, key passes, shots and the like come back week after week; goals, assists and
-    clean sheets come and go. A player far to the right earns his points steadily. One who sits high but to the left
-    lives on moments, and may cool.</p>
+  <p class="card-sub">Points from tackles, key passes, shots and the like repeat more from week to week than those from
+    goals, assists and clean sheets, less what goals conceded cost. Each player is set against the average at his own
+    position, which is where the dashed lines cross: to the right he does more than his position usually does, above it
+    he has had more from the moments.</p>
 {% set rated = pf.players | selectattr("scores") | list %}
   {{ choose("to see your outfield players drawn") }}
 {% for m in place %}
-  <div data-for="{{ m }}" hidden>{{ scatter(rated | selectattr("owner", "equalto", m) | list, "name", "steady",
-    "events", "steady points a game", "points a game from goals, assists and clean sheets", "Your outfield players",
-    middle=((rated | map(attribute="steady") | sum) / (rated | length),
-    (rated | map(attribute="events") | sum) / (rated | length)),
+  <div data-for="{{ m }}" hidden>{{ scatter(rated | selectattr("owner", "equalto", m) | list, "name", "steady_over",
+    "events_over", "points a game from what he does, against his position",
+    "points a game from moments, against his position", "Your outfield players", middle=(0, 0),
     corners=["Lives on moments", "Does both", "Gives little", "Steady worker"]) }}</div>
 {% endfor %}
-  <p class="card-sub">The dashed lines are the average of the players listed. In the table each number is a
-    player&rsquo;s place at his own position, 1 the best, blue where he is well above it and red where he is well below.
+  <p class="card-sub">In the table each number is a player&rsquo;s place among the players ranked at his own
+    position, 1 the best, blue where he is well above it and red where he is well below.
     Under each heading is how well his odd weeks tell his even weeks (1 = perfectly, 0 = not at all). Outfield players
     with {{ pf.min_rated }}+ games.</p>
 {{ filters("mine") }}
   <div style="overflow:auto;max-height:620px;"><table class="data-table heads"><thead><tr><th>Player</th>
-    {% for m in pf.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span
+    <th>Ranked<br>among</th>{% for m in pf.measures %}<th class="num" data-sort="asc">{{ m.name }}<br><span
     style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th style="min-width:210px;">In short</th></tr>
     </thead><tbody>
 {% for r in pf.players if r.scores %}
-{{ row(r) }}{% for m in pf.measures %}<td class="num"{{ wash(r.scores[m.key], 2.5) }}>{{ r.places[m.key] }}</td>
+{{ row(r) }}<td class="muted" style="font-weight:400;white-space:nowrap;">{{ r.among }}
+  {{ {"D": "defenders", "M": "midfielders", "F": "forwards"}[r.pos] }}</td>
+  {% for m in pf.measures %}<td class="num"{{ wash(r.scores[m.key], 2.5) }}>{{ r.places[m.key] }}</td>
   {% endfor %}<td style="font-size:12px;font-weight:400;">{% if r.good %}<b>Good:</b>
   {{ r.good[:3] | join(", ") | lower }}. {% endif %}{% if r.bad %}<b>Struggles:</b>
   {{ r.bad[:3] | join(", ") | lower }}. {% endif %}{% if not (r.good or r.bad) %}Average across the

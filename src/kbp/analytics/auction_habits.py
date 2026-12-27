@@ -14,7 +14,7 @@ from typing import Final
 
 import numpy as np
 
-from kbp.analytics import auction_stages
+from kbp.analytics import auction_stages, links
 from kbp.analytics.auction_room import club
 from kbp.records import Row
 
@@ -84,7 +84,8 @@ def _measures(drafts: Sequence[Row]) -> dict[str, Callable[[Sequence[Row]], list
 
 
 def stability(squads: Mapping[str, Mapping[str, Sequence[Row]]], drafts: Sequence[Row]) -> list[Row]:
-    """Each habit with how alike every two drafts were in it, the drafts next to each other first."""
+    """Each habit with how alike every two drafts were in it, the drafts next to each other first, and whether it
+    `comes_back` from every one to the next."""
     seasons = sorted(squads)
     pairs = sorted(combinations(seasons, 2), key=lambda p: (seasons.index(p[1]) - seasons.index(p[0]), p))
     shared = {p: sorted(set(squads[p[0]]) & set(squads[p[1]])) for p in pairs}
@@ -94,16 +95,13 @@ def stability(squads: Mapping[str, Mapping[str, Sequence[Row]]], drafts: Sequenc
         def table(s: str, who: Sequence[str], of: Callable[[Sequence[Row]], list[float]] = of) -> np.ndarray:
             return np.array([of(squads[s][m]) for m in who])
 
-        out.append(
-            {
-                "habit": name,
-                "pairs": [
-                    {"from": a, "to": b, "managers": len(who), **alike(table(a, who), table(b, who))}
-                    for (a, b), who in shared.items()
-                    if len(who) >= MIN_SHARED
-                ],
-            }
-        )
+        told = [
+            {"from": a, "to": b, "managers": len(who), **alike(table(a, who), table(b, who))}
+            for (a, b), who in shared.items()
+            if len(who) >= MIN_SHARED
+        ]
+        next_to = [(p["match"], p["chance"]) for p in told if (p["from"], p["to"]) in pairwise(seasons)]
+        out.append({"habit": name, "pairs": told, "comes_back": links.comes_back(next_to)})
     return out
 
 

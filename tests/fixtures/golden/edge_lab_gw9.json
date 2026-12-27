@@ -1,11 +1,11 @@
 {
   "dna": {
-    "goals_r": 0.10784500099406084,
-    "luck_share": 0.28243221852881983,
-    "repeat_share": 0.21592836306899124,
+    "luck_share": 0.3014963473915759,
+    "repeat_share": 0.1590581973223257,
     "rows": [
       {
         "cat": "KP",
+        "costs": false,
         "n": 236,
         "name": "Key passes",
         "r": 0.4924977184012646,
@@ -15,6 +15,7 @@
       },
       {
         "cat": "G",
+        "costs": false,
         "n": 236,
         "name": "Goals",
         "r": 0.10784500099406084,
@@ -24,6 +25,7 @@
       },
       {
         "cat": "AER",
+        "costs": false,
         "n": 236,
         "name": "Aerials won",
         "r": 0.6613621984338665,
@@ -33,8 +35,9 @@
       },
       {
         "cat": "GAD",
+        "costs": true,
         "n": 191,
-        "name": "Goals against while on field (mostly tracks minutes played)",
+        "name": "Goals against while on the pitch",
         "r": 0.7452884468312886,
         "read": "repeats",
         "share": 0.08348596883974402,
@@ -42,6 +45,7 @@
       },
       {
         "cat": "CS",
+        "costs": false,
         "n": 191,
         "name": "Clean sheets (on field)",
         "r": 0.22283881214422868,
@@ -51,6 +55,7 @@
       },
       {
         "cat": "TkW",
+        "costs": false,
         "n": 236,
         "name": "Tackles won",
         "r": 0.24539964731380104,
@@ -60,6 +65,7 @@
       },
       {
         "cat": "Int",
+        "costs": false,
         "n": 236,
         "name": "Interceptions",
         "r": 0.36222202276513615,
@@ -69,6 +75,7 @@
       },
       {
         "cat": "SOT",
+        "costs": false,
         "n": 236,
         "name": "Shots on target",
         "r": 0.4073396380525288,
@@ -78,6 +85,7 @@
       },
       {
         "cat": "AT",
+        "costs": false,
         "n": 236,
         "name": "Assists",
         "r": 0.2844144042837637,
@@ -87,6 +95,7 @@
       },
       {
         "cat": "CoS",
+        "costs": false,
         "n": 236,
         "name": "Dribbles won",
         "r": 0.4288016787925871,
@@ -96,6 +105,7 @@
       },
       {
         "cat": "CLR",
+        "costs": false,
         "n": 88,
         "name": "Clearances",
         "r": 0.739650286875083,
@@ -105,8 +115,9 @@
       },
       {
         "cat": "DIS",
+        "costs": true,
         "n": 236,
-        "name": "Dispossessed",
+        "name": "Losing the ball",
         "r": 0.45579003376638655,
         "read": "partly repeats",
         "share": 0.033331072066571696,
@@ -114,6 +125,7 @@
       },
       {
         "cat": "YC",
+        "costs": true,
         "n": 236,
         "name": "Yellow cards",
         "r": -0.007110915036155701,
@@ -123,6 +135,7 @@
       },
       {
         "cat": "ACNC",
+        "costs": false,
         "n": 236,
         "name": "Accurate crosses",
         "r": 0.4008019805336125,
@@ -130,8 +143,7 @@
         "share": 0.024738258372340186,
         "verdict": "partly"
       }
-    ],
-    "yellow_r": -0.007110915036155701
+    ]
   },
   "lines": {
     "games": 23,

@@ -62,6 +62,11 @@ def having(rows: Iterable[Mapping[str, Any]], key: str, value: Any) -> list[Mapp
     return [r for r in rows if value in r[key]]
 
 
+def nth(n: int) -> str:
+    """A place as it is said: 1st, 2nd, 3rd, 11th."""
+    return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def when(iso: str) -> str:
     """A deadline as the page says it: "Wed 23 Dec, 18:30" (English whatever the computer's language)."""
     t = datetime.fromisoformat(iso)
@@ -101,6 +106,7 @@ def make_env() -> Environment:
         signed_money=signed_money,
         pos_badge=pos_badge,
         when=when,
+        nth=nth,
         row_with=row_with,
         having=having,
         worth=auction_ladder.worth,

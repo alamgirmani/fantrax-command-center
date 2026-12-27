@@ -63,9 +63,11 @@ def points_dna(rows: Sequence[WeekRow]) -> list[Row]:
     odd/even-week split-half reliability of a player's per-game rate, computed
     WITHIN each position (D, M, F) and averaged by sample size. Pooling positions
     would make anything a position drives (clean sheets, clearances, aerials)
-    look like a repeating skill simply because defenders differ from forwards."""
+    look like a repeating skill simply because defenders differ from forwards.
+    `costs` marks a category that takes points away: that it repeats is no reason to want it."""
     bp = by_player(rows)
-    cats = list(loaders.load_scoring_rules()["OF"]["default"])
+    worth = loaders.load_scoring_rules()["OF"]["default"]
+    cats = list(worth)
     cat_abs = {c: sum(abs(r["comps"].get(c, 0)) for r in rows if r["pos"] != "G") for c in cats}
     total_abs = sum(cat_abs.values()) or 1
     out: list[Row] = []
@@ -75,7 +77,8 @@ def points_dna(rows: Sequence[WeekRow]) -> list[Row]:
         if split is None or share < 0.01:
             continue
         r_, n = split
-        out.append({"cat": c, "r": r_, "share": share, "verdict": _reliability_verdict(r_), "n": n})
+        verdict = _reliability_verdict(r_)
+        out.append({"cat": c, "r": r_, "share": share, "verdict": verdict, "n": n, "costs": worth[c] < 0})
     return sorted(out, key=lambda d: -d["share"])
 
 
@@ -86,13 +89,13 @@ CAT_NAMES = {
     "SOT": "Shots on target",
     "TkW": "Tackles won",
     "CS": "Clean sheets (on field)",
-    "GAD": "Goals against while on field (mostly tracks minutes played)",
+    "GAD": "Goals against while on the pitch",
     "AER": "Aerials won",
     "CLR": "Clearances",
     "Int": "Interceptions",
     "CoS": "Dribbles won",
     "ACNC": "Accurate crosses",
-    "DIS": "Dispossessed",
+    "DIS": "Losing the ball",
     "YC": "Yellow cards",
     "RC": "Red cards",
     "BCM": "Big chances missed",

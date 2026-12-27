@@ -60,6 +60,8 @@ def test_claims_are_scored_before_and_after():
     ]
     h = science.hot_hand(claims, [M1, M2])
     assert (h["hot"], h["scored"], h["before"], h["after"], h["earlier"]) == (2, 4, 13.0, 5.0, 4.5)
+    assert h["lasted"] == pytest.approx(0.5 / 8.5) and science._lasted(9.0, 7.0, None) is None
+    assert science._lasted(9.0, 12.0, 5.0) == 1.0 and science._lasted(4.0, 7.0, 5.0) is None
     assert [(r["manager"], r["chase"], r["claims"], r["sample"]) for r in h["managers"]] == [
         (M1, 5.33, 3, True),
         (M2, -3.0, 1, False),
@@ -157,6 +159,8 @@ def test_slots_positions_and_rotation():
     assert edge["mf"] == {"n": 1, "gap": -1.0, "better": 0.0}  # week 1 does not count: not F-eligible yet
     assert edge["misslots"] == [{"manager": M1, "starts": 1, "cost": 3.0}, {"manager": M2, "starts": 1, "cost": 3.0}]
     assert [(r["name"], r["slots"]) for r in edge["duals"][M1]] == [("mf", "M/F")] and edge["duals"][M2] == []
+    even = [{"pid": Pid("mf"), "name": "mf", "gap": gap, "apps": 9} for gap in (0.04, -0.05)]
+    assert [r["gap"] for r in science._dual_on([Pid("mf")], [], even)] == [-0.05]  # nothing to tell between even slots
     thin = science.slot_edge({}, _dual(range(1, 4)), [M1], {})  # type: ignore[arg-type]
     assert thin["dm"] == {"n": 0, "gap": None, "better": None} and thin["misslots"] == []
 
