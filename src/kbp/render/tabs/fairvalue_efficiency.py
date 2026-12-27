@@ -12,5 +12,6 @@ from kbp.analytics.season import Season
 from kbp.render.jinja_env import ENV
 
 
-def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
-    return ENV.get_template("fairvalue_efficiency.html.j2").render(boards=boards)
+def build_page(season: Season, boards: Mapping[str, Any]) -> str:
+    page = ENV.get_template("fairvalue_efficiency.html.j2")
+    return page.render(boards=boards, other_scoring=season.league.other_scoring)

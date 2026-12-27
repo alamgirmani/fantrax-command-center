@@ -32,4 +32,12 @@ season with a players file.
 
 ## Consequences
 - A finished season is filed in three places: see `docs/new-season.md`.
-- 2020-21 was scored by other rules, so its players' points are only set against each other, never against today's.
+- **2020-21 was scored by other rules, and stays as it was scored.** A clean sheet gave a defender 6 points and not 7, a
+  yellow card cost 3 and not 2, a missed penalty 4 and not 6, a second yellow 4, and a keeper's rare goals and key passes
+  counted differently. Every later season on file is today's rules to the point. What the room pays never reads
+  it; what a player is worth, and who is epic, do since 0.9.0 (ADR 0022). The player
+  history (0.6.0) does set it beside the others, and says so: these are the points that were given, and no past season is
+  rewritten to fit today's rules (the league manager, 2026-12-27).
+- What that costs was measured by scoring its stats with today's rules, as far as the export has them. Defenders would gain
+  0.7 points a game that season and the others 0.2 or less, no level moves by more than 0.4, and 2 players would change
+  between far from their level and not. That players come back to their level holds with the season, rescored or left out.
