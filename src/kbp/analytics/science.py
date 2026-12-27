@@ -33,6 +33,7 @@ MIN_CLAIMS = 3  # claims a manager needs before a per-manager number is shown as
 REGULAR_APPS = 8  # appearances that make a player a regular, for the position profile
 ROTATION_APPS = 6  # appearances that make a player a rotation candidate rather than a fringe player
 DUAL_APPS = 5  # appearances a dual-position player needs before his slot gap is shown
+EVEN = 0.05  # points an appearance between two slots: less would show as 0.0
 
 
 @dataclass
@@ -321,8 +322,9 @@ def _misslots(state: SeasonState, pw: PlayerWeeks) -> dict[Manager, Row]:
 
 
 def _dual_on(roster: Sequence[Pid], dm: Sequence[Row], mf: Sequence[Row]) -> list[Row]:
-    """The dual-position players on a roster, each with the two slots compared."""
-    return [{**r, "slots": slots} for rows, slots in ((dm, "D/M"), (mf, "M/F")) for r in rows if r["pid"] in roster]
+    """The dual-position players on a roster, each with the two slots compared, but for slots that come out even."""
+    told = ((r, slots) for rows, slots in ((dm, "D/M"), (mf, "M/F")) for r in rows if r["pid"] in roster)
+    return [{**r, "slots": slots} for r, slots in told if abs(r["gap"]) >= EVEN]
 
 
 def slot_edge(

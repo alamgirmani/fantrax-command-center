@@ -6,6 +6,17 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Changed
+- **Edge Lab reads as its numbers do**: what predicts next week opens with who on your roster missed the last gameweek and with how
+  little any one week tells, what costs points is marked as such, and the words are shorter.
+
+### Fixed
+- Edge Lab said that a season average does worse than ignoring the player, whatever the numbers were. The sentence follows them now.
+- A player whose two slots give the same is no longer listed as gaining +0.0 (Edge Lab).
+
+### Removed
+- The advice on where to spend, under which line decides matches (Edge Lab).
+
 ## [0.12.0] - 2026-12-27
 
 ### Added

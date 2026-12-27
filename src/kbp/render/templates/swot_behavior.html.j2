@@ -1,10 +1,22 @@
 {% from "waiting.html.j2" import waiting %}
+{# Who on each manager's roster missed the last gameweek: what he can act on, so it comes first in its card. #}
+{% macro missed_last(ro) %}
+{% for manager, absent in ro.absent.items() %}
+{% if absent %}
+  <p class="card-sub" data-for="{{ manager }}" hidden><b>On your roster and missed GW{{ ro.last_week }}:</b> {% for r in
+    absent %}{{ r.name }} ({{ r.pos }}, {{ r.apps | fmt0 }} apps){{ ', ' if not loop.last }}{% endfor %}.</p>
+{% elif ro.last_week %}
+  <p class="card-sub" data-for="{{ manager }}" hidden>Everyone on your roster with an appearance this season played in
+    GW{{ ro.last_week }}.</p>
+{% endif %}
+{% endfor %}
+{% endmacro %}
 <style>
 {% include "swot_behavior.css" %}
 </style>
 <section id="tab-swot" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-swot" tabindex="0" hidden>
-  <div class="tab-eyebrow">Edge Lab &middot; tests re-run on every rebuild &middot; live through
-    {{ edge.weeks_loaded | join(", ") or "none yet" }}</div>
+  <div class="tab-eyebrow">Edge Lab &middot; tests re-run on every rebuild &middot;
+    {{ "through " ~ edge.weeks_loaded[-1] if edge.weeks_loaded else "no gameweek yet" }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">What the data can and cannot tell us</h1>
 
 {% set s = edge.signal %}
@@ -30,19 +42,16 @@
 {% if dna %}
 <div class="card">
   <h2>Where outfield points come from &mdash; what repeats and what is luck</h2>
-  <p class="card-sub">Each category's per-game rate, odd gameweeks vs even gameweeks, for every outfielder with 3+ games
-    in each half, measured inside each position so that role differences (defenders vs forwards) do not pose as skill (r
-    = how well one half predicts the other). Share = portion of all category points (in absolute terms) this category
-    carries. Categories that repeat are role and volume: buy them. Categories that do not are events: do not pay for
-    last week's.{% if dna.goals_r is not none and dna.yellow_r is not none %} Goals repeat at r
-    {{ "%.2f" | format(dna.goals_r) }} and yellow cards at r {{ "%.2f" | format(dna.yellow_r) }}.{% endif %} About
-    {{ dna.repeat_share | pct0 }} of points sit in categories that repeat and {{ dna.luck_share | pct0 }} in ones that
-    do not.</p>
+  <p class="card-sub">What a player does again week after week, and what comes and goes: {{ dna.repeat_share | pct0 }}
+    of the points players make come from what repeats, {{ dna.luck_share | pct0 }} from what does not.
+    <b>Repeats</b> is how well his odd weeks tell his even weeks against others in his position (1 = perfectly, 0 = not
+    at all).</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Category</th><th class="num">Share of
-    points</th><th class="num">Repeat r</th><th>Read</th></tr></thead><tbody>
+    points</th><th class="num">Repeats</th><th>Read</th></tr></thead><tbody>
 {% for d in dna.rows %}
 <tr><td>{{ d.name }}</td><td class="num">{{ d.share | pct0 }}</td><td class="num">{{ d.r | f2 }}</td>
-  <td class="{{ {'repeats': 'pace-cold', 'partly': 'pace-normal', 'noise': 'pace-hot'}[d.verdict] }}">{{ d.read }}</td>
+  <td class="{{ 'pace-normal' if d.costs else {'repeats': 'pace-cold', 'partly': 'pace-normal', 'noise':
+    'pace-hot'}[d.verdict] }}">{{ d.read }}{{ ", and costs points" if d.costs }}</td>
   </tr>
 {% endfor %}
 </tbody></table></div>
@@ -82,13 +91,13 @@
 {% if fw %}
 <div class="card">
   <h2>What predicts next week &mdash; and who will play</h2>
-  <p class="card-sub">Error is the typical miss in points on a player-week ({{ fw.n }} player-weeks, each scored only
-    with data from before it). The raw season average is worse than ignoring the player: with a handful of games it is
-    mostly noise. The fix is not a shorter window but pulling it toward the position average, with a little of the
-    last two seasons. The player forecast's rate, which every page uses, beats the position average by
-    {{ "%.2f" | format(fw.vsBase[0]) }} points (95% interval {{ "%.2f" | format(fw.vsBase[1]) }} to
-    {{ "%.2f" | format(fw.vsBase[2]) }}) and explains about {{ fw.r2 | pct0 }} of the variance in single scores.
-    Keepers: nothing clearly beats the keeper average.</p>
+{{ missed_last(sci.rotation) }}
+  <p class="card-sub"><b>Any one week is mostly luck.</b> The best guide, the player forecast's rate that every page
+    uses, explains about {{ fw.r2 | pct0 }} of the differences and misses by {{ fw.used | f2 }} points. That beats his
+    position's average by {{ fw.vsBase[0] | f2 }} (95% interval {{ fw.vsBase[1] | f2 }} to {{ fw.vsBase[2] | f2 }}). His
+    season average alone does {{ fw.raw.read }} ignoring who he is, and his last three games miss by
+    {{ fw.last3 | f2 }}. For keepers the forecast does {{ fw.keepers }} the average keeper. Told on {{ fw.n | fmt0 }}
+    player-weeks, each from the weeks before it only.</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Predictor of next gameweek's score</th>
     <th class="num">Miss, all</th><th class="num">D</th><th class="num">M</th><th class="num">F</th>
     <th class="num">G</th></tr></thead><tbody>
@@ -109,15 +118,6 @@
     plays the next only <b>{{ ro.after_missed | pct0 }}</b> of the time ({{ ro.pairs | fmt0 }} week pairs). Fantrax
     shows no minutes, so a missed week is the earliest warning there is: start the alternative unless you know why he
     missed.{% else %}Needs two weeks of appearances.{% endif %}</p>
-{% for manager, absent in ro.absent.items() %}
-{% if absent %}
-  <p class="card-sub" data-for="{{ manager }}" hidden><b>On your roster and missed GW{{ ro.last_week }}:</b> {% for r in
-    absent %}{{ r.name }} ({{ r.pos }}, {{ r.apps | fmt0 }} apps){{ ', ' if not loop.last }}{% endfor %}.</p>
-{% elif ro.last_week %}
-  <p class="card-sub" data-for="{{ manager }}" hidden>Everyone on your roster with an appearance this season played in
-    GW{{ ro.last_week }}.</p>
-{% endif %}
-{% endfor %}
 </div>
 {% else %}
 {{ waiting("Needs five gameweeks: each is predicted from the ones before it.",
@@ -134,8 +134,8 @@
     <strong>Share</strong> is how much of the difference between winning and losing that line carries; the four add up
     to about 100%. <strong>{{ top.name }}</strong> carries the most, {{ top.share | pct0 }} (90% interval
     {{ top.lo | pct0 }} to {{ top.hi | pct0 }}){% if top.won is not none %}, and the side that won that line won the
-    game {{ top.won | pct0 }} of the time{% endif %}. A line with a small share is one where the two sides usually score
-    about the same, so money spent there buys little difference; spend where the gaps are.</p>
+    game {{ top.won | pct0 }} of the time{% endif %}. Midfield and defence
+    also field more players than the other two.</p>
   {{ ranges(ln.lines, "name", "lo", "share", "hi", "Share of the winning margin, with its 90% range", fmt="%") }}
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Line</th><th class="num">Share of the
     margin</th><th class="num">90% interval</th><th class="num">Won the line, won the game</th><th class="num">Typical

@@ -11,6 +11,7 @@ from kbp.analytics.form_data import fixtures, weekly_rows
 from kbp.ingest import loaders
 from kbp.records import Row, SeasonState
 
+CLOSE: Final = 0.1  # points: two ways whose misses lie nearer than this do about as well
 PULLED: Final = 6  # games of his position's average added to a season average, for the comparison
 WAYS: Final = (
     ("Position average (ignore the player)", "base_tot"),
@@ -35,6 +36,11 @@ def _gain(told: pd.DataFrame) -> tuple[float, float, float]:
     return float(np.mean(gains)), float(np.percentile(gains, 2.5)), float(np.percentile(gains, 97.5))
 
 
+def _against(miss: float, base: float) -> str:
+    """How a way of telling the next game does against position averages, by their misses."""
+    return "about as well as" if abs(base - miss) < CLOSE else "better than" if miss < base else "worse than"
+
+
 def form_windows(state: SeasonState) -> Row | None:
     """Each way of reading a player's games, by its typical miss on his next one, every week told from the weeks before
     it only."""
@@ -50,8 +56,14 @@ def form_windows(state: SeasonState) -> Row | None:
         }
         for label, col in WAYS
     ]
+    miss = {col: _miss(told.y, told[col]) for _, col in WAYS}
+    kept = told[told.pos == "G"]
     return {
         "rows": rows,
+        "raw": {"miss": miss["fp_s"], "read": _against(miss["fp_s"], miss["base_tot"])},
+        "last3": miss["fp_l3"],
+        "used": miss["exp_play"],
+        "keepers": _against(_miss(kept.y, kept.exp_play), _miss(kept.y, kept.base_tot)),
         "n": len(told),
         "vsBase": _gain(told),
         "r2": 1 - (_miss(told.y, told.exp_play) / _miss(told.y, told.base_tot)) ** 2,

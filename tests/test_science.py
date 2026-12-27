@@ -157,6 +157,8 @@ def test_slots_positions_and_rotation():
     assert edge["mf"] == {"n": 1, "gap": -1.0, "better": 0.0}  # week 1 does not count: not F-eligible yet
     assert edge["misslots"] == [{"manager": M1, "starts": 1, "cost": 3.0}, {"manager": M2, "starts": 1, "cost": 3.0}]
     assert [(r["name"], r["slots"]) for r in edge["duals"][M1]] == [("mf", "M/F")] and edge["duals"][M2] == []
+    even = [{"pid": Pid("mf"), "name": "mf", "gap": gap, "apps": 9} for gap in (0.04, -0.05)]
+    assert [r["gap"] for r in science._dual_on([Pid("mf")], [], even)] == [-0.05]  # nothing to tell between even slots
     thin = science.slot_edge({}, _dual(range(1, 4)), [M1], {})  # type: ignore[arg-type]
     assert thin["dm"] == {"n": 0, "gap": None, "better": None} and thin["misslots"] == []
 
