@@ -71,8 +71,9 @@ body:has(#tab-draftroom:not([hidden])) .main-tab-nav { margin-bottom: 12px; }
       not proven yet. A player who gave under {{ rules.low.points | fmt0 }} points a game in each of his last
       {{ rules.low.seasons }} seasons is <span class="lv lv-risk">{{ levels.risk }}</span> at any price: that is what he
       did, not a guess.</p>
-    <p class="card-sub"><b>Career</b> is read from his points a game in the seasons he played in full: rising or falling
-      when two steps running go the same way by more than {{ ap.careers.swing | f1 }}, the usual change from one season
+    <p class="card-sub"><b>Career</b>, the word after his seasons, is read from his points a game in the seasons he
+      played in full: rising or falling when two steps running go the same way by more than {{ ap.careers.swing | f1
+      }}, the usual change from one season
       to the next, holding when he stays within it. Among everybody ever
       bought:{% for c in ap.careers.counts %} {{ c.found }}
       {{ c.stage }}{% if c.stage in ("rising", "falling") %} ({{ c.chance | fmt0 }} if the seasons came in a random

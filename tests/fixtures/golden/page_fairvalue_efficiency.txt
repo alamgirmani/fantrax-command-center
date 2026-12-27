@@ -8,10 +8,11 @@ What the labels mean, and how they have held
 Lucky goals and assists beyond what his chances usually bring; expect fewer points; Steady his weeks lie close together for the points he gives; Underrated fewer goals and assists than his chances usually bring, and free or bought cheaply; expect more. Each goes to a fifth of the outfield players at most; Steady and Underrated only to somebody who gives more than a free player. Cheap is $25 or less at the auction.
 | From one stretch to the next | Players | Luckiest fifth,
 points a game | Unluckiest fifth,
-points a game
-| 2024-25 to 2025-26 | 211 | -1.8 | +0.4
-| 2025-26 to 2026-27 | 238 | -1.2 | +1.0
-| GW1-8 to GW9-16 | 276 | -2.1 | +0.9
+points a game | Everybody
+| 2020-21 to 2021-22 | 258 | -1.4 | -0.1 | -0.3
+| 2021-22 to 2022-23 | 248 | -2.3 | -1.2 | -1.3
+... 4 more rows
+| GW1-8 to GW9-16 | 276 | -2.1 | +0.9 | +0.2
 Steady is a weaker sign: of the steadiest fifth in the first half of this season so far, 64% were steadier than the middle player in the second. It would be 50% if it meant nothing.
 The twenty heading highest: final points; the dark band holds half the time, the pale one four times in five (the mark is today)
 Bruno Fernandes573

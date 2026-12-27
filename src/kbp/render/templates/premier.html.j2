@@ -31,7 +31,8 @@
       scorelines{% if pl.filled %} (the export for GW{{ pl.filled | join(", GW") }} did not name its fixtures; only one
       set of pairings fits its scores){% endif %}{% if pl.missing %}; GW{{ pl.missing | join(", GW") }} could not be
       rebuilt and is left out{% endif %}. Each club gets an attack and a defence from all its results, counting who it
-      played. The rest of the season is then played {{ "{:,}".format(pl.sims) }} times. It knows nothing of injuries,
+      played{% if pl.past %}, on top of what it was last season{% endif %}. The rest of the season is then played {{
+        "{:,}".format(pl.sims) }} times. It knows nothing of injuries,
       transfers or a change of manager. The small numbers in the table are how far GW{{ pl.through }} moved each
       forecast.</p>
     {{ ranges(t, "name", "low", "expected", "high",
@@ -55,6 +56,37 @@
   <td class="num"{{ wash(-r.down) }}>{{ r.down | pct0 }}{{ moved(100 * r.moved.down) }}</td></tr>
 {% endfor %}
 </tbody></table></div>
+{% if pl.past %}
+{% set past = pl.past %}
+    <details style="margin-top:10px;font-size:13px;"><summary style="cursor:pointer;"><b>What past seasons add,</b> and
+      what it has taken to win the title or stay up</summary>
+    <p class="card-sub">No club starts as an average one here. It begins at {{ past.carry | pct0 }} of what it was above
+      or below the average last season, and a club that has come up at what such clubs have usually been. Every result
+      since then moves it.{% if past.tested %} Forecast from the points below in {{ past.tested.seasons }} past seasons,
+      this is set against starting everybody level: how far off a club&rsquo;s points from there on were, on average. It
+      was the closer one in {{ past.tested.better }} of the {{ past.tested.seasons }} seasons.{% endif %}</p>
+    <div class="ch-two">
+{% if past.tested %}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Forecast after</th><th class="num">Everybody
+      level,<br>points off</th><th class="num">From last season,<br>points off</th></tr></thead><tbody>
+{% for r in past.tested.rows %}
+<tr><td>{{ r.round ~ " rounds" if r.round else "no games yet" }}</td><td class="num">{{ r.level | f1 }}</td>
+  <td class="num"><b>{{ r.told | f1 }}</b></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Season</th><th>Champion</th>
+  <th class="num">Points</th><th class="num">Second</th><th class="num">Top {{ pl.top }}</th><th class="num">Last
+      safe</th><th class="num">Best to go down</th></tr></thead><tbody>
+{% for r in past.finishes %}
+<tr><td>{{ r.season }}</td><td>{{ names.get(r.champion, r.champion) }}</td><td class="num"><b>{{ r.first }}</b></td>
+  <td class="num">{{ r.second }}</td><td class="num">{{ r.top }}</td><td class="num">{{ r.safe }}</td><td class="num">{{
+  r.down }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+    </div>
+    <p class="card-sub">Points won on the pitch, before any were docked.</p></details>
+{% endif %}
 {% if pl.tested %}
 {% set q = pl.tested %}
     <p class="card-sub" style="margin-top:10px;"><b>Does it work?</b> Every game from GW{{ q["from"] }} on was forecast
@@ -86,8 +118,9 @@
       style="font-weight:400;">{{ m.repeats | f1 }}</span></th>{% endfor %}<th style="min-width:200px;">In short</th>
       </tr></thead><tbody>
 {% for r in t %}
-<tr><td><b>{{ r.name }}</b></td>{% for m in pl.measures %}{% set z = r.scores[m.key] %}<td
-  class="num"{{ wash(z, 2.5) }}>{{ t | map(attribute="scores." ~ m.key) | select("gt", z) | list | length + 1 }}</td>
+<tr><td><b>{{ r.name }}</b></td>{% for m in pl.measures %}{% set z = r.scores[m.key] %}
+  <td class="num"{{ wash(z, 2.5) }}>{{ t | map(attribute="scores." ~ m.key) | select("gt", z) | list | length + 1 }}</td
+  >
   {% endfor %}<td style="font-size:12px;">{% if r.good %}<b>Good:</b> {{ r.good | join(", ") | lower }}.
   {% endif %}{% if r.bad %}<b>Struggles:</b> {{ r.bad | join(", ") | lower }}.{% endif %}{% if not r.good and not
   r.bad %}Average across the board.{% endif %}</td></tr>

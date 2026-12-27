@@ -9,14 +9,15 @@ LIMITS = {"tiers": [10, 50, 150], "over": [[3, 12, 40], [7, 15, 54], [13, 42, 10
 
 
 def _cases(n=300, heard=0.6, seed=0):
-    """Past players whose points a week follow their projection and, by `heard`, something only the room knew."""
+    """Past players whose points a week follow their record and, by `heard`, something only the room knew."""
     rng, out = np.random.default_rng(seed), []
     for _ in range(n):
         margin, news = rng.normal(60, 90), rng.normal(0, 90)
         bid = float(np.clip(60 + 0.8 * margin + 0.8 * news + rng.normal(0, 25), 1, 500))
         out.append(
             {
-                "margin": margin,
+                "record": 5.0 + margin / 38,
+                "pos": "M",
                 "finish": 0.6 * margin + heard * news + rng.normal(0, 40),
                 "bid": bid,
                 "games": 38,
@@ -34,7 +35,7 @@ def model():
 
 
 def _player(margin, fair, grade="fair", games=38):
-    return {"margin": margin, "fair": fair, "grade": grade, "low": False, "games": games}
+    return {"record": 5.0 + margin / 38, "pos": "M", "fair": fair, "grade": grade, "low": False, "games": games}
 
 
 def test_a_ladder_goes_from_the_best_colour_to_the_worst_as_the_price_rises(model):
@@ -66,7 +67,8 @@ def test_the_margin_of_error_grows_with_the_games_on_file_and_everybody_counts()
     rng = np.random.default_rng(3)
     never = [
         {
-            "margin": m,
+            "record": 5.0 + m / 38,
+            "pos": "M",
             "finish": 0.6 * m + rng.normal(0, 4),
             "bid": 0,
             "games": 2,

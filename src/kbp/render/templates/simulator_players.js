@@ -52,6 +52,18 @@ function went(id) {
   const seasons = buys.map(x => `${x.season} ${usd(x.bid)}`).join(', ');
   return `<span class="went" title="${seasons}">${buys.map(x => usd(x.bid)).join(', ')}</span>`;
 }
+// What he gave a week in each season, the latest first, and where that puts him in his career.
+function seasonsOf(v) {
+  const named = v.seasons.map(([season, gave]) => `${season} ${gave === null ? 'not in the league' : gave.toFixed(1)}`);
+  const points = v.seasons.map(([, gave]) => (gave === null ? '&ndash;' : gave.toFixed(1))).join(', ');
+  const { stage, said } = v.career || {};
+  const about = only(stage, ` <span class="meta">${stage}${only(said, ' (you said)')}</span>`);
+  return `<span title="${named.join(', ')}">${points}</span>${about}`;
+}
+function gradeOf(v) {
+  const [key, says] = PLAN.grades[v.grade];
+  return `<span class="lv lv-${key}" title="${says}">${v.grade}</span>`;
+}
 // A price in the colour he has at it, or a dash where nobody as dear as him has been named or the moment has passed.
 function pill(v, price) {
   if (price === null) return '&mdash;';
@@ -69,7 +81,7 @@ const gives = (s, price = s.price) => {
   return !v
     ? PLAN.newcomer.average
     : E
-      ? E.base + E.margin * v.margin + E.price * (price / 100) ** E.buys.bend
+      ? E.base + E.record * v.record + E.lines[v.pos] + E.price * (price / 100) ** E.buys.bend
       : v.week;
 };
 const misses = s => {

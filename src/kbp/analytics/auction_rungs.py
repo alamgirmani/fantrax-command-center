@@ -2,7 +2,7 @@
 what the room is expected to pay, for the next draft and, learned from the other drafts only, for each past one."""
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final
 
 import numpy as np
@@ -144,6 +144,7 @@ def players(given: Given, projected: Mapping[str, Row], learned: Learned) -> tup
             **{k: p[k] for k in ("name", "team", "pos", "points", "ppg", "avail")},
             "note": p.get("note"),
             "margin": margins[pid],
+            "told": [p["ppg"], min(p["avail"], 1.0) * p["plays"]] if p.get("told") else None,
             "odds": round(auction_fair.odds(margins[pid], learned.model), 2),
             **expected[pid],
         }
@@ -176,13 +177,15 @@ def _learned_elsewhere(tests: Mapping[str, Row], ex: Sequence[Row], season: str)
     return auction_fair.fit(cases), [e for e in ex if e["season"] != season]
 
 
-def _seen_before(given: Given, tests: Mapping[str, Row], ex: Sequence[Row], season: str) -> Known | None:
+def _seen_before(
+    given: Given, tests: Mapping[str, Row], ex: Sequence[Row], season: str, curve: Row | None = None
+) -> Known | None:
     """What could be known before the past draft of `season`, learning from the other drafts only: the cases of
-    `past_cases` with their expected price and whether each had `flop`ped. None without another draft to learn from or
-    one before it."""
+    `past_cases` with their expected price and whether each had `flop`ped. None without another draft to learn from, or
+    one before it to take the prices' ladder from (`curve` stands in for the first)."""
     known = auction_market.known_before(given.drafts, given.seasons, season, given.teams)
     model, market = _learned_elsewhere(tests, ex, season)
-    curve = auction_going.ladder(list(known[1].values())) if known else None
+    curve = (auction_going.ladder(list(known[1].values())) if known else None) or curve
     if known is None or model is None or curve is None:
         return None
     rows = _as_known(tests[season]["cases"], known, auction_market.fit_market(market))
@@ -196,6 +199,22 @@ def _seen_before(given: Given, tests: Mapping[str, Row], ex: Sequence[Row], seas
         most=dearest(earlier),
         sold=len(auction_worth.drafted(given.drafts, season)),
     )
+
+
+def opened(given: Given, tests: Mapping[str, Row], ex: Sequence[Row], weights: Mapping[str, float]) -> list[Row]:
+    """The players of the first auction on file as they could have been placed before it, from the season before it (its
+    `prelude`). No auction came before to say how prices run, so the ladder of the one after stands in: they have been
+    alike from year to year. None without a prelude or an auction after."""
+    seasons = sorted({d["season"] for d in given.drafts})
+    first, before = given.lines[0], given.prelude
+    if before is None or len(seasons) < 2 or seasons[0] != first.season:
+        return []
+    case = auction_cases.past_cases(given.drafts, [before, first], given.teams)
+    curve = auction_going.ladder([d["bid"] for d in given.drafts if d["season"] == seasons[1]])
+    points = {pid: (v["pos"], v["pts"]) for pid, v in before.players.items()}
+    then = replace(given, seasons={before.season: points, **given.seasons})
+    known = _seen_before(then, {**tests, **case}, ex, first.season, curve) if case else None
+    return _climbed(known, weights) if known else []
 
 
 def before_each(

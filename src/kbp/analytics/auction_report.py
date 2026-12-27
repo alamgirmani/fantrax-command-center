@@ -307,7 +307,7 @@ def usual(drafts: Sequence[Row], came: Mapping[str, Mapping[str, float]], stand_
 
 def _others(base: Base, drafts: Sequence[Row], season: str, budget: float, names: Mapping[str, str]) -> dict[str, Row]:
     """The reports on the auctions on file but that of `season`, each as it would have been told on its day."""
-    sold = {s: [d for d in drafts if d["season"] == s] for s in base.before if s != season}
+    sold = {s: [d for d in drafts if d["season"] == s] for s in base.days if s != season}
     told = {
         s: board(auction_base.on_the_day(base, drafts, s, budget), sales, s, budget, names) for s, sales in sold.items()
     }

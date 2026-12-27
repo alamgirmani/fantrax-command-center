@@ -40,7 +40,7 @@ function known(p, v) {
   const now = goingPrice(p);
   const before = everyTime(v, now);
   return [
-    `${v.week.toFixed(1)} points a week. ${text(v.seasons)}.`,
+    `Expect <b>${gives(p, now).toFixed(1)} points a week</b>. His seasons, the latest first: ${seasonsOf(v)}.`,
     v.avoid.length && `<b>Be careful:</b> ${said(v.avoid)}`,
     v.check.length && `<b>Worth checking:</b> ${said(v.check)}`,
     before && `<b>His price before:</b> ${before}.`,
@@ -59,7 +59,7 @@ function unknown() {
   ];
 }
 function whoHeIs(p, v) {
-  const record = v ? ` &middot; ${text(v.grade)}${v.career && v.career.stage ? `, ${v.career.stage}` : ''}` : '';
+  const record = v ? ` ${gradeOf(v)}` : '';
   const about = `<span class="meta">${text(p.pos)} &middot; ${text(p.team)}${record}</span>`;
   const paid = went(p.id);
   return [

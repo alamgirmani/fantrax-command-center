@@ -11,21 +11,32 @@ from kbp.render.jinja_env import ENV
 from kbp.render.shared_css import extract_shared_css
 
 PICKS = (10, 60, 120)  # the later picks the guide gives prices for
+GRADES = {  # the colour of each grade and what it says
+    "epic": ("epic", "beat his price every time he was bought, by a lot"),
+    "steady": ("right", f"{auction_grades.STEADY:.0f} points a week or more in every full season"),
+    "fair": ("doubt", f"{auction_grades.FAIR} points a week or more on average"),
+    "below": ("warning", f"under {auction_grades.FAIR} points a week on average"),
+    "overpaid": ("risk", "mostly gave less than his price buys"),
+    "unproven": ("note", f"fewer than {auction_grades.SEASONS} full seasons in the league"),
+}
 
 
-def _told(seasons: list[Mapping[str, Any]]) -> str:
-    """A player's seasons in a few words: points a week with the weeks he missed filled."""
-    return ", ".join(f"{s['season']} {s['filled']:.1f}" for s in seasons)
+def _told(mine: Sequence[Mapping[str, Any]], seasons: Sequence[str]) -> list[tuple[str, float | None]]:
+    """A player's `seasons`, the latest first, back to his first: points a week with the weeks he missed filled, None
+    for a season he was not in the league."""
+    gave = {s["season"]: s["filled"] for s in mine}
+    return [(s, gave.get(s)) for s in seasons if gave and s >= min(gave)]
 
 
 def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[str, Any]:
     """What the coach works from: every player's prices, ladder, grade and warnings, and what moves each rival."""
     told, grades = prices["coach"], prices["grades"]
+    seasons = sorted({s["season"] for g in grades["players"].values() for s in g["seasons"]}, reverse=True)
     graded = {
         pid: {
             **p,
             **{k: g[k] for k in ("grade", "avoid", "check", "bands", "career")},
-            "seasons": _told(g["seasons"]),
+            "seasons": _told(g["seasons"], seasons),
             "paid": [b["bid"] for b in told["bought"].get(pid, [])],
         }
         for pid, p in told["players"].items()
@@ -39,6 +50,7 @@ def coach_for(prices: Mapping[str, Any], sim: Mapping[str, Any] | None) -> dict[
         "order": list(auction_ladder.LEVELS),
         "picks": PICKS,
         "proven": list(auction_grades.PROVEN),
+        "grades": GRADES,
         "rivals": sim["rivals"] if sim else None,
     }
 

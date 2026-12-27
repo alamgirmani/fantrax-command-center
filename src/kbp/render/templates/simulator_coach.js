@@ -2,7 +2,8 @@
 const onOffer = () =>
   free()
     .filter(p => priced(p.id))
-    .map(p => ({ p, v: priced(p.id), now: goingPrice(p) }));
+    .map(p => ({ p, v: priced(p.id), now: goingPrice(p) }))
+    .map(x => ({ ...x, week: gives(x.p, x.now) }));
 const goodNow = () => onOffer().filter(x => limit(x.v) >= x.now);
 
 function starsLeft() {
@@ -17,7 +18,7 @@ function keepers() {
   const K = PLAN.keepers;
   const good = goodNow()
     .filter(x => x.p.pos[0] === 'G')
-    .sort((a, b) => b.v.week - a.v.week)
+    .sort((a, b) => b.week - a.week)
     .slice(0, 3);
   if (!good.length || !missing(USER).includes('G')) return null;
   const names = good.map(x => `${text(brief(x.p.player))} ${usd(x.now)} (up to ${usd(limit(x.v))})`).join(', ');
@@ -90,7 +91,7 @@ function drawIdeas() {
   const need = missing(USER);
   const wants = x => need.includes(x.p.pos[0]);
   const good = goodNow().filter(x => x.now <= most(USER));
-  const forYou = good.filter(x => !cheaperLater(x)).sort((a, b) => wants(b) - wants(a) || b.v.week - a.v.week);
+  const forYou = good.filter(x => !cheaperLater(x)).sort((a, b) => wants(b) - wants(a) || b.week - a.week);
   const against = onOffer().filter(x => spare(x) < 0 && canPay(x) > 1);
   const waiting = good.filter(x => spare(x) > 0 && cheaperLater(x));
   el('ideas').innerHTML = [

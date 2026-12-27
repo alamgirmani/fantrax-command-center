@@ -63,11 +63,11 @@
     or less at the auction.</p>
 {% if t.luck %}
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>From one stretch to the next</th>
-    <th class="num">Players</th><th class="num">Luckiest fifth,<br>points a game</th><th class="num">Unluckiest
-    fifth,<br>points a game</th></tr></thead><tbody>
+  <th class="num">Players</th><th class="num">Luckiest fifth,<br>points a game</th><th class="num">Unluckiest
+    fifth,<br>points a game</th><th class="num">Everybody</th></tr></thead><tbody>
 {% for r in t.luck %}
 <tr><td>{{ r.name }}</td><td class="num">{{ r.players }}</td><td class="num"><b>{{ r.lucky | signed1 }}</b></td>
-  <td class="num"><b>{{ r.unlucky | signed1 }}</b></td></tr>
+  <td class="num"><b>{{ r.unlucky | signed1 }}</b></td><td class="num">{{ r.everybody | signed1 }}</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endif %}
