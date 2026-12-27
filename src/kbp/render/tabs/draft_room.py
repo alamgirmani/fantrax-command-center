@@ -64,16 +64,16 @@ def simulator(
     coach: Mapping[str, Any],
     players: Sequence[Mapping[str, Any]],
     managers: Sequence[str],
-    user: str,
     reports: Mapping[str, Any] | None = None,
 ) -> str:
-    """The simulator's page, the user's column first in the room, with the `reports` on past auctions by season."""
+    """The simulator's page, with the `reports` on past auctions by season. On its own it is the first manager's; in the
+    command center it follows whichever team is chosen there."""
     return ENV.get_template("simulator.html.j2").render(
         css=extract_shared_css(),
         coach=coach,
         pool=players,
-        managers=[user, *(m for m in managers if m != user)],
-        user=user,
+        managers=list(managers),
+        user=managers[0],
         reports=reports or {},
         lines=auction_report.LINES,
     )
@@ -88,7 +88,6 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
             coach,
             pool(projection["players"]),
             season.league.managers,
-            season.league.user_team,
             boards.get("auction_reports"),
         )
     return ENV.get_template("draft_room.html.j2").render(

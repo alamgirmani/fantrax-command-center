@@ -37,7 +37,7 @@ def together(boards: Mapping[str, Any]) -> list[Row]:
     return [{"manager": m, **{key: rows.get(m) for key, rows in parts.items()}} for m in names]
 
 
-def build_page(season: Season, boards: Mapping[str, Any]) -> str:
+def build_page(_season: Season, boards: Mapping[str, Any]) -> str:
     prices, sim = boards.get("auction_prices"), boards.get("auction_sim")
     return ENV.get_template("behaviour.html.j2").render(
         b=boards["behaviour"],
@@ -48,5 +48,4 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         edge=boards["edge_lab"],
         curves=prices["curves"] if prices else None,
         sim=sim,
-        user=season.league.user_team,
     )

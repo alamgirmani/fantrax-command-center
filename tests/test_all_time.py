@@ -118,7 +118,7 @@ def test_the_card_shows_every_view_and_marks_renamed_and_departed_teams(season, 
 
 
 def test_next_opponent_shows_the_all_time_record_against_him(season, board_data, state, lg):
-    report = board_data["next_opponent"]
+    report = board_data["next_opponent"][lg.user_team]
     me, opp = report["me"]["manager"], report["opponent"]["manager"]
     b = all_time.board("2026-27", state["matchups"], {"2025-26": state["matchups"]}, lg.renames)
     page = importlib.import_module("kbp.render.tabs.next_opponent").build_page

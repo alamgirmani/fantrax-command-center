@@ -18,7 +18,7 @@ league keeper mean.
 import re
 import statistics as st
 from collections import Counter
-from collections.abc import Container, Iterable, Mapping, Sequence
+from collections.abc import Callable, Container, Iterable, Mapping, Sequence
 from typing import Any
 
 import pandas as pd
@@ -150,6 +150,13 @@ def _owned_by(snapshot: Mapping[str, Any], lg: League) -> dict[str, tuple[Manage
     }
 
 
+def _squads(
+    rows: Mapping[str, Row], owned: Mapping[str, tuple[Manager, str]], managers: Sequence[Manager]
+) -> dict[Manager, list[Row]]:
+    """{manager: the rows of the players they hold}."""
+    return {m: [rows[p] for p, v in owned.items() if v[0] == m and p in rows] for m in managers}
+
+
 def _gk_mean(rows: Mapping[str, Row]) -> float:
     """Mean points per game of the goalkeepers with enough games to count."""
     gks = [r["fpg"] for r in rows.values() if r["pos"] == "G" and r["gp"] >= 5]
@@ -194,8 +201,7 @@ def compute(state: SeasonState, lg: League, expectations: Any = None, snapshot: 
     _attach_owners(rows, owned, snapshot)
     return {
         "rows": rows,
-        "user": lg.user_team,
-        "me": [rows[p] for p, v in owned.items() if v[0] == lg.user_team and p in rows],
+        "squads": _squads(rows, owned, lg.managers),
         "owned": owned,
         "last": last,
         "form_through": form_through,  # the form model only sees single gameweeks; short of `last` after a skip
@@ -275,24 +281,28 @@ def _listed(pool: Sequence[Row], n: int) -> list[Row]:
     return sorted([*soon, *(r for r in later if r not in soon)], key=lambda r: -r["exp"])
 
 
+def _lifts(squads: Mapping[Manager, Sequence[Row]]) -> Callable[[Row], dict[Manager, float]]:
+    """What a player would add to each manager's best XI, by manager."""
+    base = {m: best_xi(squad)[0] for m, squad in squads.items()}
+    return lambda r: {m: best_xi([*squad, r])[0] - base[m] for m, squad in squads.items()}
+
+
 def board(
     state: SeasonState, lg: League, expectations: Any = None, later: Mapping[str, float] | None = None
 ) -> Row | None:
     """The Wire board as plain data (no HTML): best unowned players by expected points and what each adds to
-    the user team's best XI. `later` is what each player should give a gameweek over the rest of the season
-    (kbp.analytics.pickups). None until a roster lock and a wire-status pull exist."""
+    each manager's best XI (`lift`, by manager). `later` is what each player should give a gameweek over the
+    rest of the season (kbp.analytics.pickups). None until a roster lock and a wire-status pull exist."""
     d = compute(state, lg, expectations)
     if not d:
         return None
-    base = best_xi(d["me"])[0]
-    pool = candidates(d["rows"])
+    lifted, pool = _lifts(d["squads"]), candidates(d["rows"])
     for r in pool:
-        r["lift"] = best_xi(d["me"] + [r])[0] - base
+        r["lift"] = lifted(r)
         r["later"] = (later or {}).get(r["pid"])
     tables = {pos: [_row(r) for r in _listed([r for r in pool if r["pos"] == pos], n)] for pos, n in TOP_N.items()}
     df = form_model.prepared(weekly_rows(state))
     return {
-        "team": lg.user_team,
         "max_per_position": MAXPOS,
         "play_chance": [{"appearances": k, "p": v} for k, v in sorted(form_model.p_play_table(df).items())],
         "holdout": form_model.holdout_gains(df),

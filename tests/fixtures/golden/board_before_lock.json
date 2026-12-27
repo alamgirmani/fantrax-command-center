@@ -1,123 +1,1033 @@
 {
-  "asof": "2026-11-03",
-  "bids": null,
-  "gw": "GW10",
-  "lineup": {
-    "attack": [
-      "Cody Gakpo",
-      "Kevin Schade"
-    ],
-    "bench": [
-      {
-        "exp": 4.711275150605307,
-        "exp_play": 7.653916264090176,
-        "lock": null,
-        "name": "Brian Brobbey",
-        "pos": "F",
-        "team": "SUN"
-      },
-      {
-        "exp": 5.351696284794111,
-        "exp_play": 6.009076949620428,
-        "lock": null,
-        "name": "Kai Havertz",
-        "pos": "F",
-        "team": "ARS"
-      },
-      {
-        "exp": 4.940244176355388,
-        "exp_play": 5.547083733055266,
-        "lock": null,
-        "name": "Micky van de Ven",
-        "pos": "D",
-        "team": "TOT"
-      }
-    ],
-    "current": 64.36057968919593,
-    "deadline": null,
-    "gain": 2.274904853449911,
-    "start": [
-      {
-        "exp": 5.825196705466727,
-        "exp_play": 6.540740241422656,
-        "lock": null,
-        "name": "Phil Foden",
-        "pos": "M",
-        "team": "MCI"
-      },
-      {
-        "exp": 5.7564582810576495,
-        "exp_play": 6.463558267766297,
-        "lock": null,
-        "name": "Ethan Ampadu",
-        "pos": "D",
-        "team": "LEE"
-      },
-      {
-        "exp": 5.696465478680339,
-        "exp_play": 6.396196192879325,
-        "lock": null,
-        "name": "Kevin Schade",
-        "pos": "M",
-        "team": "BRF"
-      }
-    ],
-    "total": 66.63548454264584
-  },
-  "moves": [
-    {
-      "add": {
-        "exp": 6.609855850364197,
-        "exp_play": 7.421783733055265,
-        "lock": null,
-        "name": "Milan van Ewijk",
-        "pos": "D",
-        "team": "COV"
-      },
-      "attack": [
-        "Cody Gakpo"
+  "Building Contrect": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 2.9874875971862505,
+          "exp_play": 3.354458456197587,
+          "lock": null,
+          "name": "Liam Delap",
+          "pos": "F",
+          "team": "NOT"
+        }
       ],
-      "deadline": "2026-11-04T18:30:00+01:00",
-      "drop": {
-        "exp": 2.1273353072474324,
-        "exp_play": 3.4560593017417833,
-        "lock": null,
-        "name": "Myles Lewis-Skelly",
-        "pos": "D",
-        "team": "ARS"
-      },
-      "gain": 0.9133903716838603,
-      "how": "bid",
-      "over": [
-        "Kevin Schade"
-      ]
+      "current": 60.86998926236337,
+      "deadline": null,
+      "gain": 2.0121187660058126,
+      "start": [
+        {
+          "exp": 4.999606363192064,
+          "exp_play": 5.613737730146406,
+          "lock": null,
+          "name": "Malick Yalcouye",
+          "pos": "M",
+          "team": "BHA"
+        }
+      ],
+      "total": 62.88210802836918
     },
-    {
-      "add": {
-        "exp": 6.098156636784286,
-        "exp_play": 6.847229463561581,
-        "lock": null,
-        "name": "David Affengruber",
-        "pos": "D",
-        "team": "FUL"
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.9874875971862505,
+          "exp_play": 3.354458456197587,
+          "lock": null,
+          "name": "Liam Delap",
+          "pos": "F",
+          "team": "NOT"
+        },
+        "gain": 0.8816858751314172,
+        "how": "bid",
+        "over": [
+          "Semi Ajayi"
+        ]
       },
+      {
+        "add": {
+          "exp": 6.098156636784286,
+          "exp_play": 6.847229463561581,
+          "lock": null,
+          "name": "David Affengruber",
+          "pos": "D",
+          "team": "FUL"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 4.0686675711913525,
+          "exp_play": 4.568446192879326,
+          "lock": null,
+          "name": "Joe Willock",
+          "pos": "M",
+          "team": "NEW"
+        },
+        "gain": 0.34488184368881036,
+        "how": "bid",
+        "over": [
+          "Ezri Konsa"
+        ]
+      },
+      {
+        "add": {
+          "exp": 5.296473715125495,
+          "exp_play": 5.947071063479739,
+          "lock": null,
+          "name": "Xaver Schlager",
+          "pos": "M",
+          "team": "NOT"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 4.999606363192064,
+          "exp_play": 5.613737730146406,
+          "lock": null,
+          "name": "Malick Yalcouye",
+          "pos": "M",
+          "team": "BHA"
+        },
+        "gain": 0.29686735193342884,
+        "how": "bid",
+        "over": [
+          "Malick Yalcouye"
+        ]
+      }
+    ]
+  },
+  "Emperors United": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
       "attack": [
-        "Cody Gakpo"
+        "Cody Gakpo",
+        "Kevin Schade"
       ],
-      "deadline": "2026-11-04T18:30:00+01:00",
-      "drop": {
-        "exp": 4.940244176355388,
-        "exp_play": 5.547083733055266,
-        "lock": null,
-        "name": "Micky van de Ven",
-        "pos": "D",
-        "team": "TOT"
+      "bench": [
+        {
+          "exp": 4.711275150605307,
+          "exp_play": 7.653916264090176,
+          "lock": null,
+          "name": "Brian Brobbey",
+          "pos": "F",
+          "team": "SUN"
+        },
+        {
+          "exp": 5.351696284794111,
+          "exp_play": 6.009076949620428,
+          "lock": null,
+          "name": "Kai Havertz",
+          "pos": "F",
+          "team": "ARS"
+        },
+        {
+          "exp": 4.940244176355388,
+          "exp_play": 5.547083733055266,
+          "lock": null,
+          "name": "Micky van de Ven",
+          "pos": "D",
+          "team": "TOT"
+        }
+      ],
+      "current": 64.36057968919593,
+      "deadline": null,
+      "gain": 2.274904853449911,
+      "start": [
+        {
+          "exp": 5.825196705466727,
+          "exp_play": 6.540740241422656,
+          "lock": null,
+          "name": "Phil Foden",
+          "pos": "M",
+          "team": "MCI"
+        },
+        {
+          "exp": 5.7564582810576495,
+          "exp_play": 6.463558267766297,
+          "lock": null,
+          "name": "Ethan Ampadu",
+          "pos": "D",
+          "team": "LEE"
+        },
+        {
+          "exp": 5.696465478680339,
+          "exp_play": 6.396196192879325,
+          "lock": null,
+          "name": "Kevin Schade",
+          "pos": "M",
+          "team": "BRF"
+        }
+      ],
+      "total": 66.63548454264584
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [
+          "Cody Gakpo"
+        ],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.1273353072474324,
+          "exp_play": 3.4560593017417833,
+          "lock": null,
+          "name": "Myles Lewis-Skelly",
+          "pos": "D",
+          "team": "ARS"
+        },
+        "gain": 0.9133903716838603,
+        "how": "bid",
+        "over": [
+          "Kevin Schade"
+        ]
       },
-      "gain": 0.3416983557266349,
-      "how": "bid",
-      "over": [
-        "Ethan Ampadu"
-      ]
-    }
-  ]
+      {
+        "add": {
+          "exp": 6.098156636784286,
+          "exp_play": 6.847229463561581,
+          "lock": null,
+          "name": "David Affengruber",
+          "pos": "D",
+          "team": "FUL"
+        },
+        "attack": [
+          "Cody Gakpo"
+        ],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 4.940244176355388,
+          "exp_play": 5.547083733055266,
+          "lock": null,
+          "name": "Micky van de Ven",
+          "pos": "D",
+          "team": "TOT"
+        },
+        "gain": 0.3416983557266349,
+        "how": "bid",
+        "over": [
+          "Ethan Ampadu"
+        ]
+      }
+    ]
+  },
+  "Feviquick 11": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 5.04000940907794,
+          "exp_play": 5.659103722311751,
+          "lock": null,
+          "name": "Keane Lewis-Potter",
+          "pos": "D",
+          "team": "BRF"
+        },
+        {
+          "exp": 2.762796910140799,
+          "exp_play": 6.190979463561581,
+          "lock": null,
+          "name": "Nobel Mendy",
+          "pos": "D",
+          "team": "HUL"
+        },
+        {
+          "exp": 3.258426732089148,
+          "exp_play": 5.293625305853567,
+          "lock": null,
+          "name": "Nilson Angulo",
+          "pos": "M",
+          "team": "SUN"
+        },
+        {
+          "exp": 4.282973817833758,
+          "exp_play": 4.809076949620428,
+          "lock": null,
+          "name": "Dominic Solanke",
+          "pos": "F",
+          "team": "TOT"
+        },
+        {
+          "exp": 4.606821023156958,
+          "exp_play": 5.172704232102042,
+          "lock": null,
+          "name": "Ryan Giles",
+          "pos": "D",
+          "team": "HUL"
+        }
+      ],
+      "current": 57.74997013634066,
+      "deadline": null,
+      "gain": 14.169053021705686,
+      "start": [
+        {
+          "exp": 8.242614401735796,
+          "exp_play": 9.255103722311752,
+          "lock": null,
+          "name": "Luka Vuskovic",
+          "pos": "D",
+          "team": "BHA"
+        },
+        {
+          "exp": 8.109590840128535,
+          "exp_play": 9.105740085948115,
+          "lock": null,
+          "name": "Virgil van Dijk",
+          "pos": "D",
+          "team": "LIV"
+        },
+        {
+          "exp": 7.550105224152685,
+          "exp_play": 8.47752952621266,
+          "lock": null,
+          "name": "Anton Stach",
+          "pos": "M",
+          "team": "LEE"
+        },
+        {
+          "exp": 5.166557255479165,
+          "exp_play": 5.801196192879326,
+          "lock": null,
+          "name": "Mateus Fernandes",
+          "pos": "M",
+          "team": "TOT"
+        },
+        {
+          "exp": 5.051213192508104,
+          "exp_play": 5.671683733055266,
+          "lock": null,
+          "name": "Reinildo",
+          "pos": "D",
+          "team": "SUN"
+        }
+      ],
+      "total": 71.91902315804634
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 4.282973817833758,
+          "exp_play": 4.809076949620428,
+          "lock": null,
+          "name": "Dominic Solanke",
+          "pos": "F",
+          "team": "TOT"
+        },
+        "gain": 1.5586426578560832,
+        "how": "bid",
+        "over": [
+          "Reinildo"
+        ]
+      },
+      {
+        "add": {
+          "exp": 6.098156636784286,
+          "exp_play": 6.847229463561581,
+          "lock": null,
+          "name": "David Affengruber",
+          "pos": "D",
+          "team": "FUL"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 4.606821023156958,
+          "exp_play": 5.172704232102042,
+          "lock": null,
+          "name": "Ryan Giles",
+          "pos": "D",
+          "team": "HUL"
+        },
+        "gain": 0.9315993813051335,
+        "how": "bid",
+        "over": [
+          "Mateus Fernandes"
+        ]
+      }
+    ]
+  },
+  "Goal Digger's XI": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [
+        "Cole Palmer"
+      ],
+      "bench": [
+        {
+          "exp": 3.863980080874373,
+          "exp_play": 6.277404532682638,
+          "lock": null,
+          "name": "Eli Kroupi",
+          "pos": "M",
+          "team": "BOU"
+        },
+        {
+          "exp": 2.359625116732125,
+          "exp_play": 3.8334362737848764,
+          "lock": null,
+          "name": "James Maddison",
+          "pos": "M",
+          "team": "TOT"
+        },
+        {
+          "exp": 2.8425841003728456,
+          "exp_play": 6.369769607118209,
+          "lock": null,
+          "name": "Jack Grealish",
+          "pos": "M",
+          "team": "EVE"
+        },
+        {
+          "exp": 2.6698449869522354,
+          "exp_play": 4.337418069417548,
+          "lock": null,
+          "name": "Jurrien Timber",
+          "pos": "D",
+          "team": "ARS"
+        }
+      ],
+      "current": 60.97760393339641,
+      "deadline": null,
+      "gain": 13.508271835514108,
+      "start": [
+        {
+          "exp": 6.97447942875376,
+          "exp_play": 7.831196192879325,
+          "lock": null,
+          "name": "Elliot Anderson",
+          "pos": "M",
+          "team": "MCI"
+        },
+        {
+          "exp": 6.577758448279182,
+          "exp_play": 7.385743616287095,
+          "lock": null,
+          "name": "Oliver McBurnie",
+          "pos": "F",
+          "team": "HUL"
+        },
+        {
+          "exp": 6.358910089894921,
+          "exp_play": 7.140012813220842,
+          "lock": null,
+          "name": "Tyrick Mitchell",
+          "pos": "D",
+          "team": "CRY"
+        },
+        {
+          "exp": 5.3331581535178305,
+          "exp_play": 5.98826166948993,
+          "lock": null,
+          "name": "Yasin Ayari",
+          "pos": "M",
+          "team": "BHA"
+        }
+      ],
+      "total": 74.48587576891052
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.359625116732125,
+          "exp_play": 3.8334362737848764,
+          "lock": null,
+          "name": "James Maddison",
+          "pos": "M",
+          "team": "TOT"
+        },
+        "gain": 1.2766976968463695,
+        "how": "bid",
+        "over": [
+          "Yasin Ayari"
+        ]
+      }
+    ]
+  },
+  "Grey Wardens": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 5.51006921001007,
+          "exp_play": 6.18690376259993,
+          "lock": null,
+          "name": "Abdukodir Khusanov",
+          "pos": "D",
+          "team": "MCI"
+        },
+        {
+          "exp": 2.9177308719835393,
+          "exp_play": 4.740132355131834,
+          "lock": null,
+          "name": "Pedro Porro",
+          "pos": "D",
+          "team": "TOT"
+        }
+      ],
+      "current": 63.02900017955004,
+      "deadline": null,
+      "gain": 4.236655461053616,
+      "start": [
+        {
+          "exp": 6.517589477383287,
+          "exp_play": 7.318183733055265,
+          "lock": null,
+          "name": "Timothy Castagne",
+          "pos": "D",
+          "team": "FUL"
+        },
+        {
+          "exp": 6.146866065663939,
+          "exp_play": 9.986170760399022,
+          "lock": null,
+          "name": "Morgan Gibbs-White",
+          "pos": "M",
+          "team": "NOT"
+        }
+      ],
+      "total": 67.26565564060365
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.654896139821499,
+          "exp_play": 2.9810128132208424,
+          "lock": null,
+          "name": "Aaron Hickey",
+          "pos": "D",
+          "team": "BRF"
+        },
+        "gain": 0.5051721654886308,
+        "how": "bid",
+        "over": [
+          "Ronald Araujo"
+        ]
+      }
+    ]
+  },
+  "Masters xi": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 3.7605249064626496,
+          "exp_play": 8.42672596840845,
+          "lock": null,
+          "name": "Sven Botman",
+          "pos": "D",
+          "team": "NEW"
+        },
+        {
+          "exp": 4.621607429874365,
+          "exp_play": 5.1893069410460715,
+          "lock": null,
+          "name": "Abdul Fatawu",
+          "pos": "M",
+          "team": "IPS"
+        }
+      ],
+      "current": 69.40495128843034,
+      "deadline": null,
+      "gain": 2.7251464558736984,
+      "start": [
+        {
+          "exp": 5.742257267716071,
+          "exp_play": 6.447612859545992,
+          "lock": null,
+          "name": "Adam Wharton",
+          "pos": "M",
+          "team": "CRY"
+        },
+        {
+          "exp": 5.365021524494639,
+          "exp_play": 12.022142473736677,
+          "lock": null,
+          "name": "Joao Pedro",
+          "pos": "F",
+          "team": "CHE"
+        }
+      ],
+      "total": 72.13009774430404
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 3.273555853490841,
+          "exp_play": 3.6756661767968057,
+          "lock": null,
+          "name": "Leon Goretzka",
+          "pos": "M",
+          "team": "AVL"
+        },
+        "gain": 1.2448343258695616,
+        "how": "bid",
+        "over": [
+          "Joao Pedro"
+        ]
+      }
+    ]
+  },
+  "Pontifex \u269c\ufe0f": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 5.926240809076815,
+          "exp_play": 6.654196192879326,
+          "lock": null,
+          "name": "John McGinn",
+          "pos": "M",
+          "team": "AVL"
+        },
+        {
+          "exp": 3.16305504969586,
+          "exp_play": 3.551591902461468,
+          "lock": null,
+          "name": "William Osula",
+          "pos": "F",
+          "team": "NEW"
+        },
+        {
+          "exp": 6.056788227089542,
+          "exp_play": 6.80077952621266,
+          "lock": null,
+          "name": "Joshua King",
+          "pos": "M",
+          "team": "FUL"
+        },
+        {
+          "exp": 6.024100836923333,
+          "exp_play": 6.764076949620428,
+          "lock": null,
+          "name": "Dominic Calvert-Lewin",
+          "pos": "F",
+          "team": "LEE"
+        }
+      ],
+      "current": 66.58988196129249,
+      "deadline": null,
+      "gain": 7.058603412109846,
+      "start": [
+        {
+          "exp": 7.994664083672998,
+          "exp_play": 8.976696192879325,
+          "lock": null,
+          "name": "Alex Iwobi",
+          "pos": "M",
+          "team": "FUL"
+        },
+        {
+          "exp": 7.138105924896923,
+          "exp_play": 8.014921904129933,
+          "lock": null,
+          "name": "Michael Kayode",
+          "pos": "D",
+          "team": "BRF"
+        },
+        {
+          "exp": 6.944633163139529,
+          "exp_play": 7.797683733055266,
+          "lock": null,
+          "name": "Andrew Robertson",
+          "pos": "D",
+          "team": "TOT"
+        },
+        {
+          "exp": 6.15138516318595,
+          "exp_play": 6.906996366248363,
+          "lock": null,
+          "name": "Amad Diallo",
+          "pos": "M",
+          "team": "MUN"
+        }
+      ],
+      "total": 73.64848537340234
+    },
+    "moves": []
+  },
+  "Red Pichu1117": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 2.6478523669333187,
+          "exp_play": 2.9731038118410384,
+          "lock": null,
+          "name": "Marco Palestra",
+          "pos": "D",
+          "team": "CHE"
+        }
+      ],
+      "current": 61.775698019085134,
+      "deadline": null,
+      "gain": 3.4050954348825755,
+      "start": [
+        {
+          "exp": 6.052947801815892,
+          "exp_play": 6.796467358675388,
+          "lock": null,
+          "name": "Riccardo Calafiori",
+          "pos": "D",
+          "team": "ARS"
+        }
+      ],
+      "total": 65.18079345396771
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.6478523669333187,
+          "exp_play": 2.9731038118410384,
+          "lock": null,
+          "name": "Marco Palestra",
+          "pos": "D",
+          "team": "CHE"
+        },
+        "gain": 1.5987651179249553,
+        "how": "bid",
+        "over": [
+          "Bradley Barcola"
+        ]
+      },
+      {
+        "add": {
+          "exp": 6.098156636784286,
+          "exp_play": 6.847229463561581,
+          "lock": null,
+          "name": "David Affengruber",
+          "pos": "D",
+          "team": "FUL"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 3.929463157593678,
+          "exp_play": 4.412142473736677,
+          "lock": null,
+          "name": "Viktor Gyokeres",
+          "pos": "F",
+          "team": "ARS"
+        },
+        "gain": 0.8855107249174665,
+        "how": "bid",
+        "over": [
+          "Yeremy Pino"
+        ]
+      }
+    ]
+  },
+  "Sutta_Vada_London": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [
+        "Jaidon Anthony"
+      ],
+      "bench": [
+        {
+          "exp": 4.977643421357988,
+          "exp_play": 5.589076949620428,
+          "lock": null,
+          "name": "Tyrique George",
+          "pos": "M",
+          "team": "EVE"
+        },
+        {
+          "exp": 2.73282815657291,
+          "exp_play": 4.439740241422656,
+          "lock": null,
+          "name": "Estevao",
+          "pos": "M",
+          "team": "CHE"
+        }
+      ],
+      "current": 64.54680820492163,
+      "deadline": null,
+      "gain": 3.3827717876529846,
+      "start": [
+        {
+          "exp": 5.865457218768445,
+          "exp_play": 6.585946192879326,
+          "lock": null,
+          "name": "Dango Ouattara",
+          "pos": "M",
+          "team": "BRF"
+        },
+        {
+          "exp": 5.227786146815435,
+          "exp_play": 5.869946192879326,
+          "lock": null,
+          "name": "Boubacar Kamara",
+          "pos": "M",
+          "team": "AVL"
+        }
+      ],
+      "total": 67.92957999257462
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.2538893929605446,
+          "exp_play": 3.6616584960070986,
+          "lock": null,
+          "name": "Eberechi Eze",
+          "pos": "M",
+          "team": "ARS"
+        },
+        "gain": 1.5780763726628066,
+        "how": "bid",
+        "over": [
+          "Mamadou Sangare"
+        ]
+      },
+      {
+        "add": {
+          "exp": 6.098156636784286,
+          "exp_play": 6.847229463561581,
+          "lock": null,
+          "name": "David Affengruber",
+          "pos": "D",
+          "team": "FUL"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 2.73282815657291,
+          "exp_play": 4.439740241422656,
+          "lock": null,
+          "name": "Estevao",
+          "pos": "M",
+          "team": "CHE"
+        },
+        "gain": 0.8703704899688489,
+        "how": "bid",
+        "over": [
+          "Boubacar Kamara"
+        ]
+      }
+    ]
+  },
+  "TrustTheProcessFC": {
+    "asof": "2026-11-03",
+    "bids": null,
+    "gw": "GW10",
+    "lineup": {
+      "attack": [],
+      "bench": [
+        {
+          "exp": 4.95397727175029,
+          "exp_play": 5.562503746186228,
+          "lock": null,
+          "name": "Gabriel Gudmundsson",
+          "pos": "D",
+          "team": "LEE"
+        },
+        {
+          "exp": 3.8561628817830282,
+          "exp_play": 6.26470474645657,
+          "lock": null,
+          "name": "Stephen Mfuni",
+          "pos": "D",
+          "team": "COV"
+        }
+      ],
+      "current": 61.895203797122534,
+      "deadline": null,
+      "gain": 3.6777735440345793,
+      "start": [
+        {
+          "exp": 7.140565615415594,
+          "exp_play": 8.017683733055266,
+          "lock": null,
+          "name": "Daniel Munoz",
+          "pos": "D",
+          "team": "NOT"
+        },
+        {
+          "exp": 5.347348082152296,
+          "exp_play": 6.00419463140266,
+          "lock": null,
+          "name": "Ruben Dias",
+          "pos": "D",
+          "team": "MCI"
+        }
+      ],
+      "total": 65.57297734115711
+    },
+    "moves": [
+      {
+        "add": {
+          "exp": 6.609855850364197,
+          "exp_play": 7.421783733055265,
+          "lock": null,
+          "name": "Milan van Ewijk",
+          "pos": "D",
+          "team": "COV"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 3.750221969497469,
+          "exp_play": 4.210884025107628,
+          "lock": null,
+          "name": "Jean-Philippe Mateta",
+          "pos": "F",
+          "team": "CRY"
+        },
+        "gain": 1.3188905207061055,
+        "how": "bid",
+        "over": [
+          "Abdoul Ouattara"
+        ]
+      },
+      {
+        "add": {
+          "exp": 5.296473715125495,
+          "exp_play": 5.947071063479739,
+          "lock": null,
+          "name": "Xaver Schlager",
+          "pos": "M",
+          "team": "NOT"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 4.95397727175029,
+          "exp_play": 5.562503746186228,
+          "lock": null,
+          "name": "Gabriel Gudmundsson",
+          "pos": "D",
+          "team": "LEE"
+        },
+        "gain": 0.7538111989001521,
+        "how": "bid",
+        "over": [
+          "Vitaly Janelt"
+        ]
+      },
+      {
+        "add": {
+          "exp": 6.098156636784286,
+          "exp_play": 6.847229463561581,
+          "lock": null,
+          "name": "David Affengruber",
+          "pos": "D",
+          "team": "FUL"
+        },
+        "attack": [],
+        "deadline": "2026-11-04T18:30:00+01:00",
+        "drop": {
+          "exp": 5.290965329658094,
+          "exp_play": 5.9408860502838605,
+          "lock": null,
+          "name": "Abdoul Ouattara",
+          "pos": "D",
+          "team": "IPS"
+        },
+        "gain": 0.7508085546320018,
+        "how": "bid",
+        "over": [
+          "Ruben Dias"
+        ]
+      }
+    ]
+  }
 }

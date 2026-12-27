@@ -19,7 +19,7 @@ seasons the cards look back on and every label on the page follow from it. File 
      season's scoring
    - `data/reference/fair_value_v3_full.csv` and `manager_txn_summary.csv`, brought up to date
 4. **Edit `config/league.yaml`**: `season`, `fantrax_league_id`, `managers`, `team_ids`, `projected`, `skipped_gameweeks`, and
-   `status_codes` for the short names in the new players file. `user_team` is whose team the page is about. Update
+   `status_codes` for the short names in the new players file. `user_team`, if given, is the team the page opens on. Update
    `config/scoring_rules.json` if the scoring changed, and empty `next_season` in `config/overrides.yaml`.
 5. Add the season to the choices in `.github/workflows/auction-report.yml` (GitHub needs them written out).
 6. `kbp pull-rosters`, then `kbp build`. The weekly cycle in the README goes on from there.

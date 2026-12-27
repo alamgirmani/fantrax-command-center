@@ -1,7 +1,7 @@
 """What a page says, as lines of text to compare and to read in a diff: headings, sentences, table rows and chart
 titles, with [good] or [bad] before words the page colours so. Drawings and scripts are left out, and of the panels that
-are the same card for another week or table only the one shown is read. Long tables keep their first rows and the
-last."""
+are the same card for another week, table or manager only the one shown is read. Long tables keep their first rows and
+the last."""
 
 import os
 from html.parser import HTMLParser
@@ -41,8 +41,9 @@ FIRST_ROWS = 4
 
 
 class _Reader(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, viewer: str) -> None:
         super().__init__()
+        self.viewer = viewer
         self.lines: list[str] = []
         self.words: list[str] = []
         self.open: list[tuple[str, bool]] = []  # each open tag, and whether what is in it is left out
@@ -58,10 +59,15 @@ class _Reader(HTMLParser):
         """Whether a tag starts a new line; in a table only a row does."""
         return tag in BREAKS and (not self.rows or tag in ("tr", "table"))
 
+    def _for_another(self, meant: str | None) -> bool:
+        """Whether an element with this data-for is hidden from the viewer, as templates/page.js decides it."""
+        return meant is not None and (not self.viewer if meant == "*" else meant != self.viewer)
+
     def handle_starttag(self, tag, attrs):
         given = dict(attrs)
         out = (self.open and self.open[-1][1]) or tag in SKIPPED
         out = out or ("hidden" in given and bool(AGAIN & set((given.get("class") or "").split())))
+        out = out or self._for_another(given.get("data-for"))
         if tag not in VOID:
             self.open.append((tag, bool(out)))
         if out:
@@ -94,9 +100,9 @@ class _Reader(HTMLParser):
             self.words.append(data)
 
 
-def read(html: str) -> str:
-    """The text of a page, a line for each thing it says."""
-    reader = _Reader()
+def read(html: str, viewer: str = "") -> str:
+    """The text of a page as one manager sees it, or whoever has chosen no team; a line for each thing it says."""
+    reader = _Reader(viewer)
     reader.feed(html)
     reader.close()
     reader._flush()

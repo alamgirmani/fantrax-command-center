@@ -6,7 +6,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 const HERE = 'src/kbp/render/templates';
-const FROM_THE_BUILD = ['PLAN', 'POOL', 'MANAGERS', 'USER']; // simulator.html.j2 writes these
+const FROM_THE_BUILD = ['PLAN', 'POOL', 'MANAGERS', 'SEEN_FROM']; // simulator.html.j2 writes these
 const parts = readdirSync(HERE).filter(name => /^simulator.*\.js$/.test(name));
 const texts = Object.fromEntries(parts.map(name => [name, readFileSync(`${HERE}/${name}`, 'utf8')]));
 const declared = name => [...texts[name].matchAll(/^(?:const|let|function) (\w+)/gm)].map(m => m[1]);

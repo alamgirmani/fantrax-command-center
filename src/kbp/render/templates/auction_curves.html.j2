@@ -171,7 +171,7 @@
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Biggest drops</th><th class="num">Year
       before</th><th class="num">Then</th><th>Bought by</th></tr></thead><tbody>
 {% for b in j.worst %}
-<tr{{ b.manager | user_row(user) }}><td>{{ b.name }} <span class="muted">{{ b.season }}</span></td>
+<tr{{ b.manager | team }}><td>{{ b.name }} <span class="muted">{{ b.season }}</span></td>
   <td class="num">${{ b.last_bid | fmt0 }} &rarr; {{ b.last_points | f1 }}</td><td class="num">${{ b.bid | fmt0 }}
   &rarr; <b>{{ b.points | f1 }}</b></td><td>{{ b.manager }}</td></tr>
 {% endfor %}
