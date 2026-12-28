@@ -1,5 +1,7 @@
 """Where Fantrax's other leagues draft each player, and how that told later points (kbp.analytics.draft_positions)."""
 
+import importlib
+
 import pandas as pd
 import pytest
 
@@ -54,8 +56,43 @@ def test_the_card_says_whether_the_positions_have_been_tested(page_boards):
 
     soon, later = (dp.board([FIRST], PAID, _weeks(n), 3, "2026-27") for n in (4, 6))
     assert "Not tested yet:" in card(soon) and "once 4 gameweeks are played (2 so far)" in card(soon)
-    assert "Has it held?" in card(later) and "drafted 1.00, price paid" in card(later)
-    assert "average draft of Fantrax" not in card(None)
+    assert "Has it held?" in card(later) and "ADP 1.00, price paid" in card(later)
+    assert "average draft position" in card(soon) and "average draft position" not in card(None)
     upcoming = page_boards["auction_prices"]["season"]
-    assert "wait for a list from the next summer" in card(soon) and "paying for a name" not in card(soon)
+    assert "read nothing into a gap" in card(soon) and "paying for a name" not in card(soon)
     assert "paying for a name" in card({**soon, "season": upcoming})
+
+
+def test_the_guide_says_what_adp_means_beside_his_place_by_our_cost(page_boards, lg):
+    sync_api = pytest.importorskip("playwright.sync_api")
+    room = importlib.import_module("kbp.render.tabs.draft_room")
+    coach = room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"])
+    players = room.pool(page_boards["projection"]["players"])
+    first, second, third, *_, last = sorted(coach["players"], key=lambda p: -coach["players"][p]["exp"])
+    drafted = {"season": "2026-27", "places": {second: 1, first: 999, third: 3, last: 700, "new": 40}}
+    players.append({"id": "new", "player": "New Man", "team": "MCI", "pos": "F"})
+    end = f"{coach['total']}+"
+    with sync_api.sync_playwright() as p:
+        page = p.chromium.launch().new_page(viewport={"width": 1400, "height": 900})
+        page.set_content(room.simulator({**coach, "kept": None, "drafted": drafted}, players, lg.managers))
+
+        def pill(pid):
+            """(its colour, what it says, what pointing at it says)"""
+            page.evaluate("id => { document.body.insertAdjacentHTML('beforeend', adpOf(STATE.pool[id])); }", pid)
+            shown = page.locator("body > .adp").last
+            return shown.get_attribute("class"), shown.inner_text(), shown.get_attribute("title").split(": ", 1)[1]
+
+        cheaper = "1 in other Fantrax leagues, 2 by cost in our room: cheaper here"
+        assert pill(second) == ("adp adp-cheaper", "1 <> 2", cheaper)
+        assert pill(first)[:2] == ("adp adp-costlier", f"{end} <> 1")
+        assert pill(third)[:2] == ("adp adp-same", "3 <> 3")
+        assert pill(last)[:2] == ("adp adp-same", f"{end} <> {end}")  # nobody buys him, there or here
+        assert pill("new") == (
+            "adp adp-same",
+            "40 <> \u2014",
+            "40 in other Fantrax leagues, no record to rank him by here",
+        )
+        assert "ADP other leagues <> our cost: costlier here cheaper same" in " ".join(
+            page.inner_text("#guide").split()
+        )
+        assert page.locator('th[data-head="#ADP"]').count() == 1
