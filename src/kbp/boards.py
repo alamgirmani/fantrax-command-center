@@ -267,7 +267,7 @@ def _auction_why(s: Season) -> Row | None:
 
 
 def _auction_prices(s: Season) -> Row | None:
-    return auction_prices.board(auction_inputs(s), budget=s.league.auction_budget, idle=projection.idle(s.state))
+    return auction_prices.board(auction_inputs(s), s.league.auction_budget, projection.idle(s.state), s.held or {})
 
 
 def _auction_sim(s: Season) -> Row | None:
@@ -453,6 +453,7 @@ BOARDS = {
                 "data/reference/drafts_*.csv",
                 "data/reference/players_*.csv",
                 PAST_STATS,
+                *PULLS,
             ),
         ),
         Board("draft_positions", "kbp.analytics.draft_positions", _draft_positions, PULLS),
