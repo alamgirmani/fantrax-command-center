@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-28
+
 ### Changed
 - **The draft positions explain themselves** (Draft Room): the column is called ADP and reads "4 <> 14", theirs first and ours second,
   in a pill coloured by whether our room rates him costlier, cheaper or the same. A key stands above the player guide.
