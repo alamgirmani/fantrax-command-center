@@ -73,16 +73,21 @@ function went(id) {
   };
   return `<span class="went">${buys.map(x => `<span title="${when(x)}">${usd(x.bid)}</span>`).join(', ')}</span>`;
 }
-// Where Fantrax's other leagues draft him, beside his place in our order of cost before the first sale.
+// ADP: where Fantrax's other leagues draft him on average, beside his place when our players are ranked by cost before
+// the first sale.
 const costOrder = Object.values(PLAN.players).map(v => v.exp);
-const place = n => (n > PLAN.total ? 'late' : n);
-function draftedAt(id) {
+const ENDINGS = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+const ordinals = new Intl.PluralRules('en', { type: 'ordinal' });
+const nth = n => n + ENDINGS[ordinals.select(n)];
+const place = n => (n > PLAN.total ? `after ${nth(PLAN.total)}` : nth(n));
+function adpOf({ id, player }) {
   const at = PLAN.drafted.places[id];
   if (!at) return '';
   const v = priced(id);
-  const cost = v && place(1 + costOrder.filter(c => c > v.exp).length);
-  const title = `Fantrax's other leagues draft him ${at} of ${Object.keys(PLAN.drafted.places).length}`;
-  return `<span title="${title}">${place(at)}${only(v, ` <span class="meta">cost ${cost}</span>`)}</span>`;
+  const here = v && place(1 + costOrder.filter(c => c > v.exp).length);
+  const ours = only(v, ` In our room he is ${here} by cost.`);
+  const title = `${text(brief(player))}: other Fantrax leagues take him ${place(at)} on average.${ours}`;
+  return `<span title="${title}"><b>${place(at)}</b>${only(v, ` <span class="meta">here ${here}</span>`)}</span>`;
 }
 // What he gave a week in each season, the latest first, and what you say of his career, if you do.
 function seasonsOf(v) {

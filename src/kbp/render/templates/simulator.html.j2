@@ -31,7 +31,9 @@
   <div class="row"><h2 style="margin:0;">Player guide</h2>
     <input class="search-box" id="search" type="search" placeholder="Player or club"
     aria-label="Search by player or club" style="width:130px;"><span class="row" id="positions" role="group"
-    aria-label="Position" style="margin:0;"></span></div>
+    aria-label="Position" style="margin:0;"></span>{% if coach.get("drafted") %}<span
+    class="meta"><b>ADP</b>: where other Fantrax leagues draft him. <b>Here</b>: his place by our cost.</span>{% endif
+    %}</div>
   <div class="row" id="colours" role="group" aria-label="Colour at his cost"></div>
   <div id="browseList"></div>
 </section>

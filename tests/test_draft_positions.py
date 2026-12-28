@@ -1,5 +1,7 @@
 """Where Fantrax's other leagues draft each player, and how that told later points (kbp.analytics.draft_positions)."""
 
+import importlib
+
 import pandas as pd
 import pytest
 
@@ -54,8 +56,27 @@ def test_the_card_says_whether_the_positions_have_been_tested(page_boards):
 
     soon, later = (dp.board([FIRST], PAID, _weeks(n), 3, "2026-27") for n in (4, 6))
     assert "Not tested yet:" in card(soon) and "once 4 gameweeks are played (2 so far)" in card(soon)
-    assert "Has it held?" in card(later) and "drafted 1.00, price paid" in card(later)
-    assert "average draft of Fantrax" not in card(None)
+    assert "Has it held?" in card(later) and "ADP 1.00, price paid" in card(later)
+    assert "average draft position" in card(soon) and "average draft position" not in card(None)
     upcoming = page_boards["auction_prices"]["season"]
-    assert "wait for a list from the next summer" in card(soon) and "paying for a name" not in card(soon)
+    assert "read nothing into a gap" in card(soon) and "paying for a name" not in card(soon)
     assert "paying for a name" in card({**soon, "season": upcoming})
+
+
+def test_the_guide_says_what_adp_means_beside_his_place_by_our_cost(page_boards, lg):
+    sync_api = pytest.importorskip("playwright.sync_api")
+    room = importlib.import_module("kbp.render.tabs.draft_room")
+    coach = room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"])
+    players = room.pool(page_boards["projection"]["players"])
+    first, second = sorted(coach["players"], key=lambda p: -coach["players"][p]["exp"])[:2]
+    drafted = {"season": "2026-27", "places": {second: 1, first: 999}}
+    with sync_api.sync_playwright() as p:
+        page = p.chromium.launch().new_page(viewport={"width": 1400, "height": 900})
+        page.set_content(room.simulator({**coach, "kept": None, "drafted": drafted}, players, lg.managers))
+        told = {i: page.evaluate("id => adpOf(STATE.pool[id])", i) for i in (first, second)}
+        assert "<b>1st</b>" in told[second] and "here 2nd" in told[second]
+        assert "other Fantrax leagues take him 1st on average. In our room he is 2nd by cost." in told[second]
+        assert f"<b>after {coach['total']}th</b>" in told[first] and "here 1st" in told[first]
+        assert [page.evaluate("n => nth(n)", n) for n in (3, 11, 22, 113)] == ["3rd", "11th", "22nd", "113th"]
+        assert "ADP: where other Fantrax leagues draft him." in " ".join(page.inner_text("#guide").split())
+        assert page.locator('th[data-head="#ADP"]').count() == 1
