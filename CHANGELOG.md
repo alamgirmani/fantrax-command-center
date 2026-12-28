@@ -7,8 +7,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 ## [Unreleased]
 
 ### Changed
-- **The draft positions explain themselves** (Draft Room): the column is called ADP and reads "4th here 14th", a line above the player
-  guide says what both mean, and pointing at one says it in a sentence.
+- **The draft positions explain themselves** (Draft Room): the column is called ADP and reads "4 <> 14", theirs first and ours second,
+  in a pill coloured by whether our room rates him costlier, cheaper or the same. A key stands above the player guide.
 
 ## [0.15.0] - 2026-12-28
 

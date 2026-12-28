@@ -68,15 +68,31 @@ def test_the_guide_says_what_adp_means_beside_his_place_by_our_cost(page_boards,
     room = importlib.import_module("kbp.render.tabs.draft_room")
     coach = room.coach_for(page_boards["auction_prices"], page_boards["auction_sim"])
     players = room.pool(page_boards["projection"]["players"])
-    first, second = sorted(coach["players"], key=lambda p: -coach["players"][p]["exp"])[:2]
-    drafted = {"season": "2026-27", "places": {second: 1, first: 999}}
+    first, second, third, *_, last = sorted(coach["players"], key=lambda p: -coach["players"][p]["exp"])
+    drafted = {"season": "2026-27", "places": {second: 1, first: 999, third: 3, last: 700, "new": 40}}
+    players.append({"id": "new", "player": "New Man", "team": "MCI", "pos": "F"})
+    end = f"{coach['total']}+"
     with sync_api.sync_playwright() as p:
         page = p.chromium.launch().new_page(viewport={"width": 1400, "height": 900})
         page.set_content(room.simulator({**coach, "kept": None, "drafted": drafted}, players, lg.managers))
-        told = {i: page.evaluate("id => adpOf(STATE.pool[id])", i) for i in (first, second)}
-        assert "<b>1st</b>" in told[second] and "here 2nd" in told[second]
-        assert "other Fantrax leagues take him 1st on average. In our room he is 2nd by cost." in told[second]
-        assert f"<b>after {coach['total']}th</b>" in told[first] and "here 1st" in told[first]
-        assert [page.evaluate("n => nth(n)", n) for n in (3, 11, 22, 113)] == ["3rd", "11th", "22nd", "113th"]
-        assert "ADP: where other Fantrax leagues draft him." in " ".join(page.inner_text("#guide").split())
+
+        def pill(pid):
+            """(its colour, what it says, what pointing at it says)"""
+            page.evaluate("id => { document.body.insertAdjacentHTML('beforeend', adpOf(STATE.pool[id])); }", pid)
+            shown = page.locator("body > .adp").last
+            return shown.get_attribute("class"), shown.inner_text(), shown.get_attribute("title").split(": ", 1)[1]
+
+        cheaper = "1 in other Fantrax leagues, 2 by cost in our room: cheaper here"
+        assert pill(second) == ("adp adp-cheaper", "1 <> 2", cheaper)
+        assert pill(first)[:2] == ("adp adp-costlier", f"{end} <> 1")
+        assert pill(third)[:2] == ("adp adp-same", "3 <> 3")
+        assert pill(last)[:2] == ("adp adp-same", f"{end} <> {end}")  # nobody buys him, there or here
+        assert pill("new") == (
+            "adp adp-same",
+            "40 <> \u2014",
+            "40 in other Fantrax leagues, no record to rank him by here",
+        )
+        assert "ADP other leagues <> our cost: costlier here cheaper same" in " ".join(
+            page.inner_text("#guide").split()
+        )
         assert page.locator('th[data-head="#ADP"]').count() == 1

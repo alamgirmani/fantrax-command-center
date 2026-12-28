@@ -73,21 +73,23 @@ function went(id) {
   };
   return `<span class="went">${buys.map(x => `<span title="${when(x)}">${usd(x.bid)}</span>`).join(', ')}</span>`;
 }
-// ADP: where Fantrax's other leagues draft him on average, beside his place when our players are ranked by cost before
-// the first sale.
+// ADP, theirs <> ours: where Fantrax's other leagues draft him on average, and his place when our players are ranked by
+// cost before the first sale. The pill says whether our room rates him costlier, cheaper or the same.
 const costOrder = Object.values(PLAN.players).map(v => v.exp);
-const ENDINGS = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
-const ordinals = new Intl.PluralRules('en', { type: 'ordinal' });
-const nth = n => n + ENDINGS[ordinals.select(n)];
-const place = n => (n > PLAN.total ? `after ${nth(PLAN.total)}` : nth(n));
+const ROOM_RATES = { costlier: 'costlier here', cheaper: 'cheaper here', same: 'the same here' };
+const inOrder = n => Math.min(n, PLAN.total + 1); // past the last sale nobody has a place: all are the same
+const byCost = v => inOrder(v.exp > 1 ? 1 + costOrder.filter(c => c > v.exp).length : Infinity); // nor has a $1 player
+const asPlace = n => (n > PLAN.total ? `${PLAN.total}+` : n);
 function adpOf({ id, player }) {
-  const at = PLAN.drafted.places[id];
-  if (!at) return '';
+  if (!PLAN.drafted.places[id]) return '';
+  const theirs = inOrder(PLAN.drafted.places[id]);
   const v = priced(id);
-  const here = v && place(1 + costOrder.filter(c => c > v.exp).length);
-  const ours = only(v, ` In our room he is ${here} by cost.`);
-  const title = `${text(brief(player))}: other Fantrax leagues take him ${place(at)} on average.${ours}`;
-  return `<span title="${title}"><b>${place(at)}</b>${only(v, ` <span class="meta">here ${here}</span>`)}</span>`;
+  const ours = v ? byCost(v) : theirs;
+  const key = { '-1': 'costlier', 0: 'same', 1: 'cheaper' }[Math.sign(ours - theirs)];
+  const here = v ? `${asPlace(ours)} by cost in our room: ${ROOM_RATES[key]}` : 'no record to rank him by here';
+  const title = `${text(brief(player))}: ${asPlace(theirs)} in other Fantrax leagues, ${here}`;
+  const pair = `${asPlace(theirs)} &lt;&gt; ${v ? asPlace(ours) : DASH}`;
+  return `<span class="adp adp-${key}" title="${title}">${pair}</span>`;
 }
 // What he gave a week in each season, the latest first, and what you say of his career, if you do.
 function seasonsOf(v) {
