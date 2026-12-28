@@ -61,9 +61,13 @@ def test_past_seasons_are_called_game_by_game_from_the_games_before(results):
     assert told["sheets"]["said"] == pytest.approx(told["sheets"]["came"], abs=0.08)
     assert told["picks"]["said"] == pytest.approx(told["picks"]["came"], abs=0.12) and 0 < told["score"] < 0.3
     assert premier_past.called({"2020-21": results["2020-21"]}, premier_past.rated(results)) is None
-    said = {"home_sheet": 0.4, "away_sheet": 0.2, "win": 0.5, "draw": 0.3, "loss": 0.2, "pick": 0, "score": [1, 0]}
-    assert premier_past._came(said, {"hg": 1, "ag": 0}) == (pytest.approx(0.3), 0.5, 0.5, 1.0, 1.0, 0.0, 0.0)
-    assert premier_past._came(said, {"hg": 0, "ag": 0}) == (pytest.approx(0.3), 1.0, 0.5, 0.0, 0.0, 0.0, 1.0)
+    said = {"home_sheet": 0.4, "away_sheet": 0.2, "win": 0.5, "draw": 0.3, "loss": 0.2, "score": [1, 0]}
+    home, level = {**said, "pick": 0, "chance": 0.5}, {**said, "pick": 1, "chance": 0.3}
+    sheet = pytest.approx(0.3)
+    assert premier_past._came(home, {"hg": 1, "ag": 0}) == (sheet, 0.5, 0.5, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0)
+    assert premier_past._came(home, {"hg": 0, "ag": 0}) == (sheet, 1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+    assert premier_past._came(level, {"hg": 0, "ag": 0}) == (sheet, 1.0, 0.3, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    assert premier_past._came(level, {"hg": 1, "ag": 0}) == (sheet, 0.5, 0.3, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0)
 
 
 def test_starting_from_last_season_beats_starting_level_where_clubs_stay_what_they_are(results):
@@ -120,16 +124,21 @@ def test_the_card_says_what_past_seasons_add(board_data, results):
             "score": 0.1,
             "sheets": {"said": 0.26, "came": 0.25},
             "picks": {"said": 0.53, "came": 0.52},
-            "draws": {"picked": 0.0, "came": 0.24},
+            "likeliest": 0.53,
+            "draws": {"picked": 0.17, "held": 0.25, "came": 0.24, "better": False},
         },
         "finishes": premier_past.finishes(results),
         "carry": premier_past.CARRY,
     }
     mine = {"Me": [{"name": "Ann", "against": "ARS", "home": False, "chance": 0.32}]}
     html = flowing(page.render(pl={**pl, "past": past}, names=premier.NAMES, backs=mine))
-    assert (
-        "clean sheets were given 26% on average and 25% came" in html and "a draw was the pick in none of them" in html
-    )
+    assert "clean sheets were given 26% on average and 25% came" in html
+    assert "A draw was called in 17% of the games and came in 25% of those, against 24% of all games" in html
+    assert "not as a tip" in html
+    past["called"]["draws"] = {"picked": 0.17, "held": 0.4, "came": 0.24, "better": True}
+    assert "not as a tip" not in page.render(pl={**pl, "past": past}, names=premier.NAMES, backs={})
+    past["called"]["draws"] = {"picked": 0.0, "held": 0.0, "came": 0.24, "better": False}
+    assert "No draw was called" in page.render(pl={**pl, "past": past}, names=premier.NAMES, backs={})
     assert "Ann <b>32%</b>" in html and "(at Arsenal)" in html
     assert "What past seasons add" in html and "no games yet" in html and "2020-21" in html
 

@@ -18,7 +18,10 @@ record of it changed.
 
 It also keeps the waiver wire: getLeagueInfo lists every player's status (WW on waivers, FA free, T on a team), saved
 as `wire_status_<date>.json` whenever a status changed, and the whole league info (`league_info_<date>.json`) only when
-the league's settings changed (scoring, periods, rosters), not merely a player's status."""
+the league's settings changed (scoring, periods, rosters), not merely a player's status.
+
+`pull_drafted` keeps where Fantrax's other leagues draft each player (getAdp), as `draft_positions_<date>.json`. Fantrax
+does not date that list, so ours carries the day. It is extra: the command says so when it fails, and goes on."""
 
 import json
 import os
@@ -36,6 +39,7 @@ from kbp.ingest.fantrax_api import TeamIds
 URL = "https://www.fantrax.com/fxea/general/getTeamRosters?leagueId={league}"
 MATCHUPS_URL = "https://www.fantrax.com/fxea/general/getMatchupScores?leagueId={league}&period={period}"
 LEAGUE_INFO_URL = "https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId={league}"
+DRAFTED_URL = "https://www.fantrax.com/fxea/general/getAdp?sport=EPL"
 API_KEY_ENV = "FANTRAX_API_KEY"
 XI_SIZE = 11
 TIMEOUT_S = 30
@@ -198,6 +202,18 @@ def pull_wire(league: str, api_dir: Path, day: date, get: Fetch = fetch) -> tupl
     }
     out = Path(api_dir)
     return [_write(raw, out / f"{kind}_{day.isoformat()}.json") for kind, (raw, new) in wanted.items() if new], []
+
+
+def pull_drafted(api_dir: Path, day: date, get: Callable[[str], Any] = fetch) -> tuple[list[Path], list[str]]:
+    """Every player's average draft position, when it differs from the newest list kept: (files saved, problems)."""
+    raw = get(DRAFTED_URL)
+    if not isinstance(raw, list) or not raw:
+        return [], (refusal(raw) if isinstance(raw, Mapping) else []) or ["no draft positions in getAdp"]
+    told = {p["id"]: p["ADP"] for p in raw}
+    if (_newest(api_dir, "draft_positions_*.json") or {}).get("positions") == told:
+        return [], []
+    out = Path(api_dir) / f"draft_positions_{day.isoformat()}.json"
+    return [_write({"saved": day.isoformat(), "positions": told}, out)], []
 
 
 def _settings(info: Mapping[str, Any] | None) -> dict[str, Any] | None:
