@@ -8,6 +8,7 @@ import logging
 import os
 import sys
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 
 from kbp import gameweek, league
@@ -146,8 +147,6 @@ def cmd_release(_args: argparse.Namespace) -> int:
 def cmd_pull_rosters(args: argparse.Namespace) -> int:
     """Pull from Fantrax, then (unless --no-build) log the coming week's forecast and run the full build: every
     pull rebuilds the command center: new or corrected weeks are folded, changed cards rebuilt."""
-    from datetime import date
-
     from kbp.ingest import roster_pull
     from kbp.paths import API_DIR
 
@@ -164,6 +163,7 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
         )
     else:
         saved, found = roster_pull.daily(lg.fantrax_id, lg.team_ids, API_DIR, date.today())
+        saved = saved + _pull_drafted(API_DIR, date.today())
     for p in found:
         print(f"  {p}")
     for path in saved:
@@ -172,6 +172,16 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
         print("nothing new: the finished week's record is unchanged since the last pull")
     built = _rebuild_after_pull(args)  # also after a problem: whatever was saved is new data
     return 1 if found or not built else 0
+
+
+def _pull_drafted(api_dir: Path, day: date) -> list[Path]:
+    """The draft positions of the day. Nothing depends on them, so a pull stands without: it only says so."""
+    from kbp.ingest import roster_pull
+
+    saved, missed = roster_pull.reported(lambda: roster_pull.pull_drafted(api_dir, day))
+    for p in missed:
+        print(f"  draft positions not saved: {p}")
+    return saved
 
 
 def _rebuild_after_pull(args: argparse.Namespace) -> bool:

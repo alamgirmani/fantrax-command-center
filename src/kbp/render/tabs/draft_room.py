@@ -96,6 +96,7 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         coach = {
             **coach_for(prices, boards.get("auction_sim"), boards.get("player_forecast")),
             "kept": boards.get("auction_kept"),
+            "drafted": boards.get("draft_positions"),
         }
         page = simulator(
             coach,
@@ -110,4 +111,5 @@ def build_page(season: Season, boards: Mapping[str, Any]) -> str:
         types=auction_type.TYPES,
         rules=auction_ladder.rules(),
         simulator=page,
+        drafted=boards.get("draft_positions"),
     )

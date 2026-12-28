@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from kbp.ingest import roster_pull
+from kbp.ingest import loaders, roster_pull
 
 TEAMS = {"t1": "Emperors United", "t2": "Grey Wardens"}
 
@@ -212,3 +212,21 @@ def test_a_missing_key_stops_before_any_request(monkeypatch):
     monkeypatch.setattr(roster_pull, "urlopen", lambda *a, **k: pytest.fail("no request without a key"))
     with pytest.raises(roster_pull.MissingApiKeyError):
         roster_pull.fetch(roster_pull.URL.format(league="abc"))
+
+
+def test_draft_positions_are_kept_with_the_day_and_only_when_they_moved(tmp_path):
+    ann, bob = {"id": "a", "name": "Ann", "pos": "M", "ADP": 1.5}, {"id": "b", "name": "Bob", "pos": "F", "ADP": 7.0}
+    asked = []
+
+    def pull(day, answer):
+        return roster_pull.pull_drafted(tmp_path, date(2026, 12, day), lambda url: asked.append(url) or answer)
+
+    [path], found = pull(5, [ann, bob])
+    assert found == [] and path.name == "draft_positions_2026-12-05.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == {"saved": "2026-12-05", "positions": {"a": 1.5, "b": 7.0}}
+    assert pull(6, [ann, bob]) == ([], []) and len(pull(7, [ann, {**bob, "ADP": 6.0}])[0]) == 1
+    assert asked[0] == "https://www.fantrax.com/fxea/general/getAdp?sport=EPL"
+    assert [day for day, _ in loaders.load_draft_positions(tmp_path)] == ["2026-12-05", "2026-12-07"]
+    refused = {"error": {"code": "WARNING", "message": "This API key does not cover this call"}}
+    assert pull(8, refused) == ([], ["Fantrax refused the call: This API key does not cover this call"])
+    assert pull(8, []) == ([], ["no draft positions in getAdp"]) and len(list(tmp_path.iterdir())) == 2
