@@ -36,6 +36,8 @@ from kbp.records import Row
 
 MOMENT: Final = ("beta", "crowd", "phases", "top", "caps", "named_at", "still", "spent")  # for the simulator
 
+NOBODY: Final[Mapping[str, str]] = {}  # on a team: no lineups have been pulled yet
+
 
 def going(base: auction_base.Base, drafts: Sequence[Row], purse: float | None = None) -> Row | None:
     """The going-price model (kbp.analytics.auction_going) learned from every past draft, and how it did on each one it
@@ -188,9 +190,10 @@ def _facts(base: auction_base.Base, given: Given, budget: float, upcoming: str, 
     }
 
 
-def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
+def board(given: Given, budget: float, idle: Mapping[str, int], held: Mapping[str, str] = NOBODY) -> Row | None:
     """The auction price board for next season, or None when there is nothing to price it on (`priced`). `idle` is the
-    gameweeks since each player last had a game."""
+    gameweeks since each player last had a game, and `held` who is on whose team today: anybody else is on the
+    "wire"."""
     base = auction_base.priced(given)
     if base is None:
         return None
@@ -206,7 +209,9 @@ def board(given: Given, budget: float, idle: Mapping[str, int]) -> Row | None:
     said = {pid: p["career"] for pid, p in given.projected.items() if p.get("career")}
     colours = auction_base.coloured(base, drafts)
     facts = _facts(base, given, budget, upcoming, colours)
-    listed = [{**r, "goes": costs[r["pid"]], "phase": comes.get(r["pid"])} for r in rows]
+    listed = [
+        {**r, "goes": costs[r["pid"]], "phase": comes.get(r["pid"]), "owner": held.get(r["pid"], "wire")} for r in rows
+    ]
     return {
         "curves": auction_curves.board(drafts, base.weekly, names, colours, auction_ladder.LEVELS),
         "coach": coach(rows, teams, size, budget, learned, facts),
