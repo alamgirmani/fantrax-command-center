@@ -36,16 +36,15 @@ function drawChips(all) {
 
 // [heading, the cell of a player, a note under the heading]; a heading with # is a column of numbers.
 function columns() {
-  const toKnow = x =>
-    [everyTime(x.v, x.now), outNow(x.v), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
+  const toKnow = x => [outNow(x.v), ...careful(x.v, x.now), ...x.v.check].filter(Boolean).join('; ');
   return [
+    ['#Cost now', x => pill(x.v, goingPrice(x.p)), phaseAt(gone()).tag],
+    ['#Worth', x => `<b>${usd(worthOf(x.v))}</b>`],
+    ['Ladder', x => ladder(x.v, goingPrice(x.p))],
     ['Type', x => typeOf(x.v)],
     ['#Cost', x => pill(x.v, x.now) + doing(x.phase)],
-    ['#Cost now', x => pill(x.v, goingPrice(x.p)), phaseAt(gone()).tag],
     ['#Went for', x => went(x.p.id) || DASH],
     ...ahead().map(([name, n]) => [`#${name}`, x => pill(x.v, namedAt(x.p, n)), n === PLAN.late ? '' : `pick ${n}`]),
-    ['#Worth', x => `<b>${usd(worthOf(x.v))}</b>`],
-    ['Ladder', x => ladder(x.v, x.now)],
     ['#Points a week', x => gives(x.p).toFixed(1)],
     ['#Flop risk', x => share(x.v.flop)],
     ['Grade', x => gradeOf(x.v)],
@@ -55,8 +54,8 @@ function columns() {
 }
 function unknownCells(x, heads) {
   const range = only(newRange, `<span class="meta">if bought</span> ${newRange}`) || DASH;
-  const told = [typeOf(), range, DASH, went(x.p.id) || DASH];
-  return [...told, ...Array(heads.length - told.length - 1).fill(DASH), NO_RECORD];
+  const told = { Type: typeOf(), '#Cost': range, '#Went for': went(x.p.id) || DASH, 'To know': NO_RECORD };
+  return heads.map(head => told[head] || DASH);
 }
 function guideRow(x, cols) {
   const { id, player, pos, team } = x.p;

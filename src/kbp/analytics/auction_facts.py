@@ -1,7 +1,6 @@
-"""Facts of past auctions the pages tell: the prices of each draft, players new to the league, keepers, and every
+"""Facts of past auctions the pages tell: players new to the league, keepers, and every
 time each player was bought."""
 
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Final
 
@@ -10,33 +9,12 @@ from scipy import stats
 
 from kbp.analytics import (
     auction_curves,
-    auction_going,
     auction_grades,
-    auction_worth,
 )
 from kbp.analytics.auction_given import Played
 from kbp.records import Row
 
 SEASONS: Final = 3  # a player's latest seasons whose games are told
-DEAREST: Final = 15  # players whose place in the running order is shown
-
-
-def ladders(drafts: Sequence[Row]) -> list[Row]:
-    """Each draft's prices from the dearest down, with the curve through them."""
-    out = []
-    for season in sorted({d["season"] for d in drafts}):
-        picks = auction_worth.drafted(drafts, season)
-        bids = sorted((d["bid"] for d in picks), reverse=True)
-        dear = sorted(picks, key=lambda d: -d["bid"])[:DEAREST]
-        out.append(
-            {
-                "season": season,
-                "bids": bids,
-                "curve": auction_going.ladder(bids),
-                "named": float(np.mean([d["pick"] for d in dear])),  # when the dearest came up, on average
-            }
-        )
-    return [r for r in out if r["curve"]]
 
 
 def unknown(d: Row, histories: Mapping[str, Sequence[Row]]) -> bool:
@@ -82,14 +60,6 @@ def unknown_buys(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
     }
 
 
-def last_big(drafts: Sequence[Row]) -> dict[str, int]:
-    """{season: the pick at which its last player at auction_curves.BIG or more was sold}."""
-    out: dict[str, int] = {}
-    for d in (d for d in drafts if d["bid"] >= auction_curves.BIG):
-        out[d["season"]] = max(out.get(d["season"], 0), d["pick"])
-    return out
-
-
 def _told_by_price(buys: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> float | None:
     """How far the price of these buys told the points each gave: a rank correlation, None with too few."""
     came = {(p, s["season"]): s["filled"] for p, mine in histories.items() for s in mine}
@@ -97,20 +67,9 @@ def _told_by_price(buys: Sequence[Row], histories: Mapping[str, Sequence[Row]]) 
     return float(stats.spearmanr(paid).statistic) if len({b for b, _ in paid}) > 2 else None
 
 
-def keepers_bought(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> Row:
-    """What managers did about keepers: how many squads bought none, one, two..., what the ones after a squad's first
-    cost, and how far a keeper's price `tells` his points."""
-    squads: dict[tuple[str, str], list[Row]] = {(d["season"], d["manager"]): [] for d in drafts}
-    keepers = sorted((d for d in drafts if d["pos"] == "G"), key=lambda d: d["pick"])
-    for d in keepers:
-        squads[d["season"], d["manager"]].append(d)
-    counts = Counter(len(held) for held in squads.values())
-    return {
-        "squads": len(squads),
-        "counts": [{"keepers": n, "squads": counts[n]} for n in sorted(counts)],
-        "later": [d["bid"] for held in squads.values() for d in held[1:]],
-        "tells": _told_by_price(keepers, histories),
-    }
+def keepers_told(drafts: Sequence[Row], histories: Mapping[str, Sequence[Row]]) -> float | None:
+    """How far a keeper's price has told his points."""
+    return _told_by_price([d for d in drafts if d["pos"] == "G"], histories)
 
 
 def bought(

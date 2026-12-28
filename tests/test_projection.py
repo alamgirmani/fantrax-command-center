@@ -4,6 +4,7 @@ import pytest
 
 from kbp.analytics import projection as pj
 from kbp.ingest import loaders
+from kbp.league import load_league
 
 
 def _line(pts, gp, pos="M", **kw):
@@ -51,3 +52,15 @@ def test_past_season_lines_come_from_both_exports_and_are_empty_without_them(tmp
     lines = loaders.load_season_lines("2526", tmp_path)
     assert lines == {"a1": {"pts": 1204.5, "gp": 30.0, "pos": "M"}, "g1": {"pts": 99.0, "gp": 10.0, "pos": "G"}}
     assert loaders.load_season_lines("1999", tmp_path) == {}
+
+
+def test_the_points_the_manager_expects_move_the_projection(tmp_path):
+    path = tmp_path / "overrides.yaml"
+    path.write_text("next_season:\n  - {player: A B, points: 9, career: rising}\n", encoding="utf-8")
+    known = load_league(overrides_path=path).next_season
+    p = {"a": {"name": "A B", "ppg": 6.0, "rate": 6.0, "points": 120.0}}
+    out = pj.with_known(p, known)["a"]
+    assert (out["ppg"], out["rate"], out["points"], out["career"]) == (9.0, 9.0, 180.0, "rising")
+    path.write_text("next_season:\n  - {player: A B, career: retired}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="career for A B"):
+        load_league(overrides_path=path)

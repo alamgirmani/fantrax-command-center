@@ -73,12 +73,11 @@ function went(id) {
   };
   return `<span class="went">${buys.map(x => `<span title="${when(x)}">${usd(x.bid)}</span>`).join(', ')}</span>`;
 }
-// What he gave a week in each season, the latest first, and where that puts him in his career.
+// What he gave a week in each season, the latest first, and what you say of his career, if you do.
 function seasonsOf(v) {
   const named = v.seasons.map(([season, gave]) => `${season} ${gave === null ? 'not in the league' : gave.toFixed(1)}`);
   const points = v.seasons.map(([, gave]) => (gave === null ? '&ndash;' : gave.toFixed(1))).join(', ');
-  const { stage, said } = v.career || {};
-  const about = only(stage, ` <span class="meta">${stage}${only(said, ' (you said)')}</span>`);
+  const about = only(v.career, ` <span class="meta">${v.career} (you said)</span>`);
   return `<span title="${named.join(', ')}">${points}</span>${about}`;
 }
 function gradeOf(v) {

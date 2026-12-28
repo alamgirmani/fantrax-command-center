@@ -92,30 +92,6 @@
     "." }}{% endfor %}</p>
 {% endif %}
 
-{% if ladder %}
-  <h3>The same prices, dearest first</h3>
-{% set g = ap %}
-  <p class="card-sub">Why do some years look smoother by pick? Not because the room paid differently. Lined up from the
-    dearest down, every draft falls along nearly the same curve:{% for l in g.ladders %} {{ l.season }}
-    {{ (100 * l.curve.follows) | f1 }}% explained{{ ';' if not loop.last else '.' }}{% endfor %} What differs is the
-    running order. The {{ g.dearest }} dearest came up at{% for l in g.ladders %} pick {{ l.named | fmt0 }} on average
-    in {{ l.season }}{{ ', ' if not loop.last else '.' }}{% endfor %} Cheap players among the opening picks pull the
-    curve by pick down and flatten it.</p>
-  <p class="card-sub">
-    {% for l in ladder.each %}<span class="key"
-    style="background:var(--s{{ loop.index }});"></span>{{ l.season }}{% endfor %}</p>
-  <svg viewBox="0 0 760 286" role="img"
-    aria-label="Every draft's prices from the dearest player down, with the curve through each"
-    style="max-width:860px;">
-{{ plot_frame(ladder.frame) }}
-{% for l in ladder.each %}{% set c = loop.index %}{% for d in l.dots %}<circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="2.5"
-  fill="var(--s{{ c }})" fill-opacity=".5"/>{% endfor %}
-      <polyline fill="none" stroke="var(--s{{ c }})" stroke-width="2" points="{{ l.line }}"/>
-{% endfor %}
-      <text x="740" y="282" text-anchor="end" class="tick">place, dearest first</text>
-  </svg>
-{% endif %}
-
   <div class="tip" hidden></div>
 <script>
 {% include "auction_curves.js" %}

@@ -6,8 +6,7 @@
   <p style="font-size:15px;line-height:1.5;margin:4px 0 10px;">{% if why.better == n %}In {{ "all " ~ n ~ " auctions" if
     n > 1 else "the auction on file" }}, <b>last season&rsquo;s points told better than the price</b> what a player
     would go on to give.{% else %}Last season&rsquo;s points told better than the price what a player would go on to
-    give in {{ why.better }} of {{ n }} auctions.{% endif %} Neither tells much by itself, so weigh both: a price far
-    beyond what a player has done is a bet on hope.</p>
+    give in {{ why.better }} of {{ n }} auctions.{% endif %} Neither tells much by itself, so weigh both.</p>
   <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Auction</th><th class="num">Price followed
     last<br>season&rsquo;s points a game</th><th class="num">Price told what<br>he then gave</th><th class="num">Last
     season&rsquo;s points<br>told what he then gave</th><th class="num">New to the<br>league</th></tr></thead><tbody>
@@ -26,8 +25,8 @@
 {% for m in why.moves %}
 <tr><td>{{ m.name }}</td><td class="num">{{ m.price | f2 }}</td><td class="num"><b>{{ m.points | f2 }}</b></td></tr>
 {% endfor %}
-</tbody></table><p class="card-sub">Each with the other two held still: 0 adds nothing. Something that moves the price
-  and not the points is what the room overpays for.</p></div>
+</tbody></table><p class="card-sub">Each with the other two held still: 0 adds nothing. What moves the price and not the
+  points is what the room goes by beyond them.</p></div>
 {% endif %}
 </div>
 {% endif %}
