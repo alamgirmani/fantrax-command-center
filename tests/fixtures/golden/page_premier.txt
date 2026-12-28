@@ -51,7 +51,7 @@ points off
 ... 1 more rows
 | 2020-21 | Man City | 86 | 74 | 67 | 39 | 28
 Points won on the pitch, before any were docked.
-Does it work? Every game from GW5 on was forecast from the weeks before it only: 120 games. The side it favoured was given 50% on average and won 49%. On the ranked probability score (lower is better) it made 0.205 against 0.225 for simply saying how often home sides win, more than luck explains. Its miss on the points a club went on to win was 3.7, against 5.4 for keeping up today’s pace and 4.2 for calling every club equal. The wide range held 84% of the time (it should hold 80%) and the narrow one 49% (50%). Single games stay hard to call.
+Does it work? Every game from GW5 on was forecast from the weeks before it only: 120 games. The side it favoured was given 51% on average and won 49%. On the ranked probability score (lower is better) it made 0.203 against 0.225 for simply saying how often home sides win, more than luck explains. Its miss on the points a club went on to win was 3.7, against 5.4 for keeping up today’s pace and 4.2 for calling every club equal. The wide range held 84% of the time (it should hold 80%) and the narrow one 49% (50%). Single games stay hard to call.
 Where each club is strong, and where it struggles
 Goals each club would score and let in against an average side on neutral ground, after counting who it has played. Top left is the best place to be: many scored, few let in.
 Attack against defence
@@ -116,34 +116,34 @@ Newcastle-5
 Aston Villa-6
 Brentford-8
 The next round, game by game
-Your clean sheets, likeliest first: Kristoffer Ajer 32% (at Ipswich), Alisson Becker 30% (at Hull), Milos Kerkez 30% (at Hull), Luke Shaw 27% (against Nottm Forest), Ethan Ampadu 23% (at Aston Villa), Stephen Mfuni 13% (against Chelsea).
-GW17, from the same ratings. Pick is the likeliest result, not a sure one. Clean sheet is the chance the other side does not score: it is what your keeper and defenders are playing for.
-How such calls have held over 5 past seasons, 1,650 games: clean sheets were given 26% on average and 25% came; picks were given 53% and 52% were right; the likeliest score came 10% of the time. 24% of the games were drawn, yet a draw was the pick in none of them: it is seldom the likeliest of the three, so an even game may well end in one.
+Your clean sheets, likeliest first: Kristoffer Ajer 35% (at Ipswich), Alisson Becker 29% (at Hull), Milos Kerkez 29% (at Hull), Luke Shaw 26% (against Nottm Forest), Ethan Ampadu 21% (at Aston Villa), Stephen Mfuni 11% (against Chelsea).
+GW17, from the same ratings, moved a little by each side’s last 3 games. Pick is a call, not a sure thing: the likeliest result, or a draw when the club lower in the table is at home, the one above it has less than 50% to win, and a draw has at least 25%. Clean sheet is the chance the other side does not score: it is what your keeper and defenders are playing for.
+How such calls have held over 5 past seasons, 1,650 games: clean sheets were given 26% on average and 25% came; picks were given 51% and 49% were right; the likeliest score came 10% of the time. A draw was called in 17% of the games and came in 24% of those, against 24% of all games. Always calling the likeliest result would have been right 53% of the time. So the draws called came no more often than luck would explain: read one as “no clear favourite”, not as a tip.
 Chance of each result
 home windrawaway win
-Crystal Palace v Arsenal18%21%61%
-Ipswich v Brentford21%21%58%
-Coventry v Chelsea26%21%53%
-Fulham v Brighton26%27%48%
-Everton v Sunderland47%27%26%
-Man United v Nottm Forest45%24%31%
-Aston Villa v Leeds44%26%30%
-Newcastle v Man City33%24%43%
-Tottenham v Bournemouth41%27%33%
-Hull v Liverpool33%27%40%
-| Game | Pick | Likeliest score
+Crystal Palace v Arsenal17%21%63%
+Ipswich v Brentford18%20%62%
+Coventry v Chelsea21%20%60%
+Fulham v Brighton21%25%54%
+Aston Villa v Leeds47%25%28%
+Everton v Sunderland45%28%27%
+Man United v Nottm Forest44%24%32%
+Tottenham v Bournemouth42%27%31%
+Newcastle v Man City36%24%40%
+Hull v Liverpool36%27%37%
+| Game | Pick | Its
+chance | Goal difference a game,
+last 3 | Likeliest score
 if it comes true | Goals expected | Clean sheet,
 home | Clean sheet,
-away
-| Crystal Palace v Arsenal | Arsenal | 0–1 | 1.0–2.0 | 14% | 38%
-... 8 more rows
-| Hull v Liverpool | Liverpool | 0–1 | 1.2–1.3 | 27% | 30%
-Last round: 6 of 10 picks were right in GW16
+... 10 more rows
+| Hull v Liverpool | Draw | 27% | +1.0 v -0.7 | 1–1 | 1.3–1.3 | 28% | 29%
+Last round: 5 of 10 picks were right in GW16
 What this card would have said before GW16, from the weeks before it only, against what came.
 | Game | Pick | Its chance | Likeliest score | Result | Right
-| Brighton v Ipswich | Brighton | 75% | 2–0 | 4–0 | yes
-| Arsenal v Man United | Arsenal | 70% | 2–0 | 3–2 | yes
-| Bournemouth v Coventry | Bournemouth | 68% | 2–0 | 1–1 | no
-| Man City v Hull | Man City | 65% | 2–0 | 2–1 | yes
+| Brighton v Ipswich | Brighton | 79% | 2–0 | 4–0 | yes
+| Arsenal v Man United | Arsenal | 72% | 2–0 | 3–2 | yes
+| Bournemouth v Coventry | Bournemouth | 69% | 2–0 | 1–1 | no
+| Man City v Hull | Man City | 64% | 2–0 | 2–1 | yes
 ... 5 more rows
-| Nottm Forest v Everton | Nottm Forest | 43% | 1–0 | 2–1 | yes
+| Nottm Forest v Everton | Draw | 28% | 1–1 | 2–1 | no
