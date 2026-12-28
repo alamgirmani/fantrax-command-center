@@ -193,6 +193,14 @@ the 101 others of up to $40, with an edge under $20, went for $16 and gave nothi
 **Flop risk** is learned from the players bought: 34% said and 40% came. Over everybody listed it was 51% and 68%.
 **To confirm:** 58 players worth $40 or more were never bought and 67% flopped, with 32% said. What the room knew is not on file.
 
+### Where others draft him
+**Rule:** his place in the average draft of Fantrax's other leagues, beside his place in our order of cost. It is shown in the player
+guide and changes nothing: no price, no worth, no word of the coach. A list from the season before the auction says little: a player
+who has risen or fallen since is far from his cost for that reason alone.
+**Held:** not tested yet. Fantrax does not date its list, so every pull keeps one, and the first (28 December 2026) is judged on the
+points from GW18 on. Set against the points already played it told them a little better than the price paid (0.41 against 0.36 over 180
+players, within luck). Its lead was no larger in the first four gameweeks than later, so nothing says it had seen them.
+
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
 is played 400 times.

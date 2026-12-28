@@ -6,6 +6,12 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Added
+- **Where Fantrax's other leagues draft each player** (Draft Room): a column in the player guide, beside his place in our order of cost.
+  It changes no price, no worth and nothing the coach says. The card says how it has held, once four gameweeks have been played since
+  the first list was saved.
+- Every pull keeps a dated list of the draft positions (`getAdp`), when it changed.
+
 ## [0.14.0] - 2026-12-27
 
 ### Added

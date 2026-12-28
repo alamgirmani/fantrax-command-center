@@ -73,6 +73,17 @@ function went(id) {
   };
   return `<span class="went">${buys.map(x => `<span title="${when(x)}">${usd(x.bid)}</span>`).join(', ')}</span>`;
 }
+// Where Fantrax's other leagues draft him, beside his place in our order of cost before the first sale.
+const costOrder = Object.values(PLAN.players).map(v => v.exp);
+const place = n => (n > PLAN.total ? 'late' : n);
+function draftedAt(id) {
+  const at = PLAN.drafted.places[id];
+  if (!at) return '';
+  const v = priced(id);
+  const cost = v && place(1 + costOrder.filter(c => c > v.exp).length);
+  const title = `Fantrax's other leagues draft him ${at} of ${Object.keys(PLAN.drafted.places).length}`;
+  return `<span title="${title}">${place(at)}${only(v, ` <span class="meta">cost ${cost}</span>`)}</span>`;
+}
 // What he gave a week in each season, the latest first, and what you say of his career, if you do.
 function seasonsOf(v) {
   const named = v.seasons.map(([season, gave]) => `${season} ${gave === null ? 'not in the league' : gave.toFixed(1)}`);

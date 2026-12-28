@@ -77,6 +77,13 @@ def gameweek_of(name: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def load_draft_positions(api_dir: Path = API_DIR) -> list[tuple[str, dict[str, float]]]:
+    """Every list of average draft positions kept this season, the oldest first: (the day it was saved, {pid: his
+    position})."""
+    pulls = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(api_dir.glob("draft_positions_*.json"))]
+    return [(p["saved"], p["positions"]) for p in pulls]
+
+
 def load_gameweek_start(gw: int, api_dir: str | Path = API_DIR) -> date | None:
     """The day gameweek `gw` starts, from the newest league info pull; None without one or past the season."""
     info = latest_api(api_dir, "league_info_*.json")

@@ -200,8 +200,10 @@ def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, mo
     monkeypatch.setenv("FANTRAX_API_KEY", "test-key")
     saved = [tmp_path / "rosters_gw14_2026-12-05.json", tmp_path / "final_rosters_gw13_2026-12-05.json"]
     monkeypatch.setattr(roster_pull, "daily", lambda *a, **k: (saved, []))
+    monkeypatch.setattr(roster_pull, "pull_drafted", lambda *a, **k: ([], ["getAdp failed"]))
     assert _run("pull-rosters") == 0
     out = capsys.readouterr().out
+    assert "draft positions not saved: getAdp failed" in out  # said, and the pull stands
     assert "saved rosters_gw14_2026-12-05.json" in out and "saved final_rosters_gw13_2026-12-05.json" in out
     monkeypatch.setattr(roster_pull, "daily", lambda *a, **k: ([], []))
     assert _run("pull-rosters") == 0 and "nothing new" in capsys.readouterr().out

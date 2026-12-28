@@ -7,6 +7,7 @@ import json
 from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 import numpy as np
@@ -27,6 +28,7 @@ from kbp.analytics import (
     auction_why,
     before_lock,
     behaviour_board,
+    draft_positions,
     edge_form,
     edge_lab,
     efficiency,
@@ -287,6 +289,19 @@ def _auction_sim(s: Season) -> Row | None:
     )
 
 
+def _draft_positions(s: Season) -> Row | None:
+    """Where Fantrax's other leagues draft each player, and how well that told later points."""
+    lists = loaders.load_draft_positions()
+    if not lists:
+        return None
+    begins = {gw: loaders.load_gameweek_start(gw) for gw in range(1, s.league.season_gws + 1)}
+    first = date.fromisoformat(lists[0][0])
+    since = next((gw for gw, day in begins.items() if day and day > first), None)
+    picks = loaders.load_draft_picks(s.league.team_ids)
+    paid = {str(d["playerId"]): float(d["bid"] or 0) for d in picks if d["playerId"]}
+    return draft_positions.board(lists, paid, weekly_rows(s.state), since, s.league.season)
+
+
 @dataclass(frozen=True)
 class Board:
     name: str
@@ -440,6 +455,7 @@ BOARDS = {
                 PAST_STATS,
             ),
         ),
+        Board("draft_positions", "kbp.analytics.draft_positions", _draft_positions, PULLS),
         Board(
             "auction_reports",
             "kbp.analytics.auction_report",
