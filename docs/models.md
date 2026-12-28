@@ -210,8 +210,16 @@ Each squad's points a week are played out 2,000 times. It gives the range and th
 80% of last season's strength [62a]. The rest is played 10,000 times.
 **Held:** misses a club's points to come by 3.7; today's pace misses by 5.4. It forecasts single games better than counting how
 often home sides win.
-**Held, game by game,** over five past seasons (1,650 games): clean sheets were given 26% and 25% came; picks were given 53% and 52%
-were right; the likeliest score came 10% of the time. A draw was never the pick, though 24% of the games were drawn.
+**Held, game by game,** over five past seasons (1,650 games): clean sheets were given 26% and 25% came; picks were given 51% and 49%
+were right; the likeliest score came 10% of the time.
+
+### Single games
+**Rule:** the ratings, moved by each side's last three games: 3% more goals, and 3% fewer against, for each goal a game its goal
+difference was better than the other's [65]. A draw is hardly ever the likeliest result, so it is called by its own rule: the lower
+club at home, a draw at least 25%, and the club above under 50% to win [66].
+**Held:** the last three games brought the chances a little closer in each of seven seasons, by little more than luck explains.
+A draw was called in 17% of the games of five past seasons. 24% of those were drawn, as were 24% of all games, and always calling the
+likeliest result would have been right 53% of the time, not 49%. A called draw says that neither side is a clear favourite.
 
 ### What if
 The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing in half of

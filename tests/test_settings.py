@@ -140,6 +140,8 @@ SETTINGS = {  # row: the numbers of its Value column
     "62a": [100 * premier_past.CARRY, premier_past.SURE],
     "63": premier.HOME,
     "64": [premier.FORM],
+    "65": [premier.LATELY, 100 * premier.SWAY],
+    "66": [100 * premier.DRAW, 100 * premier.FAVOURITE],
 }
 
 

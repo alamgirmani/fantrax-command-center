@@ -6,6 +6,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+### Added
+- **Draws are called** (Premier League): where the lower club is at home, a draw has at least 25% and the club above has less than 50%
+  to win. The card says how such calls have held: over five past seasons no better than luck, so one means "no clear favourite".
+- Each pick's chance, and both sides' goal difference over their last three games (Premier League).
+
+### Changed
+- A single game's chances are moved a little by each side's last three games (Premier League). The forecast table is not.
+
 ## [0.14.0] - 2026-12-27
 
 ### Added

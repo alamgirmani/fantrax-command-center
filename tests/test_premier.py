@@ -89,6 +89,33 @@ def test_better_finishing_helps_that_club_and_nothing_changed_is_the_forecast():
     assert wi._targets({"a": 0.5, "b": 0.25, "c": 0.0}, 0.3)["b"] == {"own": 1.0, "average": 1.2, "best": 2.0}
 
 
+def test_a_draw_is_called_where_the_lower_side_is_at_home_and_nobody_is_a_clear_favourite():
+    assert pl._call((0.33, 0.26, 0.41), True) == 1
+    assert pl._call((0.33, 0.26, 0.41), False) == 2  # the higher side is at home
+    assert pl._call((0.36, 0.24, 0.40), True) == 2  # a draw is not likely enough
+    assert pl._call((0.24, 0.26, 0.50), True) == 2  # the side above is the favourite
+    before = [{"gw": 1, "home": "A", "away": "B", "neutral": False, "hg": 1, "ag": 0}]
+    level = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])  # two even clubs, a goal each expected
+    [low], [high] = (
+        pl.called([{"home": h, "away": a, "neutral": False}], ["A", "B"], level, before) for h, a in ("BA", "AB")
+    )
+    assert low["pick"] == 1 and low["chance"] == low["draw"] and low["score"] == [1, 1]
+    assert high["pick"] == 0 and high["chance"] == high["win"]
+    [unsure] = pl.called([{"home": "B", "away": "A", "neutral": True}], ["A", "B"], level, before)
+    assert unsure["pick"] != 1  # nobody is known to be at home
+
+
+def test_the_last_three_games_move_the_next_one_a_little():
+    def game(hg, ag):
+        return {"home": "A", "away": "B", "neutral": False, "hg": hg, "ag": ag}
+
+    lately = pl._lately([game(0, 9), game(2, 0), game(1, 0), game(0, 0)], ["A", "B", "C"])
+    assert lately == {"A": 1.0, "B": -1.0, "C": 0.0}
+    [(home, away)] = pl.rates([game(0, 0)], ["A", "B", "C"], np.zeros(8), lately)
+    assert (home, away) == (pytest.approx(np.exp(2 * pl.SWAY)), pytest.approx(np.exp(-2 * pl.SWAY)))
+    assert pl.rates([], ["A"], np.zeros(4), {}).shape == (0, 2)
+
+
 def test_the_range_is_the_narrowest_that_holds_its_share():
     points = np.array([0.0] + [5.0] * 4 + [6.0] * 4 + [20.0])
     assert pl.narrowest(points, 0.8) == (5.0, 6.0) and pl.narrowest(points, 1.0) == (0.0, 20.0)
