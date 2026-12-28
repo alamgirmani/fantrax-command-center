@@ -43,7 +43,7 @@ Alexander Isak-$40
 Luka Vuskovic-$28
 Gabriel Magalhaes-$60
 Everybody
-Yours last time
+Yours now
 All positions
 GK
 DEF
@@ -61,21 +61,21 @@ Filler
 Unknown
 Outfield players, the largest edge first
 | Player | Type | Pos | Club | Plays | Flop
-risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
-| Jayden Bogle | Star | D | LEE | 73% | 17% | $23 bargains | $84 | +61 | $42$84$127$212$213+ | — |
-| James Justin | Anchor | D | LEE | 72% | 25% | $7 bargains | $65 | +58 | $36$65$93$151$152+ | — |
-| Olivier Boscagli | Star | D | BHA | 69% | 16% | $29 bargains | $83 | +54 | $40$83$125$211$212+ | — |
-... 501 more rows
-| Frank Onyeka | Filler | M | COV | 56% | 74% | $1 bargains | $9 at your risk: under 6 a game, 3 seasons running | — | $1+ | — |
+risk | Cost | Worth | Edge | Ladder | Auction
+bought 2026-27 | Owner
+now
+| Jayden Bogle | Star | D | LEE | 73% | 17% | $23 bargains | $84 | +61 | $42$84$127$212$213+ | — | Masters xi
+... 503 more rows
+| Frank Onyeka | Filler | M | COV | 56% | 74% | $1 bargains | $9 | — | $1+ at your risk: under 6 a game, 3 seasons running | — | free
 Keepers, the largest edge first
-A keeper's price and the points he went on to give go together by -0.09 (1 is always, 0 not at all).
+Does a dearer keeper give more points? In past auctions the link was -0.09. 1 would mean that the dearest always gave the most, 0 is no link, and below 0 the cheaper ones did better.
 | Player | Type | Pos | Club | Plays | Flop
-risk | Cost | Worth | Edge | Ladder | Last paid | Last owner
-| Robin Roefs | Keeper | G | SUN | 72% | 34% | $2 bargains | $50 | +48 | $21$50$78$136$137+ | $2 bargains | Masters xi
-| Caoimhin Kelleher | Keeper | G | BRF | 73% | 34% | $3 bargains | $48 | +45 | $20$48$77$134$135+ | $1 bargains | Grey Wardens
-| Bart Verbruggen | Keeper | G | BHA | 74% | 36% | $2 bargains | $47 | +45 | $27$47$66$106$107+ | $1 bargains | Red Pichu1117
-... 35 more rows
-| Bernd Leno | Keeper | G | FUL | 70% | 43% | $1 bargains | $38 at your risk: under 6 a game, 3 seasons running | — | $1+ | — |
+risk | Cost | Worth | Edge | Ladder | Auction
+bought 2026-27 | Owner
+now
+| Robin Roefs | Keeper | G | SUN | 72% | 34% | $2 bargains | $50 | +48 | $21$50$78$136$137+ | $2 bargains Masters xi | Pontifex ⚜️
+... 37 more rows
+| Bernd Leno | Keeper | G | FUL | 70% | 43% | $1 bargains | $38 | — | $1+ at your risk: under 6 a game, 3 seasons running | — | free
 How the price falls — what the money bought in points
 You spend money to buy points, so every return here is in points a week: a player's season points over the gameweeks played, which sets 2026-27 (so far) beside a full season. 10 or more is a great return: eleven players on 10 make 110 points a week. Under 6 is a poor one: a player left free does about as well. Point at a dot to see the player.
 10+ points a week6 to 10under 6average of the sales of $200 or moreaverage of everybody else. Both are the real prices of the 15 picks around each one.

@@ -671,6 +671,25 @@ def test_the_price_list_is_narrowed_by_position_type_and_name(page, page_boards,
     assert len(page.evaluate(shown)) == 1
 
 
+def test_the_price_list_tells_the_buyer_from_the_owner_and_yours_are_those_you_have_now(page, page_boards, lg):
+    page.set_content(tab("auction", page_boards, lg))
+    listed = page.evaluate(LISTED, "table.prices")
+    rows = [r for k in ("players", "keepers") for r in page_boards["auction_prices"][k]]
+    for r in rows:
+        bought, owner = (next(v for k, v in listed[r["pid"]].items() if k.startswith(w)) for w in ("Auction", "Owner"))
+        assert owner == ("free" if r["owner"] == "wire" else r["owner"])
+        paid = r["last_price"]
+        assert bought == "\u2014" if paid is None else bought.startswith(f"${paid:.0f} ") and r["last_owner"] in bought
+    assert any(r["last_owner"] and r["owner"] not in ("wire", r["last_owner"]) for r in rows)  # traded or claimed since
+    page.evaluate("who => { document.documentElement.dataset.viewer = who; }", lg.user_team)
+    page.evaluate("document.querySelector('[data-who=mine]').hidden = false")
+    page.click(".players-pick [data-who=mine]")
+    mine = page.evaluate(
+        "() => [...document.querySelectorAll('.prices tbody tr:not([hidden])')].map(r => r.dataset.id)"
+    )
+    assert set(mine) == {r["pid"] for r in rows if r["owner"] == lg.user_team} and mine
+
+
 def test_the_block_asks_why_nobody_has_bought_a_player_of_a_large_worth(page, simulator):
     page.set_content(simulator.html)
     find = """bought => Object.keys(PLAN.players).find(id => STATE.pool[id] && !anyPrice(PLAN.players[id]) &&
