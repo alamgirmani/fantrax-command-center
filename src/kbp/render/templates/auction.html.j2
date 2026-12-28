@@ -76,21 +76,22 @@
 <table class="data-table prices"><thead><tr><th>Player</th><th>Type</th><th>Pos</th><th>Club</th>
   <th class="num">Plays</th><th class="num">Flop<br>risk</th><th class="num">Cost</th>
   <th class="num">Worth</th><th class="num">Edge</th><th style="min-width:300px;">Ladder</th>
-  <th class="num">Last paid</th><th>Last owner</th></tr></thead><tbody>
+  <th>Auction<br>bought {{ ap.season_now }}</th><th>Owner<br>now</th></tr></thead><tbody>
 {% for r in rows %}
-<tr data-id="{{ r.pid }}" data-pos="{{ r.pos }}" data-owner="{{ r.last_owner or "" }}" data-who=""
-  data-labels="{{ r.type }}"{% if r.last_owner %}{{ r.last_owner | team }}{% endif %}>
+<tr data-id="{{ r.pid }}" data-pos="{{ r.pos }}" data-owner="{{ r.owner }}" data-who=""
+  data-labels="{{ r.type }}"{{ r.owner | team }}>
   <td>{{ r.name }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td>
   <td>{{ type(r.type, types[r.type], type_says[r.type]) }}</td><td>{{ r.pos }}</td>
   <td>{{ r.team }}</td><td class="num">{{ r.avail | pct0 }}</td><td class="num">{{ r.flop | pct0 }}</td>
   <td class="num"><span class="lv lv-{{ r.level }}">${{ [r.goes, 1] | max | fmt0 }}</span>{{ r.phase | phase }}</td>
-  <td class="num"><b>${{ r.worth }}</b>{% if r.type == "epic" %} <span class="muted">good at any price</span>{% elif not
-  r.good %} <span class="muted">at your risk: under
-  {{ ap.low.points | fmt0 }} a game, {{ ap.low.seasons }} seasons running</span>{% endif %}</td>
+  <td class="num"><b>${{ r.worth }}</b></td>
   <td class="num">{% if r.good and r.type != "epic" %}{{ r.edge | signed0 }}{% else %}&mdash;{% endif %}</td>
-  <td>{{ colour_steps(r.bands, r.level) }}</td><td class="num">
-  {% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{{ r.last_phase | phase }}{% endif %}</td>
-  <td>{{ r.last_owner or '' }}</td></tr>
+  <td>{{ colour_steps(r.bands, r.level) }}{% if r.type == "epic" %} <span class="muted">good at any price</span>{% elif
+  not r.good %} <span class="muted">at your risk: under {{ ap.low.points | fmt0 }} a game, {{ ap.low.seasons }} seasons
+  running</span>{% endif %}</td>
+  <td>{% if r.last_price is none %}&mdash;{% else %}${{ r.last_price | fmt0 }}{{ r.last_phase | phase }}
+  {{ r.last_owner }}{% endif %}</td>
+  <td>{% if r.owner == "wire" %}<span class="muted">free</span>{% else %}{{ r.owner }}{% endif %}</td></tr>
 {% endfor %}
 </tbody></table>
 {% endmacro %}
@@ -101,7 +102,7 @@
       <div class="chip-row" role="group" aria-label="Whose players"><button type="button" class="chip-btn"
         data-who="all">Everybody</button><button type="button" class="chip-btn" data-who="mine" data-for="*"
       hidden>Yours
-        last time</button></div>
+        now</button></div>
       <div class="chip-row" role="group" aria-label="Position">{% for key, label in [("", "All positions"), ("G", "GK"),
         ("D", "DEF"), ("M", "MID"), ("F", "FWD")] %}<button type="button" class="chip-btn"
         data-pos="{{ key }}">{{ label }}</button>{% endfor %}</div>
@@ -117,8 +118,8 @@
     <h3 style="font-size:14px;margin:14px 0 4px;">Keepers, the largest edge first</h3>
 {% set tells = ap.keepers_told %}
 {% if tells is not none %}
-    <p class="card-sub">A keeper's price and the points he went on to give go together by {{ tells | f2 }} (1 is always,
-      0 not at all).</p>
+    <p class="card-sub"><b>Does a dearer keeper give more points?</b> In past auctions the link was {{ tells | f2 }}. 1
+      would mean that the dearest always gave the most, 0 is no link, and below 0 the cheaper ones did better.</p>
 {% endif %}
     <div style="overflow:auto;max-height:520px;">{{ price_list(ap.keepers) }}</div>
 <script>

@@ -6,11 +6,21 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
-## [0.15.1] - 2026-12-28
+## [0.15.2] - 2026-12-28
 
 ### Changed
 - **The draft positions explain themselves** (Draft Room): the column is called ADP and reads "4 <> 14", theirs first and ours second,
   in a pill coloured by whether our room rates him costlier, cheaper or the same. A key stands above the player guide.
+
+## [0.15.1] - 2026-12-28
+
+### Changed
+- **The price list says who bought a player and who has him now** (Auction). "Auction bought" is his price in the latest auction, with
+  the phase and the buyer, and "Owner now" is the team that has him today, or free. "Last owner" was the buyer, whatever trades,
+  claims and drops had done since.
+- **"Yours now"** shows your squad as it stands, no longer whom you bought at the auction (Auction).
+- What a keeper's price has told of his points is said in words (Auction), and the note beside an epic player or one at your risk
+  stands by his ladder, so the last columns are no longer pushed aside.
 
 ## [0.15.0] - 2026-12-28
 
