@@ -1,4 +1,5 @@
 {# One manager's report on the game they play next: `r`, `lock`, `scout` and `alltime` are theirs. #}
+{% from "ties.html.j2" import no_ties, week_ties %}
 {% macro squad_table(side) -%}
 <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>Club</th>
   <th>Fixture</th><th class="num">GP</th><th class="num">FP/G</th><th class="num">Last 3</th>
@@ -23,6 +24,7 @@
     {{ r.locked }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">{{ me.manager }} vs {{ op.manager }}</h1>
 {% if lock %}{% include "before_lock.html.j2" %}{% endif %}
+{% if ties %}{{ week_ties(ties, manager) }}{% else %}{{ no_ties() }}{% endif %}
 
   <div class="kpi-row">
     <div class="stat-tile"><div class="tile-label">Win chance</div><div class="tile-value">{{ pm | pct0 }}</div>

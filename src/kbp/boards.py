@@ -50,6 +50,7 @@ from kbp.analytics import (
     stat_signals,
     table_backtest,
     table_board,
+    ties,
 )
 from kbp.analytics.auction_given import Given, Played
 from kbp.analytics.form_data import weekly_rows
@@ -347,6 +348,7 @@ BOARDS = {
             lambda s: matchup_backtest.board(s.state, s.league, loaders.load_final_rosters()),
             PULLS,
         ),
+        Board("ties", "kbp.analytics.ties", ties.board, PULLS),
         Board(
             "forecast_record",
             "kbp.analytics.forecasts",

@@ -33,6 +33,8 @@ on:
   # started by hand always pulls.
   schedule:
     - cron: "17 11-21 * * 2,4,5" # the days of PULL_DAYS in pull_due.py
+    # and every night, after the last game: the lineups and scores of the gameweek being played (live_due there)
+    - cron: "17 0-8,21-23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,7 @@ jobs:
       contents: read
     outputs:
       due: ${{ steps.due.outputs.due }}
+      live: ${{ steps.due.outputs.live }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: due
@@ -104,9 +107,27 @@ jobs:
         continue-on-error: true # still commit whatever was saved; the last step fails the run
         env:
           FANTRAX_API_KEY: ${{ secrets.FANTRAX_API_KEY }}
-        run: kbp pull-rosters --no-build
+          LIVE: ${{ needs.due.outputs.live }}
+        run: |
+          if [ "$LIVE" = "true" ]; then
+            kbp pull-rosters --live --no-build
+          else
+            kbp pull-rosters --no-build
+          fi
+
+      - name: See whether there is anything to build
+        id: new
+        env:
+          LIVE: ${{ needs.due.outputs.live }}
+        run: |
+          if [ "$LIVE" = "true" ] && [ -z "$(git status --porcelain data/raw)" ]; then
+            echo "build=false" | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "build=true" | tee -a "$GITHUB_OUTPUT"
+          fi
 
       - name: Restore the weekly checkpoints and card stamps
+        if: steps.new.outputs.build == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
@@ -120,6 +141,7 @@ jobs:
 
       - name: Rebuild the command center
         id: build
+        if: steps.new.outputs.build == 'true'
         continue-on-error: true # still commit the pulls; the last step fails the run
         run: |
           kbp forecast

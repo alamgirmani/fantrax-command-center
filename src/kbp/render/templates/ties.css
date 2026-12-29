@@ -1,0 +1,21 @@
+.ties .tie td {
+  border-bottom: 0;
+}
+.ties .mine {
+  background: var(--pos-band);
+}
+.ties .exact {
+  font-size: 15px;
+  font-weight: 700;
+}
+.ties .played {
+  color: var(--text-muted);
+}
+.ties details {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.ties summary {
+  cursor: pointer;
+  font-weight: 700;
+}
