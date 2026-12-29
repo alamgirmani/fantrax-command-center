@@ -6,6 +6,70 @@ GW17 is locked. Every deadline below has passed; new advice comes once GW17 is l
 Start Ethan Ampadu (D, 8.9), Youri Tielemans (M, 6.4), Stephen Mfuni (D, 5.6); bench Luke Shaw (D, 4.4), Jack Hinshelwood (M, 4.9), Kristoffer Ajer (D, 5.3). [good] +6.4 (65.6 to 72.0, outfielders only). Play Cody Gakpo in attack. By Sat 26 Dec, 13:25.
 Pick up Tatsuhiro Sakamoto (M, 5.8), COV; drop Ross Barkley (M, 2.5). [good] +0.2 with him starting over Stephen Mfuni. Play Justin Kluivert and Cody Gakpo in attack. Free until Sun 27 Dec, 14:55.
 Each pickup's gain is on top of the lines above it. Players hurt or just back are never suggested as drops.
+This week’s five ties
+GW18, nothing played yet, lineups as of 2026-12-28. Expected final is the points so far, what the starters still to play should give, and what sides in this league score beyond that. The range should hold the final score 8 times in 10. The chance counts the points already in; before kick-off two lineups have not told who wins.
+| Tie | Now | Still
+to play | Expected
+final | Range | Chance
+| Emperors United | 0.0 | 11 | 93.2 | 62–124 | too close to call
+| v TrustTheProcessFC | 0.0 | 11 | 103.7 | 73–134 |
+... 7 more rows
+| v Sutta_Vada_London | 0.0 | 11 | 102.0 | 71–133 |
+Who is set, and who still has to play
+| Emperors United
+Jack Hinshelwood M BHA, 5.6
+Jeremy Doku M MCI, 9.8
+Kiernan Dewsbury-Hall M EVE, 8.6
+Enzo Fernandez M MCI, 7.8
+... 17 more rows
+Taylor Harwood-Bellis D AVL, 6.0
+| Feviquick 11
+Luka Vuskovic D BHA, 10.9
+Tarik Muharemovic D LEE, 8.6
+Mohammed Kudus M TOT, 7.4
+Nobel Mendy D HUL, 6.0
+... 17 more rows
+Pep Chavarria D CHE, 2.6
+| Grey Wardens
+Pedro Porro D TOT, 6.7
+Pascal Struijk D BHA, 5.5
+Melvin Bard D LEE, 2.3
+Thierno Barry F EVE, 6.9
+... 17 more rows
+Abdul Fatawu M IPS, 5.3
+| Pontifex ⚜️
+Mohamed Belloumi M HUL, 9.3
+Olivier Boscagli D BHA, 8.4
+Dominic Calvert-Lewin F LEE, 8.0
+Bryan Mbeumo M MUN, 8.9
+... 17 more rows
+Jeremie Frimpong D LIV, 3.2
+| Building Contrect
+Maxim De Cuyper D BHA, 11.2
+Charalampos Kostoulas F BHA, 6.7
+Antonin Kinsky G TOT, 6.0
+Nordi Mukiele D SUN, 9.1
+... 17 more rows
+Eberechi Eze M ARS, 5.3
+Beside a name: the points expected of him, counting the chance that he does not play.
+How the expected finals have held
+Finished gameweeks were looked at again as if they were being played, with what was known at that moment, and told with what the other weeks teach: 13 gameweeks so far. Each new one makes the numbers a little better founded.
+| When it was told | Exact number
+off by | The league’s average
+would be off by | Range held
+the score
+| Before kick-off | 20.5 | 18.7 | 78%
+... 2 more rows
+| Everybody has played | 4.6 | 4.6 | 85%
+Before kick-off the lineups do not beat simply giving everybody the league’s average yet. That is the number to bring down.
+GW17, told before it began:
+| Side | Expected
+final | Range | Came
+| Feviquick 11 | 102.6 | 72–133 | 82.2
+| v Masters xi | 88.8 | 58–119 | 132.0
+| Pontifex ⚜️ | 98.9 | 68–129 | 112.5
+... 6 more rows
+| v Sutta_Vada_London | 101.5 | 71–132 | 67.0
 Win chance
 50%
 close to a coin flip: both best XIs, simulated; counts 0% of the gap between you (why: League Tables, skill)

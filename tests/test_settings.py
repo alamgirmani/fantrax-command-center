@@ -43,6 +43,7 @@ from kbp.analytics import (
     science,
     skill,
     skill_history,
+    ties,
     wire_board,
 )
 from kbp.render.tabs import draft_room
@@ -140,6 +141,8 @@ SETTINGS = {  # row: the numbers of its Value column
     "62a": [100 * premier_past.CARRY, premier_past.SURE],
     "63": premier.HOME,
     "64": [premier.FORM],
+    "67": [100 * ties.CLOSE],
+    "68": [100 * ties.SHARE],
     "65": [premier.LATELY, 100 * premier.SWAY],
     "66": [100 * premier.DRAW, 100 * premier.FAVOURITE],
 }

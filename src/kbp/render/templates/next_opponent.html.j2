@@ -1,10 +1,13 @@
 {% from "waiting.html.j2" import waiting %}
 {% from "viewer.html.j2" import choose %}
-{% set cards = ["Do this before lock", "The read on your next opponent", "Where the game is decided, line by line",
+{% from "ties.html.j2" import no_ties, week_ties %}
+{% set cards = ["Do this before lock", "This week’s five ties", "The read on your next opponent",
+  "Where the game is decided, line by line",
   "Your lineup against them", "Their squad", "How each side has scored", "How they run their team"] %}
 <style>
 {% include "next_opponent.css" %}
 {% include "before_lock.css" %}
+{% include "ties.css" %}
 </style>
 <section id="tab-opponent" class="main-tab-panel" role="tabpanel" aria-labelledby="tabbtn-opponent" tabindex="0" hidden>
 {% if not reports %}
@@ -14,7 +17,9 @@
 {% else %}
   <div data-for=""><h1 style="font-size:19px;margin:0 0 10px;">Next Opponent</h1>
     <div class="card">{{ choose("to see what to do before the lineup locks and the report on whoever you play next")
-    }}</div></div>
+    }}</div>
+{% if ties %}{{ week_ties(ties) }}{% else %}{{ no_ties() }}{% endif %}
+  </div><!--/for-->
 {% for manager, r, lock, scout, alltime in reports %}
 <div data-for="{{ manager }}" hidden>
 {% if r %}{% include "next_opponent_report.html.j2" %}{% else %}

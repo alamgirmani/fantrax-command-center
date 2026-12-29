@@ -6,6 +6,15 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-29
+
+### Added
+- **This week's five ties** (Next Opponent): for all ten sides the score so far, who still has to play, the exact score expected at the
+  end, and the range that should hold it 8 times in 10, from the lineups set on Fantrax. A tie has a chance once one side has 60% or
+  more; before kick-off the lineups have not told who wins. The card says how far off the finals were at each stage of past weeks.
+- `kbp pull-rosters --live` pulls the lineups and scores of the gameweek being played. The `pulls` workflow does so every night, and
+  builds only when something changed.
+
 ## [0.15.2] - 2026-12-28
 
 ### Changed

@@ -242,7 +242,16 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "next_opponent",
         "tab_next_opponent.html",
         ["@code/kbp/render/templates/*"],
-        ["before_lock", "next_opponent", "forecast_record", "matchup_backtest", "behaviour", "efficiency", "all_time"],
+        [
+            "before_lock",
+            "next_opponent",
+            "forecast_record",
+            "matchup_backtest",
+            "behaviour",
+            "efficiency",
+            "all_time",
+            "ties",
+        ],
     ),
     (
         "swot_behavior",
