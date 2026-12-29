@@ -153,7 +153,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 63 | Home edge before any game | 0.25, give or take 0.1 | picked |
 | 64 | A club's recent form | 5 games | picked |
 | 65 | What the last games add to the next one's goals | last 3 games; 3% for each goal a game better | tested on seven seasons, each with what did best in the others: a small gain in every one |
-| 66 | When a draw is called | the lower club at home, a draw at least 25%, the club above under 50% to win | you asked for draws to be called; about two a round. Any draw limit from 22% to 26% does about as well, and none has found draws better than luck over the five past seasons |
+| 66 | When a draw is called | as many a round as its draw chances add up to, where the favourite is least ahead of a draw; no limits | you, 2026-12-29: draws are to be called, by the numbers and not by a limit. Over five past seasons as many picks were right as with the limits before (49%), and the side that lost was picked less often (16%, from 18%) |
 
 ## H. Left out of this list
 

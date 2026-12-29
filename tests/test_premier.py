@@ -89,20 +89,38 @@ def test_better_finishing_helps_that_club_and_nothing_changed_is_the_forecast():
     assert wi._targets({"a": 0.5, "b": 0.25, "c": 0.0}, 0.3)["b"] == {"own": 1.0, "average": 1.2, "best": 2.0}
 
 
-def test_a_draw_is_called_where_the_lower_side_is_at_home_and_nobody_is_a_clear_favourite():
-    assert pl._call((0.33, 0.26, 0.41), True) == 1
-    assert pl._call((0.33, 0.26, 0.41), False) == 2  # the higher side is at home
-    assert pl._call((0.36, 0.24, 0.40), True) == 2  # a draw is not likely enough
-    assert pl._call((0.24, 0.26, 0.50), True) == 2  # the side above is the favourite
-    before = [{"gw": 1, "home": "A", "away": "B", "neutral": False, "hg": 1, "ag": 0}]
-    level = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])  # two even clubs, a goal each expected
-    [low], [high] = (
-        pl.called([{"home": h, "away": a, "neutral": False}], ["A", "B"], level, before) for h, a in ("BA", "AB")
-    )
-    assert low["pick"] == 1 and low["chance"] == low["draw"] and low["score"] == [1, 1]
-    assert high["pick"] == 0 and high["chance"] == high["win"]
-    [unsure] = pl.called([{"home": "B", "away": "A", "neutral": True}], ["A", "B"], level, before)
-    assert unsure["pick"] != 1  # nobody is known to be at home
+def test_a_round_has_as_many_draws_as_its_chances_add_up_to_where_they_give_up_the_least():
+    said = np.array([[0.60, 0.20, 0.20], [0.38, 0.24, 0.38], [0.35, 0.28, 0.37], [0.25, 0.27, 0.48]])
+    picks, given_up = pl.calls(said)
+    assert picks.tolist() == [0, 0, 1, 2]  # 0.99 of a draw: one, where the favourite is 9 points ahead
+    assert given_up.tolist() == pytest.approx([0.40, 0.14, 0.09, 0.21])
+    picks, _ = pl.calls(np.vstack([said, said]))
+    assert picks.tolist() == [0, 0, 1, 2, 0, 0, 1, 2]  # twice the games, twice the draws
+    assert pl.calls(said[:1])[0].tolist() == [0] and pl.calls(np.empty((0, 3)))[0].tolist() == []
+
+
+def test_no_other_way_to_call_so_many_draws_expects_more_of_the_round_to_be_right():
+    said = np.random.default_rng(3).dirichlet([4, 2.5, 3], 7)
+    picks, _ = pl.calls(said)
+    draws = int((picks == 1).sum())
+    assert draws == round(said[:, 1].sum()) and draws > 0
+    right = [
+        sum(said[g, 1] if g in level else said[g].max() for g in range(7))
+        for level in itertools.combinations(range(7), draws)
+    ]
+    assert said[np.arange(7), picks].sum() == pytest.approx(max(right))
+
+
+def test_each_game_of_a_round_says_its_call_and_what_a_draw_gives_up():
+    level = np.zeros(2 + 2 * 4)
+    clubs = ["A", "B", "C", "D"]
+    pairs = [{"home": h, "away": a, "neutral": False} for h, a in ("AB", "CD")]
+    level[2] = 1.0  # A scores far more than anybody
+    told = {g["home"]: g for g in pl.called(pairs, clubs, level, [])}
+    assert told["A"]["pick"] == 0 and told["A"]["chance"] == told["A"]["win"]
+    assert told["C"]["pick"] in (0, 1, 2) and told["C"]["given_up"] < told["A"]["given_up"]
+    assert told["C"]["given_up"] == max(told["C"]["win"], told["C"]["loss"], told["C"]["draw"]) - told["C"]["draw"]
+    assert pl.called([], clubs, level, []) == []
 
 
 def test_the_last_three_games_move_the_next_one_a_little():
