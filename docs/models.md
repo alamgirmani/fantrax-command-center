@@ -65,6 +65,15 @@ free or cost $25 or less, fell 0.3 points a game short of it over seven past wee
 Whoever cannot be had before his lineup locks counts from the gameweek after, and only the season is told for him. Ranked by whichever has picked better so far.
 **Held:** the best three by the rest of the season gave 8.1 a week over the next four; the average free player gave 3.5.
 
+### This week's five ties
+**Rule:** a side's expected final is its points so far, plus the expected points of its starters still to play, plus what sides score
+beyond that (22 for a whole eleven now). That sum and the width of the range [68] are learned from every finished gameweek since GW5,
+looked at again after each kick-off. The chance counts points scored in whole, and lineups only as far as the skill share allows; under
+60% [67] a tie is too close to call.
+**Held:** each week judged by what the others teach, the exact number was off by 20 points a side before kick-off, 16 with more than
+half still to play, 10 with less, and 5 at the end (substitutions made after the week). The range held 78% to 85% of the time.
+**To improve:** before kick-off it is not yet better than giving everybody the league's average, which is off by 19.
+
 ### Win chance
 **Rule:** both best elevens are played out thousands of times, with a club's keeper and defenders sharing clean sheets. Only the
 share of the gap proven to be skill is kept (section 4), which is 0% now, so the odds sit near 50%.
@@ -193,6 +202,14 @@ the 101 others of up to $40, with an edge under $20, went for $16 and gave nothi
 **Flop risk** is learned from the players bought: 34% said and 40% came. Over everybody listed it was 51% and 68%.
 **To confirm:** 58 players worth $40 or more were never bought and 67% flopped, with 32% said. What the room knew is not on file.
 
+### Where others draft him (ADP)
+**Rule:** ADP, average draft position: his place in the average draft of Fantrax's other leagues, beside his place in our order of cost. It is shown in the player
+guide and changes nothing: no price, no worth, no word of the coach. A list from the season before the auction says little: a player
+who has risen or fallen since is far from his cost for that reason alone.
+**Held:** not tested yet. Fantrax does not date its list, so every pull keeps one, and the first (28 December 2026) is judged on the
+points from GW18 on. Set against the points already played it told them a little better than the price paid (0.41 against 0.36 over 180
+players, within luck). Its lead was no larger in the first four gameweeks than later, so nothing says it had seen them.
+
 ### Who buys whom
 **Rule:** each manager is drawn to clubs, positions and players they bought before, limited by money and places left. The auction
 is played 400 times.
@@ -210,8 +227,16 @@ Each squad's points a week are played out 2,000 times. It gives the range and th
 80% of last season's strength [62a]. The rest is played 10,000 times.
 **Held:** misses a club's points to come by 3.7; today's pace misses by 5.4. It forecasts single games better than counting how
 often home sides win.
-**Held, game by game,** over five past seasons (1,650 games): clean sheets were given 26% and 25% came; picks were given 53% and 52%
-were right; the likeliest score came 10% of the time. A draw was never the pick, though 24% of the games were drawn.
+**Held, game by game,** over five past seasons (1,650 games): clean sheets were given 26% and 25% came; picks were given 51% and 49%
+were right; the likeliest score came 10% of the time.
+
+### Single games
+**Rule:** the ratings, moved by each side's last three games: 3% more goals, and 3% fewer against, for each goal a game its goal
+difference was better than the other's [65]. A draw is hardly ever the likeliest result, so it is called by its own rule: the lower
+club at home, a draw at least 25%, and the club above under 50% to win [66].
+**Held:** the last three games brought the chances a little closer in each of seven seasons, by little more than luck explains.
+A draw was called in 17% of the games of five past seasons. 24% of those were drawn, as were 24% of all games, and always calling the
+likeliest result would have been right 53% of the time, not 49%. A called draw says that neither side is a clear favourite.
 
 ### What if
 The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing in half of

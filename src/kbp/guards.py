@@ -168,6 +168,7 @@ REGRESSION_GUARD = [
 UNIQUE_CARD_TITLES = [
     # Next Opponent
     "Do this before lock",
+    "This week&rsquo;s five ties",
     "The read on your next opponent",
     "Where the game is decided, line by line",
     "Your lineup against them",
@@ -215,7 +216,7 @@ FULL_FROM = (
 
 
 _TITLE = re.compile(r"<h2>(.*?)</h2>", re.DOTALL)
-_FOR_ONE = re.compile(r'<div data-for="([^"]*)" hidden>(.*?)</div><!--/for-->', re.DOTALL)
+_FOR_ONE = re.compile(r'<div data-for="([^"]*)"(?: hidden)?>((?:(?!<div data-for=).)*?)</div><!--/for-->', re.DOTALL)
 
 
 def may_wait(through_gw: int, season_gws: int) -> bool:
@@ -238,8 +239,9 @@ def _regression_ok(html: str, log: Log) -> bool:
 
 
 def titles_seen(html: str) -> Counter[str]:
-    """How often each card title is met by whoever meets it most. The blocks for one manager (templates/viewer.html.j2)
-    are never on the screen together, so each viewer meets the shared cards and their own."""
+    """How often each card title is met by whoever meets it most. The blocks for one manager, or for whoever has not
+    chosen a team (templates/viewer.html.j2), are never on the screen together, so each viewer meets the shared cards
+    and their own."""
     own: dict[str, list[str]] = {}
     for viewer, block in _FOR_ONE.findall(html):
         own.setdefault(viewer, []).extend(_TITLE.findall(block))

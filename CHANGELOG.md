@@ -6,6 +6,45 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-29
+
+### Added
+- **This week's five ties** (Next Opponent): for all ten sides the score so far, who still has to play, the exact score expected at the
+  end, and the range that should hold it 8 times in 10, from the lineups set on Fantrax. A tie has a chance once one side has 60% or
+  more; before kick-off the lineups have not told who wins. The card says how far off the finals were at each stage of past weeks.
+- `kbp pull-rosters --live` pulls the lineups and scores of the gameweek being played. The `pulls` workflow does so every night, and
+  builds only when something changed.
+
+## [0.15.2] - 2026-12-28
+
+### Changed
+- **The draft positions explain themselves** (Draft Room): the column is called ADP and reads "4 <> 14", theirs first and ours second,
+  in a pill coloured by whether our room rates him costlier, cheaper or the same. A key stands above the player guide.
+
+## [0.15.1] - 2026-12-28
+
+### Changed
+- **The price list says who bought a player and who has him now** (Auction). "Auction bought" is his price in the latest auction, with
+  the phase and the buyer, and "Owner now" is the team that has him today, or free. "Last owner" was the buyer, whatever trades,
+  claims and drops had done since.
+- **"Yours now"** shows your squad as it stands, no longer whom you bought at the auction (Auction).
+- What a keeper's price has told of his points is said in words (Auction), and the note beside an epic player or one at your risk
+  stands by his ladder, so the last columns are no longer pushed aside.
+
+## [0.15.0] - 2026-12-28
+
+### Added
+- **Where Fantrax's other leagues draft each player** (Draft Room): a column in the player guide, beside his place in our order of cost.
+  It changes no price, no worth and nothing the coach says. The card says how it has held, once four gameweeks have been played since
+  the first list was saved.
+- Every pull keeps a dated list of the draft positions (`getAdp`), when it changed.
+- **Draws are called** (Premier League): where the lower club is at home, a draw has at least 25% and the club above has less than 50%
+  to win. The card says how such calls have held: over five past seasons no better than luck, so one means "no clear favourite".
+- Each pick's chance, and both sides' goal difference over their last three games (Premier League).
+
+### Changed
+- A single game's chances are moved a little by each side's last three games (Premier League). The forecast table is not.
+
 ## [0.14.0] - 2026-12-27
 
 ### Added

@@ -44,6 +44,7 @@ function columns() {
     ['Type', x => typeOf(x.v)],
     ['#Cost', x => pill(x.v, x.now) + doing(x.phase)],
     ['#Went for', x => went(x.p.id) || DASH],
+    ...(PLAN.drafted ? [['#ADP', x => adpOf(x.p) || DASH, `${PLAN.drafted.season} drafts`]] : []),
     ...ahead().map(([name, n]) => [`#${name}`, x => pill(x.v, namedAt(x.p, n)), n === PLAN.late ? '' : `pick ${n}`]),
     ['#Points a week', x => gives(x.p).toFixed(1)],
     ['#Flop risk', x => share(x.v.flop)],
@@ -55,6 +56,7 @@ function columns() {
 function unknownCells(x, heads) {
   const range = only(newRange, `<span class="meta">if bought</span> ${newRange}`) || DASH;
   const told = { Type: typeOf(), '#Cost': range, '#Went for': went(x.p.id) || DASH, 'To know': NO_RECORD };
+  if (PLAN.drafted) told['#ADP'] = adpOf(x.p) || DASH;
   return heads.map(head => told[head] || DASH);
 }
 function guideRow(x, cols) {

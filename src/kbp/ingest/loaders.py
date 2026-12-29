@@ -77,11 +77,42 @@ def gameweek_of(name: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def load_draft_positions(api_dir: Path = API_DIR) -> list[tuple[str, dict[str, float]]]:
+    """Every list of average draft positions kept this season, the oldest first: (the day it was saved, {pid: his
+    position})."""
+    pulls = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(api_dir.glob("draft_positions_*.json"))]
+    return [(p["saved"], p["positions"]) for p in pulls]
+
+
 def load_gameweek_start(gw: int, api_dir: str | Path = API_DIR) -> date | None:
     """The day gameweek `gw` starts, from the newest league info pull; None without one or past the season."""
     info = latest_api(api_dir, "league_info_*.json")
     periods = json.loads(info.read_text(encoding="utf-8"))["scoringPeriods"] if info else []
     return next((date.fromisoformat(p["startDate"][:10]) for p in periods if p["number"] == gw), None)
+
+
+def gameweek_on(day: date, api_dir: Path = API_DIR) -> int | None:
+    """The gameweek that `day` falls in, from the newest league info pull; None before the first one starts."""
+    info = latest_api(api_dir, "league_info_*.json")
+    periods = json.loads(info.read_text(encoding="utf-8"))["scoringPeriods"] if info else []
+    return max((p["number"] for p in periods if date.fromisoformat(p["startDate"][:10]) <= day), default=None)
+
+
+def load_lineups(gw: int, api_dir: Path = API_DIR) -> Row | None:
+    """Who is on each roster for gameweek `gw` and which eleven are set, from its newest pull, in the shape
+    load_wire_snapshot gives; None before it was pulled."""
+    path = latest_api_for_week(api_dir, "rosters", gw)
+    if path is None:
+        return None
+    rosters = json.loads(path.read_text(encoding="utf-8"))["rosters"]
+    return {"rosters": rosters, "ww": set(), "ww_clear": {}, "rosters_file": path.name, "wire_file": path.name}
+
+
+def load_live_scores(gw: int, api_dir: Path = API_DIR) -> Row | None:
+    """The scores of gameweek `gw` so far: {pulled, scores: {Fantrax team id: [points, players who have played]}};
+    None before they were pulled."""
+    path = latest_api_for_week(api_dir, "live_scores", gw)
+    return json.loads(path.read_text(encoding="utf-8")) if path else None
 
 
 def show_bids(flag: Path = SHOW_BIDS) -> bool:

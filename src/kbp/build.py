@@ -242,7 +242,16 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "next_opponent",
         "tab_next_opponent.html",
         ["@code/kbp/render/templates/*"],
-        ["before_lock", "next_opponent", "forecast_record", "matchup_backtest", "behaviour", "efficiency", "all_time"],
+        [
+            "before_lock",
+            "next_opponent",
+            "forecast_record",
+            "matchup_backtest",
+            "behaviour",
+            "efficiency",
+            "all_time",
+            "ties",
+        ],
     ),
     (
         "swot_behavior",
@@ -289,7 +298,15 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "draft_room",
         "tab_draft_room.html",
         ["@code/kbp/render/templates/*", "@code/kbp/render/design_system.css"],
-        ["projection", "player_forecast", "auction_prices", "auction_sim", "auction_kept", "auction_reports"],
+        [
+            "projection",
+            "player_forecast",
+            "auction_prices",
+            "auction_sim",
+            "auction_kept",
+            "auction_reports",
+            "draft_positions",
+        ],
     ),
 ]
 

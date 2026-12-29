@@ -141,6 +141,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 59 | Swaps before a manager's lineup calls are judged | 8 | picked |
 | 60 | Live games against the pre-season view | 1 game, 1 gameweek | you asked for live to count most |
 | 61 | Pre-season team strengths in config/league.yaml | one table | from the old pre-season model |
+| 67 | A tie is too close to call under | 60% for either side | the line the win chance already uses for a favourite |
+| 68 | How often the range of an expected final should hold | 80% | picked; the Premier League's wide range is the same |
 
 ## G. Premier League tab
 
@@ -150,6 +152,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 62a | What a club keeps of last season's strength, and how far off that may be | 80%, 0.18 | tested on five seasons, each with what did best in the others: the same every time |
 | 63 | Home edge before any game | 0.25, give or take 0.1 | picked |
 | 64 | A club's recent form | 5 games | picked |
+| 65 | What the last games add to the next one's goals | last 3 games; 3% for each goal a game better | tested on seven seasons, each with what did best in the others: a small gain in every one |
+| 66 | When a draw is called | the lower club at home, a draw at least 25%, the club above under 50% to win | you asked for draws to be called; about two a round. Any draw limit from 22% to 26% does about as well, and none has found draws better than luck over the five past seasons |
 
 ## H. Left out of this list
 

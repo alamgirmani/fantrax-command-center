@@ -8,6 +8,7 @@ import logging
 import os
 import sys
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 
 from kbp import gameweek, league
@@ -146,10 +147,7 @@ def cmd_release(_args: argparse.Namespace) -> int:
 def cmd_pull_rosters(args: argparse.Namespace) -> int:
     """Pull from Fantrax, then (unless --no-build) log the coming week's forecast and run the full build: every
     pull rebuilds the command center: new or corrected weeks are folded, changed cards rebuilt."""
-    from datetime import date
-
     from kbp.ingest import roster_pull
-    from kbp.paths import API_DIR
 
     lg = league.LEAGUE
     if not lg.fantrax_id:
@@ -158,12 +156,9 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
     if not os.environ.get(roster_pull.API_KEY_ENV, "").strip():
         print(f"{roster_pull.API_KEY_ENV} is not set: Fantrax's API needs the league's key on every call")
         return 1
-    if args.final:
-        saved, found = roster_pull.reported(
-            lambda: roster_pull.pull_final(lg.fantrax_id, lg.team_ids, API_DIR, date.today(), args.final)
-        )
-    else:
-        saved, found = roster_pull.daily(lg.fantrax_id, lg.team_ids, API_DIR, date.today())
+    if args.live:
+        return _live_only(args)
+    saved, found = _pull_day(args.final)
     for p in found:
         print(f"  {p}")
     for path in saved:
@@ -172,6 +167,53 @@ def cmd_pull_rosters(args: argparse.Namespace) -> int:
         print("nothing new: the finished week's record is unchanged since the last pull")
     built = _rebuild_after_pull(args)  # also after a problem: whatever was saved is new data
     return 1 if found or not built else 0
+
+
+def _pull_day(final: int | None) -> tuple[list[Path], list[str]]:
+    """The day's pulls, or only finished gameweek `final`'s: (files saved, problems)."""
+    from kbp.ingest import roster_pull
+    from kbp.paths import API_DIR
+
+    lg, day = league.LEAGUE, date.today()
+    if final:
+        return roster_pull.reported(lambda: roster_pull.pull_final(lg.fantrax_id, lg.team_ids, API_DIR, day, final))
+    saved, found = roster_pull.daily(lg.fantrax_id, lg.team_ids, API_DIR, day)
+    return saved + _pull_live(API_DIR) + _pull_drafted(API_DIR, day), found
+
+
+def _live_only(args: argparse.Namespace) -> int:
+    """The gameweek being played, and a rebuild when something in it is new."""
+    from kbp.paths import API_DIR
+
+    saved = _pull_live(API_DIR)
+    print("\n".join(f"saved {path.name}" for path in saved) or "nothing new in the gameweek being played")
+    return 0 if not saved or _rebuild_after_pull(args) else 1
+
+
+def _pull_live(api_dir: Path) -> list[Path]:
+    """The lineups and scores of the gameweek being played. The next pull has them too, so a failure is only said."""
+    from datetime import UTC, datetime
+
+    from kbp.ingest import loaders, roster_pull
+
+    lg, now = league.LEAGUE, datetime.now(UTC)
+    gw = loaders.gameweek_on(now.date(), api_dir)
+    if gw is None:
+        return []
+    saved, missed = roster_pull.reported(lambda: roster_pull.pull_live(lg.fantrax_id, lg.team_ids, api_dir, now, gw))
+    for p in missed:
+        print(f"  live scores not saved: {p}")
+    return saved
+
+
+def _pull_drafted(api_dir: Path, day: date) -> list[Path]:
+    """The draft positions of the day. Nothing depends on them, so a pull stands without: it only says so."""
+    from kbp.ingest import roster_pull
+
+    saved, missed = roster_pull.reported(lambda: roster_pull.pull_drafted(api_dir, day))
+    for p in missed:
+        print(f"  draft positions not saved: {p}")
+    return saved
 
 
 def _rebuild_after_pull(args: argparse.Namespace) -> bool:
@@ -269,6 +311,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         "API, then rebuild everything",
     )
     p.add_argument("--final", type=int, metavar="N", help="only pull gameweek N's final lineups and scores")
+    p.add_argument("--live", action="store_true", help="only pull the lineups and scores of the gameweek being played")
     p.add_argument("--no-build", action="store_true", help="pull only; skip the forecast and the full build")
     p.add_argument("--no-verify", action="store_true", help="skip the browser check of the build")
     p.add_argument("--no-tests", action="store_true", help="skip pytest in the build")

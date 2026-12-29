@@ -39,6 +39,9 @@ def test_a_card_for_each_manager_is_one_card_to_whoever_looks():
     assert not guards.check_guards(_page(others) + block("A", first, first) + block("B", first))
     assert not guards.check_guards(_page([first, *others]) + block("A", first))
     assert not guards.check_guards(_page(others) + block("A") + block("B"))
+    nobody = block("", first).replace(" hidden", "")  # what is shown until a team is chosen
+    assert guards.check_guards(_page(others) + nobody + block("A", first))
+    assert not guards.check_guards(_page(others) + nobody + block("A", first, first))
 
 
 def test_a_card_may_be_still_to_come_early_and_late_in_a_season_only(capsys):

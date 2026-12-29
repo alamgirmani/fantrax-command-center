@@ -81,6 +81,27 @@ body:has(#tab-draftroom:not([hidden])) .main-tab-nav { margin-bottom: 12px; }
       <span class="type type-epic">{{ types.epic }}</span> player is never yellow or red. A player who gave under
       {{ rules.low.points | fmt0 }} points a game in each of his last {{ rules.low.seasons }} seasons is
       <span class="lv lv-risk">{{ levels.risk }}</span> at any price: that is what he did, not a guess.</p>
+{% if drafted %}
+    <p class="card-sub"><b>ADP</b> (average draft position) is where Fantrax&rsquo;s other leagues draft a player, on
+      average: 1 is the first one taken. Theirs always stands first, then his place when our players are ranked by
+      what they should cost. So <span class="adp adp-cheaper">4 &lt;&gt; 14</span> means that others take him fourth,
+      and that thirteen players cost more in our room. The colour is our room&rsquo;s side of it:
+      <span class="adp adp-costlier">costlier here</span> <span class="adp adp-cheaper">cheaper here</span>
+      <span class="adp adp-same">the same</span>, however small the gap; {{ ap.coach.total }}+ is after the
+      last sale, or for $1 here.
+      {% if drafted.season != ap.season %}<b>For now, read nothing into a gap:</b> the drafts are from
+      {{ drafted.season }} (saved on {{ drafted.saved }}) and the costs are for {{ ap.season }}, so a player who has
+      risen or fallen since is far apart for that reason alone. It becomes useful with next summer&rsquo;s
+      drafts.{% else %}Much cheaper here: others think more of him than our room pays for. Much
+      costlier here: you may be paying for a name. The list was saved on {{ drafted.saved }}.{% endif %} Those leagues
+      have other scoring and no budget like ours, so ADP changes no price, no worth and nothing the coach says.
+      {% set q = drafted.tested %}{% if q and q.drafted is not none %}<b>Has it held?</b> The first list was saved on
+      {{ q.saved }}. Against the points from GW{{ q.since }} on ({{ q.weeks }} gameweeks, {{ q.players }} players
+      bought), where 1 is the same order and 0 nothing in common: ADP {{ q.drafted | f2 }}, price paid
+      {{ q.paid | f2 }}, points before that {{ q.so_far | f2 }}.{% elif q %}<b>Not tested yet:</b> the first list was
+      saved on {{ q.saved }}, and it is judged on the points from GW{{ q.since }} on, once {{ q.least }} gameweeks are
+      played ({{ q.weeks }} so far).{% endif %}</p>
+{% endif %}
     <p class="card-sub">Ages are not in the data, and a run of better or worse seasons has not gone on: such players
       came back to their level. So say what you know under <code>next_season</code> in config/overrides.yaml:
       <code>career</code> (rising, holding or falling) shows beside his seasons, and <code>points</code> (a game) and
