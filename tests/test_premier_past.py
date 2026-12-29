@@ -64,10 +64,12 @@ def test_past_seasons_are_called_game_by_game_from_the_games_before(results):
     said = {"home_sheet": 0.4, "away_sheet": 0.2, "win": 0.5, "draw": 0.3, "loss": 0.2, "score": [1, 0]}
     home, level = {**said, "pick": 0, "chance": 0.5}, {**said, "pick": 1, "chance": 0.3}
     sheet = pytest.approx(0.3)
-    assert premier_past._came(home, {"hg": 1, "ag": 0}) == (sheet, 0.5, 0.5, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0)
-    assert premier_past._came(home, {"hg": 0, "ag": 0}) == (sheet, 1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
-    assert premier_past._came(level, {"hg": 0, "ag": 0}) == (sheet, 1.0, 0.3, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0)
-    assert premier_past._came(level, {"hg": 1, "ag": 0}) == (sheet, 0.5, 0.3, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0)
+    assert premier_past._came(home, {"hg": 1, "ag": 0}) == (sheet, 0.5, 0.5, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    assert premier_past._came(home, {"hg": 0, "ag": 0}) == (sheet, 1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    assert premier_past._came(level, {"hg": 0, "ag": 0}) == (sheet, 1.0, 0.3, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0)
+    assert premier_past._came(level, {"hg": 1, "ag": 0}) == (sheet, 0.5, 0.3, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0)
+    assert premier_past._came(home, {"hg": 0, "ag": 2})[-2:] == (1.0, 1.0)  # the side that lost was picked
+    assert premier_past._came(level, {"hg": 0, "ag": 2})[-2:] == (0.0, 1.0)  # and would have been, but for the draw
 
 
 def test_starting_from_last_season_beats_starting_level_where_clubs_stay_what_they_are(results):
@@ -125,6 +127,7 @@ def test_the_card_says_what_past_seasons_add(board_data, results):
             "sheets": {"said": 0.26, "came": 0.25},
             "picks": {"said": 0.53, "came": 0.52},
             "likeliest": 0.53,
+            "lost": {"picked": 0.16, "likeliest": 0.24},
             "draws": {"picked": 0.17, "held": 0.25, "came": 0.24, "better": False},
         },
         "finishes": premier_past.finishes(results),
@@ -134,7 +137,7 @@ def test_the_card_says_what_past_seasons_add(board_data, results):
     html = flowing(page.render(pl={**pl, "past": past}, names=premier.NAMES, backs=mine))
     assert "clean sheets were given 26% on average and 25% came" in html
     assert "A draw was called in 17% of the games and came in 25% of those, against 24% of all games" in html
-    assert "not as a tip" in html
+    assert "not as a tip" in html and "picked the side that lost in 24% of the games, not 16%" in html
     past["called"]["draws"] = {"picked": 0.17, "held": 0.4, "came": 0.24, "better": True}
     assert "not as a tip" not in page.render(pl={**pl, "past": past}, names=premier.NAMES, backs={})
     past["called"]["draws"] = {"picked": 0.0, "held": 0.0, "came": 0.24, "better": False}

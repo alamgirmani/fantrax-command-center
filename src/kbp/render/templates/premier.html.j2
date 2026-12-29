@@ -190,10 +190,13 @@ const PREMIER = { cases: {{ wi | tojson }}, top: {{ pl.top | tojson }} };
       else "at" }} {{ names[p.against] }})</span>{{ ", " if not loop.last }}{% endfor %}.</p>
 {% endfor %}
     <p class="card-sub">GW{{ pl.through + 1 }}, from the same ratings, moved a little by each side&rsquo;s last
-      {{ pl.rules.lately }} games. <b>Pick</b> is a call, not a sure thing: the likeliest result, or <b>a draw</b> when
-      the club lower in the table is at home, the one above it has less than {{ pl.rules.favourite | pct0 }} to win,
-      and a draw has at least {{ pl.rules.draw | pct0 }}. <b>Clean sheet</b> is the chance the other side does not
-      score: it is what your keeper and defenders are playing for.</p>
+      {{ pl.rules.lately }} games. <b>Pick</b> is a call, not a sure thing. The chances of a draw
+      add up to <b>{{ pl.next | sum(attribute="draw") | f1 }}</b> in this
+      round, so
+      {{ pl.next | selectattr("pick", "equalto", 1) | list | length }} are called, in the games where the favourite is
+      least ahead of a draw; everywhere else the likeliest result is.
+      <b>Clean sheet</b> is the chance the other side does not score: it is what your keeper and
+      defenders are playing for.</p>
 {% if pl.past and pl.past.called %}{% set q = pl.past.called %}
     <p class="card-sub"><b>How such calls have held</b> over {{ q.seasons }} past seasons,
       {{ "{:,}".format(q.games) }} games: clean sheets were given {{ q.sheets.said | pct0 }} on average and
@@ -203,19 +206,23 @@ const PREMIER = { cases: {{ wi | tojson }}, top: {{ pl.top | tojson }} };
       {{ q.draws.picked | pct0 }} of the games and came in {{ q.draws.held | pct0 }} of those, against
       {{ q.draws.came | pct0 }} of all games{% else %}No draw was called, though {{ q.draws.came | pct0 }} of the games
       were drawn{% endif %}. Always calling the likeliest result would have been right {{ q.likeliest | pct0 }} of the
-      time.{% if q.draws.picked and not q.draws.better %} So the draws called came no more often than luck would
-      explain: read one as &ldquo;no clear favourite&rdquo;, not as a tip.{% endif %}</p>
+      time, but picked the side that lost in {{ q.lost.likeliest | pct0 }} of the games, not
+      {{ q.lost.picked | pct0 }}.{% if q.draws.picked and not q.draws.better %}
+      So the draws called came no more often than luck would
+      explain: how many come can be told, but not
+      where. Read one as &ldquo;no clear favourite&rdquo;, not as a tip.{% endif %}</p>
 {% endif %}
 {% set games = [] %}{% for g in pl.next %}{% set _ = games.append(dict(g, name=names[g.home] ~ " v " ~
   names[g.away])) %}{% endfor %}
     {{ shares(games, "name", [("win", "home win"), ("draw", "draw"), ("loss", "away win")], "Chance of each result") }}
     <div style="overflow-x:auto;margin-top:10px;"><table class="data-table"><thead><tr><th>Game</th><th>Pick</th>
-      <th class="num">Its<br>chance</th><th class="num">Goal difference a game,<br>last {{ pl.rules.lately }}</th>
+      <th class="num">Its<br>chance</th><th class="num">Favourite ahead<br>of a draw by</th><th class="num">Goal
+      difference a game,<br>last {{ pl.rules.lately }}</th>
       <th class="num">Likeliest score<br>if it comes true</th><th class="num">Goals expected</th><th class="num">Clean
       sheet,<br>home</th><th class="num">Clean sheet,<br>away</th></tr></thead><tbody>
 {% for g in pl.next %}
 <tr><td>{{ names[g.home] }} v {{ names[g.away] }}</td><td><b>{{ picked(g) }}</b></td>
-  <td class="num">{{ g.chance | pct0 }}</td>
+  <td class="num">{{ g.chance | pct0 }}</td><td class="num">{{ (100 * g.given_up) | fmt0 }}</td>
   <td class="num">{{ "%+.1f" | format(g.home_lately) }} v {{ "%+.1f" | format(g.away_lately) }}</td>
   <td class="num">{{ g.score | join("&ndash;" | safe) }}</td>
   <td class="num">{{ g.home_goals | f1 }}&ndash;{{ g.away_goals | f1 }}</td>

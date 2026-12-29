@@ -232,11 +232,12 @@ were right; the likeliest score came 10% of the time.
 
 ### Single games
 **Rule:** the ratings, moved by each side's last three games: 3% more goals, and 3% fewer against, for each goal a game its goal
-difference was better than the other's [65]. A draw is hardly ever the likeliest result, so it is called by its own rule: the lower
-club at home, a draw at least 25%, and the club above under 50% to win [66].
+difference was better than the other's [65]. A draw is hardly ever the likeliest result, so a round is called as a
+whole: as many draws as their chances add up to, in the games where the favourite is least ahead of a draw [66].
 **Held:** the last three games brought the chances a little closer in each of seven seasons, by little more than luck explains.
-A draw was called in 17% of the games of five past seasons. 24% of those were drawn, as were 24% of all games, and always calling the
-likeliest result would have been right 53% of the time, not 49%. A called draw says that neither side is a clear favourite.
+A draw was called in 20% of the games of five past seasons. 23% of those were drawn, as were 24% of all games: how many come can be
+told, but not where. Always calling the likeliest result would have been right 53% of the time, not 49%, but picked the side that
+lost in 24% of the games, not 16%. In games with under 5 points between the sides 25% were drawn, and the favourite won 39%.
 
 ### What if
 The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing in half of
