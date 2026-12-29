@@ -189,7 +189,7 @@ def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, mo
     import dataclasses
 
     from kbp import build, league
-    from kbp.ingest import roster_pull
+    from kbp.ingest import loaders, roster_pull
 
     builds: list[dict] = []
     monkeypatch.setattr(build, "run", lambda **kw: builds.append(kw) or True)
@@ -201,9 +201,12 @@ def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, mo
     saved = [tmp_path / "rosters_gw14_2026-12-05.json", tmp_path / "final_rosters_gw13_2026-12-05.json"]
     monkeypatch.setattr(roster_pull, "daily", lambda *a, **k: (saved, []))
     monkeypatch.setattr(roster_pull, "pull_drafted", lambda *a, **k: ([], ["getAdp failed"]))
+    monkeypatch.setattr(roster_pull, "pull_live", lambda *a, **k: ([], ["getMatchupScores failed"]))
+    monkeypatch.setattr(loaders, "gameweek_on", lambda *a: 14)
     assert _run("pull-rosters") == 0
     out = capsys.readouterr().out
     assert "draft positions not saved: getAdp failed" in out  # said, and the pull stands
+    assert "live scores not saved: getMatchupScores failed" in out
     assert "saved rosters_gw14_2026-12-05.json" in out and "saved final_rosters_gw13_2026-12-05.json" in out
     monkeypatch.setattr(roster_pull, "daily", lambda *a, **k: ([], []))
     assert _run("pull-rosters") == 0 and "nothing new" in capsys.readouterr().out
@@ -214,6 +217,13 @@ def test_pull_rosters_runs_the_days_pulls_and_reports_what_went_wrong(capsys, mo
     assert _run("pull-rosters", "--final", "7") == 0 and asked == [7]
     assert len(builds) == 4  # every pull reruns the full build
     assert _run("pull-rosters", "--final", "7", "--no-build") == 0 and len(builds) == 4
+    assert _run("pull-rosters", "--live") == 0 and len(builds) == 4  # nothing new, nothing to build
+    assert "nothing new in the gameweek being played" in capsys.readouterr().out
+    monkeypatch.setattr(roster_pull, "pull_live", lambda *a, **k: ([tmp_path / "live_scores_gw14.json"], []))
+    assert _run("pull-rosters", "--live") == 0 and len(builds) == 5
+    assert "saved live_scores_gw14.json" in capsys.readouterr().out
+    monkeypatch.setattr(loaders, "gameweek_on", lambda *a: None)
+    assert _run("pull-rosters", "--live") == 0 and len(builds) == 5  # before the season
     monkeypatch.setattr(build, "run", lambda **kw: False)
     assert _run("pull-rosters", "--final", "7", "--no-verify", "--no-tests") == 1  # a refused build fails the pull
     monkeypatch.setattr(league, "LEAGUE", dataclasses.replace(league.LEAGUE, fantrax_id=""))

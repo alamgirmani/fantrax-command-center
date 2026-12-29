@@ -65,6 +65,15 @@ free or cost $25 or less, fell 0.3 points a game short of it over seven past wee
 Whoever cannot be had before his lineup locks counts from the gameweek after, and only the season is told for him. Ranked by whichever has picked better so far.
 **Held:** the best three by the rest of the season gave 8.1 a week over the next four; the average free player gave 3.5.
 
+### This week's five ties
+**Rule:** a side's expected final is its points so far, plus the expected points of its starters still to play, plus what sides score
+beyond that (22 for a whole eleven now). That sum and the width of the range [68] are learned from every finished gameweek since GW5,
+looked at again after each kick-off. The chance counts points scored in whole, and lineups only as far as the skill share allows; under
+60% [67] a tie is too close to call.
+**Held:** each week judged by what the others teach, the exact number was off by 20 points a side before kick-off, 16 with more than
+half still to play, 10 with less, and 5 at the end (substitutions made after the week). The range held 78% to 85% of the time.
+**To improve:** before kick-off it is not yet better than giving everybody the league's average, which is off by 19.
+
 ### Win chance
 **Rule:** both best elevens are played out thousands of times, with a club's keeper and defenders sharing clean sheets. Only the
 share of the gap proven to be skill is kept (section 4), which is 0% now, so the odds sit near 50%.

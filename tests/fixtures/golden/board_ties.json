@@ -1,0 +1,37 @@
+{
+  "known": {
+    "add": 20.0,
+    "base": 25.0,
+    "grow": 400.0
+  },
+  "record": [
+    {
+      "held": 0.85,
+      "looks": 80,
+      "off": 14.557508415404333,
+      "stage": "before kick-off",
+      "usual": 14.481924274238589
+    },
+    {
+      "held": 0.85,
+      "looks": 80,
+      "off": 12.641776560797451,
+      "stage": "more than half still to play",
+      "usual": 12.667975639655108
+    },
+    {
+      "held": 0.8,
+      "looks": 80,
+      "off": 7.668354948406429,
+      "stage": "less than half still to play",
+      "usual": 7.76646013262922
+    },
+    {
+      "held": 0.7875,
+      "looks": 80,
+      "off": 3.3368040554040213,
+      "stage": "everybody has played",
+      "usual": 3.3368040554040213
+    }
+  ]
+}

@@ -60,6 +60,7 @@ def _for(manager: Manager, boards: Mapping[str, Any]) -> _Report:
 def build_page(season: Season, boards: Mapping[str, Any]) -> str:
     return ENV.get_template("next_opponent.html.j2").render(
         reports=[_for(m, boards) for m in season.league.managers] if boards["next_opponent"] else [],
+        ties=boards.get("ties"),
         record=boards.get("forecast_record"),
         backtest=boards.get("matchup_backtest"),
         backtest_first=matchup_backtest.FIRST_FORECAST,

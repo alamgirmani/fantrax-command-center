@@ -149,14 +149,15 @@ def test_an_unchanged_card_is_skipped_and_force_rebuilds_every_one(monkeypatch):
 
 
 def test_the_built_shell_is_whole_stamped_and_passes_the_guards():
-    from kbp.guards import check_guards
+    from kbp.guards import _waiting, check_guards
 
     build.build_targets(log=_quiet)
     for t in build.targets():
         assert t.out.exists(), t.name
     manifest = build.stamp_shell()
     html = build.SHELL_PATH.read_text(encoding="utf-8")
-    assert build.BUILD_STAMP_TOKEN not in html and check_guards(html)
+    assert build.BUILD_STAMP_TOKEN not in html and check_guards(html, waits=True)
+    assert _waiting(html) == {"This week’s five ties"}  # the frozen inputs have no finished gameweek's lineups
     assert manifest["through_gw"] in range(1, 40) and f"data through GW{manifest['through_gw']}" in html
     assert build.MANIFEST.exists() and build.stamp_shell()["built_at"] == manifest["built_at"]  # nothing changed since
 

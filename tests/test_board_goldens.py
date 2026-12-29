@@ -8,10 +8,10 @@ import math
 
 import pytest
 
-from kbp.analytics import all_time, auction_sim, draft_positions, matchup_backtest, table_backtest
+from kbp.analytics import all_time, auction_sim, draft_positions, matchup_backtest, table_backtest, ties
 from kbp.boards import BOARDS, to_json
 from kbp.ingest import loaders
-from tests import test_all_time, test_auction_sim, test_draft_positions, test_season_projection
+from tests import test_all_time, test_auction_sim, test_draft_positions, test_season_projection, test_ties
 from tests.conftest import GOLDEN, near, thin
 
 # pinned whole, by the tests of the board itself
@@ -46,6 +46,10 @@ def _draft_positions(_state, _lg):
 
 BUILT = {
     "draft_positions": _draft_positions,
+    "ties": lambda _state, _lg: {
+        "known": test_ties.KNOWN._asdict(),
+        "record": ties.record(ties._tested(test_ties._made())),
+    },
     "table_history": lambda _state, _lg: table_backtest.history({"2025-26": test_season_projection._league(12)}),
     "matchup_backtest": _matchup_backtest,
     "auction_sim": _auction_sim,

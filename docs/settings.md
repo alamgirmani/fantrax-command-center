@@ -141,6 +141,8 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 59 | Swaps before a manager's lineup calls are judged | 8 | picked |
 | 60 | Live games against the pre-season view | 1 game, 1 gameweek | you asked for live to count most |
 | 61 | Pre-season team strengths in config/league.yaml | one table | from the old pre-season model |
+| 67 | A tie is too close to call under | 60% for either side | the line the win chance already uses for a favourite |
+| 68 | How often the range of an expected final should hold | 80% | picked; the Premier League's wide range is the same |
 
 ## G. Premier League tab
 

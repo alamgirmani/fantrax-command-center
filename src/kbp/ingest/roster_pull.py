@@ -20,6 +20,9 @@ It also keeps the waiver wire: getLeagueInfo lists every player's status (WW on 
 as `wire_status_<date>.json` whenever a status changed, and the whole league info (`league_info_<date>.json`) only when
 the league's settings changed (scoring, periods, rosters), not merely a player's status.
 
+`pull_live` keeps a gameweek while it is played: the lineups set for it and the scores so far
+(`live_scores_gw<n>_<date>.json`, with the moment they were pulled), which kbp.analytics.ties reads.
+
 `pull_drafted` keeps where Fantrax's other leagues draft each player (getAdp), as `draft_positions_<date>.json`. Fantrax
 does not date that list, so ours carries the day. It is extra: the command says so when it fails, and goes on."""
 
@@ -27,7 +30,7 @@ import json
 import os
 from collections import Counter
 from collections.abc import Callable, Mapping
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urlsplit
@@ -202,6 +205,29 @@ def pull_wire(league: str, api_dir: Path, day: date, get: Fetch = fetch) -> tupl
     }
     out = Path(api_dir)
     return [_write(raw, out / f"{kind}_{day.isoformat()}.json") for kind, (raw, new) in wanted.items() if new], []
+
+
+def live_scores(raw: Mapping[str, Any]) -> dict[str, list[float]]:
+    """{Fantrax team id: [its score so far, how many of its players have played]}."""
+    sides = [m[side] for m in raw.get("matchups") or [] for side in ("away", "home")]
+    return {s["teamId"]: [float(s.get("score") or 0), int(s.get("gamesPlayed") or 0)] for s in sides}
+
+
+def pull_live(
+    league: str, team_ids: TeamIds, api_dir: Path, now: datetime, period: int, get: Fetch = fetch
+) -> tuple[list[Path], list[str]]:
+    """The lineups and the scores so far of gameweek `period`, each saved when it changed: (files saved, problems)."""
+    rosters = get(URL.format(league=league) + f"&period={period}")
+    scores = live_scores(get(MATCHUPS_URL.format(league=league, period=period)))
+    if found := problems(rosters, team_ids) + ([] if scores else [f"no live scores for GW{period}"]):
+        return [], found
+    saved, day = [], now.date().isoformat()
+    if _changed(rosters, Path(api_dir), "rosters", period):
+        saved.append(save(rosters, api_dir, now.date()))
+    if (_newest(api_dir, f"live_scores_gw{period}_*.json") or {}).get("scores") != scores:
+        told = {"pulled": now.isoformat(timespec="minutes"), "scores": scores}
+        saved.append(_write(told, Path(api_dir) / f"live_scores_gw{period}_{day}.json"))
+    return saved, []
 
 
 def pull_drafted(api_dir: Path, day: date, get: Callable[[str], Any] = fetch) -> tuple[list[Path], list[str]]:

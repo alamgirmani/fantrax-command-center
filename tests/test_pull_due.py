@@ -56,8 +56,20 @@ def test_only_after_a_pull_days_clear(pd_):
     """21 December 2026 is a Monday."""
     assert [d for d in range(21, 28) if pd_.due(utc(12, d, 20), [])] == [22, 24, 25]
     assert pd_.due(utc(12, 23, 1), [])  # Tuesday's, started after midnight
-    (cron,) = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
+    cron, night = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
+    assert night["cron"].endswith("* * *")  # the gameweek being played, every night
     assert cron["cron"].split()[-1] == ",".join(str(d + 1) for d in pd_.PULL_DAYS)  # cron counts from Sunday
+
+
+def test_the_gameweek_being_played_is_pulled_once_a_night(pd_):
+    """23:05 in the league is 22:05 UTC in winter."""
+    evening, night, morning, noon = (utc(12, 26, 21), utc(12, 26, 22, 17), utc(12, 27, 6), utc(12, 27, 11))
+    assert not pd_.live_due(evening, [(utc(12, 26, 8), "success")])  # its games may still be on
+    assert pd_.live_due(night, []) and pd_.live_due(morning, [(evening, "success")])
+    assert not pd_.live_due(noon, [])  # the next games are about to start
+    assert not pd_.live_due(morning, [(night, "success")])
+    assert pd_.live_due(morning, [(night, "failure")])
+    assert not pd_.live_due(morning, [(night, "failure"), (night, "failure")])
 
 
 def test_a_run_that_only_looked_is_no_pull(pd_, monkeypatch):
@@ -78,7 +90,7 @@ def test_a_run_that_only_looked_is_no_pull(pd_, monkeypatch):
 
 def test_however_late_github_is_a_run_starts_soon_after_the_clear(pd_):
     """Scheduled runs started two to six hours late in December 2026. With any of that a run starts within the hour."""
-    (cron,) = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
+    cron, _night = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))[True]["schedule"]
     minute, hours, *_ = cron["cron"].split()
     first, last = map(int, hours.split("-"))
     for month in (9, 12):
