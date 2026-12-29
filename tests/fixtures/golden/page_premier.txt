@@ -117,8 +117,8 @@ Aston Villa-6
 Brentford-8
 The next round, game by game
 Your clean sheets, likeliest first: Kristoffer Ajer 35% (at Ipswich), Alisson Becker 29% (at Hull), Milos Kerkez 29% (at Hull), Luke Shaw 26% (against Nottm Forest), Ethan Ampadu 21% (at Aston Villa), Stephen Mfuni 11% (against Chelsea).
-GW17, from the same ratings, moved a little by each side’s last 3 games. Pick is a call, not a sure thing: the likeliest result, or a draw when the club lower in the table is at home, the one above it has less than 50% to win, and a draw has at least 25%. Clean sheet is the chance the other side does not score: it is what your keeper and defenders are playing for.
-How such calls have held over 5 past seasons, 1,650 games: clean sheets were given 26% on average and 25% came; picks were given 51% and 49% were right; the likeliest score came 10% of the time. A draw was called in 17% of the games and came in 24% of those, against 24% of all games. Always calling the likeliest result would have been right 53% of the time. So the draws called came no more often than luck would explain: read one as “no clear favourite”, not as a tip.
+GW17, from the same ratings, moved a little by each side’s last 3 games. Pick is a call, not a sure thing. The chances of a draw add up to 2.4 in this round, so 2 are called, in the games where the favourite is least ahead of a draw; everywhere else the likeliest result is. Clean sheet is the chance the other side does not score: it is what your keeper and defenders are playing for.
+How such calls have held over 5 past seasons, 1,650 games: clean sheets were given 26% on average and 25% came; picks were given 51% and 49% were right; the likeliest score came 10% of the time. A draw was called in 20% of the games and came in 23% of those, against 24% of all games. Always calling the likeliest result would have been right 53% of the time, but picked the side that lost in 24% of the games, not 16%. So the draws called came no more often than luck would explain: how many come can be told, but not where. Read one as “no clear favourite”, not as a tip.
 Chance of each result
 home windrawaway win
 Crystal Palace v Arsenal17%21%63%
@@ -132,13 +132,13 @@ Tottenham v Bournemouth42%27%31%
 Newcastle v Man City36%24%40%
 Hull v Liverpool36%27%37%
 | Game | Pick | Its
-chance | Goal difference a game,
+chance | Favourite ahead
+of a draw by | Goal difference a game,
 last 3 | Likeliest score
 if it comes true | Goals expected | Clean sheet,
-home | Clean sheet,
-... 10 more rows
-| Hull v Liverpool | Draw | 27% | +1.0 v -0.7 | 1–1 | 1.3–1.3 | 28% | 29%
-Last round: 5 of 10 picks were right in GW16
+... 11 more rows
+| Hull v Liverpool | Draw | 27% | 10 | +1.0 v -0.7 | 1–1 | 1.3–1.3 | 28% | 29%
+Last round: 4 of 10 picks were right in GW16
 What this card would have said before GW16, from the weeks before it only, against what came.
 | Game | Pick | Its chance | Likeliest score | Result | Right
 | Brighton v Ipswich | Brighton | 79% | 2–0 | 4–0 | yes

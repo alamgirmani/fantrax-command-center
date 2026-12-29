@@ -144,7 +144,6 @@ SETTINGS = {  # row: the numbers of its Value column
     "67": [100 * ties.CLOSE],
     "68": [100 * ties.SHARE],
     "65": [premier.LATELY, 100 * premier.SWAY],
-    "66": [100 * premier.DRAW, 100 * premier.FAVOURITE],
 }
 
 
@@ -171,6 +170,6 @@ def test_every_place_a_setting_is_kept_twice_agrees():
 
 def test_a_new_setting_is_checked_too():
     """Rows without a number of their own in the code: a rule, a shared constant or a table in config/league.yaml."""
-    by_rule = {"20c", "24", "57", "60", "61", "N1", "N2", "N3"}
+    by_rule = {"20c", "24", "57", "60", "61", "66", "N1", "N2", "N3"}
     rows = {row for row in _approved() if re.fullmatch(r"N?\d+[a-z]?", row)}
     assert rows - set(SETTINGS) == by_rule

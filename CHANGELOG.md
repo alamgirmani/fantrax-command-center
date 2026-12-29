@@ -6,6 +6,14 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-29
+
+### Changed
+- **Draws are called by the numbers, no longer by limits** (Premier League). A round is called as many draws as their chances add up to,
+  in the games where the favourite is least ahead of a draw. The lower club at home, 25% and 50% no longer matter. The table says how
+  far ahead each favourite is. Over five past seasons as many picks were right as before (49%), and the side that lost was picked in
+  16% of the games, from 18%.
+
 ## [0.16.0] - 2026-12-29
 
 ### Added
