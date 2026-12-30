@@ -14,8 +14,9 @@ The rest of the season is then played many times over, each time with strengths 
 method is tested on the weeks already played (`tested`), always from the weeks before them only. Shots on target were
 tried in the ratings and did not forecast better; what a club was last season did (kbp.analytics.premier_past).
 
-A single game is also moved a little by how the two sides have done lately (`rates`). Its call is the likeliest result,
-but for a draw, which is hardly ever that: it is called by two rules of its own (`_call`)."""
+A single game is also moved a little by how the two sides have done lately (`rates`). A draw is hardly ever the
+likeliest result of a game, though about a quarter of them end so. So a round is called as a whole (`calls`): as many
+draws as its chances add up to, where a draw gives up the least, and the likeliest result everywhere else."""
 
 import math
 from collections.abc import Mapping, Sequence
@@ -42,8 +43,6 @@ MOST_GOALS: Final = 10
 FORM: Final = 5  # games in a club's recent form
 LATELY: Final = 3  # games a club's goal difference of late is taken over
 SWAY: Final = 0.03  # what each goal a game better of late adds to the log of a side's goals, and takes off the other's
-DRAW: Final = 0.25  # a draw is called from this chance on, with the lower side at home,
-FAVOURITE: Final = 0.5  # and the side above it given less than this to win
 TOP, BOTTOM = 4, 3  # places that reach the Champions League, and that go down
 STANDS_OUT: Final = 1.0  # spreads from the average that make a measure a strength or a weakness
 NAMES: Final = {
@@ -456,28 +455,34 @@ def tested(games: Sequence[Row], clubs: Sequence[str], start: Start = LEVEL) -> 
     }
 
 
-def _call(said: Sequence[float], lower_at_home: bool) -> int:
-    """The result to call: a draw where the lower side is at home, the one above it is no favourite and a draw is
-    likely enough; the likeliest of the three otherwise."""
-    return 1 if lower_at_home and said[1] >= DRAW and said[2] < FAVOURITE else int(np.argmax(said))
+def calls(said: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(the result to call in each game of a round, 0 home, 1 draw, 2 away; how much likelier than a draw the likeliest
+    result is), from the chances `said`, a row of (win, draw, loss) a game. As many draws are called as their chances
+    add up to, to the nearest whole one, where that gives up the least: no other way to call so many expects more of
+    the round to be right."""
+    likeliest, given_up = said.argmax(axis=1), said.max(axis=1) - said[:, 1]
+    draws = round(float(said[:, 1].sum()))
+    likeliest[np.argsort(given_up, kind="stable")[:draws]] = 1
+    return likeliest, given_up
 
 
 def called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray, before: Sequence[Row]) -> list[Row]:
-    """Each game, told from those `before` it: the chance of every result, the one called (`pick`: 0 home, 1 draw, 2
-    away) and its `chance`, the likeliest score if that comes true, how each side has done lately, and the chance of
-    each keeping a clean sheet. The surest first."""
+    """The games of one round, told from those `before` it: the chance of every result, the one called (`calls`: `pick`)
+    and its `chance`, what a draw there gives up, the likeliest score if the call comes true, how each side has done
+    lately, and the chance of each keeping a clean sheet. The surest first."""
     out, lately = [], _lately(before, clubs)
-    place = {c: i for i, c in enumerate(_order(tally(before, clubs)))}
-    for g, (h, a) in zip(games, rates(games, clubs, strengths, lately), strict=True):
-        said, home, away = chances(h, a), g["home"], g["away"]
-        pick = _call(said, not g["neutral"] and place[home] > place[away])
+    goals = rates(games, clubs, strengths, lately)
+    told = np.array([chances(h, a) for h, a in goals]).reshape(-1, 3)
+    for g, (h, a), said, pick, given_up in zip(games, goals, told.tolist(), *calls(told), strict=True):
+        home, away = g["home"], g["away"]
         out.append(
             {
                 "home": home,
                 "away": away,
                 **dict(zip(("win", "draw", "loss"), said, strict=True)),
-                "pick": pick,
+                "pick": int(pick),
                 "chance": said[pick],
+                "given_up": float(given_up),
                 "score": likeliest(h, a, pick),
                 "home_goals": float(h),
                 "away_goals": float(a),
@@ -608,7 +613,7 @@ def board(
         "games": len(games),
         "top": TOP,
         "bottom": BOTTOM,
-        "rules": {"draw": DRAW, "favourite": FAVOURITE, "lately": LATELY},
+        "rules": {"lately": LATELY},
     }
     return {
         **record,

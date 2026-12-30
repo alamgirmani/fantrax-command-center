@@ -101,8 +101,9 @@ def tested(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
 
 def called(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
     """Every game from FIRST rounds on in the past seasons that have one before them, called from the games before its
-    round: {seasons, games, sheets: {said, came}, picks: {said, came}, score, likeliest, draws: {picked, held,
-    came, better}}, shares all: `held` of the draws called, `likeliest` had the likeliest result always been called.
+    round: {seasons, games, sheets: {said, came}, picks: {said, came}, score, likeliest, lost: {picked, likeliest},
+    draws: {picked, held, came, better}}, shares all: `held` of the draws called, `likeliest` had the likeliest result
+    always been called, `lost` how often the side that lost was picked, and would have been then.
     `better` is whether the draws called came more often than any draw by more than luck explains."""
     seasons = [s for s in results if season_name.before(s) in strengths]
     told: list[tuple[float, ...]] = []
@@ -116,7 +117,7 @@ def called(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
             told += [_came(r, came[r["home"], r["away"]]) for r in said]
     if not told:
         return None
-    sheet, clean, chance, right, score, likeliest, picked, held, draw = np.mean(told, axis=0).tolist()
+    sheet, clean, chance, right, score, likeliest, picked, held, draw, lost, would = np.mean(told, axis=0).tolist()
     share = held / picked if picked else 0.0
     luck = (draw * (1 - draw) / (picked * len(told))) ** 0.5 if picked else 0.0
     return {
@@ -126,6 +127,7 @@ def called(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
         "picks": {"said": chance, "came": right},
         "score": score,
         "likeliest": likeliest,
+        "lost": {"picked": lost, "likeliest": would},
         "draws": {"picked": picked, "held": share, "came": draw, "better": share - draw > 2 * luck},
     }
 
@@ -133,18 +135,21 @@ def called(results: Results, strengths: Mapping[str, Rated]) -> Row | None:
 def _came(said: Row, g: Row) -> tuple[float, ...]:
     """What a call said of a game and what came: the two chances of a clean sheet and the share kept, the pick's chance
     and whether it came, whether the score did and the likeliest result, whether a draw was picked, whether one was
-    picked and came, and whether one came at all."""
+    picked and came, whether one came at all, and whether the side that lost was picked, and was the likelier."""
     draw, end = g["hg"] == g["ag"], premier.how(g)
+    likeliest = int(np.argmax([said["win"], said["draw"], said["loss"]]))
     return (
         (said["home_sheet"] + said["away_sheet"]) / 2,
         ((g["ag"] == 0) + (g["hg"] == 0)) / 2,
         said["chance"],
         float(said["pick"] == end),
         float(said["score"] == [g["hg"], g["ag"]]),
-        float(int(np.argmax([said["win"], said["draw"], said["loss"]])) == end),
+        float(likeliest == end),
         float(said["pick"] == 1),
         float(said["pick"] == 1 and draw),
         float(draw),
+        float(abs(said["pick"] - end) == 2),
+        float(abs(likeliest - end) == 2),
     )
 
 
