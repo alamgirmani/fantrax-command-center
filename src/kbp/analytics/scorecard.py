@@ -105,7 +105,7 @@ def week(season: Season, at: datetime) -> Row | None:
 class Came(NamedTuple):
     """What came of the season so far, by gameweek."""
 
-    scores: Mapping[str, Mapping[str, float]]  # {gameweek: {manager: his score}}
+    scores: Mapping[Any, Mapping[Any, float]]  # {gameweek: {manager: his score}}
     points: Mapping[str, Mapping[str, float]]  # {gameweek: {player who played: his points}}
     results: Mapping[str, Mapping[tuple[str, str], int]]  # {gameweek: {(home, away): how it ended}}
     matchups: Mapping[Any, Sequence[Any]]
@@ -118,7 +118,7 @@ def came(state: SeasonState) -> Came:
     for g in premier.matches(df, fixtures(state)) if len(df) else []:
         results.setdefault(gameweek.label(g["gw"]), {})[g["home"], g["away"]] = premier.how(g)
     return Came(
-        scores=luck_tables.week_scores(state["matchups"]),  # type: ignore[arg-type]
+        scores=luck_tables.week_scores(state["matchups"]),
         points={gameweek.label(int(gw)): dict(zip(w.pid, w.fp, strict=True)) for gw, w in played.groupby("gw")},
         results=results,
         matchups=state["matchups"],
@@ -172,13 +172,20 @@ def verdict(gains: Sequence[float]) -> str:
     return "better" if statistics.fmean(gains) > 0 else "worse"
 
 
+def _averages(misses: Misses) -> tuple[float, float]:
+    """What was missed on average: by us, by the guess."""
+    return statistics.fmean(ours for ours, _ in misses), statistics.fmean(theirs for _, theirs in misses)
+
+
 def _row(kind: Kind, log: Sequence[Row], now: Came) -> Row:
     weeks = [(w["gw"], misses) for w in log if (misses := kind.missed(w, now))]
     row: Row = {"key": kind.key, "weeks": [gw for gw, _ in weeks], "told": sum(len(m) for _, m in weeks)}
     if not weeks:
         return {**row, "off": None, "guess": None, "verdict": "waiting"}
-    each = [tuple(statistics.fmean(side) for side in zip(*misses, strict=True)) for _, misses in weeks]
-    off, guess = (statistics.fmean(side) ** (0.5 if kind.squared else 1) for side in zip(*each, strict=True))
+    each = [_averages(misses) for _, misses in weeks]
+    off, guess = _averages(each)
+    if kind.squared:
+        off, guess = off**0.5, guess**0.5
     return {**row, "off": off, "guess": guess, "verdict": verdict([theirs - ours for ours, theirs in each])}
 
 
