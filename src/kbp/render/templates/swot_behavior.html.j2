@@ -19,6 +19,8 @@
     {{ "through " ~ edge.weeks_loaded[-1] if edge.weeks_loaded else "no gameweek yet" }}</div>
   <h1 style="font-size:19px;margin:0 0 10px;">What the data can and cannot tell us</h1>
 
+{% include "scorecard.html.j2" %}
+
 {% set s = edge.signal %}
 {% if not s %}
   <div class="card"><h2>What a point is worth</h2><p class="card-sub">Needs 3+ weeks.</p></div>

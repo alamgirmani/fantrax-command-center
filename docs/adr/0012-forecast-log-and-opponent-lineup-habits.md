@@ -30,6 +30,13 @@ b: variance between managers' true leaks, estimated from this league each build)
 projection is lowered by the shrunk gap, and the tab shows the win chance with and without it, both computed on the
 same simulated weeks so the difference is the habit and not simulation noise.
 
+**Extended 2026-12-30: every forecast.** From GW19 of 2026-27 an entry also holds each side's expected final and its
+range, every player's points if he plays, and the chances of the round's Premier League games, each with the simple
+guess it is set against as it stood that day. Nothing is logged once the gameweek's first game has kicked off. A part
+that could not be made at first is added later, never replaced. The `scorecard` board (kbp.analytics.scorecard) sets
+the average misses against the guess's, gameweek by gameweek since a gameweek shares its luck, and says better or worse
+only when a t-test over the gameweeks gives luck under 5%.
+
 ## Consequences
 - The odds now carry a track record; after a few weeks the tab can say whether either method beats a coin flip.
 - Forgetting to log a week loses that week from the record for good; a forecast logged late (after kickoff) would

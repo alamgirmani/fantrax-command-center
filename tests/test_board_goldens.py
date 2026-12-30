@@ -8,10 +8,17 @@ import math
 
 import pytest
 
-from kbp.analytics import all_time, auction_sim, draft_positions, matchup_backtest, table_backtest, ties
+from kbp.analytics import all_time, auction_sim, draft_positions, matchup_backtest, scorecard, table_backtest, ties
 from kbp.boards import BOARDS, to_json
 from kbp.ingest import loaders
-from tests import test_all_time, test_auction_sim, test_draft_positions, test_season_projection, test_ties
+from tests import (
+    test_all_time,
+    test_auction_sim,
+    test_draft_positions,
+    test_scorecard,
+    test_season_projection,
+    test_ties,
+)
 from tests.conftest import GOLDEN, near, thin
 
 # pinned whole, by the tests of the board itself
@@ -44,7 +51,18 @@ def _draft_positions(_state, _lg):
     return draft_positions.board([given.FIRST], given.PAID, given._weeks(6), 3, "2026-27")
 
 
+def _logged(state):
+    """The newest gameweek of the frozen inputs as if it had been saved before it was played."""
+    week = f"GW{state['meta']['elapsed_gw']}"
+    games = [{"a": m["home"], "b": m["away"], "players": 0.6, "history": 0.5} for m in state["matchups"][week]]
+    finals = [test_scorecard._side(m[s], 90.0) for m in state["matchups"][week] for s in ("home", "away")]
+    return test_scorecard._week(week, games=games, finals=finals)
+
+
 BUILT = {
+    "scorecard": lambda state, _lg: scorecard.board(
+        state, [{**test_scorecard._old("GW8"), "games": []}, _logged(state)]
+    ),
     "draft_positions": _draft_positions,
     "ties": lambda _state, _lg: {
         "known": test_ties.KNOWN._asdict(),
