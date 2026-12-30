@@ -6,6 +6,16 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-30
+
+### Added
+- **How our forecasts have held** (Edge Lab, first card): each side's final score, a player's points, who wins a tie and the Premier
+  League's games, saved before a gameweek's first kick-off and set against a simple guess once it is played. The last column says
+  better or worse only when luck hardly explains the gap. Who wins a tie counts from GW14, the others from GW19.
+
+### Changed
+- `kbp forecast` saves all four forecasts, and saves nothing once the gameweek has begun.
+
 ## [0.16.1] - 2026-12-29
 
 ### Changed

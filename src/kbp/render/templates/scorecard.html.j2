@@ -1,0 +1,45 @@
+{# Every forecast saved before its gameweek, and how it held against a simple guess (kbp.analytics.scorecard). #}
+{% set names = {
+  "finals": ("A side's final score", "points", "the league's average score", "%.1f"),
+  "players": ("A player's points, if he plays", "points", "his position's average", "%.2f"),
+  "games": ("Who wins a tie", "0 to 1", "a coin flip", "%.3f"),
+  "premier": ("Premier League games", "0 to 1", "how often home sides win, draw and lose", "%.3f"),
+} %}
+{% set reads = {
+  "waiting": ("Nothing played yet", ""),
+  "early": ("No clear gap yet", "pace-normal"),
+  "better": ("Better than the guess", "pace-cold"),
+  "worse": ("Worse than the guess", "pace-hot"),
+} %}
+<div class="card">
+  <h2>How our forecasts have held</h2>
+{% if not card %}
+  <p class="no-read">No forecast is saved yet. The next pull from Fantrax saves those of the coming gameweek.</p>
+{% else %}
+  <p class="card-sub">Every forecast is saved before the first kick-off of its gameweek and never changed. Once the
+    gameweek is played it is set against a simple guess. The smaller miss is the better one.</p>
+  <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Forecast</th><th class="num">Gameweeks</th>
+    <th class="num">Off by</th><th class="num">The guess is off by</th><th>The guess</th><th>So far</th></tr></thead>
+    <tbody>
+{% for r in card.rows %}
+{% set name, unit, guess, form = names[r.key] %}
+{% set read, colour = reads[r.verdict] %}
+<tr><td>{{ name }} <span class="card-sub">({{ unit }})</span></td>
+  <td class="num">{{ r.weeks | length or "&ndash;" | safe }}</td>
+  <td class="num">{% if r.off is not none %}<b>{{ form | format(r.off) }}</b>{% else %}&ndash;{% endif %}</td>
+  <td class="num">{% if r.guess is not none %}{{ form | format(r.guess) }}{% else %}&ndash;{% endif %}</td>
+  <td>{{ guess }}</td><td class="{{ colour }}">{{ read }}</td></tr>
+{% endfor %}
+  </tbody></table></div>
+{% if card.held %}
+  <p class="card-sub">{{ card.held.inside }} of {{ card.held.of }} final scores landed in the range told, which should
+    hold {{ card.held.share | pct0 }}.</p>
+{% endif %}
+  <p class="card-sub">{% if card.whole %}All four are saved since {{ card.whole }}; before that only who wins a tie
+    was.{% else %}Only who wins a tie has been saved so far; the other three start with the next gameweek
+    saved.{% endif %}{% if card.pending %} Saved and still to be played: {{ card.pending | join(", ") }}.{% endif %}
+    A forecast is called better or worse only when luck would make such a gap less than {{ card.sure | pct0 }} of the
+    time, which takes several gameweeks. Who wins a tie and Premier League games are scored from 0, always sure and
+    right, to 1, always sure and wrong.</p>
+{% endif %}
+</div>

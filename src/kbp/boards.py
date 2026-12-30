@@ -46,6 +46,7 @@ from kbp.analytics import (
     premier_past,
     projection,
     science_board,
+    scorecard,
     skill_history,
     stat_signals,
     table_backtest,
@@ -353,6 +354,12 @@ BOARDS = {
             "forecast_record",
             "kbp.analytics.forecasts",
             lambda s: forecasts.score(s.forecast_log, s.state["matchups"]),
+            ("data/forecasts/*",),
+        ),
+        Board(
+            "scorecard",
+            "kbp.analytics.scorecard",
+            lambda s: scorecard.board(s.state, s.forecast_log),
             ("data/forecasts/*",),
         ),
         Board(

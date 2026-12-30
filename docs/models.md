@@ -243,6 +243,16 @@ lost in 24% of the games, not 16%. In games with under 5 points between the side
 The same seasons with one club finishing its chances better or worse. A question, not a forecast: finishing in half of
 the weeks told little about the other half (0.22, averaged over a hundred ways to split them).
 
+## 7. How the forecasts have held (Edge Lab)
+**Answers:** whether what the page said before a gameweek was any better than a simple guess.
+**Rule:** four forecasts are saved before the first kick-off and never changed: each side's final score (against the league's average),
+a player's points if he plays (his position's average), who wins a tie (a coin flip) and the Premier League's games (how often home
+sides win, draw and lose). Better or worse is said only when luck would make the gap in under 5% of cases [57a], counted by gameweek,
+as everything in one gameweek shares its luck.
+**Held:** who wins a tie is saved since GW14 of 2026-27, the others from GW19. The tests elsewhere on this page replay past weeks; this
+one cannot have learned from what came after.
+**To confirm:** a gameweek is lost for good if the one before it is not loaded by its first kick-off.
+
 ## What no model knows
 Injuries, transfers, bans, a new manager at a club, minutes played, and players' ages. What you know goes under `next_season` in
 `config/overrides.yaml`, and it stands over the numbers.

@@ -1,5 +1,14 @@
 Edge Lab · tests re-run on every rebuild · through GW16
 What the data can and cannot tell us
+How our forecasts have held
+Every forecast is saved before the first kick-off of its gameweek and never changed. Once the gameweek is played it is set against a simple guess. The smaller miss is the better one.
+| Forecast | Gameweeks | Off by | The guess is off by | The guess | So far
+| A side's final score (points) | 3 | 20.0 | 20.6 | the league's average score | No clear gap yet
+| A player's points, if he plays (points) | 3 | 6.43 | 7.05 | his position's average | [good] Better than the guess
+| Who wins a tie (0 to 1) | 4 | 0.241 | 0.250 | a coin flip | No clear gap yet
+| Premier League games (0 to 1) | 3 | 0.186 | 0.229 | how often home sides win, draw and lose | [good] Better than the guess
+22 of 30 final scores landed in the range told, which should hold 80%.
+All four are saved since GW15; before that only who wins a tie was. Saved and still to be played: GW18. A forecast is called better or worse only when luck would make such a gap less than 5% of the time, which takes several gameweeks. Who wins a tie and Premier League games are scored from 0, always sure and right, to 1, always sure and wrong.
 What a point is worth
 What a real edge over an opponent does to one head-to-head and to the 22 weeks left. One team swings ±22.3 points from week to week, so a small edge pays slowly.
 | Edge over opponent | Win chance | Extra wins to season end

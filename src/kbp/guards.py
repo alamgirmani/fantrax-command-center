@@ -177,6 +177,7 @@ UNIQUE_CARD_TITLES = [
     "How they run their team",
     "How far to trust these odds",
     # Edge Lab
+    "How our forecasts have held",
     "What a point is worth",
     "Where outfield points come from &mdash; what repeats and what is luck",
     "What a slot is worth &mdash; dual-position players and positions",
