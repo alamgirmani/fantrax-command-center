@@ -136,7 +136,7 @@ decide who is listed as an idea; anybody can be named and bought at any price th
 | 55 | Fixture luck: this unlikely, and worth this many wins | 20%, 1 win | picked |
 | 56 | A strong or weak record over the seasons | 3 points a week | picked |
 | 57 | Sureness needed: bench | 1% | picked |
-| 57a | A gap between managers, or a habit that comes back, is told when luck makes it less often than this; results a manager needs for it | 5%, 8 | picked |
+| 57a | A gap between managers, a habit that comes back, or between a forecast and its guess, is told when luck makes it less often than this; results a manager needs for it | 5%, 8 | picked |
 | 58 | Weeks before the season and the manager report are shown | 6 | picked |
 | 59 | Swaps before a manager's lineup calls are judged | 8 | picked |
 | 60 | Live games against the pre-season view | 1 game, 1 gameweek | you asked for live to count most |

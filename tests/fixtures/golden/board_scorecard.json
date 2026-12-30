@@ -1,0 +1,48 @@
+{
+  "held": {
+    "inside": 6,
+    "of": 10,
+    "share": 0.8
+  },
+  "pending": [],
+  "rows": [
+    {
+      "guess": 18.125,
+      "key": "finals",
+      "off": 17.125,
+      "told": 10,
+      "verdict": "early",
+      "weeks": [
+        "GW9"
+      ]
+    },
+    {
+      "guess": null,
+      "key": "players",
+      "off": null,
+      "told": 0,
+      "verdict": "waiting",
+      "weeks": []
+    },
+    {
+      "guess": 0.25,
+      "key": "games",
+      "off": 0.32,
+      "told": 5,
+      "verdict": "early",
+      "weeks": [
+        "GW9"
+      ]
+    },
+    {
+      "guess": null,
+      "key": "premier",
+      "off": null,
+      "told": 0,
+      "verdict": "waiting",
+      "weeks": []
+    }
+  ],
+  "sure": 0.05,
+  "whole": "GW9"
+}

@@ -257,7 +257,7 @@ TABS = [  # (module, output file, extra data patterns, boards the tab renders)
         "swot_behavior",
         "tab_swot_behavior.html",
         ["@code/kbp/render/templates/*"],
-        ["edge_lab", "edge_form", "player_science"],
+        ["scorecard", "edge_lab", "edge_form", "player_science"],
     ),
     (
         "league_tables",
