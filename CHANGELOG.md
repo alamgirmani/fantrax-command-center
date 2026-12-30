@@ -6,6 +6,8 @@ state (a change to the state's shape is a minor version and ships with a migrati
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-30
+
 ### Added
 - **How our forecasts have held** (Edge Lab, first card): each side's final score, a player's points, who wins a tie and the Premier
   League's games, saved before a gameweek's first kick-off and set against a simple guess once it is played. The last column says
