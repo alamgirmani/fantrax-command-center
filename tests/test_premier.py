@@ -144,7 +144,7 @@ def test_the_forecast_is_tested_on_later_weeks_only():
     assert r is not None and r["games"] == 18 and 0 < r["ours"] < 0.5 and set(r["points"]) == {"ours", "pace", "level"}
     assert 0 <= r["half"] <= r["inside"] <= 1
     assert pl.tested(_season(pl.FIRST), CLUBS) is None
-    assert pl._off((1.0, 0.0, 0.0), 0) == 0 and pl._off((1.0, 0.0, 0.0), 2) == 1
+    assert pl.off((1.0, 0.0, 0.0), 0) == 0 and pl.off((1.0, 0.0, 0.0), 2) == 1
 
 
 def test_the_board_and_the_page_hold_the_whole_league(board_data, season):

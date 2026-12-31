@@ -379,7 +379,7 @@ def _profile(
     return listed, scores
 
 
-def _off(chance: Sequence[float], how: int) -> float:
+def off(chance: Sequence[float], how: int) -> float:
     """The ranked probability score: how far (win, draw, loss) chances were from what happened. 0 is perfect."""
     came = np.cumsum(np.eye(3)[how])
     return float(((np.cumsum(chance) - came) ** 2).sum() / 2)
@@ -390,7 +390,7 @@ def how(g: Row) -> int:
     return 0 if g["hg"] > g["ag"] else 1 if g["hg"] == g["ag"] else 2
 
 
-def _base(before: Sequence[Row]) -> np.ndarray:
+def usual_results(before: Sequence[Row]) -> np.ndarray:
     """How often home wins, draws and away wins have come so far, starting from ten games' worth of the usual."""
     seen = np.bincount([how(g) for g in before], minlength=3) + np.array([4.4, 2.4, 3.2])
     return seen / seen.sum()
@@ -422,12 +422,12 @@ def _ranges_test(games: Sequence[Row], clubs: Sequence[str], since: int, start: 
 def _week_test(games: Sequence[Row], clubs: Sequence[str], gw: int, start: Start) -> list[Row]:
     """One week's games forecast from the weeks before it: how far off we were, and how far the base rates."""
     before, week = [g for g in games if g["gw"] < gw], [g for g in games if g["gw"] == gw]
-    base, rows = _base(before).tolist(), []
+    base, rows = usual_results(before).tolist(), []
     told = rates(week, clubs, fit(before, clubs, start)[0], _lately(before, clubs))
     for g, (h, a) in zip(week, told, strict=True):
         said, end = chances(h, a), how(g)
         rows.append(
-            {"ours": _off(said, end), "base": _off(base, end), "said": max(said), "right": int(np.argmax(said)) == end}
+            {"ours": off(said, end), "base": off(base, end), "said": max(said), "right": int(np.argmax(said)) == end}
         )
     return rows
 
@@ -495,7 +495,7 @@ def called(games: Sequence[Row], clubs: Sequence[str], strengths: np.ndarray, be
     return sorted(out, key=lambda r: -max(r["win"], r["draw"], r["loss"]))
 
 
-def _coming(
+def coming(
     week: Mapping[str, tuple[str, str]], clubs: Sequence[str], strengths: np.ndarray, before: Sequence[Row]
 ) -> list[Row]:
     """The next round's games as `called`."""
@@ -621,7 +621,7 @@ def board(
         "filled": sorted({g["gw"] for g in games if g["neutral"]}),
         "table": _table(games, clubs, scores, played, before.pop("ends"), start),
         "measures": listed,
-        "next": _coming(fx.get(last + 1, {}), clubs, fit(games, clubs, start)[0], games),
+        "next": coming(fx.get(last + 1, {}), clubs, fit(games, clubs, start)[0], games),
         "tested": tested(games, clubs, start),
         "called": before,
     }

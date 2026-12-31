@@ -27,7 +27,7 @@ def test_the_targets_are_listed_in_dependency_order_with_their_inputs():
 
     # a tab depends on its boards not their code
     tab = next(t for t in build.targets() if t.name == "tab:swot_behavior")
-    assert tab.after == ["data:edge_lab", "data:edge_form", "data:player_science"]
+    assert tab.after == ["data:scorecard", "data:edge_lab", "data:edge_form", "data:player_science"]
     names = {p.name for p in build.module_closure(tab.module)}
     assert "swot_behavior.py" in names and not {"edge_lab.py", "behaviour_board.py"} & names
 
@@ -197,7 +197,13 @@ def test_only_what_changed_is_rebuilt_and_leftovers_go():
         result = build.build_targets(log=_quiet)
     finally:
         extra.unlink()
-    assert {n for n, v in result.items() if v == "built"} == {"data:forecast_record", "tab:next_opponent", "shell"}
+    assert {n for n, v in result.items() if v == "built"} == {
+        "data:forecast_record",
+        "data:scorecard",
+        "tab:next_opponent",
+        "tab:swot_behavior",
+        "shell",
+    }
     (build.DATA_OUT / "edge_lab.json").unlink()  # lost, though its stamp still matches
     leftover, stamp = build.DATA_OUT / "a_card_no_longer_built.json", build.STAMPS / "data_gone.sha"
     build.write_atomic(leftover, "{}")

@@ -44,18 +44,20 @@ def cmd_ingest(args: argparse.Namespace) -> int:
 
 
 def record_forecast() -> bool:
-    """Log the coming gameweek's forecast unless one is already logged; the first forecast for a week counts."""
-    from datetime import date
+    """Log every forecast of the coming gameweek (kbp.analytics.scorecard) unless they are logged or it has begun; the
+    first forecast for a week counts."""
+    from datetime import datetime
 
-    from kbp.analytics import forecasts
+    from kbp.analytics import before_lock, scorecard
     from kbp.analytics.season import Season
     from kbp.ingest import forecast_log
 
-    week = forecasts.week_forecast(Season())
+    now = datetime.now(before_lock.LEAGUE_TZ)
+    week = scorecard.week(Season(), now)
     if week is None:
-        print("no forecast logged: needs the fixture cycle, a roster snapshot and the form model")
+        print("no forecast logged: the gameweek has begun, or its fixtures, squads or form are not known")
         return False
-    if not forecast_log.record({**week, "made_on": date.today().isoformat()}):
+    if not forecast_log.record({**week, "made_on": now.date().isoformat()}):
         print(f"{week['gw']} forecast already logged; the first one stands")
         return False
     print(f"logged the {week['gw']} forecast ({len(week['games'])} games)")

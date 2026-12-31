@@ -66,7 +66,7 @@ can name the team it opens on. The choice is not a sign-in: everybody can read e
 # data/raw/2026-27/api/ (the `pulls` GitHub workflow saves those on Tuesday, Thursday and Friday and merges them into dev)
 kbp pull-rosters     # the same pulls by hand (needs FANTRAX_API_KEY): today's lineups, the finished week's final lineups and scores, the waiver wire
 kbp ingest GW10      # fold the week into data/state (validated, atomic, previous copy kept as .prev)
-kbp forecast         # log the coming gameweek's forecasts (ingest does this too), scored once played
+kbp forecast         # save every forecast of the coming gameweek before it begins (ingest does this too), scored once played
 kbp check            # reconciliations: matchups tie to standings, every claim has a pool, ...
 kbp auction-report   # the report on an auction, as a page and a PDF: the league's last one from Fantrax, --season 2025-26 for a past one, --league ID for a mock
                      # an export that is not the file it should be is refused by name: last week's saved again, cut short,

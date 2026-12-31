@@ -58,7 +58,7 @@ def test_the_first_forecast_for_a_week_stands(tmp_path):
     first = _week("GW13", {"a": "A", "b": "B", "players": 0.6, "history": 0.55})
     assert forecast_log.record(first, path) is True
     assert forecast_log.record({**first, "made_on": "2026-12-05"}, path) is False
-    assert forecast_log.load(path) == [first]
+    assert forecast_log.load(path) == [{**first, "finals": None, "players": None, "premier": None}]
     assert not list(path.parent.glob("*.tmp"))
 
 
